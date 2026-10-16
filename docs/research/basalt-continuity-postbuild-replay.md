@@ -18,9 +18,9 @@ stalls and earlier missed poll intervals remain limits, not an OS quota claim.
 
 The source handoff JSON is
 `experiments/basalt-solver-health/results/continuity-postbuild-handoff/handoff.json`,
-SHA256 `0828663533bd7b34eb523307b26441200f6e5adc8bdd3deb41f26aafecf7db53`.
+SHA256 `a6e45e063510013c6f99ba4a97b304d56a874ea75d85899a7d65c9a0fa1f1f9c`.
 Its noncircular publication SHA is
-`f8f112f0fdba5847897c539a70a086aa4a8449a0c196dd9e8b61c8fee8e2ebd6`.
+`9153fed2b31857d0d4ecfab4701c3098fc842d7789690ef98fa6eb9ef2e630d3`.
 It contains the exact next build command, all known public input hashes, output
 paths and post-build command template. New480 module/receipt/raw hashes remain
 null until their actual bytes exist. The future240 relink must equal retained
@@ -124,3 +124,14 @@ are not rolled back. Same-world physical truth, observability, uncertainty,
 accuracy, walking heading, hardware qualification and recovery remain unknown.
 The existing strict lost state and all positive source/support/geometry gates
 remain unchanged; a later opt-in consumer result is a separate experiment.
+
+
+Independent source review9cb032c54 is referenced in handoff.json with exact
+README/audit hashes. It accepts only the narrow selected-public-field contract;
+it is not compiled-artifact admission. Its actual header harness documents the
+private inactive-cache/history/reverse-index omissions and a core-only synthetic
+world-target mismatch (event2 target200 then firstframe100). The current pinned
+source passes the same curr_frame target to establishment/measurement, so the
+review found no composed bypass. The optional core hardening patch is NOT
+applied; no new numerical build, solver change or gate was introduced. This
+review cannot replace future actual module/certificate/parity evidence.

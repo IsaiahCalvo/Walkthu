@@ -233,5 +233,22 @@
   "physical_accuracy": null,
   "native_qualified": false,
   "GT_read": false,
-  "actual_estimator_executed_by_this_handoff": false
+  "actual_estimator_executed_by_this_handoff": false,
+  "independent_source_scope_review": {
+    "commit": "9cb032c54",
+    "README": {
+      "path": "/workspace/scratch/continuity-independent-producer-audit/docs/research/continuity-independent-producer-audit/README.md",
+      "sha256": "0e85c88c474179a194f84003abc26aef4226f9254c594400d7a75dd45b2e640e"
+    },
+    "audit": {
+      "path": "/workspace/scratch/continuity-independent-producer-audit/docs/research/continuity-independent-producer-audit/audit.json",
+      "sha256": "df035d18d2e17e86be1e041c6f06c4202ef1370f656be4d14bd58d55cd327a1c"
+    },
+    "scope": "narrow public selected-field trial equality and pinned source composition; NOT actual compiled-artifact admission",
+    "actual_artifact_admission": false,
+    "whole_solver_or_frame_rollback": false,
+    "optional_world_event_target_patch_applied": false,
+    "world_event_target_limit": "core-only fabricated event2 target200 then firstframe100 accepted; actual pinned hook uses same curr_frame target, no composed bypass found",
+    "new_build_gate_or_solver_change": false
+  }
 }
