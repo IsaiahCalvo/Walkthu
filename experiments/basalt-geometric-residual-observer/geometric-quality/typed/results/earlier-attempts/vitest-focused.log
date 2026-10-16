@@ -1,0 +1,291 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts (40 tests | 19 failed) 662ms
+     × missing old659 extension remains unknown 69ms
+     × missing current input remains unknown 21ms
+     × three transitions require four actual emissions 35ms
+     × corrected large PRE is usable with finite POST 6ms
+     × strict <=1px boundary includes ID0 and exact large source ns 10ms
+     × strict loss stays sticky for the actual owner 5ms
+     × startup incompatibility does not invent earlier eligibility 14ms
+     × empty set is unknown, not zero-error success 9ms
+     × host-self perfect fit is not temporal support 17ms
+     × stereo eight can mature 27ms
+     × an excluded ninth observation does not discard eight compatible hosts 55ms
+     × identical duplicates cannot warm the window 10ms
+     × changed duplicate fails and cannot mutate earlier result 11ms
+     × missing packet clears temporal window 100ms
+     × stale external owner does not poison current ownership 13ms
+     × missing provider never authorizes a compatible geometry result 24ms
+     × old provider loss cannot revive on a late same-target candidate 39ms
+     × returns an owned candidate and null physical authorities 7ms
+     × numeric overflow is unavailable, never perfect fit 17ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > missing old659 extension remains unknown
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:39:122
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > missing current input remains unknown
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:40:127
+     38|   it('unknown current artifact/model stays unknown',()=>expect(createB…
+     39|   it('missing old659 extension remains unknown',()=>{ const f=fixture(…
+     40|   it('missing current input remains unknown',()=>{const f=fixture();ex…
+       |                                                                                                                               ^
+     41|   it('three transitions require four actual emissions',()=>{const q=cr…
+     42|   it('corrected large PRE is usable with finite POST',()=>expect(ready…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > three transitions require four actual emissions
+AssertionError: expected [ 'failed', 'failed', 'failed', …(1) ] to deeply equal [ 'unknown', 'unknown', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "unknown",
+-   "unknown",
+-   "unknown",
+-   "compatible",
++   "failed",
++   "failed",
++   "failed",
++   "failed",
+  ]
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:41:132
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > corrected large PRE is usable with finite POST
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:42:118
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > strict <=1px boundary includes ID0 and exact large source ns
+AssertionError: expected 'failed' to be 'compatible' // Object.is equality
+
+Expected: "compatible"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:43:173
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > strict loss stays sticky for the actual owner
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:44:182
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > startup incompatibility does not invent earlier eligibility
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:45:221
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > empty set is unknown, not zero-error success
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:46:122
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > host-self perfect fit is not temporal support
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:47:288
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > stereo eight can mature
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:49:107
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > an excluded ninth observation does not discard eight compatible hosts
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:50:320
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > identical duplicates cannot warm the window
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:52:140
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > changed duplicate fails and cannot mutate earlier result
+AssertionError: expected 'failed' to be 'compatible' // Object.is equality
+
+Expected: "compatible"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:53:222
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > missing packet clears temporal window
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:54:127
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > stale external owner does not poison current ownership
+AssertionError: expected 'failed' to be 'compatible' // Object.is equality
+
+Expected: "compatible"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:56:232
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > missing provider never authorizes a compatible geometry result
+AssertionError: expected { …(22) } to match object { status: 'compatible', …(2) }
+(19 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "candidate": null,
+    "eligible": false,
+-   "status": "compatible",
++   "status": "failed",
+  }
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:69:163
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > old provider loss cannot revive on a late same-target candidate
+AssertionError: expected { …(22) } to match object { providerLostForOwner: true, …(2) }
+(19 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "candidate": null,
+    "eligible": false,
+-   "providerLostForOwner": true,
++   "providerLostForOwner": false,
+  }
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:70:223
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > returns an owned candidate and null physical authorities
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:72:136
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  src/indoor/basalt-geometric-quality.test.ts > opt-in causal geometric compatibility port > numeric overflow is unavailable, never perfect fit
+AssertionError: expected 'failed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "failed"
+
+ ❯ src/indoor/basalt-geometric-quality.test.ts:73:373
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  19 failed | 21 passed (40)
+   Start at  19:25:42
+   Duration  2.85s (transform 1.36s, setup 0ms, import 1.48s, tests 662ms, environment 0ms)
+

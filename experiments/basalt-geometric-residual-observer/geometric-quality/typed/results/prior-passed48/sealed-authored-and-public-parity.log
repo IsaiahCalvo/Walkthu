@@ -1,0 +1,1 @@
+{"status":"passed","counts":{"authored_sequences":12,"authored_policy_steps":88,"public_queries":2404,"public_policy_steps":4808,"public_combined_candidates":{"native:basalt-nominal":[127,384],"native:jsfeat-nominal":[97,125],"wasm:basalt-nominal":[127,384],"wasm:jsfeat-nominal":[97,125]},"mismatches":0},"wall_s":47.494935542}

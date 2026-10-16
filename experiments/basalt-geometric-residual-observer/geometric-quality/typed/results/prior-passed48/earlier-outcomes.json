@@ -1,0 +1,28 @@
+{
+  "wrong_cwd_no_test_files": {
+    "actual_exit": 1
+  },
+  "first_executed_focused_tests": {
+    "actual_exit": 1,
+    "passed": 21,
+    "failed": 19,
+    "cause": "constructor context harness field passed as event; corrected harness extraction preserves getter descriptors"
+  },
+  "correction_command_wrong_source_path": {
+    "error": "FileNotFoundError; test transform source during that attempt was not frozen and is not used as final proof"
+  },
+  "node_on_ELF_esbuild": {
+    "actual_exit": 1
+  },
+  "initial_ES2017_types": {
+    "actual_exit": 2,
+    "cause": "untyped empty array"
+  },
+  "initial_saved_output_parity": {
+    "actual_exit": 124,
+    "bound_s": 90,
+    "partial_count": "unknown",
+    "final_record": false
+  },
+  "final_geometric_threshold_or_estimator_change": false
+}

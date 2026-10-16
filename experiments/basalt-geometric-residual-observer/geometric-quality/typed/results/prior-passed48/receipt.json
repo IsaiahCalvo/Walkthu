@@ -1,0 +1,210 @@
+{
+  "status": "passed",
+  "commands": [
+    {
+      "name": "seal-authored-reference",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/fixtures.py",
+        "/tmp/walkthu-geometric-quality-typed-final/authored.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 10,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 302398,
+      "process_group": 302398,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "1aab4ea5c0f413abd2a0e490d3a07fcdee00a349509e54bedb40825e6168a7d4",
+      "artifacts_after": {
+        "bytes": 419114,
+        "files": 3
+      },
+      "wall_s": 0.8148644189932384
+    },
+    {
+      "name": "focused48",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/indoor/basalt-geometric-quality.test.ts",
+        "--maxWorkers=1"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 30,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 302399,
+      "process_group": 302399,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "065788d1d176f6c351a87f03b8f11e15600f31f3128250226c5137ade19a2373",
+      "artifacts_after": {
+        "bytes": 420495,
+        "files": 4
+      },
+      "wall_s": 2.779773561982438
+    },
+    {
+      "name": "ES2017-leaf-types",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "import os,sys;os.chdir(sys.argv[1]);os.execv(sys.argv[2],sys.argv[2:])",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--target",
+        "ES2017",
+        "--lib",
+        "ES2022,DOM",
+        "--types",
+        "node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 45,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 302430,
+      "process_group": 302430,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 422038,
+        "files": 5
+      },
+      "wall_s": 13.764662889007013
+    },
+    {
+      "name": "ES2017-parity-bundle",
+      "command": [
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules/.bin/esbuild",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=esm",
+        "--target=es2017",
+        "--outfile=/tmp/walkthu-geometric-quality-typed-final/quality.mjs"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 10,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 302511,
+      "process_group": 302511,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "a9ecf7b7373289f651fb49ccc06f82c96680b6f6e8cecd23b408a5d12d6ff032",
+      "artifacts_after": {
+        "bytes": 459521,
+        "files": 7
+      },
+      "wall_s": 0.4685678739915602
+    },
+    {
+      "name": "sealed-authored-and-public-parity",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/parity.mjs",
+        "/tmp/walkthu-geometric-quality-typed-final/quality.mjs",
+        "/tmp/walkthu-geometric-quality-typed-final/authored.json",
+        "/tmp/walkthu-geometric-quality-typed-final/parity.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 300,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 302552,
+      "process_group": 302552,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "710a744f78f98dc7e0a3a82a59847e30a7d6517e5a78523feeccbb623a2b9d7f",
+      "artifacts_after": {
+        "bytes": 462171,
+        "files": 10
+      },
+      "wall_s": 48.157824699010234
+    }
+  ],
+  "budget_s": 600,
+  "cpu_affinity": [
+    1
+  ],
+  "shared_host_contention": true,
+  "new_backend_or_frontend_or_image_or_GT_execution": false,
+  "source_untracked_at_launch": true,
+  "native_qualified_positions": 0,
+  "wall_s_lower_bound": 67.39558301999932,
+  "source_sha256": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.test.ts": "bd653bc0fe59956056368ccfdc059485a633f0f73a059d068a55482a9a0a7c0f",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.LICENSE.md": "d8d96dccbc392a2cede1d65835cec721381eb9360fc7baf0993386db136a5b50",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": "7a73de02d306ff61e6af14040cee690bf3e7d8895d09fbb43cbb94ceec80f4f0",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": "d7b3be2a09402b9b99fd92e0a2abb900f71c6735ff9680aa32a671c580e804bb",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/fixtures.py": "646c716a74669ef0467c7d306289f286db29b2e41af08a2cf905a6d162197c57",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/parity.mjs": "9db16d87c76a91687936e270bbfdddb1bea43051ed7993f84a0b84558310d2d4",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/run_checks.py": "d06d5184fc2c485f512ee38738846f85ac13fb1ccdafdb37662c9ccd377c732d"
+  },
+  "source_unchanged": true,
+  "parity": {
+    "status": "passed",
+    "counts": {
+      "authored_sequences": 12,
+      "authored_policy_steps": 88,
+      "public_queries": 2404,
+      "public_policy_steps": 4808,
+      "public_combined_candidates": {
+        "native:basalt-nominal": [
+          127,
+          384
+        ],
+        "native:jsfeat-nominal": [
+          97,
+          125
+        ],
+        "wasm:basalt-nominal": [
+          127,
+          384
+        ],
+        "wasm:jsfeat-nominal": [
+          97,
+          125
+        ]
+      },
+      "mismatches": 0
+    },
+    "bundle_sha256": "5eeaa51ed9db519ec3e74fefc3d3fdf1b05ef7a01f52c0365745a6d43f9bf564",
+    "authored_sha256": "8620137281715d8ca3714c504d4418dfa93e3150fae3175c34053189450950b0",
+    "old_actual_receipt_sha256": "73baed8b54f3ff4934a05c4419e5e9dcf0ee858f1c78d541f265d3a026f1c8f2",
+    "wall_s": 47.494763397999996,
+    "estimator_or_frontend_or_GT_executed": false,
+    "raw_rows_copied_to_git": false,
+    "native_qualified_positions": 0,
+    "physical_accuracy": null
+  },
+  "no_child_running": true,
+  "within_budget": true
+}

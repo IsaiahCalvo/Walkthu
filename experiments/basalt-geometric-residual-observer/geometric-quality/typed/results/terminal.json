@@ -1,0 +1,13 @@
+{
+  "tool_session": 95478,
+  "actual_tool_exit_code": 0,
+  "post_primary_publication_wall_s_lower_bound": 59.703669894021004,
+  "budget_s": 600,
+  "no_child_running": true,
+  "final_same_process_tail": "unmeasured",
+  "source_untracked_at_launch": true,
+  "source_parent_HEAD": "7aca543",
+  "CPU1_shared_host_contention": true,
+  "shared_source_unchanged_after_actual_checks": true,
+  "post_run_changes": "report and evidence publication only"
+}

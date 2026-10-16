@@ -1,0 +1,2 @@
+packages/shared/src/indoor/basalt-geometric-quality-packet.ts(73,42): error TS7034: Variable 'out' implicitly has type 'any[]' in some locations where its type cannot be determined.
+packages/shared/src/indoor/basalt-geometric-quality-packet.ts(73,89): error TS7005: Variable 'out' implicitly has an 'any[]' type.

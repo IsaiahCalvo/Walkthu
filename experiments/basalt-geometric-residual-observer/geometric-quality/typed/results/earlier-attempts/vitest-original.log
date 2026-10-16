@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-basalt-geometric-residual-observer
+
+No test files found, exiting with code 1
+
+filter: packages/shared/src/indoor/basalt-geometric-quality.test.ts
+include: src/**/*.test.ts
+exclude:  **/node_modules/**, **/.git/**
+

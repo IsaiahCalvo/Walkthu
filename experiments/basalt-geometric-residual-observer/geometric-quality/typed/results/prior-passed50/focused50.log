@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared
+
+
+ Test Files  1 passed (1)
+      Tests  50 passed (50)
+   Start at  19:34:44
+   Duration  1.52s (transform 445ms, setup 0ms, import 532ms, tests 600ms, environment 0ms)
+

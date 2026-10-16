@@ -1,0 +1,138 @@
+{
+  "kind": "typed opt-in geometric adapter source and exact authored/saved-public actual parity",
+  "raw_public_or_private_rows_or_binaries": false,
+  "files": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/README.md": {
+      "sha256": "71dfa08723971440b82122af65fe2c165b17a773011cf61d5394dafb6f9e5058",
+      "bytes": 5827
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/fixtures.py": {
+      "sha256": "646c716a74669ef0467c7d306289f286db29b2e41af08a2cf905a6d162197c57",
+      "bytes": 3379
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/history/initial/basalt-geometric-quality-packet.ts": {
+      "sha256": "4ed57e7a4fd386005dc90a7680563561ff7d6b7b979d84e58dd4e5866f71dc30",
+      "bytes": 17268
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/history/initial/basalt-geometric-quality.test.ts": {
+      "sha256": "c889624a86aae82298c3927bfc420db3a976dcb9f2f5fbb1341405c5a7c98f44",
+      "bytes": 13991
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/history/initial/basalt-geometric-quality.ts": {
+      "sha256": "2f224c972ad8f729fa0e2ef589d0aff273032d0688afc5ef617f4bb615153a2c",
+      "bytes": 19446
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/history/initial/fixtures.py": {
+      "sha256": "646c716a74669ef0467c7d306289f286db29b2e41af08a2cf905a6d162197c57",
+      "bytes": 3379
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/history/initial/parity.mjs": {
+      "sha256": "e385fc8a6e1135229f1c232a28840391c5c45e8b10c9ef25c1752ff16df31ae9",
+      "bytes": 6409
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/parity.mjs": {
+      "sha256": "9db16d87c76a91687936e270bbfdddb1bea43051ed7993f84a0b84558310d2d4",
+      "bytes": 7077
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/ES2017-leaf-types.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/ES2017-parity-bundle.log": {
+      "sha256": "a9ecf7b7373289f651fb49ccc06f82c96680b6f6e8cecd23b408a5d12d6ff032",
+      "bytes": 41
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/authored-seal.json": {
+      "sha256": "1aab4ea5c0f413abd2a0e490d3a07fcdee00a349509e54bedb40825e6168a7d4",
+      "bytes": 171
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/bundle-corrected.log": {
+      "sha256": "1203f7ff600b02f26f951cd3d55bac3f4e3c774aeae9656d95171cc60844156c",
+      "bytes": 89
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/bundle.log": {
+      "sha256": "9cf3dbfb83cebd60e1f4810b3f56d0b90d7f516a644127142d4a35a8bc06b99e",
+      "bytes": 654
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/parity-original.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/types-original.log": {
+      "sha256": "695df7a442f0268252bcad84b65b4be69656fc858c0e5909800aac0cba3bd831",
+      "bytes": 313
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/vitest-corrected.log": {
+      "sha256": "6ee7815c7d8fa2b38a19d9c8303b27df56577fb6b4311adc0a7e18afd2d6b2f6",
+      "bytes": 263
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/vitest-final.log": {
+      "sha256": "888a0a7d6ec01ca1d72ffbc0b0b432ccb571f2be3e580aa3fd9e0f85f60f1571",
+      "bytes": 263
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/vitest-focused.log": {
+      "sha256": "cd8ac047c7b5e47bd4421aeb2593a444bab0f5a2007730b523607a8751acf0d1",
+      "bytes": 10167
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-attempts/vitest-original.log": {
+      "sha256": "610b209d710601caa6d7032f97f8ac6007bea36f1d7ac0941392a501a4ef848c",
+      "bytes": 255
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/earlier-outcomes.json": {
+      "sha256": "d7cf3b34cf3b55e1c55d43fbb1ff552f24dc187557bb2e92dcde53f408276588",
+      "bytes": 796
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/focused48.log": {
+      "sha256": "065788d1d176f6c351a87f03b8f11e15600f31f3128250226c5137ade19a2373",
+      "bytes": 263
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/parity.json": {
+      "sha256": "10eb6174a018c078492cb2f13e885945bcee26d4844bc3eb46341598a045474b",
+      "bytes": 947
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/parity.json.progress.json": {
+      "sha256": "6af557245ad969745276c557424ed9336248ecfd6c68cd706b9f9401b5d205ac",
+      "bytes": 355
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/process-proof.json": {
+      "sha256": "d4e4491cf2c53cd78da264efe1183ba766153378bb7207b9b988bf38f0225a02",
+      "bytes": 671
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/receipt.json": {
+      "sha256": "ef701ab59b40c80553afcfefd7277723ae41c009f270a78fab84ea902213634f",
+      "bytes": 8420
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/seal-authored-reference.log": {
+      "sha256": "1aab4ea5c0f413abd2a0e490d3a07fcdee00a349509e54bedb40825e6168a7d4",
+      "bytes": 171
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/sealed-authored-and-public-parity.log": {
+      "sha256": "710a744f78f98dc7e0a3a82a59847e30a7d6517e5a78523feeccbb623a2b9d7f",
+      "bytes": 329
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/results/terminal.json": {
+      "sha256": "f61e6e68256aab09d99c9864aa1025cf3c4959cb0973c33c9db58d2936637065",
+      "bytes": 328
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/typed/run_checks.py": {
+      "sha256": "d06d5184fc2c485f512ee38738846f85ac13fb1ccdafdb37662c9ccd377c732d",
+      "bytes": 3931
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "sha256": "7a73de02d306ff61e6af14040cee690bf3e7d8895d09fbb43cbb94ceec80f4f0",
+      "bytes": 17275
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.LICENSE.md": {
+      "sha256": "d8d96dccbc392a2cede1d65835cec721381eb9360fc7baf0993386db136a5b50",
+      "bytes": 1473
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.test.ts": {
+      "sha256": "bd653bc0fe59956056368ccfdc059485a633f0f73a059d068a55482a9a0a7c0f",
+      "bytes": 15484
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": {
+      "sha256": "d7b3be2a09402b9b99fd92e0a2abb900f71c6735ff9680aa32a671c580e804bb",
+      "bytes": 21456
+    }
+  }
+}

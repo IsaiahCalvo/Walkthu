@@ -1,0 +1,11 @@
+{
+  "tool_session": 61255,
+  "actual_tool_exit_code": 0,
+  "post_primary_publication_wall_s_lower_bound": 67.39713780899183,
+  "budget_s": 600,
+  "no_child_running": true,
+  "final_same_process_tail": "unmeasured",
+  "source_untracked_at_launch": true,
+  "source_parent_HEAD": "7aca543",
+  "CPU1_shared_host_contention": true
+}

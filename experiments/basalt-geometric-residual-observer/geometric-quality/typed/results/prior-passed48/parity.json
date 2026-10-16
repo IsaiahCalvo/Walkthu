@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "counts": {
+    "authored_sequences": 12,
+    "authored_policy_steps": 88,
+    "public_queries": 2404,
+    "public_policy_steps": 4808,
+    "public_combined_candidates": {
+      "native:basalt-nominal": [
+        127,
+        384
+      ],
+      "native:jsfeat-nominal": [
+        97,
+        125
+      ],
+      "wasm:basalt-nominal": [
+        127,
+        384
+      ],
+      "wasm:jsfeat-nominal": [
+        97,
+        125
+      ]
+    },
+    "mismatches": 0
+  },
+  "bundle_sha256": "5eeaa51ed9db519ec3e74fefc3d3fdf1b05ef7a01f52c0365745a6d43f9bf564",
+  "authored_sha256": "8620137281715d8ca3714c504d4418dfa93e3150fae3175c34053189450950b0",
+  "old_actual_receipt_sha256": "73baed8b54f3ff4934a05c4419e5e9dcf0ee858f1c78d541f265d3a026f1c8f2",
+  "wall_s": 47.494763397999996,
+  "estimator_or_frontend_or_GT_executed": false,
+  "raw_rows_copied_to_git": false,
+  "native_qualified_positions": 0,
+  "physical_accuracy": null
+}

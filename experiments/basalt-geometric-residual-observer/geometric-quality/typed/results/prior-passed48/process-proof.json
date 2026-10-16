@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "group": 302398,
+      "current_members_including_zombies": [],
+      "terminal_cleanup_complete": true
+    },
+    {
+      "group": 302399,
+      "current_members_including_zombies": [],
+      "terminal_cleanup_complete": true
+    },
+    {
+      "group": 302430,
+      "current_members_including_zombies": [],
+      "terminal_cleanup_complete": true
+    },
+    {
+      "group": 302511,
+      "current_members_including_zombies": [],
+      "terminal_cleanup_complete": true
+    },
+    {
+      "group": 302552,
+      "current_members_including_zombies": [],
+      "terminal_cleanup_complete": true
+    }
+  ],
+  "global_absence_claimed": false
+}
