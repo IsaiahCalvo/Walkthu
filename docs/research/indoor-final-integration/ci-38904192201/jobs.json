@@ -1,0 +1,97 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 116983557369,
+      "run_id": 38904192201,
+      "workflow_name": "verify",
+      "head_branch": "feature/indoor-foundation",
+      "run_url": "https://api.github.com/repos/IsaiahCalvo/Walkthu/actions/runs/38904192201",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOSOWYzM8AAAAbPMNs-Q",
+      "head_sha": "fa24ccf106a132d11fa24e32aa9b8ff6c694aede",
+      "url": "https://api.github.com/repos/IsaiahCalvo/Walkthu/actions/jobs/116983557369",
+      "html_url": "https://github.com/IsaiahCalvo/Walkthu/actions/runs/38904192201/job/116983557369",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-16T12:57:19Z",
+      "started_at": "2026-10-16T12:57:22Z",
+      "completed_at": "2026-10-16T13:07:14Z",
+      "name": "npm verify:lint",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-16T12:57:23Z",
+          "completed_at": "2026-10-16T12:57:24Z"
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-16T12:57:24Z",
+          "completed_at": "2026-10-16T12:57:27Z"
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-16T12:57:27Z",
+          "completed_at": "2026-10-16T12:57:35Z"
+        },
+        {
+          "name": "Install",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-16T12:57:35Z",
+          "completed_at": "2026-10-16T12:58:11Z"
+        },
+        {
+          "name": "Verify",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-16T12:58:11Z",
+          "completed_at": "2026-10-16T13:07:10Z"
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-10-16T13:07:10Z",
+          "completed_at": "2026-10-16T13:07:10Z"
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-10-16T13:07:10Z",
+          "completed_at": "2026-10-16T13:07:10Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-10-16T13:07:10Z",
+          "completed_at": "2026-10-16T13:07:10Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/IsaiahCalvo/Walkthu/check-runs/116983557369",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000003584,
+      "runner_name": "GitHub Actions 1000003584",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

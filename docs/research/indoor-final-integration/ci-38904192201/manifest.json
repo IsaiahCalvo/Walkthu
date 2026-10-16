@@ -1,0 +1,24 @@
+{
+  "files": {
+    "jobs.json": {
+      "bytes": 3095,
+      "sha256": "9d1b160f618136724151dd4c4ec59b1a92b378259eefd90b967e1727b385d703"
+    },
+    "report.md": {
+      "bytes": 1208,
+      "sha256": "d120d710297241a2922c20d7717d8572dd97c166647fd55170850ef7ea15fcd2"
+    },
+    "run.json": {
+      "bytes": 14413,
+      "sha256": "c215996d553ce756bda191d48ac4389b4410a83ef117141339c2a19304c0701c"
+    },
+    "source-match.json": {
+      "bytes": 1380,
+      "sha256": "2d35cb8d0a3deafe94c861f74a17556dc4f6a86ff0c5475135d89e40cf6deb14"
+    },
+    "workflow.yml": {
+      "bytes": 483,
+      "sha256": "b32ae0bf11dbef8eef143e9894c1376db16ad6327f04e779b15a4ea443c64dad"
+    }
+  }
+}
