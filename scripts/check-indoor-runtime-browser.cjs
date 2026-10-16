@@ -12,11 +12,12 @@ fs.mkdirSync(output, { recursive: true });
 
 function installSyntheticXR() {
   const fixture = window.__walkthuSyntheticXR = { pose: { x: 0, y: 1.7, z: 0 }, frames: 0,
-    emulatedPosition: false, sessions: [], requests: [], ended: 0, lostContexts: 0, clearedFrames: 0 };
+    emulatedPosition: false, sessions: [], requests: [], ended: 0, lostContexts: 0, clearedFrames: 0,
+    deferNextRequest: false, pendingGrants: [] };
   class Session extends EventTarget {
     constructor() {
       super(); this.visibilityState = "visible"; this.domOverlayState = { type: "screen" };
-      this.reference = new EventTarget(); this.callbacks = new Set(); this.closed = false;
+      this.reference = new EventTarget(); this.callbacks = new Set(); this.closed = false; this.endCalls = 0;
     }
     requestReferenceSpace(type) { fixture.referenceType = type; return Promise.resolve(this.reference); }
     requestAnimationFrame(callback) {
@@ -34,6 +35,7 @@ function installSyntheticXR() {
     cancelAnimationFrame(id) { window.cancelAnimationFrame(id); this.callbacks.delete(id); }
     updateRenderState(state) { fixture.layerWasSet = !!state.baseLayer; }
     async end() {
+      this.endCalls++;
       if (this.closed) return;
       fixture.ended++; this.closed = true;
       for (const id of this.callbacks) window.cancelAnimationFrame(id);
@@ -49,7 +51,12 @@ function installSyntheticXR() {
         overlayHasLocationControls: !!root && root.textContent.includes("I am here") && root.textContent.includes("Pause"),
         overlayHasRecordingControl: !!root?.querySelector('[aria-label*="record" i], [data-testid*="record" i]') || !!root?.textContent.includes("Start"),
         overlayIsActualViewer: root?.dataset.testid === "walkthrough-viewer" });
-      const session = new Session(); fixture.sessions.push(session); return Promise.resolve(session);
+      const session = new Session(); fixture.sessions.push(session);
+      if (fixture.deferNextRequest) {
+        fixture.deferNextRequest = false;
+        return new Promise(resolve => fixture.pendingGrants.push(() => resolve(session)));
+      }
+      return Promise.resolve(session);
     },
   } });
   window.XRWebGLLayer = class { constructor() { this.framebuffer = null; } };
@@ -176,7 +183,9 @@ async function metricScenario(browser, viewport) {
     assert.equal(setup.referenceType, "local-floor"); assert(setup.layerWasSet);
     console.log(`Synthetic XR ${viewport.width}: actual provider session started`);
     await feedPose(page, 0);
+    await page.getByText("Confirm where you are to align camera motion.", { exact: true }).waitFor();
     const fix1 = await confirmOnPdf(page, 0.2);
+    await page.getByText("Move, then confirm a second position on the same page.", { exact: true }).waitFor();
     await feedPose(page, 1);
     const fix2 = await confirmOnPdf(page, 0.4);
     await feedPose(page, 2);
@@ -286,6 +295,62 @@ async function metricScenario(browser, viewport) {
   } finally { await context.close(); }
 }
 
+async function cancelledStartScenario(browser) {
+  const viewport = { width: 390, height: 844 };
+  const { context, page, errors } = await openFixture(browser, viewport, true);
+  try {
+    await page.evaluate(() => { window.__walkthuSyntheticXR.deferNextRequest = true; });
+    await page.getByRole("button", { name: "Camera motion", exact: true }).click();
+    const starting = page.getByRole("button", { name: "Starting…", exact: true });
+    await starting.waitFor();
+    assert(await starting.isDisabled(), "Pending platform request must show starting");
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
+    const camera = page.getByRole("button", { name: "Camera motion", exact: true });
+    await camera.waitFor();
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("button"))
+      .some(button => button.textContent === "Camera motion" && !button.disabled));
+    await camera.click();
+    await page.getByText("Camera motion connected.", { exact: true }).waitFor();
+    await page.waitForFunction(() => window.__walkthuSyntheticXR.frames > 2);
+    const before = await page.evaluate(() => {
+      const f = window.__walkthuSyntheticXR;
+      return { requests: f.requests.length, pendingGrants: f.pendingGrants.length,
+        frames: f.frames, oldClosed: f.sessions[0].closed, newClosed: f.sessions[1].closed };
+    });
+    assert.equal(before.requests, 2); assert.equal(before.pendingGrants, 1);
+    assert.equal(before.oldClosed, false); assert.equal(before.newClosed, false);
+    // Resolve the old native request only AFTER the actual panel has restarted.
+    await page.evaluate(() => window.__walkthuSyntheticXR.pendingGrants.shift()());
+    await page.waitForFunction(frames => {
+      const f = window.__walkthuSyntheticXR;
+      return f.sessions[0].closed && !f.sessions[1].closed && f.frames > frames;
+    }, before.frames);
+    const journal = await downloadJournal(page, "cancelled-start-restarted");
+    const events = journalEvents(journal);
+    const poses = events.filter(event => event.kind === "provider-pose");
+    assert(poses.length > 0 && poses.every(event => event.webXR.sessionSequence === 2),
+      "Only the new session may publish poses");
+    assert.equal(events.filter(event => event.kind === "confirm-location").length, 0);
+    assert.equal(journal.snapshot.pageEstimate, null);
+    assert.equal(journal.snapshot.registrationProgress, "needs-first-fix");
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await page.waitForFunction(() => window.__walkthuSyntheticXR.sessions.every(session => session.closed));
+    const cleanup = await page.evaluate(() => ({
+      endCalls: window.__walkthuSyntheticXR.sessions.map(session => session.endCalls),
+      pendingGrants: window.__walkthuSyntheticXR.pendingGrants.length,
+    }));
+    assert.deepEqual(cleanup.endCalls, [1, 1]); assert.equal(cleanup.pendingGrants, 0);
+    assert.deepEqual(errors, []);
+    return { viewport, actualPanelRestartedBeforeOldGrant: true, oldGrantCannotPublishOrEndNewSession: true,
+      bothSessionsEndedExactlyOnce: true, requests: before.requests, poseEvents: poses.length,
+      noPhysicalFixOrPageEstimateInvented: true, pageErrors: errors };
+  } catch (error) {
+    await page.screenshot({ path: path.join(output, "failure-cancelled-start.png") }).catch(() => {});
+    throw error;
+  } finally { await context.close(); }
+}
+
 async function unsupportedScenario(browser) {
   const viewport = { width: 390, height: 844 };
   const { context, page, errors } = await openFixture(browser, viewport, false);
@@ -313,11 +378,12 @@ async function unsupportedScenario(browser) {
       results.push(await metricScenario(browser, viewport));
       fs.writeFileSync(path.join(output, "progress.json"), JSON.stringify(results, null, 2) + "\n");
     }
+    const cancelledStart = await cancelledStartScenario(browser);
     const unsupported = await unsupportedScenario(browser);
     const result = { url, browserVersion: browser.version(), scriptSha256: crypto.createHash("sha256").update(fs.readFileSync(__filename)).digest("hex"),
       evidenceLimits: ["All XR hardware and motion are synthetic", "Actual app viewer, PDF rendering, provider and engine execute",
-        "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"], results, unsupported };
+        "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"], results, cancelledStart, unsupported };
     fs.writeFileSync(path.join(output, "results.json"), JSON.stringify(result, null, 2) + "\n");
-    console.log(JSON.stringify({ passed: results.length + 1, output }));
+    console.log(JSON.stringify({ passed: results.length + 2, output }));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); fs.writeFileSync(path.join(output, "failure.txt"), String(error.stack || error) + "\n"); process.exitCode = 1; });

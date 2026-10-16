@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T09:23:15.791755+00:00",
+  "status": "source-only-pass-for-exact-isolated-checkout; execution still requires parent authorization",
+  "worktree": "/workspace/scratch/indoor-basalt-browser-frontend",
+  "commit": "14dec9a",
+  "continuation_freeze_sha256": "4568b997f1de6e042bb931fc3c7fcfd85895b1d029ef8b4bfd2b0a06bab76c27",
+  "checked_scopes": [
+    {
+      "scope": "continuation_additional",
+      "hashes_checked": 2804,
+      "failures": 0
+    },
+    {
+      "scope": "existing_cache",
+      "hashes_checked": 19,
+      "failures": 0
+    },
+    {
+      "scope": "original_source",
+      "hashes_checked": 4837,
+      "failures": 0
+    },
+    {
+      "scope": "original_public_runtime",
+      "hashes_checked": 207,
+      "failures": 0
+    }
+  ],
+  "overlapping_pin_conflicts": 0,
+  "observed_dependency_paths_predeclared": 930,
+  "remaining_actions": {
+    "compiles": 5,
+    "links": 2,
+    "cached_files": 19,
+    "preserved_cache_files": 17
+  },
+  "historical_result": {
+    "passed": false,
+    "configure_wall_s": 0.8408422130014515,
+    "compile_wall_s": 175.8317773029994,
+    "child_wall_sum_s": 176.67261951600085,
+    "timed_out": true,
+    "timeout_exit_code_is_synthetic": true,
+    "actual_signal_exit_not_preserved_by_original_helper": true,
+    "reported_active_group_after_cleanup": false
+  },
+  "partial_elf_metadata": [
+    {
+      "target": "frontend_threaded",
+      "sha256": "3cd99e1e93eb71060cd1f4ee7b938a15ee78c445461f6248cd8e3d99f131ab80",
+      "bytes": 519840,
+      "elf_type": "ET_DYN",
+      "target_executed_by_auditor": false
+    },
+    {
+      "target": "frontend_direct",
+      "sha256": "7c7d4a897a8101dbcceeb92408f32e00e5238c287478b5279532bbcfdfcd208b",
+      "bytes": 497744,
+      "elf_type": "ET_DYN",
+      "target_executed_by_auditor": false
+    }
+  ],
+  "commands": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -W error::ResourceWarning -m unittest discover -s experiments/basalt-browser-frontend -p 'test_continuation.py'",
+      "exit_code": 0,
+      "tests": 5,
+      "reported_unittest_wall_s": 0.022
+    },
+    {
+      "command": "python3 /tmp/audit_frontend_continuation.py",
+      "scope": "hashes/AST/frozen-plan and aggregate arithmetic; no compiler/runtime/module/pixels/rows"
+    }
+  ],
+  "reviewed_guards": [
+    "exclusive single continuation claim and fresh pending/history receipt",
+    "full frozen action strings before direct Ninja; no configure/regenerate/completed-target rebuild",
+    "per-MiB deadline hashing plus reserved 20s final verification inside180s",
+    "post-build no remaining actions and all four binaries mandatory",
+    "new observed unpinned dependencies fail; only five declared produced objects exempt",
+    "original failed build/runtime admission preserved; seven authored jobs stay unexecuted",
+    "observed aggregate128MiB admission/postchild bound and32MiB per-file hard limit; transient aggregate overage explicitly qualified"
+  ],
+  "findings": [],
+  "limits": [
+    "Read-only source/current-byte audit, not execution authorization or a completed continuation build.",
+    "No duplicate Ninja/ldd query, compiler, authored frontend, runtime/browser, sensor/image/reference/pose rows or module instantiation. Frozen query evidence checked through immutable receipts and cache hashes.",
+    "Original timeout helper uses synthetic124 and records live group absence; zombie absence or exhaustive descendant ownership is not independently established.",
+    "Selected current source/header/tool/link and ELF pins do not attest historical headers of the completed original compilation or the entire OS.",
+    "Absolute cache/source paths bind this exact isolated checkout. A relocated copy must not claim current-checkout verification without an amended path guard.",
+    "Failure-publication overhead and whole-process external supervision are not independently measured by this source audit.",
+    "Two linked targets are not authored parity/runtime proof; all four binaries require independent compiled-closure audit and a separate runtime admission amendment. Physical/native qualification remains zero."
+  ]
+}
