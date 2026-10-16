@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-basalt-solver-health-source-freeze/v1",
+  "data_pose_reference_unread_in_this_lane": true,
+  "files": {
+    "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "fixed_rigid_math.py": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd",
+    "outer.py": "ffb69c1e90796644515f483a4038063be76b11572626197fd267acec7688cb96",
+    "plan.json": "44d5e5530c5079e9fb0fbd20b9b2758c4021297e916f709fe00b72a0f0fc174a",
+    "protocol.md": "0a89f7711e6a6dcc66f52d3e38d5e2b94ba58cc9ca316ca3da79ab931b36de8b",
+    "run.py": "e18a2f1527b8a9adf9472a04a8bcd1e4a525695aefabdfaf5eac3ec03ce77891",
+    "score.py": "b1210e41ccb8a0133d9051c092f5510ffb16478640490f8e9b7ba5e5b53babb8",
+    "sealed-handoff.json": "f75601b630cb70daff40162f0cd1703e5e53516630f99ac9de1a734287dd6a09",
+    "source-evidence/case.mjs": "5be85ee55ba70ea534b3c2d442342293142ad120cfec7d4617845a62ea79f4bd",
+    "source-evidence/profiles.mjs": "aec9e485b95c384241ee3f9a93c5e4b36968dfe992b871a5ada26b68c9999e3a",
+    "source-evidence/provider.ts": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+    "source-evidence/reactor.cpp": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d",
+    "test_score.py": "b9c2fb7c1161901628d4dda6e91df9c98140ec9e60128953678776398a0247e3"
+  }
+}
