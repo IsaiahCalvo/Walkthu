@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  AppState,
   Modal,
   PermissionsAndroid,
   Platform,
@@ -35,6 +36,10 @@ import {
 } from "@/storage/walkthroughFiles";
 import { syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
+import { IndoorCaptureSession } from "./IndoorCaptureSession";
+import { createIndoorFeatureProcessor } from "./indoor-capture-controller";
+import { CaptureCameraOwner, type CaptureCameraLease, type CaptureCameraMode } from "./capture-camera-owner";
+import { getIndoorCaptureView } from "../../../modules/walkthu-indoor-capture";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -90,7 +95,12 @@ export function CaptureScreen({
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
   const [noteText, setNoteText] = useState("");
-  const [cameraOpen, setCameraOpen] = useState(false);
+  const [camera, setCamera] = useState<CaptureCameraLease | null>(null);
+  const [cameraOwner] = useState(() => new CaptureCameraOwner());
+  const [indoorAvailable, setIndoorAvailable] = useState(false);
+  const indoorProcessor = useMemo(() => createIndoorFeatureProcessor(), []);
+  const scopeKey = JSON.stringify([session.user.id, walkthrough.id]);
+  const cameraMode = camera !== null && camera.scopeKey === scopeKey ? camera.mode : null;
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
@@ -98,6 +108,26 @@ export function CaptureScreen({
   const recordingStartInFlightRef = useRef(false);
 
   const recording = startedAt !== null;
+
+  useEffect(() => {
+    cameraOwner.changeScope(scopeKey);
+    setCamera(null);
+    try { setIndoorAvailable(Platform.OS === "android" && getIndoorCaptureView() !== null); }
+    catch { setIndoorAvailable(false); }
+    const subscription = AppState.addEventListener("change", state => {
+      if (state !== "active") { cameraOwner.retire(); setCamera(null); }
+    });
+    return () => { subscription.remove(); cameraOwner.changeScope(null); };
+  }, [cameraOwner, scopeKey]);
+
+  function openCamera(mode: CaptureCameraMode) {
+    if (mode === "indoor" && !indoorAvailable) return;
+    if (AppState.currentState !== "active") return;
+    setCamera(cameraOwner.open(mode, scopeKey));
+  }
+  function closeCamera(lease: CaptureCameraLease | null) {
+    if (cameraOwner.close(lease)) setCamera(null);
+  }
 
   useEffect(() => {
     void bootstrap();
@@ -353,7 +383,8 @@ export function CaptureScreen({
     setNoteText(await Clipboard.getStringAsync());
   }
 
-  async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }) {
+  async function handleCameraCapture(input: { uri: string; kind: "photo" | "video" }, lease: CaptureCameraLease | null) {
+    if (!cameraOwner.owns(lease, scopeKey)) return;
     const filename = `${input.kind}-${Date.now()}.${input.kind === "photo" ? "jpg" : "mp4"}`;
     const copiedPath = await copyIntoWalkthroughMedia({
       walkthroughId: walkthrough.id,
@@ -361,6 +392,7 @@ export function CaptureScreen({
       kind: input.kind,
       filename,
     });
+    if (!cameraOwner.owns(lease, scopeKey)) return;
     const context = captureWindowForTimestamp({
       capturedAtMs: elapsedMs,
       recordingDurationMs: Math.max(elapsedMs, 1),
@@ -377,6 +409,7 @@ export function CaptureScreen({
       capturedAtMs: elapsedMs,
     });
 
+    if (!cameraOwner.owns(lease, scopeKey)) return;
     buildAudioRange({
       walkthroughId: walkthrough.id,
       recordingId: "master",
@@ -385,7 +418,7 @@ export function CaptureScreen({
       endMs: Math.max(context.endMs, context.startMs + 1),
     });
 
-    setCameraOpen(false);
+    closeCamera(lease);
   }
 
   async function runSync() {
@@ -476,9 +509,14 @@ export function CaptureScreen({
           <Pressable onPress={addNode} style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Place node</Text>
           </Pressable>
-          <Pressable onPress={() => setCameraOpen(true)} style={styles.secondaryButton}>
+          <Pressable onPress={() => openCamera("media")} style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Photo/video</Text>
           </Pressable>
+          {indoorAvailable ? (
+            <Pressable onPress={() => openCamera("indoor")} style={styles.secondaryButton}>
+              <Text style={styles.secondaryButtonText}>Indoor sources</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         {selectedNode ? (
@@ -566,12 +604,15 @@ export function CaptureScreen({
         </View>
       </ScrollView>
 
-      <Modal visible={cameraOpen} animationType="slide">
-        <CameraCapture
-          onCapture={handleCameraCapture}
-          onClose={() => setCameraOpen(false)}
-        />
-      </Modal>
+      {cameraMode === "media" ? (
+        <Modal visible animationType="slide" onRequestClose={() => closeCamera(camera)}>
+          <CameraCapture key={`${scopeKey}:${camera?.generation}`} onCapture={input => { void handleCameraCapture(input, camera); }} onClose={() => closeCamera(camera)} />
+        </Modal>
+      ) : cameraMode === "indoor" ? (
+        <Modal visible animationType="slide" onRequestClose={() => closeCamera(camera)}>
+          <IndoorCaptureSession key={`${scopeKey}:${camera?.generation}`} processor={indoorProcessor} onClose={() => closeCamera(camera)} />
+        </Modal>
+      ) : null}
     </View>
   );
 }
