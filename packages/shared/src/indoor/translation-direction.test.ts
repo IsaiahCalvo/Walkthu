@@ -20,12 +20,13 @@ const control = (action: "pause" | "resume" | "stop", t = 10): IndoorTrackingEve
 });
 function unknown(result: ReturnType<IndoorTranslationDirection["observe"]>) {
   expect(result.state).toBe("unknown"); expect(result.providerDirectionRad).toBeNull(); expect(result.walkingHeadingRad).toBeNull();
+  expect(result.clockIntervalMs).toBeNull(); expect(result.intervalBasis).toBeNull();
 }
 describe("conditional provider translation direction", () => {
   it("requires two current physical positions", () => { unknown(observe(new IndoorTranslationDirection(), event())); });
   it("derives positive x without assuming compass or walking", () => {
     const r = observe(seeded(), event(100, 1)); expect(r.state).toBe("conditional"); expect(r.providerDirectionRad).toBe(0);
-    expect(r.unitVector).toEqual({ x: 1, y: 0 }); expect(r.qualification).toBe("conditional-device-translation");
+    expect(r.unitVector).toEqual({ x: 1, y: 0 }); expect(r.intervalBasis).toBe("acquisition"); expect(r.qualification).toBe("conditional-device-translation");
     expect(r.walkingHeadingRad).toBeNull(); expect(r.walkingState).toBe("unknown"); expect(r.angularErrorRad).toBeNull();
   });
   it.each([[0, 1, Math.PI / 2], [-1, 0, Math.PI], [0, -1, -Math.PI / 2], [3, 4, Math.atan2(4, 3)]])(
@@ -64,7 +65,7 @@ describe("conditional provider translation direction", () => {
   });
   it("uses cumulative small translation within the finite window", () => {
     const h = seeded(); unknown(observe(h, event(100, .1))); const r = observe(h, event(200, .3));
-    expect(r.state).toBe("conditional"); expect(r.sourceIntervalMs).toBe(200); expect(r.from?.eventId).toBe("pose-0");
+    expect(r.state).toBe("conditional"); expect(r.clockIntervalMs).toBe(200); expect(r.from?.eventId).toBe("pose-0");
   });
   it("respects the exact minimum distance boundary", () => { expect(observe(seeded(), event(100, .25)).state).toBe("conditional"); });
   it("screens reported source error without calling it an angular bound", () => {
@@ -105,7 +106,7 @@ describe("conditional provider translation direction", () => {
   it("subtracts exact nanosecond strings before converting interval", () => {
     const h = new IndoorTranslationDirection(); observe(h, event(0, 0, 0, {}, { unit: "ns", value: "9007199254740993000" }));
     const r = observe(h, event(10, 1, 0, {}, { unit: "ns", value: "9007199254740993001" }));
-    expect(r.state).toBe("conditional"); expect(r.sourceIntervalMs).toBe(.000001); expect(r.from?.clock.value).toBe("9007199254740993000");
+    expect(r.state).toBe("conditional"); expect(r.clockIntervalMs).toBe(.000001); expect(r.from?.clock.value).toBe("9007199254740993000");
   });
   it("rejects lossy numeric ns and unavailable/sample clocks", () => {
     for (const c of [{ unit: "ns", value: Number.MAX_SAFE_INTEGER + 1 }, { value: null }, { unit: "sample-index", value: 1 }, { unit: "unix-ms", value: 10 }] as Partial<IndoorClock>[]) {
@@ -114,13 +115,14 @@ describe("conditional provider translation direction", () => {
   });
   it("uses seconds without treating them as milliseconds", () => {
     const h = new IndoorTranslationDirection(); observe(h, event(0, 0, 0, {}, { unit: "s", value: 123 }));
-    expect(observe(h, event(200, 1, 0, {}, { unit: "s", value: 123.2 })).sourceIntervalMs).toBeCloseTo(200);
+    expect(observe(h, event(200, 1, 0, {}, { unit: "s", value: 123.2 })).clockIntervalMs).toBeCloseTo(200);
   });
   it("preserves receipt-only/prediction semantics without claiming acquisition freshness", () => {
     for (const semantics of ["receipt-only", "prediction"] as const) {
       const h = new IndoorTranslationDirection(); observe(h, event(0, 0, 0, {}, { semantics }));
       const r = observe(h, event(100, 1, 0, {}, { semantics })); expect(r.state).toBe("conditional");
-      expect(r.to?.clock.semantics).toBe(semantics); expect(r.acquisitionFreshness).toBe("unknown");
+      expect(r.to?.clock.semantics).toBe(semantics); expect(r.from?.clock.semantics).toBe(semantics);
+      expect(r.clockIntervalMs).toBe(100); expect(r.intervalBasis).toBe(semantics); expect(r.acquisitionFreshness).toBe("unknown");
     }
   });
   it("resets on explicit physical fix without ever using page coordinates", () => {

@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-noncircular-evidence-manifest/v1",
+  "entries": [
+    {
+      "path": "docs/research/translation-direction-checks/clock-basis/README.md",
+      "bytes": 863,
+      "sha256": "a75f74ac9a64177ad758e7237c98da415ee0358db021d6d9cd0b0218e02563a5"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/clock-basis/check-receipt.json",
+      "bytes": 1622,
+      "sha256": "ec6e581261fa7e9f9e5ecf22b339fe4ec93159762481ad0124ef8131ffff010a"
+    },
+    {
+      "path": "docs/research/translation-direction-checks/clock-basis/vitest-39-pass.stdout.log",
+      "bytes": 233,
+      "sha256": "f239219dc0b8db042e482db16a8be971995fea3ee216c4c1458026d00fb6469c"
+    },
+    {
+      "path": "packages/shared/src/indoor/translation-direction.ts",
+      "bytes": 11403,
+      "sha256": "5eb2a43c15b5dae3e84b952affd7e7606f76330609d7f64bd3696a6947677195"
+    },
+    {
+      "path": "packages/shared/src/indoor/translation-direction.test.ts",
+      "bytes": 14109,
+      "sha256": "8324b7932e3b66d6b202d2e5557d4a5579e362277dba9da0dd7806117d714d6b"
+    },
+    {
+      "path": "packages/shared/src/indoor/translation-direction.LICENSE",
+      "bytes": 1263,
+      "sha256": "0ae4e8a8ae1d8f1e0026ebc8b471dabc6a01ba23ba5efb2cde2d54af388eba70"
+    }
+  ]
+}

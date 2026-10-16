@@ -8,7 +8,10 @@ export type TranslationDirection = Readonly<{
   providerDirectionRad: number | null;
   unitVector: Readonly<{ x: number; y: number }> | null;
   displacementM: number | null;
-  sourceIntervalMs: number | null;
+  /** Interval in the raw endpoint clock, not an acquisition-age or synchronization bound. */
+  clockIntervalMs: number | null;
+  /** Endpoint clock's declared semantics; acquisition freshness remains unknown. */
+  intervalBasis: "acquisition" | "receipt-only" | "prediction" | null;
   /** Provider-reported screening values are not calibrated confidence bounds. */
   reportedErrorSumM: number | null;
   frame: Readonly<{ providerId: string; frameId: string; frameEpoch: string;
@@ -104,7 +107,8 @@ export class IndoorTranslationDirection {
     return Object.freeze({ state: direction === null ? "unknown" : "conditional", reason,
       providerDirectionRad: direction === null ? null : Math.atan2(direction.y, direction.x),
       unitVector: direction === null ? null : Object.freeze({ x: direction.x / direction.distance, y: direction.y / direction.distance }),
-      displacementM: direction?.distance ?? null, sourceIntervalMs: direction?.elapsed ?? null,
+      displacementM: direction?.distance ?? null, clockIntervalMs: direction?.elapsed ?? null,
+      intervalBasis: direction === null ? null : current!.clock.semantics as "acquisition" | "receipt-only" | "prediction",
       reportedErrorSumM: direction?.error ?? null, frame, from: provenance(from), to: provenance(current),
       qualification: direction === null ? "unknown" : "conditional-device-translation",
       angularErrorRad: null, walkingHeadingRad: null, walkingState: "unknown", acquisitionFreshness: "unknown" });

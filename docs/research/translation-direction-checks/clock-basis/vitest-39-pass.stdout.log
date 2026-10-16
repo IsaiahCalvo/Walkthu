@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-translation-direction
+
+
+ Test Files  1 passed (1)
+      Tests  39 passed (39)
+   Start at  14:34:54
+   Duration  920ms (transform 242ms, setup 0ms, import 330ms, tests 54ms, environment 1ms)
+

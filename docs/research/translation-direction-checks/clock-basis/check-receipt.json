@@ -1,0 +1,24 @@
+{
+  "schema": "walkthu-translation-direction-clock-basis-check/v1",
+  "prior_source_commit": "32edfa0",
+  "source_sha256": {
+    "packages/shared/src/indoor/translation-direction.ts": "5eb2a43c15b5dae3e84b952affd7e7606f76330609d7f64bd3696a6947677195",
+    "packages/shared/src/indoor/translation-direction.test.ts": "8324b7932e3b66d6b202d2e5557d4a5579e362277dba9da0dd7806117d714d6b",
+    "packages/shared/src/indoor/translation-direction.LICENSE": "0ae4e8a8ae1d8f1e0026ebc8b471dabc6a01ba23ba5efb2cde2d54af388eba70"
+  },
+  "change": "sourceIntervalMs renamed clockIntervalMs; intervalBasis preserves raw endpoint declared semantics; unknown acquisition freshness retained",
+  "command": "timeout --kill-after=3s 60s /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node /workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs run src/indoor/translation-direction.test.ts --maxWorkers=1",
+  "cwd": "/workspace/scratch/indoor-translation-direction",
+  "exit_code": 0,
+  "tests_passed": 39,
+  "tests_failed": 0,
+  "framework_reported_duration_ms": 920,
+  "framework_reported_tests_ms": 54,
+  "actual_shell_wall_elapsed_s": null,
+  "stdout_stderr_file": "vitest-39-pass.stdout.log",
+  "stdout_stderr_sha256": "f239219dc0b8db042e482db16a8be971995fea3ee216c4c1458026d00fb6469c",
+  "test_or_typecheck_rerun_scope": "one focused39-test suite; no framework TypeScript retry, no full verify/lint",
+  "physical_or_engine_integration_executed": false,
+  "original_types_timeout_retained": "../check-receipt.json",
+  "interval_qualification": "declared endpoint clock semantics only, not acquisition accuracy"
+}
