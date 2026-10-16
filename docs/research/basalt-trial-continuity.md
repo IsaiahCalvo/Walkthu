@@ -135,3 +135,24 @@ For the next actual build use the same command above, replacing the plan filenam
 with `continuity-build-plan-resource-v2.json` and its SHA with `78a9faf9...b45d6e`.
 No numeric/source/case/timing budget or provider rule changes accompany the
 resource guard. Actual build/replay outcomes remain pending.
+
+
+First guarded build actually failed in 27.030106764s before the baseline link or
+estimator compilation. SDK verification and unit14 preprocessing succeeded, then
+the strict dependency guard found one undeclared original magic_enum.hpp header.
+All source guards matched, owned processes were absent and OOM counters stayed
+zero. Conservative peak was 10,383,441,920B, below the 15GiB guard. Failure
+receipt `0518743c742e399c427010887e44573b2adecef7ab1a59832eb00569c2ac173d`
+and publication `fccd3d243a1758ec084d52a9b369cf582134d51fd1574046c00df6b4c21434c6`
+retain all stage denominators and resource samples.
+
+The mechanical correction admits that one exact original header after checking
+its 62,271 bytes against the already cached, original source-pinned magic_enum
+v0.9.7 archive member. All dependencies in the WHOLE fresh unit14 depfile now
+match the amended manifest, rather than discovering one missing header per
+retry. No compiler, numerical, dataset, geometry, gate, scope or budget change.
+All seven Python files parse. The corrected next plan is
+`/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-closure-v3.json`,
+SHA256 `6e6fed1d0a7d673d2ee6e42716a3beac21f7c22a3509740065d5926db596bf9c`.
+Earlier plans and the failed build are retained. A fresh output UUID and this
+SHA are required; source preparation remains the same exact final-v1 bytes.

@@ -1,5 +1,5 @@
 {
-  "status": "artifact-and-public-replay-unexecuted; collector38-syntax-and-resource9-controls-passed",
+  "status": "initial-build-failed-before-estimator; exact-header-closure-amendment; public-replay-unexecuted",
   "prior_exact_58_controls_source": "9aad8f7e / freeze5a1d70be",
   "files": [
     {
@@ -29,8 +29,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_build.py",
-      "bytes": 8269,
-      "sha256": "674e50e63dbea5a956733a361bebac1c90f8ce4cc282b37c4359d07685bc2143"
+      "bytes": 9344,
+      "sha256": "b18789aee4015092f8897e7a062b4e84feb9b784787f2c0db91f886371317685"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_replay.py",
@@ -95,5 +95,11 @@
     "authored_assertions": 9,
     "tool_exit_code": 0,
     "estimator_run": false
+  },
+  "prior_build_failure": {
+    "elapsed_s": 27.030106763995718,
+    "reason": "undeclared-compile-dependency: magic_enum.hpp",
+    "receipt_sha256": "0518743c742e399c427010887e44573b2adecef7ab1a59832eb00569c2ac173d",
+    "estimator_executed": false
   }
 }

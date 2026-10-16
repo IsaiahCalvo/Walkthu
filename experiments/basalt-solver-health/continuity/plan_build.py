@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import tarfile
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent.parent
 MONO=Path('/workspace/scratch/basalt-geometric-residual-observer-external/mono-quality-backend-v1')
@@ -46,6 +47,16 @@ def main():
         if sha(p)!=row['depfile_sha256']or 'sqrt_keypoint_vio.h' in p.read_text():raise ValueError('cached-derived-header-exclusion')
         known[str(p)]=row['depfile_sha256'];exclusions.append(pin(p))
     if len(exclusions)!=13:raise ValueError('exact-thirteen-prior-exclusions')
+    # Mechanical dependency closure amendment: actual unit14 preflight exposed
+    # this original cached header; verify it against the already acquired tag tar.
+    magic=Path('/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include/magic_enum/magic_enum.hpp')
+    archive=Path('/workspace/scratch/basalt-runtime-external/deps/magic_enum.tar.gz')
+    magic_sha='38bef46843c8049b7dc5b3f25cc55b67b9e06ffefd1092be123bac76e6c41325'
+    if sha(archive)!='b403d3dad4ef542fdc3024fa37d3a6cedb4ad33c72e31b6d9bab89dcaf69edf7' or sha(magic)!=magic_sha:raise ValueError('original-magic-enum-closure')
+    with tarfile.open(archive,'r:gz') as handle:
+        member=handle.getmember('magic_enum-0.9.7/include/magic_enum/magic_enum.hpp')
+        if not member.isfile()or member.size!=62271 or hashlib.sha256(handle.extractfile(member).read()).hexdigest()!=magic_sha:raise ValueError('exact-cached-tag-member')
+    known[str(magic)]=magic_sha;known[str(archive)]=sha(archive)
     commands=[]
     # Original module byte identity guard, including original reactor.wasm basename.
     baseline=[v if v!=str(MONO/'build/reactor.wasm')else'@BUILD@/baseline/reactor.wasm'for v in jobs['wasm-link']]
@@ -84,7 +95,7 @@ def main():
     sources=[pin(p)for p in sorted(HERE.iterdir())if p.is_file()]+[pin(p)for p in sorted(port.rglob('*'))if p.is_file()]
     sources.extend([pin(receipt_path),pin(old_plan),pin(debug_path),pin(HERE.parent/'run_trace.py'),pin(source),pin(ROOT/'basalt-original-native-raster-480/producer.py'),pin(ROOT/'basalt-original-native-raster-480/profiles.mjs')])
     for profile in profiles.values():sources.extend([profile['calibration'],profile['config'],profile['original_summary']])
-    sources.extend(debug['sources'])
+    sources.extend(debug['sources']);sources.append(pin(ROOT/'basalt-runtime/source-pins.json'))
     tool_realpaths={str(cmd[0]):str(Path(cmd[0]).resolve())for cmd in [debug['sdk_command'],[debug['node']['path']],*[j['command']for j in commands]]}
     sources.extend(pin(p)for p in tool_realpaths.values())
     plan={'schema':'basalt-trial-continuity-build-plan-v1','tool_realpaths':tool_realpaths,'status':'frozen-before-artifact-output','whole_cap_s':900,'execution_cap_s':840,'resource_guard':{'conservative_anon_shmem_kernel_limit_bytes':15*1024**3,'disk_reserve_bytes':512*1024**2,'sample_period_s':.5,'oom_counter_delta_allowed':0,'enforcement':'terminate-only-owned-stage-group; monitored-threshold-not-OS-quota'},'new_numeric_equations':False,'GT_read':False,'prepared':str(port),'known_sha256':known,'sources':sources,'commands':commands,'profiles':profiles,'baseline_module':actual['artifacts']['reactor.wasm'],'node':debug['node'],'host':debug['host'],'sdk_command':debug['sdk_command'],'cached_exclusions':exclusions,'unaffected_WASM_objects':14,'heavy_estimator_compiles':1,'all_collector_class_definitions_recompiled':True,'replay_separate_budget_s':600,'replay_fixed_rows':1202}

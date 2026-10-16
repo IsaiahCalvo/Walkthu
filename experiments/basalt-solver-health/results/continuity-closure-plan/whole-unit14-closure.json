@@ -1,0 +1,14 @@
+{
+  "status": "all-current-fresh-unit14-dependencies-admitted",
+  "dependency_count": 46,
+  "all_exact_sha256_matched": true,
+  "missing_prior": 1,
+  "added_header": "magic_enum.hpp",
+  "archive_url": "https://codeload.github.com/Neargye/magic_enum/tar.gz/refs/tags/v0.9.7",
+  "archive_sha256": "b403d3dad4ef542fdc3024fa37d3a6cedb4ad33c72e31b6d9bab89dcaf69edf7",
+  "archive_member": "magic_enum-0.9.7/include/magic_enum/magic_enum.hpp",
+  "header_sha256": "38bef46843c8049b7dc5b3f25cc55b67b9e06ffefd1092be123bac76e6c41325",
+  "new_download": false,
+  "numerical_source_change": false,
+  "syntax_7_python_files": "passed"
+}

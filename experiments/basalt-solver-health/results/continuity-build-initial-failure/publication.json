@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-small-noncircular-publication-v1",
+  "status": "failed-before-estimator-unadmitted-header",
+  "external": "/tmp/walkthu-basalt-solver-health-external/continuity-build-8c3ece41-7c2e-4b86-8dc5-dbb7a296afed",
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 541520,
+      "sha256": "0518743c742e399c427010887e44573b2adecef7ab1a59832eb00569c2ac173d"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 12950,
+      "sha256": "5c540e662147088fa449b689434b2d0d7a7e8e07793ca61e932ea624c8a468d9"
+    },
+    {
+      "path": "sdk-verify.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "unaffected-config-header-preflight.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unit14.d",
+      "bytes": 5722,
+      "sha256": "0a312f6ee929655fc10b8bebfab46853b37b9bb5c32c41746f67a0f35daec517"
+    }
+  ]
+}
