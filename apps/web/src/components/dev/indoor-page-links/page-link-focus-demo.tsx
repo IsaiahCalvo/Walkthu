@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { ViewerToolbar, type ToolId } from "@/components/viewer/viewer-toolbar";
 import { PageLinkToolButton } from "@/components/viewer/page-links/link-icon";
 import { SheetPageLinkFocus } from "@/components/viewer/page-links/sheet-page-link-focus";
@@ -18,8 +18,13 @@ const FLOORS = Object.fromEntries(DEMO_PAGES.flatMap(page => page.physicalFloorI
   [[page.key, { id: page.physicalFloorId, label: page.physicalFloorLabel! }]] : []));
 const getSize = () => ({ width: 720, height: 480 });
 const renderPreview = (sheet: SheetEntry, miniature: boolean) => <PlanArt page={DEMO_PAGES.find(p => p.key === sheet.key)!} miniature={miniature} />;
+const readySubscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 export function PageLinkFocusDemo() {
+  // Server-rendered controls must not accept a click before their handlers hydrate.
+  const ready = useSyncExternalStore(readySubscribe, clientReady, serverReady);
   const [active, setActive] = useState(false);
   const [currentKey, setCurrentKey] = useState(DEMO_PAGES[0].key);
   const [links, setLinks] = useState(demoLinks);
@@ -42,12 +47,16 @@ export function PageLinkFocusDemo() {
   }}>
     <header className="pld-title"><h1>{active ? "Link pages" : "Sample office"}</h1>
       <span>Sample plans · session only</span>{active && <button type="button" onClick={exit}>Done</button>}</header>
-    <ViewerToolbar activeTool={tool} onToolChange={next => { setActive(false); setTool(next); }}
-      afterPin={<PageLinkToolButton active={active} onClick={() => active ? exit() : open()} />} />
+    <ViewerToolbar activeTool={tool} onToolChange={next => {
+      setActive(false);
+      // This preview has no annotation engine; the production host owns those tools.
+      setTool(next === "select" ? "select" : "pan");
+    }}
+      afterPin={<PageLinkToolButton active={active} disabled={!ready} onClick={() => active ? exit() : open()} />} />
     <div className="pld-stage">
       <div className="pld-document" aria-label="Document pages" aria-hidden={active} inert={active} data-linking={active}>
         {DEMO_PAGES.map(page => <article key={page.key}>
-          <button type="button" data-sheet-key={page.key} aria-label={`Select Page ${page.sheetNumber}`} aria-pressed={currentKey === page.key} onClick={() => setCurrentKey(page.key)}>
+          <button type="button" disabled={!ready} data-sheet-key={page.key} aria-label={`Select Page ${page.sheetNumber}`} aria-pressed={currentKey === page.key} onClick={() => setCurrentKey(page.key)}>
             <span>Page {page.sheetNumber} · {page.title}</span><PlanArt page={page} />
           </button></article>)}
       </div>

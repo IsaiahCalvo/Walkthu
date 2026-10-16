@@ -14,7 +14,7 @@ export function LinkIcon({ name, size = 18 }: { name: keyof typeof ICONS; size?:
   ...ICONS[name].map(([tag, attrs], index) => createElement(tag, { ...attrs, key: index })));
 }
 
-export function PageLinkToolButton({ active, onClick }: { active: boolean; onClick: () => void }) {
+export function PageLinkToolButton({ active, onClick, disabled = false }: { active: boolean; onClick: () => void; disabled?: boolean }) {
   return <button type="button" aria-label="Link pages" aria-pressed={active}
-    onClick={onClick} className="plf-tool"><LinkIcon name="link" /></button>;
+    onClick={onClick} disabled={disabled} className="plf-tool"><LinkIcon name="link" /></button>;
 }
