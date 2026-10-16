@@ -1,0 +1,38 @@
+{
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5s",
+    "90s",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "../../node_modules/vitest/vitest.mjs",
+    "run",
+    "src/lib/pdf-export/bake-annotations.test.ts",
+    "--maxWorkers=1",
+    "--reporter=default"
+  ],
+  "cwd": "apps/web",
+  "cap_s": 90,
+  "kill_grace_s": 5,
+  "exit_code": 0,
+  "wall_s": 16.274839203979354,
+  "source_changed": false,
+  "test_timeout_changed": false,
+  "source_snapshot_recorded_after_run": true,
+  "source_commit": "878023ae04b912e1734846167b969198b0d95074",
+  "source_inputs": {
+    "apps/web/src/lib/pdf-export/bake-annotations.test.ts": {
+      "sha256": "b7567a3c434eeb820d3c21f928168064ffc7320ea30392c9d079ae2127ad57ac",
+      "matches_source_commit": true
+    },
+    "apps/web/src/lib/pdf-export/bake-annotations.ts": {
+      "sha256": "de670c39ebcd346c29b7d103248e07397ecf648273dda7fc4a1c6f374313043f",
+      "matches_source_commit": true
+    },
+    "apps/web/vitest.config.ts": {
+      "sha256": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+      "matches_source_commit": true
+    }
+  },
+  "log_sha256": "8d340603f27a33ab663afa6e7c52e349115550feff255a28cc1e11b31e982830"
+}
