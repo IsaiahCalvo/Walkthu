@@ -1,0 +1,18 @@
+(node:283374) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ raw support dip before strict eligibility waits, resets chain then recovers only with full lineage (25.286524ms)
+✔ dip after first candidate loses persistently, fresh world required (3.61557ms)
+✔ invalid source before candidate is fatal (0.945044ms)
+✔ source clock mismatch before candidate is fatal (1.174701ms)
+✔ diagnostic fatal flag before candidate remains fatal (1.967427ms)
+✔ semantic contract required, old or fabricated flags cannot silently migrate (1.134984ms)
+✔ zero graph with high current counts cannot become candidate (3.426205ms)
+✔ binary host rejects base64; compile failure phases remain bounded and reservation released (26.178613ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 931.43686

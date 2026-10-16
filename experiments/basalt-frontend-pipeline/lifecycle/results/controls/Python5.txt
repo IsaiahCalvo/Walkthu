@@ -1,0 +1,10 @@
+test_host_exact_binary_derivation (test_prepare.Source.test_host_exact_binary_derivation) ... ok
+test_import_actual_controller_from_subfolder (test_prepare.Source.test_import_actual_controller_from_subfolder) ... ok
+test_provider_exact_mechanical_pin_and_contract (test_prepare.Source.test_provider_exact_mechanical_pin_and_contract) ... ok
+test_reactor_only_lifecycle_delta (test_prepare.Source.test_reactor_only_lifecycle_delta) ... ok
+test_reject_wrong_boundaries (test_prepare.Source.test_reject_wrong_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.075s
+
+OK

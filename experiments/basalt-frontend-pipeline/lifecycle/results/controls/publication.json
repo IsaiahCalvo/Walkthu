@@ -1,0 +1,26 @@
+{
+  "Node8.txt": {
+    "bytes": 970,
+    "sha256": "c042f6f48042078c047f23aacd54bd4d574d1b151ea6c3a277ff031e93b7927a"
+  },
+  "NodeSyntax.txt": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "Python5.txt": {
+    "bytes": 623,
+    "sha256": "17efe6c605d6adfc7ca1fa085661c22741dea69e5a9faa162f96045880fe0f7f"
+  },
+  "observation.json": {
+    "bytes": 1430,
+    "sha256": "da15866110e47f9fb11fc58efcb54cd6541555d337fac97e5b00f78bdc8cc94a"
+  },
+  "outer-stdout.txt": {
+    "bytes": 156,
+    "sha256": "a2eb3f6abe8a0cf1a9832e2dd2dca76c17ab1546f2ec5cf32e068b465a6f9d17"
+  },
+  "receipt.json": {
+    "bytes": 34688,
+    "sha256": "93612ab9335ac88a40f66bcd1154edef8db96da521812323e299958d3899960f"
+  }
+}
