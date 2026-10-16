@@ -9,6 +9,11 @@ A1=BASE/'acquisition/c57bd4dd-d6e7-4c8b-9c15-af93292b2545/receipt.json'
 A1_SHA='74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f'
 REUSE=BASE/'runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json'
 REUSE_SHA='81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8'
+CONTINUATION=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/receipt.json'
+CONTINUATION_SHA='49c5b39211398af5ef558bf6b597a00e435ef8d3a6d152b937570ea0d00394b1'
+MAVEN_PRIOR_BYTES=206207099
+MAVEN_REMAINING_BYTES=867534725
+harness=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness'
 run=BASE/'runs'/str(uuid.uuid4());run.mkdir(parents=True)
 started=time.monotonic();deadline=started+600;groups=[];children=[];proxy=None;owned_births={}
 receipt={'state':'pending','scope':'actual unchanged module+ExpoCore Java/Kotlin API compilation; C++/JNI/APK/hardware excluded','execution_cap_s':600,'cleanup_cap_s':20,'postcheck_cap_s':20,'commands':[],'extraction':[],'transport_scope':'Configured Java/Gradle repository TLS only; not OS-enforced egress. Any discovered unproxied downloader disqualifies transfer-total claim.','disk_scope':'Monitored stop thresholds, not filesystem quotas; actual post-run overshoot retained.','process_groups':groups,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
@@ -44,7 +49,7 @@ def bounded_inventory(root,max_files=20000,max_bytes=1073741824):
 def disk_check():
  remaining()
  if tree_bytes(BASE)>4294967296:raise RuntimeError('tools/Maven disk cap')
- if tree_bytes(run/'harness')>1073741824:raise RuntimeError('generated disk cap')
+ if tree_bytes(harness)>1073741824:raise RuntimeError('generated disk cap')
  if os.statvfs(BASE).f_bavail*os.statvfs(BASE).f_frsize<8589934592:raise RuntimeError('free reserve8GiB')
 def expected_root(staging):
  roots=list(staging.iterdir())
@@ -101,6 +106,18 @@ try:
   if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:raise RuntimeError('immutable source input mismatch')
  receipt['immutable_input_count']=len(frozen['inputs'])
  from transport import Transport
+ from cache_admission import verify as verify_cache,capture as capture_cache,inventory as inventory_cache
+ continuation_raw=CONTINUATION.read_bytes()
+ if hashlib.sha256(continuation_raw).hexdigest()!=CONTINUATION_SHA:raise RuntimeError('continuation prior receipt identity')
+ continuation=json.loads(continuation_raw)
+ if continuation.get('remaining_owned_members') or any(continuation.get(key) is not True for key in ['source_unchanged','sdk_unchanged','jdk_unchanged','gradle_unchanged','immutable_sources_after_unchanged']):raise RuntimeError('continuation prior incomplete')
+ manifest_raw=(HERE/'continuation-inputs.json').read_bytes();manifest=json.loads(manifest_raw)
+ if manifest['prior_receipt_sha256']!=CONTINUATION_SHA or manifest['remaining_maven_tls_bytes']!=MAVEN_REMAINING_BYTES or manifest['harness']['root']!=str(harness) or manifest['gradle_home']['root']!=str(BASE/'gradle-home'):raise RuntimeError('continuation admission context')
+ for name in ['harness','gradle_home']:
+  admitted=verify_cache(manifest[name],remaining)
+  receipt.setdefault('cache_admission',{})[name]={'root':admitted['root'],'entry_count':admitted['entry_count'],'file_bytes':admitted['file_bytes']}
+ receipt['continuation_manifest_sha256']=hashlib.sha256(manifest_raw).hexdigest();receipt['continuation_prior_receipt_sha256']=CONTINUATION_SHA
+ receipt['cumulative_maven_prior_tls_bytes']=MAVEN_PRIOR_BYTES;receipt['remaining_maven_tls_budget']=MAVEN_REMAINING_BYTES;receipt['reused_harness']=str(harness)
  import ctypes
  if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)!=0:raise RuntimeError('subreaper unavailable')
  receipt['subreaper_enabled']=True
@@ -162,18 +179,19 @@ try:
  receipt['existing_java_truststore']={'path':str(truststore),'sha256':hashlib.sha256(truststore.read_bytes()).hexdigest(),'scope':'existing managed system trust; no CA added or verification disabled'}
  save()
  environment=os.environ.copy();environment.update(JAVA_HOME=str(jdk),ANDROID_HOME=str(sdk),ANDROID_SDK_ROOT=str(sdk),GRADLE_USER_HOME=str(BASE/'gradle-home'))
- command([sys.executable,str(HERE/'prepare.py'),str(run/'harness')],'prepare',environment)
- proxy=Transport();port=proxy.start();receipt['proxy_port']=port
+ if environment['GRADLE_USER_HOME']!=manifest['gradle_home']['root']:raise RuntimeError('actual Gradle cache root mismatch')
+ receipt['prepare_reused']={'prior_receipt_sha256':CONTINUATION_SHA,'new_prepare_executed':False}
+ proxy=Transport(MAVEN_REMAINING_BYTES);port=proxy.start();receipt['proxy_port']=port
  gradle_home=BASE/'gradle-home';gradle_home.mkdir(exist_ok=True)
  # These user-home properties also apply to composite plugin builds.
  (gradle_home/'gradle.properties').write_text('org.gradle.java.installations.auto-download=false\nandroid.builder.sdkDownload=false\norg.gradle.java.installations.paths='+str(jdk)+'\nkotlin.compiler.execution.strategy=in-process\n')
  environment['JAVA_TOOL_OPTIONS']='-Djavax.net.ssl.trustStore='+str(truststore)+' -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false'
- argv=[str(gradle/'bin/gradle'),'--project-dir',str(run/'harness'),'--no-daemon','--max-workers=1',
+ argv=[str(gradle/'bin/gradle'),'--project-dir',str(harness),'--no-daemon','--max-workers=1',
   '-Djavax.net.ssl.trustStore='+str(truststore),'-Dhttps.proxyHost=127.0.0.1','-Dhttps.proxyPort='+str(port),'-Dhttp.proxyHost=127.0.0.1','-Dhttp.proxyPort='+str(port),
   '-Dhttp.nonProxyHosts=localhost|127.*','-Dorg.gradle.java.installations.auto-download=false',
   '-Pandroid.builder.sdkDownload=false',':walkthu-indoor-capture:compileDebugKotlin',':walkthu-indoor-capture:compileDebugJavaWithJavac']
  command(argv,'gradle-api-compile',environment)
- outputs=run/'harness/outputs'
+ outputs=harness/'outputs'
  required={'walkthu-indoor-capture':['IndoorCaptureView.class','WalkthuIndoorCaptureModule.class','CaptureContractsKt.class'],'expo-modules-core':['ExpoView.class','ModuleRegistryAdapter.class']}
  receipt['required_classes']={}
  for project,names in required.items():
@@ -182,11 +200,13 @@ try:
    for path in paths:
     remaining()
     if path.is_symlink() or path.stat().st_size>16777216:raise RuntimeError('compiled class path/size')
-    rows.append({'path':str(path.relative_to(run)),'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+    rows.append({'path':str(path),'logical_path_in_harness':str(path.relative_to(harness)),'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
    receipt['required_classes'][project+'/'+name]=rows
    if not rows:raise RuntimeError('actual module/Core class missing: '+project+'/'+name)
  receipt['resolved_maven_artifacts']=bounded_inventory(gradle_home/'caches/modules-2/files-2.1')
  if receipt['resolved_maven_artifacts']['file_count']==0:raise RuntimeError('resolved artifact inventory empty')
+ receipt['harness_after']=capture_cache(harness,remaining,manifest['harness']['allowed_links'])
+ receipt['resolved_cache_after']=capture_cache(gradle_home,remaining,manifest['gradle_home']['allowed_links'])
  receipt.update(state='execution-complete',exit_code=0)
 except BaseException as error:
  receipt.update(state='failed',exit_code=124 if isinstance(error,TimeoutError) else 130 if isinstance(error,InterruptedError) else 1,error_class=type(error).__name__,error=str(error))
@@ -231,6 +251,15 @@ finally:
   # Postchecks get their own bounded alarm, not a fabricated extension of execution.
   signal.signal(signal.SIGALRM,interrupted);signal.setitimer(signal.ITIMER_REAL,20)
   deadline=time.monotonic()+20
+  receipt['post_terminal_outputs']={'state':'pending','compiled_artifacts':[],'compiled_bytes':0}
+  for path in sorted(harness.rglob('*')):
+   remaining()
+   if not path.is_file() or path.is_symlink() or path.suffix not in ['.class','.jar']:continue
+   output=receipt['post_terminal_outputs'];size=path.stat().st_size
+   if len(output['compiled_artifacts'])>=10000 or output['compiled_bytes']+size>134217728:raise RuntimeError('partial output inventory bound')
+   output['compiled_bytes']+=size;output['compiled_artifacts'].append({'path':str(path.relative_to(harness)),'bytes':size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()})
+  receipt['post_terminal_outputs']['cache_metadata']=inventory_cache(BASE/'gradle-home',remaining)
+  receipt['post_terminal_outputs']['state']='complete'
   receipt['source_after']=snapshot(HERE.parent)
   receipt['source_unchanged']=receipt.get('source_before')==receipt['source_after']
   if 'sdk_before' in receipt:
@@ -238,15 +267,29 @@ finally:
    receipt['jdk_after']=snapshot(pathlib.Path(receipt['tool_paths']['jdk']));receipt['jdk_unchanged']=receipt['jdk_inputs']==receipt['jdk_after']
    receipt['gradle_after']=bounded_inventory(pathlib.Path(receipt['tool_paths']['gradle']),max_files=1000,max_bytes=536870912);receipt['gradle_unchanged']=receipt['gradle_inputs']==receipt['gradle_after']
    if not receipt['jdk_unchanged'] or not receipt['gradle_unchanged']:raise RuntimeError('cached JDK/Gradle modified')
+  if 'manifest' in locals():
+   for item in manifest['immutable_harness_inputs']:
+    path=harness/item['path'];remaining()
+    if item['kind']=='file' and (not path.is_file() or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']):raise RuntimeError('harness source/config mutated')
+    if item['kind']=='link' and (not path.is_symlink() or os.readlink(path)!=item['target']):raise RuntimeError('harness source link mutated')
+   receipt['immutable_harness_inputs_unchanged']=True
   receipt['immutable_sources_after_unchanged']=all(hashlib.sha256(pathlib.Path(item['path']).read_bytes()).hexdigest()==item['sha256'] for item in frozen['inputs']) if 'frozen' in locals() else None
   if receipt['immutable_sources_after_unchanged'] is not True:raise RuntimeError('immutable source changed/unknown')
-  receipt['base_disk_bytes']=tree_bytes(BASE);receipt['generated_disk_bytes']=tree_bytes(run/'harness')
+  receipt['base_disk_bytes']=tree_bytes(BASE);receipt['generated_disk_bytes']=tree_bytes(harness)
   if receipt['base_disk_bytes']>4294967296 or receipt['generated_disk_bytes']>1073741824:raise RuntimeError('postcheck disk cap')
   if not receipt['source_unchanged'] or ('sdk_before' in receipt and not receipt['sdk_unchanged']):raise RuntimeError('source/SDK modified')
- except BaseException as error:receipt.update(state='failed',exit_code=1,postcheck_error=type(error).__name__+':'+str(error))
+ except BaseException as error:
+  receipt.update(state='failed',exit_code=1,postcheck_error=type(error).__name__+':'+str(error))
+  if receipt.get('post_terminal_outputs',{}).get('state')=='pending':receipt['post_terminal_outputs']['state']='failed-unknown-partial-inventory'
  finally:signal.setitimer(signal.ITIMER_REAL,0)
  receipt['postcheck_elapsed_s']=time.monotonic()-post;receipt['total_elapsed_s']=time.monotonic()-started
  transport=receipt.get('transport',{})
+ receipt['cumulative_maven_preflight_tls_bytes']=MAVEN_PRIOR_BYTES+transport.get('tls_bytes_read_both_directions',0)
+ receipt['remaining_aggregate_maven_tls_bytes']=1073741824-receipt['cumulative_maven_preflight_tls_bytes']
+ receipt['cumulative_stage_b_accounted_bytes']=457359786+914852+receipt['cumulative_maven_preflight_tls_bytes']
+ receipt['cumulative_a1_b_tool_metadata_plus_b_tls_accounted_bytes']=receipt['cumulative_stage_b_accounted_bytes']+64199567+16129
+ receipt['accounting_scope']='archive/metadata body bytes plus bidirectional application TLS; not exact wire bytes, excludes CONNECT/lower-layer overhead'
+ if receipt['cumulative_maven_preflight_tls_bytes']>1073741824 or receipt['cumulative_a1_b_tool_metadata_plus_b_tls_accounted_bytes']>1610612736:receipt.update(state='failed',exit_code=1,cumulative_transfer_cap_failed=True)
  if receipt['execution_elapsed_s']>600 or receipt['cleanup_elapsed_s']>20 or receipt['postcheck_elapsed_s']>20 or members or receipt.get('cleanup_error') or receipt.get('transport_cleanup_error') or transport.get('admitted_handlers',0) or transport.get('active_connections',0) or transport.get('pending_handlers',0) or transport.get('pending_accepted_connections',0) or transport.get('accept_thread_alive',False) or transport.get('budget_exhausted'):
   receipt.update(state='failed',exit_code=1,bounds_or_cleanup_failed=True)
  if receipt['state']=='execution-complete':receipt['state']='passed'

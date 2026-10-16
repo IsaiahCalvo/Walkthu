@@ -1,0 +1,48 @@
+"""Original bounded byte identity for an existing generated harness/cache before reuse."""
+import hashlib,os,pathlib,stat
+
+def capture(root,check=lambda:None,allowed_links=None,max_entries=30000,max_bytes=2147483648):
+ root=pathlib.Path(root);allowed_links=allowed_links or {}
+ if not root.is_dir() or root.is_symlink():raise ValueError('cache root required')
+ rows=[];total=0
+ for path in sorted(root.rglob('*')):
+  check();relative=str(path.relative_to(root));before=path.lstat()
+  if len(rows)>=max_entries:raise ValueError('cache entry bound')
+  if stat.S_ISLNK(before.st_mode):
+   target=os.readlink(path)
+   if allowed_links.get(relative)!=target:raise ValueError('cache link not explicitly admitted')
+   rows.append({'path':relative,'kind':'link','target':target})
+  elif stat.S_ISDIR(before.st_mode):rows.append({'path':relative,'kind':'directory'})
+  elif stat.S_ISREG(before.st_mode):
+   total+=before.st_size
+   if total>max_bytes:raise ValueError('cache byte bound')
+   digest=hashlib.sha256();count=0
+   with path.open('rb') as stream:
+    while True:
+     check();chunk=stream.read(65536)
+     if not chunk:break
+     count+=len(chunk)
+     if count>before.st_size:raise ValueError('cache changed while reading')
+     digest.update(chunk)
+   after=path.lstat()
+   if count!=before.st_size or (before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_ino,after.st_size,after.st_mtime_ns):raise ValueError('cache changed while reading')
+   rows.append({'path':relative,'kind':'file','bytes':count,'sha256':digest.hexdigest()})
+  else:raise ValueError('special cache entry')
+ return {'root':str(root),'entries':rows,'entry_count':len(rows),'file_bytes':total,'allowed_links':dict(allowed_links)}
+
+def verify(expected,check=lambda:None):
+ actual=capture(expected['root'],check,expected.get('allowed_links'))
+ if actual!=expected:raise ValueError('existing cache identity changed')
+ return actual
+
+def inventory(root,check=lambda:None,max_entries=30000):
+ """Post-terminal metadata only, preserving unknown byte identity for changed cache outputs."""
+ root=pathlib.Path(root);rows=[];total=0
+ if not root.is_dir() or root.is_symlink():raise ValueError('cache inventory root required')
+ for path in sorted(root.rglob('*')):
+  check();value=path.lstat()
+  if len(rows)>=max_entries:raise ValueError('cache inventory entry cap')
+  kind='link' if stat.S_ISLNK(value.st_mode) else 'directory' if stat.S_ISDIR(value.st_mode) else 'file' if stat.S_ISREG(value.st_mode) else 'special'
+  rows.append({'path':str(path.relative_to(root)),'kind':kind,'bytes':value.st_size if kind=='file' else None,'sha256':None})
+  if kind=='file':total+=value.st_size
+ return {'root':str(root),'qualification':'metadata only; changed output byte identity unknown, not future cache admission','entry_count':len(rows),'file_bytes':total,'entries':rows}
