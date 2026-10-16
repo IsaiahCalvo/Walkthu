@@ -13,7 +13,37 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Active Goal implementation checkpoint — 2026-10-16
+## Current execution checkpoint — 2026-10-16 10:55 UTC
+
+The Goal remains active. The actual viewer has page linking, explicit physical
+level bindings and bounded device-local recording archives. Seven current
+browser functional scenarios passed, but their strict supervisor failed on an
+adopted process before bounded cleanup; preserve that failure. No broad hardware
+qualification or current full application gate pass is claimed.
+
+- The real incremental graph observer now completes 2,361 case packets across
+  native, Node and Chromium, with all 35 comparisons passing. Empty vision can
+  still produce converged states with zero landmarks; qualification stays zero.
+- Combined verification V4 is actually running on source `084a98d` with one
+  worker. Lint and 235 shared tests passed. Three PostgreSQL files have reported
+  failed cases; detailed terminal errors are still pending. Do not classify
+  those failures or change protected application sources before the run ends.
+  See `docs/research/indoor-final-integration/motion-integrated-gate-v4.json`.
+- The four original V3 failed cases passed their separate focused repair check.
+  That does not establish a full V4 pass. A coherent database-fixture proposal
+  is being prepared separately, pending the actual V4 errors.
+- OpenVINS and native frontend stages produced real binaries but failed
+  dependency admission. Separate post-build metadata methods are source-reviewed;
+  their controls, fresh artifact checks and subsequent jobs are held until the
+  V4 CPU lease ends. Never rewrite the original failed receipts as successes.
+- A separate causal 20 Hz activity adapter and camera metadata investigation are
+  source-only lanes. Still-photo EXIF cannot establish video intrinsics, native
+  acquisition clocks or camera/IMU extrinsics. No phone walk or publish is needed.
+
+The sections below retain earlier checkpoints and their evidence limits; newer
+terminal receipts and the latest dated additions supersede earlier counts.
+
+## Earlier implementation checkpoint — 2026-10-16
 
 Actual viewer page linking and device-local persistence remain implemented and
 browser tested. The usable cross-device tracking Goal is still active; no new
