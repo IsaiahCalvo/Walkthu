@@ -58,6 +58,21 @@ describe("archive consumer hook and local export leaf", () => {
     } finally { if (descriptor) Object.defineProperty(globalThis, "indexedDB", descriptor); }
   });
 
+  it("teardown aborts an old picker grant and cannot download or tail-export after read-only scope change", async () => {
+    let grant!: (value: { createWritable(): Promise<{ write(): Promise<void>; close(): Promise<void>; abort(): Promise<void> }> }) => void;
+    const pick = vi.fn(() => new Promise<{ createWritable(): Promise<{ write(): Promise<void>; close(): Promise<void>; abort(): Promise<void> }> }>(done => { grant = done; }));
+    vi.stubGlobal("showSaveFilePicker", pick);
+    const journal = new IndoorSessionJournal("export-owner"); const view = render(<Consumer journal={journal} />);
+    let run!: Promise<void>;
+    act(() => { run = latest.exportLocal(undefined, fallback); });
+    expect(pick).toHaveBeenCalledOnce();
+    view.rerender(<Consumer journal={journal} access={{ ...scope, readOnly: true }} />);
+    const sink = { write: vi.fn(async () => {}), close: vi.fn(async () => {}), abort: vi.fn(async () => {}) };
+    await act(async () => { grant({ createWritable: async () => sink }); await run; });
+    expect(sink.abort).toHaveBeenCalledOnce(); expect(sink.write).not.toHaveBeenCalled(); expect(sink.close).not.toHaveBeenCalled();
+    expect(fallback).not.toHaveBeenCalled();
+  });
+
   it("metadata selection after reload never replays old engine pose or writes old sessions", async () => {
     const db = await openSessionArchive(indexedDB); await db.create({ ...scope, sessionId: "previous" }, "authored-writer"); db.dispose();
     const journal = new IndoorSessionJournal("fresh-engine-session"); render(<Consumer journal={journal} />);

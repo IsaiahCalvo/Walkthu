@@ -80,6 +80,8 @@ describe("bounded browser-local durable archive (authored IndexedDB protocol, no
     const db = await openSessionArchive(new IDBFactory()); const broken = { ...db, commit: async () => { throw new ArchiveError(reason); } };
     const w = new SessionArchiveWriter(key, "one"); w.attach(Promise.resolve(broken)); offer(w, new IndoorSessionJournal(key.sessionId), 1);
     await expect(w.close()).rejects.toMatchObject({ reason }); expect(w.snapshot()).toMatchObject({ phase: "failed", reason });
+    w.offer({ sequence: 2, serialized: null, bytes: 0, reason: "serialization-failure" });
+    expect(w.snapshot().reason).toBe(reason);
     expect((await db.metadata(key)).footer).toBe("open"); db.dispose();
   });
 

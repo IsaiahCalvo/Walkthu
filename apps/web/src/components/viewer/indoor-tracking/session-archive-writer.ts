@@ -52,7 +52,7 @@ export class SessionArchiveWriter {
   private admitPending() { if (this.pendingGap && this.push(this.pendingGap)) this.pendingGap = null; }
   offer(attempt: IndoorJournalAttempt) {
     if (this.stopped) {
-      this.failure = "interrupted";
+      this.failure ??= "interrupted";
       if (Number.isSafeInteger(attempt?.sequence) && attempt.sequence > this.offered) this.offered = attempt.sequence;
       this.notify(); return;
     }
