@@ -4,6 +4,8 @@
 #include <basalt/optical_flow/frame_to_frame_optical_flow.h>
 #include <tbb/global_control.h>
 #include <array>
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <limits>
 using Json=nlohmann::json;
