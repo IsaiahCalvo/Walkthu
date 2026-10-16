@@ -15,12 +15,12 @@ export function AuthoredOriginalFlowSelfTest(props:{onClose():void;onResult?(sta
  useLayoutEffect(()=>{latest.current=props;},[props]);
  useEffect(()=>{
   if(++owners>Number.MAX_SAFE_INTEGER)throw Error('authored-flow-owner-overflow');
-  const context='authored-original-flow-'+owners,previous=pendingRetirement.current;let live=true,check:ReturnType<typeof createAuthoredOriginalFlowCheck>|null=null;
+  const context='authored-original-flow-'+owners,previous=pendingRetirement.current;let live=true,cancelled=false,check:ReturnType<typeof createAuthoredOriginalFlowCheck>|null=null;
   const publish=(value:AuthoredFlowState)=>{if(!live)return;setState(value);try{latest.current.onResult?.(value);}catch{}};
-  const close=async()=>{await check?.retire();};const exit=async()=>{await close();if(live)latest.current.onClose();};cancel.current=exit;
+  const close=async()=>{cancelled=true;if(!check&&live)publish({...initialAuthoredFlowState(),phase:'cancelled',reason:'retired-before-start'});await check?.retire();};const exit=async()=>{await close();if(live)latest.current.onClose();};cancel.current=exit;
   const start=async()=>{
    try{
-    await previous;if(!live)return;
+    await previous;if(!live||cancelled)return;if(AppState.currentState!=='active'){publish({...initialAuthoredFlowState(),phase:'cancelled',reason:'app-not-active'});return;}
     if(Platform.OS!=='android'){publish({...initialAuthoredFlowState(),phase:'failed',reason:'android-new-assets-required'});return;}
     const assetFactory=getOriginalFlowAssetFactory();if(!assetFactory){publish({...initialAuthoredFlowState(),phase:'failed',reason:'new-original-flow-assets-unavailable'});return;}
     check=createAuthoredOriginalFlowCheck({assetFactory,context,createFixture:createAuthoredNativeFlowCase,onChange:publish,mountHost:value=>{if(live)setHost({key:context,...value});},unmountHost:()=>setHost(current=>current?.key===context?null:current)});
