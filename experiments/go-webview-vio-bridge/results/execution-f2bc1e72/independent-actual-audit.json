@@ -1,0 +1,150 @@
+{
+  "schema": "walkthu-go-webview-vio-bridge-original-actual-failure-review-v1",
+  "status": "verified-controls-functionally-pass-browser-and-strict-cleanup-failed",
+  "audit_passed": true,
+  "publication_sha256": "0fdcac16a02d3c091149221fae597be53bab8c99ba4358ffa5ccde32c21093f7",
+  "original_source_freeze_sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+  "actual_controls": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "primary_receipt_lower_bound_s": 1.7584509370062733,
+    "outer_process_duration_independently_retained": false
+  },
+  "browser": {
+    "status": "failed",
+    "native_command_actual_exit": 1,
+    "primary_receipt_lower_bound_s": 11.609411167009966,
+    "cap_s": 60,
+    "nominal_expected_frames": 3,
+    "nominal_completed_frame_count": null,
+    "failed_transaction_ordinal": null,
+    "partial_transport_receipt_frontend_rpc_completion_counts": null,
+    "empty_expected_frames": 1,
+    "empty_status": "not-executed",
+    "frozen_expected_frames": 2,
+    "frozen_status": "not-executed",
+    "all_expected_frames": 6,
+    "browser_version": "147.0.7727.15",
+    "generated_bundle_sha256": "8d3dd8a643c77a1f1adba059a1efcdb64da79e14c31a1e481b0778470bcd8dfc"
+  },
+  "strictcleanup_status": "failed-group-present",
+  "original_saved_live_count": 0,
+  "original_saved_zombie_count": 1,
+  "current_numeric_group_observation": [
+    {
+      "pid": 214094,
+      "state": "Z",
+      "ppid": 1,
+      "group": 214085
+    }
+  ],
+  "original_failure_not_relabelled": true,
+  "source_runtime_guards": "reported-passed-by-exact-frozen-execution",
+  "actual_module_or_old_native_artifacts_rehashed": false,
+  "native_qualified_positions": 0,
+  "check_count": 23,
+  "checks": [
+    {
+      "check": "exact original7-leaf publication",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/browser-stdout.txt",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/browser-supervisor.json",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/browser.json",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/controls-stdout.txt",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/controls-supervisor.json",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/post-attempt-owned-groups.json",
+      "passed": true
+    },
+    {
+      "check": "exact saved record experiments/go-webview-vio-bridge/results/execution-f2bc1e72/report.md",
+      "passed": true
+    },
+    {
+      "check": "actual12 pure controls retained",
+      "passed": true
+    },
+    {
+      "check": "control primary lowerbound only",
+      "passed": true
+    },
+    {
+      "check": "sourcefreeze exact both commands",
+      "passed": true
+    },
+    {
+      "check": "actual nominal deadline failure",
+      "passed": true
+    },
+    {
+      "check": "strictcleanupfailure retained",
+      "passed": true
+    },
+    {
+      "check": "all6 denominators intact with laterunexecuted",
+      "passed": true
+    },
+    {
+      "check": "partial ordinal and counts actually absent",
+      "passed": true
+    },
+    {
+      "check": "browserclose andsourcepostguardsreported",
+      "passed": true
+    },
+    {
+      "check": "savedownedgroup0live/zombie distinction",
+      "passed": true
+    },
+    {
+      "check": "no physicalpromotion",
+      "passed": true
+    },
+    {
+      "check": "retained child stdout hash controls",
+      "passed": true
+    },
+    {
+      "check": "retained child stdout hash browser",
+      "passed": true
+    },
+    {
+      "check": "newgeneratedJS artifact hash only",
+      "passed": true
+    },
+    {
+      "check": "browser primary lowerbound under60butfailed",
+      "passed": true
+    },
+    {
+      "check": "current0live original numericgroups",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "No controls/browser/module/candidate rerun, packet/pose/image rows or old native/module/runtime artifact closure read. Only7small published records and108335B newbundle hashed.",
+    "Original post-publication stdout observations appear in report/tool transcript but were not persisted as raw supervisor terminalstdout files in these7leaves. Independent external process wall durations absent; primary receipts are lowerbounds. Do not claim independently certified wholeattempt caps.",
+    "Pure12-control functionalpass is distinct from actualChromium transaction failure and strictcleanupfailure. No completedframe or successful end-to-end pipeline counts can be inferred.",
+    "Worker/modulecreation was reached per frozen controlflow before transaction loop, but failed transaction internal stage, ordinal, backendrawconsumption and partialfrontendcounts remain unknown.",
+    "Savedzombie/PPID1 cannot be reaped by sibling; later no-live observation cannot retroactively turn originalstrictgroupabsence into pass. Current process scan uses originalnumericgroups only, not universal ownership attestation.",
+    "No actualphone/ExpoGo/WKWebView/camera or sensor clock/realcalibration/motionqualification. Synthetic source_valid role does not grant physicalauthority.",
+    "Any diagnostic subreaper/telemetry follow-up requires separate frozen source/lease and retains this failure and unchanged1000msdeadline."
+  ]
+}

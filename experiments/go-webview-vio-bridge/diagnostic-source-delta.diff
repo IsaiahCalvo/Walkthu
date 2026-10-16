@@ -1,0 +1,288 @@
+--- browser-entry.mjs
++++ diagnostic-entry.mjs
+@@ -1,26 +1,37 @@
+ // Original MIT. Authored Chromium plumbing probe only; not an Expo/WKWebView substitute.
+ import { VisualFeatureTracker } from '../visual-features/tracker.js';
+ import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
+-export async function createEndpoint({ hostSource, moduleBase64, files, sessionId, epoch }) {
++export async function createEndpoint({ hostSource, moduleBase64, files, sessionId, epoch, caseName }) {
+   if (!sessionId.startsWith('authored-') || !epoch.startsWith('epoch-')) throw Error('authored-probe-only');
+-  const loop = `let session;self.onmessage=async e=>{const {id,kind,payload}=e.data;try{let result;if(kind==='init'){session=await WalkthuBasaltReactor.create(payload);result={ready:true}}else{result=session.call(payload)}postMessage({id,result})}catch(error){postMessage({id,error:String(error.message||error)})}};`;
++  let transaction = null;
++  const trace = (stage, fields = {}) => parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
++    event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
++      nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*');
++  const loop = `let session;self.onmessage=async e=>{const {id,kind,payload,transaction}=e.data;
++    const report=(stage,status=null)=>postMessage({trace:{stage,id,transaction,action:kind==='init'?'init':payload.action,status,nowMs:performance.now(),timeOrigin:performance.timeOrigin}});
++    report('worker-rpc-begin');try{let result;if(kind==='init'){session=await WalkthuBasaltReactor.create(payload);result={ready:true}}else{result=session.call(payload)}
++    report('worker-rpc-end',result.status||'ready');postMessage({id,result})}catch(error){report('worker-rpc-end','error');postMessage({id,error:String(error.message||error)})}};`;
++
+   const url = URL.createObjectURL(new Blob([hostSource, '\n', loop], { type: 'text/javascript' }));
+   const worker = new Worker(url); let pending = null, next = 0, retired = false;
+   function close() {
+-    retired = true; worker.terminate(); URL.revokeObjectURL(url);
++    trace('endpoint-retired'); retired = true; worker.terminate(); URL.revokeObjectURL(url);
+     if (pending) { clearTimeout(pending.timer); pending.reject(Error('worker-retired')); pending = null; }
+   }
+-  worker.onerror = () => close();
++  worker.onerror = () => { trace('worker-error', { status: 'error' }); close(); };
+   worker.onmessage = ({ data }) => {
++    if (data.trace) { const t = data.trace; trace(t.stage, { transaction: t.transaction, rpc: t.id, action: t.action, status: t.status, realm: 'worker', nowMs: t.nowMs, timeOrigin: t.timeOrigin }); return; }
+     if (!pending || data.id !== pending.id) { close(); return; }
+     const item = pending; pending = null; clearTimeout(item.timer);
++    trace('rpc-returned', { rpc: item.id, action: item.action, status: data.error ? 'error' : data.result.status || 'ready' });
+     if (data.error) { item.reject(Error(data.error)); close(); } else item.resolve(data.result);
+   };
+   function rpc(kind, payload) {
+     if (retired || pending) return Promise.reject(Error('worker-closed-or-busy'));
+     return new Promise((resolve, reject) => {
+       const id = next++, timer = setTimeout(() => close(), kind === 'init' ? 5000 : 900);
+-      pending = { id, resolve, reject, timer }; worker.postMessage({ id, kind, payload });
++      const action = kind === 'init' ? 'init' : payload.action;
++      pending = { id, resolve, reject, timer, action }; trace('rpc-dispatched', { rpc: id, action }); worker.postMessage({ id, kind, payload, transaction });
+     });
+   }
+   const tracker = new VisualFeatureTracker(), adapter = new FeatureObservationAdapter({ streamId: sessionId });
+@@ -35,7 +46,7 @@
+     if (created.status !== 'created') throw Error('actual-reactor-not-created'); handle = created.handle;
+     const receiver = globalThis.GoWebViewVioBridge.createReceiver({ sessionId, epoch,
+       nowReceiptClock: () => ({ id: 'iframe-receipt', epoch, value: performance.now(), unit: 'ms', semantics: 'receipt-only', mappedSessionMs: null, mappingErrorMs: null }),
+-      postReceipt: text => { totals.transportReceipts++; parent.postMessage(text, '*'); },
++      postReceipt: text => { totals.transportReceipts++; trace('transport-ack-posted'); parent.postMessage(text, '*'); },
+       process: async (frame, records) => {
+         // This conversion exists ONLY for an explicit authored fixture. Raw clocks stay in records.
+         // Production unknown/double clocks are not converted or passed into this ns-only ABI.
+@@ -55,11 +66,13 @@
+           const out = await call({ action: 'imu', source_ns, accel: signals.acceleration, gyro: signals.gyroscope });
+           if (out.status !== 'accepted-imu') throw Error('actual-imu-not-accepted');
+         }
++        transaction = frame.ordinal; trace('jsfeat-begin');
+         const result = tracker.accept({ frameId: 'authored-pixel-stream', epoch, imageTransformId: 'authored-packed-identity',
+           width: frame.width, height: frame.height, format: 'gray8', data: globalThis.GoWebViewVioBridge.decodeGray8(frame),
+           receiptClock: { id: 'synthetic-frontend-envelope', epoch, value: frame.ordinal * 50, unit: 'ms' },
+           presentationClock: null, mediaClock: null, captureClock: null, nativeFrameId: null });
+         const observations = adapter.accept(result).observations.map(p => [p.featureId, p.x, p.y]);
++        trace('jsfeat-end', { status: result.state });
+         totals.frontendStates.push({ state: result.state, reason: result.reason, observations: observations.length });
+         // The real mono ABI accepts one current camera entry; no right image is invented.
+         const camera = await call({ action: 'camera', source_ns: frame.sourceClock.value, capture_id: frame.readbackId,
+@@ -68,7 +81,7 @@
+         const output = await call({ action: 'pump' });
+         if (output.status !== 'emitted' || output.native_qualified_position !== false || output.metric_pose !== null ||
+           output.diagnostic_output?.native_qualified_position !== false) throw Error('actual-emission-contract');
+-        totals.emitted++; totals.frames++;
++        trace('pump-emitted', { status: output.status }); totals.emitted++; totals.frames++;
+         // Actual raw-pop watermark, independently from accepted-imu ingestion. No invented complete consumption.
+         const watermark = BigInt(output.consumed_imu_ns);
+         return { frontendProcessed: true, consumedImuOrdinals: records.filter(r => BigInt(r.sourceClock.value) <= watermark).map(r => r.ordinal) };
+@@ -77,11 +90,12 @@
+     const listener = async event => {
+       if (event.source !== parent || typeof event.data !== 'string') return;
+       try {
++        const packet = JSON.parse(event.data); transaction = packet.sequence; trace('iframe-string-received');
+         const completion = await receiver.receive(event.data), c = JSON.parse(completion);
+         totals.completions++; totals.backendConsumedRecords += c.consumedImuOrdinals.length;
+         totals.backendUnknownRecords += c.consumptionUnknownOrdinals.length;
+-        parent.postMessage(completion, '*');
+-      } catch (error) { parent.postMessage(JSON.stringify({ kind: 'probe-error', reason: String(error.message || error) }), '*'); receiver.close(); close(); }
++        trace('frontend-completion-posted'); parent.postMessage(completion, '*');
++      } catch (error) { trace('endpoint-error', { status: 'error' }); parent.postMessage(JSON.stringify({ kind: 'probe-error', reason: String(error.message || error) }), '*'); receiver.close(); close(); }
+     };
+     addEventListener('message', listener);
+     return { totals, retire() { removeEventListener('message', listener); receiver.close(); close(); }, async dispose() {
+--- browser-run.cjs
++++ diagnostic-run.cjs
+@@ -1,6 +1,7 @@
+ // Original MIT. FUTURE LEASE ONLY. A real Chromium iframe/Worker + unchanged JSfeat/Basalt smoke check.
+ 'use strict';
+ const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
++const { createLedger } = require('./trace.cjs');
+ const HERE = __dirname;
+ if (HERE !== '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge') throw Error('reviewed-isolated-execution-tree-required');
+ const digest = b => crypto.createHash('sha256').update(b).digest('hex');
+@@ -24,14 +25,16 @@
+     expectedFrames: 6, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
+   const save = () => fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2) + '\n'); save();
+   let browser, pins, activeCase = null;
++  const ledger = createLedger(), tracePath = path.join(folder, 'trace.jsonl');
++  let traceFailure = null;
+   try {
+-    const freeze = read(path.join(HERE, 'source-pins.json'), 262144);
++    const freeze = read(path.join(HERE, 'diagnostic-pins.json'), 262144);
+     if (digest(freeze) !== process.argv[3]) throw Error('reviewed-freeze-required');
+     result.freezeSha256 = process.argv[3]; pins = JSON.parse(freeze); verify(pins);
+     const tmp = path.join(folder, 'browser-tmp'); fs.mkdirSync(tmp); process.env.TMPDIR = tmp;
+     const { chromium } = require('/workspace/Survey/node_modules/playwright');
+     const esbuild = require('/workspace/Walkthu/node_modules/esbuild');
+-    const bundled = esbuild.buildSync({ entryPoints: [path.join(HERE, 'browser-entry.mjs')], bundle: true, write: false,
++    const bundled = esbuild.buildSync({ entryPoints: [path.join(HERE, 'diagnostic-entry.mjs')], bundle: true, write: false,
+       format: 'iife', globalName: 'GoBridgeProbe', target: 'es2022', legalComments: 'inline' }).outputFiles[0].contents;
+     if (bundled.length > 1024 * 1024) throw Error('frontend-bundle-cap');
+     fs.writeFileSync(path.join(folder, 'frontend.js'), bundled);
+@@ -54,6 +57,12 @@
+     const scripts = [read(path.resolve(HERE, '../go-vio-runtime/contract.cjs'), 65536).toString(), read(path.join(HERE, 'bridge.cjs'), 65536).toString(), Buffer.from(bundled).toString()];
+     browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
+     const page = await browser.newPage(); let requests = 0; const errors = [];
++    await page.exposeFunction('__bridgeTrace', raw => {
++      try {
++        const event = ledger.accept(raw); fs.appendFileSync(tracePath, JSON.stringify(event) + '\n');
++        const c = result.cases[event.case]; c.progress = ledger.snapshot(); c.lastTransaction = event.transaction; c.lastStage = event.stage; save();
++      } catch (error) { traceFailure = String(error.message || error); throw error; }
++    });
+     await page.route('**/*', route => { requests++; return route.abort(); });
+     page.on('pageerror', e => errors.push(String(e.message).slice(0, 300)));
+     await page.setContent('<!doctype html><meta charset="utf-8"><title>Authored local bridge check</title>');
+@@ -64,29 +73,35 @@
+       const aggregate = await page.evaluate(async ({ name, scripts, host, moduleBase64, files }) => {
+         const iframe = document.createElement('iframe'); iframe.src = 'about:blank';
+         let endpoint, sender, pending = null, timer, onmessage;
++        let transaction = null;
++        const trace = (stage, fields = {}) => window.__bridgeTrace({ case: name, stage, transaction, rpc: null, action: null, status: null,
++          realm: 'page', nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields });
++        await trace('case-start');
+         try {
+         await new Promise(resolve => { iframe.onload = resolve; document.body.append(iframe); });
+         for (const source of scripts) { const element = iframe.contentDocument.createElement('script'); element.textContent = source; iframe.contentDocument.head.append(element); }
+         const sessionId = 'authored-' + name, epoch = 'epoch-' + name;
+-        endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ hostSource: host, moduleBase64, files, sessionId, epoch });
+         sender = GoWebViewVioBridge.createSender({ sessionId, epoch, nowMs: () => performance.now(),
+-          postText: text => iframe.contentWindow.postMessage(text, '*') });
++          postText: text => { void trace('string-post-begin'); iframe.contentWindow.postMessage(text, '*'); void trace('string-post-end'); } });
+         onmessage = event => {
+           if (event.source !== iframe.contentWindow || typeof event.data !== 'string') return;
+           try {
+-            const kind = JSON.parse(event.data).kind;
+-            if (kind === 'go-vio-bridge-ack-v1') sender.acknowledge(event.data);
++            const message = JSON.parse(event.data), kind = message.kind;
++            if (kind === 'probe-trace-v1') { void window.__bridgeTrace(message.event); return; }
++            if (kind === 'go-vio-bridge-ack-v1') { void trace('transport-ack-received'); sender.acknowledge(event.data); }
+             else if (kind === 'go-vio-bridge-completion-v1') {
+-              const c = sender.complete(event.data); const p = pending; pending = null; clearTimeout(timer); p.resolve(c);
++              void trace('frontend-completion-received'); const c = sender.complete(event.data); const p = pending; pending = null; clearTimeout(timer); p.resolve(c);
+             } else throw Error('endpoint-failure');
+           } catch (error) { if (pending) { pending.reject(error); pending = null; clearTimeout(timer); } sender.close(); }
+         };
+         addEventListener('message', onmessage);
++        endpoint = await iframe.contentWindow.GoBridgeProbe.createEndpoint({ hostSource: host, moduleBase64, files, sessionId, epoch, caseName: name });
+         let ordinal = 0, previousNs = 970000000n;
+         const clock = value => ({ id: 'authored-ns', epoch, value, unit: 'ns', semantics: 'acquisition', mappedSessionMs: null, mappingErrorMs: null });
+         const receipt = () => ({ id: 'authored-receipt', epoch, value: performance.now(), unit: 'ms', semantics: 'receipt-only', mappedSessionMs: null, mappingErrorMs: null });
+         const count = name === 'nominal' ? 3 : name === 'empty' ? 1 : 2;
+           for (let sequence = 0; sequence < count; sequence++) {
++            transaction = sequence;
+             const data = new Uint8Array(320 * 240), shift = name === 'nominal' ? sequence : 0;
+             for (let y = 0; y < 240; y++) for (let x = 0; x < 320; x++) {
+               let h = Math.imul(x - shift + 400, 374761393) ^ Math.imul(y + 20, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
+@@ -106,7 +121,7 @@
+                 pixelTransform: null, calibration: null, captureQualification: 'unknown' },
+               imu: { kind: 'vio-imu-input-v1', sessionId, epoch, sequence, records } };
+             await new Promise((resolve, reject) => { pending = { resolve, reject }; timer = setTimeout(() => {
+-              sender.close(); endpoint.retire(); pending = null; reject(Error('bridge-transaction-timeout-reset-required'));
++              void trace('transaction-timeout', { status: 'error' }); sender.close(); endpoint.retire(); pending = null; reject(Error('bridge-transaction-timeout-reset-required'));
+             }, 1001); try { sender.send(packet); } catch (e) { clearTimeout(timer); pending = null; reject(e); } });
+           }
+           const out = JSON.parse(JSON.stringify(endpoint.totals));
+@@ -114,22 +129,25 @@
+           if (name === 'nominal' && out.frontendStates.map(v => v.state).join(',') !== 'seeded,tracked,tracked') throw Error('nominal-frontend-control');
+           if (name === 'empty' && out.frontendStates[0].observations !== 0) throw Error('empty-control');
+           if (name === 'frozen' && out.frontendStates[1].reason !== 'repeated-pixels-capture-freshness-unknown') throw Error('frozen-control');
+-          return out;
+-        } finally { clearTimeout(timer); if (onmessage) removeEventListener('message', onmessage); sender?.close();
+-          try { if (endpoint) await endpoint.dispose(); } finally { iframe.remove(); } }
++          await trace('case-end'); return out;
++        } finally { clearTimeout(timer); sender?.close();
++          try { if (endpoint) await endpoint.dispose(); } finally {
++            await new Promise(resolve => setTimeout(resolve, 0));
++            if (onmessage) removeEventListener('message', onmessage); iframe.remove();
++          } }
+       }, { name, scripts, host, moduleBase64: module.toString('base64'), files });
+-      result.cases[name] = { expectedFrames: result.cases[name].expectedFrames, status: 'passed', ...aggregate }; activeCase = null; save();
++      result.cases[name] = { ...result.cases[name], status: 'passed', ...aggregate }; activeCase = null; save();
+     }
+     result.networkRequests = requests; result.pageErrors = errors;
+-    if (requests || errors.length) throw Error('offline-page-integrity'); verify(pins);
++    if (requests || errors.length || traceFailure) throw Error('offline-page-or-trace-integrity'); verify(pins);
+     result.status = 'passed';
+   } catch (error) { result.status = 'failed'; result.reason = String(error.message || error).slice(0, 400);
+     if (activeCase) Object.assign(result.cases[activeCase], { status: 'failed', reason: result.reason });
+   } finally {
+     try { if (browser) await browser.close(); result.browserClosed = true; } catch (e) { result.status = 'failed'; result.cleanupError = String(e.message).slice(0, 300); }
+-    try { if (pins) { if (digest(read(path.join(HERE, 'source-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed'; } else result.finalGuards = 'not-loaded'; }
++    try { if (pins) { if (digest(read(path.join(HERE, 'diagnostic-pins.json'), 262144)) !== process.argv[3]) throw Error('post-freeze-mismatch'); verify(pins); result.finalGuards = 'passed'; } else result.finalGuards = 'not-loaded'; }
+     catch (e) { result.status = 'failed'; result.finalGuards = 'failed'; result.guardError = String(e.message).slice(0, 300); }
+-    save();
++    result.trace = { ...ledger.snapshot(), failure: traceFailure, instrumentationMayPerturbTiming: true }; save();
+   }
+   if (result.status !== 'passed') throw Error(result.reason || result.cleanupError || result.guardError || 'browser-attempt-failed');
+ }
+--- supervise.py
++++ diagnostic-supervise.py
+@@ -24,11 +24,14 @@
+     cap = 10 if action == 'controls' else 60
+     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
+         raise ValueError('no-symlink-output-ancestors')
+-    folder = ROOT / str(uuid.uuid4())
++    run_uuid = os.environ.get('WALKTHU_BRIDGE_RUN_UUID', '')
++    if str(uuid.UUID(run_uuid)) != run_uuid:
++        raise ValueError('outer-lease-run-UUID-required')
++    folder = ROOT / run_uuid
+     folder.mkdir(parents=True)
+     receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
+                'cleanup_reserved_s': 4, 'exit_code': None, 'native_qualified_positions': 0,
+-               'target_execution': 'not-started', 'public_input': False, 'expected_controls': 12 if action == 'controls' else None,
++               'target_execution': 'not-started', 'public_input': False, 'expected_controls': {'reaping': 3, 'trace': 3, 'bridge': 12} if action == 'controls' else None,
+                'expected_cases': {'nominal': 3, 'empty': 1, 'frozen': 2} if action == 'browser' else None}
+     target = folder / 'supervisor.json'
+     def save():
+@@ -51,7 +54,7 @@
+         if str(HERE) != '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge':
+             raise ValueError('reviewed-isolated-execution-tree-required')
+         # Source guards are checked before even the controls import inspected glue.
+-        raw_pins = (HERE / 'source-pins.json').read_bytes()
++        raw_pins = (HERE / 'diagnostic-pins.json').read_bytes()
+         if len(sys.argv) != 3 or hashlib.sha256(raw_pins).hexdigest() != sys.argv[2]:
+             raise ValueError('explicit-reviewed-freeze-hash-required')
+         receipt['freeze_sha256'] = sys.argv[2]
+@@ -61,10 +64,12 @@
+             if not file.is_file() or file.stat().st_size != p['bytes'] or hashlib.sha256(file.read_bytes()).hexdigest() != p['sha256']:
+                 raise ValueError('source-pin-mismatch:' + str(file))
+         from processes import cleanup, watch
++        from reaping import cleanup_adopted, enable_subreaper
++        receipt['subreaper'] = enable_subreaper()
+         if action == 'controls':
+-            command = ['node', '--test', str(HERE / 'bridge.test.cjs')]
++            command = [sys.executable, str(HERE / 'diagnostic-controls.py')]
+         else:
+-            command = ['node', str(HERE / 'browser-run.cjs'), str(folder), sys.argv[2]]
++            command = ['node', str(HERE / 'diagnostic-run.cjs'), str(folder), sys.argv[2]]
+         remaining = cap - 4 - (time.monotonic() - started)
+         if remaining <= 0:
+             raise ValueError('no-child-budget')
+@@ -80,14 +85,17 @@
+             finally:
+                 receipt['cleanup'] = cleanup(child, owned)
+                 receipt['actual_exit_code'] = child.returncode
++                receipt['adopted_cleanup'] = cleanup_adopted()
+         disk()
+         receipt['status'] = 'passed' if receipt['exit_code'] == 0 else 'failed'
+     except BaseException as error:
+         receipt.update(status='failed', reason=str(error)[:400])
+         if child is not None:
+             receipt['cleanup'] = cleanup(child, owned)
++            receipt['adopted_cleanup'] = cleanup_adopted()
+     finally:
+-        if child is not None and receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1):
++        if child is not None and (receipt.get('cleanup', {}).get('active_owned_processes_after_cleanup', 1) or
++                                  receipt.get('adopted_cleanup', {}).get('remaining_owned_children', [None])):
+             receipt['status'] = 'failed'
+         if child is not None:
+             try:
+@@ -110,7 +118,7 @@
+                 receipt['browser_receipt_error'] = str(error)[:300]
+         try:
+             disk()
+-            if hashlib.sha256((HERE / 'source-pins.json').read_bytes()).hexdigest() != receipt['freeze_sha256']:
++            if hashlib.sha256((HERE / 'diagnostic-pins.json').read_bytes()).hexdigest() != receipt['freeze_sha256']:
+                 raise ValueError('post-freeze-mismatch')
+             for p in pins['sources']:
+                 file = Path(p['path']) if p['path'].startswith('/') else HERE / p['path']

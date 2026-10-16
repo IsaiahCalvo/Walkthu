@@ -1,0 +1,7 @@
+{
+  "scope": "additive; original7leafmanifest0fdcac16 and failure untouched",
+  "audit_sha256": "10f9e8d1d7d361495f3f43d73b101e453a7d98dc97955281fa4b633d5cb8bc86",
+  "audit_path": "experiments/go-webview-vio-bridge/results/execution-f2bc1e72/independent-actual-audit.json",
+  "original_status": "failed",
+  "native_qualified_positions": 0
+}
