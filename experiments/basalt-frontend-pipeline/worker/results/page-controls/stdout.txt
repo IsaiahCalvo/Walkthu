@@ -1,0 +1,12 @@
+✔ page has pulse from setup and observed final gap remains gated (44.723949ms)
+✔ late900ms reply rejects even before timer callback (48.530308ms)
+✔ actual frame1001 watchdog owns termination and pending rejection (43.347799ms)
+✔ successful frame carries real same-realm clock elapsed then disposal (47.29016ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1570.444506

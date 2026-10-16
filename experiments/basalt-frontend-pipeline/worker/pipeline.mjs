@@ -11,6 +11,7 @@ export async function createPublicFlowPipeline(payload,ports,artifacts,trace=()=
  for(const key of ['frontend','backend']){const bytes=payload[key+'Module'];if(!(bytes instanceof Uint8Array)||bytes.byteLength!==artifacts[key].bytes||await hash(bytes)!==artifacts[key].sha256)throw Error('exact-sealed-worker-artifact');}
  if(!payload.files||Object.keys(payload.files).sort().join()!=='calibration.json,config.json')throw Error('exact-provided-profile-files');
  for(const key of ['calibration.json','config.json']){const value=payload.files[key];if(typeof value!=='string'||new TextEncoder().encode(value).length>131072||await hash(new TextEncoder().encode(value))!==artifacts.filesSha256[key])throw Error('exact-provided-profile-file');}
+ if(JSON.parse(payload.files['config.json']).value0['config.vio_max_iterations']!==15)throw Error('exact-sixteen-attempt-profile');
  let front=null,back=null,handle=null,gate=null,busy=false,closed=false,sourceRejected=false,sequence=0,previousCamera=-1n,previousImu=-1n,previousImuOrdinal=-1,previousPixels=null,previousEmission=-1n;
  const call=command=>back.call({...command,...SOURCE,...(handle===null?{}:{handle})});
  try{

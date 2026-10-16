@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "exit_code": 0,
+  "wall_s": 3.168889898021007,
+  "whole_cap_s": 30,
+  "expected_controls": 4,
+  "test_sha256": "e4c3efd8bfd37d773eb296fa273200ba989fa40eaf380d8833f8e4d2188b03c3",
+  "page_sha256": "a402b3249311fe6baa41955a2b2882ea8659f1d26d09a9fbf1ae74f61a34a89d",
+  "stdout_sha256": "bff4760766a9ed2859ea4af6ab19ec861dd9f8173015a8f90effcddc19e21b17",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-page-controls-6ff21fc6-e74f-412f-9e6b-348d483b76f7",
+  "authored_fake_clock_only": true,
+  "actual_WASM_or_browser_execution": false
+}
