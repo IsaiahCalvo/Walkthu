@@ -1,0 +1,26 @@
+--- a/apps/web/src/lib/transcript-cleanup-postgres.test.ts
++++ b/apps/web/src/lib/transcript-cleanup-postgres.test.ts
+@@ -39,7 +39,7 @@
+     expect(migrationSql).toContain(
+       "create or replace function private.transcript_cleanup_builtin_rules",
+     );
+-    const database = await deployedDatabase();
++    const database = await deployedDatabase({ seed: false });
+     await becomeServiceRole(database);
+     const sqlBuiltins = await database.query<{
+       rule_identifier: string;
+@@ -749,12 +749,12 @@
+   });
+ });
+ 
+-async function deployedDatabase() {
++async function deployedDatabase({ seed = true }: { seed?: boolean } = {}) {
+   const database = new PGlite();
+   databases.push(database);
+   await database.exec(baselineSql());
+   await database.exec(migrationSql);
+-  await database.exec(seedSql());
++  if (seed) await database.exec(seedSql());
+   return database;
+ }
+ 

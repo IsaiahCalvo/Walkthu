@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-postgres-v10-followup-publication/v1",
+  "files": {
+    "docs/research/postgres-fixture-v10-followup/README.md": {
+      "bytes": 3638,
+      "sha256": "5d9d73ccf2cdb83ac194cb9cb83e33b46324fe7f3402004f2b0202673c964e26"
+    },
+    "docs/research/postgres-fixture-v10-followup/addendum.json": {
+      "bytes": 4865,
+      "sha256": "e5f7e8942c0aab2dcc6ca1a7a35d9b1a75e13d9e10bad58ef63a4ff989859358"
+    },
+    "docs/research/postgres-fixture-v10-followup/full-v10-final-projection.json": {
+      "bytes": 359,
+      "sha256": "cecec84fbcbbb80b3fe3ea0b393064ecf010f967d788ac306ff1e8b3cff4f5c5"
+    },
+    "docs/research/postgres-fixture-v10-followup/transcript-unused-seed.UNAPPLIED.patch": {
+      "bytes": 885,
+      "sha256": "b840d89b5f1b6f38468e232ab00bf3fb9b754a98d478b0b070d377d2a2f20003"
+    },
+    "docs/research/postgres-fixture-v10-followup/v10-errors.txt": {
+      "bytes": 2430,
+      "sha256": "6ef32fc6a6db65202d02fda8657cc83c0cb3422e1a372dba4acdd65b058fa8f3"
+    }
+  },
+  "prior_audit_preserved": true,
+  "apps_edits": false,
+  "new_PGlite_or_WASM_execution": false
+}

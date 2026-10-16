@@ -1,0 +1,45 @@
+ FAIL  |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > loads and maps annotations once per page
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/viewer/use-pdf-imported-annotations.test.tsx:191:3
+    189|   });
+    190|
+    191|   it("loads and maps annotations once per page", async () => {
+       |   ^
+    192|     const annotations: RawPdfAnnotation[] = [
+    193|       {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |postgres-integration| src/lib/auth-account-delete-cascade-postgres.test.ts > KAL-362 Supabase Auth account deletion cascade > restores the account-deletion boundary after KAL-355 rollback and re-forward
+Error: Hook timed out in 30000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/lib/auth-account-delete-cascade-postgres.test.ts:107:1
+    105| // WASM startup is fixture work: cold readiness exceeded the assertion…
+    106| // Keep migration/security SQL in each test, and retain a fresh databa…
+    107| beforeEach(async () => {
+       | ^
+    108|   preparedDatabase = new PGlite();
+    109|   databases.push(preparedDatabase);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |postgres-integration| src/lib/transcript-cleanup-postgres.test.ts > KAL-37 transcript cleanup persistence > keeps one SQL built-in manifest in exact parity with the runtime
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/transcript-cleanup-postgres.test.ts:38:3
+     36|
+     37| describe("KAL-37 transcript cleanup persistence", () => {
+     38|   it("keeps one SQL built-in manifest in exact parity with the runtime…
+       |   ^
+     39|     expect(migrationSql).toContain(
+     40|       "create or replace function private.transcript_cleanup_builtin_r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 297 passed (300)
+      Tests  3 failed | 2223 passed (2226)
+   Start at  20:44:42
+   Duration  1099.96s (transform 42.17s, setup 11.70s, import 147.14s, tests 1462.04s, environment 348.29s)
+

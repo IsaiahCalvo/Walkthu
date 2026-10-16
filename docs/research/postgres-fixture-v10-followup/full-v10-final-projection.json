@@ -1,0 +1,12 @@
+{
+  "state": "finished",
+  "passed": false,
+  "failure": null,
+  "source_commit": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "elapsed_s": 1262.7523347600072,
+  "exit_code": 1,
+  "source_trees_unchanged": true,
+  "cleanup_complete": true,
+  "remaining_after_cleanup": [],
+  "log_sha256": "47aa0c09fa926201e402d491df6c5b1e5a9d11a251fd6b2bc9ba697a8877aafe"
+}

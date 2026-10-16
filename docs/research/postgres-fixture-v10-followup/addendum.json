@@ -1,0 +1,102 @@
+{
+  "schema": "walkthu-postgres-fixture-v10-terminal-addendum/v1",
+  "status": "failure-phases-classified-source-only-optimization-unapplied",
+  "prior_audit": {
+    "commit": "636dce344cf43ca1a3d6a4b80302734ac8e59eb4",
+    "path": "docs/research/account-delete-source-investigation/audit.json",
+    "sha256": "c104dac6d821bb3860b647f6acd232168b68ad8614b258e5b9dfd4185990938d",
+    "preserved": true
+  },
+  "full_v10_source": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "terminal_log_sha256": "47aa0c09fa926201e402d491df6c5b1e5a9d11a251fd6b2bc9ba697a8877aafe",
+  "confirmed_failures": [
+    {
+      "file": "auth-account-delete-cascade-postgres.test.ts",
+      "case": "restores the account-deletion boundary after KAL-355 rollback and re-forward",
+      "type": "beforeEach hook timeout",
+      "deadline_ms": 30000,
+      "source_line": 107,
+      "reported_aggregate_ms": 91563,
+      "meaning": "freshPGlite/waitReady setup did not finish within hook allowance; runner does not enter normal callback after rejected beforeEach; no failed rollback/security assertion reported"
+    },
+    {
+      "file": "transcript-cleanup-postgres.test.ts",
+      "case": "keeps one SQL built-in manifest in exact parity with the runtime",
+      "type": "test callback timeout",
+      "deadline_ms": 30000,
+      "source_line": 38,
+      "reported_aggregate_ms": 88678,
+      "meaning": "includes fresh initialization+baseline/migration/seed and parity work in callback; exact timed-out await/underlying cause not instrumented; no parity-value assertion mismatch reported"
+    },
+    {
+      "file": "use-pdf-imported-annotations.test.tsx",
+      "case": "loads and maps annotations once per page",
+      "type": "test callback timeout",
+      "deadline_ms": 5000,
+      "source_line": 191,
+      "meaning": "supersedes prior unknown error classification only; original whole failure retained"
+    }
+  ],
+  "web_terminal_counts": {
+    "cases_total": 2226,
+    "passed": 2223,
+    "failed": 3,
+    "files_total": 300,
+    "files_passed": 297,
+    "files_failed": 3
+  },
+  "transcript_provenance": {
+    "test_path": "apps/web/src/lib/transcript-cleanup-postgres.test.ts",
+    "test_git_blob": "d921cc3bc9ca789643306216a4c407790625af7c",
+    "test_sha256": "c11b0c3e9351bf184e9163b723027588cf1d0aa0f415a1879136a0864bfeb1d9",
+    "runtime_and_migration_unchanged": true,
+    "baseline_commit": "ab34dcd155e096a8677ff8885912bb4bce1fff19",
+    "SQL_source_bytes": 27020,
+    "builtins_function_source_bytes": 1460,
+    "installed_constructor_lifetime": "freshPGlite per deployedDatabase; tracked Promise.all(close) afterEach",
+    "no_indoor_import_or_new_test_fixture_delta": true
+  },
+  "optimization_proposal": {
+    "patch": "transcript-unused-seed.UNAPPLIED.patch",
+    "status": "source-prepared-only-not-applied-or-tested",
+    "scope": "skip unused seeded tenant data only in first literal-manifest parity case; retain full migration, service-role path, all original assertions, fresh isolation and cleanup",
+    "other_cases_keep_seed_by_default": 9,
+    "all_test_and_hook_deadlines_unchanged": true,
+    "no_full_migration_grants_or_production_SQL_changed": true,
+    "not_a_claimed_timeout_fix_or_cold_start_repair": true,
+    "remaining_uncertainty": "PGlite startup/SQL/runtime scheduler source of callback timeout remains unknown; skipping seed may not materially change it",
+    "next_execution_after_root_source_and_resource_grant": "apply patch in isolated tree; run full10 transcript cases with original30s project budgets and scopedlint under finite240s whole; preserve any failure; no running guest overlap",
+    "validation_requires_sparse_SQL_inputs": true,
+    "validation_argv_not_run": [
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "../../node_modules/vitest/vitest.mjs",
+      "run",
+      "src/lib/transcript-cleanup-postgres.test.ts",
+      "--config",
+      "vitest.config.ts",
+      "--project",
+      "postgres-integration",
+      "--maxWorkers",
+      "1",
+      "--no-file-parallelism"
+    ]
+  },
+  "static_assertions": [
+    "transcript test exact bytes unchanged from pre-engine baseline",
+    "unchanged runtime/input:apps/web/src/lib/transcript-cleanup.ts",
+    "unchanged runtime/input:supabase/migrations/20260714134000_kal_37_transcript_cleanup_profiles.sql",
+    "actual builtins function is immutable literal VALUES relation, not seeded tables",
+    "only manifest-parity case opts out of seed;9 other cases retain default",
+    "proposed helper retains freshPGlite/tracking/unchanged baseline+fullmigration",
+    "prior636 source audit unchanged byte-for-byte",
+    "terminal full-v10 log hash matches root receipt"
+  ],
+  "new_execution": {
+    "PGlite": false,
+    "WASM": false,
+    "tests": false,
+    "compiler": false,
+    "SQL": false
+  },
+  "apps_or_production_files_edited": false
+}
