@@ -1,0 +1,35 @@
+{
+  "files": [
+    {
+      "path": "outer.json",
+      "bytes": 1356,
+      "sha256": "0613baa63a0a3e4ebd2ca8fd4a66f5f90a5d3c1e014359d0b83206473549d653"
+    },
+    {
+      "path": "report.md",
+      "bytes": 430,
+      "sha256": "ac0dfe72587a7971bda23045e9b1e885157d4a966b200c32fa302c530fe5dc13"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 63254,
+      "sha256": "62800699a4dfa2138adf67d9dfc125bd8645d50bd38b6ca61b04d3129e7f83b2"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 2320,
+      "sha256": "6800dd13ab453c66c7f66daca58a983c03f6efce88961e049e5debe697cae5ac"
+    },
+    {
+      "path": "supervisor-stdout.txt",
+      "bytes": 1385,
+      "sha256": "0c82921bf520e1ecdef687c4dbbe9eda11b2051cd294197590ed320ed8e5bb5c"
+    },
+    {
+      "path": "supervisor.json",
+      "bytes": 1317,
+      "sha256": "e65727a6dfb3751ffd00c17aa303539e75de6cd4946c78b18387c26393cbe98d"
+    }
+  ],
+  "nativeQualifiedPositions": 0
+}

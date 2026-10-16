@@ -1,0 +1,13 @@
+✔ a pending row cannot write before actual completion, then must drain before another row (13.767178ms)
+✔ retirement can preserve an emitted row with failed/unknown completion, never accepts another input (1.227163ms)
+✔ oversized or failed persistence cannot become successful quiescence (54.917378ms)
+✔ actual endpoint posts completion before invoking slow research persistence, with explicit drain (73.76958ms)
+✔ actual timeout-style retirement owns a footer without reentering unknown ABI (18.264222ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 737.278859

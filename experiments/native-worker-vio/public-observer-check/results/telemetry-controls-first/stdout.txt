@@ -1,0 +1,37 @@
+✔ a pending row cannot write before actual completion, then must drain before another row (21.588343ms)
+✔ retirement can preserve an emitted row with failed/unknown completion, never accepts another input (1.951134ms)
+✔ oversized or failed persistence cannot become successful quiescence (81.938477ms)
+✖ actual endpoint posts completion before invoking slow research persistence, with explicit drain (57.28316ms)
+✖ actual timeout-style retirement owns a footer without reentering unknown ABI (46.216328ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3662.65254
+
+✖ failing tests:
+
+test at entry-telemetry.test.mjs:6:1
+✖ actual endpoint posts completion before invoking slow research persistence, with explicit drain (57.28316ms)
+  Error: same-origin-static-worker-required
+      at createEndpoint (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/entry.mjs:12:89)
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/entry-telemetry.test.mjs:6:179)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at entry-telemetry.test.mjs:7:1
+✖ actual timeout-style retirement owns a footer without reentering unknown ABI (46.216328ms)
+  Error: same-origin-static-worker-required
+      at createEndpoint (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/entry.mjs:12:89)
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/entry-telemetry.test.mjs:7:155)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

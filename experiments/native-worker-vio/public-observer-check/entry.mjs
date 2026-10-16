@@ -1,21 +1,25 @@
 // Original MIT iframe transport only. NO tracker/identity/decode/kernel imports on this main thread.
+import {createDiagnosticHandoff} from './diagnostic-handoff.mjs';
 export async function createEndpoint({ workerUrl, moduleUrl, moduleBytes, moduleSha256, files, sessionId, epoch, caseName, onDiagnostic }) {
   if (!sessionId.startsWith('public-room1-') || epoch !== 'room1-author-export-1' || typeof onDiagnostic !== 'function') throw Error('public-probe-only');
+  let listenerTask=null, listenerDetached=true;
   let transaction = null, traceCount = 0, retired = false, pending = null, next = 0, lastRpcClock = null, retirementWitness = null;
   const trace = (stage, fields = {}) => { traceCount++; parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
     event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
       nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*'); };
+  const handoff=createDiagnosticHandoff(onDiagnostic,trace);
   const url = new URL(workerUrl, globalThis.location.href);
   if (url.origin !== globalThis.location.origin || url.pathname !== '/worker.js') throw Error('same-origin-static-worker-required');
   const worker = new Worker(url.href);
   let terminated = false, initializationFailed = false, lastWorkerStage = null, lastStartupPhase = null, lastRpcTiming = null, primaryError = null;
   const lifecycle = () => ({ retired, terminated, handlersDetached: worker.onmessage === null && worker.onerror === null,
     initializationFailed, lastWorkerStage, lastStartupPhase, lastRpcTiming, primaryError, realm: 'iframe', nowMs: performance.now(), timeOrigin: performance.timeOrigin,
+    listenerPending:listenerTask!==null,listenerDetached,diagnostic:handoff.snapshot(),
     pendingAction: pending?.action ?? lastRpcTiming?.action ?? null, pendingSentMs: pending?.sent ?? lastRpcTiming?.sentMs ?? null, pendingDeadlineMs: pending?.deadline ?? lastRpcTiming?.deadlineMs ?? null });
   const failure = reason => { const error = Error(String(reason).slice(0, 300)); error.lifecycle = lifecycle(); return error; };
   function close(reason = null) {
     if (retired) return;
-    retired = true;
+    retired = true; handoff.retire();
     // Stop OWNED forwarding before the footer: queued Worker events can otherwise escape a prior terminate().
     worker.onmessage = null; worker.onerror = null; worker.terminate(); terminated = true; if (reason !== null) primaryError ??= reason;
     if (pending) { clearTimeout(pending.timer); pending.reject(failure(reason ?? 'worker-retired')); pending = null; }
@@ -64,40 +68,46 @@ export async function createEndpoint({ workerUrl, moduleUrl, moduleBytes, module
         if (out.status !== 'processed' || out.frontendProcessed !== true || !out.diagnostic || ![0, 1].includes(out.diagnostic.emitted) ||
             !['seeded', 'tracked', 'unknown'].includes(out.diagnostic.state) || typeof out.diagnostic.reason !== 'string' || out.diagnostic.reason.length > 128 ||
             !Number.isSafeInteger(out.diagnostic.observations) || out.diagnostic.observations < 0 || out.diagnostic.observations > 80) throw Error('worker-result-contract');
-        await onDiagnostic(out.externalOnly);
+        handoff.stage(out.externalOnly,transaction);
         if (out.diagnostic.integrityValid !== true) throw Error('public-finite-clock-gap-emission-integrity');
         totals.frames++; totals.emitted += out.diagnostic.emitted; totals.frontendStates.push(out.diagnostic);
         return { frontendProcessed: true, consumedImuOrdinals: out.consumedImuOrdinals };
       }
     });
-    const listener = async event => {
-      if (retired || event.source !== parent || typeof event.data !== 'string') return;
+    const processMessage = async event => {
       try {
         transaction = JSON.parse(event.data).sequence; trace('iframe-string-received');
         const completion = await receiver.receive(event.data), c = JSON.parse(completion);
         if (retired) throw Error('retired-during-processing');
         totals.completions++; totals.backendConsumedRecords += c.consumedImuOrdinals.length;
         totals.backendUnknownRecords += c.consumptionUnknownOrdinals.length;
-        trace('frontend-completion-posted'); parent.postMessage(completion, '*');
+        trace('frontend-completion-posted'); parent.postMessage(completion, '*');handoff.completionPosted(transaction);
       } catch (error) {
         if (!retired) { trace('endpoint-error', { status: 'error' }); parent.postMessage(JSON.stringify({ kind: 'probe-error', reason: String(error.message || error) }), '*'); }
         receiver.close(); close();
       }
     };
-    addEventListener('message', listener);
+    const listener=event=>{
+      if(retired||event.source!==parent||typeof event.data!=='string')return;
+      if(listenerTask){receiver.close();close('one-owned-listener-required');return;}
+      const task=processMessage(event);listenerTask=task;task.finally(()=>{if(listenerTask===task)listenerTask=null;}).catch(()=>undefined);
+    };
+    addEventListener('message', listener);listenerDetached=false;
+    const detach=()=>{removeEventListener('message',listener);listenerDetached=true;receiver.close();};
     return { totals, lifecycle,
+      drainDiagnostic(ordinal){return handoff.drain(ordinal);},
       flushTrace() {
-        if ((!retirementWitness && !initializationFailed) || !retired || worker.onmessage !== null || worker.onerror !== null) throw Error('trace-producers-not-quiescent');
+        if (!retired || !terminated || !listenerDetached || listenerTask!==null || handoff.snapshot().pendingOrdinal!==null || handoff.snapshot().active || handoff.snapshot().failure || worker.onmessage !== null || worker.onerror !== null) throw Error('trace-producers-not-quiescent');
         parent.postMessage(JSON.stringify({ kind: 'probe-trace-footer-v1', traceCount }), '*');
       },
-      retire() { removeEventListener('message', listener); receiver.close(); close(); },
+      retire() { detach(); close('page-retirement-processing-outcome-may-be-unknown'); },
       async dispose() {
-        removeEventListener('message', listener); receiver.close();
+        detach();
         try { if (!retired) {
           const out = await rpc('dispose', {});
           if (out.disposed !== true || !out.hostRetirement || out.hostRetirement.workerTerminationRequired !== true || out.hostRetirement.poisonedAbiReentry !== false || out.hostRetirement.nativeQualified !== false || !['disposed', 'poisoned'].includes(out.hostRetirement.afterState)) throw Error('host-retirement-witness-required');
           retirementWitness = Object.freeze({ ...out.hostRetirement }); totals.hostRetirement = retirementWitness;
-        } } finally { close(); }
+        } } finally { close();if(listenerTask)await Promise.allSettled([listenerTask]);await handoff.drain(); }
       }
     };
   } catch (error) {

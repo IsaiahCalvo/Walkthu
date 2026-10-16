@@ -100,9 +100,11 @@ async function main() {
       await page.exposeFunction('__processingAck', () => {stream.acknowledge();completed++;Object.assign(result.cases[name],{dispatchedFrames:dispatched,completedFrames:completed});save();phase('processing-ack',{case:name,dispatchedFrames:dispatched,completedFrames:completed});});
       let rawRecords = 0;
       await page.exposeFunction('__publicDiagnostic', raw => {
-        const encoded = JSON.stringify(raw); if (Buffer.byteLength(encoded) > 1048576 || rawRecords >= counts[name]) throw Error('raw-diagnostic-cap');
+        phase('diagnostic-persist-begin',{case:name,frameOrdinal:rawRecords});
+        if(typeof raw!=='string')throw Error('owned-serialized-diagnostic-required');const encoded=raw;raw=JSON.parse(encoded);
+        phase('diagnostic-parse-end',{case:name,frameOrdinal:rawRecords,guardedBytes:Buffer.byteLength(encoded)});if (Buffer.byteLength(encoded) > 1048576 || rawRecords >= counts[name]) throw Error('raw-diagnostic-cap');
         if (raw.source_camera_index !== rawRecords || typeof raw.source_ns !== 'string' || !Array.isArray(raw.features) || raw.features.length > 80) throw Error('raw-diagnostic-order');
-        const rawPath=path.join(folder,name+'-raw.jsonl');if((fs.existsSync(rawPath)?fs.statSync(rawPath).size:0)+Buffer.byteLength(encoded)+1>33554432)throw Error('external-row-file-cap');fs.appendFileSync(rawPath,encoded+'\n');rawRecords++;result.cases[name].retainedRawRecords=rawRecords;result.cases[name].sourceSummary=updateSummary(result.cases[name].sourceSummary,raw);save();
+        const rawPath=path.join(folder,name+'-raw.jsonl');if((fs.existsSync(rawPath)?fs.statSync(rawPath).size:0)+Buffer.byteLength(encoded)+1>33554432)throw Error('external-row-file-cap');fs.appendFileSync(rawPath,encoded+'\n');rawRecords++;result.cases[name].retainedRawRecords=rawRecords;result.cases[name].sourceSummary=updateSummary(result.cases[name].sourceSummary,raw);save();phase('diagnostic-persist-end',{case:name,frameOrdinal:rawRecords-1});
       });
       const aggregate = await page.evaluate(async ({ name, origin, moduleBytes, moduleSha256, files }) => {
         const iframe = document.createElement('iframe'); iframe.src = origin + '/frame.html';
@@ -154,7 +156,7 @@ async function main() {
             await new Promise((resolve, reject) => { pending = { resolve, reject }; timer = setTimeout(() => {
               void trace('transaction-timeout', { status: 'error' }); sender.close(); endpoint.retire(); pending = null; reject(Error('bridge-transaction-timeout-reset-required'));
             }, 1001); try { sender.send(packet); } catch (e) { clearTimeout(timer); pending = null; reject(e); } });
-            await window.__processingAck(); setPhase('ready');
+            await endpoint.drainDiagnostic(sequence);await window.__processingAck(); setPhase('ready');
           }
           const out = JSON.parse(JSON.stringify(endpoint.totals));
           Object.assign(returnedAggregate, out);
@@ -183,7 +185,7 @@ async function main() {
           } finally {
             try { const flushed = await barrier.sealAndDrain();
               returnedAggregate.traceFlush = { ...flushed, iframeTraceCount, footerAcknowledged };
-              returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0 && (returnedAggregate.hostRetirement?.workerTerminationRequired === true || returnedAggregate.workerLifecycle?.initializationFailed === true && returnedAggregate.workerLifecycle?.terminated === true && returnedAggregate.workerLifecycle?.handlersDetached === true);
+              returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0 && (returnedAggregate.hostRetirement?.workerTerminationRequired === true || returnedAggregate.workerLifecycle?.retired === true && returnedAggregate.workerLifecycle?.terminated === true && returnedAggregate.workerLifecycle?.handlersDetached === true && returnedAggregate.workerLifecycle?.listenerPending === false && returnedAggregate.workerLifecycle?.listenerDetached === true && returnedAggregate.workerLifecycle?.diagnostic?.pendingOrdinal === null && returnedAggregate.workerLifecycle?.diagnostic?.active === false);
             } finally {
               if (onmessage) removeEventListener('message', onmessage); iframe.remove();
               returnedAggregate.iframeRemoved = !iframe.isConnected;

@@ -1,0 +1,36 @@
+{
+  "uuid": "3beb8ed0-adf3-4c55-8a11-4e1f7b4e1c27",
+  "action": "telemetry-controls",
+  "status": "passed",
+  "whole_cap_s": 60,
+  "source_freeze_sha256": "e098f7c5ac97b9cc9b245a248d0eaae3ea5af3334675ca9b7d92aa7dcc2e5920",
+  "inner_run": "/workspace/scratch/native-worker-vio-external/public-observer/runs/3beb8ed0-adf3-4c55-8a11-4e1f7b4e1c27",
+  "native_qualified_positions": 0,
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 251420,
+    "historical_pid1_zombies_claimed": false
+  },
+  "supervisor_pid": 251423,
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 2,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "supervisor_actual_exit_code": 0,
+  "complete_inner_process_wall_s": 8.88246563699795,
+  "owned_supervisor_group_absent": true,
+  "final_guards": "passed",
+  "supervisor_stdout": {
+    "bytes": 1382,
+    "sha256": "1185e335a0da3ae3ccba4f606f99a7ddd8d5f8d04bc790f8f4aa160679bd13b4"
+  },
+  "wall_s": 9.599048051983118,
+  "measurement_scope": "includes complete inner supervisor process return/stdout, cleanup, finalguards/hashes; excludes this final publication/return tail"
+}

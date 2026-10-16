@@ -21,9 +21,9 @@ def main():
     started = time.monotonic()
     sys.dont_write_bytecode = True
     action = sys.argv[1]
-    if action not in ('controls', 'browser'):
+    if action not in ('controls', 'browser', 'telemetry-controls'):
         raise ValueError('fixed-action-required')
-    cap = 180 if action == 'browser' else 20
+    cap = 180 if action == 'browser' else 60 if action == 'telemetry-controls' else 20
     if any(p.is_symlink() for p in [ROOT, *ROOT.parents]):
         raise ValueError('no-symlink-output-ancestors')
     run_uuid = os.environ.get('WALKTHU_BRIDGE_RUN_UUID', '')
@@ -33,7 +33,7 @@ def main():
     folder.mkdir(parents=True)
     receipt = {'uuid': folder.name, 'action': action, 'status': 'pending', 'whole_cap_s': cap,
                'cleanup_reserved_s': 20 if action == 'browser' else 4, 'exit_code': None, 'native_qualified_positions': 0,
-               'target_execution': 'not-started', 'public_input': action in ('browser', 'negative-browser'), 'expected_controls': 6 if action == 'controls' else None,
+               'target_execution': 'not-started', 'public_input': action in ('browser', 'negative-browser'), 'expected_controls': 6 if action == 'controls' else 5 if action == 'telemetry-controls' else None,
                'expected_cases': {'nominal':121,'prefix':60,'empty':1,'frozen':2} if action == 'browser' else None,
                'all_frame_denominators':184 if action=='browser' else 0}
     target = folder / 'supervisor.json'
@@ -80,6 +80,8 @@ def main():
         receipt['subreaper'] = enable_subreaper()
         if action == 'controls':
             command = ['node', '--test', str(HERE / 'journal.test.cjs'), str(HERE / 'compare.test.cjs')]
+        elif action == 'telemetry-controls':
+            command = ['node', '--test', str(HERE / 'diagnostic-handoff.test.mjs'), str(HERE / 'entry-telemetry.test.mjs')]
         else:
             command = ['node', str(HERE / 'browser.cjs'), str(folder), sys.argv[2]]
         remaining = cap - (20 if action=='browser' else 4) - (time.monotonic() - started)

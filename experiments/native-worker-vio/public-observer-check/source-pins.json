@@ -613,8 +613,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/README.md",
-      "bytes": 6217,
-      "sha256": "f964c8e96fa922290665774e94470d5f5cbbab8b5383af578a95a9eb7e7a96fd",
+      "bytes": 7974,
+      "sha256": "d33eca5b655a430680d142d8344f7efbd866b598d317e5ab01f3bfc5b38740e2",
       "role": "owned-public-observer-source"
     },
     {
@@ -637,8 +637,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/browser.cjs",
-      "bytes": 22779,
-      "sha256": "b5de00790184e044df914ac0f5ca01f40edece771da8c0c8c70b5d2058e5375c",
+      "bytes": 23422,
+      "sha256": "aa29193839d57ed30bfe211d7acf21260efab71088370eb23503e71f015a7761",
       "role": "owned-public-observer-source"
     },
     {
@@ -660,9 +660,27 @@
       "role": "owned-public-observer-source"
     },
     {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/diagnostic-handoff.mjs",
+      "bytes": 1884,
+      "sha256": "1173a0bac2c18b5c5ce4620c06e6fb74862c959d2ca15e9939b931b167e1a502",
+      "role": "owned-public-observer-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/diagnostic-handoff.test.mjs",
+      "bytes": 1783,
+      "sha256": "658981e04c193faae0bdeaca3ccceb62b20f73415aa8b4810a6dfd2e7026e611",
+      "role": "owned-public-observer-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/entry-telemetry.test.mjs",
+      "bytes": 3657,
+      "sha256": "9fe50e1bb9a2aa087249c44446c6ce4d1720a9c020aa19422f1455559e5a88ce",
+      "role": "owned-public-observer-source"
+    },
+    {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/entry.mjs",
-      "bytes": 9319,
-      "sha256": "7976282e2391d7fe2019e768aeed8b9985ff9fe104895043b4d2d1e137be6677",
+      "bytes": 10237,
+      "sha256": "ff849172fe9872212a8d2fa3aa6d956b30d5c2ea1d87e92a338091f54457af79",
       "role": "owned-public-observer-source"
     },
     {
@@ -675,6 +693,18 @@
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/history/proposal-source-freeze-873d525d.json",
       "bytes": 3308,
       "sha256": "873d525de373b8bd175326e89559a4dc03446c22bbec1b91b07ee70e451274e8",
+      "role": "owned-public-observer-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/history/source-pins-4519765d.json",
+      "bytes": 62022,
+      "sha256": "4519765d78d9fb4ea87281907f334103b95ae30fb1f2ba4776d6c46abeaad788",
+      "role": "owned-public-observer-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/history/source-pins-62800699.json",
+      "bytes": 63254,
+      "sha256": "62800699a4dfa2138adf67d9dfc125bd8645d50bd38b6ca61b04d3129e7f83b2",
       "role": "owned-public-observer-source"
     },
     {
@@ -697,8 +727,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/lease.py",
-      "bytes": 6629,
-      "sha256": "afe5fdd7550bd4acc28ac8c211a0db14bcce0a6ae939ef8e490966a0e871bc95",
+      "bytes": 6693,
+      "sha256": "a4c562424a628bc532d7a347c1a39ed0c8a91a5b94bfddcb6d8d1d03c823bca8",
       "role": "owned-public-observer-source"
     },
     {
@@ -715,8 +745,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/plan.json",
-      "bytes": 2500,
-      "sha256": "19b8ea026d3fabaee05e0842bc4d3b748922a88bca705890616962b5f5b0f877",
+      "bytes": 3181,
+      "sha256": "a0ead6be3a6db36555b0c6a71535eb411045cb178676ec71209f2ac55c72997c",
       "role": "owned-public-observer-source"
     },
     {
@@ -763,14 +793,14 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/supervise.py",
-      "bytes": 8549,
-      "sha256": "8e6b31d61cfe81343aa25565010cdfb8d1407f192f70666b86a8d72581df0ce6",
+      "bytes": 8823,
+      "sha256": "b3a21c0fe565e75307fec4f30f330c9ed1a3dd35ab788c42c3fa368d993e75a4",
       "role": "owned-public-observer-source"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/trace.cjs",
-      "bytes": 5496,
-      "sha256": "891aa92346588254424b3ccbfe6afc5df3c238f0eda1488c6202f9c8c313e21f",
+      "bytes": 5617,
+      "sha256": "7714ab0bc2ecb921cfc9da0ca6ba0d50a1262d3b12f283a4d9579f268e89eba5",
       "role": "owned-public-observer-source"
     },
     {

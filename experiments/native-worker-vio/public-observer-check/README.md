@@ -22,3 +22,11 @@ The actual shared provider source is55ccbe05482dfae325c23317adfe2841350139ce, wh
 
 Frozen execution commands after root’s explicit CPU handoff:
 `python experiments/native-worker-vio/public-observer-check/lease.py controls FREEZE_SHA` (six new controls,20s), then only whole-stage pass `python experiments/native-worker-vio/public-observer-check/lease.py browser FREEZE_SHA` (fixed184 transactions,180s). No unchanged control suite is rerun. The external lease retains complete supervisor stdout; source/run metadata and aggregate-only publication remain in Git.
+
+## Research telemetry ownership amendment (source-only)
+
+Original4519765d failed after3 actual emissions/2 completions; its83.273s result, timing traces and184 denominators stay immutable. The third actual Worker/RPC finished208/234.7ms under900; prior iframe RPC-return→completion-post436.6ms contains the awaited research-file binding. This supports investigating that dependency, not assigning the full delay cause or claiming native performance.
+
+The new actual entry stages exactly one serialized research row (<=1MiB; <=2MiB retained UTF-16 storage, temporary UTF-8 validation bounded by capped string length). It posts actual completion before invoking external persistence. The page MUST then await durable diagnostic drain before source producer ACK/next packet, and dispose/footer MUST drain any emitted row even when completion became unknown after retirement. No queue, silent drop, skipped raw field, clock scaling or changed kernel/transport/UI threshold is introduced. New iframe stage/drain and Node parse/persist begin/end clocks retain their own realms. The whole180s supervisor bounds a blocked drain; failed/incomplete persistence cannot emit a valid footer or continue.
+
+Timeout cleanup uses actual Worker.terminate plus detached Worker/listener handlers and settlement of the owned message task. It does not reenter an unknown ABI or claim a C++ destructor ran. Footer production requires quiescent diagnostics and settled task; it is distinct from backend-disposal evidence. Five new authored handoff/actual-entry-with-fake-Worker controls are prepared within60s, with syntax/source checks in the same ordinary<=120s authorization. The unchanged six controls are not rerun. Another public attempt requires a separate root release.

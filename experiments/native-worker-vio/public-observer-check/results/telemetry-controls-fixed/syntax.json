@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "file": "entry.mjs",
+      "exit_code": 0,
+      "wall_s": 0.3839890350063797,
+      "stderr": ""
+    },
+    {
+      "file": "browser.cjs",
+      "exit_code": 0,
+      "wall_s": 1.0112689069937915,
+      "stderr": ""
+    },
+    {
+      "file": "trace.cjs",
+      "exit_code": 0,
+      "wall_s": 0.1950918139773421,
+      "stderr": ""
+    },
+    {
+      "file": "diagnostic-handoff.mjs",
+      "exit_code": 0,
+      "wall_s": 0.3591493270068895,
+      "stderr": ""
+    },
+    {
+      "scope": "Python3 source AST parse",
+      "status": "passed"
+    }
+  ],
+  "execution": "syntax-only; no public/browser/WASM"
+}
