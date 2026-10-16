@@ -1,5 +1,6 @@
 {
   "status": "source-prospective-unbuilt-unexecuted",
+  "prior_committed_source_without_registration_method": "007a9729; retained, not executed",
   "files": [
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_abi.h",
@@ -8,8 +9,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_collector.h",
-      "bytes": 6278,
-      "sha256": "3a3fc5cd021c4a9a7e35f856aca7250166c25290774dce63ec62e2d04e4dddec"
+      "bytes": 8577,
+      "sha256": "95c08430b347c421b184c07d02423e91f1ce6c252f32bd4e4e698a854550957b"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/core.h",
@@ -30,6 +31,11 @@
       "path": "experiments/basalt-solver-health/continuity/snapshot.h",
       "bytes": 3493,
       "sha256": "03a2be717486fa26fe49fc944a6bb0a8392739395ef51e574b97d6419b753db3"
+    },
+    {
+      "path": "experiments/basalt-solver-health/continuity/test_collector.cc",
+      "bytes": 3953,
+      "sha256": "b29ae6b7799f3c355bb0a47b8372b710bfc638267ef2a7e9b9ed3f64382496c9"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/test_core.cc",

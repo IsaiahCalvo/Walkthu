@@ -1,0 +1,42 @@
+{
+  "files": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/collector",
+      "bytes": 1155184,
+      "sha256": "949376ce037516ddd5cb123cca122a5226501f8fa35b0bfadaeaa9a1543f41a8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/collector-compile.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/collector-run.txt",
+      "bytes": 64,
+      "sha256": "8b21d30fb7bfb6ac68093c4e92cb6e032ce6113904225245cfd65b280c3e5f29"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/core",
+      "bytes": 42600,
+      "sha256": "4a1c5365a8e4d0d588c10f8312f0e480e0eb87d73611e5f1e73f9025946196c8"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/core-compile.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/core-run.txt",
+      "bytes": 63,
+      "sha256": "2da6820899d39e0276d5151cecec407a58b66b80088e6ed8fa1af19e7e3ac1c2"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-controls-c9116543/receipt.json",
+      "bytes": 22996,
+      "sha256": "dacc0f881194103ea8148e12e224b2fd5bbd90575f0abf170c657e58bea114bf"
+    }
+  ],
+  "source_freeze_sha256": "5a1d70bed9497c39715750818f1d7737fd6d8a130782dc632d7cceaf9545f606",
+  "estimator_or_module_compiled": false,
+  "estimator_or_data_replayed": false
+}

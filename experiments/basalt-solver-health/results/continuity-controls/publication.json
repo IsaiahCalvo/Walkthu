@@ -1,0 +1,40 @@
+{
+  "noncircular": true,
+  "files": [
+    {
+      "path": "docs/research/basalt-trial-continuity.md",
+      "bytes": 4034,
+      "sha256": "ee3538cf96ebd7a5986ebd4020ab7825aaff95a4c47f0c7821302b85b0de8743"
+    },
+    {
+      "path": "experiments/basalt-solver-health/results/continuity-controls/collector-compile.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-solver-health/results/continuity-controls/collector-run.txt",
+      "bytes": 64,
+      "sha256": "8b21d30fb7bfb6ac68093c4e92cb6e032ce6113904225245cfd65b280c3e5f29"
+    },
+    {
+      "path": "experiments/basalt-solver-health/results/continuity-controls/core-compile.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/basalt-solver-health/results/continuity-controls/core-run.txt",
+      "bytes": 63,
+      "sha256": "2da6820899d39e0276d5151cecec407a58b66b80088e6ed8fa1af19e7e3ac1c2"
+    },
+    {
+      "path": "experiments/basalt-solver-health/results/continuity-controls/external-inventory.json",
+      "bytes": 1729,
+      "sha256": "36071aa203d612153a4c1003dfdf3fc059daf5c5e895468b04687d831023a160"
+    },
+    {
+      "path": "experiments/basalt-solver-health/results/continuity-controls/receipt.json",
+      "bytes": 22996,
+      "sha256": "dacc0f881194103ea8148e12e224b2fd5bbd90575f0abf170c657e58bea114bf"
+    }
+  ]
+}

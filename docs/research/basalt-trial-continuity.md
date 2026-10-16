@@ -3,7 +3,7 @@
 A concrete source prototype is implemented under
 `experiments/basalt-solver-health/continuity/`. It adds actual source-owned
 engine/world lifetime accounting and exact rejected-trial state comparisons.
-It is UNBUILT and its authored controls are UNEXECUTED at this source checkpoint.
+The estimator artifact is UNBUILT. Two actual standalone C++ control programs now pass, with 28 core and 30 collector assertions in 22.475s/30 on CPU3. Source guards passed and all process groups were absent; no estimator or data replay ran.
 Existing strict providers, artifacts, gates, app defaults and all prior results
 remain unchanged. This is not a declaration of safe recovery or physical quality.
 
@@ -47,3 +47,5 @@ extensions), require explicit certificate/registration denominators, preserve
 all failures and cleanup. No GT, tolerance changes, threshold sweeps or app asset
 promotion. Proposed build900s and replay600s are separate finite phases; no
 heavy execution is started or implicitly authorized by this source report.
+
+The initial source-only commit007a9729 missed insertion of the registration method because an edit anchor had changed. Dense identified it before any artifact compilation. The corrected method is actually invoked by the collector controls. Tested source freeze5a1d70be records its prospective status before those controls; the later receipt is authoritative for their execution. The actual creation wire uses numeric frame_sequence_at_registration:0 and physical_same_world:null; generation/epoch/ns and emitted frame_sequence fields remain strings. Consumer decoder must follow those exact shapes.

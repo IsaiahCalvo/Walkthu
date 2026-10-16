@@ -34,7 +34,42 @@ class Collector {
     }
     it->second.observe(source_generation, target, event, iteration, complete, equal, bytes);
   }
-  nlohmann::json seal(const void* owner, uint64_t source_generation, int64_t target,
+  nlohmann::json registration(const void* owner, uint64_t observer_epoch,
+      uint64_t diagnostic_epoch, uint32_t handle, const nlohmann::json& scope,
+      const nlohmann::json& context) {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = owners.find(owner);
+    if (it == owners.end() || registrations.count(owner)) { callback_fault = true; return nullptr; }
+    const auto& e = it->second;
+    auto digest=[](const nlohmann::json& value) {
+      if (!value.is_string()) return false;
+      const auto s=value.get<std::string>();
+      return s.size()==64 && std::all_of(s.begin(),s.end(),[](char c){return(c>='0'&&c<='9')||(c>='a'&&c<='f');});
+    };
+    const bool model = context.is_object() && context.contains("calibration_sha256") &&
+      digest(context.at("calibration_sha256")) && context.contains("config_sha256") &&
+      digest(context.at("config_sha256")) && context.contains("image_processing_identity") &&
+      context.at("image_processing_identity").is_string() &&
+      !context.at("image_processing_identity").get<std::string>().empty() &&
+      context.at("image_processing_identity").get<std::string>().size()<=256;
+    nlohmann::json value{{"contract","basalt-trial-continuity-registration-v1"},
+      {"complete",!callback_fault && !e.broken && e.initialization_count==1 &&
+        !e.world_establishment_count && !e.frame.sequence && e.source_generation>0 &&
+        observer_epoch>0 && diagnostic_epoch>0 && handle>0 && model},
+      {"frame_sequence_at_registration",0},{"initialization_count",e.initialization_count},
+      {"world_establishment_count",e.world_establishment_count},
+      {"engine_generation",std::to_string(e.generation)},
+      {"source_owned_engine_generation",std::to_string(e.source_generation)},
+      {"world_generation",std::to_string(e.source_generation)},
+      {"observer_local_instance_epoch",std::to_string(observer_epoch)},
+      {"diagnostic_owner_epoch",std::to_string(diagnostic_epoch)},
+      {"handle",handle},{"source_clock",scope.at("source_clock")},
+      {"clock_epoch",scope.at("clock_epoch")},{"frame_epoch",scope.at("frame_epoch")},
+      {"context",context},{"restart_key",scope.at("frame_epoch").get<std::string>()+":"+std::to_string(handle)},
+      {"physical_same_world",nullptr}};
+    registrations.emplace(owner,value); return value;
+  }
+  nlohmann::json seal(const void* owner, int64_t target,
                       const nlohmann::json& observer, uint32_t handle,
                       const nlohmann::json& scope, const nlohmann::json& geometry) {
     std::lock_guard<std::mutex> lock(mutex);
