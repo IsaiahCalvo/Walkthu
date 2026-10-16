@@ -1,6 +1,6 @@
 """Only authored temp trees, never official artifacts or live Gradle cache."""
 import pathlib,tempfile,unittest
-from cache_admission import capture,verify,inventory
+from cache_admission import capture,verify,inventory,admit_sdk_metadata
 
 class CacheAdmission(unittest.TestCase):
  def test_exact_identity_including_empty_directories(self):
@@ -25,6 +25,15 @@ class CacheAdmission(unittest.TestCase):
    expected=capture(root,allowed_links={'link':'/authored-not-read'});self.assertEqual(verify(expected),expected)
    (root/'link').unlink();(root/'link').symlink_to('/other-not-read')
    with self.assertRaises(ValueError):verify(expected)
+ def test_sdk_only_exact_resolver_additions_admitted(self):
+  original=[{'path':'sdk/original-tool','bytes':1,'sha256':'original'}]
+  approved={path:{'path':path,'bytes':2,'sha256':'authored-metadata'} for path in ['.knownPackages','platforms/android-36/package.xml','build-tools/36.0.0/package.xml']}
+  after=original+list(approved.values())
+  self.assertEqual(admit_sdk_metadata(original,after,after,approved)['approved_resolver_record_count'],3)
+  for actual in [after[1:],after+[{'path':'unknown','bytes':1,'sha256':'extra'}],[dict(original[0],sha256='changed')]+after[1:],after+[after[0]]]:
+   with self.subTest(actual=actual),self.assertRaises(ValueError):admit_sdk_metadata(original,after,actual,approved)
+  with self.assertRaises(ValueError):admit_sdk_metadata(original,after,after,{})
+  with self.assertRaises(ValueError):admit_sdk_metadata(original,original,after,approved)
  def test_count_and_byte_caps_fail(self):
   with tempfile.TemporaryDirectory() as temporary:
    root=pathlib.Path(temporary);(root/'bytes').write_bytes(b'12345')

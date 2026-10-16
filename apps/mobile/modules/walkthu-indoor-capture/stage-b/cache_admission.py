@@ -54,3 +54,18 @@ def inventory(root,check=lambda:None,max_entries=30000):
   rows.append({'path':str(path.relative_to(root)),'kind':kind,'bytes':value.st_size if kind=='file' else None,'sha256':None})
   if kind=='file':total+=value.st_size
  return {'root':str(root),'qualification':'metadata only; changed output byte identity unknown, not future cache admission','entry_count':len(rows),'file_bytes':total,'entries':rows}
+
+def admit_sdk_metadata(original,previous_after,actual,approved):
+ """Admit exactly3 known resolver files, never changed/removed original SDK bytes."""
+ def index(rows):
+  result={}
+  for row in rows:
+   if not isinstance(row,dict) or not isinstance(row.get('path'),str) or row['path'] in result:raise ValueError('SDK record path/duplicate')
+   result[row['path']]=row
+  return result
+ baseline=index(original)
+ paths={'.knownPackages','platforms/android-36/package.xml','build-tools/36.0.0/package.xml'}
+ if set(approved)!=paths or any(path in baseline or approved[path].get('path')!=path for path in approved):raise ValueError('SDK approved metadata context')
+ expected={**baseline,**approved}
+ if index(previous_after)!=expected or index(actual)!=expected:raise ValueError('SDK binary/metadata identity changed')
+ return {'original_record_count':len(baseline),'approved_resolver_record_count':3,'strict_post_equality_resumes':True}

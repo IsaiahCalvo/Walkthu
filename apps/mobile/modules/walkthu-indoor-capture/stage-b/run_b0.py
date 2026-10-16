@@ -9,10 +9,10 @@ A1=BASE/'acquisition/c57bd4dd-d6e7-4c8b-9c15-af93292b2545/receipt.json'
 A1_SHA='74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f'
 REUSE=BASE/'runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json'
 REUSE_SHA='81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8'
-CONTINUATION=BASE/'runs/b8eef3ee-31a2-4ccc-93df-569fc8802303/receipt.json'
-CONTINUATION_SHA='9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9'
-MAVEN_PRIOR_BYTES=232241352
-MAVEN_REMAINING_BYTES=841500472
+CONTINUATION=BASE/'runs/0464c2e5-12f4-4982-8530-35e8a6acb580/receipt.json'
+CONTINUATION_SHA='0a84cffb8722179bb27125e1d6f32efcc4ea040fd796b2af8354886bdc9f2f76'
+MAVEN_PRIOR_BYTES=232248409
+MAVEN_REMAINING_BYTES=841493415
 harness=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness'
 run=BASE/'runs'/str(uuid.uuid4());run.mkdir(parents=True)
 started=time.monotonic();deadline=started+600;groups=[];children=[];proxy=None;owned_births={}
@@ -106,11 +106,11 @@ try:
   if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:raise RuntimeError('immutable source input mismatch')
  receipt['immutable_input_count']=len(frozen['inputs'])
  from transport import Transport
- from cache_admission import verify as verify_cache,capture as capture_cache,inventory as inventory_cache
+ from cache_admission import verify as verify_cache,capture as capture_cache,inventory as inventory_cache,admit_sdk_metadata
  continuation_raw=CONTINUATION.read_bytes()
  if hashlib.sha256(continuation_raw).hexdigest()!=CONTINUATION_SHA:raise RuntimeError('continuation prior receipt identity')
  continuation=json.loads(continuation_raw)
- if continuation.get('remaining_owned_members') or any(continuation.get(key) is not True for key in ['source_unchanged','sdk_unchanged','jdk_unchanged','gradle_unchanged','immutable_sources_after_unchanged']):raise RuntimeError('continuation prior incomplete')
+ if continuation.get('remaining_owned_members') or any(continuation.get(key) is not True for key in ['source_unchanged','jdk_unchanged','gradle_unchanged','immutable_sources_after_unchanged','immutable_harness_inputs_unchanged']):raise RuntimeError('continuation prior incomplete')
  manifest_raw=(HERE/'continuation-inputs.json').read_bytes();manifest=json.loads(manifest_raw)
  if manifest['prior_receipt_sha256']!=CONTINUATION_SHA or manifest['remaining_maven_tls_bytes']!=MAVEN_REMAINING_BYTES or manifest['harness']['root']!=str(harness) or manifest['gradle_home']['root']!=str(BASE/'gradle-home'):raise RuntimeError('continuation admission context')
  for name in ['harness','gradle_home']:
@@ -138,7 +138,9 @@ try:
  receipt['jdk_inputs']=snapshot(jdk)
  if receipt['jdk_inputs']!=prior['jdk_inputs']:raise RuntimeError('cached JDK changed')
  receipt['sdk_before']=snapshot(sdk)
- if receipt['sdk_before']!=prior['sdk_after']:raise RuntimeError('cached SDK changed')
+ approved_metadata=manifest['approved_sdk_resolver_metadata']
+ receipt['sdk_resolver_metadata_admission']=admit_sdk_metadata(prior['sdk_after'],continuation['sdk_after'],receipt['sdk_before'],approved_metadata)
+ receipt['sdk_resolver_metadata_admission'].update(original_receipt_sha256=REUSE_SHA,approved_records=approved_metadata,source='exact sixth-attempt added records; no changed/removed original SDK file')
  # Reconcile the COMPLETE unchanged Gradle distribution with its digest-pinned official ZIP.
  gradle_archive=next(item for item in acquired['artifacts'] if item['name']=='gradle-9.0.0-bin.zip')
  archive=pathlib.Path(gradle_archive['path'])
@@ -186,7 +188,7 @@ try:
  # These user-home properties also apply to composite plugin builds.
  (gradle_home/'gradle.properties').write_text('org.gradle.java.installations.auto-download=false\nandroid.builder.sdkDownload=false\norg.gradle.java.installations.paths='+str(jdk)+'\nkotlin.compiler.execution.strategy=in-process\n')
  environment['JAVA_TOOL_OPTIONS']='-Djavax.net.ssl.trustStore='+str(truststore)+' -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false'
- argv=[str(gradle/'bin/gradle'),'--project-dir',str(harness),'--no-daemon','--max-workers=1','--info','--console=plain',
+ argv=[str(gradle/'bin/gradle'),'--project-dir',str(harness),'--no-daemon','--max-workers=1','--info','--console=plain','--init-script',str(HERE/'select-build-tools.gradle'),
   '-Djavax.net.ssl.trustStore='+str(truststore),'-Dhttps.proxyHost=127.0.0.1','-Dhttps.proxyPort='+str(port),'-Dhttp.proxyHost=127.0.0.1','-Dhttp.proxyPort='+str(port),
   '-Dhttp.nonProxyHosts=localhost|127.*','-Dorg.gradle.java.installations.auto-download=false',
   '-Pandroid.builder.sdkDownload=false','-Pandroid.useAndroidX=true',':walkthu-indoor-capture:compileDebugKotlin',':walkthu-indoor-capture:compileDebugJavaWithJavac']

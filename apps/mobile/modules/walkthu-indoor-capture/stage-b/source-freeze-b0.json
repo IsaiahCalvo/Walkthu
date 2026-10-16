@@ -148,23 +148,23 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
-      "bytes": 16817,
-      "sha256": "c5793506084cf661a60cdce2ddfba152dba8a1c144a03483a7cffa59134606eb"
+      "bytes": 18763,
+      "sha256": "a7c9a0ec50abd9136b7df399ccf4d6faaa015ccf7a824d476ec9cd57bfc1b662"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
-      "bytes": 772,
-      "sha256": "ee53657557727966363f41558b55d2a876628e54b664607cef51bff1e7b5932f"
+      "bytes": 805,
+      "sha256": "ccd34b3748ff10d32e4675db674758f63201ccbee5a6e59e239597fc026734e1"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/cache_admission.py",
-      "bytes": 3081,
-      "sha256": "620f3cc9c012673f4aba06afc527e403ff3415963454f74d6032bb1fd15281eb"
+      "bytes": 4016,
+      "sha256": "e898a283b59bf34188cfa40b5789d6ce9a04f22eced0f751bcc1498943375a65"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
-      "bytes": 2903511,
-      "sha256": "eee24ce6c8aeb1db808c4d8245365ab48fd4e9f39e0e2afe04203daad8e30f0b"
+      "bytes": 2906897,
+      "sha256": "c6ef45df25df413dda2aa718a6aaccf07ad2fd1c5d097bed77e85ec210d988b5"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
@@ -180,6 +180,16 @@
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-source-freeze-b0.json",
       "bytes": 118503,
       "sha256": "f7da5b6e320a93df054af253b9c878977e0f75cf124b24533cc94d3327a57a8f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-continuation-inputs.json",
+      "bytes": 2903511,
+      "sha256": "eee24ce6c8aeb1db808c4d8245365ab48fd4e9f39e0e2afe04203daad8e30f0b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-source-freeze-b0.json",
+      "bytes": 119245,
+      "sha256": "a1fdc04cc084bfa30dea85c1e55bdd2bef8084e09b325b12c6b2bd387a56bf68"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-cache-reuse-source-freeze-b0.json",
@@ -228,18 +238,23 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
-      "bytes": 14513,
-      "sha256": "689ae49a48ba86f1c19cea91fab75172746a8f7c73c1eeff01145599907dfbd9"
+      "bytes": 16459,
+      "sha256": "f389c342a9e2df7bc3253b3e7c177fd185773125b194195ffac9ad0e3621bc92"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
-      "bytes": 22155,
-      "sha256": "a7ced8d422696ff47df976a60f6b304b54475c846b355e8822181af2144ab458"
+      "bytes": 22575,
+      "sha256": "36d81efdc86f345fdae03219b03df42b0f2dbef5faad7693bf48829a2fa3e328"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
       "bytes": 5672,
       "sha256": "a78639e4a156987a807d9291d61f84334c8387ef0831dc02525d8c387ca0a57c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/select-build-tools.gradle",
+      "bytes": 793,
+      "sha256": "c6a16eea7cae2f9900eb39cef76e190b9842b2c00db48242af7a418ec130b1c3"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/settings.gradle",
@@ -253,8 +268,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_cache_admission.py",
-      "bytes": 2084,
-      "sha256": "d443c7bc8154f4fbd56169cced8283d39e36f028d4da8ae66b5802201d482938"
+      "bytes": 2987,
+      "sha256": "3c003cab48da9c399668db2e2cd7b4a0b8bebc5b82b361729d2a5cbb92a5636a"
     },
     {
       "path": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_controls.py",
@@ -2152,6 +2167,11 @@
       "sha256": "740171fb15018328bc7b62283e8b3d06d1b084c7b1997329317b71e4c420ec9a"
     },
     {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactAndroid/build.gradle.kts",
+      "bytes": 30466,
+      "sha256": "05c752944d70162dab5af691bccae338a12ad2bd1319d432259bcfad37c7f739"
+    },
+    {
       "path": "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactAndroid/gradle.properties",
       "bytes": 1663,
       "sha256": "915c30858a071760fb627a6df373e19f89f64fe9928981bd9885ec5d5b56d08b"
@@ -2177,6 +2197,11 @@
       "sha256": "81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8"
     },
     {
+      "path": "/workspace/scratch/walkthu-android-stage-b/runs/0464c2e5-12f4-4982-8530-35e8a6acb580/receipt.json",
+      "bytes": 7906589,
+      "sha256": "0a84cffb8722179bb27125e1d6f32efcc4ea040fd796b2af8354886bdc9f2f76"
+    },
+    {
       "path": "/workspace/scratch/walkthu-android-stage-b/runs/2475d74d-e1a8-4efe-a3bc-cfdf370d67b0/receipt.json",
       "bytes": 7781342,
       "sha256": "b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc"
@@ -2192,8 +2217,8 @@
       "sha256": "9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9"
     }
   ],
-  "input_count": 438,
-  "total_source_bytes": 36373610,
+  "input_count": 443,
+  "total_source_bytes": 47343783,
   "source_base": "e6110c2 unchanged actual native module; StageA51 real helper controls separate",
   "b1_receipt_sha256": "74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f",
   "not_claimed": [
@@ -2205,5 +2230,5 @@
     "OS-enforced proxy egress",
     "filesystem quota"
   ],
-  "amendment": "Source-only explicit AndroidX project property, info phase logs; same existing harness bytes; updatedaggregate841500472B allowance; no metadata/nativeAPI edits"
+  "amendment": "Explicit actualAndroidDSL verifiedinstalled36; exactoldSDK+3knownresolverrecords baseline no waiver;18controlsprepared;remainingaggregate841493415B; samecode/tools/harness"
 }

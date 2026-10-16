@@ -1,8 +1,8 @@
 {
-  "scope": "source-only byte snapshot after AndroidX harness configuration failure; existing harness bytes not changed",
-  "prior_receipt_sha256": "9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9",
-  "prior_maven_preflight_tls_bytes": 232241352,
-  "remaining_maven_tls_bytes": 841500472,
+  "scope": "source-only byte snapshot after missing defaultBuildTools35; exactSDKmetadataaddition declared, no executableSDK change",
+  "prior_receipt_sha256": "0a84cffb8722179bb27125e1d6f32efcc4ea040fd796b2af8354886bdc9f2f76",
+  "prior_maven_preflight_tls_bytes": 232248409,
+  "remaining_maven_tls_bytes": 841493415,
   "harness": {
     "root": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness",
     "entries": [
@@ -22,19 +22,19 @@
         "path": ".gradle/9.0.0/checksums/checksums.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "6fc3874404e77436646bdc3325cce4ff82908380067fe51f8632d9516acae5e3"
+        "sha256": "94a44558a60f982bed63961add90fc871dd0f55d561c54ed261311b99a1850b3"
       },
       {
         "path": ".gradle/9.0.0/checksums/md5-checksums.bin",
         "kind": "file",
-        "bytes": 36597,
-        "sha256": "1ea3192db50767a6ced9c186e92ea833949978595f29f428eb41a3898e8c40e6"
+        "bytes": 36697,
+        "sha256": "60b53120f9c0ba2c3510f7b4aaa377a5aaecbb2a82527b2f87d02add334925bd"
       },
       {
         "path": ".gradle/9.0.0/checksums/sha1-checksums.bin",
         "kind": "file",
-        "bytes": 88421,
-        "sha256": "e1ecf78d8b133771a87f97db7dbdfc282a223321e5c733af77446923c20be6eb"
+        "bytes": 88637,
+        "sha256": "286babd667bd3cc6913c04b7135edfb7bf9a0dbe15b9b2f26be5d1ff08411fad"
       },
       {
         "path": ".gradle/9.0.0/expanded",
@@ -64,7 +64,7 @@
         "path": ".gradle/9.0.0/fileHashes/fileHashes.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "418d79439e3cf9b2c5649549adbd618381bfaca457584dd5646e3ae8e66e2fcc"
+        "sha256": "6f61ef74c617da31358a4feaf3c97c573ab3368780971ccbc2a649f66edcf4e2"
       },
       {
         "path": ".gradle/9.0.0/fileHashes/resourceHashesCache.bin",
@@ -197,7 +197,7 @@
         "path": "plugins/expo-module/.gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "ec4851c3f5f06b3a4e72715f663de0689941dbca5613fc513ba4445ddee1c44b"
+        "sha256": "d359bc93fabceca950db4a3713cc10dfd361fcd2d122e790c543566fe8ce34c4"
       },
       {
         "path": "plugins/expo-module/.gradle/buildOutputCleanup",
@@ -207,7 +207,7 @@
         "path": "plugins/expo-module/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "7f388e2381a95423afbb00c2b560b7f955658331088ca1f46ba742af7e8cc426"
+        "sha256": "8a71936347b14a8e24fcd02206093ead45aa0090adba5e1903746f3a2a16e571"
       },
       {
         "path": "plugins/expo-module/.gradle/buildOutputCleanup/cache.properties",
@@ -767,7 +767,7 @@
         "path": "plugins/react-native/.gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "1a39b4717d811eefda1e37b9586e16a3caa3c8a27e21d608078dec7c298ff268"
+        "sha256": "e216faaa351fc56076515403bc302d5fe7a45f1e81e27831ad645eb0a48e56d1"
       },
       {
         "path": "plugins/react-native/.gradle/buildOutputCleanup",
@@ -777,7 +777,7 @@
         "path": "plugins/react-native/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "0e3e3c6251bf34465c8babdd6885242ff17f3ab35f49e3e071b834cf2e13f0b4"
+        "sha256": "c603200c31b63266bada373fb92a9ef6e5f60a6a8cb4ca528550c9cd3411e025"
       },
       {
         "path": "plugins/react-native/.gradle/buildOutputCleanup/cache.properties",
@@ -2429,7 +2429,7 @@
       }
     ],
     "entry_count": 462,
-    "file_bytes": 1843222,
+    "file_bytes": 1843538,
     "allowed_links": {
       "node_modules/react-native": "/workspace/scratch/indoor-runtime/node_modules/react-native"
     }
@@ -2666,14 +2666,14 @@
       {
         "path": "caches/9.0.0/fileHashes/fileHashes.bin",
         "kind": "file",
-        "bytes": 1069453,
-        "sha256": "0d3c1b5148f092960fc88c38d579b498b13415a9730b6afdd70ffaa7e0462640"
+        "bytes": 1070253,
+        "sha256": "bc7be4e4d08d6f098fb697868e0679f0a565c824b9c21a3434c69e4ef77dd0b0"
       },
       {
         "path": "caches/9.0.0/fileHashes/fileHashes.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "cff99875b00bef64e33a377e0ec97f49eb68b9a6c076c257f01f8f3f472fd770"
+        "sha256": "90ff06d13c2298588ff090763f85b8aa8a329ace036d79c8f8f188141e8a9e5e"
       },
       {
         "path": "caches/9.0.0/fileHashes/kotlinDslCompileAvoidanceClasspathHashCache.bin",
@@ -56398,8 +56398,8 @@
       {
         "path": "caches/journal-1/file-access.bin",
         "kind": "file",
-        "bytes": 157285,
-        "sha256": "e6ed1217b1132dd728aa67851986e73e0470abdc961b380068ea99462e56c6aa"
+        "bytes": 169644,
+        "sha256": "eb98ef04c4b1ad0f5c1a1b1727638dbbb0ea1ab90db00bdeb9c8bda188abe1c9"
       },
       {
         "path": "caches/journal-1/file-access.properties",
@@ -56411,7 +56411,7 @@
         "path": "caches/journal-1/journal-1.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "8f7677281b70e802534444ea92117c7aecaa41d4872787505aea7915fc546528"
+        "sha256": "a1060d418f4b990f33d5b2c3ac0ff7026ca9d74a198fd76651902b773e5737e6"
       },
       {
         "path": "caches/modules-2",
@@ -56942,6 +56942,34 @@
         "kind": "file",
         "bytes": 2181,
         "sha256": "afb5ea494dd083ed404cd51f580d218e37362f8ae326e893bee521290ed34920"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core-ktx",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core-ktx/1.17.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core-ktx/1.17.0/aefcc7dedd1949f0777a41f02b639b9ad28f39b8",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core-ktx/1.17.0/aefcc7dedd1949f0777a41f02b639b9ad28f39b8/core-ktx-1.17.0.module",
+        "kind": "file",
+        "bytes": 4922,
+        "sha256": "ed7bcadc39c62d00daee44f4a78a23ca83fbc399f22fa90ace4e859b415c9048"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core-ktx/1.17.0/b1ee25e500db480c0f97dbb967f5d3b4b9b0a531",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core-ktx/1.17.0/b1ee25e500db480c0f97dbb967f5d3b4b9b0a531/core-ktx-1.17.0.pom",
+        "kind": "file",
+        "bytes": 2586,
+        "sha256": "0233d8d0a2ce8ff383502c8c64a42fc1673016402c923795465b6444eacd9939"
       },
       {
         "path": "caches/modules-2/files-2.1/androidx.cursoradapter",
@@ -64806,6 +64834,24 @@
         "sha256": "b16dfa8b2e3b8002470165951649cdcb76d6a3374820766a436f7eb7abe1f68e"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core-ktx",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core-ktx/1.17.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core-ktx/1.17.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core-ktx/1.17.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1459,
+        "sha256": "31d46bc9bd42accc7ebfa5fe5098d4e311160b81d68d9e681d18d182a4c21637"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/androidx.cursoradapter",
         "kind": "directory"
       },
@@ -70224,20 +70270,20 @@
       {
         "path": "caches/modules-2/metadata-2.107/module-metadata.bin",
         "kind": "file",
-        "bytes": 57091,
-        "sha256": "1008ed6fd6f098b7a601a4b97fbcdd3356bd39eb66f38994ae84b18f79713e86"
+        "bytes": 57170,
+        "sha256": "ae8657d68c764dcdb9768108ceb6892b8803885d0523c3da67f4a22030bbafeb"
       },
       {
         "path": "caches/modules-2/metadata-2.107/resource-at-url.bin",
         "kind": "file",
-        "bytes": 256009,
-        "sha256": "15aa4da6940e3a3f4ae5c6e1c418da62f48a7c8904f9defa090ffc86dc6624d6"
+        "bytes": 256581,
+        "sha256": "12512d9cc03293cda3506223e89685ab5c3279e8c1562a7c66dda514e905b7de"
       },
       {
         "path": "caches/modules-2/modules-2.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "aa3ee7bced1bd765dbcecfac7412e4fa3b6c3f975a3204a3ad56c55273ec8098"
+        "sha256": "596458d2a7e1e2632e30f4a057d0777ba6b63d0b069dd8d35b66958c8f60509b"
       },
       {
         "path": "daemon",
@@ -70278,6 +70324,12 @@
         "sha256": "da8b8fb5584dfd2829ab3196eb73778809ab0d3a144454337f19561eaae2d357"
       },
       {
+        "path": "daemon/9.0.0/daemon-221448.out.log",
+        "kind": "file",
+        "bytes": 48226,
+        "sha256": "5f0123bea1b709b0859ad4c59d894bb0c28cfcd3767b23d7f9a314f03cfbc887"
+      },
+      {
         "path": "daemon/9.0.0/registry.bin",
         "kind": "file",
         "bytes": 9,
@@ -70287,7 +70339,7 @@
         "path": "daemon/9.0.0/registry.bin.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "a74c3e18665db1d1bd4e8311bc358c41ad1e9507f09ecbe3ed6d8197c88672c1"
+        "sha256": "b98ea8ff1aa5e10425318c16c433f99d690961a37490002a72e2d123eb4829f6"
       },
       {
         "path": "daemon/CACHEDIR.TAG",
@@ -70312,16 +70364,34 @@
         "sha256": "eae0695339b7a34207d188109e14677aa7137a810f9c2acaec65538e7a875182"
       },
       {
+        "path": "kotlin-profile/2e82db87-7284-4f3b-bdca-39816605e105.profile",
+        "kind": "file",
+        "bytes": 941,
+        "sha256": "35bdc059f70fd8dacb4ca9e0132e6eb321d22ffe29fa3a8c9df0890dc2127657"
+      },
+      {
         "path": "kotlin-profile/37d418c9-0d9c-4a1e-81e1-199f3c53d1f8.profile",
         "kind": "file",
         "bytes": 918,
         "sha256": "99329e62eb9b476065a914d7cb53948cdb0b41f7f497c4e8177298b32ec08f69"
       },
       {
+        "path": "kotlin-profile/3db09127-e47e-4894-b433-e45f00daafd0.profile",
+        "kind": "file",
+        "bytes": 946,
+        "sha256": "d1adf8acd2e23f640682e8e09670f1bc30425fddbba74863a74317e3cd0622a2"
+      },
+      {
         "path": "kotlin-profile/5c06a9e9-8d1b-4ce5-b90d-6290398212f5.profile",
         "kind": "file",
         "bytes": 942,
         "sha256": "7c835b09ecd3dccf0ec1cf5b29bb56d370c608bb08f625206609214dcb484fa4"
+      },
+      {
+        "path": "kotlin-profile/71a4cad3-6bc5-409e-9480-8cb5fdc4cb3c.profile",
+        "kind": "file",
+        "bytes": 918,
+        "sha256": "03aedd755788257420419509e23b17d0d2a433e9eaa687e6bbaf7831dd9337d6"
       },
       {
         "path": "kotlin-profile/9a93b4a8-2049-41e4-979c-0540f6f4cdc6.profile",
@@ -70450,8 +70520,8 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
-    "entry_count": 13392,
-    "file_bytes": 914471861,
+    "entry_count": 13406,
+    "file_bytes": 914545669,
     "allowed_links": {}
   },
   "immutable_harness_inputs": [
@@ -71091,13 +71161,30 @@
       "sha256": "b5fd0dc47361cbd16cccc131a8c1540292ae568bd5eca72ded4eef2e9c46b1af"
     }
   ],
-  "old_relay_port_scope": "36597 only prior CLI/environment, not generated properties; newCLI/env port refresh only",
-  "original_attempts_cumulative_wall_s": 1526.6372054989915,
+  "approved_sdk_resolver_metadata": {
+    ".knownPackages": {
+      "path": ".knownPackages",
+      "bytes": 16,
+      "sha256": "de961b0f33c48876cad7236c3b2a6568307831adfff327014ab82dc6026c12f3"
+    },
+    "build-tools/36.0.0/package.xml": {
+      "path": "build-tools/36.0.0/package.xml",
+      "bytes": 1433,
+      "sha256": "bb75816b1a74a840a9c226db0845796f1d2739510152a38aa8b7122e285192de"
+    },
+    "platforms/android-36/package.xml": {
+      "path": "platforms/android-36/package.xml",
+      "bytes": 1657,
+      "sha256": "1ff2e2de02a168a24fdb8a8be7147fedce61f9d92cb6857d6dfacf71b1fd36ca"
+    }
+  },
+  "old_relay_port_scope": "33991 only prior CLI/environment, not generated properties; current run uses fresh CLI/environment port",
+  "original_attempts_cumulative_wall_s": 1621.8579496689927,
   "preserved_partial_artifacts": {
     "manifest_path": "/workspace/scratch/walkthu-android-stage-b/preserved-fourth-partial/manifest.json",
     "manifest_sha256": "45e176fcb1dfd31a74ad200a0f7907a631518b53ffc3a1c1ea6d8901b65bb01d",
     "artifact_count": 147,
     "artifact_bytes": 875547,
-    "identical_to_latest_fifth_compiled_artifacts": true
+    "identical_to_latest_sixth_compiled_artifacts": true
   }
 }

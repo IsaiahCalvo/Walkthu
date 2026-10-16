@@ -1,0 +1,18 @@
+// Original external API-harness configuration only; no module/runtime API stub.
+// Select the already verified installed tool instead of AGP's unavailable default35.
+gradle.beforeProject { project ->
+  project.plugins.withId('com.android.library') {
+    project.extensions.getByName('android').buildToolsVersion = '36.0.0'
+  }
+}
+gradle.projectsEvaluated {
+  gradle.rootProject.allprojects.each { project ->
+    if (project.plugins.hasPlugin('com.android.library')) {
+      def selected = project.extensions.getByName('android').buildToolsVersion
+      if (selected != '36.0.0') {
+        throw new GradleException('Verified installed build-tools36.0.0 was not selected')
+      }
+      project.logger.lifecycle("Walkthu API harness ${project.path}: buildToolsVersion=${selected}")
+    }
+  }
+}
