@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "cap_s": 185,
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/indoor-rolling-translation-score/experiments/rolling-translation-score/run.py",
+    "--output",
+    "/workspace/scratch/rolling-translation-score-external/4f8d7f64-4388-496e-8492-109ad2debf88/score",
+    "--freeze-sha256",
+    "4cb8d35db1c97c71ef5a94a646d88e1dba87a5a1017a0bc15c83c22112cc0acb"
+  ],
+  "affinity": [
+    1
+  ],
+  "contention": "Parent fresh full verification CPU1,4 with two workers began concurrently; other native/frontend/observer work on assigned other cores. No latency/quiet-host inference.",
+  "pgid": 287864,
+  "exit_code": 0,
+  "timed_out": false,
+  "remaining_owned_group": [],
+  "wall_s": 7.490710865997244,
+  "stdout_sha256": "75adfd93b1096597d77cbc18cb471457f2929db6fd8193892155f160244e2f7e"
+}

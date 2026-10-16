@@ -1,0 +1,509 @@
+{
+  "cases": {
+    "rolling168": {
+      "candidate_queries": 168,
+      "reference_bracket_available": 168,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 168,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 8.35116421,
+      "translation_error_m_including_forced_anchor": {
+        "count": 168,
+        "mean": 0.005663567127059235,
+        "rmse": 0.006501430416414119,
+        "median": 0.005789564364398299,
+        "p95_nearest_rank": 0.010980712771407754,
+        "max": 0.014210802920218538
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 167,
+        "mean": 0.0056974807026703685,
+        "rmse": 0.006520866724100677,
+        "median": 0.005825523757985225,
+        "p95_nearest_rank": 0.010980712771407754,
+        "max": 0.014210802920218538
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 167,
+        "mean": 0.0007799870921100775,
+        "rmse": 0.0010157621303240193,
+        "median": 0.0005899496160547288,
+        "p95_nearest_rank": 0.001972636497299067,
+        "max": 0.003741882199527088
+      },
+      "reference_bracket_width_ms": {
+        "count": 168,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 3.226901708362761,
+      "consecutive_aligned_estimate_path_m": 3.2361469106882987,
+      "reference_endpoint_displacement_m": 1.514418602976598,
+      "aligned_estimate_endpoint_displacement_m": 1.5196949000944064,
+      "endpoint_translation_error_m": 0.013790894747289046,
+      "endpoint_error_per_reference_path_m": 0.004273726315105569,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 168,
+        "waiting_unknown": 33,
+        "lost_unknown": 0,
+        "candidate_fraction": 0.835820895522388,
+        "scored_fraction": 0.835820895522388
+      },
+      "candidate_indices": {
+        "first": 33,
+        "last": 200
+      },
+      "post_loss_positions_filled": false
+    },
+    "historical163": {
+      "candidate_queries": 163,
+      "reference_bracket_available": 163,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 163,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 8.100638684,
+      "translation_error_m_including_forced_anchor": {
+        "count": 163,
+        "mean": 0.005414315999805535,
+        "rmse": 0.006142467602573604,
+        "median": 0.0057272609440595056,
+        "p95_nearest_rank": 0.010523004867993138,
+        "max": 0.01250188124697732
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 162,
+        "mean": 0.0054477377035080385,
+        "rmse": 0.006161396669333015,
+        "median": 0.005737036447841876,
+        "p95_nearest_rank": 0.010523004867993138,
+        "max": 0.01250188124697732
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 162,
+        "mean": 0.0007644734190054932,
+        "rmse": 0.0010024969156949856,
+        "median": 0.0005743499174948545,
+        "p95_nearest_rank": 0.0019169337070192333,
+        "max": 0.003741882199527088
+      },
+      "reference_bracket_width_ms": {
+        "count": 163,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 3.0215346006488923,
+      "consecutive_aligned_estimate_path_m": 3.0282387312705694,
+      "reference_endpoint_displacement_m": 1.3301064422250262,
+      "aligned_estimate_endpoint_displacement_m": 1.330944139084521,
+      "endpoint_translation_error_m": 0.01250188124697732,
+      "endpoint_error_per_reference_path_m": 0.004137593276043394,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 163,
+        "waiting_unknown": 33,
+        "lost_unknown": 5,
+        "candidate_fraction": 0.8109452736318408,
+        "scored_fraction": 0.8109452736318408
+      },
+      "candidate_indices": {
+        "first": 33,
+        "last": 195
+      },
+      "post_loss_positions_filled": false
+    },
+    "js125": {
+      "candidate_queries": 125,
+      "reference_bracket_available": 125,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 125,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 6.200043175,
+      "translation_error_m_including_forced_anchor": {
+        "count": 125,
+        "mean": 0.005660970219158043,
+        "rmse": 0.007410113639123236,
+        "median": 0.003961663461051844,
+        "p95_nearest_rank": 0.01489935782552269,
+        "max": 0.02902862965029068
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 124,
+        "mean": 0.005706623204796414,
+        "rmse": 0.007439933130384775,
+        "median": 0.003964567434742443,
+        "p95_nearest_rank": 0.01489935782552269,
+        "max": 0.02902862965029068
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 124,
+        "mean": 0.001643245142390322,
+        "rmse": 0.0029937755137316767,
+        "median": 0.00067623771296618,
+        "p95_nearest_rank": 0.005941361991722634,
+        "max": 0.014247838394759632
+      },
+      "reference_bracket_width_ms": {
+        "count": 125,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 1.2870023167072997,
+      "consecutive_aligned_estimate_path_m": 1.2981416580523581,
+      "reference_endpoint_displacement_m": 0.15356487748863004,
+      "aligned_estimate_endpoint_displacement_m": 0.1568574671408699,
+      "endpoint_translation_error_m": 0.005511967527211317,
+      "endpoint_error_per_reference_path_m": 0.0042827953420575635,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false,
+      "all201_reference_extent": {
+        "queries": 201,
+        "matched": 201,
+        "adjacent_matched_pairs": 200,
+        "span_s": 10.001321474,
+        "camera_query_sampled_reference_path_m": 3.2724335301890317,
+        "reference_endpoint_displacement_m": 1.4973459316531454,
+        "path_sampling": "only chronological camera query times, no bridge over missing GT; not full120Hz arc length"
+      },
+      "all201_denominator": {
+        "queries": 201,
+        "conditional_candidates": 125,
+        "waiting_unknown": 33,
+        "lost_unknown": 43,
+        "candidate_fraction": 0.6218905472636815,
+        "scored_fraction": 0.6218905472636815
+      },
+      "candidate_indices": {
+        "first": 33,
+        "last": 157
+      },
+      "post_loss_positions_filled": false
+    }
+  },
+  "common_all_three_33_157": {
+    "historical163": {
+      "candidate_queries": 125,
+      "reference_bracket_available": 125,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 125,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 6.200043175,
+      "translation_error_m_including_forced_anchor": {
+        "count": 125,
+        "mean": 0.004346604371106408,
+        "rmse": 0.0049123544748521245,
+        "median": 0.0050972771361336025,
+        "p95_nearest_rank": 0.007274021481205956,
+        "max": 0.007593638974227578
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 124,
+        "mean": 0.004381657632163718,
+        "rmse": 0.004932122580777389,
+        "median": 0.005099438803704757,
+        "p95_nearest_rank": 0.007274021481205956,
+        "max": 0.007593638974227578
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 124,
+        "mean": 0.0007376597574658464,
+        "rmse": 0.001022865182829986,
+        "median": 0.0004819327965035683,
+        "p95_nearest_rank": 0.0023325492696261918,
+        "max": 0.003741882199527088
+      },
+      "reference_bracket_width_ms": {
+        "count": 125,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 1.2870023167072997,
+      "consecutive_aligned_estimate_path_m": 1.2993051475740536,
+      "reference_endpoint_displacement_m": 0.15356487748863004,
+      "aligned_estimate_endpoint_displacement_m": 0.14898388881179142,
+      "endpoint_translation_error_m": 0.0063051500461092725,
+      "endpoint_error_per_reference_path_m": 0.0048990976661491435,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false
+    },
+    "js125": {
+      "candidate_queries": 125,
+      "reference_bracket_available": 125,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 125,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 6.200043175,
+      "translation_error_m_including_forced_anchor": {
+        "count": 125,
+        "mean": 0.005660970219158043,
+        "rmse": 0.007410113639123236,
+        "median": 0.003961663461051844,
+        "p95_nearest_rank": 0.01489935782552269,
+        "max": 0.02902862965029068
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 124,
+        "mean": 0.005706623204796414,
+        "rmse": 0.007439933130384775,
+        "median": 0.003964567434742443,
+        "p95_nearest_rank": 0.01489935782552269,
+        "max": 0.02902862965029068
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 124,
+        "mean": 0.001643245142390322,
+        "rmse": 0.0029937755137316767,
+        "median": 0.00067623771296618,
+        "p95_nearest_rank": 0.005941361991722634,
+        "max": 0.014247838394759632
+      },
+      "reference_bracket_width_ms": {
+        "count": 125,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 1.2870023167072997,
+      "consecutive_aligned_estimate_path_m": 1.2981416580523581,
+      "reference_endpoint_displacement_m": 0.15356487748863004,
+      "aligned_estimate_endpoint_displacement_m": 0.1568574671408699,
+      "endpoint_translation_error_m": 0.005511967527211317,
+      "endpoint_error_per_reference_path_m": 0.0042827953420575635,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false
+    },
+    "rolling168": {
+      "candidate_queries": 125,
+      "reference_bracket_available": 125,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 125,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 6.200043175,
+      "translation_error_m_including_forced_anchor": {
+        "count": 125,
+        "mean": 0.004346604371106408,
+        "rmse": 0.0049123544748521245,
+        "median": 0.0050972771361336025,
+        "p95_nearest_rank": 0.007274021481205956,
+        "max": 0.007593638974227578
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 124,
+        "mean": 0.004381657632163718,
+        "rmse": 0.004932122580777389,
+        "median": 0.005099438803704757,
+        "p95_nearest_rank": 0.007274021481205956,
+        "max": 0.007593638974227578
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 124,
+        "mean": 0.0007376597574658464,
+        "rmse": 0.001022865182829986,
+        "median": 0.0004819327965035683,
+        "p95_nearest_rank": 0.0023325492696261918,
+        "max": 0.003741882199527088
+      },
+      "reference_bracket_width_ms": {
+        "count": 125,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 1.2870023167072997,
+      "consecutive_aligned_estimate_path_m": 1.2993051475740536,
+      "reference_endpoint_displacement_m": 0.15356487748863004,
+      "aligned_estimate_endpoint_displacement_m": 0.14898388881179142,
+      "endpoint_translation_error_m": 0.0063051500461092725,
+      "endpoint_error_per_reference_path_m": 0.0048990976661491435,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false
+    }
+  },
+  "common_original_estimator_33_195": {
+    "rolling168": {
+      "candidate_queries": 163,
+      "reference_bracket_available": 163,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 163,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 8.100638684,
+      "translation_error_m_including_forced_anchor": {
+        "count": 163,
+        "mean": 0.005414315999805535,
+        "rmse": 0.006142467602573604,
+        "median": 0.0057272609440595056,
+        "p95_nearest_rank": 0.010523004867993138,
+        "max": 0.01250188124697732
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 162,
+        "mean": 0.0054477377035080385,
+        "rmse": 0.006161396669333015,
+        "median": 0.005737036447841876,
+        "p95_nearest_rank": 0.010523004867993138,
+        "max": 0.01250188124697732
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 162,
+        "mean": 0.0007644734190054932,
+        "rmse": 0.0010024969156949856,
+        "median": 0.0005743499174948545,
+        "p95_nearest_rank": 0.0019169337070192333,
+        "max": 0.003741882199527088
+      },
+      "reference_bracket_width_ms": {
+        "count": 163,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 3.0215346006488923,
+      "consecutive_aligned_estimate_path_m": 3.0282387312705694,
+      "reference_endpoint_displacement_m": 1.3301064422250262,
+      "aligned_estimate_endpoint_displacement_m": 1.330944139084521,
+      "endpoint_translation_error_m": 0.01250188124697732,
+      "endpoint_error_per_reference_path_m": 0.004137593276043394,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false
+    },
+    "historical163": {
+      "candidate_queries": 163,
+      "reference_bracket_available": 163,
+      "first_candidate_anchor_available": true,
+      "scored_queries": 163,
+      "unscorable_queries": 0,
+      "complete_reference_coverage": true,
+      "source_span_s": 8.100638684,
+      "translation_error_m_including_forced_anchor": {
+        "count": 163,
+        "mean": 0.005414315999805535,
+        "rmse": 0.006142467602573604,
+        "median": 0.0057272609440595056,
+        "p95_nearest_rank": 0.010523004867993138,
+        "max": 0.01250188124697732
+      },
+      "translation_error_m_excluding_forced_anchor": {
+        "count": 162,
+        "mean": 0.0054477377035080385,
+        "rmse": 0.006161396669333015,
+        "median": 0.005737036447841876,
+        "p95_nearest_rank": 0.010523004867993138,
+        "max": 0.01250188124697732
+      },
+      "consecutive_translation_step_error_m": {
+        "count": 162,
+        "mean": 0.0007644734190054932,
+        "rmse": 0.0010024969156949856,
+        "median": 0.0005743499174948545,
+        "p95_nearest_rank": 0.0019169337070192333,
+        "max": 0.003741882199527088
+      },
+      "reference_bracket_width_ms": {
+        "count": 163,
+        "mean": 8.333,
+        "rmse": 8.333,
+        "median": 8.333,
+        "p95_nearest_rank": 8.333,
+        "max": 8.333
+      },
+      "consecutive_reference_path_m": 3.0215346006488923,
+      "consecutive_aligned_estimate_path_m": 3.0282387312705694,
+      "reference_endpoint_displacement_m": 1.3301064422250262,
+      "aligned_estimate_endpoint_displacement_m": 1.330944139084521,
+      "endpoint_translation_error_m": 0.01250188124697732,
+      "endpoint_error_per_reference_path_m": 0.004137593276043394,
+      "alignment": "SE3 from first conditional candidate and its bounded query-time GT only; fixed scale1; no later seed or fit",
+      "reference_association": "exact source ns; otherwise linear position and shortest-arc quaternion interpolation inside GT bracket<=20ms; no extrapolation",
+      "native_phone_accuracy": null,
+      "walking_direction": null,
+      "physical_floor": null,
+      "live_position_qualification": false
+    }
+  },
+  "reference_rows": 16541,
+  "same_estimator_candidate_source_pose_checks": 168,
+  "source_queries": 603,
+  "conditional_candidates": 456,
+  "fixed_scale": 1,
+  "future_trajectory_fit": false,
+  "first_candidate_anchor_index": 33,
+  "no_hardware_or_live_qualification": true,
+  "development_window_only": true,
+  "automatic_promotion": false,
+  "raw_rows_published": false
+}

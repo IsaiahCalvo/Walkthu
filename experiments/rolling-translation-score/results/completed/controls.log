@@ -1,0 +1,29 @@
+test_complete_denominator_unknown_not_filled (rolling_controls.AdapterControls.test_complete_denominator_unknown_not_filled) ... ok
+test_eligibility_and_sticky_loss (rolling_controls.AdapterControls.test_eligibility_and_sticky_loss) ... ok
+test_exact_common_interval_and_no_later_anchor (rolling_controls.AdapterControls.test_exact_common_interval_and_no_later_anchor) ... ok
+test_exact_watermark_and_receipt_provenance (rolling_controls.AdapterControls.test_exact_watermark_and_receipt_provenance) ... ok
+test_finite_unit_pose (rolling_controls.AdapterControls.test_finite_unit_pose) ... ok
+test_frame_and_scope_mix (rolling_controls.AdapterControls.test_frame_and_scope_mix) ... ok
+test_full_denominator_and_order (rolling_controls.AdapterControls.test_full_denominator_and_order) ... ok
+test_no_hardware_heading_or_scale_claim (rolling_controls.AdapterControls.test_no_hardware_heading_or_scale_claim) ... ok
+test_no_path_bridge_over_missing_reference (rolling_controls.AdapterControls.test_no_path_bridge_over_missing_reference) ... ok
+test_rolling_cannot_borrow_different_original_row (rolling_controls.AdapterControls.test_rolling_cannot_borrow_different_original_row) ... ok
+test_rolling_cannot_change_original_pose (rolling_controls.AdapterControls.test_rolling_cannot_change_original_pose) ... ok
+test_rolling_exact_original_pose (rolling_controls.AdapterControls.test_rolling_exact_original_pose) ... ok
+test_arbitrary_first_rotation_translation_only (unchanged_geometry_controls.RigidAssessment.test_arbitrary_first_rotation_translation_only) ... ok
+test_bracket_bound_exact_inclusive (unchanged_geometry_controls.RigidAssessment.test_bracket_bound_exact_inclusive) ... ok
+test_duplicate_reference_and_target_rejected (unchanged_geometry_controls.RigidAssessment.test_duplicate_reference_and_target_rejected) ... ok
+test_large_ns_small_differences_are_exact (unchanged_geometry_controls.RigidAssessment.test_large_ns_small_differences_are_exact) ... ok
+test_malformed_ns_and_orientation_rejected (unchanged_geometry_controls.RigidAssessment.test_malformed_ns_and_orientation_rejected) ... ok
+test_missing_first_reference_never_borrows_later_anchor (unchanged_geometry_controls.RigidAssessment.test_missing_first_reference_never_borrows_later_anchor) ... ok
+test_missing_reference_gap_not_bridged_for_path (unchanged_geometry_controls.RigidAssessment.test_missing_reference_gap_not_bridged_for_path) ... ok
+test_no_endpoint_extrapolation (unchanged_geometry_controls.RigidAssessment.test_no_endpoint_extrapolation) ... ok
+test_no_oracle_scale_or_future_endpoint_fit (unchanged_geometry_controls.RigidAssessment.test_no_oracle_scale_or_future_endpoint_fit) ... ok
+test_rigid_rotation_composition_preserves_metric_length (unchanged_geometry_controls.RigidAssessment.test_rigid_rotation_composition_preserves_metric_length) ... ok
+test_sign_equivalent_quaternion_shortest_arc (unchanged_geometry_controls.RigidAssessment.test_sign_equivalent_quaternion_shortest_arc) ... ok
+test_stationary_denominator_is_unknown (unchanged_geometry_controls.RigidAssessment.test_stationary_denominator_is_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.007s
+
+OK

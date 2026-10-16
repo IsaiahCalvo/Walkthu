@@ -1,0 +1,1 @@
+{"status": "completed-independent-assessment", "actual_post_write_wall_s": 6.459383367007831, "output": "/workspace/scratch/rolling-translation-score-external/4f8d7f64-4388-496e-8492-109ad2debf88/score", "owned_children_remaining": []}

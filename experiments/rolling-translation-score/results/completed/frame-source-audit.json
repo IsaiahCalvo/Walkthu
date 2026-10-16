@@ -1,0 +1,32 @@
+{
+  "scope": "post-execution metadata-only frame closure reconciliation; no new source pose/reference read or numerical run",
+  "world_from_IMU_no_extra_lever_arm": true,
+  "build_plan_matches_frozen_compiled_plan": true,
+  "reactor_pin_matches_actual_declared_source": true,
+  "actual_compile_dependency_includes_reactor": true,
+  "historical_build_receipt_pin_matches": false,
+  "build_module_matches_frozen_candidate_artifact": true,
+  "canonical_historical_receipt_matches_producer_declared_hash": true,
+  "reactor_sha256": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d",
+  "author_and_original_loader_pins": {
+    "primary-author": {
+      "role": "primary-author",
+      "path": "/workspace/scratch/basalt-runtime-external/tumvi-primary.html",
+      "bytes": 233064,
+      "sha256": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152"
+    },
+    "reference-loader": {
+      "role": "reference-loader",
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io_euroc.h",
+      "bytes": 9856,
+      "sha256": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4"
+    }
+  },
+  "serializer_lines": [
+    207,
+    222,
+    223
+  ],
+  "author_GT_already_IMU": true,
+  "first_anchor_GT_orientation_exceeds_app_single_fix_information": true
+}

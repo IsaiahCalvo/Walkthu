@@ -1,0 +1,34 @@
+{
+  "schema": "rolling-translation-score-publication/v1",
+  "source_commit": "61ec289",
+  "freeze_sha256": "4cb8d35db1c97c71ef5a94a646d88e1dba87a5a1017a0bc15c83c22112cc0acb",
+  "files": {
+    "aggregate.json": {
+      "bytes": 20135,
+      "sha256": "577d36a0ced19b2633df74e46d603585684faf8c50748f6cfcbb3cf247cad0e4"
+    },
+    "controls.log": {
+      "bytes": 3211,
+      "sha256": "f773c830eb4840fdddf9c3c728f0c5d7bff385294ad6dfba3aad9680bfc05096"
+    },
+    "frame-source-audit.json": {
+      "bytes": 1325,
+      "sha256": "0e4605deff0e044909c80ae7e4b8779ecacac5faf720322df96438380aecddb1"
+    },
+    "outer.json": {
+      "bytes": 854,
+      "sha256": "a6fab45ce49901597b57edc0015c3deacfb9e6bee3b122b1ea186f2f165b0985"
+    },
+    "receipt.json": {
+      "bytes": 8024,
+      "sha256": "e5b54afe41f9b5eb7ee121147fae8cee8c82677b8afc539f55920433fa26d9d3"
+    },
+    "stdout.txt": {
+      "bytes": 236,
+      "sha256": "75adfd93b1096597d77cbc18cb471457f2929db6fd8193892155f160244e2f7e"
+    }
+  },
+  "raw_rows_published": false,
+  "source_unchanged": true,
+  "numerical_backend_executed": false
+}
