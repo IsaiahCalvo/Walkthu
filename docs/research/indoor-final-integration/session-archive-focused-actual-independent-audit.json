@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-10-16T10:27:34.635317+00:00",
+  "status": "actual-focused-results-pass; real browser/hardware remains separate",
+  "aggregate_sha256": "b10b8e80eb0a982681c2ee589d4256a5c22e102e353a1190ac4d1f946885cebd",
+  "final_receipt_sha256": "acc0af4911381703a4bae9645f0a4c075e584b5c5dda709ef7d71ae1d22ee49f",
+  "source_commit": "ada219ead4bada2c6cbca88570f362883c6910df",
+  "source_inventory_sha256": "e85b3d623f11520dfd305093c4d91eb004e481df6f02d9660aae40b20ee9d6a9",
+  "source_hashes_verified_from_immutable_git": 20,
+  "source_before_after_identical": true,
+  "actual_tests": {
+    "shared_journal": 14,
+    "archive": 38,
+    "total": 52,
+    "files": 5
+  },
+  "actual_stages": [
+    {
+      "stage": "journal-tests",
+      "exit_code": 0,
+      "elapsed_s": 3.752918475991464,
+      "log_sha256": "2e86aec00893e84f3254fa94adf33b0e6b569d1493ae073a8541b131aad6d5d0",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+        "run",
+        "src/indoor/journal.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ]
+    },
+    {
+      "stage": "archive-tests",
+      "exit_code": 0,
+      "elapsed_s": 39.28828645400063,
+      "log_sha256": "38952882d5e2318057134700f100535bed5d033094b30824286065c6e3acb4f3",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/.bin/vitest",
+        "run",
+        "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+        "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+        "src/components/viewer/indoor-tracking/session-archive.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ]
+    },
+    {
+      "stage": "web-types",
+      "exit_code": 0,
+      "elapsed_s": 78.15941290100454,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/.bin/tsc",
+        "-p",
+        "tsconfig.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ]
+    },
+    {
+      "stage": "scoped-lint",
+      "exit_code": 0,
+      "elapsed_s": 12.369819518004078,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "/workspace/scratch/indoor-runtime/node_modules/.bin/eslint",
+        "src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+        "src/components/viewer/indoor-tracking/session-archive-export.ts",
+        "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+        "src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+        "src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+        "src/components/viewer/indoor-tracking/session-archive-runtime.ts",
+        "src/components/viewer/indoor-tracking/session-archive-store.ts",
+        "src/components/viewer/indoor-tracking/session-archive-writer.ts",
+        "src/components/viewer/indoor-tracking/session-archive.test.ts",
+        "src/components/viewer/indoor-tracking/session-archive.ts",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+        "src/components/viewer/walkthrough-viewer.tsx"
+      ]
+    },
+    {
+      "stage": "syntax-session-archive-browser-reader.cjs",
+      "exit_code": 0,
+      "elapsed_s": 0.12251677901076619,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "node",
+        "--check",
+        "scripts/session-archive-browser-reader.cjs"
+      ]
+    },
+    {
+      "stage": "syntax-check-indoor-runtime-browser.cjs",
+      "exit_code": 0,
+      "elapsed_s": 0.17258329299511388,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "node",
+        "--check",
+        "scripts/check-indoor-runtime-browser.cjs"
+      ]
+    },
+    {
+      "stage": "syntax-check-camera-observations-browser.cjs",
+      "exit_code": 0,
+      "elapsed_s": 0.11952967901015654,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "node",
+        "--check",
+        "scripts/check-camera-observations-browser.cjs"
+      ]
+    }
+  ],
+  "elapsed_s": 134.1469913440087,
+  "stage_wall_s_sum": 133.98506710001675,
+  "cap_s": 180,
+  "prior_300s_lease_preserved_as_failed": [
+    {
+      "receipt_sha256": "47e77b17bc8462dd6dbf6fbb89e044a782fd912743f18fe1f13df2ebdb0e79a0",
+      "passed": false,
+      "cumulative_elapsed_seconds": 52.70711652000318,
+      "actual_exit_codes": [
+        [
+          "offline-lock",
+          0
+        ],
+        [
+          "journal-tests",
+          0
+        ],
+        [
+          "archive-tests",
+          1
+        ]
+      ]
+    },
+    {
+      "receipt_sha256": "e8a95eeed65bdaeb2bcbe0c486f1827cbfbe807c3e11cc0705b99783d57cc554",
+      "passed": false,
+      "cumulative_elapsed_seconds": 223.3417824874341,
+      "actual_exit_codes": [
+        [
+          "archive-tests",
+          0
+        ],
+        [
+          "shared-types",
+          0
+        ],
+        [
+          "web-types",
+          2
+        ]
+      ]
+    },
+    {
+      "receipt_sha256": "e9cb441f876b212dbdc62669d288ca3f22e422fff2d9aa8296bb579c6bec6289",
+      "passed": false,
+      "cumulative_elapsed_seconds": 289.7576063995948,
+      "actual_exit_codes": [
+        [
+          "scoped-lint",
+          1
+        ]
+      ]
+    }
+  ],
+  "reported_current_phase_live_owned": 0,
+  "independent_current_live_recorded_groups": 0,
+  "independent_current_zombies_recorded_groups": 0,
+  "cached_dependency_identity_recorded": "965a1366b78c5818176c4d667013d65e8bcfa66a4eefa6236dba4e1a25107d20",
+  "normalization_restored": true,
+  "findings": [],
+  "commands_scope": [
+    "Read-only final/historical metadata receipts, final passing logs only, small artifact hashes,20Git source byte checks and exact recorded process-group state scan",
+    "python3 /tmp/audit_session_archive_focused_actual.py"
+  ],
+  "not_executed": [
+    "tests/types/lint/npm/install/codec/browser/compiler/native/module/scorer rerun by auditor",
+    "raw packet/journal/sensor/image/pose/reference rows or failed assertion payloads read by auditor"
+  ],
+  "limits": [
+    "The actual final52tests/fullwebtypes/scopedlint/3syntaxchecks ran in Monocular owned phase; this audit independently reconciles their immutable evidence without rerunning them.",
+    "FakeIndexedDB/React/Node platform gzip tests do not prove real browser disk persistence, native file picker behavior, mobile background delivery or hardware tracking accuracy. Root actual5+2browser run is separate and not borrowed.",
+    "Logical180000packet30min/100Hzfixture assertions passed inside38archive cases, but no measured30min wallclock/background test, exact payload/30min compressed size or universal device capacity is established.",
+    "Initial35/37failure, later37pass/webtypes8errors and lint7errors remain historical failed300s lease; final180s result belongs to correctedada219e and does not rewrite those failures.",
+    "Source documentation changed only after final receipt; all20executed inputs verified against immutableada snapshot rather than assuming updated report currentbytes were tested.",
+    "No package installation rerun or full tool/cache filesystem attestation; recorded cacheddependencyidentity and restored intended lock history are preserved.",
+    "Currentgroup scan and final receipt support0live known groups, not exhaustive unrelated-process or future-orphan guarantee."
+  ]
+}
