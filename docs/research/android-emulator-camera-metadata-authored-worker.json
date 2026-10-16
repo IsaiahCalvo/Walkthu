@@ -19,8 +19,8 @@
     },
     {
       "path": "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx",
-      "bytes": 6024,
-      "sha256": "30103b1e9fea43b1aa777a2d60c0bdc89f2b8fcacaffac5a61e1d41a6ea7b3e3"
+      "bytes": 6036,
+      "sha256": "cc9cdc730cf5b21cf56b8709bf56be198ca707eac1b482ac2bfd6e89422192cb"
     },
     {
       "path": "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts",

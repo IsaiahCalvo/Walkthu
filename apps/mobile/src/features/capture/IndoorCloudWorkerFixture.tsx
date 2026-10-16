@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {AppState,BackHandler,Platform,Pressable,StyleSheet,Text,View} from 'react-native';
 import {getVioAssetFactory} from '../../../modules/walkthu-vio-assets';
 import {NativeWorkerHost} from '../../../../../experiments/native-worker-vio/NativeWorkerHost';
@@ -7,15 +7,17 @@ import {createNativeBridgeClient} from '../../../../../experiments/native-worker
 import type {NativeBridgeClient} from '../../../../../experiments/native-worker-vio/bridge-client.mjs';
 import {authoredMarker,createAuthoredWorkerCheck,initialAuthoredState} from './authored-worker-fixture.mjs';
 import type {AuthoredWorkerState} from './authored-worker-fixture.mjs';
-let runs=0,owners=0;
+let owners=0;
 export type IndoorCloudWorkerFixtureProps={onClose():void;onResult?(state:AuthoredWorkerState):void};
 const terminal=(phase:AuthoredWorkerState['phase'])=>['completed','failed','retired','unsupported'].includes(phase);
 /** Separate user-selected, authored-packet check. Never mounts a camera or feeds a tracking engine. */
 export function IndoorCloudWorkerFixture(props:IndoorCloudWorkerFixtureProps){
- const [runId]=useState(()=>{if(++runs>Number.MAX_SAFE_INTEGER)throw Error('authored-run-overflow');return'authored-worker-'+runs;});
+ const reactId=useId();
+ const runId='authored-worker-'+reactId.replace(/[^a-zA-Z0-9:_-]/g,'_');
  const [state,setState]=useState<AuthoredWorkerState>(()=>initialAuthoredState(runId));
  const [host,setHost]=useState<{binding:NativeBridgeClient;origin:string}|null>(null);
- const latest=useRef(props);latest.current=props;
+ const latest=useRef(props);
+ useLayoutEffect(()=>{latest.current=props;},[props]);
  const cancel=useRef<(()=>void)|null>(null);
  useEffect(()=>{
   let live=true,check:ReturnType<typeof createAuthoredWorkerCheck>|null=null,client:NativeBridgeClient|null=null,stopPromise:Promise<unknown>|null=null;
