@@ -1,0 +1,295 @@
+{
+  "kind": "source-investigation-not-actual-guest-metadata",
+  "repo_base": "401e4ab54b90bffe9b09b5b628d953a813054b4d",
+  "environment": "cloud/network-policy unrestricted enforced observations-current; no credentials inspected",
+  "installed": {
+    "emulator_version": "37.2.12",
+    "emulator_build_id": "16428233",
+    "system_image": "system-images;android-35;default;x86_64",
+    "revision": 2,
+    "extension": 13,
+    "archive_sha256_from_prior_verified_receipt": "6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556",
+    "binary_rehashed": false,
+    "guest_executed": false
+  },
+  "aosp": {
+    "project": "device/generic/goldfish",
+    "ref": "refs/heads/android15-release",
+    "resolved_commit": "bf456f45b33733b943cbd32bc8f8967240232963",
+    "license": "Apache-2.0",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "camera_device_blob": "f3f2c997253340b23bfb3eb76842cf2485e48f49",
+    "android15_r1_same_camera_device_blob": true,
+    "exact_installed_binary_correspondence": "unknown"
+  },
+  "acquisition": {
+    "commit": "bf456f45b33733b943cbd32bc8f8967240232963",
+    "maximum_file_bytes": 1048576,
+    "aggregate_cap_bytes": 4194304,
+    "received_bytes": 179564,
+    "files": [
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/CameraDevice.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.6200008360028733,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/CameraDevice.cpp.b64",
+        "received_bytes": 31208,
+        "sha256": "1b4ac6a4afc687e6aa57ab5a6b05c9db97f764c096548f03b05be50f573353d3",
+        "decoded_bytes": 23405,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/CameraDevice.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/CameraDeviceSession.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.49030674502137117,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/CameraDeviceSession.cpp.b64",
+        "received_bytes": 30336,
+        "sha256": "467c96e07a413f05a037a3834a5455d20c2397d60dbfeefffa376f0aebabad2d",
+        "decoded_bytes": 22750,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/CameraDeviceSession.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/HwCamera.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.5370633440033998,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/HwCamera.cpp.b64",
+        "received_bytes": 14272,
+        "sha256": "ed649193992036010ac1a0d5658c196619b5c67ddc4ece64a0fc4ea1f3652817",
+        "decoded_bytes": 10702,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/HwCamera.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/QemuCamera.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.38533374399412423,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/QemuCamera.cpp.b64",
+        "received_bytes": 33808,
+        "sha256": "557300cc578b40d463870d9e4b43966dbd36391bf996226ae3324e8be9bc3bde",
+        "decoded_bytes": 25356,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/QemuCamera.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/FakeRotatingCamera.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.473079733987106,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/FakeRotatingCamera.cpp.b64",
+        "received_bytes": 49156,
+        "sha256": "cf5e35793e6036e7d44049843a21173855743dfdf92810c9f2d17e3f53b1dd71",
+        "decoded_bytes": 36866,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/FakeRotatingCamera.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/list_qemu_cameras.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.5416145760100335,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/list_qemu_cameras.cpp.b64",
+        "received_bytes": 11876,
+        "sha256": "61d500a11781f7f16ecc1f2e8b6f58dc1283f6d53301e77aa4858b8889c7785c",
+        "decoded_bytes": 8905,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/list_qemu_cameras.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/CameraProvider.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.4818427339778282,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/CameraProvider.cpp.b64",
+        "received_bytes": 5560,
+        "sha256": "25029d9d5b43e0b5fde3dbfbc668aee9abbe670beafe09af9571a91573a3f0d7",
+        "decoded_bytes": 4170,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/CameraProvider.cpp"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/Android.bp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.3708106720005162,
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/Android.bp.b64",
+        "received_bytes": 3348,
+        "sha256": "407270bab7708979caf650d32873d75044cf07d32da4977789bc3b993365e559",
+        "decoded_bytes": 2510,
+        "decoded_path": "/tmp/walkthu-emulator-camera-metadata-source/Android.bp"
+      }
+    ],
+    "no_guest_execution": true
+  },
+  "followup": {
+    "maximum_requests": 3,
+    "per_response_cap_bytes": 262144,
+    "files": [
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/refs/tags/android-15.0.0_r1/camera/?format=JSON",
+        "exit_code": 0,
+        "elapsed_s": 0.9973519519844558,
+        "received_bytes": 7754,
+        "bytes": 7754,
+        "sha256": "ba6cf97ea5c93b70691df1a9ef9c1f61c2b2fa6572c50a38908208285d1e9b34",
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/android15-r1-camera-tree.json"
+      },
+      {
+        "url": "https://android.googlesource.com/device/generic/goldfish/+/bf456f45b33733b943cbd32bc8f8967240232963/camera/metadata_utils.cpp?format=TEXT",
+        "exit_code": 0,
+        "elapsed_s": 0.7701274889986962,
+        "received_bytes": 11468,
+        "bytes": 8600,
+        "sha256": "93d4a61d6ada42bd6097fca2b8f2c442c3cfe8da9bed8269c9fe876d3f41869a",
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/metadata_utils.cpp"
+      },
+      {
+        "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        "exit_code": 0,
+        "elapsed_s": 0.5459929310018197,
+        "received_bytes": 11358,
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "path": "/tmp/walkthu-emulator-camera-metadata-source/Apache-2.0.txt"
+      }
+    ]
+  },
+  "source_files": [
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 23243,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40026,
+      "sha256": "adb74cd12a19b8224464fdcbabc8a41b1bf2b534d933d34249fc33a9bb347f9a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/experiments/native-worker-vio/adapter.mjs",
+      "bytes": 5205,
+      "sha256": "70a8992c5f34f10abb7b93688928ad5522341a6f637d9ceec321af48014bedcf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/experiments/native-worker-vio/fixtures.mjs",
+      "bytes": 4076,
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/experiments/native-worker-vio/NativeWorkerHost.tsx",
+      "bytes": 5578,
+      "sha256": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/experiments/native-worker-vio/processor.mjs",
+      "bytes": 8714,
+      "sha256": "7cb37a186780ffc751f280e4c6f908b98e2ae68d08004ab8bc41bae57f799fe6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 4632,
+      "sha256": "7c954a39ae43d1250d048a5070c43c6bbdac7316500a7275661a72fdfd647dca"
+    },
+    {
+      "path": "/tmp/walkthu-android-cloud-runtime/sdk/emulator/source.properties",
+      "bytes": 103,
+      "sha256": "ba13085f647fb8389a4d06a1de0e4104ac4e841733e50f67223ac230e1ce685a"
+    },
+    {
+      "path": "/tmp/walkthu-android-cloud-runtime/sdk/system-images/android-35/default/x86_64/source.properties",
+      "bytes": 320,
+      "sha256": "98d57aac1a56bdff21e948a44332774d7f2127dc28fa413a85ad96bfb81cb7cb"
+    }
+  ],
+  "external_source_files": [
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/Android.bp",
+      "bytes": 2510,
+      "sha256": "407270bab7708979caf650d32873d75044cf07d32da4977789bc3b993365e559"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/CameraDevice.cpp",
+      "bytes": 23405,
+      "sha256": "1b4ac6a4afc687e6aa57ab5a6b05c9db97f764c096548f03b05be50f573353d3"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/CameraDeviceSession.cpp",
+      "bytes": 22750,
+      "sha256": "467c96e07a413f05a037a3834a5455d20c2397d60dbfeefffa376f0aebabad2d"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/CameraProvider.cpp",
+      "bytes": 4170,
+      "sha256": "25029d9d5b43e0b5fde3dbfbc668aee9abbe670beafe09af9571a91573a3f0d7"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/FakeRotatingCamera.cpp",
+      "bytes": 36866,
+      "sha256": "cf5e35793e6036e7d44049843a21173855743dfdf92810c9f2d17e3f53b1dd71"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/HwCamera.cpp",
+      "bytes": 10702,
+      "sha256": "ed649193992036010ac1a0d5658c196619b5c67ddc4ece64a0fc4ea1f3652817"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/QemuCamera.cpp",
+      "bytes": 25356,
+      "sha256": "557300cc578b40d463870d9e4b43966dbd36391bf996226ae3324e8be9bc3bde"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/acquisition.json",
+      "bytes": 4541,
+      "sha256": "a48278cef2ab9a54cd20c048bd6a0c01f5d0a8e1df68ed64796c15fa8e135917"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/android15-r1-camera-tree.json",
+      "bytes": 7754,
+      "sha256": "ba6cf97ea5c93b70691df1a9ef9c1f61c2b2fa6572c50a38908208285d1e9b34"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/camera-tree.json",
+      "bytes": 7754,
+      "sha256": "ba6cf97ea5c93b70691df1a9ef9c1f61c2b2fa6572c50a38908208285d1e9b34"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/commit.json",
+      "bytes": 775,
+      "sha256": "72e6217e1841a7113956461e42531407ac13c644cba2d6bc6370988447da1e78"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/followup-acquisition.json",
+      "bytes": 1299,
+      "sha256": "208940a8a944b66681f4dae56ca4d5541da80b2f6ff7dd5e895f348ba313f345"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/list_qemu_cameras.cpp",
+      "bytes": 8905,
+      "sha256": "61d500a11781f7f16ecc1f2e8b6f58dc1283f6d53301e77aa4858b8889c7785c"
+    },
+    {
+      "path": "/tmp/walkthu-emulator-camera-metadata-source/metadata_utils.cpp",
+      "bytes": 8600,
+      "sha256": "93d4a61d6ada42bd6097fca2b8f2c442c3cfe8da9bed8269c9fe876d3f41869a"
+    }
+  ],
+  "findings": {
+    "K_pose_distortion_tags_in_common_tables": "not populated in inspected source",
+    "timestamp_source": "UNKNOWN (CLOCK_MONOTONIC), not REALTIME",
+    "active_pre_pixel_arrays": "populated from emulated sensor size",
+    "physical_characteristics": "OPERATION_NOT_SUPPORTED",
+    "camera_prior_if_matches": "unknown without same-frame K; no invented focal fallback",
+    "worker_adapter_if_matches": "rejects unknown camera timestamp source",
+    "actual_guest_values": "unknown until actual check"
+  },
+  "limits": [
+    "Source is not a dump of the installed guest; exact vendor binary source revision unknown",
+    "No guest/ADB/camera, compiler, tests or active cache writes",
+    "No customer data, uploads, paid research or new SDK acquisition"
+  ]
+}
