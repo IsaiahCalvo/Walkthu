@@ -1,0 +1,237 @@
+{
+  "schema": "walkthu-imported-annotation-fixture-investigation/v1",
+  "status": "focused-tests-and-leaflint-pass",
+  "base_commit": "a621ccaf069345ff50c26c31c4407d12721ec394",
+  "source_commit": "0954e4d3c0aceff6a2a61e91e017db839882ff7d",
+  "source_files": {
+    "apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx": {
+      "sha256": "e8cffdcbfdc9d5fe637882d6bbf55b07d34a396743eefd2b220e7a785abac34c",
+      "git_blob": "17cdac1325671b3f9ed1d9b09940039afcecdbe3"
+    },
+    "apps/web/src/components/viewer/use-pdf-imported-annotations.ts": {
+      "sha256": "9b5907a05d3d544bb8b48bc13cd5892e7f1ba56ca80133f681f0c1001bfbb52a",
+      "git_blob": "44cb8ca350d95227070285b87b1af7e18e5dec30",
+      "unchanged_product_or_config": true
+    },
+    "apps/web/src/components/viewer/pdf-imported-annotations.ts": {
+      "sha256": "34f69f0b3a05f957a59db816feab882e0e99d04b55c35c9fbdd8f00b34ae6baf",
+      "git_blob": "6c28064151b4fdb8cdd70b64d5e5dd350687c13c",
+      "unchanged_product_or_config": true
+    },
+    "apps/web/vitest.config.ts": {
+      "sha256": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+      "git_blob": "52be0f5e737697b999c711bb453353dea9c4db34",
+      "unchanged_product_or_config": true
+    }
+  },
+  "root_full_failure": {
+    "source": "root mounted-full-v10 live log, observed summary lines45-46",
+    "case": "loads and maps annotations once per page",
+    "reported_case_ms": 6288,
+    "reported_file_ms": 8902,
+    "reported_file_total": 13,
+    "reported_file_failures": 1,
+    "terminal_error_trace": "not available during this investigation; timeout versus assertion not classified",
+    "retained": true,
+    "local_pass_does_not_reclassify_full_failure": true
+  },
+  "unchanged_result": {
+    "passed": 13,
+    "total": 13
+  },
+  "profile_result": {
+    "first_console_profile": "execution passed but phase markers not captured; no phase attribution from this attempt",
+    "authoritative_direct_stdout_profile": {
+      "distinct_test_title": "loads and maps annotations once per page [phase-profile-source]",
+      "case_ms": 2150,
+      "checkpoint_cumulative_ms": [
+        [
+          "render",
+          183.80082799999946
+        ],
+        [
+          "role-query",
+          1345.758645
+        ],
+        [
+          "first-click",
+          1360.8444479999998
+        ],
+        [
+          "second-click",
+          1362.1823919999988
+        ],
+        [
+          "metadata-mapped-and-state-visible",
+          2099.640662
+        ],
+        [
+          "assertions",
+          2102.386946999999
+        ]
+      ],
+      "phase_deltas_ms": {
+        "render": 183.80082799999946,
+        "role-query": 1161.9578170000004,
+        "first-click": 15.085802999999942,
+        "second-click": 1.33794399999897,
+        "metadata-mapped-and-state-visible": 737.458270000001,
+        "assertions": 2.7462849999992613
+      },
+      "interpretation": "This one authored run identifies avoidable first accessible-role query and polling work in a hook cache test; no full-run sole-cause or speedup claim."
+    }
+  },
+  "fixture_correction": {
+    "purpose": "Observe actual metadata/map/cache hook contract through awaited promises instead of a synthetic button/DOM query and visibility polling.",
+    "original_assertions_retained": [
+      "one mapped annotation",
+      "metadata request called once",
+      "display intent",
+      "mapped left20 at scale2"
+    ],
+    "additional_assertions": [
+      "two concurrent loads return same promise",
+      "settled repeated load still fetches once and retains one annotation"
+    ],
+    "product_changed": false,
+    "case_timeout_ms": 5000,
+    "hook_timeout_ms": 10000,
+    "limits_changed": false
+  },
+  "final_result": {
+    "passed": 13,
+    "total": 13,
+    "reported_first_case_ms": 71,
+    "reported_first_case_is_not_a_product_latency_or_cross_run_speedup_claim": true,
+    "leaflint_exit_code": 0
+  },
+  "phases": {
+    "unchanged": {
+      "test_or_lint_status": "passed",
+      "exit_code": 0,
+      "whole_limit_s": 180.0,
+      "execution_limit_s": 170.0,
+      "post_receipt_wall_s": 17.214920389000326,
+      "source_unchanged": true,
+      "remaining_owned": [],
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/use-pdf-imported-annotations.test.tsx",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism"
+      ]
+    },
+    "profile": {
+      "test_or_lint_status": "passed",
+      "exit_code": 0,
+      "whole_limit_s": 120.0,
+      "execution_limit_s": 110.0,
+      "post_receipt_wall_s": 37.69724333999329,
+      "source_unchanged": true,
+      "remaining_owned": [],
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/use-pdf-imported-annotations.test.tsx",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "-t",
+        "loads and maps annotations once per page"
+      ]
+    },
+    "profile-direct": {
+      "test_or_lint_status": "passed",
+      "exit_code": 0,
+      "whole_limit_s": 120.0,
+      "execution_limit_s": 110.0,
+      "post_receipt_wall_s": 17.845947058987804,
+      "source_unchanged": true,
+      "remaining_owned": [],
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/use-pdf-imported-annotations.test.tsx",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--reporter=verbose",
+        "-t",
+        "phase-profile-source"
+      ]
+    },
+    "focused": {
+      "test_or_lint_status": "passed",
+      "exit_code": 0,
+      "whole_limit_s": 180.0,
+      "execution_limit_s": 170.0,
+      "post_receipt_wall_s": 14.570856008998817,
+      "source_unchanged": true,
+      "remaining_owned": [],
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/use-pdf-imported-annotations.test.tsx",
+        "--config",
+        "vitest.config.ts",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--reporter=verbose"
+      ]
+    },
+    "lint": {
+      "test_or_lint_status": "passed",
+      "exit_code": 0,
+      "whole_limit_s": 90.0,
+      "execution_limit_s": 80.0,
+      "post_receipt_wall_s": 12.341644597006962,
+      "source_unchanged": true,
+      "remaining_owned": [],
+      "command": [
+        "taskset",
+        "-c",
+        "2",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "../../node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/use-pdf-imported-annotations.test.tsx"
+      ]
+    }
+  },
+  "test_scope": "13 authored hook jsdom fixtures, no PDF customer data/browser/native acquisition/estimator/public GT. No full types/build/full verify run here.",
+  "environment": "Sparse worktree with root node_modules and apps/web/node_modules symlinks as parent requested; pinned Node22 executable path; Vitest4.1.10 observed; CPU2 after Dense release; root full-v10 CPU1/4 and other scheduled lanes0/3 shared host. No quiet performance claim.",
+  "temporary_instrumentation": "Both source patches retained; instrumentation removed from final test source. Console-capture absence is retained as unknown mechanism, not asserted source-resolution failure.",
+  "cleanup_scope": "Fresh own process group and subreaper children only, no global or historical process claim."
+}

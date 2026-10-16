@@ -1,0 +1,55 @@
+diff --git a/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx b/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx
+index ba8ad859..99b55fae 100644
+--- a/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx
++++ b/apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx
+@@ -188,7 +188,7 @@ describe("usePdfImportedAnnotations", () => {
+     vi.restoreAllMocks();
+   });
+ 
+-  it("loads and maps annotations once per page", async () => {
++  it("loads and maps annotations once per page [phase-profile-source]", async () => {
+     const annotations: RawPdfAnnotation[] = [
+       {
+         rect: [10, 20, 30, 50],
+@@ -197,18 +197,29 @@ describe("usePdfImportedAnnotations", () => {
+       },
+     ];
+     const getAnnotations = vi.fn(async () => annotations);
+-    render(<HookHarness pdfPage={page(getAnnotations)} />);
+-
+-    const loadButton = screen.getByRole("button", { name: "Load" });
+-    fireEvent.click(loadButton);
+-    fireEvent.click(loadButton);
+-
+-    await waitFor(() => {
+-      expect(screen.getByTestId("count").textContent).toBe("1");
+-    });
+-    expect(getAnnotations).toHaveBeenCalledTimes(1);
+-    expect(getAnnotations).toHaveBeenCalledWith({ intent: "display" });
+-    expect(screen.getByTestId("first-left").textContent).toBe("20");
++    const started = performance.now();
++    const checkpoints: Array<[string, number]> = [];
++    const mark = (phase: string) => { checkpoints.push([phase, performance.now() - started]); };
++    try {
++      render(<HookHarness pdfPage={page(getAnnotations)} />);
++      mark("render");
++      const loadButton = screen.getByRole("button", { name: "Load" });
++      mark("role-query");
++      fireEvent.click(loadButton);
++      mark("first-click");
++      fireEvent.click(loadButton);
++      mark("second-click");
++      await waitFor(() => {
++        expect(screen.getByTestId("count").textContent).toBe("1");
++      });
++      mark("metadata-mapped-and-state-visible");
++      expect(getAnnotations).toHaveBeenCalledTimes(1);
++      expect(getAnnotations).toHaveBeenCalledWith({ intent: "display" });
++      expect(screen.getByTestId("first-left").textContent).toBe("20");
++      mark("assertions");
++    } finally {
++      process.stdout.write("[annotation-fixture-profile] " + JSON.stringify(checkpoints) + "\n");
++    }
+   });
+ 
+   it("hydrates preloaded exact-scope edits without refetching annotation metadata", async () => {

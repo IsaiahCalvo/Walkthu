@@ -1,0 +1,84 @@
+{
+  "schema": "walkthu-imported-annotation-fixture-publication/v1",
+  "source_commit": "0954e4d3",
+  "files": {
+    "docs/research/imported-annotation-fixture/README.md": {
+      "bytes": 3297,
+      "sha256": "18c28285c988c503b6a651a289efa5463ea2e809bde3956353efb367109665de"
+    },
+    "docs/research/imported-annotation-fixture/focused-terminal.json": {
+      "bytes": 128,
+      "sha256": "cee80278b1b7b3c98653e9b47d5746cb2a1973b40becee74f9518554bfdce996"
+    },
+    "docs/research/imported-annotation-fixture/focused.json": {
+      "bytes": 2097,
+      "sha256": "563aa73c0a82fda0d7ad21607eddc2a32cf259ec841a3555a054db984546a0cc"
+    },
+    "docs/research/imported-annotation-fixture/focused.log": {
+      "bytes": 2484,
+      "sha256": "5023e6ec270841f8d18ff707f67cdc04460dac03838445e105078e3e30f3236b"
+    },
+    "docs/research/imported-annotation-fixture/lint-terminal.json": {
+      "bytes": 127,
+      "sha256": "d3e801acea668c6d5184281838ee0ca4b7da2247a157c585480db928a669678d"
+    },
+    "docs/research/imported-annotation-fixture/lint.json": {
+      "bytes": 1931,
+      "sha256": "42302b17b35287a5780eb88ee4203cfb43e6ba8861c198a21f7be675a35161e6"
+    },
+    "docs/research/imported-annotation-fixture/lint.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/research/imported-annotation-fixture/profile-direct-terminal.json": {
+      "bytes": 128,
+      "sha256": "a711e729031ace9f8b77483f0b90dfebff6287807ebd81bf640113aa4118c81e"
+    },
+    "docs/research/imported-annotation-fixture/profile-direct.json": {
+      "bytes": 2142,
+      "sha256": "63c744f827e1be10f33de72b02e0448dadfb815cfe92d7656bb000f759260e0e"
+    },
+    "docs/research/imported-annotation-fixture/profile-direct.log": {
+      "bytes": 2695,
+      "sha256": "30c8dd5f8f40a4a7e8c962e9b181e891d4438a04e4151867bd4321142263d561"
+    },
+    "docs/research/imported-annotation-fixture/profile-direct.patch": {
+      "bytes": 2461,
+      "sha256": "6aa3b9ccd386f7477c6021063fdb5c0cb0ef084ccb79d60af0922076afded85d"
+    },
+    "docs/research/imported-annotation-fixture/profile-terminal.json": {
+      "bytes": 127,
+      "sha256": "fcc5ab06ea697639f21e289ea1eff9ba6bbda9eb90ad282d5f6cae1741a0414e"
+    },
+    "docs/research/imported-annotation-fixture/profile.json": {
+      "bytes": 2129,
+      "sha256": "07b11dcb731ee94edd14635a0c0c4a4a118744c847f9605745665dcb6b32175e"
+    },
+    "docs/research/imported-annotation-fixture/profile.log": {
+      "bytes": 258,
+      "sha256": "ec5962647452442bb1bec755ab0ff9f14f9ece2f576eb637b8548dcbc1c68a51"
+    },
+    "docs/research/imported-annotation-fixture/profile.patch": {
+      "bytes": 2102,
+      "sha256": "df0a96404bc394fa25ea88f2102f3f8509d65a3a0fa79c287201d8192c02922d"
+    },
+    "docs/research/imported-annotation-fixture/results.json": {
+      "bytes": 8253,
+      "sha256": "a25ad54b71b718917087634ac69f2b4d1f80ed24c7fd07b0938cc35961fbe627"
+    },
+    "docs/research/imported-annotation-fixture/unchanged-terminal.json": {
+      "bytes": 128,
+      "sha256": "1e4caf04a3b7ea6b23c356c6fa7267964e0e4feb6e042f520de4a2e4623111cb"
+    },
+    "docs/research/imported-annotation-fixture/unchanged.json": {
+      "bytes": 2074,
+      "sha256": "71aeef7af50044086b18f12ca253ef6575867b62d4ed57968bb77cdd0b4782eb"
+    },
+    "docs/research/imported-annotation-fixture/unchanged.log": {
+      "bytes": 245,
+      "sha256": "30062ada36fad70b1119c083f48e240c9bd0edc7a2001ee7dfd12e2639cbc4f0"
+    }
+  },
+  "product_changes": false,
+  "timeout_changes": false
+}

@@ -1,0 +1,48 @@
+{
+  "phase": "unchanged",
+  "status": "passed",
+  "command": [
+    "taskset",
+    "-c",
+    "2",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "../../node_modules/vitest/vitest.mjs",
+    "run",
+    "src/components/viewer/use-pdf-imported-annotations.test.tsx",
+    "--config",
+    "vitest.config.ts",
+    "--project",
+    "unit",
+    "--maxWorkers",
+    "1",
+    "--no-file-parallelism"
+  ],
+  "cwd": "/workspace/scratch/indoor-annotation-fixture/apps/web",
+  "whole_limit_s": 180.0,
+  "execution_limit_s": 170.0,
+  "cleanup_limit_s": 5,
+  "source_before": {
+    "apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx": "bd82a94780a929658dbaac9a3edece203ea90e668c7ffcf8563cecd77f01dc52",
+    "apps/web/src/components/viewer/use-pdf-imported-annotations.ts": "9b5907a05d3d544bb8b48bc13cd5892e7f1ba56ca80133f681f0c1001bfbb52a",
+    "apps/web/src/components/viewer/pdf-imported-annotations.ts": "34f69f0b3a05f957a59db816feab882e0e99d04b55c35c9fbdd8f00b34ae6baf",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df"
+  },
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "Root full mounted-v10 Node22 CPU1/4, native APK/guest CPU0, Mono CPU3; JS/Dense ordinary controls may overlap CPU2, no quiet performance claim",
+  "pid": 326531,
+  "exit_code": 0,
+  "timed_out": false,
+  "execution_wall_s": 16.393877048016293,
+  "after_leader": [],
+  "remaining_owned": [],
+  "source_after": {
+    "apps/web/src/components/viewer/use-pdf-imported-annotations.test.tsx": "bd82a94780a929658dbaac9a3edece203ea90e668c7ffcf8563cecd77f01dc52",
+    "apps/web/src/components/viewer/use-pdf-imported-annotations.ts": "9b5907a05d3d544bb8b48bc13cd5892e7f1ba56ca80133f681f0c1001bfbb52a",
+    "apps/web/src/components/viewer/pdf-imported-annotations.ts": "34f69f0b3a05f957a59db816feab882e0e99d04b55c35c9fbdd8f00b34ae6baf",
+    "apps/web/vitest.config.ts": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df"
+  },
+  "source_unchanged": true,
+  "wall_before_receipt_s": 17.212674098002026
+}

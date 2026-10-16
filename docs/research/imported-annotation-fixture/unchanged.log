@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-annotation-fixture/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  20:51:39
+   Duration  13.34s (transform 866ms, setup 269ms, import 1.81s, tests 2.40s, environment 6.21s)
+

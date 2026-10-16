@@ -1,0 +1,23 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-annotation-fixture/apps/web
+
+[annotation-fixture-profile] [["render",183.80082799999946],["role-query",1345.758645],["first-click",1360.8444479999998],["second-click",1362.1823919999988],["metadata-mapped-and-state-visible",2099.640662],["assertions",2102.386946999999]]
+ ✓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > loads and maps annotations once per page [phase-profile-source] 2150ms
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > hydrates preloaded exact-scope edits without refetching annotation metadata
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > rehydrates cached annotation metadata when the exact edit scope arrives
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > allows retry after a failed load
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > exposes annotation and selected-id setters for overlay edits
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > makes the latest added annotation the primary keyboard target
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > does not let async exact-scope hydration replace a newer local edit
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > does not start the bounded appearance pass until explicitly requested
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > allows appearance loading to retry after annotation metadata fails
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > allows appearance loading to retry after cancellation
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > releases offscreen appearance canvases and reloads them without refetching metadata
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > does not retain appearances when metadata finishes after the page goes offscreen
+ ↓ |unit| src/components/viewer/use-pdf-imported-annotations.test.tsx > usePdfImportedAnnotations > cancels appearance work when the page unmounts during metadata loading
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 12 skipped (13)
+   Start at  20:53:42
+   Duration  13.60s (transform 1.68s, setup 134ms, import 3.14s, tests 2.17s, environment 6.77s)
+
