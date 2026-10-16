@@ -1,0 +1,10 @@
+{
+  "state": "failed",
+  "error": "TypeError: JSON metadata tool dictionary used PosixPath keys",
+  "tests_started": false,
+  "types_started": false,
+  "first_pending_wall_time": 1792152149.1592445,
+  "observed_wall_time": 1792152163.0245175,
+  "source_unchanged": true,
+  "correction": "str tool paths as keys; retain original deadline origin"
+}

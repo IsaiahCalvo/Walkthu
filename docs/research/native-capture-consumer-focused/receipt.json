@@ -1,0 +1,76 @@
+{
+  "source_commit": "498afb873c4a86e695a23b28d977db36b0821f41",
+  "state": "passed",
+  "execution_cap_s": 90,
+  "cleanup_cap_s": 10,
+  "steps": [
+    {
+      "stage": "controller-tests",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "--maxWorkers=1",
+        "--reporter=verbose",
+        "--reporter=json",
+        "--outputFile.json=/workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/tests.json"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/controller-tests.log",
+      "pid": 215231,
+      "exit_code": 0,
+      "elapsed_s": 4.408999366991338,
+      "log_sha256": "52ec56c2194300a15c12101c73a4e84c00226b257968974b6a67fc758a360c08"
+    },
+    {
+      "stage": "full-mobile-types",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/full-mobile-types.log",
+      "pid": 215268,
+      "exit_code": 0,
+      "elapsed_s": 15.66147237799305,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "passed": true,
+  "source_before": {
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "e9bc3f6506466f4926a1308d37299dfb1d46e3ddaf7658cd1943301d3bc59fb3",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "80cf535fa688d7b4e40b955d55d4ccffe7ceaf31e2d5dd9aaf653db1b271ab4c",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "3313798511702ab932bd411c16616f59b6750519d77d0c15dc55b7acb2e3cf3c",
+    "apps/mobile/tsconfig.json": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+    "apps/mobile/vitest.config.ts": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+    "apps/mobile/package.json": "f11c6622802cadc106a105aecce6f3d7e4d51c07e980af455092831391b04310",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9"
+  },
+  "tools": {
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/package.json": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs": "39db22f579acf5639bbb17a261408debbde03f4692c0c439e77e7f13aeba74d6",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/package.json": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+  },
+  "execution_elapsed_s": 34.17903588122863,
+  "original_cleanup_members": [],
+  "remaining_owned_members": [],
+  "cleanup_elapsed_s": 0.16617835900979117,
+  "source_after": {
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": "e9bc3f6506466f4926a1308d37299dfb1d46e3ddaf7658cd1943301d3bc59fb3",
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": "80cf535fa688d7b4e40b955d55d4ccffe7ceaf31e2d5dd9aaf653db1b271ab4c",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": "3313798511702ab932bd411c16616f59b6750519d77d0c15dc55b7acb2e3cf3c",
+    "apps/mobile/tsconfig.json": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+    "apps/mobile/vitest.config.ts": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+    "apps/mobile/package.json": "f11c6622802cadc106a105aecce6f3d7e4d51c07e980af455092831391b04310",
+    "package-lock.json": "1ac8007cf530256feee11fbc9d3a02957e95467aea6ceca77054b98a0bedef77",
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9"
+  },
+  "source_unchanged": true,
+  "total_elapsed_s": 34.43776474522019
+}

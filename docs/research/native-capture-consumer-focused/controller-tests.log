@@ -1,0 +1,30 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-native-capture-consumer/apps/mobile
+
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > is inert until mounted and explicitly started; unsupported builds never request permission 8ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > requests directly in the user call, cancels promptly and allows restart before old permission resolves 7ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > old permission completion first cannot clear a newer pending start 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > keeps pixels off without a real processor and explicitly discards metadata with transport ACK 10ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > preserves exact ns, raw accel/gyro units and owned samples without implying processing 3ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > rejects overflow, numeric ns, malformed batches and guessed token identities before processing 6ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > retires unknown native status even before an epoch is assigned 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > stops on AppState loss and unmount, and never automatically resumes or accepts old callbacks 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > one retired pending processor cannot publish late or create unbounded work on restart 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > throttles actual processor work using exact receipt ns, and rollback invalidates source 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > native capture admission and ownership > transport ACK rejection retires source rather than pretending backend consumption 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > strictly decodes bounded canonical gray8 and rejects whitespace/padding/size 4ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > feeds actual JSfeat translated authored images into current-only feature IDs with raw camera ns unmapped 488ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > real local canonical frontend > fresh reset scopes retire old tracks; texture loss honestly emits unknown 233ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > copies exactly matched raw camera fields without turning them into output-image calibration 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > malformed status and duplicate IMU source time retire previous observations 1ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > late ACK completion cannot mutate a later owner 2ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > capture provenance failure boundaries > bounded receipt-relative range is explicit and raw camera time is never rounded into acquisition 17ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > complete handoff identity > preserves whitelisted raw clocks and geometry including timestamp-source property and pixel transform 30ms
+ ✓ src/features/capture/indoor-capture-controller.test.ts > complete handoff identity > a mismatched native epoch on the current JS ticket immediately retires prior software features 1ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  12:02:45
+   Duration  2.33s (transform 617ms, setup 0ms, import 766ms, tests 828ms, environment 0ms)
+
+JSON report written to /workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/tests.json

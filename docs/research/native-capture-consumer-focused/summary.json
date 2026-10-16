@@ -1,0 +1,122 @@
+{
+  "schema": "walkthu-native-capture-consumer-focused-v1",
+  "source_commit": "498afb873c4a86e695a23b28d977db36b0821f41",
+  "state": "passed",
+  "test_count": {
+    "passed": 20,
+    "failed": 0,
+    "pending": 0,
+    "files": 5
+  },
+  "commands": [
+    {
+      "stage": "controller-tests",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "--maxWorkers=1",
+        "--reporter=verbose",
+        "--reporter=json",
+        "--outputFile.json=/workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/tests.json"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/controller-tests.log",
+      "pid": 215231,
+      "exit_code": 0,
+      "elapsed_s": 4.408999366991338,
+      "log_sha256": "52ec56c2194300a15c12101c73a4e84c00226b257968974b6a67fc758a360c08"
+    },
+    {
+      "stage": "full-mobile-types",
+      "command": [
+        "node",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "state": "passed",
+      "log": "/workspace/scratch/native-consumer-focused/38ea71af-1182-4dd8-9c37-3c2038604183/full-mobile-types.log",
+      "pid": 215268,
+      "exit_code": 0,
+      "elapsed_s": 15.66147237799305,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "initial_supervisor_failure": "metadata Path dictionary keys before first child; retained initial script/pending receipt/failure metadata; string-key correction only; original first-pending90s deadline retained",
+  "execution_seconds_including_initial_failure_and_correction": 34.17903588122863,
+  "execution_cap_seconds": 90,
+  "cleanup_seconds": 0.16617835900979117,
+  "total_seconds": 34.43776474522019,
+  "source_unchanged": true,
+  "original_cleanup_members": [],
+  "remaining_owned_members": [],
+  "post_run_canonical_source_identity": [
+    {
+      "path": "experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "bytes": 9683,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "experiments/visual-features/tracker.d.ts",
+      "sha256": "1ff3c9c78c2a0bf7f96c1d7756374d9c8eb6ea71a4d5550ecad31330727ad42d",
+      "bytes": 3406,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "bytes": 13617,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.d.ts",
+      "sha256": "dcacaad07c44823bb3354d1fece2618c5aa3f91b4b56e787118733fb55ac2297",
+      "bytes": 2933,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "bytes": 85279,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "sha256": "b4ff56609c248c04ba0a688683f191ed60456d85f0ada27b1492cfd57a9396a9",
+      "bytes": 1189,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "apps/mobile/vitest.config.ts",
+      "sha256": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+      "bytes": 321,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    },
+    {
+      "path": "apps/mobile/tsconfig.json",
+      "sha256": "2f9ee53080421d428d6d4869bf25933161e587d65ef243fcd3d682d278f3c0ec",
+      "bytes": 196,
+      "same_as_executed_source_commit": true,
+      "recorded": "after actual run; compare to exact immutable source commit, not a new pre-run measurement"
+    }
+  ],
+  "limits": [
+    "authored Node controller/real JSfeat fixture processing; no native API, device, hardware, bridge/UI composition or ReactNative render execution",
+    "full mobile TypeScript passed; no lint/build/native-class/API or whole application verification claimed",
+    "component source is not yet mounted by CaptureScreen; mount waits real native API compile then explicit composition work",
+    "no caller or backend consumption inferred from transport ACK; captureClocknull and K/extrinsics/pose remainunknown",
+    "10Hz admission is a policy, not measured mobile throughput; injected/sync JS work is not forcibly cancelable or preemptible",
+    "no data upload, private/public datasets, new phone test, package/network installation or lab/QR changes"
+  ]
+}

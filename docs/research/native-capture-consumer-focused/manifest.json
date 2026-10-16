@@ -1,0 +1,55 @@
+{
+  "source_commit": "498afb873c4a86e695a23b28d977db36b0821f41",
+  "files": [
+    {
+      "path": "docs/research/native-capture-consumer-focused/controller-tests.log",
+      "bytes": 4167,
+      "sha256": "52ec56c2194300a15c12101c73a4e84c00226b257968974b6a67fc758a360c08"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/full-mobile-types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/initial-supervisor-failure.json",
+      "bytes": 347,
+      "sha256": "33b70f9db3f31e1b9347b18ff829e0769fa3e4ab1c24143241b879db241e7653"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/receipt-initial-pending.json",
+      "bytes": 917,
+      "sha256": "3f62a3740de6244033c987a532f531d8f1e35d3965411da65728a32b464f6c30"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/receipt.json",
+      "bytes": 4211,
+      "sha256": "7b99eab19245681614fa5d90690aa4067b4ad72a0e6f8271af414c3589db43f6"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/run-initial-failed.py",
+      "bytes": 5374,
+      "sha256": "40ab156372f9b0e79b9777284cac005e0c6af0da18667e26427f4f1b5e038759"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/run.py",
+      "bytes": 5412,
+      "sha256": "7b84f3fcb8dbdf4a3417903f567cc330c118c659197bc60a15bb5a16e6e8033a"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/source-freeze.json",
+      "bytes": 704,
+      "sha256": "7ea0fac89c3efca528b2cb6fb26ff37f4ab02976002d749b92458a5f1704a173"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/summary.json",
+      "bytes": 5560,
+      "sha256": "583e466835cc9cfe4c4b5657419e7fe7b2874d681e6c02cd30b10386404d6060"
+    },
+    {
+      "path": "docs/research/native-capture-consumer-focused/tests.json",
+      "bytes": 8276,
+      "sha256": "f6700eb152a1129ac7727e762a2173ee472624107acaeb7d3e97f52d01ae1894"
+    }
+  ]
+}

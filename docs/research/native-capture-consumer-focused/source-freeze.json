@@ -1,0 +1,21 @@
+{
+  "state": "source-only-unexecuted",
+  "commit": "498afb873c4a86e695a23b28d977db36b0821f41",
+  "files": [
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 26475,
+      "sha256": "e9bc3f6506466f4926a1308d37299dfb1d46e3ddaf7658cd1943301d3bc59fb3"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+      "bytes": 19586,
+      "sha256": "80cf535fa688d7b4e40b955d55d4ccffe7ceaf31e2d5dd9aaf653db1b271ab4c"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 4247,
+      "sha256": "3313798511702ab932bd411c16616f59b6750519d77d0c15dc55b7acb2e3cf3c"
+    }
+  ]
+}
