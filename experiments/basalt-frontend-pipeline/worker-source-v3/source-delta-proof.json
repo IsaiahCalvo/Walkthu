@@ -1,0 +1,31 @@
+{
+  "unchangedAlgorithmJournalSources": [
+    {
+      "name": "entry.mjs",
+      "identical": true,
+      "sha256": "0d284ade753f3d4318d30f72b1a82473a0b5e82005cd42df3cea08dff5e76daf"
+    },
+    {
+      "name": "module-loader.mjs",
+      "identical": true,
+      "sha256": "fb699ddd47a9f1619e3758471adf8bab5f7b9d5bc39a85de78769e906304ee93"
+    },
+    {
+      "name": "pipeline.mjs",
+      "identical": true,
+      "sha256": "9f101306df41f94f85a4e34136e57ba08273b931a70dac3a027230706b63d48b"
+    },
+    {
+      "name": "journal.mjs",
+      "identical": true,
+      "sha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d"
+    },
+    {
+      "name": "inbox.cjs",
+      "identical": true,
+      "sha256": "41f7911d2b26a26c61731c6e8a82db015c223388cf000ec43bd0d50605ad28f1"
+    }
+  ],
+  "changes": "only source-body loader/once-only route, runtime frame ingress, primitive-only page and driver; original math/provider/module/artifact identities preserved",
+  "oldV2FailureImmutable": true
+}
