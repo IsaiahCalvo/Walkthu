@@ -1,0 +1,27 @@
+test_boolean_revisions_and_clock_types_do_not_alias_zero_integer (test_analyze.DiagnosticTests.test_boolean_revisions_and_clock_types_do_not_alias_zero_integer) ... ok
+test_complete_converged_graph_still_unqualified (test_analyze.DiagnosticTests.test_complete_converged_graph_still_unqualified) ... ok
+test_exact_source_coverage_rejects_duplicate_missing_and_wrong_order (test_analyze.DiagnosticTests.test_exact_source_coverage_rejects_duplicate_missing_and_wrong_order) ... ok
+test_forbidden_qualification_and_clock_mismatch_are_not_hidden (test_analyze.DiagnosticTests.test_forbidden_qualification_and_clock_mismatch_are_not_hidden) ... ok
+test_missing_source_denominator_and_callback_packet_remain_unknown (test_analyze.DiagnosticTests.test_missing_source_denominator_and_callback_packet_remain_unknown) ... ok
+test_drop_only_declared_observations_and_source_never_mutated (test_controls.ControlsTests.test_drop_only_declared_observations_and_source_never_mutated) ... ok
+test_falsebridge_changes_only_declared_ids_after_drop (test_controls.ControlsTests.test_falsebridge_changes_only_declared_ids_after_drop) ... ok
+test_source_range_unknown_control_and_wrong_mode_rejected (test_controls.ControlsTests.test_source_range_unknown_control_and_wrong_mode_rejected) ... ok
+test_bad_external_path_cannot_leave_old_build_complete (test_execution.ExecutionTests.test_bad_external_path_cannot_leave_old_build_complete) ... ok
+test_budget_constructor_failure_cannot_leave_old_build_complete (test_execution.ExecutionTests.test_budget_constructor_failure_cannot_leave_old_build_complete) ... ok
+test_child_file_limit_stops_unbounded_output (test_execution.ExecutionTests.test_child_file_limit_stops_unbounded_output) ... ok
+test_early_replay_failure_preserves_all_fixed_denominators (test_execution.ExecutionTests.test_early_replay_failure_preserves_all_fixed_denominators) ... ok
+test_failed_attempt_actual_wall_charged_to_next_attempt (test_execution.ExecutionTests.test_failed_attempt_actual_wall_charged_to_next_attempt) ... ok
+test_file_cap_and_reserved_disk_fail_closed (test_execution.ExecutionTests.test_file_cap_and_reserved_disk_fail_closed) ... ok
+test_negative_nonfinite_boolean_or_unfinished_prior_cost_rejected (test_execution.ExecutionTests.test_negative_nonfinite_boolean_or_unfinished_prior_cost_rejected) ... ok
+test_orphan_descendant_is_killed_even_when_leader_exits_zero (test_execution.ExecutionTests.test_orphan_descendant_is_killed_even_when_leader_exits_zero) ... ok
+test_pending_attempt_is_durable_and_cannot_reset_budget (test_execution.ExecutionTests.test_pending_attempt_is_durable_and_cannot_reset_budget) ... ok
+test_prior_result_kept_before_fresh_pending (test_execution.ExecutionTests.test_prior_result_kept_before_fresh_pending) ... ok
+test_timeout_retains_actual_signal_exit_and_cumulative_cost (test_execution.ExecutionTests.test_timeout_retains_actual_signal_exit_and_cumulative_cost) ... ok
+test_ambiguous_insertion_fails (test_prepare.SourceTests.test_ambiguous_insertion_fails) ... ok
+test_exact_reconstruction_pinned_source (test_prepare.SourceTests.test_exact_reconstruction_pinned_source) ... ok
+test_external_path_rejects_git_and_symlink_alias (test_prepare.SourceTests.test_external_path_rejects_git_and_symlink_alias) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.720s
+
+OK

@@ -1,0 +1,25 @@
+{
+  "scope": "Independent source-only full observer harness precompiler/pre-generation review; component ABI/math previous audit remains separate",
+  "passed": false,
+  "state": "blocked-pending-orchestration-amendments",
+  "method_freeze_sha256": "b149629b1bd5442a162910520e43e2ec910e65b6b5119f464d1cb101b05012b7",
+  "source_sha256": {
+    "build.py": "07c9968297bd2e0ea046e892235e386777ac41674a584493b5266e4546bca2b4",
+    "replay.py": "0ae2f457e8aada5714d834871d0198b8f1b517103cef8608a5d99a704c5598c0",
+    "analyze.py": "5009b0ac5ac2fc68677c16a83f88f9109c577633cc3f80690b3a4befa9efe4bc",
+    "freeze.py": "110db37ccc18c0be8d3de2b9c0686fc71fe280446b725b620a5119a92ae654ed",
+    "controls.py": "fa19dfe0046fdea5ab7db233aae26de5e03d0130cc2a57c42ee60713760861bd"
+  },
+  "findings": [
+    "Fresh pending replay lacks six fixed121-query case/four probe denominators and prior history",
+    "Runtime used resets per attempt despite cumulative60s failed-attempt budget; build interrupted pending attempt is not durably charged before child",
+    "Timeout cleanup does not always kill original group after leader exit and overwrites actual child exit with124",
+    "Aggregate integrity omits exact ordered target coverage and zero missing/unexpected/duplicate guards; revision/hostclock types insufficiently strict",
+    "No hard child file/log/output/reservation caps in new build/replay helpers"
+  ],
+  "limits": [
+    "No compiler/preprocessor/generator/candidate replay or raw event/pose/reference rows read",
+    "No new data/download/source edit",
+    "No claim that actual candidate presently produces malformed output; defects are failure/control boundary acceptance paths"
+  ]
+}

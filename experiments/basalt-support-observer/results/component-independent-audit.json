@@ -1,0 +1,37 @@
+{
+  "status": "pass-component-source-only",
+  "scope": "independent read-only support-observer ABI/hook/collector/bridge/estimate/protocol component review; full build/replay source freeze not yet reviewed",
+  "hashes": {
+    "source_freeze": "e9b479cfd0d4ea7d6bcc76573ace50f4b6aea7cec3808cb50972cc5bb26ee922",
+    "ABI": "b6600e443d7abfee2dbe8ce76b1739b7decdf3d171befa6a3d6b48ed340ed748",
+    "instrumented_CPP": "9e2a0a31a2d6bb6c5a9679be777e4d10f6477b41b4853527f2c8e00db2449bd5",
+    "collector": "4131dd1755d19db9d81d02492a1383289d32078d10ed6e286d26486ae75c840d",
+    "bridge": "ca2374888b70d444ea53969b8aa4dc3957fd1d44d798b2f21fcf2f9aa908db12",
+    "test_log": "e0ee163dfed03ec58b1adfb47172f698b0633bc292e4124bada62bfe73ee18f4"
+  },
+  "frozen_file_hashes_verified": 23,
+  "independent_python_authored_tests": 6,
+  "reviewed_contract": [
+    "Original upstreamCPP exact141dc974... reconstructed after removingonly eight declared metadata additions; actualexternalCPP equals reviewed instrumenter. No derived class/header/config/gate/math rewrite.",
+    "Synchronous weak C ABI uses ownerpointer only as inprocess namespace; source int64 target/raw clocks, uint32 camera/ID/hostcamera arrays, sizecaps; no pointerserialization/no coordinates in graphABI. Consumer copies borrowed arrays before callback returns.",
+    "Phase0 registeredexistinggraph beforetriangulation/optimizer differs fromphase1 afteroptimize+marginalize; sourceactual hostlinks/IDs are software associations, not inliers/observability/recovery. IDs<=INT32MAX narrownative range.",
+    "Actualrawpop observer beforecalibration/temporaryretimestamp, legacyhooks retained. Ownerregistry4/frames128/linearizations128/graphkeys4096/emissionrevisions4 caps; overflow/unknown/missing/order explicit.",
+    "Sealedmetadata copied atemission; laterfault/rawclock/drop/revision cannot rewriteearlier snapshots. Draining+join callerobligation before retirement/addressreuse, freshlocalechoepoch.",
+    "Sourceiteration starts0/strictadvancement withbacktracking gaps, finishcount>lastiteration, convergenceimpliestermination+acceptedstep; duplicate/retrograde/contradictoryevents incomplete.",
+    "Bridge catches exceptions/no unwind throughsource; callbackfault count sealed beforeemission and makes metadata incomplete. Wholecandidate also returnsnonzero onanycallbackfault.",
+    "Metadata_complete means observed schema/lifecycle facts, not health: known warmupskip and known optimizerfailure can be completely observed; geometric verification, visual observability and sameworld recovery remain null, nativequalificationfalse.",
+    "Six fixed authored sourcecontrols preserve sourceclocks/IMU/pixels except explicitlydeclared empty/drop/ID disjoint/recycled observations; pre-input integer admission before estimatorstarts; no GT incandidate."
+  ],
+  "resolved_findings": [
+    "Linearization duplicate/retrograde and finishcount order could previously stay complete; source-derived guards +unexecuted C++ controls added.",
+    "Contradictory converged/terminated/acceptedstep payload checked withoutturning sourceoptimizerfailure into positivehealth.",
+    "Callbackfault provenance now sealedperemission, ratherthan only wholeprocess summary."
+  ],
+  "limits": [
+    "No C++ compile/control execution, generator/candidate/public/private/customer data rows, download or replay by independent auditor.",
+    "Six Python controls only; standalone actualcollector C++ tests/nativeoptimizer fixtures notexecuted and remain mandatory.",
+    "CurrentACK covers ABI/component23leaves only; additive build/replay/evaluator/inputsource/fullpredata freeze still needs separate audit before generation/runtime.",
+    "Global callbackfault counter is conservative acrossinstances; future online integration must retainfault/lifecycle unknowns, never interpret metadatacompleteness or sourceassociations as calibratedconfidence.",
+    "No new provider, actual geometricinlier proof, continuous recovery/physicaldevice/calibration/clockmapping/walkingfloor qualification."
+  ]
+}

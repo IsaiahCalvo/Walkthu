@@ -1,0 +1,13 @@
+{
+  "original_sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+  "instrumented_sha256": "9e2a0a31a2d6bb6c5a9679be777e4d10f6477b41b4853527f2c8e00db2449bd5",
+  "header_sha256": "b6600e443d7abfee2dbe8ce76b1739b7decdf3d171befa6a3d6b48ed340ed748",
+  "helper_sha256": "7f40478213d9909dd2d473d56ebf503a03f81fd898ee119f251a24f3e7fc0494",
+  "patch_sha256": "394b3dcdbc79e26c004efb9f109d6ad243ac5f85ce46e4e11c1ed8d0749dcc43",
+  "exact_original_reconstruction": true,
+  "diff_context_lines": 0,
+  "upstream_tree_modified": false,
+  "estimator_math_or_config_or_gate_changed": false,
+  "target": "/workspace/scratch/basalt-support-observer-external/sqrt_keypoint_vio.cpp",
+  "source_sensor_reference_rows_read": false
+}

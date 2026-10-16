@@ -1,0 +1,134 @@
+"""Execute fixed authored status controls, retain failures; never open reference."""
+import argparse,copy,hashlib,json,os,signal,subprocess,time,uuid
+from pathlib import Path
+from controls import CASES,transform
+from analyze import summarize
+from freeze import verify
+
+HERE=Path(__file__).resolve().parent
+BASE=Path('/workspace/scratch/basalt-runtime-external')
+
+
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def outside_git(path):
+    result=Path(path).resolve()
+    if any((p/'.git').exists()for p in [result,*result.parents]):raise ValueError('Raw events/outputs must stay outside Git')
+    return result
+
+
+def parse_rows(path):
+    rows=[];malformed=0
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if not line.strip():continue
+            try:rows.append(json.loads(line))
+            except ValueError:malformed+=1
+    return rows,malformed
+
+
+def last_summary(path):
+    if not path.exists():return None
+    with path.open('rb')as source:
+        source.seek(max(0,path.stat().st_size-8192));tail=source.read().decode(errors='replace')
+    for line in reversed(tail.splitlines()):
+        try:
+            value=json.loads(line)
+            if isinstance(value,dict)and'outputs'in value:return value
+        except ValueError:pass
+    return None
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--external',required=True);args=parser.parse_args()
+    run_id=uuid.uuid4().hex
+    result={'run_id':run_id,'status':'pending','execution_integrity_ok':False,'cases':{},'admission_probes':{},
+            'new_sensor_download_bytes':0,'native_run_budget_s':60,'reference_read_by_candidate_or_analysis':False,
+            'new_tracking_or_recovery_gate':False,'native_qualified_positions':0}
+    output_path=HERE/'results/replay.json';before_path=HERE/'results/execution-before-analysis.json'
+    output_path.write_text(json.dumps(result,indent=2)+'\n');before_path.write_text(json.dumps(result,indent=2)+'\n')
+    verify(HERE/'source-freeze.json');verify(HERE/'method-freeze.json');runtime=verify(HERE/'runtime-freeze.json')
+    result['runtime_freeze_sha256']=sha(HERE/'runtime-freeze.json')
+    root=outside_git(args.external)/('run-'+run_id);root.mkdir(parents=True,exist_ok=False)
+    build=json.loads((HERE/'results/build.json').read_text());binary=Path(build['binary'])
+    generator=BASE/'authored-build/basalt_authored_generate';calibration=BASE/'source/data/tumvi_512_ds_calib.json';config=BASE/'source/data/tumvi_512_config.json'
+    used=0.;pending=[]
+
+    def run(command,label):
+        nonlocal used
+        log=root/(label+'-runtime.log');record={'command':[str(value)for value in command],'exit_code':None,'wall_s':0}
+        remaining=60-used
+        if remaining<=0:record['failure']='shared-native-runtime-budget-exhausted';return record
+        began=time.monotonic()
+        with log.open('w')as out:
+            process=subprocess.Popen(record['command'],stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+            try:record['exit_code']=process.wait(timeout=remaining)
+            except subprocess.TimeoutExpired:
+                try:os.killpg(process.pid,signal.SIGTERM)
+                except ProcessLookupError:pass
+                try:process.wait(timeout=2)
+                except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait()
+                record['exit_code']=124
+        record['wall_s']=time.monotonic()-began;used+=record['wall_s'];record['external_runtime_log_sha256']=sha(log)
+        return record
+
+    def save_progress():before_path.write_text(json.dumps(result,indent=2)+'\n')
+
+    sources={};result['generators']={}
+    for mode in ['stereo','mono']:
+        events=root/(mode+'-base-events.jsonl');reference=root/(mode+'-reference-not-read.jsonl')
+        record=run([generator,calibration,mode,events,reference],mode+'-generate')
+        record['event_file_sha256']=sha(events)if events.exists()else None
+        result['generators'][mode]=record;save_progress()
+        if record['exit_code']!=0:raise RuntimeError('Fixed generator failed')
+        parsed,malformed=parse_rows(events)
+        if malformed or not parsed:raise ValueError('Malformed generated source')
+        sources[mode]=(parsed[0],parsed[1:])
+    for case in CASES:
+        metadata,events=transform(*sources['stereo'if case=='nominal-stereo'else'mono'],case,run_id+':'+case)
+        path=root/(case+'-events.jsonl');path.write_text('\n'.join(json.dumps(row)for row in [metadata,*events])+'\n')
+        poses=root/(case+'-poses.jsonl');record=run([binary,path,calibration,config,poses],case)
+        record.update(input_sha256=sha(path),output_sha256=sha(poses)if poses.exists()else None,
+                      source_camera_queries=sum(row['type']=='camera'for row in events),source_imu_events=sum(row['type']=='imu'for row in events),
+                      candidate_summary=last_summary(root/(case+'-runtime.log')))
+        result['cases'][case]=record
+        pending.append((case,poses,[row['t_ns']for row in events if row['type']=='camera'],metadata['observer_session_id']))
+        save_progress();print(json.dumps({'case':case,'exit_code':record['exit_code'],'wall_s':record['wall_s'],'summary':record['candidate_summary']}),flush=True)
+    # These predeclared admission controls must stop before VIO construction.
+    for label in ['id-overflow','negative-id','fractional-clock','clock-overflow']:
+        metadata,events=transform(*sources['mono'],'nominal-mono',run_id+':probe:'+label)
+        if label in {'id-overflow','negative-id'}:
+            camera=next(row for row in events if row['type']=='camera');camera['observations'][0][0][0]=2**31 if label=='id-overflow'else-1
+        else:events[0]['t_ns']=events[0]['t_ns']+.25 if label=='fractional-clock'else 2**63
+        path=root/(label+'-events.jsonl');path.write_text('\n'.join(json.dumps(row)for row in [metadata,*events])+'\n')
+        poses=root/(label+'-poses.jsonl');record=run([binary,path,calibration,config,poses],label)
+        parsed,malformed=parse_rows(poses)
+        record.update(input_sha256=sha(path),emitted_rows=len(parsed),malformed_rows=malformed,
+                      expected_preconstruction_rejection=record['exit_code']not in {None,0,124}and not parsed and not malformed)
+        result['admission_probes'][label]=record;save_progress()
+    # All algorithm children terminated before descriptive analysis; no truth reader.
+    result['all_candidates_exited_before_analysis']=True
+    for case,poses,targets,session in pending:
+        parsed,malformed=parse_rows(poses);record=result['cases'][case];record['malformed_output_rows']=malformed
+        try:record['aggregate']=summarize(parsed,targets,session)
+        except (ValueError,KeyError,TypeError,OverflowError):record['aggregate_failure']='invalid-observer-output-contract'
+    result['native_run_wall_s']=used
+    try:verify(HERE/'source-freeze.json');verify(HERE/'method-freeze.json');verify(HERE/'runtime-freeze.json');result['files_unchanged']=True
+    except (ValueError,OSError):result['files_unchanged']=False
+    integrity=result['files_unchanged']and used<=60 and all(record['expected_preconstruction_rejection']for record in result['admission_probes'].values())
+    for case in result['cases'].values():
+        aggregate=case.get('aggregate',{});summary=case.get('candidate_summary')or{}
+        integrity=integrity and case['exit_code']==0 and not case['malformed_output_rows']and not case.get('aggregate_failure')and aggregate.get('emitted_states')==121 and aggregate.get('metadata_complete')==121 and aggregate.get('source_clock_frame_or_qualification_violations')==0 and aggregate.get('observer_legacy_clock_conflicts')==0 and aggregate.get('observer_emission_revised_or_unknown')==0 and summary.get('observer_callback_faults')==0 and summary.get('observer_instance_retired')is True
+    result['execution_integrity_ok']=bool(integrity);result['status']='complete'if integrity else'failed'
+    output_path.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+    print(json.dumps({'execution_integrity_ok':bool(integrity),'native_run_wall_s':used,'result_sha256':sha(output_path)}))
+    return 0 if integrity else 1
+
+if __name__=='__main__':
+    try:raise SystemExit(main())
+    except Exception as error:
+        path=HERE/'results/replay.json';result=json.loads(path.read_text())if path.exists()else{}
+        result.update(status='failed',execution_integrity_ok=False,failure_type=type(error).__name__,failure=str(error))
+        path.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+        print(json.dumps({'status':'failed','failure_type':type(error).__name__}));raise SystemExit(1)

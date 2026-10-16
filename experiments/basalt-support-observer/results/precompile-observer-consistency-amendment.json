@@ -1,0 +1,11 @@
+{
+  "phase": "independent precompile finding fix before any data/native compilation",
+  "prior_source_freeze_sha256": "0483a3dd5e48deea615a6e3576f2549edecb4040cf1a8291a85639655ac68f04",
+  "fixes": [
+    "strictly increasing linearization indices; finish iterations greater than last",
+    "source converged implies terminated and at least one accepted step",
+    "capture prior bridge callback faults at emission, without future retroactive mutation"
+  ],
+  "estimator_CPP_ABI_math_config_and_tracking_gates_changed": false,
+  "old_collector_and_bridge_and_freeze_preserved": true
+}

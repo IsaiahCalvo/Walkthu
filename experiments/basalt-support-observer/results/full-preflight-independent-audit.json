@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "scope": "Independent read-only full observer harness precompiler/pre-generation source review; component remains separate previously audited math/ABI",
+  "method_freeze_sha256": "21871929bb937bd23edfe01aff5a3a93263d710f5ad20c7236d84efcc0349732",
+  "component_freeze_sha256": "e9b479cfd0d4ea7d6bcc76573ace50f4b6aea7cec3808cb50972cc5bb26ee922",
+  "method_leaves_checked": 38,
+  "component_leaves_checked": 23,
+  "failures": [],
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/basalt-support-observer -p 'test_*.py' -v",
+    "tests": 22,
+    "result": "PASS inspected separately",
+    "log_sha256": "480d0347e58c31c22136de49ef5ad7a66feab08c399486aef7f1df7229b626bf"
+  },
+  "resolved_findings": [
+    "Fresh pending/failed build before external/source/budget validation; earlier success retained only in separate history",
+    "Fixed6x121cases/four admissionprobe notexecuted denominators initialized before preflight and saved on failures",
+    "Exclusive durable ledger/pending/start/deadline, validated finite/nonnegative prior costs; failed/cumulative time retained, interruptedpending blocks reset",
+    "Actual exit and timed_out separate; finalTERM/KILL originalgroup regardlessleader and active/proc postcheck; close rejects survivingchildren",
+    "ChildFSIZE/core limits, reservation/combinedtree/filecaps and >=FILE_CAP saturation failclosed with saved artifact failure",
+    "Exact ordered outputtarget coverage and zero missing/unexpected/duplicate required; strictint clocks/revisions preventbool alias",
+    "Full actualpreprocessorheader closure planned beforecompilation plus postbuild fullmethod/component/header rehash; thirteen unchanged native archive members bytechecked"
+  ],
+  "diagnostic_scope": [
+    "Analyzer uses graph/status/count/clock metadata only; no truth reader or pose residuals",
+    "Known solver failure may be complete metadata; geometricinlier/visualobservability/recovery remainnull/nativefalse",
+    "Six declared nominal/empty/drop/disjoint/recycled ID controls do not introduce tracking/recovery eligibility gates"
+  ],
+  "limits": [
+    "No compiler/preprocessor/C++collector/nativegenerator/candidate/sensor runtime executed by auditor",
+    "Only22 tiny authored Python tests and aggregate/source/filehash checks; no actual event/pose/GT rows read",
+    "Build/compiler900s and native60s execution must still run and actual outputs/failures audited",
+    "Runtimefreeze must be generated only after actual successful bounded build before generation",
+    "Prior blocked fullharness artifact474ec0... remains immutable; original component audit730c... remains unchanged"
+  ]
+}
