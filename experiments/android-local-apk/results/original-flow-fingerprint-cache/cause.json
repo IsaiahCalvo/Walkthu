@@ -1,0 +1,46 @@
+{
+  "installed_expo_updates_plugin_sha256": "c3586e464aab87f6e7a3d6425df4fd1ae4eb2b0b5808a69c1832f6b062fd1f9c",
+  "installed_expo_updates_version": "55.0.25",
+  "task_input_source": {
+    "path": "node_modules/expo-updates/expo-updates-gradle-plugin/src/main/kotlin/expo/modules/updates/ExpoUpdatesPlugin.kt",
+    "lines": {
+      "53": "  abstract class CreateUpdatesResourcesTask : DefaultTask() {",
+      "54": "    @get:Inject",
+      "55": "    abstract val execOperations: ExecOperations",
+      "56": "",
+      "57": "    @get:Input",
+      "58": "    abstract val projectRoot: Property<String>",
+      "59": "",
+      "60": "    @get:Input",
+      "61": "    abstract val nodeExecutableAndArgs: ListProperty<String>",
+      "62": "",
+      "63": "    @get:Input",
+      "64": "    abstract val debuggableVariant: Property<Boolean>",
+      "65": "",
+      "66": "    @get:Input",
+      "67": "    abstract val entryFile: Property<String>",
+      "68": "",
+      "69": "    @get:OutputDirectory",
+      "70": "    abstract val assetDir: DirectoryProperty",
+      "71": "",
+      "72": "    @TaskAction",
+      "73": "    fun exec() {",
+      "74": "      assetDir.get().asFile.deleteRecursively()",
+      "75": "      assetDir.get().asFile.mkdirs()",
+      "76": "      val expoUpdatesDir = getExpoUpdatesPackageDir()"
+    }
+  },
+  "actual_log_task_was_skipped": {
+    "log": "../original-flow-build-c7defe3b/gradle.log",
+    "lines": [
+      7887,
+      7894
+    ]
+  },
+  "old_packaged_fingerprint": "30fc7ca30a307723da8b37f6fcaa0771c2e48981",
+  "fresh_installed_sdk_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+  "freshness_failed": true,
+  "fingerprint_or_workflow_override_env_present": false,
+  "minimal_fix": "Owned generated Gradle init makes only createReleaseUpdatesResources outputs always stale; actual SDK action remains unchanged. A new cached repackaging is required before freshness can pass.",
+  "direct_SDK_diagnostic_scope": "External output only, exact same app source/env,21.876198s/180, exit0/sourceunchanged/0owned; no app launch, no OTA publication."
+}

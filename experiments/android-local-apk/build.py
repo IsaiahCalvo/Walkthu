@@ -87,11 +87,17 @@ def main():
                         help='Local build JVM maximum heap; default unchanged.')
     parser.add_argument('--jvm-metaspace-mib', type=int, default=1536,
                         help='Local build JVM maximum metaspace; default unchanged.')
+    parser.add_argument('--cap-seconds', type=int,
+                        help='Optional shorter whole-build deadline; cannot extend the normal action allowance.')
     args = parser.parse_args()
     if not 256 <= args.jvm_heap_mib <= 4096 or not 256 <= args.jvm_metaspace_mib <= 2048:
         raise ValueError('Build JVM resource limits outside supported engineering range')
     action = args.action
     cap = 3600 if action == 'assembleRelease' else 900
+    if args.cap_seconds is not None:
+        if not 30 <= args.cap_seconds <= cap:
+            raise ValueError('Shorter build deadline outside the action allowance')
+        cap = args.cap_seconds
     started = time.monotonic()
     folder = BASE/'builds'/str(uuid.uuid4())
     folder.mkdir(parents=True)
@@ -103,6 +109,7 @@ def main():
                'process_sampling_interval_s': 1.0,
                'jvm_heap_mib': args.jvm_heap_mib, 'jvm_metaspace_mib': args.jvm_metaspace_mib,
                'node_heap_options': os.environ.get('NODE_OPTIONS'),
+               'updates_resources_refresh': 'createReleaseUpdatesResources forced fresh; upstream only tracks path strings',
                'cpu_affinity': sorted(os.sched_getaffinity(0))}
     receipt['runner_sha256'] = digest(Path(__file__).resolve())
     receipt['asset_verifier_sha256'] = digest(HERE/'apk_assets.py')
@@ -184,7 +191,18 @@ def main():
             '        println("WALKTHU_BUILD_ABI ${p.path} ndk=${dsl.defaultConfig.ndk.abiFilters} cmake=${dsl.defaultConfig.externalNativeBuild.cmake.abiFilters}")\n'
             '      }\n'
             '    }\n'
-            '  }\n}\n')
+            '  }\n}\n'
+            # Expo Updates declares only path/boolean task inputs. A cached
+            # fingerprint can otherwise survive changed local native modules.
+            # Refresh its normal SDK action, without patching that dependency
+            # or invalidating unrelated Kotlin/CMake tasks.
+            'gradle.projectsEvaluated {\n'
+            '  def app = gradle.rootProject.findProject(":app")\n'
+            '  def updates = app?.tasks?.findByName("createReleaseUpdatesResources")\n'
+            '  if (updates == null) throw new GradleException("Required indoor Updates resource task missing")\n'
+            '  updates.outputs.upToDateWhen { false }\n'
+            '  updates.doFirst { println("WALKTHU_REFRESH_UPDATE_RESOURCES createReleaseUpdatesResources") }\n'
+            '}\n')
         receipt['tools'] = {str(p): digest(p) for p in [gradle, jdk/'bin/java',
             ndk/'source.properties', ndk/'toolchains/llvm/prebuilt/linux-x86_64/bin/clang',
             cmake/'bin/cmake', ninja, Path('/etc/ssl/certs/java/cacerts'),

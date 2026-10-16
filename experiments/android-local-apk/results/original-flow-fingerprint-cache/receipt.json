@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "cap_s": 180,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js",
+    "android",
+    "/workspace/scratch/indoor-native-apk/apps/mobile",
+    "/workspace/scratch/android-local-apk-delivery/fingerprint-diagnostics/b8a1e928-d503-4afd-a5cf-6bb25a08aa6d",
+    "only-fingerprint",
+    "/workspace/scratch/indoor-native-apk/apps/mobile/index.js"
+  ],
+  "source_commit": "37677fcc72d8df9a768681aad0a4a7162ff9d07e",
+  "script_sha256": "bb3ef27cf9db0c13668e5a996ff3fa9ba33d22082d4cded231877295f37f4f92",
+  "packaged_fingerprint": "30fc7ca30a307723da8b37f6fcaa0771c2e48981",
+  "mutates_app_or_build_cache": false,
+  "prior_invocation_failure": {
+    "kind": "Python launcher parse error before any execution (else1 typo)",
+    "exit": 1,
+    "tool_wall_s": 0.506221993,
+    "SDK_or_fingerprint_executed": false
+  },
+  "exit_code": 0,
+  "cleanup": {
+    "observed_owned_processes": 4,
+    "history_limit": 8192,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "source_unchanged": true,
+  "wall_s": 21.87619756901404,
+  "within_cap": true,
+  "fresh_fingerprint": "60df85c22543afe63ca735777c1554cc76d409eb",
+  "same_as_packaged": false,
+  "sdk_log_sha256": "13eb316455b1fd81dc7fc277113f00be719e74c72c8c58c9a02f2618b4a5ac4c"
+}

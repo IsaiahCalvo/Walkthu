@@ -1,0 +1,12 @@
+{
+  "source": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/outputs/apk/release/app-release.apk",
+  "immutable_copy": "/workspace/scratch/android-local-apk-delivery/builds/c7defe3b-7af2-4852-9df7-ca60bb064e63/walkthu-original-flow-selftest-x86_64.apk",
+  "bytes": 56395194,
+  "sha256": "07b440a3fbad1e1734ffc208daff1c72874a98ba27a4b67da27f0059dc683101",
+  "mode": "0444",
+  "wall_s": 0.37927649400080554,
+  "free_before": 507047936,
+  "free_after": 450650112,
+  "build_source_commit": "37677fcc72d8df9a768681aad0a4a7162ff9d07e",
+  "prior_failed_build_seconds": 60.24939158599591
+}

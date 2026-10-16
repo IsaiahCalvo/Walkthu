@@ -1,0 +1,23 @@
+{
+  "utc": "2026-10-16T20:22:38Z",
+  "source_commit": "37677fcc72d8df9a768681aad0a4a7162ff9d07e",
+  "node_version": "v22.23.3",
+  "cpu_affinity_planned": [
+    0
+  ],
+  "memory_current": 14482509824,
+  "memory_limit": "17179869184",
+  "anon": 295006208,
+  "shmem": 7973216256,
+  "kernel": 2291298304,
+  "nonreclaimable_estimate_not_RSS": 10559520768,
+  "oom_events": "low 0\nhigh 0\nmax 76328\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "tmp_free": 1492910080,
+  "overlay_free": 815316992,
+  "jvm_heap_mib": 1536,
+  "jvm_metaspace_mib": 768,
+  "node_heap_mib": 2048,
+  "whole_cap_s": 3600,
+  "prior_failed_source_superseded_cost_s": 60.24939158599591,
+  "prior_attempt_still_failed": true
+}

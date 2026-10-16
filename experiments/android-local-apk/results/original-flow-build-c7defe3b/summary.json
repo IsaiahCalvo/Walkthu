@@ -1,0 +1,79 @@
+{
+  "schema": "walkthu-original-flow-apk-build-evidence/v1",
+  "build_source_commit": "37677fcc72d8df9a768681aad0a4a7162ff9d07e",
+  "build_passed": true,
+  "build_wall_s": 957.9758704330015,
+  "build_cap_s": 3600,
+  "build_exit_code": 0,
+  "inspection_passed": true,
+  "inspection_wall_s": 2.3696373580023646,
+  "apk": {
+    "path": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/outputs/apk/release/app-release.apk",
+    "bytes": 56395194,
+    "sha256": "07b440a3fbad1e1734ffc208daff1c72874a98ba27a4b67da27f0059dc683101"
+  },
+  "immutable_apk": {
+    "source": "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/outputs/apk/release/app-release.apk",
+    "immutable_copy": "/workspace/scratch/android-local-apk-delivery/builds/c7defe3b-7af2-4852-9df7-ca60bb064e63/walkthu-original-flow-selftest-x86_64.apk",
+    "bytes": 56395194,
+    "sha256": "07b440a3fbad1e1734ffc208daff1c72874a98ba27a4b67da27f0059dc683101",
+    "mode": "0444",
+    "wall_s": 0.37927649400080554,
+    "free_before": 507047936,
+    "free_after": 450650112,
+    "build_source_commit": "37677fcc72d8df9a768681aad0a4a7162ff9d07e",
+    "prior_failed_build_seconds": 60.24939158599591
+  },
+  "packaged_fingerprint": "30fc7ca30a307723da8b37f6fcaa0771c2e48981",
+  "fingerprint_freshness": "UNDER-INVESTIGATION:updates-resource-task was skipped as up-to-date; same runtime hash as older APK, no OTA compatibility qualification",
+  "source_unchanged": true,
+  "assets_unchanged": true,
+  "original_flow_assets_unchanged": true,
+  "native_libraries": 26,
+  "native_abis": [
+    "x86_64"
+  ],
+  "cleanup": {
+    "observed_owned_processes": 10,
+    "history_limit": 8192,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [
+      {
+        "pid": 317279,
+        "wait_status": 0
+      }
+    ],
+    "signalled": [
+      {
+        "pid": 317279,
+        "signal": 15
+      }
+    ],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "prior_source_superseded_build": {
+    "status": "failed",
+    "wall_s": 60.24939158599591,
+    "exit_code": 143,
+    "evidence": "../original-flow-superseded-build"
+  },
+  "actual_total_build_seconds_including_source_superseded_attempt": 1018.2252620189975,
+  "device_execution": false,
+  "physical_accuracy": null,
+  "guest_result": "unexecuted",
+  "files": {
+    "immutable-apk-copy.json": "a83a945dde1f56a84fadb8fad5ebfc48c13ae482be966fc585dce03092a338a5",
+    "resource-start.json": "7afb636a00a52b06dd592822ee2bda40ce3df558e8546465449001c762a26da8",
+    "gradle.log": "5cd9f4f2e7fdfb0db35aa15a91a05fc00fcf1346c144980805a7f64ee297cfaa",
+    "receipt.json": "8cad8d1d1e15cd15b613a36cc717afa02ab6f00f6ea9b69c02dead3c414687b2",
+    "inspection.json": "0108781321ffc6bc58fdd227fa304b9eaeb4e9b7a27808c5c6bbbe81b39f383a"
+  },
+  "dex_class_descriptor_presence_only": {
+    "Lexpo/modules/walkthuvioassets/WalkthuVioAssetsModule;": true,
+    "Lexpo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule;": true
+  },
+  "dex_presence_limit": "Descriptor presence is not actual module registration or lifecycle execution."
+}
