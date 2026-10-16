@@ -1,0 +1,8 @@
+{
+  "status": "storage-prelaunch-metadata-only",
+  "filesystem": "/tmp",
+  "available_bytes": 6145150976,
+  "required_bytes": 2147483648,
+  "declared_parent_contention": "fullverifyCPU0,1; nativecompileCPU3; thissourcejobCPU2; sharedcgroupRAM/reclaim; no latencyqualification",
+  "passed": true
+}

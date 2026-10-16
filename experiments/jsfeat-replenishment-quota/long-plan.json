@@ -154,14 +154,14 @@
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-protocol.md",
-      "bytes": 7642,
-      "sha256": "a6146ced2635a905f5c0152c2f53c215d9bd63c7a7836cfff978fa3d09fd774c",
+      "bytes": 7636,
+      "sha256": "0c4f5fe6e537184e838e64f0447719b32ae0951bc5bd9ddd2f88b80e00ffdcb6",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-protocol.md"
     },
     {
       "path": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py",
-      "bytes": 12616,
-      "sha256": "0c682e7a5958d8cd618f596f602b0c84bb064c2648d6b9b0d54570bec2852646",
+      "bytes": 12610,
+      "sha256": "d354b689df61e12beabce8d291a8b55fc11b10faa94d8b9e2952454edb92a914",
       "realpath": "/workspace/scratch/indoor-jsfeat-long-walk/experiments/jsfeat-replenishment-quota/long-run.py"
     },
     {
@@ -253,5 +253,10 @@
     "original_plan_sha256": "d107ae3ee5b98f5710765e5cb0cab6b75c5a5ba9c67c97f71b83426744e37494",
     "original_attempt": "fb313098-8bfa-49dd-a70c-2f06788b62b3",
     "change": "diagnostic metadata only; disk reserve and all source/numeric/runtime policies unchanged"
+  },
+  "storage_amendment": {
+    "prior_preflight_plan_sha256": "1318df320843d9413ab8867ee406de6440106bf9c47d7156971e3406197e43f3",
+    "output_root": "/tmp/walkthu-jsfeat-replenishment-quota-external",
+    "reason": "separate filesystem preserves2GiB disk reserve; no algorithm/gate/runtime changes"
   }
 }

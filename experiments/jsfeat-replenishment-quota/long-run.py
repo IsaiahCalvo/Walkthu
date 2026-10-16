@@ -141,7 +141,7 @@ def main():
     args = cli.parse_args()
     started = time.monotonic()
     folder = Path(args.output).resolve()
-    allowed = Path('/workspace/scratch/jsfeat-replenishment-quota-external')
+    allowed = Path('/tmp/walkthu-jsfeat-replenishment-quota-external')
     if folder.parent != allowed or folder.exists() or any(p.is_symlink() for p in (allowed, *allowed.parents)):
         raise ValueError('fresh-dedicated-external-directory')
     folder.mkdir(parents=True)

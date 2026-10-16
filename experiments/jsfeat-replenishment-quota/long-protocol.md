@@ -108,7 +108,7 @@ controls remain a pre-public check from protocol.md. They are not claimed run.
 Then, only after source checks and CPU handoff, exact comparison command:
 
 ```sh
-timeout --signal=TERM --kill-after=5s 610s python3 experiments/jsfeat-replenishment-quota/long-run.py --plan-sha256 LONG_PLAN_SHA --output /workspace/scratch/jsfeat-replenishment-quota-external/FRESH_UUID
+timeout --signal=TERM --kill-after=5s 610s python3 experiments/jsfeat-replenishment-quota/long-run.py --plan-sha256 LONG_PLAN_SHA --output /tmp/walkthu-jsfeat-replenishment-quota-external/FRESH_UUID
 ```
 
 `long-plan.json` supplies the concrete caller hash, exact executable paths and
