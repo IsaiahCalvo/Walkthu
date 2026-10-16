@@ -1,0 +1,12 @@
+{
+  "scope": "additive metadata-only role reconciliation; no score/raw/reference rerun",
+  "initial_audit_unchanged": true,
+  "native_frontend_build_receipt_sha256": "32934257adb7976188b684b7f1ffdda3cf69594e54a72b4ccaa4f712d1e510b7",
+  "wasm_module_build_receipt_sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60",
+  "these_are_different_build_roles": true,
+  "producer_source_reference": "basalt-frontend-pipeline/run.py:197-203 --build-receipt admits completed-native-build and native_frontend, separately from source_before reactor.wasm",
+  "historical_actual_module_record_matches_wasm_artifact": true,
+  "historical_actual_reactor_source_record_matches_score_frozen_source": true,
+  "source_before_after_unchanged": true,
+  "score_receipt_or_metric_rewritten": false
+}

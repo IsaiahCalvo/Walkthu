@@ -26,6 +26,10 @@
     "stdout.txt": {
       "bytes": 236,
       "sha256": "75adfd93b1096597d77cbc18cb471457f2929db6fd8193892155f160244e2f7e"
+    },
+    "frame-role-reconciliation.json": {
+      "bytes": 799,
+      "sha256": "3dea06605668d070339f04f47921136ae14c7bb1e6833800dff0bc82f22cb7e0"
     }
   },
   "raw_rows_published": false,
