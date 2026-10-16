@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-integrated-viewer-browser-attempt-v1",
+  "attempt": "e2dcb6a0-46b6-4a8e-8422-c8c531d02edb",
+  "source_commit": "3eea693244dfe0dfcff161294e0e6762d070de22",
+  "app_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+  "script_sha256": "487632e89e81b237e622e5e8d66de27f86cc7212eaf3776d5597a2acfa379e67",
+  "elapsed_s": 61.76409698599309,
+  "browser_exit": 1,
+  "failure": "RuntimeError('check-camera-observations-browser.cjs exit 1')",
+  "server_readiness_cap_s": 120,
+  "browser_cap_s_per_command": 180,
+  "browser_commands": [
+    "check-camera-observations-browser.cjs",
+    "check-page-link-host-browser.cjs"
+  ],
+  "external_artifact_directory": "/workspace/scratch/viewer-motion-browser-external/e2dcb6a0-46b6-4a8e-8422-c8c531d02edb",
+  "evidence_limits": [
+    "Authored Canvas and DeviceMotion inputs; no sensor hardware, acquisition/calibration or phone accuracy qualification.",
+    "Actual viewer route, browser frame/motion sources, engine and local journal."
+  ],
+  "failed_assertion": "14 motion records vs expected10; two unsolicited native headless callbacks were not isolated from five authored callbacks",
+  "journal_sha256": "915636b916511298a7ab205a48986c231ab0d142411b91dce96605a070c520f5",
+  "observed_motion_callbacks": 7,
+  "authored_motion_callbacks": 5,
+  "native_empty_motion_callbacks": 2,
+  "app_source_changed": false,
+  "page_link_command_executed": false,
+  "repair_scope": "harness-only capture listener filters trusted native motion events; authored event gates/sequence unchanged"
+}

@@ -12,7 +12,13 @@ fs.mkdirSync(output, { recursive: true });
 
 function installAuthoredCamera() {
   Object.defineProperty(navigator, "xr", { configurable: true, value: undefined });
-  const fixture = window.__walkthuAuthoredCamera = { requests: [], permissionRequests: 0, admission: [], stopCalls: 0, frames: 0, track: null };
+  const fixture = window.__walkthuAuthoredCamera = { requests: [], permissionRequests: 0, filteredNativeMotionCallbacks: 0, admission: [], stopCalls: 0, frames: 0, track: null };
+  // Chromium can deliver trusted empty motion callbacks even in headless mode.
+  // This authored-input fixture isolates those callbacks before the real source's
+  // listener. The application itself retains all native callbacks as unknown.
+  window.addEventListener("devicemotion", event => {
+    if (event.isTrusted) { fixture.filteredNativeMotionCallbacks++; event.stopImmediatePropagation(); }
+  }, true);
   Object.defineProperty(window, "DeviceMotionEvent", { configurable: true, value: class {
     static requestPermission() {
       fixture.permissionRequests++; fixture.admission.push("motion-permission");
@@ -178,6 +184,7 @@ async function scenario(browser, viewport) {
     }
     const captureMissing = observations.filter(event => event.cameraObservation.features.provenance.captureClock === null).length;
     const source = await page.evaluate(() => ({ requests: window.__walkthuAuthoredCamera.requests,
+      filteredNativeMotionCallbacks: window.__walkthuAuthoredCamera.filteredNativeMotionCallbacks,
       permissionRequests: window.__walkthuAuthoredCamera.permissionRequests, admission: window.__walkthuAuthoredCamera.admission,
       stopCalls: window.__walkthuAuthoredCamera.stopCalls, generatedFrames: window.__walkthuAuthoredCamera.frames }));
     assert.equal(source.requests.length, 1); assert.equal(source.requests[0].audio, false);
@@ -209,6 +216,7 @@ async function scenario(browser, viewport) {
       scriptSha256: crypto.createHash("sha256").update(fs.readFileSync(__filename)).digest("hex"),
       evidenceLimits: ["Canvas-generated synthetic camera and authored DeviceMotion events; no hardware permission or physical phone qualification",
         "Actual viewer, browser video, Canvas readback, frame callbacks, JSfeat, browser motion source, engine and local journal execute",
+        "Harness filters unsolicited trusted headless motion callbacks; only authored motion dispatch reaches this case. Application source is unchanged",
         "Pixel correspondences are not odometry, walking direction or position"], results }, null, 2) + "\n");
     console.log(JSON.stringify({ passed: results.length, output }));
   } finally { await browser.close(); }
