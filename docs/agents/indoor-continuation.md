@@ -33,7 +33,7 @@ report alone does not finish this Goal. No new owner walk is a dependency.
   real IndexedDB, reload/gzip, page links and independent physical location.
   Their strict supervisor still failed on one adopted process before successful
   bounded cleanup; neither authored browser fixtures nor CI establish hardware
-  accuracy. See `viewer-session-archive-results.md` and existing browser proofs.
+  accuracy. See `indoor-session-archive-results.md` and existing browser proofs.
 - The real incremental Basalt native/Node/Chromium observer completes 2,361
   packets and all 35 comparisons. Empty vision can converge with zero landmarks;
   metric qualification stays zero. The original frontend's seven jobs also pass:
