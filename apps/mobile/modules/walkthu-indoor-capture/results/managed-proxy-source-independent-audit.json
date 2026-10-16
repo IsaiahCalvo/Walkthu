@@ -1,0 +1,1827 @@
+{
+  "schema": "walkthu-android-managed-proxy-independent-source-audit-v1",
+  "state": "source-only-pass",
+  "source_commit": "62f8d7309413d95a7327d7ceab5034b338edf593",
+  "source_freeze_sha256": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546",
+  "check_count": 448,
+  "checks": [
+    {
+      "check": "commit",
+      "passed": true
+    },
+    {
+      "check": "clean",
+      "passed": true
+    },
+    {
+      "check": "freeze",
+      "passed": true
+    },
+    {
+      "check": "422inputs",
+      "passed": true
+    },
+    {
+      "check": "/etc/codex/network-policy.json",
+      "passed": true
+    },
+    {
+      "check": "/etc/ssl/certs/java/cacerts",
+      "passed": true
+    },
+    {
+      "check": "/tmp/walkthu-android-capture-stage-b/android-repository.xml",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/LICENSE",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/README.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/index.ts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/package.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition-source.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a1-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-checkpoint.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-compiler.log",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-controls.log",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-execution-source.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-execution.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/a2-validation.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/b1-acquisition-source.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/b1-acquisition.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/checkpoint.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/publication-manifest.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/results/source-independent-audit.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/source-evidence.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/source-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/README.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-managed-proxy-source-freeze-b0.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-output-audit-source-freeze-b0.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-tls-pending-source-freeze-b0.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/prepare.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/protocol.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/run_b0.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/safe_extract.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/settings.gradle",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/source-freeze.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/test_controls.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/tool-artifacts.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport_preflight.py",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/toolchain-candidate.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-android-capture/apps/mobile/modules/walkthu-indoor-capture/toolchain-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/README.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/build.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/libs.versions.toml",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/wrapper/gradle-wrapper.jar",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradle/wrapper/gradle-wrapper.properties",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradlew",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/gradlew.bat",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/package.json",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/README.md",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/build.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactPlugin.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/ReactRootProjectPlugin.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/TaskConfiguration.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/internal/PrivateReactExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/BundleHermesCTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateAutolinkingNewArchitecturesFileTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateCodegenArtifactsTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateCodegenSchemaTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GeneratePackageListTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/BuildCodegenCLITask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/CustomExecTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PrepareBoostTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PrepareGflagsTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PrepareGlogTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/PreparePrefabHeadersTask.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/internal/utils/PrefabPreprocessingEntry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/AgpConfiguratorUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/BackwardCompatUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/DependencyUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/FileUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/NdkConfiguratorUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/PathUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/ProjectUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/PropertyUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/ReactExtensionTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/TestReactExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesJsonTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/BundleHermesCTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateAutolinkingNewArchitecturesFileTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateCodegenArtifactsTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateCodegenSchemaTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GenerateEntryPointTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/GeneratePackageListTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/BuildCodegenCLITaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/CustomExecTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PrepareBoostTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PrepareGflagsTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PrepareGlogTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/PreparePrefabHeadersTaskTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tasks/internal/utils/PrefabPreprocessingEntryTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/tests/TaskTestUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/AgpConfiguratorUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/BackwardCompatUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/DependencyUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/FileUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/NdkConfiguratorUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/PathUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/test/kotlin/com/facebook/react/utils/ProjectUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/build.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/src/main/kotlin/com/facebook/react/ReactSettingsExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/src/main/kotlin/com/facebook/react/ReactSettingsPlugin.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings-plugin/src/test/kotlin/com/facebook/react/ReactSettingsExtensionTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/settings.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/build.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/OsRule.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared-testutil/src/main/kotlin/com/facebook/react/tests/WithOs.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/build.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingAndroidProjectJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingConfigJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesPlatformAndroidJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingDependenciesPlatformJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelAutolinkingProjectJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelCodegenConfig.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelCodegenConfigAndroid.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/model/ModelPackageJson.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/JsonUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/KotlinStdlibCompatUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/Os.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/main/kotlin/com/facebook/react/utils/TaskUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/JsonUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/KotlinStdlibCompatUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/OsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/@react-native/gradle-plugin/shared/src/test/kotlin/com/facebook/react/utils/TaskUtilsTest.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/AndroidManifest.xml",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/com/facebook/react/uimanager/ReactStylesDiffMapBackingFieldAccessor.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/com/facebook/react/uimanager/ReactStylesDiffMapHelper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/FabricComponentsRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryAdapter.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ModuleRegistryReadyNotifier.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/NativeModulesProxy.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactAdapterPackage.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactModuleRegistryProvider.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/ReactPackagesProvider.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/apploader/RNHeadlessAppLoader.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/permissions/PermissionsService.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/services/EventEmitterModule.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/services/UIManagerModuleWrapper.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/adapters/react/views/ViewManagerAdapterUtils.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/AppLoaderProvider.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/apploader/HeadlessAppLoader.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/BasePackage.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModulePriorities.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModuleRegistry.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/ModuleRegistryProvider.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/Promise.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/arguments/MapArguments.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/arguments/ReadableArguments.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/CodedException.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/CodedRuntimeException.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/ContextDestroyedException.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/InvalidArgumentException.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/errors/ModuleDestroyedException.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ActivityEventListener.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ActivityProvider.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ApplicationLifecycleListener.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Arguments.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/CodedThrowable.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Consumer.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/DoNotStrip.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/InternalModule.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/JavaScriptContextProvider.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/LifecycleEventListener.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/Package.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactActivityHandler.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactActivityLifecycleListener.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/ReactNativeHostHandler.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/RegistryLifecycleListener.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/SingletonModule.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/services/EventEmitter.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/interfaces/services/UIManager.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogHandler.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogHandlers.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LogType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/Logger.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LoggerTimer.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/LoggerUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/OSLogHandler.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLog.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLogHandler.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/logging/PersistentFileLogSerialDispatchQueue.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/EmulatorUtilities.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/FileUtilities.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/KotlinUtilities.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/core/utilities/VRUtilities.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/camera/CameraViewInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/constants/ConstantsInterface.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/filesystem/Permission.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/imageloader/ImageLoaderInterface.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/Permissions.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsResponse.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsResponseListener.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/permissions/PermissionsStatus.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskConsumer.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskConsumerInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskExecutionCallback.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskManagerInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskManagerUtilsInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceProviderHelper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/interfaces/taskManager/TaskServiceProviderInterface.java",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AndroidExtensions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ArrayExtenstions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ConcatIterator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/CoreLogger.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/DynamicExtenstions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/EnumExtensions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ExpoBridgeModule.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ExpoModulesHelper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/FilteredIterator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KClassExtensions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KPromiseWrapper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/KotlinInteropModuleRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModuleHolder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModuleRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ModulesProvider.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/Promise.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReactExtensions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReactLifecycleDelegate.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReadableArrayIterator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/ReadableTypeExtensions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/RuntimeContext.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/Utils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/AppCompatActivityAware.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/AppCompatActivityAwareHelper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityaware/OnActivityAvailableListener.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/ActivityResultsManager.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultCaller.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultContract.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultFallbackCallback.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultLauncher.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/AppContextActivityResultRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/activityresult/DataPersistor.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/ObjectConstructor.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/ObjectConstructorFactory.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/allocators/UnsafeAllocator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/apifeatures/Features.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/classcomponent/ClassComponentBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/classcomponent/ClassDefinitionData.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/CoreModule.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/JSLoggerModule.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/defaultmodules/NativeModulesProxyModule.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/ExpoNetworkInspectOkHttpInterceptors.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/ExpoRequestCdpInterceptor.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/OkHttpExtensions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/devtools/cdp/CdpNetworkTypes.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/edgeToEdge/EdgeToEdgePackage.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventEmitter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventListener.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventName.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/EventsDefinition.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/KModuleEventEmitterWrapper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/events/OnActivityResultPayload.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/CodedException.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/CommonExceptions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/exception/ExceptionDecorator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AnyFunction.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/AsyncFunctionWithPromiseComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/BaseAsyncFunctionComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/FunctionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SuspendFunctionComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/SyncFunctionComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/functions/UntypedAsyncFunctionComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ArrayBuffer.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/CppType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ExpectedType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIDeallocator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIFunctionBody.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JNIUtils.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JSIContext.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaCallback.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptArrayBuffer.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptFunction.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptModuleObject.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptObject.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptTypedArray.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptValue.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/JavaScriptWeakObject.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/MainRuntimeInstaller.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/NativeArrayBuffer.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/PromiseImpl.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/ReturnType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/WorkletRuntimeInstaller.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/decorators/JSDecoratorsBridgingObject.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/tests/RuntimeHolder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/Serializable.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/Worklet.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/jni/worklets/WorkletNativeRuntime.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/DefinitionMarker.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/Module.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleConvertersBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleDefinitionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/modules/ModuleDefinitionData.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ConstantComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ConstantComponentBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/EventObservingDefinition.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ObjectDefinitionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/ObjectDefinitionData.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/PropertyComponent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/objects/PropertyComponentBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/providers/AppContextProvider.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/providers/CurrentActivityProvider.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Field.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Record.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/RecordTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/Required.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/FormattedRecord.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/Formatter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/PropertySelector.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/RecordExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/ValueOrSkip.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/records/formatters/ValueSelector.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/MainRuntime.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/Runtime.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/runtime/WorkletRuntime.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/AppDirectoriesService.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/FilePermissionService.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/Service.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/services/ServicesRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/ClassRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObject.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObjectRegistry.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedObjectTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/sharedobjects/SharedRef.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/tracing/ExpoTrace.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/traits/SavableTrait.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/traits/Trait.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/ConcreteTypedArrays.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/GenericTypedArray.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/TypedArray.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/typedarray/TypedArrayIterator.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/AnyType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/AnyTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ArrayTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ByteArrayTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ColorTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/DateTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/DurationTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/Either.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EitherTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EnforceType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/EnumTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/Enumerable.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ExpoDynamic.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterHelper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JSTypeConverterProvider.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/JavaScriptFunctionTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ListTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/MapTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/NullableTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/PairTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReadableArgumentsTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ReturnType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/SetTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterCollection.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypeConverterProvider.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/TypedArrayTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/UnitTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ValueOrUndefined.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/ValueOrUndefinedTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/folly/FollyDynamicExtensionConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/io/FileTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/io/PathTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/net/URLTypConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/net/UriTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/worklets/SerializableTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/types/worklets/WorkletTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/uuidv5/Exceptions.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/uuidv5/Uuidv5.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEvent.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/viewevent/ViewEventDelegate.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/AnyViewProp.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/CallbacksDefinition.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ConcreteViewProp.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ErrorView.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ExpoView.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/FilteredReadableMap.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/GroupViewManagerWrapper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ShadowNodeProxy.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/SimpleViewManagerWrapper.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewDefinitionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewFunctionHolder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewGroupDefinition.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewGroupDefinitionBuilder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerDefinition.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerType.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewManagerWrapperDelegate.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewTypeConverter.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/ViewWrapperDelegateHolder.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/views/decorators/CSSProps.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/android/src/withoutCompose/expo/modules/kotlin/views/ModuleDefinitionBuilderComposeExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/build.gradle.kts",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/AutolinkingIntegration.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ExpoModulesGradlePlugin.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ExtraPropertiesExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/ProjectConfiguration.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/Version.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/Warnings.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/android/AndroidLibraryExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/android/MavenPublicationExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/gradle/ExpoGradleHelperExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/main/kotlin/expo/modules/plugin/gradle/ExpoModuleExtension.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/withAutolinkingPlugin/kotlin/expo/modules/plugin/AutolinkingIntegrationImpl.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/expo-modules-core/expo-module-gradle-plugin/src/withoutAutolinkingPlugin/kotlin/expo/modules/plugin/AutolinkingIntegrationImpl.kt",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/react-native/ReactAndroid/gradle.properties",
+      "passed": true
+    },
+    {
+      "check": "/workspace/scratch/indoor-runtime/node_modules/react-native/package.json",
+      "passed": true
+    },
+    {
+      "check": "inherited managed proxy only",
+      "passed": true
+    },
+    {
+      "check": "official final host admission",
+      "passed": true
+    },
+    {
+      "check": "TLS proxy default verification",
+      "passed": true
+    },
+    {
+      "check": "credential-free public metadata",
+      "passed": true
+    },
+    {
+      "check": "errors sanitized",
+      "passed": true
+    },
+    {
+      "check": "one-byte upstream CONNECT header",
+      "passed": true
+    },
+    {
+      "check": "TLS buffered reads",
+      "passed": true
+    },
+    {
+      "check": "deadline checks after TLS and before send",
+      "passed": true
+    },
+    {
+      "check": "hard DNS scope disclaimed",
+      "passed": true
+    },
+    {
+      "check": "preflight actual3 fixedmetadata",
+      "passed": true
+    },
+    {
+      "check": "preflight128KiB per response",
+      "passed": true
+    },
+    {
+      "check": "preflight512KiB TLS",
+      "passed": true
+    },
+    {
+      "check": "preflight20plus7",
+      "passed": true
+    },
+    {
+      "check": "strict200 no redirect",
+      "passed": true
+    },
+    {
+      "check": "preflight source guard",
+      "passed": true
+    },
+    {
+      "check": "preflight remains unexecuted until grant",
+      "passed": true
+    },
+    {
+      "check": "exactexisting Java trust",
+      "passed": true
+    },
+    {
+      "check": "fresh tools attempt",
+      "passed": true
+    },
+    {
+      "check": "old source API unchanged",
+      "passed": true
+    },
+    {
+      "check": "actual API class assertions retained",
+      "passed": true
+    },
+    {
+      "check": "no download policy change",
+      "passed": true
+    },
+    {
+      "check": "new authored proxy controls",
+      "passed": true
+    }
+  ],
+  "artifacts": {
+    "transport.py": "59758a89393d4145394d7a42edcf1e3af637f831de2bb11ee7c58e9a129ffcc6",
+    "transport_preflight.py": "b89ce153065f5cb675ef753f45dac78e5436a7956bcfb614f8fdc7b4e291fe34",
+    "run_b0.py": "db33e1a8061e03f22aefd3fa770d8a1699a81922d9f10202c320cc1d875865ec",
+    "test_controls.py": "7411e4799d19d59432150a873cc0da7443e4a8db8c5497dbb6d0c76c4d0131b2",
+    "protocol.md": "d0d34c456d73445542c62406b67fd8649f1cb8222d769580049d9f2840deecc4"
+  },
+  "prior_audit": {
+    "path": "/tmp/walkthu-android-stage-b0-independent-source-audit.json",
+    "sha256": "e8342550575ce7e8970a8929d439f7f081d22ae3e41952487d757eca9e5f35db",
+    "scope": "prior25f static extraction/API harness evidence; this audit covers changed managed transport/preflight/freshattempt/truststore source"
+  },
+  "findings_resolved": [
+    "Managed upstream CONNECT routes every permitted destination through inherited HTTP(S) proxy without direct fallback or URL/credential logs.",
+    "TLS upstream decrypted pending bytes are drained without fd readiness; default certificate validation remains enabled.",
+    "Post-TLS/pre-send deadline checks retained; DNS/multiple-address hard5s claim explicitly removed.",
+    "Existing Java CA store is selected and pinned, not mutated. Actual source/API/maths remain unchanged; fresh tools preserve failed attempt."
+  ],
+  "blocking_findings": [],
+  "next": "Only under root CPU/execute grant: run11 prepared tiny authored controls, then fixed3 public-metadata preflight; only actual preflightPASS permits separately leased B0 retry. Preserve every failure; no automatic retry or redirect.",
+  "limits": [
+    "No author imports/tests/network/download/extraction/Java/Gradle execution by this auditor.",
+    "No real proxy/network/API build success inferred. Parent gates and final pending-handler cleanup remain authoritative; blocking platform DNS is not forcibly canceled by socket timeout.",
+    "Managed proxy environment identity is not disclosed; TLS accounting excludes CONNECT/DNS/TCP and is configured Java transport only, not global OS egress.",
+    "Source-only realAPI feasibility does not qualify JNI/APK/runtime delivery/calibration/pose or hardware tracking."
+  ]
+}

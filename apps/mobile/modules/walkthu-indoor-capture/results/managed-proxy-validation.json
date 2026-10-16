@@ -1,0 +1,38 @@
+{
+  "state": "actual controls and transport preflight passed; Android API/JDK HTTPS compile remains unqualified",
+  "source_commit": "62f8d73",
+  "source_freeze": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546",
+  "authored_controls_passed": 11,
+  "preflight_public_requests": 3,
+  "all_statuses": 200,
+  "tls_bytes_both_directions": 31742,
+  "remaining_handlers_or_connections": 0,
+  "inputs": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-source-independent-audit.json",
+      "bytes": 84544,
+      "sha256": "4d079b9220a27d75ff09287a6525f28f884aa0067a86da76ac1cb531901c6206"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-controls.json",
+      "bytes": 747,
+      "sha256": "264a3169f502bbf0ff400ab97c4a38bee8a2819c4e7f73d9d74c8b8ff5817b90"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-controls.log",
+      "bytes": 1475,
+      "sha256": "20ff51f148eb2bdc7e15dd46ae21e461fc1e03c1adc006cef23d13fe039897db"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-control-runner.py",
+      "bytes": 2601,
+      "sha256": "44e69f50a53ed6ce717a3f3d2cd1774785911afd76ddb8ce6dcfb00cb7f70ef1"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-preflight.json",
+      "bytes": 2338,
+      "sha256": "979c4d99009250b92217d8f5b5e83c396b7836b671674962bec61bb04b322e71"
+    }
+  ],
+  "scope": "Python default verified TLS through existing managed proxy, no Gradle/compiler/camera/phone/position evidence"
+}

@@ -1,0 +1,61 @@
+{
+  "state": "passed",
+  "scope": "three public official repository metadata requests through inherited managed proxy; no Gradle/compiler",
+  "execution_cap_s": 20,
+  "cleanup_cap_s": 7,
+  "requests": [
+    {
+      "host": "repo.maven.apache.org",
+      "path": "/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.pom",
+      "state": "received",
+      "status": 200,
+      "response_bytes": 3124,
+      "response_sha256": "f5d18505659fb9fa17162a1daf140171d81060ef87023781dd1bdda1e631601b"
+    },
+    {
+      "host": "plugins.gradle.org",
+      "path": "/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/0.5.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-0.5.0.pom",
+      "state": "received",
+      "status": 200,
+      "response_bytes": 2639,
+      "response_sha256": "7197f9530d43e139cb5a5d527045ed49c9c7d729e24a6ce389c5dad4af6fefa7"
+    },
+    {
+      "host": "dl.google.com",
+      "path": "/dl/android/maven2/com/android/tools/build/gradle/8.12.0/gradle-8.12.0.pom",
+      "state": "received",
+      "status": 200,
+      "response_bytes": 12599,
+      "response_sha256": "29a9b16869a26d768b56429bc7ef8543dd432dae1596f97081dedbeeb9fbe14c"
+    }
+  ],
+  "source_freeze_sha256": "4065f968c0afc51f726d3dabcb4984f5ce941bfbac1ecb0199fd5be42ad0e546",
+  "verified_inputs": 422,
+  "exit_code": 0,
+  "execution_elapsed_s": 0.9608745919977082,
+  "transport": {
+    "tls_bytes_read_both_directions": 31742,
+    "limit": 524288,
+    "budget_exhausted": false,
+    "active_connections": 0,
+    "connections": 3,
+    "hosts": {
+      "repo.maven.apache.org": 1,
+      "plugins.gradle.org": 1,
+      "dl.google.com": 1
+    },
+    "errors": {},
+    "measurement": "application socket TLS bytes in both directions; CONNECT headers excluded; not a packet-level wire counter",
+    "upstream": {
+      "scheme": "http",
+      "endpoint_sha256": "e4d7783ba0b1d7118985e3de887cc689c23041057222c3ad01cb6c9885cc4b09",
+      "credentials_present": false,
+      "selection": "inherited urllib.request.getproxies https then http; no direct destination socket"
+    },
+    "pending_handlers": 0,
+    "pending_accepted_connections": 0,
+    "accept_thread_alive": false
+  },
+  "cleanup_elapsed_s": 0.023884151989477687,
+  "total_elapsed_s": 0.9849123479943955
+}
