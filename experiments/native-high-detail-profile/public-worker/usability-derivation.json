@@ -1,0 +1,30 @@
+{
+  "baseline": "58de49279a677bdf38d09709622b8b68cacdd434",
+  "scope": "same pure actual engine/4 schedules; explicit provided-role480/inputordinal+originalsourceindex, provider321a same frozen rolling policy",
+  "files": [
+    {
+      "source": "experiments/public-tracking-usability/evaluator.ts",
+      "baselineSha256": "2dbbf05d885d5ca4af05c1007cfe4afa5a2381aa8f5ae102fadcbf743828d68c",
+      "derivedSha256": "981231966595461c0fb75d778de1f43e3f4e3218ada59d3834a8af884d66cc91",
+      "diff": "--- \n+++ \n@@ -4,14 +4,14 @@\n import type { IndoorPagePoint } from '../../packages/shared/src/indoor/types';\n import { createBasaltProviderState, type BasaltConditionalCandidate, type BasaltProviderOwner, type BasaltExperimentalDeclaration } from '../basalt-frontend-pipeline/rolling/provider';\n \n-export const AUTHORITY = 'provided-TUMVI-room1-calibration-no-phone-authority';\n+export const AUTHORITY = 'provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1';\n export const SCHEDULES = [[0, 50], [33, 100], [33, 150], [33, 200]] as const;\n export const TAPS: readonly IndoorPagePoint[] = [\n   { documentId: 'synthetic-availability-sheet', assetId: 'synthetic-revision-1', pageIndex: 0, width: 1000, height: 1000, xPct: .45, yPct: .5 },\n   { documentId: 'synthetic-availability-sheet', assetId: 'synthetic-revision-1', pageIndex: 0, width: 1000, height: 1000, xPct: .5, yPct: .5 },\n ];\n export type PublicContext = {\n-  authority: typeof AUTHORITY; owner: BasaltProviderOwner; declaration: BasaltExperimentalDeclaration;\n+  authority: typeof AUTHORITY; sourceStep: 1 | 2; owner: BasaltProviderOwner; declaration: BasaltExperimentalDeclaration;\n };\n export type Sample = Readonly<{\n   index: number; targetNs: string; availableNs: string; state: 'waiting' | 'conditional' | 'lost'; reason: string;\n@@ -35,7 +35,7 @@\n   return (value: unknown): Sample => {\n     const row = rowObject(value), input = rowObject(row.input), provider = rowObject(row.provider);\n     const target = exactNs(input.source_ns), available = exactNs(input.available_source_ns);\n-    if (input.source_camera_index !== next || target <= previous || available <= target || input.width !== 240 || input.height !== 240) throw Error('public-current-index-clock-geometry');\n+    if (input.input_ordinal !== next || input.source_camera_index !== next*context.sourceStep || target <= previous || available <= target || input.width !== 480 || input.height !== 480) throw Error('public-current-index-clock-geometry');\n     let result;\n     if (row.output === null) {\n       if (provider.state !== 'lost' || provider.reason !== 'source-failure-reset-required') throw Error('null-output-is-not-a-pose');\n@@ -43,7 +43,7 @@\n     } else {\n       const output = rowObject(row.output);\n       if (output.target_ns !== input.source_ns || exactNs(output.consumed_imu_ns) > available) throw Error('actual-input-consumption-mismatch');\n-      result = gate.accept({ diagnosticOutput: output, expectedCaptureId: 'room1-cam0-' + next, expectedTargetNs: input.source_ns });\n+      result = gate.accept({ diagnosticOutput: output, expectedCaptureId: 'room1-cam0-' + (next*context.sourceStep), expectedTargetNs: input.source_ns });\n     }\n     if (!isDeepStrictEqual(result, provider)) throw Error('saved-provider-does-not-match-current-pinned-policy');\n     const output = row.output;\n"
+    },
+    {
+      "source": "experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "baselineSha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
+      "derivedSha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
+      "diff": "--- \n+++ \n@@ -1,6 +1,6 @@\n // SPDX-License-Identifier: MIT\n // Conditional software evidence only. This does not qualify physical positioning.\n-export const BASALT_OBSERVED_MODULE_SHA256 = \"659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701\";\n+export const BASALT_OBSERVED_MODULE_SHA256 = \"321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516\";\n export const BASALT_LINEAGE_POLICY = \"rolling-four-mature-sets-v1\";\n export const BASALT_PROVIDER_POLICY = Object.freeze({\n   minimumContinuousLandmarks: 8, consecutiveSupportedEmissions: 3,\n"
+    },
+    {
+      "source": "packages/shared/src/indoor/engine.ts",
+      "baselineSha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "derivedSha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "diff": ""
+    },
+    {
+      "source": "packages/shared/src/indoor/registration.ts",
+      "baselineSha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "derivedSha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "diff": ""
+    }
+  ]
+}

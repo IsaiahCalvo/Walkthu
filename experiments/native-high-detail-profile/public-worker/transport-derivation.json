@@ -1,0 +1,48 @@
+{
+  "baselineCommit": "c14e3fe8",
+  "scope": "transport/lifecycle only, no numerical change",
+  "files": [
+    {
+      "path": "experiments/original-flow-packaged-replay/client.mjs",
+      "target": "client.mjs",
+      "baselineSha256": "b9946460d05d175156cd0e4eb5c1161d2a65dd5bd512986388f204ce83f2fda4",
+      "derivedSha256": "26429646080eec5183f62dd58dfdd3e61860a450648a706083972223da2e3bcb",
+      "diff": "--- \n+++ \n@@ -7,7 +7,7 @@\n  let used=false;\n  return Object.freeze({protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,\n   async create(profile){\n-   if(used)throw Error('fresh-native-worker-factory-required');used=true;let worker=null,pending=null,last=0,retired=false,disposed=false,lastNow=null,terminationRequested=false,abiDisposalConfirmed=false,tail=null,lastComplete=0;\n+   if(used)throw Error('fresh-native-worker-factory-required');used=true;let worker=null,pending=null,last=0,retired=false,disposed=false,lastNow=null,terminationRequested=false,abiDisposalConfirmed=false,tail=null,lastComplete=0,actualGenericAdmission=null;\n    function now(){const t=nowMs();if(!Number.isFinite(t)||t<0||lastNow!==null&&t<lastNow)throw Error('native-worker-host-clock');lastNow=t;return t;}\n    function terminate(reason){retired=true;if(tail&&!tail.done)tail.reject(Error(reason));if(worker){worker.onmessage=null;worker.onerror=null;worker.terminate();terminationRequested=true;worker=null;}if(pending){const p=pending;pending=null;clearTimer(p.timer);p.reject(Error(reason));}}\n    async function waitDurable(){if(!tail)throw Error('public-durable-not-requested');const owned=tail;if(owned.done)return owned.promise;const allowance=owned.deadline-now();if(!Number.isFinite(allowance)||allowance<=0){terminate('public-worker-durable-deadline');throw Error('public-worker-durable-deadline');}let timer;try{return await Promise.race([owned.promise,new Promise((_,reject)=>{timer=setTimer(()=>{terminate('public-worker-durable-deadline');reject(Error('public-worker-durable-deadline'));},allowance);})]);}finally{clearTimer(timer);}}\n@@ -30,10 +30,10 @@\n      let result;try{result=boundedData(data.result,131072);}catch{terminate('native-worker-response-cap');return;}\n      pending=null;lastComplete=p.id;tail.deadline=received+5000;clearTimer(p.timer);p.resolve(result);\n     };\n-    const ready=await rpc('create',{profile:owned},initializationBegan+5000);if(ready.ready!==true||ready.nativeQualified!==false||ready.numericalParity!=='failed'||ready.geometricVerification!==null)throw Error('native-worker-ready-contract');\n+    const ready=await rpc('create',{profile:owned},initializationBegan+5000);if(ready.ready!==true||ready.nativeQualified!==false||ready.numericalParity!=='failed'||ready.geometricVerification!==null)throw Error('native-worker-ready-contract');actualGenericAdmission=boundedData(ready.actualGenericAdmission,32768);if(actualGenericAdmission.status!=='actual-created-before-first-frame')throw Error('actual-generic-create-admission');\n    }catch(error){terminate('native-worker-create-failed');throw error;}\n    return Object.freeze({\n-    waitDurable,\n+    waitDurable,actualGenericAdmission,\n     retire(){terminate('native-worker-owner-retired');return{workerTerminationRequested:terminationRequested,abiDisposalConfirmed,nativeQualified:false};},\n     process(packet){if(disposed)return Promise.reject(Error('native-worker-disposed'));try{return rpc('process',{packet:boundedData(packet,524288)});}catch(error){terminate('native-worker-packet-failed');return Promise.reject(error);}},\n     async dispose(){if(disposed)throw Error('native-worker-disposal-already-observed');if(retired||!worker)throw Error('native-worker-disposal-unconfirmed');try{const result=await rpc('dispose');if(result?.disposed!==true)throw Error('native-worker-disposal-unconfirmed');const researchFooter=await waitDurable();disposed=true;abiDisposalConfirmed=true;return{...result,researchFooter,workerTerminationRequested:true};}finally{terminate('native-worker-retired');}}\n"
+    },
+    {
+      "path": "experiments/original-flow-packaged-replay/telemetry.mjs",
+      "target": "telemetry.mjs",
+      "baselineSha256": "c0b8b53fafff7bd44dbefca674ad49a9cbc4de754e547e8326e14eb67d1e8a96",
+      "derivedSha256": "40f7342baa229493dc7e8d5695592e9b65f5748bb8be94ba68c89025a9aaa690",
+      "diff": "--- \n+++ \n@@ -1,6 +1,6 @@\n // SPDX-License-Identifier: MIT\n // Metadata only. Timestamps from different realms are never subtracted.\n-export const PROGRESS='walkthu-provided-public-flow-progress/v1';\n+export const PROGRESS='walkthu-high-detail-provided-flow-progress/v1';\n export const RETIREMENT='walkthu-provided-public-flow-retirement/v1';\n export function progressRecord(value){\n  if(!value||value.protocol!==PROGRESS||!Number.isSafeInteger(value.rpc)||value.rpc<1||!Number.isSafeInteger(value.ordinal)||value.ordinal<0||value.ordinal>=32||typeof value.stage!=='string'||!/^[a-z0-9-]{1,80}$/.test(value.stage)||!['provided-public-flow-worker','provided-public-flow-webview'].includes(value.realm)||!Number.isFinite(value.monotonicMs)||value.monotonicMs<0||!Number.isFinite(value.timeOrigin))throw Error('original-flow-progress-contract');\n"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs",
+      "target": "journal.mjs",
+      "baselineSha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d",
+      "derivedSha256": "ce3e31cb658ad28ef5d2e8b19ac2af9c07312af12b54acc659baf0d63b969b2d",
+      "diff": ""
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/worker-source-v3/inbox.cjs",
+      "target": "inbox.cjs",
+      "baselineSha256": "41f7911d2b26a26c61731c6e8a82db015c223388cf000ec43bd0d50605ad28f1",
+      "derivedSha256": "c6475d0578b8873a8f043c1c70041d9c5d1123334f320579314fdaba4bdb4a3e",
+      "diff": "--- \n+++ \n@@ -14,7 +14,7 @@\n     if(terminal)return;\n     try{\n      const body=Buffer.concat(chunks),sha256=hash(body),record=JSON.parse(body.toString('utf8'));\n-     if(bytes!==Number(req.headers['content-length'])||sha256!==req.headers['x-walkthu-body-sha256']||record.transportVersion!=='public-research-loopback-inbox-v2'||record.id!==expected.id||record.action!==expected.action||record.authority!=='provided-TUMVI-room1-calibration-no-phone-authority'||!Array.isArray(record.trace)||record.trace.length>256||record.traceDropped!==0||'pixels'in record)throw Error('actual-bounded-public-record');\n+     if(bytes!==Number(req.headers['content-length'])||sha256!==req.headers['x-walkthu-body-sha256']||record.transportVersion!=='public-research-loopback-inbox-v2'||record.id!==expected.id||record.action!==expected.action||record.authority!=='provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1'||!Array.isArray(record.trace)||record.trace.length>256||record.traceDropped!==0||'pixels'in record)throw Error('actual-bounded-public-record');\n      if(expected.action==='frame'){\n       if(!record.row||Object.keys(record.row).sort().join()!=='affines,features,input,output,provider'||record.index!==expected.index||JSON.stringify(record.row?.input)!==JSON.stringify(expected.header))throw Error('exact-expected-current-source-input');line(raw,record.row);rawRowsWritten++;\n      }else if(record.row!==null||record.index!==null)throw Error('nonframe-journal-shape');\n"
+    },
+    {
+      "path": "experiments/original-flow-packaged-replay/producer-owner.cjs",
+      "target": "producer-owner.cjs",
+      "baselineSha256": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1",
+      "derivedSha256": "b4593cd9ea8f94f11d689ee90d208d97aed7f931a3b4c0c7fa3852aabd1900d1",
+      "diff": ""
+    },
+    {
+      "path": "experiments/original-flow-packaged-replay/grid32/node-kernel/negative-retirement-v2/retirement.mjs",
+      "target": "retirement.mjs",
+      "baselineSha256": "3d25f383e84dfa55bde455a377051eeed0b4d08ade3b22e6661beee223cf9b62",
+      "derivedSha256": "3d25f383e84dfa55bde455a377051eeed0b4d08ade3b22e6661beee223cf9b62",
+      "diff": ""
+    }
+  ]
+}
