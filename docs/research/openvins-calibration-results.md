@@ -257,3 +257,35 @@ prefix is used. It is not a native-phone, physical calibration or runtime plugin
 exhaustiveness claim. The loader tool/shell/notices are pinned before execution.
 The remaining aggregate budget after both configure failures is861.685s, not a
 new900s attempt. No retry happens until source review and CPU release.
+
+## Separate frozen runtime source, still unexecuted
+
+The genuine native library/driver is not built yet, and this lane has still read
+no TUM-VI sensor index/image/reference rows. `replay-protocol.md` now fixes the
+actual narrow staging, eight original-native malformed-input controls, six-case
+runner, and original stdlib post-candidate scorer. It preserves the initial seeds,
+normal priors,49-ray model and601/200 denominators. `replay-freeze.json` identifies
+that separate source and the required native source freeze; native build review
+does not authorize sensors. A parent-released CPU slot plus independent runtime
+source review is required before execution.
+
+The latest authored suite passed **64 tests in4.192s**. It exercises source and
+dependency guards, exact19-digit clocks, source-prefix retention, no reference
+staging, deadline/file reservations, real small authored child exit/timeout/kernel
+file limits, no-release CLI failure receipts, proper rotations, equidistant versus
+pinhole projection, derived numeric overflow, first-origin-only basis alignment,
+no scale fit, nearest-past labels, missing denominators, loss latching and false
+native qualification flags. Authored parser-process tests do not emulate or stand
+in for OpenVINS numerical execution. The planned eight actual C++ parser rejection
+controls remain unexecuted until a genuine built binary exists.
+
+Exact final authored command:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v
+```
+
+Its local log/hash and pre-data limits are saved in the aggregate runtime source
+check receipt. All Python test camera/IMU/pose bodies are authored controls, not
+public/private traces, and report no measured accuracy. No app/full-build checks
+or native/public replay are implied by64 passing controls.

@@ -1,0 +1,12 @@
+{
+  "scope": "Pre-data authored source/stage/scorer/lifecycle tests only; no OpenVINS binary/benchmark/phone execution",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_*.py' -v",
+  "exit_code": 0,
+  "tests": 64,
+  "failures": 0,
+  "reported_wall_s": 4.192,
+  "log_path": "/tmp/walkthu-openvins-runtime-source-freeze.log",
+  "log_sha256": "f3898edca7f6b5f590405fda9a95aaf3df429ee5f06318f807ec11aa8c6e39fc",
+  "replay_freeze_sha256": "93188865f4041a3f90f24241043cae0a75914d98da47dc100239d118e4ec6a40",
+  "public_sensor_rows_or_images_or_references_opened_in_lane": false
+}
