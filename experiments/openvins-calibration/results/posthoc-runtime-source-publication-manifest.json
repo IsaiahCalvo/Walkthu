@@ -1,0 +1,68 @@
+{
+  "scope": "Independently source-cleared but unexecuted posthoc metadata method; original actual native gate remains failed",
+  "reviewed_source_commit": "7b4bffe",
+  "method_freeze_sha256": "2af9e0cbcc6dac47d4480966e88323f1955b8dfc3b945f8e5369099af092fdfb",
+  "final_independent_source_audit_sha256": "405d78195f85f03a3fd1b5cab85ef2ceb3434bc1f2aa088efe34789ea0b8e3f5",
+  "static_checks_including_eight_owned_pins": 31,
+  "authored_test_methods_unexecuted": 12,
+  "metadata_entry_executed": false,
+  "native_receipt_sha256": "abb8cb086266ecb7d3e791c153d9664d967f2394bee8b96562b6ef0a23a2ce16",
+  "native_stage_status": "failed",
+  "native_cumulative_wall_s": 1508.8604496509797,
+  "canonical_original_pre_post_basis": "frozen original control flow; dedicated per-file runtime ledger absent",
+  "historical_raw_alias_chain_attestation": false,
+  "future_result_requires": "Persisted lower-bound receipt AND actual final stdout postpublication timing within120; independent result audit and separate runtime binding afterward.",
+  "parent_cpu_release": "not_received; root full application gate owns soleheavyCPU",
+  "historical_checkpoints": {
+    "failure_publication_sha256": "f4e4b1acb2a36895d446e8b4662e21549c74284ed33761b15ef3f921b411ace2",
+    "initial_unexecuted_posthoc_freeze_sha256": "a7825758e933bf32f2a48b30f1c0dcee6abb46c090ebe8510429f11733834e2c",
+    "mapping": "No old report leaves or original121source files changed; new finalsource report is separate."
+  },
+  "files": {
+    "experiments/openvins-calibration/posthoc_runtime_contract.py": {
+      "sha256": "76925d725504f7fa88ac21e8b84f7323de9b0cc5180f9c24c60243d522b75ed6",
+      "bytes": 9659
+    },
+    "experiments/openvins-calibration/attest_driver_metadata.py": {
+      "sha256": "423c48f4b51a0a2394d2de5bfcffffecf8e1771c685f247e1a38091611f8f354",
+      "bytes": 17993
+    },
+    "experiments/openvins-calibration/test_posthoc_runtime.py": {
+      "sha256": "e199f49cc4659c50e2879db25ae27de5b4cdb261a81f20fa245318a713f2eb3b",
+      "bytes": 11213
+    },
+    "experiments/openvins-calibration/posthoc-runtime-protocol.md": {
+      "sha256": "4b18641e847d3add43366c7ddd0af812669fc5eb728c585d3d620dca48cf2a04",
+      "bytes": 9330
+    },
+    "experiments/openvins-calibration/results/independent-driver-completion-actual.json": {
+      "sha256": "0b9b6505f6d0bdc768920f72deb870654d2d7ba88555794e33df0555ab66ef3c",
+      "bytes": 152063
+    },
+    "experiments/openvins-calibration/results/posthoc-runtime-freeze-before-lifecycle-review.json": {
+      "sha256": "a7825758e933bf32f2a48b30f1c0dcee6abb46c090ebe8510429f11733834e2c",
+      "bytes": 3396
+    },
+    "experiments/openvins-calibration/results/independent-posthoc-initial-source.json": {
+      "sha256": "1ea56ed8e9791f9a6c3a0ef5e13348d0b7790f2d925e1d0d79733e8c8ea801b4",
+      "bytes": 2214
+    },
+    "experiments/openvins-calibration/results/posthoc-lifecycle-source-amendment.json": {
+      "sha256": "16b10e02298fb0e8a6915c382f15ab87ac7f1afd718dc455ee95e7c621550faa",
+      "bytes": 1508
+    },
+    "experiments/openvins-calibration/posthoc-runtime-freeze.json": {
+      "sha256": "2af9e0cbcc6dac47d4480966e88323f1955b8dfc3b945f8e5369099af092fdfb",
+      "bytes": 4584
+    },
+    "experiments/openvins-calibration/results/independent-posthoc-final-source.json": {
+      "sha256": "405d78195f85f03a3fd1b5cab85ef2ceb3434bc1f2aa088efe34789ea0b8e3f5",
+      "bytes": 3795
+    },
+    "docs/research/openvins-posthoc-runtime-source-handoff.md": {
+      "sha256": "556d6ff8d9373c55b6d734cd5bfd59e3e46c209048dff778c5ff6ea1fe02cb34",
+      "bytes": 3720
+    }
+  },
+  "limits": "Only small source/proof/report leaves hashed here; no tests, entry import,205runtime,3628closure,fullprefix hash or native process run during source hold."
+}
