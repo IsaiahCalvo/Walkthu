@@ -1,0 +1,12 @@
+{
+  "android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": {
+    "reverse_sha256": "350a183242d9dcd48fdfacafd26ac84bd123e62ce03a94b53871b95dcb549486",
+    "expected_old_sha256": "350a183242d9dcd48fdfacafd26ac84bd123e62ce03a94b53871b95dcb549486",
+    "matches": true
+  },
+  "android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": {
+    "reverse_sha256": "a91d5f86fec4c50ad668708adbb7119105f204d16d1f2372d454e67583b07c33",
+    "expected_old_sha256": "a91d5f86fec4c50ad668708adbb7119105f204d16d1f2372d454e67583b07c33",
+    "matches": true
+  }
+}

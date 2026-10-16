@@ -9,7 +9,7 @@ class WalkthuArcorePoseModule : Module() {
     Function("cameraLeaseState") { token: String -> CameraLease.inspect(token) }
     View(ArcorePoseView::class) {
       Events("onPoseStatus", "onPose")
-      Prop("enabled") { view: ArcorePoseView, enabled: Boolean -> view.setEnabled(enabled) }
+      Prop("enabled") { view: ArcorePoseView, enabled: Boolean -> view.setCaptureEnabled(enabled) }
       Prop("maximumReferenceDistanceMetres") { view: ArcorePoseView, metres: Double -> view.setReferenceLimit(metres) }
       Prop("planeUpEvidenceEnabled") { view: ArcorePoseView, enabled: Boolean -> view.setPlaneUpEvidence(enabled) }
       AsyncFunction("prepareService") { view: ArcorePoseView, disclosureAcknowledged: Boolean ->

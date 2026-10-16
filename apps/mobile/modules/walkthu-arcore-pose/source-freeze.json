@@ -1,10 +1,9 @@
 {
-  "schema": "walkthu-optional-arcore-source-freeze-v2",
+  "schema": "walkthu-optional-arcore-source-freeze-v3",
   "base_git_commit": "32324a3e65cd0a13292966ee9b6a2420755a186f",
   "historical_initial_source_commit": "2da8795",
-  "status": "source-only-api-tests-runtime-unexecuted",
+  "status": "realAPI-View-setEnabled-collision-fixed-uncompiled",
   "official_source_body_bytes": 3201490,
-  "authored_checks_defined_not_run": 63,
   "amendments": [
     "Separate published transport ACK from reference invalidation; withdraw only unpublished packet",
     "Explicit lifecycle-runtime2.6.2 dependency",
@@ -29,16 +28,16 @@
       "bytes": 485
     },
     "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": {
-      "sha256": "350a183242d9dcd48fdfacafd26ac84bd123e62ce03a94b53871b95dcb549486",
-      "bytes": 24810
+      "sha256": "cff9548d247188b67d98b528e5d34b0df22984b89b12bb60c2e1445897b9ea06",
+      "bytes": 24817
     },
     "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt": {
       "sha256": "20adaee1dcd788670fdc8c7d471aeeedd3c509c533d98357e8f6d7611bb28063",
       "bytes": 3965
     },
     "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": {
-      "sha256": "a91d5f86fec4c50ad668708adbb7119105f204d16d1f2372d454e67583b07c33",
-      "bytes": 1414
+      "sha256": "36e849d93f00d5fc9da3a21631d960ccf094103b55e97e8ba8ff701ec4a931d0",
+      "bytes": 1421
     },
     "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md": {
       "sha256": "1ef530dc7abdf0a1ceb9f1df718c99d9e8325d1aa314b0fe22aa9d9fbe4a9c49",
@@ -80,5 +79,10 @@
       "sha256": "8aff7c37ae7daed4c9c3e1acbfd326fe42439c42d4e317d905dbba783afcd967",
       "bytes": 12087
     }
-  }
+  },
+  "previous_freeze_sha256": "a982a11f40fc3885bbdc6f1b0fb58abd3f3ae83e0e35e7781fe45d32da0c122e",
+  "pure_controls": "63 passed against unchanged contracts/tests in initial attempt; not rerun",
+  "repair": "Only native helper/caller rename setEnabled\u2192setCaptureEnabled to avoid Android View inherited member",
+  "authored_checks_defined": 63,
+  "authored_checks_reused_from_initial_pass": 63
 }

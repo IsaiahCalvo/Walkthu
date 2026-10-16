@@ -1,0 +1,3 @@
+apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt:99:7: error: 'setEnabled' hides member of supertype 'View' and needs an 'override' modifier.
+  fun setEnabled(value: Boolean) {
+      ^^^^^^^^^^

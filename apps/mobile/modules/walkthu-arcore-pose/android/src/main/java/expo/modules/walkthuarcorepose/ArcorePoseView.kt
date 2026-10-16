@@ -96,7 +96,7 @@ class ArcorePoseView(context: Context, appContext: AppContext) : ExpoView(contex
     // Resumption never restores an old registration or starts a new camera session.
     status(if (closing) "closing" else "idle", "explicit-start-required")
   }
-  fun setEnabled(value: Boolean) {
+  fun setCaptureEnabled(value: Boolean) {
     enabled = value
     if (!value) { prepared = false; stop("disabled") }
   }
