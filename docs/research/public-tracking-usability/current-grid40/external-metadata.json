@@ -1,0 +1,35 @@
+{
+  "external_output_inventory": {
+    "aggregate.json": {
+      "bytes": 16627,
+      "sha256": "ef8e4cf09bbca4521ab45180610f0f1c1839293b187ba4fee9df851e5925a428"
+    },
+    "sealed-availability.log": {
+      "bytes": 149,
+      "sha256": "54df3cc42899f9a147a41ba9bd7f5950bec1c067d8699ca6e078b659b8ede3bc"
+    },
+    "evaluate.cjs": {
+      "bytes": 63778,
+      "sha256": "b5d7ac93d4fbaa179d11f00112df315c66479d4310320c5bd3a3cc39643f4690"
+    },
+    "bundle-evaluator.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.log": {
+      "bytes": 5849,
+      "sha256": "3a2e1fcf53127ffd6a3023250b40e37aa714db0e69b9cab75992f9a863a62574"
+    },
+    "controls.cjs": {
+      "bytes": 74782,
+      "sha256": "2f225d6b99145563b99a8bda4681b1c2c7baf71225927409b20ef6689a32551d"
+    },
+    "bundle-controls.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "actual_receipt_sha256": "07684ff80e7e18ae685ffae85530944df4b8ef4f674d2802c6aa5317a57afe9e",
+  "frozen_plan_sha256": "b8b86d8c42091c252e47010c0bb0580227d8b50c371b348c8e8472a93addcbd4",
+  "no_raw_row_or_coordinate_payload_copied": true
+}

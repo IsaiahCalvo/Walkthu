@@ -1,0 +1,55 @@
+{
+  "protocol": "walkthu-public-tracking-usability-publication/v1",
+  "source_commits": [
+    "5e99b0f7",
+    "d009df5edfd7d91854b7431d1803608bfd0f3da9"
+  ],
+  "actual_status": "analysis-completed-tracking-unavailable",
+  "leaves": [
+    {
+      "path": "README.md",
+      "bytes": 4607,
+      "sha256": "c0b2867f63c1c6c9a87c11067783a0eb56459e9cffd26c3b048d9e048cfcf26e"
+    },
+    {
+      "path": "current-grid40/aggregate.json",
+      "bytes": 16627,
+      "sha256": "ef8e4cf09bbca4521ab45180610f0f1c1839293b187ba4fee9df851e5925a428"
+    },
+    {
+      "path": "current-grid40/authored-controls.log",
+      "bytes": 5849,
+      "sha256": "3a2e1fcf53127ffd6a3023250b40e37aa714db0e69b9cab75992f9a863a62574"
+    },
+    {
+      "path": "current-grid40/bundle-controls.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "current-grid40/bundle-evaluator.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "current-grid40/external-metadata.json",
+      "bytes": 1242,
+      "sha256": "ec8773099e0af3f1aaddf8b2f7bb77612c45e3b33b2f7929132e97e3447c638e"
+    },
+    {
+      "path": "current-grid40/interpretation.json",
+      "bytes": 1896,
+      "sha256": "c7cdf3aec94adf2164189355326b7a9e781143f5415f461d62e7135ea1195705"
+    },
+    {
+      "path": "current-grid40/receipt.json",
+      "bytes": 9439,
+      "sha256": "07684ff80e7e18ae685ffae85530944df4b8ef4f674d2802c6aa5317a57afe9e"
+    },
+    {
+      "path": "current-grid40/sealed-availability.log",
+      "bytes": 149,
+      "sha256": "54df3cc42899f9a147a41ba9bd7f5950bec1c067d8699ca6e078b659b8ede3bc"
+    }
+  ]
+}

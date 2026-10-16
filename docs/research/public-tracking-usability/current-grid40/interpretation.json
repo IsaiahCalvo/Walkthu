@@ -1,0 +1,52 @@
+{
+  "state": "analysis-completed-tracking-unavailable",
+  "whole_wall_s": 5.621169304999057,
+  "controls": {
+    "expected": 31,
+    "passed": 31,
+    "source": "actual Node22 node:test stdout"
+  },
+  "source_commit": "d009df5edfd7d91854b7431d1803608bfd0f3da9",
+  "freeze_sha256": "b18b35eb7459aa86ff6a413a62310d22e89a17c344b6ed903d8aad2affdec9fb",
+  "source_unchanged": true,
+  "all_saved_provider_results_exact": 302,
+  "causal_engine_prefix": {
+    "schedules": 4,
+    "queriesPerSchedule": 101,
+    "exact": 404,
+    "expected": 404
+  },
+  "source_data_stage_status": "failed",
+  "all_schedules_estimated_queries": 0,
+  "nominal_candidates": 2,
+  "nominal_candidate_interval": [
+    123,
+    124
+  ],
+  "candidate_source_span_ns": "50002000",
+  "maximum_horizontal_provider_chord_m": 0.024643847696201808,
+  "registration_minimum_provider_distance_m": 0.5,
+  "feasible_intervals": 0,
+  "conclusion": "No two distinct eligible queries reach the unchanged provider-distance threshold, independent of the four fixed synthetic schedules. No sustained registered estimate is available from this sealed source.",
+  "scope": "provided DS240square public/config7/grid40; not Android, hardware, accuracy, or latency qualification",
+  "peak_conservative_memory_bytes": 13698240512,
+  "minimum_tmp_free_bytes": 2073575424,
+  "minimum_overlay_free_bytes": 299089920,
+  "oom_delta": {
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "shared_cgroup_max_events_delta": 0,
+  "actual_groups": [
+    336282,
+    336286,
+    336300,
+    336307
+  ],
+  "original_residue": [],
+  "final_owned": [],
+  "GTRead": false,
+  "estimatorRerun": false,
+  "raw_coordinates_in_git": false,
+  "earlier_preparation_error": "Initial tool call transport disconnected before process creation; no evaluator/test/data execution. Installed compiler ELF type corrected prospectively before this actual attempt; no failed execution erased."
+}
