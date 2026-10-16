@@ -1,0 +1,9 @@
+{
+  "attempt": "initial repair check",
+  "edit_result": "FileNotFoundError from wrong relative cwd, no source modification before that check",
+  "cancelled_timeout_pids": [
+    189525
+  ],
+  "claimed_repair_success": false,
+  "correction": "apply source edit from repository root; next check uses fresh output identity"
+}

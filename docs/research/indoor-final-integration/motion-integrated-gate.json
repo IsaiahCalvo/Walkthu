@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-motion-integrated-gate-v1",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "1"
+  },
+  "source_commit": "20a47159670dd77040e91adeaf9af660c36aa431",
+  "source_trees": {
+    "apps": "fdab0b66202326ab88ec1344d086ecfd41242216",
+    "packages": "158822ff8626ef9e465fac907f138f93305b0d84"
+  },
+  "wall_cap_s": 1200,
+  "cleanup_grace_s": 5,
+  "elapsed_s": 1166.453974240998,
+  "exit_code": 130,
+  "timed_out": false,
+  "original_process_group_present_after_exit": true,
+  "log_sha256": "959ef481c427dd6cb8af2e517ae153460e99700bed3afa132ec7688f5bf3e36c",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "New app source snapshot; prior separately successful build is not substituted for this result."
+  ]
+}

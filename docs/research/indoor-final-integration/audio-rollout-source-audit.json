@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-audio-rollout-source-only-audit-v1",
+  "created_at_utc": "2026-10-16T08:33:52.117687+00:00",
+  "source_commit": "907f8eab602c102c35747206ad0a9a1d78c3b4bb",
+  "app_tree": "fdab0b66202326ab88ec1344d086ecfd41242216",
+  "gate_snapshot": "20a47159670dd77040e91adeaf9af660c36aa431",
+  "files": [
+    {
+      "path": "apps/web/src/lib/audio-rollout-postgres.test.ts",
+      "sha256": "4408e3824ef9b90c5c2d7fcc5f21d84d38123d1ca933658399cdf2c7d5901ff5",
+      "bytes": 40680,
+      "unchanged_from_gate_snapshot": true
+    },
+    {
+      "path": "apps/web/src/test/audio-rollout-postgres-baseline.sql",
+      "sha256": "1ca737eeb039c06a44a1ec04710df611cdb83caca33c50d329cbc21c75adf97d",
+      "bytes": 8119,
+      "unchanged_from_gate_snapshot": true
+    },
+    {
+      "path": "apps/web/vitest.config.ts",
+      "sha256": "d87669b14b4dcefcec05067190889c3ba7cfcf9f7352a216e8b8dfa97503c1d1",
+      "bytes": 900,
+      "unchanged_from_gate_snapshot": true
+    },
+    {
+      "path": "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+      "sha256": "16d7bcf20216e04f562f051d936ea6a5ecd395919c6a1a312914be3f1751fba2",
+      "bytes": 88947,
+      "unchanged_from_gate_snapshot": true
+    },
+    {
+      "path": "supabase/contract/20260712023000_server_validated_audio_finalization.sql",
+      "sha256": "9f13901523f2157d1402496623bc4b86dc6c9a829ad653f290d825865fe89fad",
+      "bytes": 22791,
+      "unchanged_from_gate_snapshot": true
+    },
+    {
+      "path": "supabase/contract/20260712024000_rollback_server_validated_audio_finalization.sql",
+      "sha256": "ee0e4aab0bcfeb66108fe3362c2a5fa3f172d53e306cd42551a86efcb2d7833b",
+      "bytes": 4479,
+      "unchanged_from_gate_snapshot": true
+    }
+  ],
+  "observed_log_snapshot": {
+    "sha256": "d618cf5dfba73eeef34dbb3844b8332a75402424b82579bfd6edc153545341d9",
+    "bytes": 1229,
+    "final_failure_details_present": false,
+    "gate_receipt_present": false
+  },
+  "inspection_only": true,
+  "no_test_or_database_execution": true,
+  "findings": [
+    "Both failing tests lack explicit timeout; local Vitest config has no override; installed Vitest CLI source documents default5000ms. Durations alone do not prove timeout.",
+    "PGlite installed0.3.14; each test creates fresh WASM Postgres instance and reapplies baseline plus2463-line expand SQL. Rollback case creates two fresh instances and applies contract twice.",
+    "Other Postgres suites explicitly set15\u201320s test timeouts; annotation setup uses30s beforeAll and selected heavy cases30s. No global timeout change proposed.",
+    "Contract grace gate requires28h and helper sets29h: no close wall-time boundary. Poison fixture intentionally repairs usage counter and removes second unclassified object before asserting exact-reference attribution rejection, matching SQL exception text.",
+    "Expected rejection helper rolls back failed explicit contract transaction. Rollback test uses distinct engines for enforced and rolled-back behavior; no obvious failed-transaction or shared-engine state coupling found by source inspection.",
+    "The audio test and three migration/contract files are unchanged since986fa29. Baseline fixture subsequently changed in1905bb7 for KAL-187 canonical org collaboration: removed transcript_insights.organization_id and restored explicit owner-or-active-org-member policies; it is unchanged in this indoor integration. No logical assertion defect established."
+  ],
+  "follow_up_after_gate_terminal": [
+    "Read final Vitest assertion/timeout errors and preserve full failed gate receipt.",
+    "Run exactly the two failures under existing test timeout and unchanged assertions in isolated/serial focused command; record terminal errors and per-case duration.",
+    "If final errors and focused evidence confirm default-timeout exhaustion, apply only an explicit bounded timeout to this executable Postgres suite/cases (consistent15\u201320s suite policy), preserving SQL/assertions and explaining fresh-engine cost. If actual SQL assertion fails, diagnose exact rejected transaction separately; do not weaken tenant or rollback assertions."
+  ],
+  "limits": [
+    "No test, PGlite, SQL, DB, browser, compiler, or runtime executed by this audit.",
+    "Source-only plausibility is not passing SQL evidence. Full gate remains pending until receipt exists."
+  ]
+}

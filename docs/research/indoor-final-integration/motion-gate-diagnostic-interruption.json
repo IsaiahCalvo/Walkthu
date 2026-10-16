@@ -1,0 +1,7 @@
+{
+  "action": "SIGINT to actual Vitest coordinator after3 observed failures, to collect failure details before declared supervisor cap",
+  "pid": 186572,
+  "command": "node /workspace/scratch/indoor-runtime/node_modules/.bin/vitest run ",
+  "reason": "web suite incomplete; retain interruption and original failure, then diagnose exact errors",
+  "epoch_time": 1792139996.2127316
+}
