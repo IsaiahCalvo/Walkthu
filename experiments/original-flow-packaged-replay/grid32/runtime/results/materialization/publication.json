@@ -1,0 +1,36 @@
+{
+  "status": "materialized-target-unrun",
+  "leaves": [
+    {
+      "path": "plan.json",
+      "bytes": 52222,
+      "sha256": "d8834d2fef0d87501c51567506c14d9f112d98a70b2ba6d36b5005c1eb6a969c"
+    },
+    {
+      "path": "results/materialization/bundle-build-receipt.json",
+      "bytes": 6138,
+      "sha256": "2c625e80ab8940d45132609f4a4d9515bc31fe96caa69031f88cbbf7bcba3600"
+    },
+    {
+      "path": "results/materialization/manifest-summary.json",
+      "bytes": 2644,
+      "sha256": "2fc8733a402bcfb0d2f776fb8b4e583a5e68096fbf0a50308572e5639b6fdfbf"
+    },
+    {
+      "path": "results/materialization/receipt.json",
+      "bytes": 10162,
+      "sha256": "44709133d0799943227d12a3d74b5192fa5513b978000a4e2082d0f5d5ddb102"
+    },
+    {
+      "path": "results/materialization/report.md",
+      "bytes": 917,
+      "sha256": "e848ec89b9dd8a7d34644fd588ee6cff6c9649a67e7f4e0b0ef26f3d4b14528a"
+    },
+    {
+      "path": "results/materialization/stdout.txt",
+      "bytes": 244,
+      "sha256": "6f45e2203f343da89c39fb9db36236c1065249aa0cf0a9289cdbd0bb7a29099a"
+    }
+  ],
+  "moduleExecution": false
+}

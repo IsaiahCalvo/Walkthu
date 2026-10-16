@@ -1,0 +1,67 @@
+{
+  "status": "materialized-target-unrun",
+  "manifestPath": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+  "manifestSha256": "08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1",
+  "runtimePlanSha256": "d8834d2fef0d87501c51567506c14d9f112d98a70b2ba6d36b5005c1eb6a969c",
+  "protocol": "walkthu-provided-public-flow-grid32-worker-assets/v1",
+  "files": {
+    "native-worker.js": {
+      "bytes": 220396,
+      "sha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243",
+      "mime": "application/javascript"
+    },
+    "native-host.js": {
+      "bytes": 18079,
+      "sha256": "4aa017673f5c42d500a34f90705a932d885e0350fd06532c10c5df0c65d57a19",
+      "mime": "application/javascript"
+    },
+    "frontend.wasm": {
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+      "mime": "application/wasm"
+    },
+    "calibration.json": {
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+      "mime": "application/json"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "native-worker.html": {
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+      "mime": "text/html; charset=utf-8"
+    },
+    "LICENSES.txt": {
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+      "mime": "text/plain; charset=utf-8"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 869,
+      "sha256": "bd943a9a0cc86251f6f58d5d9d3adc9f05fa3d6a45d1983ab793a6ae25f5ca6e",
+      "mime": "text/plain; charset=utf-8"
+    }
+  },
+  "frontendFilesSha256": {
+    "calibration.json": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+    "config.json": "3a2f533a1b8bed90b74ecfd682088aa6a44997954e4e14236f326bc3172f4243"
+  },
+  "backendFilesSha256": {
+    "calibration.json": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+    "config.json": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  "frontendOnlyConfigLiteral40To32": true,
+  "frontendCalibrationEqualsBackend": true,
+  "backendFilesByteEqualHistorical": true,
+  "allModulesUnexecuted": true,
+  "actual4fbdUnchanged": true
+}

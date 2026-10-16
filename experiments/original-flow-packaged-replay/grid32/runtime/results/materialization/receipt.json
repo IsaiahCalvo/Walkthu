@@ -1,0 +1,306 @@
+{
+  "schema": "walkthu-provided-public-stage/v1",
+  "id": "grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d",
+  "status": "passed",
+  "action": "assets",
+  "output": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d",
+  "cap_s": 60,
+  "plan_sha256": "d8834d2fef0d87501c51567506c14d9f112d98a70b2ba6d36b5005c1eb6a969c",
+  "expectedTransactions": 0,
+  "cases": {
+    "nominal": {
+      "status": "not-executed",
+      "expected": 201
+    },
+    "prefix": {
+      "status": "not-executed",
+      "expected": 101
+    },
+    "empty": {
+      "status": "not-executed",
+      "expected": 1
+    },
+    "frozen": {
+      "status": "not-executed",
+      "expected": 2
+    }
+  },
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "GTRead": false,
+  "samplingMonitor": "none; no inherited100ms /proc+disk polling",
+  "runtimeAuthority": "new provided-public profile only; original4fbd unchanged",
+  "concurrentLoad": {
+    "rootVerificationCpus": [
+      1,
+      4
+    ],
+    "nativeMetadataCpus": [
+      0
+    ],
+    "cheapWrapperCpus": [
+      3
+    ],
+    "effectiveCpuQuota": 4,
+    "isolatedLatency": false
+  },
+  "initialDisk": {
+    "bytes": 1208,
+    "available_bytes": 1773490176,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "preGuard": true,
+  "initialCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "13927788544",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 97758,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 1394896896,
+      "file": 10588901376,
+      "kernel": 1928208384,
+      "kernel_stack": 2588672,
+      "pagetables": 17747968,
+      "sec_pagetables": 0,
+      "percpu": 17472,
+      "sock": 8192,
+      "vmalloc": 0,
+      "shmem": 7727190016,
+      "file_mapped": 189710336,
+      "file_dirty": 5136384,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 603979776,
+      "file_thp": 60817408,
+      "shmem_thp": 0,
+      "inactive_anon": 1569198080,
+      "active_anon": 7567659008,
+      "inactive_file": 327024640,
+      "active_file": 2534711296,
+      "unevictable": 0,
+      "slab_reclaimable": 1834316944,
+      "slab_unreclaimable": 73084280,
+      "slab": 1907401224,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12702624,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7600106,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 394926,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4021893,
+      "pgsteal": 3995305,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 3968859,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 3942276,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1022598689,
+      "pgmajfault": 325439,
+      "pgrefill": 2068663,
+      "pgactivate": 166738623,
+      "pgdeactivate": 2042073,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 18744,
+      "thp_collapse_alloc": 1217,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/materialize.cjs",
+    "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/runtime/plan.json"
+  ],
+  "child_status": "exited",
+  "exit_code": 0,
+  "child_wall_s": 1.0981978380004875,
+  "afterChildDisk": {
+    "bytes": 8377820,
+    "available_bytes": 1765003264,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "resourceWatch": {
+    "samples": 2,
+    "maximumAccountedBytes": 11105234944,
+    "failure": null,
+    "threadCpu_s": 0.008145334
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "postGuard": true,
+  "finalCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "13974040576",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 97758,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 1430278144,
+      "file": 10598465536,
+      "kernel": 1928687616,
+      "kernel_stack": 2605056,
+      "pagetables": 18030592,
+      "sec_pagetables": 0,
+      "percpu": 17472,
+      "sock": 8192,
+      "vmalloc": 0,
+      "shmem": 7735808000,
+      "file_mapped": 189710336,
+      "file_dirty": 6017024,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 631242752,
+      "file_thp": 60817408,
+      "shmem_thp": 0,
+      "inactive_anon": 1612644352,
+      "active_anon": 7568785408,
+      "inactive_file": 324812800,
+      "active_file": 2537865216,
+      "unevictable": 0,
+      "slab_reclaimable": 1834447360,
+      "slab_unreclaimable": 73154248,
+      "slab": 1907601608,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 12702650,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 7600116,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 394935,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4021893,
+      "pgsteal": 3995305,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 3968859,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 3942276,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1022626097,
+      "pgmajfault": 325440,
+      "pgrefill": 2068663,
+      "pgactivate": 166739853,
+      "pgdeactivate": 2042073,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 18759,
+      "thp_collapse_alloc": 1217,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "noNewSharedOOM": true,
+  "assetManifest": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+    "bytes": 13370,
+    "sha256": "08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1"
+  },
+  "finalDisk": {
+    "bytes": 8377820,
+    "available_bytes": 1765003264,
+    "aggregateTransientLimit": "post-child rejection; no filesystem quota"
+  },
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/stdout.txt",
+      "bytes": 244,
+      "sha256": "6f45e2203f343da89c39fb9db36236c1065249aa0cf0a9289cdbd0bb7a29099a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/build-receipt.json",
+      "bytes": 6138,
+      "sha256": "2c625e80ab8940d45132609f4a4d9515bc31fe96caa69031f88cbbf7bcba3600"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+      "bytes": 13370,
+      "sha256": "08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/THIRD-PARTY-NOTICES.txt",
+      "bytes": 869,
+      "sha256": "bd943a9a0cc86251f6f58d5d9d3adc9f05fa3d6a45d1983ab793a6ae25f5ca6e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-worker.html",
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/backend.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/frontend.wasm",
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-host.js",
+      "bytes": 18079,
+      "sha256": "4aa017673f5c42d500a34f90705a932d885e0350fd06532c10c5df0c65d57a19"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/native-worker.js",
+      "bytes": 220396,
+      "sha256": "aca7afdf7acc4075ff2fe7abbf50ff4ae604f62af5d36934d633b15e8cb6b243"
+    }
+  ],
+  "wall_s": 7.573955403990112
+}
