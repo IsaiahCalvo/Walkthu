@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "python_tests": 7,
+  "python_wall_s": 6.878,
+  "node_tests": 8,
+  "node_wall_s": 10.244449,
+  "python_command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/jsfeat-replenishment -p 'test_*.py'",
+  "node_command": "node --test experiments/jsfeat-replenishment/test_tracker.mjs",
+  "public_pixels_decoded": false,
+  "native_compile_or_candidate_run": false,
+  "sparse_authored_fixture": "Initial source seed is manually restricted to16 existing points to exercise free slots; real canonical subsequent LK+adapter remain unchanged",
+  "actual_frozen_ACK_transport": 121
+}

@@ -1,0 +1,36 @@
+{
+  "baseline_commit": "f8d4ad2",
+  "baseline_run_id": "d657dcb9edf04755a6c0dadb1ca093f7",
+  "baseline_case": "320x240-nominal",
+  "files_sha256": {
+    "canonical_tracker": {
+      "path": "experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "canonical_identity_adapter": {
+      "path": "experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "isolated_candidate": {
+      "path": "experiments/jsfeat-replenishment/tracker.mjs",
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "baseline_transport": {
+      "path": "experiments/jsfeat-device-profiles/frontend.mjs",
+      "sha256": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3"
+    },
+    "candidate_transport": {
+      "path": "experiments/jsfeat-replenishment/frontend.mjs",
+      "sha256": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090"
+    }
+  },
+  "only_algorithm_delta": "After successful original tracked output, append separated FAST20 detections to future points up to80; output tracks and quality unchanged; no ID assignment until later original flow and adapter",
+  "transport_delta": [
+    "import isolated subclass",
+    "reuse pinned baseline producer by relative path",
+    "restrict dimensions to320x240",
+    "distinct software adapter stream scope"
+  ],
+  "native_wrapper_unchanged": true,
+  "native_wrapper_sha256": "611a2d29506bc13839d595b80f920f3876594c01efb55ab4d40164083b32d076"
+}
