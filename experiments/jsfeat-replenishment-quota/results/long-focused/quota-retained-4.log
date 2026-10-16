@@ -1,0 +1,12 @@
+✔ quota is derived from unchanged30support/.5ratio and leaves initial seeds byte-compatible (1002.426996ms)
+✔ 31 actual carried points survive new-region occlusion under60quota while naive80 loses ratio (2707.477605ms)
+✔ new points emit only after real later flow with fresh IDs; old coordinates stay exact (158.337371ms)
+✔ full pools keep80 initial points; empty, frozen, gap and rollback retain original unknown/reset semantics (225.951558ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4553.388192

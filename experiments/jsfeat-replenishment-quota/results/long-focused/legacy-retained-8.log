@@ -1,0 +1,16 @@
+✔ one explicit source delta subclasses actual tracker and leaves seeding unchanged (324.443629ms)
+✔ replenishment keeps all exact survivors and caps separated detections at80 (531.039458ms)
+✔ new detections emit no present observations and gain fresh IDs only after real future flow (291.200009ms)
+✔ full capacity causes no new detector additions (1.048923ms)
+✔ empty and repeated pixels never replenish or emit observations (436.235874ms)
+✔ receipt gap retires continuity; subsequent IDs never recycle (655.184817ms)
+✔ rollback and source-context changes keep original unknown/seed semantics (180.907992ms)
+✔ actual candidate pipe ACKs121 authored frozen frames without replenished observations (6369.312936ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9188.778995

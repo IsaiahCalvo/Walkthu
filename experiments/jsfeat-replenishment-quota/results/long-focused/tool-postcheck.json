@@ -1,0 +1,15 @@
+{
+  "status": "metadata-postcheck-only",
+  "tools_after": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node": {
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "bytes": 125989464
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "bytes": 30894944
+    }
+  },
+  "initial_and_later_tool_identity_equal": true,
+  "no_checks_reexecuted": true
+}

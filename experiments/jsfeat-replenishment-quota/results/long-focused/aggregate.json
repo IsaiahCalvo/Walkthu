@@ -1,0 +1,19 @@
+{
+  "status": "all18-authored-controls-pass",
+  "whole_elapsed_s": 20.228221272991505,
+  "whole_cap_s": 120,
+  "affinity": [
+    0
+  ],
+  "contended": true,
+  "new_Node_contract_checks": 3,
+  "new_Python_causal_denominator_checks": 3,
+  "retained_quota_checks": 4,
+  "retained_legacy_checks": 8,
+  "public_source_queries_executed": 0,
+  "ground_truth_read": false,
+  "reactor_instantiated": false,
+  "source_inputs_pre_post_identical": 29,
+  "remaining_owned_children": [],
+  "candidate_pipeline_or_assets_changed": false
+}

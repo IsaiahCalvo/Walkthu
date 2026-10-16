@@ -1,0 +1,45 @@
+{
+  "status": "actual18-controls-pass-public-comparison-unstarted",
+  "files": [
+    {
+      "path": "experiments/jsfeat-replenishment-quota/long-focused-results.md",
+      "bytes": 2817,
+      "sha256": "6d20341006f8db6b795707c70c78a20db2d7ffa665251050b4359212e3b506f2"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/aggregate.json",
+      "bytes": 524,
+      "sha256": "222a8a1ba5349c638035798d5a14027cc07ee4faafd0ed03ced1e9b517cd4346"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/legacy-retained-8.log",
+      "bytes": 844,
+      "sha256": "979d7a01c46372ef359b479aa98abe512a1418c97f88aefab02ab69ce637661c"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/node-contract-3.log",
+      "bytes": 422,
+      "sha256": "3dc9c6afd3e0c7dce230b7c0c9dfbce863cdf179919f15588ff3905a749ec465"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/python-prefix-3.log",
+      "bytes": 580,
+      "sha256": "47df37dc5c880bfac0343948b50acce4da129bcf0cbded5ece5d6eebfc8064fd"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/quota-retained-4.log",
+      "bytes": 569,
+      "sha256": "635f0a78e44cd93498559e270f30d8516ac03ac11de961d2f43c467a50cc51bc"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/receipt.json",
+      "bytes": 15521,
+      "sha256": "8c4d443ab81e840695db0b743074aee70cf652294337ccdc6b42736283189d89"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/long-focused/tool-postcheck.json",
+      "bytes": 541,
+      "sha256": "c7b5de6b6ec263f6f0f968c30713ec97b78c1dc75472a858087e9cd19156da20"
+    }
+  ]
+}
