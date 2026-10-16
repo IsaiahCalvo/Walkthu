@@ -1,0 +1,211 @@
+{
+  "schema": "target-worker-postseal-numerical-score/v1",
+  "source_proof_commit": "6552356",
+  "runtime_admission": "explicit diagnostic scope despite failed UI gate; no whole-pass reclassification",
+  "producer_runtime_status": "failed",
+  "native_affine_parity": "failed",
+  "candidate_counts_not_accuracy_qualification": true,
+  "rules": {
+    "target168": {
+      "queries": 201,
+      "first_candidate": 33,
+      "last_candidate": 200
+    },
+    "native168": {
+      "queries": 201,
+      "first_candidate": 33,
+      "last_candidate": 200
+    },
+    "js125": {
+      "queries": 201,
+      "first_candidate": 33,
+      "last_candidate": 157
+    }
+  },
+  "processing_sources": [
+    {
+      "original_path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/producer.py",
+      "sha256": "fd71f3816eaf3cc58a045c9cd8c065a964805fc357970eb208e5a7d5459fb900"
+    },
+    {
+      "original_path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/jsfeat-device-profiles/producer.py",
+      "sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071"
+    },
+    {
+      "original_path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-worker-vio/public-observer-check/producer.py",
+      "sha256": "56a227280ac67818274db465886fd7d8f81d481e599dc05a8a70333d9307389b"
+    }
+  ],
+  "files": [
+    {
+      "role": "reference",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv",
+      "bytes": 1876721,
+      "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
+    },
+    {
+      "role": "primary-author",
+      "path": "/workspace/scratch/basalt-runtime-external/tumvi-primary.html",
+      "bytes": 233064,
+      "sha256": "ba8f6566abaa746a7e1be54612ea4350e8f699a1ad0df564d2b7118766d77152"
+    },
+    {
+      "role": "reference-loader",
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/io/dataset_io_euroc.h",
+      "bytes": 9856,
+      "sha256": "bf04dd1c4e6ecf43b2b5782bafc038a1988cfc7a8a126fafa60190dbc04501d4"
+    },
+    {
+      "role": "rolling-receipt",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/results/replay/receipt.json",
+      "bytes": 7556,
+      "sha256": "0f4064cd2aa4936136f5f976b944667a17d912cda6014a0b1765b940518c0e07"
+    },
+    {
+      "role": "rolling-summary",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/results/replay/leaf-summary.json",
+      "bytes": 4270,
+      "sha256": "3e66896d34c773017a923fe9ee4d0dcee8e9fbd6333366984f1570f93b09bc35"
+    },
+    {
+      "role": "rolling-plan",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/plan.json",
+      "bytes": 27746,
+      "sha256": "501ee3a074bb354cec4456ffe2517065e04e0d6e3807dfd0fbcda12a77bbb456"
+    },
+    {
+      "role": "historical-receipt",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/results/public/receipt.json",
+      "bytes": 85650,
+      "sha256": "6faa8f3806b761bfc25cf3d4dd4e96d37c27174bf67166209b668f671a99c0e5"
+    },
+    {
+      "role": "historical-observation",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/results/public/observation.json",
+      "bytes": 1873,
+      "sha256": "ecb3aff408fdbb8bb554d2e7211416638dcc7eff92b675d19843358fa506e573"
+    },
+    {
+      "role": "compiled-build-receipt",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/results/build/receipt.json",
+      "bytes": 238722,
+      "sha256": "1156c60ce52858e541bae96a9bd1c14ba0d5905fbc330ab6f759d2096f34fe60"
+    },
+    {
+      "role": "compiled-plan",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/plan.json",
+      "bytes": 1604286,
+      "sha256": "4ff08c33239afadeb366c1eec7870fab276c7606029d022c3ff52406846b0413"
+    },
+    {
+      "role": "compiled-reactor",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/reactor.cpp",
+      "bytes": 19335,
+      "sha256": "3a7d7f00f69b987a375486367fce16015fa4e294056b93f7e8e6ef3f77a2b89d"
+    },
+    {
+      "role": "rolling-leaf",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/rolling-replay-b684d98e-b3b0-45e1-8a67-3eeb40a0d2be/basalt-nominal-leaf.jsonl",
+      "bytes": 285135,
+      "sha256": "b189ac9a8255af43e0ab9308273ea15a69a82270718bf5503eb9f144d51bd3e0"
+    },
+    {
+      "role": "basalt-raw.jsonl",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/basalt-nominal/raw.jsonl",
+      "bytes": 4219713,
+      "sha256": "58a8612cb5e10bdd94283a53c6bebc69c5645cdea943c732867c64ff5aa1df71"
+    },
+    {
+      "role": "basalt-summary.json",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/basalt-nominal/summary.json",
+      "bytes": 2470,
+      "sha256": "f9dd1517f1b91a4e55e5977bc6008e6e0719b1f6e504d65ea7bdeb344f563734"
+    },
+    {
+      "role": "jsfeat-raw.jsonl",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/jsfeat-nominal/raw.jsonl",
+      "bytes": 3132494,
+      "sha256": "3ce516beee511ffd9721a9c3e789e4a32ae4005ce813b632e8442148b55bc3f7"
+    },
+    {
+      "role": "jsfeat-summary.json",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/jsfeat-nominal/summary.json",
+      "bytes": 2411,
+      "sha256": "5713fed6ca11404203bfd0aaef51c6dd7c3e8569b03d80092fbf640c17dcd0d4"
+    },
+    {
+      "role": "worker-receipt",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/results/public-first/receipt.json",
+      "bytes": 640246,
+      "sha256": "a500cc3739b5288f3292a9d65aff00d9dda8530cc2a56d81f22b0ea177ec451a"
+    },
+    {
+      "role": "worker-observation",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/results/public-first/observation.json",
+      "bytes": 1684,
+      "sha256": "fd74fd50f788d2f1191cd8c7e3ef8c3b8aab91b865c47ed350f20d3531224656"
+    },
+    {
+      "role": "worker-browser",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/results/public-first/browser.json",
+      "bytes": 600298,
+      "sha256": "ed91b6cbf67293628bbb5b4df1e6f793065fc5e58278cf4a82e349bc8623feaf"
+    },
+    {
+      "role": "worker-summary",
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/results/public-first/summary.json",
+      "bytes": 5146,
+      "sha256": "576baec19e77aeff2b90e0dd244d32c66dbe353787198840ee603c581a09c9df"
+    },
+    {
+      "role": "worker-plan",
+      "path": "/workspace/scratch/indoor-rolling-translation-score/experiments/rolling-translation-score/target-worker/source-evidence/worker-plan.json",
+      "bytes": 50487,
+      "sha256": "c73c32b81ac8f1057d1c67db907e85c8b452c9d5f35c3160fd375acc767faa85"
+    },
+    {
+      "role": "worker-assets",
+      "path": "/workspace/scratch/indoor-rolling-translation-score/experiments/rolling-translation-score/target-worker/source-evidence/assets-manifest.json",
+      "bytes": 6593,
+      "sha256": "7922b89b94541ddc95e2d0e187a459297693fcae81398ddb1934faa258e644d3"
+    },
+    {
+      "role": "worker-raw",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-browser-e6d68870-e899-40de-bf53-534c1a42c655/browser/nominal-raw.jsonl",
+      "bytes": 4183687,
+      "sha256": "7d87e35baa445f3bd8dc45554366b1b553f0eb5c22e3be0f15030965cc41bc0a"
+    },
+    {
+      "role": "basalt-calibration",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/basalt-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "role": "basalt-config",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/basalt-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "role": "jsfeat-calibration",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/jsfeat-nominal/provided-calibration.json",
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+    },
+    {
+      "role": "jsfeat-config",
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/run-f7dec874-d722-45d7-a363-6d5109519224/jsfeat-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    }
+  ],
+  "queries_each": 201,
+  "scale": 1,
+  "reference_bracket_max_ms": 20,
+  "lookback_ms": 500,
+  "minimum_chord_mm": 50,
+  "whole_score_cap_s": 180,
+  "GT_already_read_development_not_blind": true,
+  "no_native_or_worker_rerun": true
+}

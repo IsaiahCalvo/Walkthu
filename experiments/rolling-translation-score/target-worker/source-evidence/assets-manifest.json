@@ -1,0 +1,147 @@
+{
+  "schema": "walkthu-original-flow-worker-assets-v1",
+  "artifacts": {
+    "numericalParity": "failed",
+    "comparisonCriteriaUnchanged": true,
+    "nativeObservedMaximumTranslationErrorPx": 0.0001220703125,
+    "nativeObservedMaximumLinearAffineError": 0.000014404271496459842,
+    "frontend": {
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    "backend": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    "filesSha256": {
+      "calibration.json": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59",
+      "config.json": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    "lifecycleContract": "strict-leaf-eligible-sticky-v1",
+    "lineagePolicy": "rolling-four-mature-sets-v1",
+    "geometricVerification": null,
+    "nativeQualified": false
+  },
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/results/diagnostic/receipt.json",
+      "bytes": 232134,
+      "sha256": "a9ec08cfb1cbbcba218a00dacd93501cd3c6e1a34c24524fdf594c2c8b91a42e"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-link-9c8d5796-89fc-477a-ad3f-5867df381317/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/lifecycle-build-c81d530c-8814-41d6-a4a9-15f65312b179/reactor.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "bytes": 83482,
+      "sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/lifecycle/host-binary.js",
+      "bytes": 83404,
+      "sha256": "6f1266508f57aac423653d6fb480d481918604ef2893d383202064d8b9d5354a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/pipeline.mjs",
+      "bytes": 8449,
+      "sha256": "9f101306df41f94f85a4e34136e57ba08273b931a70dac3a027230706b63d48b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/runtime.mjs",
+      "bytes": 2985,
+      "sha256": "170c5b0cec5509b15e95796660d9d5f699118f5307ff8825234977648db151be"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/entry.mjs",
+      "bytes": 534,
+      "sha256": "0d284ade753f3d4318d30f72b1a82473a0b5e82005cd42df3cea08dff5e76daf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/module-loader.mjs",
+      "bytes": 2550,
+      "sha256": "fb699ddd47a9f1619e3758471adf8bab5f7b9d5bc39a85de78769e906304ee93"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/materialize.cjs",
+      "bytes": 5616,
+      "sha256": "8fd05500d4e835813b1c8c89b907c9c386c05f33f6e61fc45d7f7ea8a280707d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/page.js",
+      "bytes": 4068,
+      "sha256": "a402b3249311fe6baa41955a2b2882ea8659f1d26d09a9fbf1ae74f61a34a89d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/sealed-assets.mjs",
+      "bytes": 6176,
+      "sha256": "d8c3ea70e45c3bf4e5276079e19b3805a63fc7be9544f95df4fd61dd0546fb1b"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/worker.js",
+      "bytes": 214359,
+      "sha256": "b9894c9071d5978065a4b53a8fd01dbfd63d2cd80f20f84aedd769922eae6c30"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/backend.wasm",
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/index.html",
+      "bytes": 111,
+      "sha256": "8db82810fcd56b7f383c29a7d30ba52d73a5d1b28f6c911a3699e3444380c337"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a/assets/page.js",
+      "bytes": 4068,
+      "sha256": "a402b3249311fe6baa41955a2b2882ea8659f1d26d09a9fbf1ae74f61a34a89d"
+    }
+  ],
+  "esbuildVersion": "0.28.1",
+  "toolAuthority": "existing installed esbuild; no package installation",
+  "module48SampleComparisonCompleted": true,
+  "numericalParity": "failed",
+  "oldFailuresImmutable": true,
+  "actualWorkerExecuted": false,
+  "nativeQualified": false,
+  "geometricVerification": null
+}
