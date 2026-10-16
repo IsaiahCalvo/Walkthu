@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "protocol_sha256": "a60edfb8d7ade83a0860555c4fe4d6afb27608166972b9ce897890694cb966a9",
+  "procedure": "Identify first image/depth reference with unchanged estimator, then audit ground-truth timestamp column only; no pose values enter estimator",
+  "matching": "nearest-past-only-within-20ms",
+  "sequences": {
+    "desk": {
+      "first_reference_rgb_index": 18,
+      "origin_has_past_truth_within_20ms": true,
+      "nearest_past_origin_truth_age_ms": 2.29,
+      "first_truth_after_origin_ms": null,
+      "ground_truth_poses": 2335,
+      "ground_truth_max_delta_ms": 50.0
+    },
+    "planar": {
+      "first_reference_rgb_index": 1,
+      "origin_has_past_truth_within_20ms": false,
+      "nearest_past_origin_truth_age_ms": null,
+      "first_truth_after_origin_ms": 83.349,
+      "ground_truth_poses": 1554,
+      "ground_truth_max_delta_ms": 17.4
+    }
+  },
+  "limit": "Planar first-segment errors remain unknown. Later truth is not substituted for the missing origin, and no future alignment or tolerance retuning is performed."
+}

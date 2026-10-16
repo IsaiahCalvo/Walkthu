@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "unit_tests": {
+    "command": "/workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/rgbd-odometry -p 'test_*.py' -v",
+    "tests_passed": 16,
+    "failures": 0
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "opencv": "4.12.0",
+    "opencv_python_headless_distribution": "4.12.0.88"
+  },
+  "scope": "Standalone Python estimator/replay only; no application/mobile/browser verification rerun for this experiment",
+  "files_sha256": {
+    "test_odometry.py": "dac4f588537f746343eeb7d2373acc3b0ee71e69fe2253f027d188d8fe56bfa9",
+    "acquire.py": "682bfefd87753a793949f5da54377914ac42f4fe0310b324d954047336115719",
+    "replay.py": "ab9ee57714642e28d2343d7de51f2c3ead47f7ffe0d20b773379788fae1942e5",
+    "odometry.py": "43691101c595f9483696201e5b4cfe28b017eeb59398655f34617c6810498728",
+    "protocol.md": "a60edfb8d7ade83a0860555c4fe4d6afb27608166972b9ce897890694cb966a9",
+    "requirements.txt": "99325d819b778b2594cfefe0cf2c69e311ff8160c009470ffa22a29c254ed53c",
+    "results/desk.json": "1b7abb611f2eba138cf696f14c311c6e99d6ff43e7ebf95e404cc00f4e8c8732",
+    "results/origin-qualification.json": "e4330a6c583136cd564d9c0ab417917bd1b51b62ffea72c544335a785b4ad317",
+    "results/planar.json": "944f1545e6ebb0bcb09dcb62c30583b310f3ada2e6ce56727ab1383d3163ef7c",
+    "results/unittest.log": "300f760488851c7869163d21f4a24cbe8e97c276b84e90c4ff4ab829f4d66a1d"
+  },
+  "replay_commands": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python experiments/rgbd-odometry/replay.py --cache /workspace/scratch/tum-rgbd-data --sequence desk --output /tmp/walkthu-rgbd-desk.json",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python experiments/rgbd-odometry/replay.py --cache /workspace/scratch/tum-rgbd-data --sequence planar --output /tmp/walkthu-rgbd-planar.json"
+  ],
+  "dependency_check": "pip check: No broken requirements found."
+}
