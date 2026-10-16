@@ -258,6 +258,29 @@ exhaustiveness claim. The loader tool/shell/notices are pinned before execution.
 The remaining aggregate budget after both configure failures is861.685s, not a
 new900s attempt. No retry happens until source review and CPU release.
 
+## Third generate failure: original glog module relocation
+
+The next reviewed attempt `23978a72-509b-469d-bcb4-0e2ac4d59a24` successfully found
+the real math libraries, SuiteSparse7.10.1, Eigen3.4, Boost1.83 and Ceres2.2. Its
+generate stage then failed because Ceres's glog dependency did not define the
+required real `glog::glog` imported target. The actual installed glog0.6 library
+and headers match Ceres's declared0.6 build version. The packaged
+`glog-modules.cmake` hardcodes `/usr/share/glog/cmake`; after isolated extraction
+that path omits its original `FindUnwind.cmake`. The QUIET dependency lookup
+therefore returns before importing glog's original real SHARED target.
+
+The source-only correction adds the actual isolated `usr/share/glog/cmake`
+directory to CMAKE_MODULE_PATH. It does not create an alias/stub, force GLOG_FOUND,
+skip Unwind version checks or edit packaged numerical/library code. Actual
+signed-package config/module/target/header identities and observations are pinned
+in `results/glog-module-correction-source.json`. The failed receipt is retained
+at `results/native-glog-module-failed-attempt.json`, SHA256
+`fedab3af966acfb8b82c698267e5cd4c85b70cabe2fa59d822418198cbe77600`.
+Configure/generate2.955s and whole28.842s are charged, leaving832.843s across the
+original900s budget. Posthash checks passed, process group/proc scan was empty,
+and the slot was explicitly released to observer. Still no source target binary
+or benchmark sensors. This correction requires source review and a later slot.
+
 ## Separate frozen runtime source, still unexecuted
 
 The genuine native library/driver is not built yet, and this lane has still read

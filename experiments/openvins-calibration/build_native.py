@@ -268,6 +268,10 @@ def main():
                      # nested vendor dirs; find_library and the ELF loader do
                      # not recursively search the parent prefix directory.
                      '-DCMAKE_LIBRARY_PATH=' + ';'.join(map(str, runtime_library_dirs)),
+                     # glog's unmodified exported module list hardcodes
+                     # /usr/share/glog/cmake. Keep its real relocated
+                     # FindUnwind module discoverable in the isolated prefix.
+                     '-DCMAKE_MODULE_PATH=' + str(prefix / 'share/glog/cmake'),
                      '-DCMAKE_BUILD_RPATH=' + ';'.join(map(str, runtime_library_dirs))],
                     [str(CMAKE), '--build', str(build), '--target', 'walkthu_calibration_driver', '--parallel', '1']]
         execution_started = time.monotonic()

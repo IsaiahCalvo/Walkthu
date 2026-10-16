@@ -1,0 +1,16 @@
+{
+  "scope": "Post-generate source-only diagnosis of original signed-package module relocation; no new configure/native/data",
+  "files": {
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/cmake/glog/glog-config.cmake": "176960d4c213d3275dd14a773590085c2ec961e00a970535764b822adc26797c",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/cmake/glog/glog-modules.cmake": "ddd84359b1326a8083d0d24e71b7f3ef6934fd13b08e232d4cd90b5d716bebee",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/lib/x86_64-linux-gnu/cmake/glog/glog-targets.cmake": "2974ae25e555d479c31e0d63c594140aa592a2a1da66f184c011c150b7ee88df",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/share/glog/cmake/FindUnwind.cmake": "3152ca713d1044cf3b9c6980e2ad75f6bbb5366d0c463902cd5b0dc058bfc42a",
+    "/workspace/scratch/openvins-calibration-external/native-prefix/usr/include/x86_64-linux-gnu/libunwind-common.h": "451683ea16203ab6bdc36014cf643bafd0d29d32f731c4d6894a015bd7eba0a9"
+  },
+  "observations": [
+    "Ceres requires glog0.6.0 and installed actual library/version matches",
+    "glog-modules hardcodes /usr/share/glog/cmake; isolated original FindUnwind lives under prefix/usr/share/glog/cmake",
+    "glog-config includes real SHARED targets only after successful original gflags/Unwind dependencies"
+  ],
+  "correction": "Add exact existing relocated module directory to CMAKE_MODULE_PATH; no forced flags/aliases/stubs/version bypass"
+}

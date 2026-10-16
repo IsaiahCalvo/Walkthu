@@ -1,11 +1,11 @@
 {
-  "scope": "Source-only real BLAS/LAPACK discovery/loader path correction after two retained configure failures. Original estimator/config/priors unchanged. Build+actual loader audit+six no-sensor smokes only; benchmark WIP excluded.",
+  "scope": "Source-only original glog module path relocation after three retained configure/generate failures. Real original dependency targets only. No numerical/config/prior changes or benchmark sensor access. Build+loader audit+six no-sensor smokes only.",
   "owned_files": {
     "acquire_dependencies.py": "057c0b1c0906d48501664de19f9a922f02008613c3f52e145042eaef50bf4ce2",
     "acquire_masks.py": "9f3c1d0f9c329178d07f234dd8ec352129459d01bc1322d22550b1d2149871cd",
     "acquire_source.py": "7f2a2f33405682afea8dace6ad315ff929f8fc6ad4aba936d53a90edd627d88d",
     "audit_dependencies.py": "0469980d2e2ca2a1efff058794c522a86ce70e90ec4b2b24223e301f1a09d767",
-    "build_native.py": "bf0d625de1232b91386c05b9033f45584179e952db73829fba8553d3da9730b3",
+    "build_native.py": "a370d6d4045af4bb44f4f35b8b4870dc9dfd31212f169f542cf4b4dff4b1b66f",
     "dependency-pins.json": "9fc4fc7b0237f2e7f0626176f5c356a5cbc5a9e4475ee762c1755339bb14695a",
     "driver.cpp": "787805d27d7a0c1e30f3fc5662136b17dc7c793c93f9ae8c7967b3a0a85c4b78",
     "mask-allowlist.json": "143b080d9a0b5e6d60981e5eb88dab8ed305e1cee8c328191537f028bd362370",
@@ -21,12 +21,15 @@
     "results/dependency-abi-initial.json": "aaa10a33e5b013b983da5e0403ef27f8751de1c214ad240e868e08c80ce2b9cb",
     "results/dependency-acquisition.json": "38ce0ed4b013d38c47f95ef119fedaee2ed24d9bef0ee58ba22e4e21158a22bc",
     "results/dependency-audit.json": "3a414f6d820f3f852a0f4df85691ddba1a5a921e8344afc908defd5143f48021",
+    "results/glog-module-correction-source.json": "a1e3db9f7dbc8e0b63aaf2cb8a58493734aa76da643450ce07c20dcd04988db8",
     "results/independent-cmake-discovery-fix.json": "99e2d5a057790eaf191fdf13898cf4b27e1447d23607967ef020a9ae2354bcc6",
+    "results/independent-math-discovery-fix.json": "46db738e5124eadb59232fdd19cd9234fab9dbc199d296e0bf00a40a1ea51a4f",
     "results/independent-native-preflight.json": "df052afc763545a78ed6a954363bde97d70ff8691ad13e41bc25f707ef380090",
     "results/loader-tool-static.json": "da902d5d9cd609087e4168bf1dfe09dc2afeee660edb02f6f685076872a9d13a",
     "results/mask-acquisition.json": "89b003ca9e040046703abd4e483f4760a2bc156016a9ebbe671834714dae08a2",
     "results/native-blas-discovery-failed-attempt.json": "b93992810dc55d73457dea92b28163c58468daf690f1fef9bd0c835aa586d9c8",
     "results/native-configure-failed-attempt.json": "b24c13623d744a20331406720d8e02ddee2577e40cb101ad4e878be191a88e1c",
+    "results/native-glog-module-failed-attempt.json": "fedab3af966acfb8b82c698267e5cd4c85b70cabe2fa59d822418198cbe77600",
     "results/native-preparation.json": "c363c36e76d92003d4c854f38427275ee2b74f7bf578cf03c49fcab1be429290",
     "results/notice-lookup-failed-attempt.json": "803b158fe8b31cd443b054392731cba2c64fd0f000acca228e318d64ec21f5de",
     "results/observer-preparation-initial.json": "a5cae05ddc0e0d7e62ae089e8b3f0456a3110c3036dbe59c372440376622b523",
@@ -34,6 +37,7 @@
     "results/prefix-files-freeze.json": "995817fb80d69bbfbb6ced0400c4a570ae0ede36203b5690b716d7d754c0c9df",
     "results/preflight-freeze-before-blas-search-fix.json": "af172cfff9af10bf3da1e8997f5c42f780ea5cd2a08ff4099eacf9a1fc134a6e",
     "results/preflight-freeze-before-cmake-search-fix.json": "d0e3d3e3fc597a5bcdafe107bb6b474c3739111f7529c92f4ed19c9ffbeab3bc",
+    "results/preflight-freeze-before-glog-module-fix.json": "8ca3f261b59d3b2c19427d375c91a6eee3509b1b72018da3a782a1226682ed66",
     "results/preflight-freeze-budget-amendment.json": "36502c056088963d27df920206682c3d8307fdac15024156001e7454aa2f4d1e",
     "results/preflight-freeze-initial.json": "43ce34a1418ee188b94f2a1ca382cb20f32e0daba0bcdf0fe64026ddf8a6477f",
     "results/source-acquisition.json": "f064b974b2399f88a9a51ce7837dee9a5b4ce2ac8f2e46f094fc3fad5177477f",
@@ -63,6 +67,6 @@
   "native_execution_authorized_yet": false,
   "compiler_slot": "Wait for incremental no-child release plus parent and independent review",
   "source_revision": "69488123ed9362dd44b6f28e7f4680abbff1442b",
-  "previous_freeze_sha256": "af172cfff9af10bf3da1e8997f5c42f780ea5cd2a08ff4099eacf9a1fc134a6e",
-  "aggregate_prior_attempt_wall_s": 38.31473207598901
+  "previous_freeze_sha256": "8ca3f261b59d3b2c19427d375c91a6eee3509b1b72018da3a782a1226682ed66",
+  "aggregate_prior_attempt_wall_s": 67.157146610989
 }
