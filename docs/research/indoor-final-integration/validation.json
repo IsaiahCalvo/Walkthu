@@ -40,6 +40,7 @@
     "static_pages": 18
   },
   "files": {
+    "page-link-hydration-red.log": "5b83b9ddaa9c4e14a1c76d8a9c28f77278c5ce737156a3c2b08b8e9f9cb00318",
     "page-link-host-current.log": "0d4f89f41ed40fcda1647bdc13a8efa38aaeefd94895472363451c4deadc9131",
     "verify-lint-fixture-fix.log": "5a45993828c138c493a2a21f03fa2ffbfc1cae97d2a4528fd0d3e11217379b84",
     "current-feature-browser.json": "0e7fc30fb67a02549bcdeee1ea0a8861f51e7651d1c91403170e75c280ffcfbb",
@@ -57,6 +58,7 @@
     "current-feature-browser-correct-env.log": "65f918afdbbe2dd6db75157212bd41792b01a3b72b444ef4390f5cb6189e14f9",
     "viewer-dev-server-fresh-cache.log": "d27eb5cf4bb9c4ddfb1576d629dcf82bfb1a45dbde39be6c64e16977ad6ee72b",
     ".gitattributes": "5fa85cf355d19712ee18b111269fdca7fd5e4926c699207da54f6d655d1b8a84",
+    "page-link-hydration-red-console.log": "7fe0d331a8b1cc81bb724b7ccb606f255c571211d69a6d1264f29757ed918634",
     "viewer-dev-server.log": "0adf1c59f54f4354b352605c4346e743e6fc29d29e9c861dd7e3b1e3ce652619"
   },
   "production_client_bundle_audit": {
@@ -84,5 +86,12 @@
     "tests_passed": 10,
     "duration_ms": 1711.688664,
     "original_numeric_browser_not_repeated": true
+  },
+  "hydration_red_regression": {
+    "source_snapshot": "2441aa426f59a84258ae236a0ed80d7d33a5a469",
+    "command": "WALKTHU_PAGE_LINK_HOST_URL=http://127.0.0.1:3048/dev/indoor-page-links/host timeout --signal=TERM 120s node scripts/check-page-link-host-browser.cjs /tmp/walkthu-page-link-hydration-red-browser",
+    "exit": 1,
+    "expected_result": "new console assertion catches actual reload hydration transform mismatch before source fix",
+    "not_a_passing_host_run": true
   }
 }

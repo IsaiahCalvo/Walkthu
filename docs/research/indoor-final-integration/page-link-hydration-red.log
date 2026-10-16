@@ -1,0 +1,63 @@
+AssertionError [ERR_ASSERTION]: Viewer reload must not log hydration or other console errors
++ actual - expected
+
++ [
++   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n" +
++     '\n' +
++     "- A server/client branch `if (typeof window !== 'undefined')`.\n" +
++     "- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" +
++     "- Date formatting in a user's locale which doesn't match the server.\n" +
++     '- External changing data without sending a snapshot of it along with the HTML.\n' +
++     '- Invalid HTML tag nesting.\n' +
++     '\n' +
++     'It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n' +
++     '\n' +
++     '%s%s https://react.dev/link/hydration-mismatch \n' +
++     '\n' +
++     '  ...\n' +
++     '    <SegmentViewNode type="page" pagePath="dev/indoor...">\n' +
++     '      <SegmentTrieNode>\n' +
++     '      <PageLinkHostFixturePage>\n' +
++     '        <PageLinkHostFixture>\n' +
++     '          ...\n' +
++     '            <WalkthroughViewer initialData={{id:"synthe...", ...}} mode="edit">\n' +
++     '              <div data-testid="walkthroug..." data-mode="edit" data-linking={false} className="plh-host v..." ...>\n' +
++     '                <ViewerToolbar>\n' +
++     '                <div data-popup-portal={true} className="relative f...">\n' +
++     '                  <FloorRail>\n' +
++     '                  <div className="relative f..." style={{...}}>\n' +
++     '                    <div>\n' +
++     '                    <div className="relative m...">\n' +
++     '                      <div ref={{current:null}} data-testid="viewer-vie..." data-linking={false} inert={false} ...>\n' +
++     '                        <WalkthroughViewerCanvasLayer initialData={{id:"synthe...", ...}} isActive={true} ...>\n' +
++     '                          <ImportedPdfAnnotationEditProvider walkthroughId="synthetic-..." floors={[...]} ...>\n' +
++     '                            <div\n' +
++     '                              ref={{current:null}}\n' +
++     '                              style={{\n' +
++     '+                               position: "absolute"\n' +
++     '-                               position: "absolute"\n' +
++     '+                               top: 0\n' +
++     '-                               top: "0px"\n' +
++     '+                               left: 0\n' +
++     '-                               left: "0px"\n' +
++     '+                               transform: "translate(208px, 0px) scale(1)"\n' +
++     '-                               transform: "translate(0px, 0px) scale(1)"\n' +
++     '+                               transformOrigin: "0 0"\n' +
++     '+                               willChange: "transform"\n' +
++     '-                               transform-origin: "0px 0px"\n' +
++     '-                               will-change: "transform"\n' +
++     '                              }}\n' +
++     '                            >\n' +
++     '                      ...\n' +
++     '                    ...\n'
++ ]
+- []
+
+    at /workspace/scratch/indoor-runtime/scripts/check-page-link-host-browser.cjs:102:14 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
