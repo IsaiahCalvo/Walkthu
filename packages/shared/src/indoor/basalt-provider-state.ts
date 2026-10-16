@@ -127,6 +127,12 @@ export function createBasaltProviderState(ownerInput: BasaltProviderOwner, decla
       for (const [key, expected] of [["source_clock", owner.sourceClock], ["clock_epoch", owner.clockEpoch], ["frame_epoch", owner.frameEpoch]]) if (own(d, key) !== expected) throw Error("source-owner-mismatch");
       flag(d, "finite", true); flag(d, "source_valid", true); flag(d, "support_lost", false); flag(d, "native_qualified_position", false);
       if (own(d, "source_integrity_basis") !== "caller-declared-software-gates-not-native-capture-attestation") throw Error("unknown-source-integrity-basis");
+      const currentSupport = count(own(d, "support_count"), 1024), persistentSupport = count(own(d, "persistent_ids"), currentSupport);
+      const area = own(d, "pixel_bbox_area_ratio");
+      if (typeof area !== "number" || !Number.isFinite(area) || area < 0 || area > 1) throw Error("invalid-source-pixel-area");
+      // Preserve the original reactor's current visual gates independently of
+      // support_lost: its latch is still false for a never-supported world.
+      const originalVisualSupport = currentSupport >= 30 && persistentSupport >= 30 && area >= 0.05;
       flag(d, "synthetic_support_eligible", false); zero(d, "revision");
       if (own(d, "frame") !== "Basalt-local-world-from-IMU-body-T_world_imu" || own(d, "units") !== "m") throw Error("pose-frame-or-units");
       for (const key of ["sensor_to_host_mapping", "native_build", "physical_up_qualification", "graph_health", "optimizer_health"]) nullField(d, key);
@@ -173,6 +179,7 @@ export function createBasaltProviderState(ownerInput: BasaltProviderOwner, decla
       const iterations = count(own(finish, "iterations"), 128), rejected = count(own(finish, "rejected_iterations"), 128);
       if (iterations <= iteration || rejected >= iterations || typeof own(finish, "converged") !== "boolean") throw Error("solver-finish-invalid");
       instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;
+      if (!originalVisualSupport) return unsupported("original-current-visual-support-insufficient");
       if (own(finish, "converged") !== true) return unsupported("optimizer-not-converged");
       // Mature keys must exist before triangulation and survive after optimization.
       const mature = new Set([...before].filter(key => after.has(key)));

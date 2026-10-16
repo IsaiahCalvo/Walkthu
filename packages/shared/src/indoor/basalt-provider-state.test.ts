@@ -10,7 +10,7 @@ function fixture(index: number, ids = Array.from({ length: 8 }, (_, i) => i)) {
   const emission = String(1000000 + index * 1000), receipt = String(1000010 + index * 1000);
   const graph = (after: boolean) => ({
     phase: after ? "after-optimize-and-marginalize" : "existing-before-triangulation-and-optimization",
-    source_observation_keys: ids.length, associated_observation_keys: ids.length,
+    source_observation_keys: Math.max(30, ids.length), associated_observation_keys: ids.length,
     invalid_keys: 0, dropped_associated_keys: 0, source_retained_keys: ids.length,
     retained_keys: ids.length, collector_rejected_keys: 0, unique_associated_ids: ids.length,
     active_landmarks: ids.length, active_observations: ids.length, geometric_inlier_verification: null,
@@ -23,7 +23,7 @@ function fixture(index: number, ids = Array.from({ length: 8 }, (_, i) => i)) {
       revision: 0, capture_id: "capture:" + index, source_clock: owner.sourceClock, clock_epoch: owner.clockEpoch,
       frame_epoch: owner.frameEpoch, frame: "Basalt-local-world-from-IMU-body-T_world_imu", units: "m",
       sensor_to_host_mapping: null, native_build: null, physical_up_qualification: null,
-      support_count: 8, persistent_ids: 8, pixel_bbox_area_ratio: 0.1,
+      support_count: Math.max(30, ids.length), persistent_ids: Math.max(30, ids.length), pixel_bbox_area_ratio: 0.1,
       source_valid: true, source_integrity_basis: "caller-declared-software-gates-not-native-capture-attestation",
       support_lost: false, synthetic_support_eligible: false, native_qualified_position: false, finite: true,
       graph_health: null, optimizer_health: null, maximum_consumed_imu_gap_ns: "5000000",
@@ -57,7 +57,12 @@ describe("experimental actual Basalt observer conditional source boundary", () =
       targetNs: (base + BigInt(150000000)).toString(), continuousLandmarks: 8 });
   });
   it("does not promote finite/converged zero-vision IMU propagation", () => {
-    const state = create(); for (let i = 0; i < 20; i++) expect(state.accept(fixture(i, [])).candidate).toBeNull();
+    const state = create(); for (let i = 0; i < 20; i++) {
+      const value = fixture(i, []); value.diagnosticOutput.support_count = value.diagnosticOutput.persistent_ids = 0;
+      value.diagnosticOutput.pixel_bbox_area_ratio = 0;
+      value.diagnosticOutput.source_support_observer.graph_before.source_observation_keys = value.diagnosticOutput.source_support_observer.graph_after.source_observation_keys = 0;
+      expect(state.accept(value).candidate).toBeNull();
+    }
     expect(state.snapshot().state).toBe("waiting");
   });
   it("does not promote new post-triangulation-only landmarks", () => {
@@ -78,7 +83,7 @@ describe("experimental actual Basalt observer conditional source boundary", () =
       const input = fixture(i, [0, 1, 2, 3]);
       for (const graph of [input.diagnosticOutput.source_support_observer.graph_before, input.diagnosticOutput.source_support_observer.graph_after]) {
         graph.observation_keys.push(...graph.observation_keys.map(row => ({ ...row, camera: 1 })));
-        graph.source_observation_keys = graph.associated_observation_keys = graph.source_retained_keys = graph.retained_keys = graph.active_observations = 8;
+        graph.associated_observation_keys = graph.source_retained_keys = graph.retained_keys = graph.active_observations = 8;
       }
       expect(state.accept(input).candidate).toBeNull();
       expect(state.snapshot().state).toBe("waiting");
@@ -87,6 +92,37 @@ describe("experimental actual Basalt observer conditional source boundary", () =
   it("does not turn a chain of disjoint pairwise supports into temporal landmark continuity", () => {
     const state = create(); const ranges = [[0, 15], [8, 23], [16, 31], [24, 39]];
     for (let i = 0; i < ranges.length; i++) expect(state.accept(fixture(i, Array.from({ length: 16 }, (_, n) => ranges[i][0] + n))).candidate).toBeNull();
+  });
+  it.each(["current-count", "persistent-count", "pixel-area"] as const)("never promotes a never-supported world with deficient %s", field => {
+    const state = create(); for (let i = 0; i < 10; i++) {
+      const value = fixture(i);
+      if (field === "current-count") {
+        value.diagnosticOutput.support_count = value.diagnosticOutput.persistent_ids = 29;
+        value.diagnosticOutput.source_support_observer.graph_before.source_observation_keys = value.diagnosticOutput.source_support_observer.graph_after.source_observation_keys = 29;
+      }
+      if (field === "persistent-count") value.diagnosticOutput.persistent_ids = 29;
+      if (field === "pixel-area") value.diagnosticOutput.pixel_bbox_area_ratio = 0.049999999;
+      // This is the original reactor's actual pre-support latch semantics.
+      expect(value.diagnosticOutput.support_lost).toBe(false);
+      expect(state.accept(value)).toMatchObject({ state: "waiting", candidate: null, reason: "original-current-visual-support-insufficient" });
+    }
+  });
+  it("preserves the inclusive original30/30/.05 boundary with mature graph/solver evidence", () => {
+    const state = create(); for (let i = 0; i < 4; i++) {
+      const value = fixture(i); value.diagnosticOutput.pixel_bbox_area_ratio = 0.05; state.accept(value);
+    }
+    expect(state.snapshot().state).toBe("conditional");
+  });
+  it("a low-support startup frame resets the whole qualifying lineage streak", () => {
+    const state = create(); for (let i = 0; i < 3; i++) state.accept(fixture(i));
+    const low = fixture(3); low.diagnosticOutput.persistent_ids = 0; expect(state.accept(low).state).toBe("waiting");
+    for (let i = 4; i < 7; i++) expect(state.accept(fixture(i)).candidate).toBeNull();
+    expect(state.accept(fixture(7)).state).toBe("conditional");
+  });
+  it("loses an existing candidate on low support even if the backend latch stays false", () => {
+    const state = ready(), value = fixture(4); value.diagnosticOutput.pixel_bbox_area_ratio = 0;
+    expect(state.accept(value)).toMatchObject({ state: "lost", candidate: null, resetRequired: true });
+    expect(state.accept(fixture(5)).state).toBe("lost");
   });
   it.each(["allowUnmeasuredExperimentalModel", "allowConfiguredGravityZUpAssumption"] as const)("requires explicit %s rather than default authority", key => {
     const state = createBasaltProviderState(owner, { ...declaration, [key]: false });
@@ -126,6 +162,10 @@ describe("experimental actual Basalt observer conditional source boundary", () =
     ["wrong expected target", v => { v.expectedTargetNs = "1"; }],
     ["wrong capture", v => { v.expectedCaptureId = "old"; }],
     ["source loss", v => { v.diagnosticOutput.support_lost = true; }],
+    ["missing support count", v => { delete (v.diagnosticOutput as Partial<typeof v.diagnosticOutput>).support_count; }],
+    ["fractional support count", v => { v.diagnosticOutput.support_count = 30.5; }],
+    ["persistent count exceeds current", v => { v.diagnosticOutput.persistent_ids = 31; }],
+    ["nonfinite pixel area", v => { v.diagnosticOutput.pixel_bbox_area_ratio = NaN; }],
     ["revision", v => { v.diagnosticOutput.revision = 1; }],
     ["observer revision", v => { v.diagnosticOutput.source_support_observer.source_emission_revision = 1; }],
     ["source epoch", v => { v.diagnosticOutput.clock_epoch = "other"; }],
