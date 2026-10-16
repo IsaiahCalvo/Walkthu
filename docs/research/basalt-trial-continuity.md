@@ -208,3 +208,25 @@ calibration, gate, scope, source data or default changes. Earlier failed phases
 remain separately charged and are not called artifact passes.
 
 Next plan: `/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-wrappers-v5.json`, SHA256 `d3b0d7162b3a0071d572d871d59fcc3fedf1284f7c6fca2f402f071b4562d5b0`.
+
+
+The next measured phase failed at417.523115376s because the 480 wrapper hit180s
+(180.690662432s including cleanup), while240 compiled successfully in174.178942335s
+and linked in4.766738225s. All source guards matched, cleanup was empty and OOM
+counters stayed zero. This confirms the90s wrapper ceiling was inadequate and
+180s remains too tight for one equivalent context build on this host; neither
+failure is reclassified as a pass or a numerical failure. Receipt
+`9e2fdcd0acf16f5b17cb75e717fb5d5c66cc41742334a5b6c5e636ddb038c0b5`
+and publication `ee7629fd9e68e21e855b577a4e89dd11268209271d77667f344a2483a699a7df`
+retain the exact failed phase. The completed240 module is a partial artifact,
+not yet actual-runtime-qualified. Its exact object/depfile/command/current-input
+hashes can be reused; the killed480 object cannot.
+
+The final480-only continuation permits300s for that one compiler, with the same
+900s/840s whole/execution watchdog and no new Eigen or bridge compilation. It
+relinks240 from its completed object and requires exact previous240 module bytes,
+then compiles/links480. All complete prior objects are independently guarded;
+all prior phases remain separately recorded. No source equation, calibration,
+source data, gate/default or runtime policy change.
+
+Next plan `/tmp/walkthu-basalt-solver-health-external/continuity-build-plan-final480-v6.json`, SHA256 `d6b3d3a42474af39660ef3d805d91e60d41da31e0063370f5bdb8785f859c2db`.

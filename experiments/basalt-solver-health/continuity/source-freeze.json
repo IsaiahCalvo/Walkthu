@@ -1,5 +1,5 @@
 {
-  "status": "wrapper90s-resource-timeout-retained; exactcompleted-bridges-reuse-and180s-wrapper-cap-pending",
+  "status": "240compiled-linked;480wrapper180s-timeout-retained;pendingremaining480-only300s-cap",
   "prior_exact_58_controls_source": "9aad8f7e / freeze5a1d70be",
   "files": [
     {
@@ -9,8 +9,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/build.py",
-      "bytes": 10583,
-      "sha256": "dca291ae473f3e5b29ddc06f029b1970d91ef9a10c4bab09a1aec42b66127b6c"
+      "bytes": 10918,
+      "sha256": "eb41f02fbb3ad607027beeedda10e378c5bbe5258fc3229cbb7d7fb6a7164fae"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/continuity_abi.h",
@@ -34,8 +34,8 @@
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_build.py",
-      "bytes": 14228,
-      "sha256": "d75e30a0b6e79582e68c48d729baa0c0deb501296539cb6dfc9ed9a82795b277"
+      "bytes": 16279,
+      "sha256": "ae4c6ee6366bd9c6e202023dd6ba7142f5d50f292971823f2f712be8d55006d7"
     },
     {
       "path": "experiments/basalt-solver-health/continuity/plan_replay.py",
@@ -122,6 +122,14 @@
     "actual_wrapper_elapsed_s": 90.80779734899988,
     "partial_wrapper_reused": false,
     "new_wrapper_cap_s": 180,
+    "numeric_or_gate_changes": false
+  },
+  "second_wrapper_timeout": {
+    "receipt_sha256": "9e2fdcd0acf16f5b17cb75e717fb5d5c66cc41742334a5b6c5e636ddb038c0b5",
+    "whole_elapsed_s": 417.52311537598143,
+    "compiled240_s": 174.17894233501283,
+    "partial480_reused": false,
+    "new_wrapper_cap_s": 300,
     "numeric_or_gate_changes": false
   }
 }

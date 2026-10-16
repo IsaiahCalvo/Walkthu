@@ -89,7 +89,7 @@ def main():
             if sha(folder/'wasm-estimator.o')!=reused['object']['sha256'] or sha(folder/'wasm-estimator.d')!=reused['depfile']['sha256']:raise ValueError('copied-completed-estimator-identity')
             r['steps']['estimator-reuse']={'status':'passed','origin':reused['receipt'],'object':reused['object'],'depfile':reused['depfile'],'original_compiler_command':reused['original_compiler_command'],'new_estimator_compile':False,'retrospective_original_header_admission':reused['retrospective_admission']}
             r['dependency_evidence']['estimator-reuse']=reused['dependency_sha256'];save()
-        for reused in plan.get('reuse_bridges',[]):
+        for reused in plan.get('reuse_bridges',[])+plan.get('reuse_wrappers',[]):
             name=reused['stage']+'-reuse';r['steps'][name]={'status':'pending'};save();watch.sample(name)
             for path,digest in reused['dependency_sha256'].items():
                 if known.get(path)!=digest or sha(path)!=digest:raise ValueError('reused-bridge-compiled-input-drift')
@@ -109,6 +109,9 @@ def main():
                     evidence[str(p)]=digest
                 if job['name']!='unaffected-config-header-preflight'and str(Path(plan['prepared'])/'include/basalt/vi_estimator/sqrt_keypoint_vio.h')not in evidence and job['name']=='estimator':raise ValueError('new-worker-header-not-used')
                 r['dependency_evidence'][job['name']]=evidence;save()
+            if job['name']=='tracking240-link'and plan.get('reuse_wrappers'):
+                if sha(folder/'tracking240/reactor.wasm')!=plan['reuse_wrappers'][0]['module']['sha256']:raise ValueError('reused-tracking-module-byte-difference')
+                r['tracking240_relink_byte_exact']=True;save()
             if job['name']=='baseline-exact-link':
                 if sha(folder/'baseline/reactor.wasm')!=plan['baseline_module']['sha256']:raise ValueError('original-mono-byte-difference')
                 r['baseline_byte_exact']=True;save()

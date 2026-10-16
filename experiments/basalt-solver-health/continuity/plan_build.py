@@ -20,7 +20,7 @@ def pin(path):
     p=Path(path).resolve()
     return {'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)}
 def main():
-    cli=argparse.ArgumentParser();cli.add_argument('--prepared',required=True,type=Path);cli.add_argument('--reuse-receipt',type=Path);cli.add_argument('--reuse-receipt-sha256');cli.add_argument('--reuse-bridges-receipt',type=Path);cli.add_argument('--reuse-bridges-receipt-sha256');cli.add_argument('--output',required=True,type=Path);args=cli.parse_args()
+    cli=argparse.ArgumentParser();cli.add_argument('--prepared',required=True,type=Path);cli.add_argument('--reuse-receipt',type=Path);cli.add_argument('--reuse-receipt-sha256');cli.add_argument('--reuse-bridges-receipt',type=Path);cli.add_argument('--reuse-bridges-receipt-sha256');cli.add_argument('--reuse-tracking-receipt',type=Path);cli.add_argument('--reuse-tracking-receipt-sha256');cli.add_argument('--output',required=True,type=Path);args=cli.parse_args()
     port=args.prepared.resolve()
     # These immutable successful declarations are not rerun or overwritten.
     receipt_path=MONO/'receipt.json'
@@ -90,7 +90,7 @@ def main():
             raise ValueError('exact-sealed-raster-declaration')
         profiles[label]['processing_identity']=f'tumvi-{raster["kind"]}-{dimension}x{dimension}-gray8-reexpand256-v1'
         definitions=[f'-DWALKTHU_GEOMETRIC_CALIBRATION_SHA256="{sha(calibration)}"',f'-DWALKTHU_GEOMETRIC_CONFIG_SHA256="{sha(config)}"',f'-DWALKTHU_GEOMETRIC_IMAGE_PROCESSING_IDENTITY="{profiles[label]["processing_identity"]}"']
-        compile_job(label+'-reactor',jobs['wasm-reactor'],'reactor.cpp',label+'-reactor',180,definitions)
+        compile_job(label+'-reactor',jobs['wasm-reactor'],'reactor.cpp',label+'-reactor',300,definitions)
         cmd=list(jobs['wasm-link'])
         mapping={str(OLD/'build/wasm-estimator.o'):'@BUILD@/wasm-estimator.o',str(OLD/'build/wasm-bridge.o'):'@BUILD@/wasm-bridge.o',str(OLD/'build/wasm-residual-bridge.o'):'@BUILD@/wasm-residual-bridge.o',str(MONO/'build/wasm-reactor.o'):'@BUILD@/'+label+'-reactor.o',str(MONO/'build/reactor.wasm'):'@BUILD@/'+label+'/reactor.wasm'}
         commands.append({'name':label+'-link','command':[mapping.get(v,v)for v in cmd],'cap_s':45})
@@ -124,6 +124,16 @@ def main():
             current={**known,**{str(p.resolve()):sha(p)for p in port.rglob('*')if p.is_file()}};evidence={str(p):sha(p)for p in paths}
             if any(current.get(path)!=digest for path,digest in evidence.items()):raise ValueError('full-reused-bridge-input-closure')
             reuse_bridges.append({'stage':stage_name,'basename':basename,'receipt':pin(args.reuse_bridges_receipt),'depfile':pin(dep),'object':pin(prior_folder/(basename+'.o')),'original_compiler_command':expected,'dependency_sha256':evidence});commands.remove(job)
+    reuse_wrappers=[]
+    if args.reuse_tracking_receipt is not None:
+        if not reuse_bridges or sha(args.reuse_tracking_receipt)!=args.reuse_tracking_receipt_sha256:raise ValueError('caller-completed-tracking-receipt')
+        prior=json.loads(args.reuse_tracking_receipt.read_text());prior_folder=args.reuse_tracking_receipt.resolve().parent;stage=prior['steps']['tracking240-reactor'];linked=prior['steps']['tracking240-link']
+        job=next(j for j in commands if j['name']=='tracking240-reactor');expected=[v.replace('@BUILD@',str(prior_folder))for v in job['command']]
+        if prior['status']!='failed'or prior['failure_reason']!='step-failed'or not prior['source_unchanged']or prior['remaining_owned']or not prior['steps']['exploratory480-reactor'].get('timed_out')or stage['status']!='passed'or stage['exit_code']!=0 or stage.get('timed_out')or stage['remaining_owned']or not stage['group_absent']or stage['command']!=expected or linked['status']!='passed'or linked['exit_code']!=0:raise ValueError('complete-tracking-only-remaining480-timeout')
+        dep=prior_folder/'tracking240-reactor.d';paths=[Path(v).resolve()for v in shlex.split(dep.read_text().replace('\\\n',' ').split(':',1)[1])]
+        current={**known,**{str(p.resolve()):sha(p)for p in port.rglob('*')if p.is_file()}};evidence={str(p):sha(p)for p in paths}
+        if any(current.get(path)!=digest for path,digest in evidence.items()):raise ValueError('full-reused-tracking-input-closure')
+        reuse_wrappers.append({'stage':'tracking240-reactor','basename':'tracking240-reactor','receipt':pin(args.reuse_tracking_receipt),'depfile':pin(dep),'object':pin(prior_folder/'tracking240-reactor.o'),'module':pin(prior_folder/'tracking240/reactor.wasm'),'original_compiler_command':expected,'dependency_sha256':evidence});commands.remove(job)
     if reuse is not None:
         # Entire remaining transitive closures are checked BEFORE any compile.
         preflights=[]
@@ -138,10 +148,12 @@ def main():
     sources.extend([pin(receipt_path),pin(old_plan),pin(debug_path),pin(HERE.parent/'run_trace.py'),pin(source),pin(ROOT/'basalt-original-native-raster-480/producer.py'),pin(ROOT/'basalt-original-native-raster-480/profiles.mjs')])
     for profile in profiles.values():sources.extend([profile['calibration'],profile['config'],profile['original_summary']])
     if reuse is not None:sources.extend([reuse['receipt'],reuse['depfile'],reuse['object']])
-    for reused in reuse_bridges:sources.extend([reused['receipt'],reused['depfile'],reused['object']])
+    for reused in reuse_bridges+reuse_wrappers:
+        sources.extend([reused['receipt'],reused['depfile'],reused['object']])
+        if 'module'in reused:sources.append(reused['module'])
     sources.extend(debug['sources']);sources.append(pin(ROOT/'basalt-runtime/source-pins.json'))
     tool_realpaths={str(cmd[0]):str(Path(cmd[0]).resolve())for cmd in [debug['sdk_command'],[debug['node']['path']],*[j['command']for j in commands]]}
     sources.extend(pin(p)for p in tool_realpaths.values())
-    plan={'schema':'basalt-trial-continuity-build-plan-v1','tool_realpaths':tool_realpaths,'status':'frozen-before-artifact-output','whole_cap_s':900,'execution_cap_s':840,'resource_guard':{'conservative_anon_shmem_kernel_limit_bytes':15*1024**3,'disk_reserve_bytes':512*1024**2,'sample_period_s':.5,'oom_counter_delta_allowed':0,'enforcement':'terminate-only-owned-stage-group; monitored-threshold-not-OS-quota'},'new_numeric_equations':False,'GT_read':False,'prepared':str(port),'known_sha256':known,'sources':sources,'commands':commands,'profiles':profiles,'baseline_module':actual['artifacts']['reactor.wasm'],'node':debug['node'],'host':debug['host'],'sdk_command':debug['sdk_command'],'cached_exclusions':exclusions,'original_header_closure':original_header_proof,'unaffected_WASM_objects':14,'heavy_estimator_compiles':0 if reuse else 1,'reuse_estimator':reuse,'reuse_bridges':reuse_bridges,'all_collector_class_definitions_recompiled':True,'replay_separate_budget_s':600,'replay_fixed_rows':1202}
+    plan={'schema':'basalt-trial-continuity-build-plan-v1','tool_realpaths':tool_realpaths,'status':'frozen-before-artifact-output','whole_cap_s':900,'execution_cap_s':840,'resource_guard':{'conservative_anon_shmem_kernel_limit_bytes':15*1024**3,'disk_reserve_bytes':512*1024**2,'sample_period_s':.5,'oom_counter_delta_allowed':0,'enforcement':'terminate-only-owned-stage-group; monitored-threshold-not-OS-quota'},'new_numeric_equations':False,'GT_read':False,'prepared':str(port),'known_sha256':known,'sources':sources,'commands':commands,'profiles':profiles,'baseline_module':actual['artifacts']['reactor.wasm'],'node':debug['node'],'host':debug['host'],'sdk_command':debug['sdk_command'],'cached_exclusions':exclusions,'original_header_closure':original_header_proof,'unaffected_WASM_objects':14,'heavy_estimator_compiles':0 if reuse else 1,'reuse_estimator':reuse,'reuse_bridges':reuse_bridges,'reuse_wrappers':reuse_wrappers,'all_collector_class_definitions_recompiled':True,'replay_separate_budget_s':600,'replay_fixed_rows':1202}
     args.output.write_text(json.dumps(plan,indent=2)+'\n');print(sha(args.output))
 if __name__=='__main__':main()
