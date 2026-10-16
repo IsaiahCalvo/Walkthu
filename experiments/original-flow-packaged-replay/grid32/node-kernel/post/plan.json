@@ -1,0 +1,205 @@
+{
+  "protocol": "walkthu-grid32-node-post-only-plan/v1",
+  "selection": "sealed Grid32 Node-only positive cases after whole failed303/305; no browser/UI qualification",
+  "sourcePublication": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/results/first/publication.json",
+    "bytes": 1057,
+    "sha256": "77812631ad8ceea576167845a0dcec719b1abf290509a64fc1714298e51b654c"
+  },
+  "sourceManifest": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-assets-0b20d6f1-0dff-429b-82a1-5cd307edc97d/assets/manifest.json",
+    "bytes": 13370,
+    "sha256": "08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1"
+  },
+  "artifacts": {
+    "frontend.wasm": {
+      "bytes": 3274979,
+      "sha256": "656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 4658684,
+      "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+      "mime": "application/wasm"
+    },
+    "calibration.json": {
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf",
+      "mime": "application/json"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    }
+  },
+  "context": {
+    "authority": "provided-TUMVI-room1-calibration-no-phone-authority",
+    "owner": {
+      "sourceClock": "TUMVI-author-common-nanoseconds",
+      "clockEpoch": "room1-author-export-1",
+      "frameEpoch": "original-flow-worker-first-origin-v1",
+      "worldEpoch": "public-original-flow-worker-world-v1",
+      "reactorHandle": 1,
+      "artifactSha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"
+    },
+    "declaration": {
+      "profileId": "provided-room1-DS240square-native-floor-nearest",
+      "profileRestartKey": "provided-calib:95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf:config:3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d:frontendGrid32:3a2f533a1b8bed90b74ecfd682088aa6a44997954e4e14236f326bc3172f4243",
+      "allowUnmeasuredExperimentalModel": true,
+      "allowConfiguredGravityZUpAssumption": true,
+      "lineagePolicy": "rolling-four-mature-sets-v1"
+    }
+  },
+  "fixSchedules": [
+    [
+      0,
+      50
+    ],
+    [
+      33,
+      100
+    ],
+    [
+      33,
+      150
+    ],
+    [
+      33,
+      200
+    ]
+  ],
+  "syntheticPageTapsPx": [
+    [
+      450,
+      500
+    ],
+    [
+      500,
+      500
+    ]
+  ],
+  "syntheticPageSizePx": [
+    1000,
+    1000
+  ],
+  "thresholdsUnchanged": {
+    "providerDistanceM": 0.5,
+    "pageDistancePx": 10
+  },
+  "inputs": {
+    "receipt": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/receipt.json",
+      "bytes": 425564,
+      "sha256": "8563fb786fe6f9d30aa8558ac56e413ea784d64194a790afb7a148e6c8acccac"
+    },
+    "browser": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/summary.json",
+      "bytes": 394873,
+      "sha256": "3b1ce39baecdc816e629eae0e2c994678d15692e8e9482f267b8f55156655f10"
+    }
+  },
+  "cases": {
+    "nominal": {
+      "queries": 201,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/nominal/raw.jsonl",
+        "bytes": 3165495,
+        "sha256": "99ecf7082ef33be05b5f06963b3fafd49888d390511feba1862493a8a9f4416f"
+      }
+    },
+    "prefix": {
+      "queries": 101,
+      "rows": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay-external/grid32-node-kernel-2484d7eb-79f4-4228-8535-17cae14c4d3b/kernel/prefix/raw.jsonl",
+        "bytes": 1450849,
+        "sha256": "0a727565aa56333755eee071cd268a8a60f5450026ef5451c6022e687787dbb4"
+      }
+    }
+  },
+  "GTRead": false,
+  "estimatorRerun": false,
+  "fixScheduleChosenWithoutOutputRows": true,
+  "savedRowsOpenedByThisPreparation": false,
+  "negativeCasesExcluded": "empty completed/rejected but runner disposal predicate failed; frozen2 unexecuted. No filling or replay.",
+  "futureVariantPolicy": "Node actual artifact/profile32; no browser or UI claim",
+  "evaluatorClosure": [
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator.ts",
+      "bytes": 12172,
+      "sha256": "2dbbf05d885d5ca4af05c1007cfe4afa5a2381aa8f5ae102fadcbf743828d68c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/LICENSE",
+      "bytes": 1075,
+      "sha256": "46a17444892465d56af7db7386058997728f6e7541bea03864195148601899e5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/fixtures.ts",
+      "bytes": 5361,
+      "sha256": "219b55d4b985136fba5347a86edaa73727ce13e9a17dfdaa4a3a85c1a3861435"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/evaluator.test.ts",
+      "bytes": 9138,
+      "sha256": "9fb913d3f66a98b5c061f2fe732b396284a1031f019d4dc37165ea18ca3393de"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/README.md",
+      "bytes": 3135,
+      "sha256": "ec827eb355de0b0cab90ac4937383718ddaa904c4b41980a579ae7ab384401f9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/plan.json",
+      "bytes": 4271,
+      "sha256": "b8b86d8c42091c252e47010c0bb0580227d8b50c371b348c8e8472a93addcbd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/run.py",
+      "bytes": 7158,
+      "sha256": "ddf92e51475a6d358d85f2493d9b82cee1326e1161f168be857800d3c3b960e9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/public-tracking-usability/cli.ts",
+      "bytes": 5260,
+      "sha256": "7c6e3411065cb8e4f4748fa3a911d881f54df6597785ae2ee35f690f04fcdc61"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/packages/shared/src/indoor/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "bytes": 18786,
+      "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+    }
+  ],
+  "esbuild": {
+    "path": "/workspace/scratch/indoor-runtime/node_modules/@esbuild/linux-x64/bin/esbuild",
+    "bytes": 11407472,
+    "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+  },
+  "node": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "bytes": 125989464,
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+  },
+  "entry": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/node-kernel/post/cli.ts",
+    "bytes": 6369,
+    "sha256": "2bac51137e9a62e814a0666430ba7fb49c165acad0d164d577d9220705725891"
+  },
+  "wholeCapSeconds": 60,
+  "NodeHeapMiB": 256
+}
