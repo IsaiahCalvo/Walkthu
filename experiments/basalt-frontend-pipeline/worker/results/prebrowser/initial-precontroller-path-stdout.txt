@@ -1,0 +1,1 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python: can't open file '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/wasi/stage.py': [Errno 2] No such file or directory

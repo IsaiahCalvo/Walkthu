@@ -1,0 +1,1 @@
+{"status": "passed", "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-e56f88f1-d449-4e05-b9ea-6b4d03b7ae6a", "post_receipt_wall_s": 13.360875190992374}

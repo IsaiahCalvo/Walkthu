@@ -1,0 +1,34 @@
+{
+  "assets-manifest.json": {
+    "bytes": 6593,
+    "sha256": "7922b89b94541ddc95e2d0e187a459297693fcae81398ddb1934faa258e644d3"
+  },
+  "assets-observation.json": {
+    "bytes": 1433,
+    "sha256": "acc81fe241cb6028dc018cb6d6925d3555a54c2e33a45642133801ae896bc4b7"
+  },
+  "assets-outer-stdout.txt": {
+    "bytes": 175,
+    "sha256": "ecec6193e6ab9631e542609485afa5c49d4206e10cecf29c92feb8e952aafcad"
+  },
+  "assets-receipt.json": {
+    "bytes": 1818,
+    "sha256": "bec842993788d2b3df3000d83385ba28e2ae2405ebb26bb1a6413d1ddb48cbbf"
+  },
+  "controls-receipt.json": {
+    "bytes": 1365,
+    "sha256": "2d5c4aede48468fbdcf3340f6949bdc8f4d2ac14ab9bc7454a113996a9fbfcb0"
+  },
+  "controls-stdout.txt": {
+    "bytes": 919,
+    "sha256": "299a81f221584a332ca4946fb57f66d73b0a062cd0f33889fea723281afe846f"
+  },
+  "initial-precontroller-path-failure.json": {
+    "bytes": 1431,
+    "sha256": "0ec281486dc26788ba7b46b704a1bb4c63bb8fe59a04aa7031438baa57acde28"
+  },
+  "initial-precontroller-path-stdout.txt": {
+    "bytes": 228,
+    "sha256": "9b9f2adb94b1369443acec5dc955623c624c545693025b67b65ab16a1f5e4931"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "exit_code": 0,
+  "wall_s": 6.529929301992524,
+  "whole_cap_s": 30,
+  "expected_controls": 11,
+  "source_pins": {
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/runtime.test.mjs": "8944aea30ec21c49f0db0e1e2272f0d6a0dd7f7b9755b5d2df29e5ce8f6f345d",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/page.test.cjs": "e4c3efd8bfd37d773eb296fa273200ba989fa40eaf380d8833f8e4d2188b03c3",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/runtime.mjs": "170c5b0cec5509b15e95796660d9d5f699118f5307ff8825234977648db151be",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/page.js": "a402b3249311fe6baa41955a2b2882ea8659f1d26d09a9fbf1ae74f61a34a89d",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/worker/pipeline.mjs": "9f101306df41f94f85a4e34136e57ba08273b931a70dac3a027230706b63d48b"
+  },
+  "source_unchanged": true,
+  "stdout_sha256": "299a81f221584a332ca4946fb57f66d73b0a062cd0f33889fea723281afe846f",
+  "output": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-final-controls-3894d93a-37c4-47e4-88a6-85a67f6b61db",
+  "authored_fake_endpoints_only": true,
+  "actual_WASM_or_browser_execution": false
+}

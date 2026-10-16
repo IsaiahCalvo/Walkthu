@@ -1,0 +1,19 @@
+✔ page has pulse from setup and observed final gap remains gated (55.832627ms)
+✔ late900ms reply rejects even before timer callback (179.145991ms)
+✔ actual frame1001 watchdog owns termination and pending rejection (194.887218ms)
+✔ successful frame carries real same-realm clock elapsed then disposal (269.907787ms)
+✔ real bounded fetch and one-frame result/trace transport (619.825154ms)
+✔ frame before init is terminal (9.83541ms)
+✔ dispose witnesses retirement and rejects later input (82.566488ms)
+✔ oversize pixel or header never reaches pipeline (27.47007ms)
+✔ one-flight violation terminally retires pending init (17.448371ms)
+✔ source hash mismatch fails before pipeline creation (13.116637ms)
+✔ trace overflow retires without a successful incomplete journal (9.246604ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5911.977047
