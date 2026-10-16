@@ -1,0 +1,32 @@
+{
+  "status": "failed",
+  "stage_cap_s": 180,
+  "safety_observer_cap_s": 188,
+  "contention": "Root reported heavy CPU quiet; other source/metadata activity is not globally isolated",
+  "source_commit": "dda62f4",
+  "freeze_sha256": "28312e6fc2f55fd1c20a6dc63dbef383074c55614874c1b64edda7a56b947b7f",
+  "subreaper": {
+    "linux_child_subreaper": true,
+    "owner_pid": 256781,
+    "historical_pid1_zombies_claimed": false
+  },
+  "pid": 256782,
+  "exit_code": 1,
+  "cleanup": {
+    "observed_owned_processes": 32,
+    "active_owned_processes_after_cleanup": 0
+  },
+  "adopted_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "group_absent": true,
+  "outer_stdout": {
+    "path": "/workspace/scratch/native-worker-vio-external/public-observer/observations/ef196b2b-8443-4a38-b63d-de164d6c060d/outer-stdout.txt",
+    "bytes": 1246,
+    "sha256": "ba0545d62be8ab749acc8ca7f34c834c66bcb44df0ddede5c60deb1f7cc7682b"
+  },
+  "complete_process_duration_s": 103.62379385498934
+}

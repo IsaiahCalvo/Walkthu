@@ -1,0 +1,77 @@
+{
+  "status": "failed-actual-attempt-with-conditional-software-candidates",
+  "files": [
+    {
+      "path": "asset-requests.json",
+      "bytes": 7433,
+      "sha256": "620201759e6e04179adb26062aca32a5bbc43764044ccac8801592c5500a1208"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 86664,
+      "sha256": "27ff6c8ea301218be93752a6db0e7a696107f8b9862442468826bc1e4df4aad5"
+    },
+    {
+      "path": "metadata-summary.json",
+      "bytes": 9741,
+      "sha256": "499d57302a62308c4f8238896f9150382dad28dd8c880fc797d9c65302b05a06"
+    },
+    {
+      "path": "node-stdout.txt",
+      "bytes": 31,
+      "sha256": "ffbf1ec622566d21ade79ffb0885d3543f49050182bea360e7230776334e9458"
+    },
+    {
+      "path": "observation.json",
+      "bytes": 1135,
+      "sha256": "1c9cccfbb7cf81dfd8a907ab0ac8b07c652a0473fd1128a670bc310e15cf630a"
+    },
+    {
+      "path": "outer-stdout.txt",
+      "bytes": 1246,
+      "sha256": "ba0545d62be8ab749acc8ca7f34c834c66bcb44df0ddede5c60deb1f7cc7682b"
+    },
+    {
+      "path": "outer.json",
+      "bytes": 1346,
+      "sha256": "5d3abc1a7d1774d294b68f9c146796ba5dd9a27c3f3dcbbb88dfe27b6cd1a90e"
+    },
+    {
+      "path": "phase-metadata.jsonl",
+      "bytes": 209508,
+      "sha256": "0715db1c0017fd5e974aedb3d2b84b7c0e6c8dee3321df7841dcd6959d8fe705"
+    },
+    {
+      "path": "report.md",
+      "bytes": 5480,
+      "sha256": "1c1de512e1608fff90df8a07c3beaba569da3401bd59104046d76fc104d7129e"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 64189,
+      "sha256": "28312e6fc2f55fd1c20a6dc63dbef383074c55614874c1b64edda7a56b947b7f"
+    },
+    {
+      "path": "supervisor-stdout.txt",
+      "bytes": 4212,
+      "sha256": "bfe97cf0048921fe7b159abcc0290cd7666ea44912369e552f46be1b49ebcd02"
+    },
+    {
+      "path": "supervisor.json",
+      "bytes": 5173,
+      "sha256": "9ea4f598036e92bce1cd1161ba49d709aeb2a93c1367dc7880153786d36400a4"
+    },
+    {
+      "path": "timing-analysis.json",
+      "bytes": 9084,
+      "sha256": "8991e4a1ae6dee49cd2832e60366eff20314623548089db887c807710b8b5e86"
+    },
+    {
+      "path": "trace-metadata.jsonl",
+      "bytes": 741833,
+      "sha256": "9a2cce88e02c3c1fcca9168d1f6183e610ccd713cdc2ffbaab8ce3b12623b728"
+    }
+  ],
+  "rawImagesFeaturesObserverPoseTruthRowsInGit": false,
+  "nativeQualifiedPositions": 0
+}

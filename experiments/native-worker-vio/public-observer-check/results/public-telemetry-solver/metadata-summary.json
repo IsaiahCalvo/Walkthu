@@ -1,0 +1,306 @@
+{
+  "status": "failed",
+  "method": "Post-exit descriptive metadata aggregation only. Whole JSON row objects were parsed; feature coordinates, positions, quaternions and IMU vectors were not used. No truth, fit, new candidate or source selection.",
+  "plannedTransactions": 184,
+  "uniquePlannedSourceIndices": 121,
+  "nativeQualifiedPositions": 0,
+  "cases": {
+    "nominal": {
+      "status": "failed",
+      "expectedFrames": 121,
+      "dispatchedFrames": 3,
+      "completedFrames": 2,
+      "retainedRows": 2,
+      "unknownBackendOutcomes": 1,
+      "conditionalCandidates": 0,
+      "firstConditionalIndex": null,
+      "lastConditionalIndex": null,
+      "conditionalSourceSpanMs": null,
+      "originalCurrentSupport": 0,
+      "firstOriginalCurrentSupportIndex": null,
+      "firstOptimizerAttemptIndex": null,
+      "firstNonemptyGraphBeforeIndex": null,
+      "firstNonemptyGraphAfterIndex": null,
+      "activeStatesHistogram": {
+        "1": 1,
+        "2": 1
+      },
+      "attemptedActiveStatesHistogram": {},
+      "solverOutcomes": {},
+      "supportCountRange": [
+        0,
+        49
+      ],
+      "persistentIdsRange": [
+        0,
+        0
+      ],
+      "bboxAreaRange": [
+        0,
+        0.5681390825187547
+      ],
+      "conditionalContinuousLandmarksRange": null,
+      "providerStates": {
+        "waiting": 2
+      },
+      "providerReasons": {
+        "optimizer-warmup": 2
+      },
+      "actualSourceSummary": {
+        "rows": 2,
+        "finiteEmissions": 2,
+        "metadataComplete": 2,
+        "sourceRejected": 0,
+        "originalCurrentSupport": 0,
+        "supportLost": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "conditionalCandidates": 0,
+        "firstConditionalIndex": null,
+        "lastConditionalIndex": null,
+        "providerStates": {
+          "waiting": 2,
+          "conditional": 0,
+          "lost": 0
+        },
+        "providerReasons": {
+          "optimizer-warmup": 2
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "primaryReason": "bridge-transaction-timeout-reset-required",
+      "cleanup": "passed",
+      "sourceGuards": "passed"
+    },
+    "prefix": {
+      "status": "failed",
+      "expectedFrames": 60,
+      "dispatchedFrames": 60,
+      "completedFrames": 60,
+      "retainedRows": 60,
+      "unknownBackendOutcomes": 0,
+      "conditionalCandidates": 26,
+      "firstConditionalIndex": 34,
+      "lastConditionalIndex": 59,
+      "conditionalSourceSpanMs": 1250.056052,
+      "originalCurrentSupport": 58,
+      "firstOriginalCurrentSupportIndex": 2,
+      "firstOptimizerAttemptIndex": 4,
+      "firstNonemptyGraphBeforeIndex": 29,
+      "firstNonemptyGraphAfterIndex": 28,
+      "activeStatesHistogram": {
+        "1": 1,
+        "2": 1,
+        "3": 56,
+        "4": 1,
+        "5": 1
+      },
+      "attemptedActiveStatesHistogram": {
+        "5": 1,
+        "3": 55
+      },
+      "solverOutcomes": {
+        "converged=true,terminated=true": 53,
+        "converged=false,terminated=false": 3
+      },
+      "supportCountRange": [
+        0,
+        49
+      ],
+      "persistentIdsRange": [
+        0,
+        49
+      ],
+      "bboxAreaRange": [
+        0,
+        0.5683483624975947
+      ],
+      "conditionalContinuousLandmarksRange": [
+        33,
+        34
+      ],
+      "providerStates": {
+        "waiting": 34,
+        "conditional": 26
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 25,
+        "optimizer-not-converged": 3,
+        "qualifying-current-graph-lineage": 2,
+        "experimental-current-source-candidate": 26
+      },
+      "actualSourceSummary": {
+        "rows": 60,
+        "finiteEmissions": 60,
+        "metadataComplete": 60,
+        "sourceRejected": 0,
+        "originalCurrentSupport": 58,
+        "supportLost": 0,
+        "optimizerAttempted": 56,
+        "optimizerConverged": 53,
+        "graphBeforeNonempty": 31,
+        "graphAfterNonempty": 32,
+        "maximumBeforeAssociatedIds": 34,
+        "maximumAfterAssociatedIds": 34,
+        "conditionalCandidates": 26,
+        "firstConditionalIndex": 34,
+        "lastConditionalIndex": 59,
+        "providerStates": {
+          "waiting": 34,
+          "conditional": 26,
+          "lost": 0
+        },
+        "providerReasons": {
+          "optimizer-warmup": 4,
+          "awaiting-continuous-existing-landmarks": 25,
+          "optimizer-not-converged": 3,
+          "qualifying-current-graph-lineage": 2,
+          "experimental-current-source-candidate": 26
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "primaryReason": "ui-heartbeat-delay",
+      "cleanup": "passed",
+      "sourceGuards": "passed"
+    },
+    "empty": {
+      "status": "passed",
+      "expectedFrames": 1,
+      "dispatchedFrames": 1,
+      "completedFrames": 1,
+      "retainedRows": 1,
+      "unknownBackendOutcomes": 0,
+      "conditionalCandidates": 0,
+      "firstConditionalIndex": null,
+      "lastConditionalIndex": null,
+      "conditionalSourceSpanMs": null,
+      "originalCurrentSupport": 0,
+      "firstOriginalCurrentSupportIndex": null,
+      "firstOptimizerAttemptIndex": null,
+      "firstNonemptyGraphBeforeIndex": null,
+      "firstNonemptyGraphAfterIndex": null,
+      "activeStatesHistogram": {},
+      "attemptedActiveStatesHistogram": {},
+      "solverOutcomes": {},
+      "supportCountRange": null,
+      "persistentIdsRange": null,
+      "bboxAreaRange": null,
+      "conditionalContinuousLandmarksRange": null,
+      "providerStates": {
+        "lost": 1
+      },
+      "providerReasons": {
+        "public-source-rejected": 1
+      },
+      "actualSourceSummary": {
+        "rows": 1,
+        "finiteEmissions": 0,
+        "metadataComplete": 0,
+        "sourceRejected": 1,
+        "originalCurrentSupport": 0,
+        "supportLost": 0,
+        "optimizerAttempted": 0,
+        "optimizerConverged": 0,
+        "graphBeforeNonempty": 0,
+        "graphAfterNonempty": 0,
+        "maximumBeforeAssociatedIds": 0,
+        "maximumAfterAssociatedIds": 0,
+        "conditionalCandidates": 0,
+        "firstConditionalIndex": null,
+        "lastConditionalIndex": null,
+        "providerStates": {
+          "waiting": 0,
+          "conditional": 0,
+          "lost": 1
+        },
+        "providerReasons": {
+          "public-source-rejected": 1
+        },
+        "nativeQualifiedPositions": 0
+      },
+      "primaryReason": null,
+      "cleanup": "passed",
+      "sourceGuards": "passed"
+    },
+    "frozen": {
+      "status": "failed",
+      "expectedFrames": 2,
+      "dispatchedFrames": 1,
+      "completedFrames": 0,
+      "retainedRows": 0,
+      "unknownBackendOutcomes": 1,
+      "conditionalCandidates": 0,
+      "firstConditionalIndex": null,
+      "lastConditionalIndex": null,
+      "conditionalSourceSpanMs": null,
+      "originalCurrentSupport": 0,
+      "firstOriginalCurrentSupportIndex": null,
+      "firstOptimizerAttemptIndex": null,
+      "firstNonemptyGraphBeforeIndex": null,
+      "firstNonemptyGraphAfterIndex": null,
+      "activeStatesHistogram": {},
+      "attemptedActiveStatesHistogram": {},
+      "solverOutcomes": {},
+      "supportCountRange": null,
+      "persistentIdsRange": null,
+      "bboxAreaRange": null,
+      "conditionalContinuousLandmarksRange": null,
+      "providerStates": {},
+      "providerReasons": {},
+      "actualSourceSummary": null,
+      "primaryReason": "bridge-transaction-timeout-reset-required",
+      "cleanup": "passed",
+      "sourceGuards": "passed"
+    }
+  },
+  "externalArtifacts": [
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/empty-input-identities.jsonl",
+      "bytes": 475,
+      "sha256": "8fe9b0fd149535a5afb6dfe232c4d90c64ef16c36a6bb53656ebf13d11c3b82a"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/empty-raw.jsonl",
+      "bytes": 481,
+      "sha256": "eba0a401a6995e177df0a54c2c1a40ffbe9c2b3bdeada95e9952117c418ce113"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/frozen-input-identities.jsonl",
+      "bytes": 475,
+      "sha256": "6b569695412366d03f6ab1b7f2775cee0710db5648acea071587f85329c54da3"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/nominal-input-identities.jsonl",
+      "bytes": 1425,
+      "sha256": "e6d9056a93d17a36d57a2987f639dd242df7e2e830ad2b5edcf7d9b3a1ca2120"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/nominal-raw.jsonl",
+      "bytes": 8474,
+      "sha256": "cc672b34dfa535c31ec472fa5b80b6351355ae3a67b3269162c2f13891411924"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/prefix-input-identities.jsonl",
+      "bytes": 28550,
+      "sha256": "3c746560598e49faf9a8ddb13ed1bb8bda93b9bd614e3342e89afd556cd6736a"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/public-observer/runs/834f9675-a82f-42e7-bd5e-f3ff7589f3c7/prefix-raw.jsonl",
+      "bytes": 556360,
+      "sha256": "033c196bf1c035f4d00438b1cca643b84033796f587485733b4539fb5e1d952a"
+    }
+  ],
+  "totals": {
+    "dispatched": 65,
+    "completed": 63,
+    "retainedRows": 63,
+    "unknownBackendOutcomes": 2,
+    "conditionalCandidates": 26,
+    "notDispatched": 119
+  }
+}
