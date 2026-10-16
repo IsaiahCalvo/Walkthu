@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE-only frozen proposal; all41controls/all63candidateframesUNRUN",
+  "status": "SOURCE-only negative host-retirement amendment UNRUN; prior41controlsPASS/63frameattemptFAILED, separatepost20exactpairsPASS retained",
   "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio",
   "sources": [
     {
@@ -112,8 +112,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/README.md",
-      "bytes": 1352,
-      "sha256": "ce4836a9a64ed68991d1cb73a08816eb0ed1d68f3bd4f528c767a2bf07fa6a8b",
+      "bytes": 1766,
+      "sha256": "7646a7e705a0efa5f1595cf4ce506d9d579a06ccfb23b7e8f94308eadce09ac4",
       "role": "selected-current-source-input"
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/browser.cjs",
-      "bytes": 17829,
-      "sha256": "2f08022720d7197b60a147b0d57b8fb4c4faf8ca2912737cb1084c9405dbbeb2",
+      "bytes": 18325,
+      "sha256": "0994b9f66e21f3c5e10dafbc2754a4c9edb16b9d2d1b52eb122d2e7011cde930",
       "role": "selected-current-source-input"
     },
     {
@@ -154,8 +154,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/entry.mjs",
-      "bytes": 7702,
-      "sha256": "228e9b60fcce4965efbd68d8c7a31a86cddd62924758802d6ea6bafd3e8c76cc",
+      "bytes": 8233,
+      "sha256": "1b7e7073da45389d81efa166561b6fc86f1c03327809cab5ef305ae32f4bd5b4",
       "role": "selected-current-source-input"
     },
     {
@@ -172,14 +172,14 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/lease.py",
-      "bytes": 6204,
-      "sha256": "1eb1256558468ca81626af0b11165aad7e97609a8871bfbd6181fea3e0f1e20e",
+      "bytes": 6285,
+      "sha256": "d7664dbc1c7b489b2b0e2505f745c0fa8b806cc1e3fca9af2d139cc70de010b7",
       "role": "selected-current-source-input"
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/pipeline.mjs",
-      "bytes": 6366,
-      "sha256": "42f492510d5066e50fa1a85dbc931fa6c47170db854bd59d18b7eaa02baca620",
+      "bytes": 6495,
+      "sha256": "4a7ccdb41705ab887bbb9292d282a7e3b97a469afb872e91b7e5b7c370c3bee8",
       "role": "selected-current-source-input"
     },
     {
@@ -190,8 +190,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/protocol.md",
-      "bytes": 10185,
-      "sha256": "afd1fd9506edf3afbb70dd2de4a3ff536948757459ce336cc135bdf260e9b005",
+      "bytes": 10971,
+      "sha256": "d2191c2fb077cbc8bf9e595019e240918cf2cf97dc59e0b4d572029100f29b85",
       "role": "selected-current-source-input"
     },
     {
@@ -208,8 +208,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/supervise.py",
-      "bytes": 7994,
-      "sha256": "9c842560a693b4c472a93f0145dbd930f096326d05336ccb69ad6f1cfec4f340",
+      "bytes": 8480,
+      "sha256": "d47c0124acd7cf41d2ee02eb1046187ac9811684edf9edfd4155a176e506fa4e",
       "role": "selected-current-source-input"
     },
     {
@@ -295,6 +295,72 @@
       "role": "selected-current-source-input",
       "bytes": 15359,
       "sha256": "cec3b129cbc7d8a7ecf4e1188076ff0e2359723bdadbfddc77fcc15663e4edda"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 1407,
+      "sha256": "bf14fc1691df56e1cc8048a471ef3175054ea6591f6e790d8eaa317548d2bda0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/retirement.test.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 2418,
+      "sha256": "403979af93f300eef074c631bc8ce9a4492b8a253be151b9d95e5e247f9ad8ef"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/negative-retirement-plan.md",
+      "role": "selected-current-source-input",
+      "bytes": 3387,
+      "sha256": "5a119ff14a863da2a4c956aa4b2aa24ce4dfac3ecc80ee294cdd0e6d860196b4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/post_compare.py",
+      "role": "selected-current-source-input",
+      "bytes": 3714,
+      "sha256": "d91e89df96fb14e89dcc30419866e63ffd5736d90fe971b5384830660c7e6201"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/entry.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 7702,
+      "sha256": "228e9b60fcce4965efbd68d8c7a31a86cddd62924758802d6ea6bafd3e8c76cc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/protocol.md",
+      "role": "selected-current-source-input",
+      "bytes": 10185,
+      "sha256": "afd1fd9506edf3afbb70dd2de4a3ff536948757459ce336cc135bdf260e9b005"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/browser.cjs",
+      "role": "selected-current-source-input",
+      "bytes": 17829,
+      "sha256": "2f08022720d7197b60a147b0d57b8fb4c4faf8ca2912737cb1084c9405dbbeb2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/supervise.py",
+      "role": "selected-current-source-input",
+      "bytes": 7994,
+      "sha256": "9c842560a693b4c472a93f0145dbd930f096326d05336ccb69ad6f1cfec4f340"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/lease.py",
+      "role": "selected-current-source-input",
+      "bytes": 6204,
+      "sha256": "1eb1256558468ca81626af0b11165aad7e97609a8871bfbd6181fea3e0f1e20e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/pipeline.mjs",
+      "role": "selected-current-source-input",
+      "bytes": 6366,
+      "sha256": "42f492510d5066e50fa1a85dbc931fa6c47170db854bd59d18b7eaa02baca620"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio/history/first-1b1b0f19/source-pins.json",
+      "role": "selected-current-source-input",
+      "bytes": 15796,
+      "sha256": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f"
     }
   ],
   "runtimeArtifacts": [
@@ -334,7 +400,8 @@
     "all_browser_cases_whole_s": 120,
     "cleanup_reserve_s": 4,
     "disk_bytes": 134217728,
-    "per_file_hard_bytes": 16777216
+    "per_file_hard_bytes": 16777216,
+    "negative_browser_whole_s": 60
   },
   "dataset_archive_sha256": "20354392eab5cc82c9770ed29cf0130c5acce0db54a257571499008fb34c398f",
   "source_image_leaf_policy": "per-frame current-artifact hash before/after decode; exact prefix source+transformed hashes; not historically leaf-pre-attested",
@@ -344,5 +411,12 @@
   "source_previous_worker_result": "a126de6/902b02ff3525efd0085b94e172fa4df8786b1d0f6bcc2eb461128501d42d9d7c",
   "tool_limit": "Selected tool fingerprint inherited; no complete OS/Chromium/OpenCV ABI or library closure attestation. All declared hashes checked only at leased execution.",
   "previous_unexecuted_source_freeze_sha256": "cec3b129cbc7d8a7ecf4e1188076ff0e2359723bdadbfddc77fcc15663e4edda",
-  "controls_expected": 41
+  "controls_expected": 41,
+  "negative_controls_expected": 4,
+  "negative_fixed_cases": {
+    "empty": 1,
+    "frozen": 2
+  },
+  "previous_actual_source_freeze_sha256": "1b1b0f1914a2af207367ea08ee60f775861c89d5daee7a325ecc4655a0a7e51f",
+  "original_result_manifest_sha256": "557de80b23eb566f208e304f9180b6313c33601e152609f6d1051853d71f6910"
 }

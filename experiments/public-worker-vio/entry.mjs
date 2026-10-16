@@ -1,7 +1,7 @@
 // Original MIT iframe transport only. NO tracker/identity/decode/kernel imports on this main thread.
 export async function createEndpoint({ hostSource, workerFrontendSource, imuContractSource, bridgeSource, moduleBase64, files, sessionId, epoch, caseName, onDiagnostic }) {
   if (!sessionId.startsWith('public-room1-') || epoch !== 'room1-author-export-1' || typeof onDiagnostic !== 'function') throw Error('public-probe-only');
-  let transaction = null, traceCount = 0, retired = false, pending = null, next = 0, lastRpcClock = null;
+  let transaction = null, traceCount = 0, retired = false, pending = null, next = 0, lastRpcClock = null, retirementWitness = null;
   const trace = (stage, fields = {}) => { traceCount++; parent.postMessage(JSON.stringify({ kind: 'probe-trace-v1',
     event: { case: caseName, stage, transaction, rpc: null, action: null, status: null, realm: 'iframe',
       nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields } }), '*'); };
@@ -88,13 +88,17 @@ export async function createEndpoint({ hostSource, workerFrontendSource, imuCont
     addEventListener('message', listener);
     return { totals,
       flushTrace() {
-        if (!retired || worker.onmessage !== null || worker.onerror !== null) throw Error('trace-producers-not-quiescent');
+        if (!retirementWitness || !retired || worker.onmessage !== null || worker.onerror !== null) throw Error('trace-producers-not-quiescent');
         parent.postMessage(JSON.stringify({ kind: 'probe-trace-footer-v1', traceCount }), '*');
       },
       retire() { removeEventListener('message', listener); receiver.close(); close(); },
       async dispose() {
         removeEventListener('message', listener); receiver.close();
-        try { if (!retired) await rpc('dispose', {}); } finally { close(); }
+        try { if (!retired) {
+          const out = await rpc('dispose', {});
+          if (out.disposed !== true || !out.hostRetirement || out.hostRetirement.workerTerminationRequired !== true || out.hostRetirement.poisonedAbiReentry !== false || out.hostRetirement.nativeQualified !== false || !['disposed', 'poisoned'].includes(out.hostRetirement.afterState)) throw Error('host-retirement-witness-required');
+          retirementWitness = Object.freeze({ ...out.hostRetirement }); totals.hostRetirement = retirementWitness;
+        } } finally { close(); }
       }
     };
   } catch (error) { close(); throw error; }

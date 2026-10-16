@@ -18,9 +18,9 @@ def main():
     started = time.monotonic()
     sys.dont_write_bytecode = True
     action, frozen = sys.argv[1:]
-    if action not in ('controls', 'browser'):
+    if action not in ('controls', 'browser', 'negative-controls', 'negative-browser'):
         raise ValueError('fixed-action')
-    cap = 120 if action == 'browser' else 20
+    cap = 120 if action == 'browser' else 60 if action == 'negative-browser' else 20
     run_id = str(uuid.uuid4())
     folder, inner = ROOT / 'leases' / run_id, ROOT / 'runs' / run_id
     if any(p.is_symlink() for p in [folder, *folder.parents]):

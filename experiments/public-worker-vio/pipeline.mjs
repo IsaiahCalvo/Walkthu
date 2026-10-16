@@ -1,12 +1,13 @@
 // MIT adapter; actual canonical frontend and unchanged compiled reactor. Dataset-only authority.
 import { VisualFeatureTracker } from '../visual-features/tracker.js';
 import { FeatureObservationAdapter } from '../visual-features/feature-observations.js';
+import { retireReactor } from './retirement.mjs';
 export const SCOPE = Object.freeze({ source_clock: 'TUMVI-author-common-nanoseconds', clock_epoch: 'room1-author-export-1', frame_epoch: 'room1-first-origin-v1' });
 export async function create(payload, trace) {
   if (payload.authority !== 'provided-TUMVI-room1-calibration-no-phone-authority' || !payload.sessionId.startsWith('public-room1-') || payload.epoch !== SCOPE.clock_epoch) throw Error('public-source-authority');
   const {sessionId,epoch,module,files}=payload;
   const session=await globalThis.WalkthuBasaltReactor.create({module,files});
-  let handle=null,busy=false,closed=false,callId=0,transaction=null,origin=null,previousPixels=null,lastSource=null,previousEmission=null;
+  let handle=null,busy=false,closed=false,callId=0,transaction=null,origin=null,previousPixels=null,lastSource=null,previousEmission=null,sourceRejected=false;
   const call=command=>{const rpc=callId++;trace('kernel-call-begin',{transaction,rpc,action:command.action});const v=session.call(command);trace('kernel-call-end',{transaction,rpc,action:command.action,status:v.status});return v};
   const created=call({action:'create',mode:'mono',qualification:'unqualified-source',...SCOPE});
   if(created.status!=='created')throw Error('public-reactor-create');handle=created.handle;
@@ -30,7 +31,7 @@ export async function create(payload, trace) {
       const sourceValid=packet.provenance!==null&&!empty&&!repeat;
       const camera=command({action:'camera',source_ns:frame.sourceClock.value,capture_id:frame.readbackId,observations:[features],source_valid:sourceValid});
       let output=null;
-      if(!sourceValid){if(camera.status!=='invalid'||camera.reason!=='source-failure-reset-required')throw Error('public-negative-source-gate');closed=true}
+      if(!sourceValid){if(camera.status!=='invalid'||camera.reason!=='source-failure-reset-required')throw Error('public-negative-source-gate');sourceRejected=true;closed=true}
       else{if(camera.status!=='accepted-camera')throw Error('public-camera-rejected');output=command({action:'pump'});if(output.status!=='emitted'||output.native_qualified_position!==false||output.metric_pose!==null||output.diagnostic_output?.synthetic_support_eligible!==false||output.diagnostic_output?.native_qualified_position!==false)throw Error('public-emission-contract');trace('pump-emitted',{transaction,status:output.status})}
       const watermark=output?.consumed_imu_ns==null?null:BigInt(output.consumed_imu_ns);
       let integrityValid=true;
@@ -45,6 +46,6 @@ export async function create(payload, trace) {
         externalOnly:{source_ns:frame.sourceClock.value,source_camera_index:frame.ordinal,available_source_ns:available,adapter_ingested_through_ns:records.at(-1).sourceClock.value,features,frontend_state:result.state,frontend_reason:result.reason,source_valid:sourceValid,empty,repeat,camera_status:camera.status,output:output?.diagnostic_output??null}};
     }catch(error){closed=true;throw error}finally{busy=false}
   }
-  function dispose(){if(busy)throw Error('public-pipeline-busy');try{if(!closed)command({action:'finish'});if(handle!==null)command({action:'destroy'})}finally{closed=true;session.dispose()}return{disposed:true}}
+  function dispose(){if(busy)throw Error('public-pipeline-busy');try{const hostRetirement=retireReactor(session,{expectedSourceRejection:sourceRejected,finish:()=>command({action:'finish'})});return{disposed:true,hostRetirement}}finally{closed=true}}
   return Object.freeze({process,dispose});
 }

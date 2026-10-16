@@ -5,6 +5,7 @@ const { createLedger } = require('./trace.cjs');
 const { runIndependentCases } = require('./cases.cjs');
 const { open: openStream, counts } = require('./stream.cjs');
 const HERE = __dirname;
+const selectedCounts = process.argv[4] === 'negative-only' ? Object.freeze({ empty: 1, frozen: 2 }) : process.argv[4] === undefined ? counts : (() => { throw Error('fixed-case-selection'); })();
 if (HERE !== '/workspace/scratch/indoor-go-webview-vio-bridge/experiments/public-worker-vio') throw Error('reviewed-isolated-execution-tree-required');
 const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 function read(file, cap) {
@@ -23,8 +24,8 @@ async function main() {
   if (!folder || !path.resolve(folder).startsWith('/workspace/scratch/public-worker-vio-external/runs/')) throw Error('supervised-fresh-output-required');
   const receiptPath = path.join(folder, 'browser.json');
   if (fs.existsSync(receiptPath)) throw Error('fresh-browser-receipt-required');
-  const result = { status: 'pending', cases: Object.fromEntries(Object.entries(counts).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n }])),
-    expectedFrames: 63, groundTruthRead: false, sourceRole: 'unqualified-source', prefixComparison: { status: 'not-executed', expected: 20 }, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
+  const result = { status: 'pending', cases: Object.fromEntries(Object.entries(selectedCounts).map(([k, n]) => [k, { status: 'not-executed', expectedFrames: n }])),
+    expectedFrames: Object.values(selectedCounts).reduce((a, b) => a + b, 0), groundTruthRead: false, sourceRole: 'unqualified-source', prefixComparison: { status: 'not-executed', expected: 20 }, nativeQualifiedPositions: 0, runtime: 'Chromium-simulated-WebView-string-channel-not-physical-WKWebView' };
   const save = () => fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2) + '\n'); save();
   let browser, context, stream, pins, activeCase = null, requests = 0; const errors = [];
   const ledger = createLedger(), tracePath = path.join(folder, 'trace.jsonl');
@@ -57,7 +58,7 @@ async function main() {
     browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disk-cache-size=1048576', '--media-cache-size=1048576'] });
     result.browserVersion = browser.version();
     const allPassed = await runIndependentCases({
-      names: ['nominal', 'prefix', 'empty', 'frozen'],
+      names: Object.keys(selectedCounts),
       record(name, value) { Object.assign(result.cases[name], value); save(); },
       async run(name) {
       activeCase = name;
@@ -152,7 +153,7 @@ async function main() {
           setPhase('cleanup'); clearTimeout(timer); if (heartbeat !== null) clearInterval(heartbeat); sender?.close();
           try {
             if (endpoint) {
-              try { await endpoint.dispose(); } finally {
+              try { await endpoint.dispose(); returnedAggregate.hostRetirement = endpoint.totals.hostRetirement; } finally {
                 await new Promise((resolve, reject) => {
                   const footerTimer = setTimeout(() => reject(Error('trace-footer-timeout')), 900);
                   footerResolve = () => { clearTimeout(footerTimer); resolve(); };
@@ -164,7 +165,7 @@ async function main() {
           } finally {
             try { const flushed = await barrier.sealAndDrain();
               returnedAggregate.traceFlush = { ...flushed, iframeTraceCount, footerAcknowledged };
-              returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0;
+              returnedAggregate.cleanupWitness = footerAcknowledged && flushed.pending === 0 && returnedAggregate.hostRetirement?.workerTerminationRequired === true;
             } finally {
               if (onmessage) removeEventListener('message', onmessage); iframe.remove();
               returnedAggregate.iframeRemoved = !iframe.isConnected;
@@ -196,7 +197,7 @@ async function main() {
     });
     result.networkRequests = requests; result.pageErrors = errors;
     if (requests || errors.length || traceFailure) throw Error('offline-page-or-trace-integrity'); verify(pins);
-    result.prefixComparison = require('./compare.cjs').compare(folder);
+    result.prefixComparison = selectedCounts.nominal ? require('./compare.cjs').compare(folder) : { status: 'not-applicable-negative-only', passed: true, noNewPrefixComparison: true };
     result.status = allPassed && result.prefixComparison.passed ? 'passed' : 'failed';
     if (!allPassed || !result.prefixComparison.passed) result.reason = 'one-or-more-fixed-cases-failed';
   } catch (error) { result.status = 'failed'; result.reason = String(error.message || error).slice(0, 400);
