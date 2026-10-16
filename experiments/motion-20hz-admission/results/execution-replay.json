@@ -1,0 +1,58 @@
+{
+  "status": "failed",
+  "passed": false,
+  "phase": "replay",
+  "native_qualified_positions": 0,
+  "source_freeze_sha256": "1135766a1fe49381d3afe18d4b3b0280e018d49e37a89c71d3fe830a038b0a9e",
+  "controls_receipt_sha256": "9fcea37d5ac4b0c67b1869e3690bc4f8ba325e511de3d36f9acb3c9e5e7ede17",
+  "failure_type": "RuntimeError",
+  "failure": "Inclusive command cap exceeded",
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/capped_entry.py",
+        "replay"
+      ],
+      "label": "replay",
+      "exit_code": -15,
+      "actual_exit_code": -15,
+      "timed_out": true,
+      "wall_s": 238.1735719290009,
+      "status": "failed",
+      "artifacts_before": {
+        "bytes": 41398,
+        "files": 15,
+        "free_bytes": 14897041408
+      },
+      "declared_inclusive_command_cap_s": 236.87117687800492,
+      "pid": 209575,
+      "process_group": 209575,
+      "process_group_final_kill_attempted": true,
+      "active_group_members_after_cleanup": 0,
+      "cleanup": {
+        "observed_owned_processes": 1,
+        "active_owned_processes_after_cleanup": 0,
+        "linux_subreaper_enabled": true
+      },
+      "owned_processes": [
+        [
+          209575,
+          11997959
+        ]
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 151003171,
+        "files": 29,
+        "free_bytes": 14678237184
+      },
+      "within_inclusive_command_cap": false
+    }
+  ],
+  "cumulative_wall_s": 238.5195671239926,
+  "within_budget": true,
+  "no_child_running": true,
+  "budget_ledger": "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/results/budget-replay.json",
+  "budget_ledger_sha256": "c2f80ae3bb0838b9fb61f185668cddba1dbc53b50a3e89b87c3c3ca7084d54f8"
+}

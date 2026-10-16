@@ -1,0 +1,30 @@
+{
+  "status": "prepared-not-executed",
+  "cwd": "/workspace/scratch/motion-20hz-admission",
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/completion_supervise.py"
+  ],
+  "completion_freeze_sha256": "fd1b70af10da4d8ba513afa9970d189e1d3318710eb34b9884a1ceef54b96f9d",
+  "original_source_freeze_sha256": "1135766a1fe49381d3afe18d4b3b0280e018d49e37a89c71d3fe830a038b0a9e",
+  "prior_failed_actual_cost_s": 238.5195671239926,
+  "cumulative_ceiling_s": 600,
+  "maximum_new_wall_s": 361.4804328760074,
+  "reuse_subject_predictions": [
+    "S024",
+    "S025"
+  ],
+  "duplicate_interrupted_prediction_subjects": [
+    "S026"
+  ],
+  "first_prediction_subjects": [
+    "S027"
+  ],
+  "supplemental_authored_tests": 9,
+  "supplemental_test_child_cap_s": 20,
+  "labels_opened_only_after_all_four_predictions_complete": true,
+  "private_rows_allowed": false
+}

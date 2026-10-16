@@ -87,3 +87,62 @@ clears its window but cannot rewind raw time/index or consume a new raw-clock
 entry. Ninth distinct raw scope still seals UNKNOWN; it is never silently evicted
 or recreated. This is source/coverage hardening, not held-out tuning. All24unit
 checks and21controls remain unrun until independent ACK and parent CPU release.
+
+## Actual controls and interrupted public replay
+
+The final independent source review873b96784418dd6370e9e750f0ef4895fa6c3565fe1173c71e1b9b54fe7f8fd9
+passed35 static/hash/AST checks at7b60f62. Under the subsequent exclusive CPU
+lease, all24 authored tests and21 fixed controls actually passed. Their complete
+supervised cost was4.411955824994948s/60s, both children exited0, with zero live
+owned descendants or process-group members after cleanup. Periodic hand and
+walk-like inputs deliberately remain indistinguishable and both activate: this
+is a retained negative result, not a walking qualification.
+
+The controls also expose actual failure modes: the authored18Hz point-sampled
+signal activates all81 complete20Hz windows (both genuine-authored and derived
+profiles), while the50Hz profile labels those81 windows stationary-candidate.
+The abrupt DC step produces31 locomotion-candidate windows in each profile.
+Neither temporal binning nor the unchanged autocorrelation rule proves
+anti-alias filtering, physical stationarity or walking. These counterexamples
+must remain negative qualification evidence, even though execution tests pass.
+
+The public replay FAILED. The child was terminated with actual exit-15 after
+238.1735719290009s, exceeding its declared inclusive236.87117687800492s command
+cap. Complete supervision/cleanup cost238.5195671239926s/240s; the overall budget
+was respected and no children remained. This does not become a replay pass.
+Only S024 and S025 finished prediction checkpoints. S026 has partial external
+files and no serialized candidate state; S027 did not start. The saved public
+aggregate remains pending with predictions_complete_before_label_access=false.
+No labels or20Hz per-label performance were accessed, and no scoring ran. Exact
+interrupted sample/operation is unknown; the proven phase is prediction before
+the all-subject label-isolation boundary. Original receipts and partial files
+are retained unchanged, and no restart occurred in the original240s experiment.
+
+The two complete subjects preserve actual20ms raw intervals, derived40/60ms
+retained intervals, source gaps and source-domain availability separately.
+These are input/processing diagnostics, not native20Hz phone or tracking results.
+A separately reviewed completion must reuse both completed predictions, charge
+the original failed cost, and explicitly label any restarted S026 processing as
+duplicate interrupted work. No private attachment rows have been accessed.
+
+The prepared additive completion has a600s cumulative ceiling including the
+original238.519567s failure; maximum new measured time361.480433s includes
+admission, ten authored checkpoint tests, missing predictions, all scoring,
+hashes and cleanup. The original256MiB active-output bound is retained. A new
+explicit512MiB combined history+completion bound accounts for all preserved
+partials without eviction. Its new source/plan requires independent review and
+a separate CPU lease. No completion tests, imports, labels or replay have run.
+
+Pre-execution review caught that the shared process helper's OS file limit is
+128MiB; direct completion children would have bypassed the promised32MiB limit.
+A new fixed launcher now explicitly narrows file/core limits before either
+child. One of the ten authored completion checks asserts those actual inherited
+limits. Earlier completion freezes/plans are preserved. Supplemental checks use
+a separate non-test-glob file, keeping original24-test discovery unchanged.
+
+Final completion source review8eb08efbe650d8e415f97022762e74ec46c4494d05699eef4b344cf8dd16a616
+passed38 static checks at completion-freeze3fd7b97f and plan3657b0d1.
+It did not execute imports, checks, candidates, labels or large hashes. The exact
+prepared command is `PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/rgbd-odometry-venv/bin/python experiments/motion-20hz-admission/completion_supervise.py`
+from the isolated lane checkout. Source review is complete; execution remains
+held pending the parent's next exclusive CPU release.

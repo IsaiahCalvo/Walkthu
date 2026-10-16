@@ -1,0 +1,61 @@
+{
+  "budget_s": 240,
+  "attempts": [
+    {
+      "attempt_id": "9c79dfab21c74bf4a81ed6862025de66",
+      "status": "failed",
+      "wall_s": 238.5195671239926,
+      "parent_pid": 209574,
+      "started_utc": "2026-10-16T11:16:14.901404+00:00",
+      "started_monotonic_s": 119979.395498372,
+      "deadline_monotonic_s": 120219.395498372,
+      "boot_id": "9c3362ef-75c0-4eee-8b5f-9257a1a415e4",
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/rgbd-odometry-venv/bin/python",
+            "/workspace/scratch/motion-20hz-admission/experiments/motion-20hz-admission/capped_entry.py",
+            "replay"
+          ],
+          "label": "replay",
+          "exit_code": -15,
+          "actual_exit_code": -15,
+          "timed_out": true,
+          "wall_s": 238.1735719290009,
+          "status": "failed",
+          "artifacts_before": {
+            "bytes": 41398,
+            "files": 15,
+            "free_bytes": 14897041408
+          },
+          "declared_inclusive_command_cap_s": 236.87117687800492,
+          "pid": 209575,
+          "process_group": 209575,
+          "process_group_final_kill_attempted": true,
+          "active_group_members_after_cleanup": 0,
+          "cleanup": {
+            "observed_owned_processes": 1,
+            "active_owned_processes_after_cleanup": 0,
+            "linux_subreaper_enabled": true
+          },
+          "owned_processes": [
+            [
+              209575,
+              11997959
+            ]
+          ],
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "artifacts_after": {
+            "bytes": 151003171,
+            "files": 29,
+            "free_bytes": 14678237184
+          },
+          "within_inclusive_command_cap": false
+        }
+      ],
+      "no_child_running": true,
+      "cumulative_wall_s": 238.5195671239926,
+      "within_budget": true
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "status": "pending",
+  "passed": false,
+  "predictions_complete_before_label_access": false,
+  "subjects": {
+    "S024": {
+      "raw_rows": 170534,
+      "invalid_source_rows": 0,
+      "evaluation_slots": 34096,
+      "evaluation_slot_sha256": "1e10663551e42066558e51917d3ee923bf195872977331e6876ce34f63d822d9",
+      "source_gap_count": 13,
+      "source_gap_delta_sum_ns": 28580000000,
+      "source_nonincreasing_intervals": 0,
+      "source_clock_span_ns": 3438980000000,
+      "adapter_reset_reasons": {
+        "original50": {},
+        "timebin50": {},
+        "retained20": {
+          "new_source_or_adapter_segment": 1,
+          "raw_source_gap": 13
+        }
+      },
+      "observed_source_intervals_ns": {
+        "20000000": 170520
+      },
+      "retained20_observed_raw_intervals_ns": {
+        "40000000": 34105,
+        "60000000": 34096
+      },
+      "retained20_available_minus_schedule_ns": {
+        "0": 34110,
+        "10000000": 34105
+      },
+      "retained20_available_minus_selected_raw_ns": {
+        "0": 34110,
+        "20000000": 34105
+      },
+      "methods": {
+        "original50": {
+          "outputs": 34102,
+          "all_output_states": {
+            "unknown": 3129,
+            "stationary_candidate": 9782,
+            "locomotion_candidate": 21191
+          },
+          "all_reasons": {
+            "insufficient_past_window": 443,
+            "ambiguous_motion": 2686,
+            "low_magnitude_variation": 9782,
+            "periodic_dynamic_magnitude": 21191
+          },
+          "file_bytes": 13470622,
+          "sha256": "1b89646bbb585b9657995bfc19b70235e19d3480ff4fa34c24eed903ec76276f"
+        },
+        "timebin50": {
+          "outputs": 34110,
+          "all_output_states": {
+            "unknown": 3138,
+            "stationary_candidate": 9782,
+            "locomotion_candidate": 21190
+          },
+          "all_reasons": {
+            "new_source_context": 1,
+            "insufficient_past_window": 440,
+            "source_gap": 13,
+            "ambiguous_motion": 2684,
+            "low_magnitude_variation": 9782,
+            "periodic_dynamic_magnitude": 21190
+          },
+          "file_bytes": 14398017,
+          "sha256": "a1969bd18e1041304dc10719154952a89a5ee10f9463d73a21211f0128bfede2"
+        },
+        "retained20": {
+          "outputs": 34110,
+          "all_output_states": {
+            "unknown": 4241,
+            "stationary_candidate": 9757,
+            "locomotion_candidate": 20112
+          },
+          "all_reasons": {
+            "new_source_context": 14,
+            "insufficient_past_window": 440,
+            "ambiguous_motion": 3787,
+            "low_magnitude_variation": 9757,
+            "periodic_dynamic_magnitude": 20112
+          },
+          "file_bytes": 14509176,
+          "sha256": "549a0f9052d4b19688108f094ea675c297bae1d2a3efa310d005cb29026738e6"
+        }
+      }
+    },
+    "S025": {
+      "raw_rows": 231729,
+      "invalid_source_rows": 0,
+      "evaluation_slots": 46333,
+      "evaluation_slot_sha256": "8a78d40572086e13b6a58a7e723fc9005c302cee7ffabc60e5c4f5e64cd7029c",
+      "source_gap_count": 22,
+      "source_gap_delta_sum_ns": 78200000000,
+      "source_nonincreasing_intervals": 0,
+      "source_clock_span_ns": 4712320000000,
+      "adapter_reset_reasons": {
+        "original50": {},
+        "timebin50": {},
+        "retained20": {
+          "new_source_or_adapter_segment": 1,
+          "raw_source_gap": 22
+        }
+      },
+      "observed_source_intervals_ns": {
+        "20000000": 231706
+      },
+      "retained20_observed_raw_intervals_ns": {
+        "40000000": 46339,
+        "60000000": 46333
+      },
+      "retained20_available_minus_schedule_ns": {
+        "0": 46356,
+        "10000000": 46339
+      },
+      "retained20_available_minus_selected_raw_ns": {
+        "0": 46356,
+        "20000000": 46339
+      },
+      "methods": {
+        "original50": {
+          "outputs": 46338,
+          "all_output_states": {
+            "unknown": 15891,
+            "locomotion_candidate": 23137,
+            "stationary_candidate": 7310
+          },
+          "all_reasons": {
+            "insufficient_past_window": 631,
+            "ambiguous_motion": 15260,
+            "periodic_dynamic_magnitude": 23137,
+            "low_magnitude_variation": 7310
+          },
+          "file_bytes": 18098080,
+          "sha256": "633004372cd7cb99c806b8c9b49f0d9b2fb353cd828bbda46cc1a0f99abe2860"
+        },
+        "timebin50": {
+          "outputs": 46356,
+          "all_output_states": {
+            "unknown": 15911,
+            "locomotion_candidate": 23135,
+            "stationary_candidate": 7310
+          },
+          "all_reasons": {
+            "new_source_context": 1,
+            "insufficient_past_window": 630,
+            "source_gap": 22,
+            "ambiguous_motion": 15258,
+            "periodic_dynamic_magnitude": 23135,
+            "low_magnitude_variation": 7310
+          },
+          "file_bytes": 19379704,
+          "sha256": "e67aa51ce1842d5856fd741397ea05e61b1fd69f6a0814208dad5e7599c55eb1"
+        },
+        "retained20": {
+          "outputs": 46356,
+          "all_output_states": {
+            "unknown": 16679,
+            "locomotion_candidate": 22631,
+            "stationary_candidate": 7046
+          },
+          "all_reasons": {
+            "new_source_context": 23,
+            "insufficient_past_window": 630,
+            "ambiguous_motion": 16026,
+            "periodic_dynamic_magnitude": 22631,
+            "low_magnitude_variation": 7046
+          },
+          "file_bytes": 19548396,
+          "sha256": "e7aac87a53c319a3a6dd527ae9bd55c209816a61c37016f73ef8cf04d0e7292b"
+        }
+      }
+    }
+  },
+  "native_qualified_positions": 0,
+  "source_freeze_sha256": "1135766a1fe49381d3afe18d4b3b0280e018d49e37a89c71d3fe830a038b0a9e",
+  "controls_receipt_sha256": "9fcea37d5ac4b0c67b1869e3690bc4f8ba325e511de3d36f9acb3c9e5e7ede17",
+  "run_directory": "/workspace/scratch/motion-20hz-admission-external/run-1792149376710527354",
+  "inputs": {
+    "S024": {
+      "bytes": 16722098,
+      "sha256": "a1788db2dc0b74b180575ea529fe6a78b704fbbea4a021cd3aea1fb22df30056"
+    },
+    "S025": {
+      "bytes": 21695989,
+      "sha256": "1768410a124abc54df63971050463eca773fee4b36cc429c05aeed8f7867d5d6"
+    },
+    "S026": {
+      "bytes": 18844878,
+      "sha256": "f777c7594c717692a218ea5f01169552b2ee894ffc3ff6da09cca22407955877"
+    },
+    "S027": {
+      "bytes": 15873565,
+      "sha256": "8a741a8502a3bed0250c54db0e36abc9cef8a145ca5b831b328b016c19b08251"
+    }
+  }
+}

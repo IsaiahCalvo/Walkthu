@@ -1,0 +1,350 @@
+{
+  "schema": "walkthu-motion20hz-actual-interrupted-replay-review-v1",
+  "status": "verified-controls-pass-and-replay-failure-not-completed",
+  "audit_passed": true,
+  "original_replay_status": "failed",
+  "original_child_checkpoint_status": "pending-interrupted",
+  "predictions_complete_before_label_access": false,
+  "new20hz_activity_performance_scored": false,
+  "controls": {
+    "tests": 24,
+    "matrix_cases": 21,
+    "status": "passed",
+    "whole_wall_s": 4.411955824994948,
+    "cap_s": 60
+  },
+  "replay": {
+    "status": "failed",
+    "whole_wall_s": 238.5195671239926,
+    "cap_s": 240,
+    "whole_within_budget": true,
+    "child_actual_exit": -15,
+    "child_timed_out": true,
+    "child_wall_s": 238.1735719290009,
+    "child_declared_inclusive_cap_s": 236.87117687800492,
+    "within_child_inclusive_cap": false,
+    "no_child_running": true
+  },
+  "completed_checkpoints": [
+    {
+      "subject": "S024",
+      "method": "original50",
+      "bytes": 13470622,
+      "sha256": "1b89646bbb585b9657995bfc19b70235e19d3480ff4fa34c24eed903ec76276f"
+    },
+    {
+      "subject": "S024",
+      "method": "timebin50",
+      "bytes": 14398017,
+      "sha256": "a1969bd18e1041304dc10719154952a89a5ee10f9463d73a21211f0128bfede2"
+    },
+    {
+      "subject": "S024",
+      "method": "retained20",
+      "bytes": 14509176,
+      "sha256": "549a0f9052d4b19688108f094ea675c297bae1d2a3efa310d005cb29026738e6"
+    },
+    {
+      "subject": "S024",
+      "method": "independent-evaluation-slots",
+      "bytes": 6493183,
+      "sha256": "1e10663551e42066558e51917d3ee923bf195872977331e6876ce34f63d822d9"
+    },
+    {
+      "subject": "S025",
+      "method": "original50",
+      "bytes": 18098080,
+      "sha256": "633004372cd7cb99c806b8c9b49f0d9b2fb353cd828bbda46cc1a0f99abe2860"
+    },
+    {
+      "subject": "S025",
+      "method": "timebin50",
+      "bytes": 19379704,
+      "sha256": "e67aa51ce1842d5856fd741397ea05e61b1fd69f6a0814208dad5e7599c55eb1"
+    },
+    {
+      "subject": "S025",
+      "method": "retained20",
+      "bytes": 19548396,
+      "sha256": "e7aac87a53c319a3a6dd527ae9bd55c209816a61c37016f73ef8cf04d0e7292b"
+    },
+    {
+      "subject": "S025",
+      "method": "independent-evaluation-slots",
+      "bytes": 8845025,
+      "sha256": "8a78d40572086e13b6a58a7e723fc9005c302cee7ffabc60e5c4f5e64cd7029c"
+    }
+  ],
+  "interrupted_partial_files": [
+    {
+      "relative": "S026/evaluation-slots.jsonl",
+      "bytes": 4892853,
+      "finalized_sha256": null,
+      "state": "interrupted-partial-not-finalized-no-row-parse"
+    },
+    {
+      "relative": "S026/original50.jsonl",
+      "bytes": 9953267,
+      "finalized_sha256": null,
+      "state": "interrupted-partial-not-finalized-no-row-parse"
+    },
+    {
+      "relative": "S026/retained20.jsonl",
+      "bytes": 10721178,
+      "finalized_sha256": null,
+      "state": "interrupted-partial-not-finalized-no-row-parse"
+    },
+    {
+      "relative": "S026/timebin50.jsonl",
+      "bytes": 10645460,
+      "finalized_sha256": null,
+      "state": "interrupted-partial-not-finalized-no-row-parse"
+    }
+  ],
+  "unstarted_subjects": [
+    "S027"
+  ],
+  "input_csv_hashed_or_parsed_by_this_audit": false,
+  "decision_rows_parsed_by_this_audit": false,
+  "completed_output_hash_bytes": 114742203,
+  "actual_receipt_hashes": {
+    "execution-controls.json": "9fcea37d5ac4b0c67b1869e3690bc4f8ba325e511de3d36f9acb3c9e5e7ede17",
+    "execution-replay.json": "06be9b108b57459fabd1080c5dd8e76c2adf84ae356b77c481cee1603a84d675",
+    "budget-controls.json": "caa96e1581717079c3fca1cb6c7db461a3e7bbf9f66a040e44dce24344f0684e",
+    "budget-replay.json": "c2f80ae3bb0838b9fb61f185668cddba1dbc53b50a3e89b87c3c3ca7084d54f8",
+    "controls.json": "f8a8c683d59ba17cf8c8694bec8f36587726e820d5551432de1b8ba1877f79b0",
+    "public-replay.json": "f634023b9f11bba33ac371343509f3093918d28ddc638aac84067f2bd807c642"
+  },
+  "check_count": 55,
+  "checks": [
+    {
+      "check": "frozen source exact",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source .gitignore",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source LICENSE",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source README.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source admission.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source amendment-source-review.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source capped_entry.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source controls.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source pipeline.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source retention.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source supervise.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source test_admission.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical source test_replay_contract.py",
+      "passed": true
+    },
+    {
+      "check": "controls complete/current-source",
+      "passed": true
+    },
+    {
+      "check": "actual control command count",
+      "passed": true
+    },
+    {
+      "check": "authored matrix21",
+      "passed": true
+    },
+    {
+      "check": "actual retained control log tests",
+      "passed": true
+    },
+    {
+      "check": "actual control exit tests",
+      "passed": true
+    },
+    {
+      "check": "actual24 unit tests OK",
+      "passed": true
+    },
+    {
+      "check": "actual retained control log controls",
+      "passed": true
+    },
+    {
+      "check": "actual control exit controls",
+      "passed": true
+    },
+    {
+      "check": "one failed replay attempt only",
+      "passed": true
+    },
+    {
+      "check": "whole replay budget retained",
+      "passed": true
+    },
+    {
+      "check": "inclusive child cap failure retained",
+      "passed": true
+    },
+    {
+      "check": "terminal cleanup recorded",
+      "passed": true
+    },
+    {
+      "check": "exact frozen controls prerequisite",
+      "passed": true
+    },
+    {
+      "check": "exact replay ledger identity",
+      "passed": true
+    },
+    {
+      "check": "exact controls ledger identity",
+      "passed": true
+    },
+    {
+      "check": "retained replay log empty/exact",
+      "passed": true
+    },
+    {
+      "check": "interrupted child checkpoint NOT complete",
+      "passed": true
+    },
+    {
+      "check": "only two completed subject checkpoints",
+      "passed": true
+    },
+    {
+      "check": "completed output byte identity S024/original50",
+      "passed": true
+    },
+    {
+      "check": "completed aggregate totals S024/original50",
+      "passed": true
+    },
+    {
+      "check": "completed output byte identity S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "completed aggregate totals S024/timebin50",
+      "passed": true
+    },
+    {
+      "check": "completed output byte identity S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "completed aggregate totals S024/retained20",
+      "passed": true
+    },
+    {
+      "check": "completed evaluation byte identity S024",
+      "passed": true
+    },
+    {
+      "check": "source interval/gap denominator S024",
+      "passed": true
+    },
+    {
+      "check": "no labels/scores in completed checkpoint S024",
+      "passed": true
+    },
+    {
+      "check": "completed output byte identity S025/original50",
+      "passed": true
+    },
+    {
+      "check": "completed aggregate totals S025/original50",
+      "passed": true
+    },
+    {
+      "check": "completed output byte identity S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "completed aggregate totals S025/timebin50",
+      "passed": true
+    },
+    {
+      "check": "completed output byte identity S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "completed aggregate totals S025/retained20",
+      "passed": true
+    },
+    {
+      "check": "completed evaluation byte identity S025",
+      "passed": true
+    },
+    {
+      "check": "source interval/gap denominator S025",
+      "passed": true
+    },
+    {
+      "check": "no labels/scores in completed checkpoint S025",
+      "passed": true
+    },
+    {
+      "check": "third subject partial4files",
+      "passed": true
+    },
+    {
+      "check": "fourth subject unstarted",
+      "passed": true
+    },
+    {
+      "check": "no pooled label results",
+      "passed": true
+    },
+    {
+      "check": "no current live original replay group",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Original240s replay stays failed; whole-budget true cannot erase child-inclusive-cap failure.",
+    "S026 state/output counts/final hashes remain unknown; no partial rows parsed or finalized by this audit.",
+    "S024/S025 checkpoint counts are unlabelled candidate aggregates only, not accuracy/false-positive estimates.",
+    "No labels/scoring reached according to frozen control flow and pending pre-label checkpoint; this is not OS-level file-access tracing.",
+    "No replay/test/import/native commands or raw decision/input rows read.",
+    "Continuation needs separately reviewed immutable source, explicit cumulative accounting and root CPU release; no automatic retry."
+  ],
+  "native_qualified_positions": 0
+}

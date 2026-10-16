@@ -1,0 +1,37 @@
+{
+  "status": "source-only-not-executed",
+  "source_freeze_sha256": "1135766a1fe49381d3afe18d4b3b0280e018d49e37a89c71d3fe830a038b0a9e",
+  "interpreter_resolved": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "interpreter_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "files_sha256": {
+    "completion-protocol.md": "fd829b90ed85436f770cf9c290dcf521285dd0fa2b5077c74e430b005e75ef3a",
+    "completion.py": "947d742c93c422d3d9b7c0f4361834bffce112d7fd48498efb72dfff5f35d57a",
+    "completion_supervise.py": "f93eaefe437ee51a389c916a42fb0d3a6dd0c987e6dbb27e04b7d6b9c904a5fb",
+    "completion_checks.py": "1413362815daecbc27f1cc956d88949ab11f6569b78ab80818029f7337bbc090"
+  },
+  "original_results_sha256": {
+    "public-replay.json": "f634023b9f11bba33ac371343509f3093918d28ddc638aac84067f2bd807c642",
+    "execution-controls.json": "9fcea37d5ac4b0c67b1869e3690bc4f8ba325e511de3d36f9acb3c9e5e7ede17",
+    "execution-replay.json": "06be9b108b57459fabd1080c5dd8e76c2adf84ae356b77c481cee1603a84d675",
+    "budget-replay.json": "c2f80ae3bb0838b9fb61f185668cddba1dbc53b50a3e89b87c3c3ca7084d54f8",
+    "controls.json": "f8a8c683d59ba17cf8c8694bec8f36587726e820d5551432de1b8ba1877f79b0"
+  },
+  "partial_s026_bytes": {
+    "original50.jsonl": 9953267,
+    "timebin50.jsonl": 10645460,
+    "retained20.jsonl": 10721178,
+    "evaluation-slots.jsonl": 4892853
+  },
+  "cumulative_ceiling_s": 600,
+  "prior_actual_cost_s": 238.5195671239926,
+  "maximum_new_wall_s": 361.4804328760074,
+  "combined_historical_completion_cap_bytes": 536870912,
+  "active_cap_bytes": 268435456,
+  "requires": [
+    "new independent source review",
+    "parent explicit CPU release"
+  ],
+  "new_project_tests_run": 0,
+  "new_target_labels_accessed": false,
+  "new_candidate_or_scorer_runs": 0
+}

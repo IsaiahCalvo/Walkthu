@@ -1,0 +1,190 @@
+{
+  "schema": "walkthu-motion20hz-completion-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "completion_freeze_sha256": "3fd7b97f26b065b749371304890298bcaee635ebe8e077840ca30f25186502be",
+  "execution_plan_sha256": "3657b0d1247ee17980765162020e4c577279443bdb3827a3decdf0256d6e001a",
+  "completion_source_files_sha256": {
+    "completion-protocol.md": "fd829b90ed85436f770cf9c290dcf521285dd0fa2b5077c74e430b005e75ef3a",
+    "completion.py": "947d742c93c422d3d9b7c0f4361834bffce112d7fd48498efb72dfff5f35d57a",
+    "completion_supervise.py": "6472c1ee8f4e7116843740a98a3f8b31689255717f6c33d7e172f75f5d7ee9c1",
+    "completion_checks.py": "8890c35a5a01e14a9cb54073d495871c6644113d1d1ecf225c92ec55be2dfd68",
+    "completion_entry.py": "f425bb1a9f75a6eb41eac5076d07cb51e24415ac7672bae162af36496995f384"
+  },
+  "original_source_freeze_sha256": "1135766a1fe49381d3afe18d4b3b0280e018d49e37a89c71d3fe830a038b0a9e",
+  "original_failed_receipts_unchanged": true,
+  "source_commit_status": "new additive files uncommitted at audit snapshot; exact SHA256 identities bind review",
+  "reviewed_invariants": [
+    "Single600s cumulative ledger seeds original failed238.5195671239926s attempt verbatim; maximum361.4804328760074s new includes setup,10 supplemental checks, reused-byte/input hashes, missing predictions, scoring and cleanup. Original240s ledger/failure/pending aggregate remain unchanged.",
+    "Fresh one-shot receipt and exclusive ledger creation block second child batch; no pending retry/budget reset/partial-state reconstruction.",
+    "CompletedS024/S025 four-file sets must match exact original checkpoint bytes/SHA before reuse and before labels; originals never overwritten.",
+    "S026 original4partials remain opaque unused; size checked against frozen checkpoint and hashes captured before/after; duplicate-from-row-zero processing disclosed once. S027 is first execution. Fresh output root separates regenerated outputs from historical partials.",
+    "All4 subject predictions must complete before original unchanged label/scorer/paired/pooled functions; UNKNOWN coverage, source/window identity, known split and all negative labels unchanged.",
+    "Active reuse+new output bytes retain original256MiB with32MiB reserve/perfile32MiB; both historical+new roots additionally512MiB cumulative. Partial files remain preserved/accounted.",
+    "Fixed new launcher narrows helper128MiB RLIMIT to32MiB/core0 before exact checks/complete child exec; initial cap mismatch fixed without changing original helper.",
+    "Supplemental10checks run by exact file, avoiding changes to frozen old test discovery. Existing audited ownership cleanup/helper/process hashes guarded before imports and phase finalization."
+  ],
+  "checks": [
+    {
+      "check": "exact final completion freeze",
+      "passed": true
+    },
+    {
+      "check": "exact final plan",
+      "passed": true
+    },
+    {
+      "check": "new frozen source completion-protocol.md",
+      "passed": true
+    },
+    {
+      "check": "new frozen source completion.py",
+      "passed": true
+    },
+    {
+      "check": "new frozen source completion_supervise.py",
+      "passed": true
+    },
+    {
+      "check": "new frozen source completion_checks.py",
+      "passed": true
+    },
+    {
+      "check": "new frozen source completion_entry.py",
+      "passed": true
+    },
+    {
+      "check": "immutable original evidence public-replay.json",
+      "passed": true
+    },
+    {
+      "check": "immutable original evidence execution-controls.json",
+      "passed": true
+    },
+    {
+      "check": "immutable original evidence execution-replay.json",
+      "passed": true
+    },
+    {
+      "check": "immutable original evidence budget-replay.json",
+      "passed": true
+    },
+    {
+      "check": "immutable original evidence controls.json",
+      "passed": true
+    },
+    {
+      "check": "old source manifest unchanged",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source .gitignore",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source LICENSE",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source README.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source admission.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source amendment-source-review.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source capped_entry.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source controls.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source pipeline.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source protocol.md",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source retention.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source supervise.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source test_admission.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged numerical/scoring source test_replay_contract.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged exact helper experiments/activity-eligibility/activity.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged exact helper experiments/basalt-incremental-support/execution.py",
+      "passed": true
+    },
+    {
+      "check": "unchanged exact helper experiments/basalt-vio-reactor/processes.py",
+      "passed": true
+    },
+    {
+      "check": "AST only completion.py",
+      "passed": true
+    },
+    {
+      "check": "AST only completion_supervise.py",
+      "passed": true
+    },
+    {
+      "check": "AST only completion_entry.py",
+      "passed": true
+    },
+    {
+      "check": "AST only completion_checks.py",
+      "passed": true
+    },
+    {
+      "check": "ten supplemental check definitions not executed",
+      "passed": true
+    },
+    {
+      "check": "new600includesoldfailedcost",
+      "passed": true
+    },
+    {
+      "check": "supplemental discovery isolated",
+      "passed": true
+    },
+    {
+      "check": "parent plan source exact",
+      "passed": true
+    }
+  ],
+  "check_count": 38,
+  "tests_imports_or_candidate_data_executed_by_audit": false,
+  "limits": [
+    "SOURCE ONLY: ten supplemental tests remain unrun; no input CSV, labels, raw decision rows or opaque partial hashes read during this source review.",
+    "Root separately releases serial execution. Future timeout/output/cap failures remain failed; runtime guarantee not inferred from input-byte sizing.",
+    "Checkpoint source review relies on separate55-check actual-failure audit for completed output identities; it does not produce new20Hz metrics.",
+    "Activity remains conditional body-mounted known regression evidence, not native20Hz acquisition, walking/carry/heading/position/floor qualification."
+  ],
+  "native_qualified_positions": 0
+}

@@ -1,0 +1,195 @@
+{
+  "schema": "walkthu-motion20hz-independent-source-review-v1",
+  "status": "source-ack-only",
+  "passed": true,
+  "source_commit": "7b60f62ef83eec9c9d7934abc6cfe7c532db503d",
+  "source_freeze_sha256": "1135766a1fe49381d3afe18d4b3b0280e018d49e37a89c71d3fe830a038b0a9e",
+  "execution_plan_sha256": "91cbe65087d6ae514da675295266eb6b976481e0531aa21e7cc19e17054408b5",
+  "protocol_sha256": "dea3f9d2befa99d568335a455f27df28377f00aa0af091022a1a3c2942de5b58",
+  "files_sha256": {
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "LICENSE": "a6c235338683980a7eb325231289be3bc0d849e1778638decdd33a344ddfcaef",
+    "README.md": "0a197a7298a2c1f0bc1b6a05ca37bedce89bd69b4896efdf04e03f31600f58ba",
+    "admission.py": "967ee971adf5eb29e26cfd60b521a19e9e7a0d19d5222ab0291691a74f464979",
+    "amendment-source-review.md": "306abd6bea6a932fa1c60d0b708c4ff6c342ed99ca130ac967614e4b492f8df6",
+    "capped_entry.py": "47b3a3e94400c211a9a9fa4fa395c9dd6a31919ae51d660f515988c3afc280c7",
+    "controls.py": "e90e1c9407520964baa0b1806c38e40dbc3937b4a691e80cca0bd239f9932315",
+    "pipeline.py": "44f5c441a30a05fc8d0f4350a85b7be79c35df6361e889819190c6ca28c01ce3",
+    "protocol.md": "dea3f9d2befa99d568335a455f27df28377f00aa0af091022a1a3c2942de5b58",
+    "public_replay.py": "b80b5a7d31f2db9f3e2c62354d3f162708f11c590d11e6da69ba3a1a4bd3dd5f",
+    "retention.py": "83c96a029f2183a26d01c0b50b4dff8275ffcf70dada0a05f6638773ef53ad49",
+    "supervise.py": "ce52f909c326567d2fd1a1cfccd9b67d315838ae2f44d574ca1beaf787ba8068",
+    "test_admission.py": "b5dceabc41f69b5367b452aaf047148b633e56687611f7d3e53585b60fb31c2b",
+    "test_replay_contract.py": "f5d0ec452b7b7e768ab403b260ca7840cb0f4a4026449dfe91012e1ae213db06"
+  },
+  "reference_sources_sha256": {
+    "experiments/activity-eligibility/activity.py": "c8aa113189f86bdf56d130c3f092ebf1eced143c946fd8e6508c2db453dc4141",
+    "experiments/basalt-incremental-support/execution.py": "e0959936ad8d0004f1d914f3afcc53ab77a47c16dba4af550b8391f5df256855",
+    "experiments/basalt-vio-reactor/processes.py": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4"
+  },
+  "initial_audit_sha256": "f27978acf0ad501b08d2c979a1b9c0729c80ae42c651f524a40172dedfbe92b2",
+  "method": "Read-only source, static AST, small frozen-source hashes and Git identity. No project imports, tests, sensor rows, input CSV hashing, controls or replay.",
+  "resolved_findings": [
+    "Exact compact query/first/last raw scope, candidate continuity and complete half-open window lineage are preserved and validated before primary actual-window pairing.",
+    "Independent observed-source 100ms evaluation slots retain unavailable/reset/sealed UNKNOWNs in label support; later callback/time cues cannot backfill earlier slots. Actual full-window pairing is separately described and is not historical coverage.",
+    "Raw scope watermark excludes derived adapter epoch, survives invalid values/window resets, and seals permanently at ninth scope without eviction/reinstantiation.",
+    "Turn control now rotates nonzero lateral acceleration; unchanged magnitude does not create walking-heading authority.",
+    "Raw source gaps/nonincreasing intervals/source span and adapter reset reasons are explicit aggregate fields."
+  ],
+  "retracted_concern": "Approved e0959936 execution helper verifies its exact 95b8a60 processes dependency before dynamic import; no unverified-import defect established.",
+  "limits": [
+    "24 authored tests and 21 authored matrix cases remain UNRUN at this source ACK.",
+    "No accuracy, native acquisition, anti-alias, handheld carry, physical stationary, heading, position or floor qualification.",
+    "HARTH CC BY4.0 four fixed files are known regression inputs, including original held-out subjects; not new untouched validation.",
+    "Source-domain callback availability is preserved; actual device/host compute latency and source-to-session mapping remain unknown.",
+    "Guarded query labels are not guaranteed pure four-second activity windows.",
+    "60s cumulative controls and 240s cumulative replay require separate root CPU release; replay requires actual same-source passed controls.",
+    "Future resource or functional failures must be retained; this source review is not execution permission or a replay result."
+  ],
+  "checks": [
+    {
+      "check": "exact final source freeze",
+      "passed": true
+    },
+    {
+      "check": "exact final execution plan",
+      "passed": true
+    },
+    {
+      "check": "protocol exact",
+      "passed": true
+    },
+    {
+      "check": "owned source .gitignore",
+      "passed": true
+    },
+    {
+      "check": "owned source LICENSE",
+      "passed": true
+    },
+    {
+      "check": "owned source README.md",
+      "passed": true
+    },
+    {
+      "check": "owned source admission.py",
+      "passed": true
+    },
+    {
+      "check": "owned source amendment-source-review.md",
+      "passed": true
+    },
+    {
+      "check": "owned source capped_entry.py",
+      "passed": true
+    },
+    {
+      "check": "owned source controls.py",
+      "passed": true
+    },
+    {
+      "check": "owned source pipeline.py",
+      "passed": true
+    },
+    {
+      "check": "owned source protocol.md",
+      "passed": true
+    },
+    {
+      "check": "owned source public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "owned source retention.py",
+      "passed": true
+    },
+    {
+      "check": "owned source supervise.py",
+      "passed": true
+    },
+    {
+      "check": "owned source test_admission.py",
+      "passed": true
+    },
+    {
+      "check": "owned source test_replay_contract.py",
+      "passed": true
+    },
+    {
+      "check": "explicit imported source experiments/activity-eligibility/activity.py",
+      "passed": true
+    },
+    {
+      "check": "explicit imported source experiments/basalt-incremental-support/execution.py",
+      "passed": true
+    },
+    {
+      "check": "explicit imported source experiments/basalt-vio-reactor/processes.py",
+      "passed": true
+    },
+    {
+      "check": "AST only retention.py",
+      "passed": true
+    },
+    {
+      "check": "AST only test_replay_contract.py",
+      "passed": true
+    },
+    {
+      "check": "AST only supervise.py",
+      "passed": true
+    },
+    {
+      "check": "AST only test_admission.py",
+      "passed": true
+    },
+    {
+      "check": "AST only capped_entry.py",
+      "passed": true
+    },
+    {
+      "check": "AST only admission.py",
+      "passed": true
+    },
+    {
+      "check": "AST only controls.py",
+      "passed": true
+    },
+    {
+      "check": "AST only pipeline.py",
+      "passed": true
+    },
+    {
+      "check": "AST only public_replay.py",
+      "passed": true
+    },
+    {
+      "check": "nine Python source files",
+      "passed": true
+    },
+    {
+      "check": "24 authored test definitions (NOT RUN)",
+      "passed": true
+    },
+    {
+      "check": "prepared-only explicit execution plans",
+      "passed": true
+    },
+    {
+      "check": "source freeze bound by plan",
+      "passed": true
+    },
+    {
+      "check": "exact final commit",
+      "passed": true
+    },
+    {
+      "check": "clean checkout",
+      "passed": true
+    }
+  ],
+  "check_count": 35,
+  "native_qualified_positions": 0,
+  "public_data_executed": false,
+  "tests_executed": false
+}
