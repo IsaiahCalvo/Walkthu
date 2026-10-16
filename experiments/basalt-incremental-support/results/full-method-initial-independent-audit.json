@@ -1,0 +1,49 @@
+{
+  "passed": false,
+  "scope": "Read-only full-method source audit initial blockers before compiler/data; component acceptance unchanged",
+  "frozen_method_sha256": "7cc5587e479f5ae47f4d17fc8207a414c8bc465fbc194756e7f0d4e83f627306",
+  "frozen_method_leaves": 853,
+  "initial_owned_source_sha256": {
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/build.py": "eddcba054452b84b2a6a608a17dda23556952f3b658f221eabf9b7536ca4cae2",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/execution.py": "ccd6a9e717b9a8b221aac41c93eef6d4401cb39801f064eec294a97384b24159",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/lifecycle.cjs": "4ba5a9c0813c9dd73f26e3bd72baab06250d158b0bf271a7b16ede6a8e36b816",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/native-transport.cjs": "cd65d4e50dd7817cc79b3dab7186d6ea9a5ad664a95ca17b26426c6388cca78e",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/run.cjs": "fb353d90fd38f9940ece4590c525877d4c1e65e4c78f3c9957e7b6654bc3f09b",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/score.py": "bf2d17bd7e8c23b3280ab93f66efe478c3c425b8d620cf40f952284112ccaf8f",
+    "/workspace/scratch/indoor-basalt-incremental-support/experiments/basalt-incremental-support/supervise.py": "108aed77919be28a7d0593be2c0a5691fe9fd3296179f214120b52997c6372f9"
+  },
+  "findings": [
+    {
+      "finding": "Native malformed-control predicate counts any native-terminal marker as expected failure, including exit0 without ACK or unrelated crash",
+      "independent_authored_probe": {
+        "process": "Node executable with temp script process.stdin.once(data,()=>process.exit(0)); nativeTransport.send(create); no backend/module",
+        "observed_error": "native-terminal:0",
+        "accepted_by_current_malformed_predicate": true
+      },
+      "earlier_nonreproducing_probe": "/bin/true can race to EPIPE and correctly fail; read-before-exit fixture makes false-pass deterministic",
+      "fix": "Structured native termination after stdio close; require exact declared SIGABRT and runtime_error reason, or exact invalid-source reply; unrelated exit0/nonzero/signal must fail."
+    },
+    {
+      "finding": "Budget.run finally durably marks no_child_running true despite cleanup metadata reporting a surviving owned process",
+      "independent_authored_probe": {
+        "process": "Python pass child; cleanup injected metadata only, actual child exited/no survivor",
+        "saved_cleanup_active_owned_processes": 1,
+        "saved_no_child_running": true,
+        "saved_command_status": "failed"
+      },
+      "fix": "Preserve actual group/owned outcome or unknown; unresolved cleanup blocks finalization and fresh failed receipt survives close exception."
+    },
+    {
+      "finding": "Per-case/control transport construction occurs outside try, so startup failure aborts later fixed cases instead of retaining failure and continuing inside remaining budget",
+      "evidence": "run.cjs await transport calls before case/control/owner try blocks",
+      "fix": "Move startup into try and nullable close; preserve later denominators and continue while budget valid."
+    }
+  ],
+  "per_command_cap_note": "Cumulative budget enforced, but inclusive cap_s needs explicit outcome including cleanup/hash or must be labeled child-only cap; owner agreed inclusive enforcement.",
+  "limits": [
+    "No compiler/preprocessor/bundle/module/native backend/browser or numerical fixture/pose/reference row execution/read.",
+    "Only tiny authored Node/Python process probes; no real tracking result or physical qualification.",
+    "No complete853-leaf rehash claim in this initial blocked audit; immutable manifest bytes bind reviewed initial source snapshot.",
+    "Owner is fixing orchestration only and will issue new source freeze/tests before final ACK."
+  ]
+}

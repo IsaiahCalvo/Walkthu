@@ -1,0 +1,38 @@
+{
+  "scope": "authored source/representation/orchestration only; no compiler or estimator execution",
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/basalt-incremental-support",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "wall_s": 6.717503741994733,
+      "log_sha256": "cfd9c8d0b0f3d7e4fafda701b4d16ec2a386376b2cf3421a224af86167205991"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "experiments/basalt-incremental-support/client.test.mjs",
+        "experiments/basalt-incremental-support/lifecycle.test.cjs",
+        "experiments/basalt-incremental-support/native-transport.test.cjs"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.894616699006292,
+      "log_sha256": "ac0eda8f26fb9ba4f424b01b8c7778eed8fb76e58f799e96fee775d3ad2917ad"
+    }
+  ],
+  "Python_tests": 22,
+  "Node_tests": 9,
+  "native_qualified_positions": 0,
+  "retained_previous_failure": "history/source-tests-before-subreaper.log",
+  "retained_prior_reviewed_method": "history/method-before-full-orchestration-review.json"
+}

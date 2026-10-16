@@ -1,0 +1,16 @@
+✔ empty graph convergence and known solver failure remain complete diagnostics only (12.254374ms)
+✔ source and graph host nanoseconds above2^53 keep exact digits (3.470548ms)
+✔ owner/scope/physical promotion/rounded clock failures reject (1.501098ms)
+✔ missing packet is explicitly unknown and cannot be marked complete (0.551443ms)
+✔ duplicate keys, wrong map counts and future/current-clock contradictions reject (3.232943ms)
+✔ metadata completeness validates iteration order without requiring convergence (1.242314ms)
+✔ fresh controller stops at first actual emission, then uses a fresh owner (3.669681ms)
+✔ recycled epoch and post-destroy mutation are rejected (1.748583ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 317.446366

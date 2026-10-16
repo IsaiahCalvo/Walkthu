@@ -1,0 +1,28 @@
+test_child_file_limit_stops_unbounded_output (test_execution.ExecutionTests.test_child_file_limit_stops_unbounded_output) ... ok
+test_cleanup_survivor_or_unknown_cannot_claim_no_child_or_finalize (test_execution.ExecutionTests.test_cleanup_survivor_or_unknown_cannot_claim_no_child_or_finalize) ... ok
+test_failed_attempt_actual_wall_charged_to_next_attempt (test_execution.ExecutionTests.test_failed_attempt_actual_wall_charged_to_next_attempt) ... ok
+test_file_cap_and_reserved_disk_fail_closed (test_execution.ExecutionTests.test_file_cap_and_reserved_disk_fail_closed) ... ok
+test_final_active_recheck_is_persisted_as_no_child_false (test_execution.ExecutionTests.test_final_active_recheck_is_persisted_as_no_child_false) ... ok
+test_invalid_per_command_cap_records_no_execution (test_execution.ExecutionTests.test_invalid_per_command_cap_records_no_execution) ... ok
+test_negative_nonfinite_boolean_or_unfinished_prior_cost_rejected (test_execution.ExecutionTests.test_negative_nonfinite_boolean_or_unfinished_prior_cost_rejected) ... ok
+test_orphan_descendant_is_killed_even_when_leader_exits_zero (test_execution.ExecutionTests.test_orphan_descendant_is_killed_even_when_leader_exits_zero) ... ok
+test_pending_attempt_is_durable_and_cannot_reset_budget (test_execution.ExecutionTests.test_pending_attempt_is_durable_and_cannot_reset_budget) ... ok
+test_per_command_cap_is_stricter_than_global_budget (test_execution.ExecutionTests.test_per_command_cap_is_stricter_than_global_budget) ... ok
+test_prior_result_kept_before_fresh_pending (test_execution.ExecutionTests.test_prior_result_kept_before_fresh_pending) ... ok
+test_timeout_retains_actual_signal_exit_and_cumulative_cost (test_execution.ExecutionTests.test_timeout_retains_actual_signal_exit_and_cumulative_cost) ... ok
+test_current_copy_drift_rejected_even_when_original_source_matches (test_freeze.FreezeTests.test_current_copy_drift_rejected_even_when_original_source_matches) ... ok
+test_executing_transitive_helper_must_match_current_checkout (test_freeze.FreezeTests.test_executing_transitive_helper_must_match_current_checkout) ... ok
+test_external_inputs_stay_exact_and_mapping_escapes_fail (test_freeze.FreezeTests.test_external_inputs_stay_exact_and_mapping_escapes_fail) ... ok
+test_actual_coverage_rejects_duplicate_wrong_scope_or_missing_query (test_orchestration.OrchestrationTests.test_actual_coverage_rejects_duplicate_wrong_scope_or_missing_query) ... ok
+test_budget_initialization_cannot_leave_old_success (test_orchestration.OrchestrationTests.test_budget_initialization_cannot_leave_old_success) ... ok
+test_comparison_import_restores_current_helpers_without_reading_rows (test_orchestration.OrchestrationTests.test_comparison_import_restores_current_helpers_without_reading_rows) ... ok
+test_normalized_clock_keeps_large_ns_and_rejects_boolean_revision (test_orchestration.OrchestrationTests.test_normalized_clock_keeps_large_ns_and_rejects_boolean_revision) ... ok
+test_unresolved_cleanup_keeps_fresh_failure_receipt (test_orchestration.OrchestrationTests.test_unresolved_cleanup_keeps_fresh_failure_receipt) ... ok
+test_actual_pinned_incremental_cpp_reconstructs_exact (test_prepare.PreparationTests.test_actual_pinned_incremental_cpp_reconstructs_exact) ... ok
+test_ambiguous_boundary_and_repository_output_rejected (test_prepare.PreparationTests.test_ambiguous_boundary_and_repository_output_rejected) ... ok
+test_original_reactor_math_and_existing_gates_restore_exact (test_prepare.PreparationTests.test_original_reactor_math_and_existing_gates_restore_exact) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 7.061s
+
+OK

@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "Identity-only noncircular source publication supplement following separate full-method precompiler review",
+  "manifest_sha256": "b65dbc33ba69220fefaee0b66f9a9007d24cb3508c1cd988ce6e02ebeda3bf08",
+  "verified_publication_artifacts": 52,
+  "method_sha256": "cf697e3dbcd0ce6f3da10026c2d7c6356cfe1541668442b4fb05f6c21a9dd4ee",
+  "full_method_audit_sha256": "3495570a6363c59811c85b665d5c241c6a9527e207bc04e873e1fb9379c3f6bb",
+  "method": "StdlibSHA256 exact52 repo-relative artifacts/current method unchanged; manifest excludes itself and laterproof",
+  "actual_compile_or_numerical_runtime": false,
+  "limits": [
+    "No compiler/preprocessor/SDK/bundle/module/estimator or new fixture rows executed/read.",
+    "Source publication identity only; actual bounded build and separate compiled-closure review remain ahead.",
+    "Parent CPU release/cap approval remains separate; no public/customer/phone/MVP qualification."
+  ]
+}

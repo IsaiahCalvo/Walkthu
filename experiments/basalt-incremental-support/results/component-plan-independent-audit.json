@@ -1,0 +1,55 @@
+{
+  "scope": "Independent read-only in-progress incremental-support component/plan review; NOT final build/method ACK",
+  "passed_component_plan_checks": true,
+  "ready_for_compiler_or_data": false,
+  "source_sha256": {
+    "protocol.md": "94ba7f98cf0feb75e8ac6a6c8c7a4e274b7802d86cf334d7a89666bed752da07",
+    "prepare.py": "68acb51895868acfa8933f6f2c0fc1d9020cf563d6d85406ef925fb012a76202",
+    "diagnostics.h": "05bdf9eda7f57bfcb2e772ccac91cd9ca3031494743c902ded2e560f7430e431",
+    "native.cpp": "813c90b6d5050e7476b77389942dd5d7f1cc9443a029abb90c8bc3e098f64db2",
+    "client.mjs": "6e461d294b690c3558c12c974df8cb0301bec012b275c0595765be6c649a0434",
+    "client.test.mjs": "720b1c82cd6aa7817bea1731ee74a62533e948917296d100c2e7196830737f76",
+    "plan.py": "61e5c5fe9623dd7c1e77581329e28d4904d65666a1da5d38543359973087c84d",
+    "integration.patch": "43297f34a4ec21ba7a7f1412aaf413715e677eeed51347fec2cd55b899030769",
+    "results/preparation.json": "d2c652bcc0a411b0f061f791d2d8b68730f9a872c24dada753f20a81c7da16f5",
+    "results/build-plan.json": "ec53d5aecee0c7faa329bad99fc10da58c9e4e5012ed20535abb579e344f2cba"
+  },
+  "checks": {
+    "external_input_hashes": 140,
+    "cached_link_artifacts": 15,
+    "exact_native_archive_members": 13,
+    "existing_actual_dependency_proofs": 26
+  },
+  "method": "Stdlib current140 input SHA256,15 cached artifacts, read-only ar t/p exact13 members,26 source dependency proof parsing; source/lifetime review and authored3Python+6Node metadata controls only",
+  "authored_tests": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/basalt-incremental-support -p 'test_prepare.py' -v",
+      "exit": 0,
+      "tests": 3,
+      "unittest_wall_s": 0.016
+    },
+    {
+      "command": "node --test experiments/basalt-incremental-support/client.test.mjs",
+      "exit": 0,
+      "tests": 6,
+      "duration_ms": 363.914157
+    }
+  ],
+  "review": [
+    "Actual per-owner registration occurs before typed initialization, which performs no pops/emission; current assignment precedes pump callbacks. Actual emission metadata is taken before pending frame reset; synchronous typed destructor has no hidden worker.",
+    "Metadata-only observer removal plus legacy hook restoration reconstructs completed incremental CPP exactly; derived header remains exact dba7d586...; original thresholds/physical-null fields unchanged.",
+    "Capped native character reader now checks before each push_back; metadata-complete client requires canonical nonnull clocks and solver/linearization consistency, without requiring convergence or graph IDs.",
+    "Reused cached13-member native archive and14WASM/fmt objects have exact bytes;26 old actual TU dependency proofs exclude derived layout. New observed estimator/bridge/reactor and native harness rebuilt; eight actual preprocessors planned.",
+    "Complete metadata/zero graph/converged or known-notconverged remain diagnostic only; no recovery, observability or physical-pose gate."
+  ],
+  "pending_before_final_ack": [
+    "Owner final source/method freeze and bounded build/replay orchestration including fresh receipts, actual SDK/tool/header/ABI closures, budgets and owned-group cleanup.",
+    "Verify actual imported OBSERVER/prepare.py against immutable component digest BEFORE import; requested owner provenance guard.",
+    "Compiled controls/lifetime/metadata packets still unexecuted; no numerical outcomes inferred."
+  ],
+  "limits": [
+    "No compiler/preprocessor/native/JS numerical candidate/browser/module execution, sensor/event/pose/graph/reference row generation/read, private input or network acquisition.",
+    "Current component+plan snapshot only; sources still uncommitted/drafting and future complete freeze needs separate final audit.",
+    "Existing ar bytes/dependency headers are code artifacts, not new benchmark rows."
+  ]
+}

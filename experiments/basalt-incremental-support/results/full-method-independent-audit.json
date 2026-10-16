@@ -1,0 +1,67 @@
+{
+  "passed": true,
+  "scope": "Independent full-method PRECOMPILER source and identity acceptance; actual compiled runtime/data release remains a separate review",
+  "checks": 1188,
+  "method_sha256": "cf697e3dbcd0ce6f3da10026c2d7c6356cfe1541668442b4fb05f6c21a9dd4ee",
+  "component_sha256": "4337dc024bd56d663c5da4cdd1074e991f52b1bee8e84997e8b43f4799759594",
+  "method_leaves_verified": 854,
+  "current_transitive_import_leaves_verified": 55,
+  "component_leaves_verified": 24,
+  "plan_sha256": "08c59dc76409706208ac1612e911abfcf4d2eb1a1b9c9012b6752e8b8aaec404",
+  "external_input_hashes_verified": 140,
+  "cached_link_artifacts_verified": 15,
+  "exact_native_archive_members_verified": 13,
+  "existing_actual_header_exclusion_proofs_verified": 26,
+  "planned_actual_new_preprocessors": 8,
+  "planned_new_build_control_jobs": 11,
+  "fixed_case_queries_per_runtime": 787,
+  "separate_lifecycle_control_emissions_per_runtime": 2,
+  "fixed_controls_per_runtime": 4,
+  "authored_checks": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/basalt-incremental-support -p 'test_*.py' -v",
+      "tests": 23,
+      "exit_code": 0,
+      "unittest_wall_s": 6.242,
+      "log_sha256": "fffe7375d07cb3cc49ee41afdc9e39f377346a234ea999ae3735acff5022116a"
+    },
+    {
+      "command": "node --test experiments/basalt-incremental-support/client.test.mjs experiments/basalt-incremental-support/lifecycle.test.cjs experiments/basalt-incremental-support/native-transport.test.cjs",
+      "tests": 9,
+      "exit_code": 0,
+      "duration_ms": 692.489431,
+      "log_sha256": "77dc27153ddbaa559c11396dc969cde7eea03d0ee02008280ca601a149a57d22"
+    }
+  ],
+  "initial_findings_audit_sha256": "29d13edf5d2ec9bb10be80f70b9c14dda283d58f0314594479e20b84a970847d",
+  "resolved": [
+    "Generic native-terminal false pass replaced by structured terminal evidence after stdio close and exact expected SIGABRT/runtime_error reason or declared invalid-source reply; exit0-beforeACK, unrelated signals/nonzero/wrong reasons reject.",
+    "Survivor/unknown cleanup preserves false/null child proof, prevents finalization; build/runtime save failed fresh receipt if close refuses. Final observed live recheck is durably false.",
+    "Inclusive child command cap now includes cleanup/log hash/artifact checks and retains actual signal/exit; overall cumulative900/120/180s remains separate.",
+    "Case/control/lifecycle transport startup now occurs inside try with nullable cleanup, preserving failures and allowing remaining fixed cases inside budget."
+  ],
+  "review": [
+    "Actual same numerical kernel/header/math/gates and component collector remain unchanged; strict actual owner registration/drain/take/retire and clock/frame provenance preserved.",
+    "Exact11 build jobs plus SDK verification,8 actual preprocessors and host bundle are all owned inside the cumulative900s build budget; fixedcaps/no hidden SDK/dependency rebuild.",
+    "Per-object previous26 actual dependency proofs and exact13native/14WASMmath bytes support conditional reuse; NEW actual dependency closures must be recorded/rehashed before/after future compile.",
+    "Actual SDK archive/sysroot/compiler verifier runs only as bounded owned source child before compilation, with identical expected completed-kernel tool pin.",
+    "Linux subreaper adoption plus PID/start-tick matching owns descendants in this single-purpose supervisor; real authored detached-leader, timeout and file-saturation controls pass.",
+    "Fresh pending results/ledger/exclusive lock preserve earlier outcomes and block interrupted/unknown attempts; source/header/tool/current-worktree import and artifact bounds fail closed.",
+    "Candidate receives only actual typed commands after each ACK; future fixture stream remains controller-only. Native/Node/Chromium are separate fixed787-query stages plus separately counted2 owner-control emissions.",
+    "All algorithm owners must finish under budget/no-live-child proof before original saved baseline rows are read by scorer; exact target/source/frame coverage, old5parities,122prefix pairs/runtime, no GT/fitted alignment/scale/recovery gate.",
+    "Complete packets, current graph IDs and converged/nonconverged outcomes remain diagnostic; physical pose/floor/walking heading/geometric observability/recovery stay null and native qualification false."
+  ],
+  "remaining_prerequisites": [
+    "Parent explicit compiler/algorithm CPU handoff after app gate.",
+    "Actual bounded build success and separate independent compiled artifact/header/tool closure review before ANY fixed authored event/pose rows are opened.",
+    "Then execute each declared runtime within original fixedcaps without tuning cases/gates; preserve failures and missing/unexecuted denominators."
+  ],
+  "native_qualified_positions": 0,
+  "limits": [
+    "No CMake/compiler/preprocessor/SDK verifier/bundle/browser/WASM/native Basalt candidate executed by auditor.",
+    "Only source reconstruction, exact code/artifact hashes, read-only ar object bytes, and small authored Node/Python metadata/pipe/process fixtures; no event, image, raw IMU, graph, pose or reference rows opened/generated by auditor.",
+    "No new build, numeric parity, graph diagnostics or mobile tracking result exists yet for this stage; declared control/source tests are not a numerical backend substitute.",
+    "Source-only854hash verification does not replace actual future SDK/preprocessor execution evidence.",
+    "Subreaper supervision assumes a single-purpose process owning newly spawned children, not arbitrary hostile process/container isolation."
+  ]
+}
