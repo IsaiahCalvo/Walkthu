@@ -1,0 +1,9 @@
+{
+  "scope": "Only owned native build supervisor main thread; native JVM priority and CPU affinity unchanged.",
+  "reason": "Reduce proc-sampling competition with the actual native build on its single allocated CPU.",
+  "pid": 249655,
+  "start_ticks": "13464502",
+  "nice_before": 0,
+  "nice_after": 10,
+  "utc": "2026-10-16T15:26:23Z"
+}

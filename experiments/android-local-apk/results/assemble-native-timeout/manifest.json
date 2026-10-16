@@ -1,0 +1,31 @@
+{
+  "format": "walkthu-evidence-inventory/v1",
+  "scope": "Immutable copies and derived aggregate of one failed build; inventory excludes itself.",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2367,
+      "sha256": "0c306c8af924e51b8a30b1b866ad664549c4e326eead378a136a8775bb12f61e"
+    },
+    {
+      "path": "gradle.log",
+      "bytes": 388982,
+      "sha256": "13f726fe7f3378ff888fffb40a49472e79d3f7f219cbcc99fe2015388b0d0130"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 38395,
+      "sha256": "36bca17c9469bf7f947349d7699e3ccc5e6764f092bbca0fbc52cb45bdb46d90"
+    },
+    {
+      "path": "scheduler-adjustment.json",
+      "bytes": 338,
+      "sha256": "5cc864e99e9fa25a0470521cdc0ab0eac23c0eab2b851349e77d227637bd45bb"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 28610,
+      "sha256": "c229bc33717cb73a3223691b83a4faefaccd6415e5a790dbf1c8cda4a89089b2"
+    }
+  ]
+}

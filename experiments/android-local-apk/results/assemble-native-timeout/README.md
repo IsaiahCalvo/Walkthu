@@ -1,0 +1,11 @@
+# Actual Android release-assembly timeout
+
+The arm64-v8a `:app:assembleRelease` attempt `41d2b9cf-b7e1-4208-8282-e4f9b4e806ac` failed on its declared timeout. The original receipt records 1191.462638s wall time under a 1200s cap, `status:failed` and `apk:null`. Its already-truncated `TimeoutExpired` reason is preserved verbatim. This is a failed assembly, with no APK, install or device-runtime claim.
+
+[The original receipt](receipt.json) preserves exact Gradle argv, 13 tool hashes, 241 selected source hashes and the seven embedded VIO asset hashes (5,094,358 bytes). It records unchanged source, runner, verifier and assets; the copied before/after asset maps also match. This publication reads that evidence rather than rehashing the toolchain or current source tree. Earlier attempts remain untouched.
+
+[The full original build log](gradle.log) contains 142 task headers: 62 `UP-TO-DATE`, 14 `SKIPPED`, 12 `NO-SOURCE` and 54 without terminal status. These are header observations, not 142 completed tasks. Worklets' `libworklets.so` was present and installed into its prefab package. The last task launched Reanimated's arm64 native Ninja build; the log has no recorded completion, final app link or Gradle success/failure footer. [The aggregate](summary.json) lists exact task and progress line numbers plus the limited error patterns inspected. No matched fatal footer does not turn a supervisor timeout into a pass. The relay separately recorded three repository-admission errors.
+
+The receipt records 174 observed owned processes, zero active owned processes after cleanup and an empty remaining adopted-child list. This is the original runner's ownership scope, not an independent/global process scan. [Scheduler evidence](scheduler-adjustment.json) records only the supervisor main thread's nice adjustment; native JVM scheduling was unchanged. The proxy counted 227,303,957 application-socket TLS bytes bidirectionally, with peak 27/32 admitted handlers; this is not packet-level wire accounting.
+
+Only evidence copying, JSON/text parsing and hashes of these small artifacts were performed here. No compiler, tests, source import, replay, phone capture or build was run. A future separately authorized exact-source/cache continuation must finish native compilation and inspect any produced APK; physical tracking remains unqualified by build evidence.
