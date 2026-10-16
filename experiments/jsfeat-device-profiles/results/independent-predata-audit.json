@@ -1,0 +1,123 @@
+{
+  "scope": "independent-pre-data-source-review-and-authored-controls-only",
+  "source_base_commit": "95cfc72",
+  "initial_freeze_sha256": "a42e8d9165f74a1e514c70b3c450a16f58bb3c81ab75e275ae8cae0f25ab9693",
+  "initial_run_source_sha256": "52ba88d0aba65cf14e1e40bd00d033b86998ddd42a1071fe54ba9aa6ca258f39",
+  "status": "cleared-for-frozen-bounded-execution-after-CPU-queue-release",
+  "authored_checks": {
+    "python_tests_passed": 11,
+    "python_tests_failed": 0,
+    "python_duration_s": 7.212,
+    "node_tests_passed": 6,
+    "node_tests_failed": 0,
+    "node_duration_ms": 11014.447869,
+    "scope": "Actual canonical frontend/private-pipe producer on authored generated pixels only. No public data/native estimator execution.",
+    "commands": [
+      "PYTHONDONTWRITEBYTECODE=1 timeout 30s /workspace/scratch/rgbd-odometry-venv/bin/python -m unittest discover -s experiments/jsfeat-device-profiles -p 'test_*.py' -v",
+      "timeout 30s node --test experiments/jsfeat-device-profiles/test_frontend.mjs"
+    ]
+  },
+  "source_review": {
+    "exact_ns_string_BigInt_native_int64": true,
+    "synthetic_elapsed_replay_ms_not_acquisition": true,
+    "frozen_three_nominal_and_two_controls": true,
+    "raw_source_IMU_unresampled": true,
+    "transformed_K_pixel_center_independent_xy": true,
+    "DS_xi_alpha_extrinsics_retained": true,
+    "original_backend_math_reused": true,
+    "current_ID_INT32_MAX_guard": true,
+    "fixed_source_clock_and_feature_support_gates": true,
+    "truth_only_after_all_five_complete": true,
+    "partial_append_ACK_guard_present": true,
+    "software_ACK_not_backend_consumption": true,
+    "three_nominal_prefixes_1201": true,
+    "two_control_prefixes_121": true,
+    "canonical512x512_rejection_authored_only": true,
+    "fresh_failure_receipts_all_five_denominators": true,
+    "first_emitted_valid_origin_only_past20ms_no_future_scale_endpoint_fit": true
+  },
+  "runtime_limits": {
+    "compile_s": 180,
+    "all_frontend_s": 240,
+    "all_native_s": 240,
+    "disk_MiB": 128,
+    "per_child_regular_file_MiB": 32,
+    "cleanup_reserved_inside_each_remaining_inclusive_budget_s": 4
+  },
+  "no_private_data_or_network_or_new_dataset": true,
+  "frozen_source_commit": "9eeab75e7c91943eaef2e9707b72db6b22345979",
+  "final_freeze_sha256": "0f00ba7cc24c948ee47916fa5e6853336bfac002b17468a646854012a0afe76c",
+  "frozen_source_tool_leaves_verified": 32,
+  "original_reused_runtime_leaves_verified": 207,
+  "original_source_header_Git_pins_clean": true,
+  "initial_findings_artifact_sha256": "43bde139627fcb5637577aa888c8c22742522cd10ae50e71fe9a0149b7a54c90",
+  "findings_history": [
+    {
+      "id": "timeout-descendant-cleanup",
+      "blocking": true,
+      "reproduced": true,
+      "actual_exit_code": 124,
+      "wall_s": 0.5532065790030174,
+      "grandchild_alive_after_runner_return": true,
+      "owned_synthetic_grandchild_cleanup": "SIGKILL requested immediately",
+      "reason": "Group TERM followed by wait of leader only leaves TERM-ignoring descendant alive when leader exits.",
+      "resolved_before_data": true
+    },
+    {
+      "id": "index-row-cap-after-list-allocation",
+      "blocking": false,
+      "reason": "Source index row count checked only after list(csv.reader(...)) allocates all source rows.",
+      "resolved_before_data": true
+    },
+    {
+      "id": "executed-child-misclassified-not-executed",
+      "blocking": false,
+      "reason": "Malformed post-child frontend/native status JSON enters catch and labels not-executed despite a saved executed child record.",
+      "resolved_before_data": true
+    }
+  ],
+  "resolved_findings": {
+    "timeout-descendant-cleanup": "Final authored whole-group TERM/grace/KILL regression passes even when leader exits;4s cleanup reserved inside inclusive budget.",
+    "index-row-cap-after-list-allocation": "Cap during iteration, bounded ns/filename fields, authored20001-row rejection passes.",
+    "executed-child-misclassified-not-executed": "Malformed executed output now failed-output; not-executed only for missing child record.",
+    "partial-append-ACK": "Exact fs.writeSync byte count verified before ACK; authored fault passes."
+  },
+  "frozen_local_sources_sha256": {
+    "experiments/jsfeat-device-profiles/profiles_vio.cpp": "32870e7f4c5b881b143f2679682b54d396b4a75d82b28f6817ca5645f126923b",
+    "experiments/jsfeat-device-profiles/protocol.md": "d5c8a055e42378bc0720745f335dc35a6149b8d887422bc0f9e335705317e897",
+    "experiments/jsfeat-device-profiles/LICENSE": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd",
+    "experiments/jsfeat-device-profiles/CMakeLists.txt": "a80ec9df69231ba4a1b635b450f11181a746f43bacd96123a82639dccba1849b",
+    "experiments/jsfeat-device-profiles/test_runner.py": "43759b16a09b2b083ed418fab58e0c4f54a20a188d5ebfa9781d3beda6ccaa7a",
+    "experiments/jsfeat-device-profiles/test_producer.py": "73b89ca6e8ead245017e3e66bc8fc1ec3fae8b9c988b5d7323d0ffd22da45a3b",
+    "experiments/jsfeat-device-profiles/producer.py": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071",
+    "experiments/jsfeat-device-profiles/run.py": "5e2f744558083c844dcfe59f8ff263b3b47ee0feb58de3e1a6141c17cf80b456",
+    "experiments/jsfeat-device-profiles/test_frontend.mjs": "28ae655fabe6af7b69f932150a0fcf9e9ae7b719cbc3049f9a54e942b0ba17fb",
+    "experiments/jsfeat-device-profiles/frontend.mjs": "3e0a0baed488abc99bdbc6a0955de873f07bff0cd793d345d2f350fd4d7a43d3",
+    "experiments/jsfeat-device-profiles/.gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "experiments/visual-features/tracker.js": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+    "experiments/visual-features/feature-observations.js": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+    "experiments/visual-features/vendor/JSFEAT-LICENSE": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+    "experiments/basalt-runtime/authored/common.h": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0"
+  },
+  "worktree_note": "Audited source/freeze unchanged at9eeab75; owner is drafting an untracked report outside frozen source set.",
+  "logs": [
+    {
+      "path": "/tmp/walkthu-jsfeat-device-profiles-final-python.log",
+      "bytes": 1523,
+      "sha256": "64f5f0cda9c59bb99725855e39e4443916e1fef59e84a2fdf45218d29b44923c"
+    },
+    {
+      "path": "/tmp/walkthu-jsfeat-device-profiles-final-node.log",
+      "bytes": 694,
+      "sha256": "413672d3058f5683344d9c63f16e789129af04ccd5032947817726acd40715f6"
+    }
+  ],
+  "limitations": [
+    "No public pixels/IMU/reference rows/new profile outputs opened, no compile/native estimator/phone/browser capture/network.",
+    "Projection/native ingress selftests await actual wrapper compile.",
+    "Knownroom1 regression, not held-out phone accuracy/performance/calibration or acquisition qualification.",
+    "Snapshot-scoped source clearance; preserve every failure and no result-selected tuning/rerun."
+  ]
+}
