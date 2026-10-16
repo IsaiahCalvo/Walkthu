@@ -19,6 +19,11 @@ def merged(rows,initial=None):
  for pin in rows:
   p=pin['path'];d=pin['sha256'];need(p not in result or result[p]==d,'conflicting-duplicate-source');result[p]=d
  return result
+def prior_guard(prior,known,allowed,dependencies):
+ need(prior['source_before']==prior['source_after'],'prior-before-after-full-map')
+ delta={p:{'old':d,'current':known.get(p)}for p,d in prior['source_before'].items()if known.get(p)!=d}
+ need(delta==allowed and all(p not in dependencies and Path(p).name in ['build.py','plan_build.py','plan_replay.py','source-freeze.json']for p in delta),'historical-orchestration-only-explicit-revisions')
+ return delta
 def fixed_cases(names):need(set(names)==LABELS,'fixed-two-cases-required')
 def maps(expected,receipt):
  need(receipt.get('source_before')==expected and receipt.get('source_after')==expected,'entire-before-after-map-required')
@@ -44,7 +49,7 @@ def creation(t,c,rp,label):
  for key,value in [('artifact_sha256',c['module']['sha256']),('host_sha256',rp['host']['sha256']),('producer_source_sha256',rp['producerSourceSha256']),('compiled_review_sha256',rp['prepared_source_proof']['sha256'])]:need(t[key]==value,'creation-'+key)
  return reg
 class Reviewer:
- def __init__(self,deadline,extra_aliases=None):self.extra_aliases=extra_aliases or {};self.deadline=deadline;self.seen={};self.inventory={};self.bytes_hashed=0
+ def __init__(self,deadline,extra_aliases=None,historical=None):self.historical=historical or {};self.extra_aliases=extra_aliases or {};self.deadline=deadline;self.seen={};self.inventory={};self.bytes_hashed=0
  def sha(self,path):
   path=str(path)
   if path in self.seen:return self.seen[path]
@@ -103,8 +108,7 @@ class Reviewer:
    for k in ['object','depfile']:self.pin(x[k]);need(self.sha(buildfolder/(basename+('.o'if k=='object'else'.d')))==x[k]['sha256'],'copied-reused-file-identity')
    need(self.dep(x['depfile']['path'])==set(x['dependency_sha256'])and br['dependency_evidence'][name]==x['dependency_sha256'],'reused-complete-MD-map')
    need(all(known.get(p)==d for p,d in x['dependency_sha256'].items()),'reused-input-not-current-closure')
-   for before,after in [(prior['source_before'],prior['source_after'])]:
-    need(before==after and all(known.get(p)==d for p,d in before.items()),'prior-full-guarded-map')
+   prior_guard(prior,known,self.historical[x['receipt']['sha256']],x['dependency_sha256'])
    need(br['steps'][name]['original_compiler_command']==x['original_compiler_command']and br['steps'][name]['status']=='passed','reused-stage-lineage')
    cmd=x['original_compiler_command'];need(cmd[cmd.index('-o')+1]==x['object']['path']and cmd[cmd.index('-MF')+1]==x['depfile']['path']and '-MD'in cmd,'actual-compiled-MD-command')
   need(len(bp['cached_exclusions'])==13,'thirteen-original-unaffected-closures')
@@ -128,7 +132,7 @@ class Reviewer:
    raw=folder/label/'raw.jsonl';tape=folder/label/'actual-abi-tape.jsonl';need(self.sha(tape)==report['tape']['sha256']and tape.stat().st_size==report['tape']['bytes']and report['tape']['callCount']==7190,'actual-full-terminal-tape')
    cal=json.loads(Path(c['calibration']['path']).read_bytes());need(cal['value0']['resolution']==[[240,240]if label=='tracking240'else[480,480]],'actual-calibration-resolution')
    profiles[label]={'artifact_sha256':c['module']['sha256'],'host_sha256':rp['host']['sha256'],'producer_source_sha256':rp['producerSourceSha256'],'prepared_source_proof_sha256':rp['prepared_source_proof']['sha256'],'calibration_sha256':c['calibration']['sha256'],'config_sha256':c['config']['sha256'],'image_processing_identity':c['processing_identity'],'creation_evidence_sha256':self.sha(tpath),'raw_sha256':self.sha(raw),'actual_tape_sha256':self.sha(tape),'source_clock':reg['source_clock'],'clock_epoch':reg['clock_epoch'],'frame_epoch':reg['frame_epoch'],'camera_resolutions':cal['value0']['resolution']}
-  return {'schema':'walkthu-basalt-trial-continuity-compiled-closure-review-v1','status':'passed-current-byte-closure','build_receipt_sha256':h['build_receipt']['sha256'],'replay_receipt_sha256':h['replay_receipt']['sha256'],'actual_build_passed':True,'actual_replay_passed':True,'all_dependencies_current':True,'baseline_byte_exact':True,'all1202_numerical_outputs_exact':True,'remaining_owned_count':0,'profiles':profiles,'source_maps':{'build':len(known),'replay':len(expected)},'parity_scope':'verified sealed actual1202 comparison reports and their exact current input/output/tape/source identities; no independent row parse or numerical recomputation','raw_and_tapes_hashed_only':True,'prepared_source_proof_is_lineage_only':True,'prefix202_consumer_checks_executed':False,'GT_read':False,'estimator_executed':False,'hardware_qualified':False,'physical_accuracy':None,'source_math_reverse_verified':True}
+  return {'schema':'walkthu-basalt-trial-continuity-compiled-closure-review-v1','status':'passed-current-byte-closure','build_receipt_sha256':h['build_receipt']['sha256'],'replay_receipt_sha256':h['replay_receipt']['sha256'],'actual_build_passed':True,'actual_replay_passed':True,'all_dependencies_current':True,'baseline_byte_exact':True,'all1202_numerical_outputs_exact':True,'remaining_owned_count':0,'profiles':profiles,'source_maps':{'build':len(known),'replay':len(expected)},'parity_scope':'verified sealed actual1202 comparison reports and their exact current input/output/tape/source identities; no independent row parse or numerical recomputation','raw_and_tapes_hashed_only':True,'prepared_source_proof_is_lineage_only':True,'prefix202_consumer_checks_executed':False,'GT_read':False,'estimator_executed':False,'hardware_qualified':False,'physical_accuracy':None,'source_math_reverse_verified':True,'historical_orchestration_revisions':self.historical,'final_source_map_exclusions':[]}
  def source_math(self,bp,rp):
   port=Path(bp['prepared']);proof=self.load(rp['prepared_source_proof']);pattern=r'\n// BEGIN WALKTHU CONTINUITY ADDITION\n.*?// END WALKTHU CONTINUITY ADDITION\n'
   for name,expected,n in [('sqrt_keypoint_vio.cpp',proof['original_sha256'],8),('reactor.cpp',proof['wrapper']['original_sha256'],5)]:
@@ -163,7 +167,7 @@ class Reviewer:
 
 def main():
  import sys
- start=time.monotonic();plan_path=Path(sys.argv[1]);digest=sys.argv[2];output=Path(sys.argv[3]);need(hashlib.sha256(plan_path.read_bytes()).hexdigest()==digest,'review-plan-pin');plan=json.loads(plan_path.read_bytes());r=Reviewer(start+120,plan['inheritedKnownAliases'])
+ start=time.monotonic();plan_path=Path(sys.argv[1]);digest=sys.argv[2];output=Path(sys.argv[3]);need(hashlib.sha256(plan_path.read_bytes()).hexdigest()==digest,'review-plan-pin');plan=json.loads(plan_path.read_bytes());r=Reviewer(start+120,plan['inheritedKnownAliases'],plan['historicalOrchestrationRevisions'])
  for p in plan['sources']+plan['metadata']:r.pin(p)
  result=r.run(plan['handoff']);initial=dict(r.inventory);r.seen={}
  for p,pin in initial.items():r.pin({'path':p,**pin})

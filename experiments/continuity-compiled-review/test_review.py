@@ -1,7 +1,7 @@
 """Original MIT. Admission negatives use only authored metadata/files, never raw rows."""
 import copy,hashlib,tempfile,time,unittest
 from pathlib import Path
-from review import Reviewer,creation,maps,merged,complete,step,success,fixed_cases
+from review import Reviewer,creation,maps,merged,complete,step,success,fixed_cases,prior_guard
 class Controls(unittest.TestCase):
  def test_current_header_drift(self):
   with tempfile.TemporaryDirectory()as d:
@@ -29,6 +29,8 @@ class Controls(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'actual-creation'):creation({'schema':'prepared','status':'source-proof'},None,None,None)
  def test_missing_case(self):
   with self.assertRaisesRegex(ValueError,'fixed-two-cases'):fixed_cases({'tracking240'})
+ def test_historical_header_change_cannot_use_orchestration_revision(self):
+  with self.assertRaisesRegex(ValueError,'historical-orchestration'):prior_guard({'source_before':{'header.h':'old'},'source_after':{'header.h':'old'}},{'header.h':'new'},{'header.h':{'old':'old','current':'new'}},{'header.h':'new'})
  def test_mismatched_model(self):
   c={'calibration':{'sha256':'cal'},'config':{'sha256':'config'},'processing_identity':'model'}
   reg={'handle':1,'complete':True,'contract':'basalt-trial-continuity-registration-v1','frame_sequence_at_registration':0,'initialization_count':1,'world_establishment_count':0,'engine_generation':'1','source_owned_engine_generation':'1','world_generation':'1','physical_same_world':None,'context':{'calibration_sha256':'wrong'}}

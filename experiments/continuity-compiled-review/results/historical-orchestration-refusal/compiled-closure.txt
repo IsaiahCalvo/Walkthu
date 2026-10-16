@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 172, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 168, in main
+    result=r.run(plan['handoff']);initial=dict(r.inventory);r.seen={}
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 107, in run
+    need(before==after and all(known.get(p)==d for p,d in before.items()),'prior-full-guarded-map')
+  File "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py", line 16, in need
+    if not value:raise ValueError(reason)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: prior-full-guarded-map
