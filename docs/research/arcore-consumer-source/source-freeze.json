@@ -10,13 +10,13 @@
   "owned": [
     {
       "path": "apps/mobile/src/features/capture/arcore-camera-handoff.ts",
-      "sha256": "a163cf966aa03728b03fee23f6c940eca90759d25e3af243ec03ca65437b802b",
-      "bytes": 8182
+      "sha256": "14700ae2bbbdad9dcbb60955f9a5ecddc92da710fd04cd7cf3229b965154f63c",
+      "bytes": 8925
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-camera-handoff.test.ts",
-      "sha256": "82815ec722e728ea568223330c74c3b5928a0479618b4df8055c31498fb75c73",
-      "bytes": 5416
+      "sha256": "5826ffaa59a5c71c7eb7eced55f9d9d95ce78a1b84274e5a84a38168529373ae",
+      "bytes": 6018
     },
     {
       "path": "apps/mobile/src/features/capture/arcore-pose-consumer.ts",
@@ -30,13 +30,13 @@
     },
     {
       "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.tsx",
-      "sha256": "145e85027537af46d5754bd18d987ad8419a720abe12bda3bb1d1c7d749cba0d",
-      "bytes": 12274
+      "sha256": "04a27d2e28e0e6abfe5e1e3e6473e093fcf6a67d6c091cc72ebaac01c1c98a2f",
+      "bytes": 13064
     },
     {
       "path": "apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts",
-      "sha256": "47848f818130e67485d91e447428946c488ac0110e921444ea1ba5fa68d6b796",
-      "bytes": 8503
+      "sha256": "867920feab08b21442d2adc849c9f9f299bb222cbff0990199f0f7d6740ced36",
+      "bytes": 8466
     }
   ],
   "readOnlySources": [
@@ -77,5 +77,5 @@
       "purpose": "actual engine conditional receipt timing and explicit fix logic"
     }
   ],
-  "amendment": "Source-only real-engine registration correction: conditional derived upM; valid empty updated-plane set hold <=500ms on source and host clocks; original raw physicalUp remains null; three additional real-engine/freshness controls, all unrun."
+  "amendment": "Source-only friendly UI and agreed nativeProof union (actual close vs fresh no-REGISTERED-history with physicalCameraAbsence:null); no runtime."
 }

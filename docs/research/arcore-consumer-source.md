@@ -13,9 +13,15 @@ This checkpoint does not borrow earlier controller, module or browser passes.
 
 The coordinator has no implementation of its versioned native broker port yet.
 It cannot turn caller tokens, view unmount, `unbind`, or CameraManager availability
-into a CLOSED acknowledgement. It never calls the present `view.start(string)`.
-The future native broker must seal actual CameraX CLOSED proof with source
-session/binding/camera, reserve a particular camera, and recheck the selected
+into a CLOSED acknowledgement. The agreed nativeProof union separately preserves
+actual CameraX CLOSED, actual ARCore session close, or the explicitly weaker fresh
+broker-process/no-REGISTERED-history case (physicalCameraAbsence:null). Fresh is
+not evidence that no foreign/unbrokered camera exists. Existing media/native use
+must be reported to the native broker before app integration; a caller cannot
+retroactively erase that history. It never calls the present `view.start(string)`.
+The future native broker must enforce its registered camera history, seal actual
+close proof with source session/binding/camera when required, reserve a particular
+camera, and recheck the selected
 ARCore CameraConfig.cameraId before resume. Release must irrevocably retire a
 pending start before confirming actual close. JavaScript validates/copies the
 shape and owner/request match; that is not authentication or a native proof.
@@ -70,7 +76,9 @@ source defect and its correction are preserved in Git, not claimed as a pass. Ho
 failed and requires a fresh host engine/clock epoch; it does not fabricate a
 larger receipt timestamp. No physical or runtime qualification is claimed.
 
-The new component has real user consent/camera permission/service preparation,
+The panel exposes short friendly status/action copy; exact protocol reasons remain
+in diagnostics rather than phone UI. The new component has real user
+consent/camera permission/service preparation,
 separate receipt ACKs for pose/status, scope/app-state/Android-back retirement,
 and no automatic restart. Native status ACK exists from initial mount. A real
 plan host must provide document ID, current asset ID, zero-based page index,

@@ -34,21 +34,21 @@ vi.mock("../../../modules/walkthu-arcore-pose",async()=>{
 import { ArcoreIndoorSession, type ArcorePlanHost } from "./ArcoreIndoorSession";
 const broker = ():ArcoreNativeHandoff=>({protocol:"native-checked-arcore-reservation-v1",reserve:host.reserve,startReserved:host.startReserved,release:host.release});
 const deferred=<T,>()=>{let resolve!:(v:T)=>void;const promise=new Promise<T>(r=>{resolve=r;});return{promise,resolve};};
-async function start(){await screen.findByTestId("native-arcore-view");fireEvent.click(screen.getByRole("checkbox"));fireEvent.click(screen.getByRole("button",{name:"Start source"}));await waitFor(()=>expect(host.startReserved).toHaveBeenCalledOnce());await screen.findByText("awaiting-current-conditional-evidence");}
+async function start(){await screen.findByTestId("native-arcore-view");fireEvent.click(screen.getByRole("checkbox"));fireEvent.click(screen.getByRole("button",{name:"Start camera"}));await waitFor(()=>expect(host.startReserved).toHaveBeenCalledOnce());await screen.findByText("Looking for tracking.");}
 const plan = (pageIndex=0):ArcorePlanHost=>({documentId:"real-authored-document",assetId:"real-authored-asset",pageIndex,width:600,height:800,physicalFloorId:"explicit-authored-level",
   pickCurrentLocation:vi.fn(async()=>({documentId:"real-authored-document",assetId:"real-authored-asset",pageIndex,width:600,height:800,xPct:.2,yPct:.3}))});
 beforeEach(()=>{cleanup();vi.clearAllMocks();host.available=true;host.active="active";host.listeners.clear();host.props=null;
   host.permission.mockReset().mockResolvedValue({granted:true});host.prepare.mockReset().mockResolvedValue({state:"prepared"});
-  host.reserve.mockReset().mockImplementation(async(request:{ownerScope:string;requestId:string})=>({state:"reserved",reservation:{reservationId:"authored-native-reservation",...request,selectedCameraId:"camera",closedSource:{kind:"camerax-camera-state-closed",sourceSessionEpoch:"camera-session",cameraBindingEpoch:"binding",cameraId:"camera",receiptElapsedRealtimeNs:"10000000000000000"}}}));
+  host.reserve.mockReset().mockImplementation(async(request:{ownerScope:string;requestId:string})=>({state:"reserved",reservation:{reservationId:"authored-native-reservation",...request,selectedCameraId:"camera",nativeProof:{kind:"camerax-camera-state-closed",sourceSessionEpoch:"camera-session",cameraBindingEpoch:"binding",cameraId:"camera",receiptElapsedRealtimeNs:"10000000000000000"}}}));
   host.startReserved.mockReset().mockResolvedValue({state:"started",sessionEpoch:"native-session"});host.release.mockReset().mockResolvedValue({state:"released"});
 });
 afterEach(cleanup);
 describe("actual ARCore consumer component with authored RN/native hosts",()=>{
   it("is inert on mount and cannot bypass missing native camera proof with plain start(string)",async()=>{
     render(React.createElement(ArcoreIndoorSession,{ownerScope:"owner/walk",onClose:vi.fn()}));await screen.findByTestId("native-arcore-view");
-    fireEvent.click(screen.getByRole("checkbox"));fireEvent.click(screen.getByRole("button",{name:"Start source"}));
+    fireEvent.click(screen.getByRole("checkbox"));fireEvent.click(screen.getByRole("button",{name:"Start camera"}));
     expect(host.permission).not.toHaveBeenCalled();expect(host.prepare).not.toHaveBeenCalled();expect(host.plainStart).not.toHaveBeenCalled();
-    expect(screen.getByText("Camera release verification unavailable")).toBeTruthy();
+    expect(screen.getByText("Camera unavailable.")).toBeTruthy();
   });
   it("uses explicit consent/permission and actual native prepare plus the checked broker, never legacy start",async()=>{
     render(React.createElement(ArcoreIndoorSession,{ownerScope:"owner/walk",createNativeHandoff:broker,onClose:vi.fn()}));
@@ -70,7 +70,7 @@ describe("actual ARCore consumer component with authored RN/native hosts",()=>{
   it("scope change retires unresolved permission before a stale callback can prepare/start later owner",async()=>{
     const wait=deferred<{granted:boolean}>();host.permission.mockReturnValueOnce(wait.promise);
     const view=render(React.createElement(ArcoreIndoorSession,{ownerScope:"old-owner/walk",createNativeHandoff:broker,onClose:vi.fn()}));
-    await screen.findByTestId("native-arcore-view");fireEvent.click(screen.getByRole("checkbox"));fireEvent.click(screen.getByRole("button",{name:"Start source"}));
+    await screen.findByTestId("native-arcore-view");fireEvent.click(screen.getByRole("checkbox"));fireEvent.click(screen.getByRole("button",{name:"Start camera"}));
     view.rerender(React.createElement(ArcoreIndoorSession,{ownerScope:"new-owner/walk",createNativeHandoff:broker,onClose:vi.fn()}));
     await act(async()=>{wait.resolve({granted:true});await Promise.resolve();});
     expect(host.prepare).not.toHaveBeenCalled();expect(host.startReserved).not.toHaveBeenCalled();

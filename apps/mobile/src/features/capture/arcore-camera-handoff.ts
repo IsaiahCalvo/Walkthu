@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: MIT
 /** Application scope is software ownership. Only the native broker may prove hardware release. */
+export type ArcoreNativeProof = Readonly<{
+  kind: "camerax-camera-state-closed" | "arcore-session-close";
+  sourceSessionEpoch: string; cameraBindingEpoch: string; cameraId: string; receiptElapsedRealtimeNs: string;
+}> | Readonly<{
+  kind: "fresh-broker-process-no-registered-camera-history";
+  brokerProcessEpoch: string; receiptElapsedRealtimeNs: string; physicalCameraAbsence: null;
+}>;
 export type ArcoreReservation = Readonly<{
   reservationId: string;
   ownerScope: string;
   requestId: string;
   selectedCameraId: string;
-  closedSource: Readonly<{
-    kind: "camerax-camera-state-closed";
-    sourceSessionEpoch: string;
-    cameraBindingEpoch: string;
-    cameraId: string;
-    receiptElapsedRealtimeNs: string;
-  }>;
+  nativeProof: ArcoreNativeProof;
 }>;
 
 /** No implementation is supplied until BOTH native producers enforce this protocol.
@@ -40,6 +41,18 @@ const identity = (value: unknown): value is string => typeof value === "string" 
 const reason = (value: unknown) => identity(value) ? value : "invalid-native-reason";
 const closeState = (value: unknown) => value === "released" || value === "closing" ? value : "unknown";
 const long = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]{0,18})$/.test(value) && BigInt(value) <= 9223372036854775807n;
+function ownProof(value: ArcoreNativeProof | undefined, cameraId: string): ArcoreNativeProof | null {
+  if (!value || !long(value.receiptElapsedRealtimeNs)) return null;
+  if (value.kind === "fresh-broker-process-no-registered-camera-history") {
+    if (!identity(value.brokerProcessEpoch) || value.physicalCameraAbsence !== null) return null;
+    return Object.freeze({ kind: value.kind, brokerProcessEpoch: value.brokerProcessEpoch,
+      receiptElapsedRealtimeNs: value.receiptElapsedRealtimeNs, physicalCameraAbsence: null });
+  }
+  if ((value.kind !== "camerax-camera-state-closed" && value.kind !== "arcore-session-close") ||
+    !identity(value.sourceSessionEpoch) || !identity(value.cameraBindingEpoch) || value.cameraId !== cameraId) return null;
+  return Object.freeze({ kind: value.kind, sourceSessionEpoch: value.sourceSessionEpoch,
+    cameraBindingEpoch: value.cameraBindingEpoch, cameraId: value.cameraId, receiptElapsedRealtimeNs: value.receiptElapsedRealtimeNs });
+}
 
 /** Bounded one-flight coordinator. stop settles JS admission, not a platform permission dialog. */
 export class ArcoreCameraHandoff {
@@ -87,17 +100,14 @@ export class ArcoreCameraHandoff {
         const reserved = await this.native!.reserve(Object.freeze({ ownerScope: this.scope, requestId }));
         if (reserved.state !== "reserved") { if (owns()) this.publish(reserved.state === "failed" ? "failed" : "unknown", reason(reserved.reason)); return false; }
         const r = reserved.reservation;
+        const proof = r && ownProof(r.nativeProof, r.selectedCameraId);
         // Copy, never retain caller-owned mutable objects. These checks do not authenticate a native implementation.
         if (!r || !identity(r.reservationId) || r.ownerScope !== this.scope || r.requestId !== requestId ||
-          !identity(r.selectedCameraId) || r.closedSource?.kind !== "camerax-camera-state-closed" ||
-          !identity(r.closedSource.sourceSessionEpoch) || !identity(r.closedSource.cameraBindingEpoch) ||
-          r.closedSource.cameraId !== r.selectedCameraId || !long(r.closedSource.receiptElapsedRealtimeNs)) {
+          !identity(r.selectedCameraId) || !proof) {
           if (owns()) this.publish("unknown", "malformed-native-reservation"); return false;
         }
         attempt.reservation = Object.freeze({ reservationId: r.reservationId, ownerScope: r.ownerScope, requestId: r.requestId,
-          selectedCameraId: r.selectedCameraId, closedSource: Object.freeze({ kind: r.closedSource.kind,
-            sourceSessionEpoch: r.closedSource.sourceSessionEpoch, cameraBindingEpoch: r.closedSource.cameraBindingEpoch,
-            cameraId: r.closedSource.cameraId, receiptElapsedRealtimeNs: r.closedSource.receiptElapsedRealtimeNs }) });
+          selectedCameraId: r.selectedCameraId, nativeProof: proof });
         if (!owns()) { await release(); return false; }
         this.publish("starting", "native-camera-binding-revalidation");
         const started = await this.native!.startReserved(attempt.reservation);

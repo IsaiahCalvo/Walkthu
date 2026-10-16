@@ -155,16 +155,22 @@ export function ArcoreIndoorSession({ ownerScope, createNativeHandoff, allowCond
     }
   }
   const close = () => { retire("closed"); onClose(); };
+  const statusCopy = !NativeView ? "Camera unavailable in this build." : !broker ? "Camera unavailable." : busy ? "Starting camera…" :
+    snapshot?.pageEstimate ? "Following your location on this plan." : snapshot?.reason === "physical-floor-reconfirmation-needed" ? "Confirm your current floor and location." :
+    snapshot?.availableProviderIds.length ? "Mark your current location." : coordinator.snapshot().phase === "active" ? "Looking for tracking." :
+    reason === "user-stopped" || reason === "app-inactive" ? "Stopped. Start again when ready." : reason === "camera-permission-denied" ? "Camera permission is required." :
+    reason === "service-install-requested" ? "Finish ARCore setup, then start again." :
+    reason === "source-start-failed" || coordinator.snapshot().phase === "failed" || coordinator.snapshot().phase === "unknown" ? "Camera could not start." : "Ready when you are.";
   return <View style={styles.root}>
     {NativeView ? <NativeView ref={attach} enabled planeUpEvidenceEnabled={allowConditionalSdkPlane} style={styles.preview}
       onPose={event => pose(event.nativeEvent)} onPoseStatus={event => status(event.nativeEvent)} /> : null}
     <View style={styles.panel}>
-      <Text style={styles.title}>Optional ARCore · {snapshot?.pageEstimate ? "conditional estimate" : "position unavailable"}</Text>
-      <Text style={styles.detail}>{!NativeView ? "Native source unavailable in this build" : !broker ? "Camera release verification unavailable" : reason}</Text>
+      <Text style={styles.title}>Indoor tracking{snapshot?.pageEstimate ? " · conditional" : " · position unavailable"}</Text>
+      <Text style={styles.detail}>{statusCopy}</Text>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consented }} onPress={() => setConsented(v => !v)}><Text style={styles.detail}>{consented ? "☑" : "☐"} Optional Google ARCore service; terms and privacy apply.</Text></Pressable>
       <Pressable onPress={() => { void Linking.openURL("https://developers.google.com/ar/develop/terms"); }}><Text style={styles.link}>ARCore terms</Text></Pressable>
       <View style={styles.controls}>
-        <Pressable accessibilityRole="button" disabled={!NativeView || !broker || !consented || busy || coordinator.snapshot().phase === "active"} onPress={() => { void start(); }}><Text style={styles.link}>{busy ? "Starting…" : "Start source"}</Text></Pressable>
+        <Pressable accessibilityRole="button" disabled={!NativeView || !broker || !consented || busy || coordinator.snapshot().phase === "active"} onPress={() => { void start(); }}><Text style={styles.link}>{busy ? "Starting…" : "Start camera"}</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={() => retire("user-stopped")}><Text style={styles.link}>Stop</Text></Pressable>
         {validPlan(plan) ? <Pressable accessibilityRole="button" onPress={() => { void fix(); }}><Text style={styles.link}>I am here</Text></Pressable> : null}
         <Pressable accessibilityRole="button" onPress={close}><Text style={styles.link}>Close</Text></Pressable>

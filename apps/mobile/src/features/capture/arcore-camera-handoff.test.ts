@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ArcoreCameraHandoff, type ArcoreNativeHandoff, type ArcoreReservation } from "./arcore-camera-handoff";
 const deferred = <T>() => { let resolve!: (v:T)=>void, reject!: (e:unknown)=>void; const promise = new Promise<T>((a,b)=>{resolve=a;reject=b;}); return { promise, resolve, reject }; };
 const reservation = (requestId = "1"): ArcoreReservation => ({ reservationId: "native-opaque-reservation", ownerScope: "authored-owner/walkthrough", requestId,
-  selectedCameraId: "authored-camera", closedSource: { kind: "camerax-camera-state-closed", sourceSessionEpoch: "camera-session", cameraBindingEpoch: "camera-binding", cameraId: "authored-camera", receiptElapsedRealtimeNs: "9223372036854775701" } });
+  selectedCameraId: "authored-camera", nativeProof: { kind: "camerax-camera-state-closed", sourceSessionEpoch: "camera-session", cameraBindingEpoch: "camera-binding", cameraId: "authored-camera", receiptElapsedRealtimeNs: "9223372036854775701" } });
 function native(): ArcoreNativeHandoff {
   return { protocol: "native-checked-arcore-reservation-v1", reserve: vi.fn(async r => ({ state: "reserved", reservation: reservation(r.requestId) })),
     startReserved: vi.fn(async () => ({ state: "started", sessionEpoch: "native-arcore-session" })), release: vi.fn(async () => ({ state: "released" })) };
@@ -18,12 +18,16 @@ describe("native-proof camera handoff coordinator", () => {
     const n = native(), c = new ArcoreCameraHandoff("authored-owner/walkthrough",n);
     expect(await c.start()).toBe(true); expect(c.snapshot().phase).toBe("active");
     expect(n.startReserved).toHaveBeenCalledOnce(); const r = vi.mocked(n.startReserved).mock.calls[0][0];
-    expect(Object.isFrozen(r)).toBe(true); expect(Object.isFrozen(r.closedSource)).toBe(true);
+    expect(Object.isFrozen(r)).toBe(true); expect(Object.isFrozen(r.nativeProof)).toBe(true);
     expect(await c.start()).toBe(false); c.stop(); await flush(); expect(n.release).toHaveBeenCalledOnce();
+    const fresh=native();fresh.reserve=vi.fn(async request=>({state:"reserved",reservation:{...reservation(request.requestId),nativeProof:{
+      kind:"fresh-broker-process-no-registered-camera-history",brokerProcessEpoch:"authored-process",receiptElapsedRealtimeNs:"1000",physicalCameraAbsence:null}}}));
+    const freshOwner=new ArcoreCameraHandoff("authored-owner/walkthrough",fresh);expect(await freshOwner.start()).toBe(true);
+    expect(vi.mocked(fresh.startReserved).mock.calls[0][0].nativeProof).toMatchObject({kind:"fresh-broker-process-no-registered-camera-history",physicalCameraAbsence:null});
   });
   it("does not start on malformed, cross-scope or mismatched camera proof", async () => {
     for(const change of [{ ownerScope:"other" }, { selectedCameraId:"different-camera" }, { requestId:"old" },
-      { closedSource: { ...reservation().closedSource, receiptElapsedRealtimeNs:"9223372036854775808" } }]) {
+      { nativeProof: { ...reservation().nativeProof, receiptElapsedRealtimeNs:"9223372036854775808" } }]) {
       const n = native(); n.reserve = vi.fn(async () => ({ state:"reserved", reservation:{ ...reservation(), ...change } }));
       const c = new ArcoreCameraHandoff("authored-owner/walkthrough",n); expect(await c.start()).toBe(false); expect(n.startReserved).not.toHaveBeenCalled();
     }
