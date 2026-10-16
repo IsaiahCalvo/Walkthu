@@ -1,0 +1,116 @@
+{
+  "schema": "walkthu-overlay-retirement-results-v1",
+  "started_utc": "2026-10-16T22:50:52Z",
+  "authorization": "Root explicitly authorized four clean completed worktrees after admission, ordinary git worktree remove only, preserving dirty indoor-products and current page-link-mvp-audit.",
+  "scan_path": "/tmp/walkthu-overlay-retirement-scan.json",
+  "retirements": [
+    {
+      "path": "/workspace/scratch/indoor-physical-levels",
+      "head": "3fe032c83d28431c6fbc8ea041d1365526017afc",
+      "retained_ref": "refs/heads/feature/indoor-physical-levels",
+      "allocated_bytes_before": 39899136,
+      "ignored_known_generated_or_symlinks": [
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "apps/web/node_modules/@electric-sql",
+        "apps/web/node_modules/@walkthrough/shared",
+        "node_modules"
+      ],
+      "free_before_bytes": 66781184,
+      "argv": [
+        "git",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-physical-levels"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "path_absent": true,
+      "free_after_bytes": 107065344,
+      "retained_ref_after": "3fe032c83d28431c6fbc8ea041d1365526017afc",
+      "retained_ref_matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-page-links-ui",
+      "head": "d606951912740b04fe54ad2d191483999aa03b07",
+      "retained_ref": "refs/heads/feature/page-links-prototype",
+      "allocated_bytes_before": 20672512,
+      "ignored_known_generated_or_symlinks": [
+        "apps/web/next-env.d.ts",
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "apps/web/tsconfig.tsbuildinfo",
+        "node_modules",
+        "packages/shared/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json"
+      ],
+      "free_before_bytes": 107065344,
+      "argv": [
+        "git",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-page-links-ui"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "path_absent": true,
+      "free_after_bytes": 127938560,
+      "retained_ref_after": "d606951912740b04fe54ad2d191483999aa03b07",
+      "retained_ref_matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-host",
+      "head": "02ab2f3c887295763c17c3fe5779220ed5ba8111",
+      "retained_ref": "refs/heads/feature/indoor-viewer-host",
+      "allocated_bytes_before": 25358336,
+      "ignored_known_generated_or_symlinks": [
+        "apps/web/next-env.d.ts",
+        "apps/web/node_modules",
+        "apps/web/tsconfig.tsbuildinfo",
+        "node_modules",
+        "packages/shared/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json"
+      ],
+      "free_before_bytes": 127938560,
+      "argv": [
+        "git",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-viewer-host"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "path_absent": true,
+      "free_after_bytes": 153518080,
+      "retained_ref_after": "02ab2f3c887295763c17c3fe5779220ed5ba8111",
+      "retained_ref_matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-sheet-links-gli",
+      "head": "8d7b9c027e2dd970c3c36034636de3caa05f08c1",
+      "retained_ref": "refs/heads/research/indoor-sheet-links-gli",
+      "allocated_bytes_before": 20041728,
+      "ignored_known_generated_or_symlinks": [],
+      "free_before_bytes": 153518080,
+      "argv": [
+        "git",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-sheet-links-gli"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "path_absent": true,
+      "free_after_bytes": 173756416,
+      "retained_ref_after": "8d7b9c027e2dd970c3c36034636de3caa05f08c1",
+      "retained_ref_matches": true
+    }
+  ],
+  "overlay_free_before_bytes": 66781184,
+  "overlay_free_after_bytes": 173756416,
+  "finished_utc": "2026-10-16T22:50:55Z",
+  "dirty_products_preserved": true,
+  "current_audit_tree_preserved": true,
+  "observed_free_delta_bytes": 106975232,
+  "attribution_limit": "Concurrent writers may affect free-space deltas. No cache/SDK/archive/raw-data deletion or process signal."
+}

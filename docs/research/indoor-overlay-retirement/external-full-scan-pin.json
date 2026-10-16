@@ -1,0 +1,6 @@
+{
+  "path": "/tmp/walkthu-overlay-retirement-scan.json",
+  "sha256": "875969b9769e5301948970a52875cb7a5825856a757346af183b73a8b46c6d59",
+  "bytes": 170259,
+  "reason": "Full per-zombie unavailable checks retained externally; compact admission preserves live unknowns and counts."
+}

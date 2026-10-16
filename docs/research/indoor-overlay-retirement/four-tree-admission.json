@@ -1,0 +1,250 @@
+{
+  "schema": "walkthu-overlay-retirement-scan-v1",
+  "time_utc": "2026-10-16T22:50:29Z",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-physical-levels",
+      "exists": true,
+      "head": {
+        "code": 0,
+        "output": "3fe032c83d28431c6fbc8ea041d1365526017afc\n",
+        "stderr": ""
+      },
+      "branch": {
+        "code": 0,
+        "output": "refs/heads/feature/indoor-physical-levels\n",
+        "stderr": ""
+      },
+      "status": {
+        "code": 0,
+        "output": "",
+        "stderr": ""
+      },
+      "ignored": {
+        "code": 0,
+        "output": "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json\napps/web/node_modules/@electric-sql\napps/web/node_modules/@walkthrough/shared\nnode_modules\n",
+        "stderr": ""
+      },
+      "allocated_bytes": 39899136,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules/@electric-sql",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules/@electric-sql"
+        },
+        {
+          "path": "apps/web/node_modules/@walkthrough/shared",
+          "target": "/workspace/scratch/indoor-physical-levels/packages/shared"
+        }
+      ],
+      "symlink_count": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-page-links-ui",
+      "exists": true,
+      "head": {
+        "code": 0,
+        "output": "d606951912740b04fe54ad2d191483999aa03b07\n",
+        "stderr": ""
+      },
+      "branch": {
+        "code": 0,
+        "output": "refs/heads/feature/page-links-prototype\n",
+        "stderr": ""
+      },
+      "status": {
+        "code": 0,
+        "output": "",
+        "stderr": ""
+      },
+      "ignored": {
+        "code": 0,
+        "output": "apps/web/next-env.d.ts\napps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json\napps/web/tsconfig.tsbuildinfo\nnode_modules\npackages/shared/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json\n",
+        "stderr": ""
+      },
+      "allocated_bytes": 20672512,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/Walkthu/node_modules"
+        }
+      ],
+      "symlink_count": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-host",
+      "exists": true,
+      "head": {
+        "code": 0,
+        "output": "02ab2f3c887295763c17c3fe5779220ed5ba8111\n",
+        "stderr": ""
+      },
+      "branch": {
+        "code": 0,
+        "output": "refs/heads/feature/indoor-viewer-host\n",
+        "stderr": ""
+      },
+      "status": {
+        "code": 0,
+        "output": "",
+        "stderr": ""
+      },
+      "ignored": {
+        "code": 0,
+        "output": "apps/web/next-env.d.ts\napps/web/node_modules\napps/web/tsconfig.tsbuildinfo\nnode_modules\npackages/shared/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json\n",
+        "stderr": ""
+      },
+      "allocated_bytes": 25358336,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/Walkthu/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/Walkthu/apps/web/node_modules"
+        }
+      ],
+      "symlink_count": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-products",
+      "exists": true,
+      "head": {
+        "code": 0,
+        "output": "51662ddd8093f3423e52dc19b9ef8936aed30ef2\n",
+        "stderr": ""
+      },
+      "branch": {
+        "code": 0,
+        "output": "refs/heads/research/indoor-products\n",
+        "stderr": ""
+      },
+      "status": {
+        "code": 0,
+        "output": "?? fetch_sources.py\n?? source-text/ia.html\n?? source-text/ia.txt\n?? source-text/iacdemo.html\n?? source-text/iacdemo.txt\n?? source-text/iadoc.html\n?? source-text/iadoc.txt\n?? source-text/iaget.html\n?? source-text/iaget.txt\n?? source-text/iaprice.html\n?? source-text/iaprice.txt\n?? source-text/iastore.html\n?? source-text/iastore.txt\n?? source-text/mapcms.html\n?? source-text/mapcms.txt\n?? source-text/mapdev.html\n?? source-text/mapdev.txt\n?? source-text/mapget.html\n?? source-text/mapget.txt\n?? source-text/mapstart.html\n?? source-text/mapstart.txt\n?? source-text/mapsted.html\n?? source-text/mapsted.txt\n?? source-text/maptech.html\n?? source-text/maptech.txt\n?? source-text/nav.html\n?? source-text/nav.txt\n?? source-text/navsdk.html\n?? source-text/navsdk.txt\n?? source-text/oriient.html\n?? source-text/oriient.txt\n?? source-text/orimapper.html\n?? source-text/orimapper.txt\n?? source-text/oristore.html\n?? source-text/oristore.txt\n?? source-text/oritech.html\n?? source-text/oritech.txt\n?? source-text/pfaq.html\n?? source-text/pfaq.txt\n?? source-text/pointr.html\n?? source-text/pointr.txt\n?? source-text/sitapp.html\n?? source-text/sitapp.txt\n?? source-text/sitcal.html\n?? source-text/sitcal.txt\n?? source-text/sitdoc.html\n?? source-text/sitdoc.txt\n?? source-text/sitfloor.html\n?? source-text/sitfloor.txt\n?? source-text/sitinfra.html\n?? source-text/sitinfra.txt\n?? source-text/sitquick.html\n?? source-text/sitquick.txt\n?? source-text/situm.html\n?? source-text/situm.txt\n",
+        "stderr": ""
+      },
+      "ignored": {
+        "code": 0,
+        "output": "app-fetch.log\noriient-fetch.log\nsource-fetch.log\n",
+        "stderr": ""
+      },
+      "allocated_bytes": 29650944,
+      "symlinks": [],
+      "symlink_count": 0
+    },
+    {
+      "path": "/workspace/scratch/indoor-sheet-links-gli",
+      "exists": true,
+      "head": {
+        "code": 0,
+        "output": "8d7b9c027e2dd970c3c36034636de3caa05f08c1\n",
+        "stderr": ""
+      },
+      "branch": {
+        "code": 0,
+        "output": "refs/heads/research/indoor-sheet-links-gli\n",
+        "stderr": ""
+      },
+      "status": {
+        "code": 0,
+        "output": "",
+        "stderr": ""
+      },
+      "ignored": {
+        "code": 0,
+        "output": "",
+        "stderr": ""
+      },
+      "allocated_bytes": 20041728,
+      "symlinks": [],
+      "symlink_count": 0
+    }
+  ],
+  "scanned_paths": [
+    "/workspace/scratch/indoor-physical-levels",
+    "/workspace/scratch/indoor-page-links-ui",
+    "/workspace/scratch/indoor-viewer-host",
+    "/workspace/scratch/indoor-sheet-links-gli"
+  ],
+  "active_references": [],
+  "unreadable": {
+    "live_checks_unknown": [
+      {
+        "pid": 221,
+        "kind": "cwd",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 221,
+        "kind": "exe",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 221,
+        "kind": "fd-directory",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 221,
+        "kind": "maps",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "cwd",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "exe",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "fd-directory",
+        "uid": 0,
+        "state": "S"
+      },
+      {
+        "pid": 274,
+        "kind": "maps",
+        "uid": 0,
+        "state": "S"
+      }
+    ],
+    "zombie_unreadable_check_count": 1595,
+    "limit": "No global absence of open FDs claimed; UID0 infrastructure remains unknown. Root authorized ordinary four-tree retirement with this explicit limitation."
+  },
+  "process_count": 1602,
+  "fd_count": 40,
+  "maps_read": 1600,
+  "alias_count": 3088,
+  "inbound_aliases": [],
+  "candidate_internal_aliases": [
+    {
+      "path": "/workspace/scratch/indoor-physical-levels/apps/web/node_modules/@walkthrough/shared",
+      "target": "/workspace/scratch/indoor-physical-levels/packages/shared"
+    }
+  ],
+  "alias_scope": "all registered worktree module roots, apps/* and packages/* module roots, .bin/@walkthrough/@electric-sql symlinks transitively resolved",
+  "overlay_free_bytes": 67104768,
+  "active_owner_and_pin_confirmations": {
+    "root": "Completed isolated source-only four trees only; dirty indoor-products held. No force.",
+    "Activity": "No current/planned references; physical-levels is completed",
+    "JS": "No current/planned inputs or aliases",
+    "Mono": "No current/planned manifests/pins or aliases",
+    "Dense": "No current/planned inputs or aliases; GREEN blocked solely by overlay reserve",
+    "Tracking": "No current/planned references"
+  }
+}

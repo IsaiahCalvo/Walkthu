@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-overlay-retirement-publication-v1",
+  "files": {
+    "README.md": {
+      "sha256": "79e501bd6495595db23e9633aa214aae3936ed7d012c0adbe90ddf9bccd786f4",
+      "bytes": 3630
+    },
+    "additional-candidates-proposal.json": {
+      "sha256": "0a4f390f8cec7eefe6b553af8f90bf65afc1716ba313e19a45755e348f2bbb08",
+      "bytes": 33663
+    },
+    "external-full-scan-pin.json": {
+      "sha256": "1e6c8bc91c492490e753040c4d1ef7ea0448a02d062a795a1e16afa7175e2bc2",
+      "bytes": 282
+    },
+    "four-tree-admission.json": {
+      "sha256": "410812c28e58bf91eeb207ad02566b828825d516d76e129ffb0d97ac09d96da1",
+      "bytes": 8526
+    },
+    "four-tree-results.json": {
+      "sha256": "39f79dd189b06cc4d690f2dfdfe0bd35aa24e030d14b9554499a8caf73ce6e0a",
+      "bytes": 4278
+    },
+    "remove-owned-worktrees.py": {
+      "sha256": "3a15b3b8678ee6c9c821650695525569f1928960efd0906a55a16d0ca18cb524",
+      "bytes": 2739
+    },
+    "scan-scope.py": {
+      "sha256": "26ceaaaa74adb977c9870c171ea585aec99d0701eef3895e5150be104cc93fda",
+      "bytes": 3557
+    }
+  }
+}

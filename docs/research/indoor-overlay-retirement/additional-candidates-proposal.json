@@ -1,0 +1,825 @@
+{
+  "schema": "walkthu-overlay-additional-candidates-proposal-v1",
+  "action": "Read-only inventory; zero additional deletions",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/page-link-focus",
+      "head": "7aa48427077f23c45ed293438a886901e3a0b3ed",
+      "ref": "refs/heads/feature/page-link-focus",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/mobile/node_modules",
+        "apps/web/.next/dev/build-manifest.json",
+        "apps/web/.next/dev/cache/.rscinfo",
+        "apps/web/.next/dev/cache/next-devtools-config.json",
+        "apps/web/.next/dev/cache/webpack/client-development/0.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/1.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/2.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/3.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/4.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/5.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/6.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/7.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/8.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/9.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/index.pack.gz",
+        "apps/web/.next/dev/cache/webpack/client-development/index.pack.gz.old",
+        "apps/web/.next/dev/cache/webpack/server-development/0.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/1.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/10.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/2.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/3.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/4.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/5.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/6.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/7.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/8.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/9.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/index.pack.gz",
+        "apps/web/.next/dev/cache/webpack/server-development/index.pack.gz.old",
+        "apps/web/.next/dev/logs/next-development.log"
+      ],
+      "ignored_count": 57,
+      "allocated_bytes": 228012032,
+      "directories": 174,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/Walkthu/node_modules"
+        },
+        {
+          "path": "apps/mobile/node_modules",
+          "target": "/workspace/Walkthu/apps/mobile/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/Walkthu/apps/web/node_modules"
+        }
+      ],
+      "symlink_count": 3,
+      "proposal_only": true,
+      "classification": "HOLD: preserved .next cache from retired server; no cache deletion authority",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/page-link-focus-helpers",
+      "head": "8b3714e0b81f1e7ab49febfc853b37c75a98095c",
+      "ref": "refs/heads/feature/page-link-focus-helpers",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules",
+        "apps/web/tsconfig.tsbuildinfo",
+        "node_modules"
+      ],
+      "ignored_count": 3,
+      "allocated_bytes": 21938176,
+      "directories": 154,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/Walkthu/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/Walkthu/apps/web/node_modules"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/page-link-accessible-descriptions",
+      "head": "8d0185e3510615598e737298a4469bf20090dee9",
+      "ref": "refs/heads/feature/page-link-accessible-descriptions",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules",
+        "node_modules/.bin",
+        "node_modules/.cloud-default-lock-sha256",
+        "node_modules/.package-lock.json",
+        "node_modules/.vite-temp",
+        "node_modules/@adobe",
+        "node_modules/@alloc",
+        "node_modules/@asamuzakjp",
+        "node_modules/@babel",
+        "node_modules/@bcoe",
+        "node_modules/@bramus",
+        "node_modules/@cloudflare",
+        "node_modules/@config-plugins",
+        "node_modules/@cspotcode",
+        "node_modules/@csstools",
+        "node_modules/@dnd-kit",
+        "node_modules/@egjs",
+        "node_modules/@embedpdf",
+        "node_modules/@emnapi",
+        "node_modules/@esbuild",
+        "node_modules/@eslint",
+        "node_modules/@eslint-community",
+        "node_modules/@exodus",
+        "node_modules/@expo",
+        "node_modules/@floating-ui",
+        "node_modules/@humanfs",
+        "node_modules/@humanwhocodes",
+        "node_modules/@img",
+        "node_modules/@isaacs",
+        "node_modules/@istanbuljs"
+      ],
+      "ignored_count": 742,
+      "allocated_bytes": 28295168,
+      "directories": 196,
+      "symlinks": [
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/Walkthu/apps/web/node_modules"
+        },
+        {
+          "path": "node_modules/fastq",
+          "target": "/workspace/Walkthu/node_modules/fastq"
+        },
+        {
+          "path": "node_modules/devalue",
+          "target": "/workspace/Walkthu/node_modules/devalue"
+        },
+        {
+          "path": "node_modules/array-includes",
+          "target": "/workspace/Walkthu/node_modules/array-includes"
+        },
+        {
+          "path": "node_modules/expo-font",
+          "target": "/workspace/Walkthu/node_modules/expo-font"
+        },
+        {
+          "path": "node_modules/pirates",
+          "target": "/workspace/Walkthu/node_modules/pirates"
+        },
+        {
+          "path": "node_modules/wrap-ansi",
+          "target": "/workspace/Walkthu/node_modules/wrap-ansi"
+        },
+        {
+          "path": "node_modules/glob-parent",
+          "target": "/workspace/Walkthu/node_modules/glob-parent"
+        },
+        {
+          "path": "node_modules/pretty-format",
+          "target": "/workspace/Walkthu/node_modules/pretty-format"
+        },
+        {
+          "path": "node_modules/jest-haste-map",
+          "target": "/workspace/Walkthu/node_modules/jest-haste-map"
+        },
+        {
+          "path": "node_modules/obug",
+          "target": "/workspace/Walkthu/node_modules/obug"
+        },
+        {
+          "path": "node_modules/eslint-import-resolver-node",
+          "target": "/workspace/Walkthu/node_modules/eslint-import-resolver-node"
+        },
+        {
+          "path": "node_modules/is-glob",
+          "target": "/workspace/Walkthu/node_modules/is-glob"
+        },
+        {
+          "path": "node_modules/accepts",
+          "target": "/workspace/Walkthu/node_modules/accepts"
+        },
+        {
+          "path": "node_modules/@standard-schema",
+          "target": "/workspace/Walkthu/node_modules/@standard-schema"
+        },
+        {
+          "path": "node_modules/workerd",
+          "target": "/workspace/Walkthu/node_modules/workerd"
+        },
+        {
+          "path": "node_modules/warn-once",
+          "target": "/workspace/Walkthu/node_modules/warn-once"
+        },
+        {
+          "path": "node_modules/object.assign",
+          "target": "/workspace/Walkthu/node_modules/object.assign"
+        },
+        {
+          "path": "node_modules/toqr",
+          "target": "/workspace/Walkthu/node_modules/toqr"
+        },
+        {
+          "path": "node_modules/base64-js",
+          "target": "/workspace/Walkthu/node_modules/base64-js"
+        }
+      ],
+      "symlink_count": 742,
+      "proposal_only": true,
+      "classification": "HOLD for additional alias-forest analysis; not a simple outbound root symlink",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/viewer-session-hydration",
+      "head": "3d8ed91182b53d61dc47372e9c699c4f833c8415",
+      "ref": "refs/heads/fix/viewer-session-hydration",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules",
+        "node_modules/.bin",
+        "node_modules/.cloud-default-lock-sha256",
+        "node_modules/.package-lock.json",
+        "node_modules/.vite-temp",
+        "node_modules/@adobe",
+        "node_modules/@alloc",
+        "node_modules/@asamuzakjp",
+        "node_modules/@babel",
+        "node_modules/@bcoe",
+        "node_modules/@bramus",
+        "node_modules/@cloudflare",
+        "node_modules/@config-plugins",
+        "node_modules/@cspotcode",
+        "node_modules/@csstools",
+        "node_modules/@dnd-kit",
+        "node_modules/@egjs",
+        "node_modules/@embedpdf",
+        "node_modules/@emnapi",
+        "node_modules/@esbuild",
+        "node_modules/@eslint",
+        "node_modules/@eslint-community",
+        "node_modules/@exodus",
+        "node_modules/@expo",
+        "node_modules/@floating-ui",
+        "node_modules/@humanfs",
+        "node_modules/@humanwhocodes",
+        "node_modules/@img",
+        "node_modules/@isaacs",
+        "node_modules/@istanbuljs"
+      ],
+      "ignored_count": 742,
+      "allocated_bytes": 28557312,
+      "directories": 197,
+      "symlinks": [
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/Walkthu/apps/web/node_modules"
+        },
+        {
+          "path": "node_modules/fastq",
+          "target": "/workspace/Walkthu/node_modules/fastq"
+        },
+        {
+          "path": "node_modules/devalue",
+          "target": "/workspace/Walkthu/node_modules/devalue"
+        },
+        {
+          "path": "node_modules/array-includes",
+          "target": "/workspace/Walkthu/node_modules/array-includes"
+        },
+        {
+          "path": "node_modules/expo-font",
+          "target": "/workspace/Walkthu/node_modules/expo-font"
+        },
+        {
+          "path": "node_modules/pirates",
+          "target": "/workspace/Walkthu/node_modules/pirates"
+        },
+        {
+          "path": "node_modules/wrap-ansi",
+          "target": "/workspace/Walkthu/node_modules/wrap-ansi"
+        },
+        {
+          "path": "node_modules/glob-parent",
+          "target": "/workspace/Walkthu/node_modules/glob-parent"
+        },
+        {
+          "path": "node_modules/pretty-format",
+          "target": "/workspace/Walkthu/node_modules/pretty-format"
+        },
+        {
+          "path": "node_modules/jest-haste-map",
+          "target": "/workspace/Walkthu/node_modules/jest-haste-map"
+        },
+        {
+          "path": "node_modules/obug",
+          "target": "/workspace/Walkthu/node_modules/obug"
+        },
+        {
+          "path": "node_modules/eslint-import-resolver-node",
+          "target": "/workspace/Walkthu/node_modules/eslint-import-resolver-node"
+        },
+        {
+          "path": "node_modules/is-glob",
+          "target": "/workspace/Walkthu/node_modules/is-glob"
+        },
+        {
+          "path": "node_modules/accepts",
+          "target": "/workspace/Walkthu/node_modules/accepts"
+        },
+        {
+          "path": "node_modules/@standard-schema",
+          "target": "/workspace/Walkthu/node_modules/@standard-schema"
+        },
+        {
+          "path": "node_modules/workerd",
+          "target": "/workspace/Walkthu/node_modules/workerd"
+        },
+        {
+          "path": "node_modules/warn-once",
+          "target": "/workspace/Walkthu/node_modules/warn-once"
+        },
+        {
+          "path": "node_modules/object.assign",
+          "target": "/workspace/Walkthu/node_modules/object.assign"
+        },
+        {
+          "path": "node_modules/toqr",
+          "target": "/workspace/Walkthu/node_modules/toqr"
+        },
+        {
+          "path": "node_modules/base64-js",
+          "target": "/workspace/Walkthu/node_modules/base64-js"
+        }
+      ],
+      "symlink_count": 742,
+      "proposal_only": true,
+      "classification": "HOLD for additional alias-forest analysis; not a simple outbound root symlink",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/viewer-smoke-timeout",
+      "head": "253c2baa46124031373fdbafb19105f344df48bb",
+      "ref": "refs/heads/fix/viewer-page-portal-immediate",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 173764608,
+      "directories": 476,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ],
+      "symlink_count": 1,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-app-query-checks",
+      "head": "1447e9afee940131e97407d9f698df68ec7821fe",
+      "ref": "refs/heads/fix/bounded-app-query-checks",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules",
+        "node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 180469760,
+      "directories": 508,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-five-app-fixture-checks",
+      "head": "139ac0d9c44112203a4e8106196fe47d89156487",
+      "ref": "refs/heads/fix/five-app-fixture-checks",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "apps/web/node_modules/@electric-sql/pglite/LICENSE",
+        "apps/web/node_modules/@electric-sql/pglite/README.md",
+        "apps/web/node_modules/@electric-sql/pglite/dist/amcheck.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/auth_delay.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/auto_explain.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/basebackup_to_shell.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/basic_archive.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/bloom.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/btree_gin.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/btree_gist.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-3WWIVTCY.js",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-3WWIVTCY.js.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-F2DQ4FIK.js",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-F2DQ4FIK.js.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-F4GETNPB.js",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-F4GETNPB.js.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-QY3QWFKW.js",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-QY3QWFKW.js.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-VBDAOXYI.js",
+        "apps/web/node_modules/@electric-sql/pglite/dist/chunk-VBDAOXYI.js.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/citext.tar.gz",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/amcheck.cjs",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/amcheck.cjs.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/amcheck.d.cts",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/amcheck.d.ts",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/amcheck.js",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/amcheck.js.map",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/auto_explain.cjs",
+        "apps/web/node_modules/@electric-sql/pglite/dist/contrib/auto_explain.cjs.map"
+      ],
+      "ignored_count": 62622,
+      "allocated_bytes": 1959215104,
+      "directories": 9157,
+      "symlinks": [
+        {
+          "path": "node_modules/react-native-webview",
+          "target": "/workspace/scratch/indoor-native-apk/node_modules/react-native-webview"
+        },
+        {
+          "path": "node_modules/eslint-import-resolver-node/node_modules/.bin/resolve",
+          "target": "../resolve/bin/resolve"
+        },
+        {
+          "path": "node_modules/babel-plugin-polyfill-corejs2/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/eslint-plugin-react/node_modules/.bin/resolve",
+          "target": "../resolve/bin/resolve"
+        },
+        {
+          "path": "node_modules/eslint-plugin-react/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/@babel/helper-compilation-targets/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/@babel/core/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/@babel/helper-create-class-features-plugin/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/@babel/helper-create-regexp-features-plugin/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/@babel/plugin-transform-runtime/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/react-native-reanimated/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/eslint-plugin-import/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/@walkthrough/mobile",
+          "target": "../../apps/mobile"
+        },
+        {
+          "path": "node_modules/@walkthrough/shared",
+          "target": "../../packages/shared"
+        },
+        {
+          "path": "node_modules/@walkthrough/web",
+          "target": "../../apps/web"
+        },
+        {
+          "path": "node_modules/react-native-worklets/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/istanbul-lib-instrument/node_modules/.bin/semver",
+          "target": "../semver/bin/semver.js"
+        },
+        {
+          "path": "node_modules/.bin/workerd",
+          "target": "../workerd/bin/workerd"
+        },
+        {
+          "path": "node_modules/.bin/parser",
+          "target": "../@babel/parser/bin/babel-parser.js"
+        },
+        {
+          "path": "node_modules/.bin/next",
+          "target": "../next/dist/bin/next"
+        }
+      ],
+      "symlink_count": 74,
+      "proposal_only": true,
+      "classification": "HOLD: actual installed dependency tree/PGlite and >62k ignored files; not source-only",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-deferred-viewer-diagnosis",
+      "head": "cf3c60cb80b898580ada681e07231709272cbdf9",
+      "ref": "refs/heads/feature/indoor-deferred-viewer-diagnosis",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules",
+        "node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 209539072,
+      "directories": 580,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-translation-direction",
+      "head": "ccf41389ab75f826f840237172594cae501a5dc2",
+      "ref": "refs/heads/feature/indoor-translation-direction",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "packages/shared/node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 163209216,
+      "directories": 391,
+      "symlinks": [
+        {
+          "path": "packages/shared/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ],
+      "symlink_count": 1,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-tracking-editing",
+      "head": "77678ea88da3937b5dffc9f9483aa12fc514cc34",
+      "ref": "refs/heads/research/indoor-tracking-editing",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [],
+      "ignored_count": 0,
+      "allocated_bytes": 20045824,
+      "directories": 139,
+      "symlinks": [],
+      "symlink_count": 0,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-browser-motion",
+      "head": "c7c9a4ebd2eab955201aa0bc48924441bdb60d7e",
+      "ref": "refs/heads/feature/viewer-browser-motion",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "apps/web/node_modules/@electric-sql",
+        "apps/web/node_modules/node_modules",
+        "node_modules"
+      ],
+      "ignored_count": 4,
+      "allocated_bytes": 32280576,
+      "directories": 234,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules/@electric-sql",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules/@electric-sql"
+        }
+      ],
+      "symlink_count": 3,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-webxr-start-cancel",
+      "head": "d95acc6e6cedd73d724d1686ff52638dd2f995af",
+      "ref": "refs/heads/feature/webxr-start-cancel",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "apps/web/node_modules/@electric-sql",
+        "node_modules"
+      ],
+      "ignored_count": 3,
+      "allocated_bytes": 38916096,
+      "directories": 255,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules/@electric-sql",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules/@electric-sql"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-webxr-unknown-state",
+      "head": "d78d4e143354a0e3182a84a8aefb69cd2ab9504f",
+      "ref": "refs/heads/feature/webxr-unknown-state",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "apps/web/node_modules/@electric-sql",
+        "node_modules"
+      ],
+      "ignored_count": 3,
+      "allocated_bytes": 34766848,
+      "directories": 249,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/web/node_modules/@electric-sql",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules/@electric-sql"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+      "head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "ref": "refs/heads/research/go-camera-clock-contract",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [],
+      "ignored_count": 0,
+      "allocated_bytes": 208306176,
+      "directories": 573,
+      "symlinks": [],
+      "symlink_count": 0,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-vio-capture-contract",
+      "head": "05f77001491f003b13fa5d9fdbd3ed0ad4f231f0",
+      "ref": "refs/heads/research/go-vio-capture-contract",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [],
+      "ignored_count": 0,
+      "allocated_bytes": 30814208,
+      "directories": 217,
+      "symlinks": [],
+      "symlink_count": 0,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-consumer",
+      "head": "66b2f18d9215da38bd493fd49c6f26841539e219",
+      "ref": "refs/heads/feature/native-broker-consumer-checked",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/mobile/node_modules",
+        "node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 162816000,
+      "directories": 382,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/mobile/node_modules",
+          "target": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/node_modules"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "head": "7078be77479b8dbab7ce150e7f547a2747ba855c",
+      "ref": "refs/heads/feature/indoor-cloud-worker-diagnostics",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/mobile/node_modules",
+        "node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 180633600,
+      "directories": 512,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/mobile/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-session",
+      "head": "aa74cd49497dee60f99f6353c98a767993c8610f",
+      "ref": "refs/heads/feature/indoor-basalt-session",
+      "clean": true,
+      "status_lines": [],
+      "status_line_count": 0,
+      "ignored_paths": [
+        "apps/mobile/node_modules",
+        "node_modules"
+      ],
+      "ignored_count": 2,
+      "allocated_bytes": 164487168,
+      "directories": 413,
+      "symlinks": [
+        {
+          "path": "node_modules",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "apps/mobile/node_modules",
+          "target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+        }
+      ],
+      "symlink_count": 2,
+      "proposal_only": true,
+      "classification": "PROPOSAL ONLY: clean committed checkout with no ignored content or only listed generated metadata/outbound symlinks; active owner/input/FD/alias admission still required",
+      "size_limit": "Allocated blocks are not guaranteed exclusive reclaimable bytes; concurrent writes/hardlinks can affect actual free-space delta."
+    }
+  ]
+}
