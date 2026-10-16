@@ -1,0 +1,265 @@
+{
+  "schema": "walkthu-heic-preview-checks-v1",
+  "start_utc": "2026-10-16T22:00:26Z",
+  "whole_cap_s": 97,
+  "prior_fixture_attempt_wall_s": 21.83042666100664,
+  "combined_cap_s": 120,
+  "cpu": 0,
+  "node_heap_mib": 256,
+  "contention": "Parent-authorized CPU0; JS compile CPU2 and Mono controls CPU3 may run. No quiet-host latency claim.",
+  "before": {
+    "conservative": 9859993600,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 1809248256,
+    "overlay_free": 218148864
+  },
+  "source_before": {
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/heic-page-preview.ts": "7773c659e6c5023a1d9ac5c872072933fb21074f04dbc4c58cac89b41a83af19",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/heic-page-preview.test.ts": "dbfb6dc91425602ff94d54a373037008c61325d1093a806116e6ae27ee2d6c92",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/page-preview-session.ts": "9e19a0a732c4328bbdf2e5adb62b0ca0c8331529ec8c2f150f600c74a183d550",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/page-preview-session.test.ts": "29bf7bbc280e0fbef40706bc6731637e1a2be4adbfa92ac7aa7e839577c713ce",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/fixtures/authored-page.heic": "e09d12b946c2692042b6efe8011ff198624addb70f860948705c2e4b613dd6d8",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/fixtures/authored-page.rgb": "aa137bbad55d55066b4848cc0ef6feb621555d5063c02c960422272ed7e95805",
+    "/workspace/scratch/indoor-runtime/apps/web/src/test/web-storage.ts": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f",
+    "/workspace/scratch/indoor-runtime/apps/web/src/types/heic-decode.d.ts": "65e340230c9384b7c548021322274e8bab421d47452634d34e14dc385611d20c",
+    "/workspace/scratch/indoor-runtime/node_modules/heic-decode/index.js": "b859430727d74d6f956a6ea5e6c1a1b2be7f6d0e9135afc2116bc93d19269003",
+    "/workspace/scratch/indoor-runtime/node_modules/heic-decode/lib.js": "5d9225ef0a8c55622f54d4a805c641ce355626bb3242dc67b5d8decc4ec94f0e",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "/usr/bin/ffmpeg": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "/tmp/walkthu-heic-checks/vitest.config.mts": "c7ba095476b87cb535baa1a15b063cdf150cb411c98ae09c43839b5c6bad3304",
+    "/tmp/walkthu-heic-checks/tsconfig.json": "b3d047bef20e0d5aa312095b7df6b76e99ed27c14943ae5f4609715c0e0b3563",
+    "/tmp/walkthu-heic-checks/run.py": "ef609b750653c5b0ce7b15c927dd290a7ee48339a5c2281d09febc1a8e7c708a"
+  },
+  "phases": [
+    {
+      "name": "tests",
+      "argv": [
+        "taskset",
+        "-c",
+        "0",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-heic-checks/vitest.config.mts",
+        "--maxWorkers=1",
+        "--no-cache"
+      ],
+      "cap_s": 40,
+      "pid": 343472,
+      "exit_code": 1,
+      "wall_s": 13.654555061017163,
+      "failure": null,
+      "remaining_group": [],
+      "log_sha256": "09310ad9f606e245af92c7f7b68112dbe468426c4dce3c0e5cca674df4f09e9a"
+    }
+  ],
+  "resource_samples": [
+    {
+      "wall_s": 7.603472969989525,
+      "conservative": 9872715776,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 8.147708793985657,
+      "conservative": 9873244160,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 9.259745800984092,
+      "conservative": 9880285184,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 9.870464815991,
+      "conservative": 9887371264,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 10.612091507995501,
+      "conservative": 9885941760,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 12.06924994700239,
+      "conservative": 9886736384,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 13.14220777200535,
+      "conservative": 9888755712,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1809252352,
+      "overlay_free": 218148864
+    },
+    {
+      "wall_s": 13.667803390999325,
+      "conservative": 9907716096,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1808969728,
+      "overlay_free": 218050560
+    },
+    {
+      "wall_s": 14.16970867200871,
+      "conservative": 9938890752,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1808965632,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 14.676948029984487,
+      "conservative": 9949417472,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807233024,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 15.17837686301209,
+      "conservative": 9969446912,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807233024,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 15.684012662008172,
+      "conservative": 9989320704,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807233024,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 16.187139977002516,
+      "conservative": 10026868736,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807233024,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 16.68790416099364,
+      "conservative": 10050654208,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807233024,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 17.189318452001316,
+      "conservative": 10073432064,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807233024,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 17.694140354986303,
+      "conservative": 10091565056,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807192064,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 18.19637712999247,
+      "conservative": 9964593152,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807155200,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 18.69807962400955,
+      "conservative": 9991458816,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807155200,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 19.198933664010838,
+      "conservative": 10043232256,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807155200,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 19.71610577899264,
+      "conservative": 10072154112,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807155200,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 20.224087993992725,
+      "conservative": 10094383104,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807155200,
+      "overlay_free": 218017792
+    },
+    {
+      "wall_s": 20.730682229012018,
+      "conservative": 10097954816,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 1807134720,
+      "overlay_free": 218017792
+    }
+  ],
+  "elapsed_s": 21.492414414009545,
+  "after": {
+    "conservative": 9862627328,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 1807233024,
+    "overlay_free": 218017792
+  },
+  "source_after": {
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/heic-page-preview.ts": "7773c659e6c5023a1d9ac5c872072933fb21074f04dbc4c58cac89b41a83af19",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/heic-page-preview.test.ts": "dbfb6dc91425602ff94d54a373037008c61325d1093a806116e6ae27ee2d6c92",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/page-preview-session.ts": "9e19a0a732c4328bbdf2e5adb62b0ca0c8331529ec8c2f150f600c74a183d550",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/page-preview-session.test.ts": "29bf7bbc280e0fbef40706bc6731637e1a2be4adbfa92ac7aa7e839577c713ce",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/fixtures/authored-page.heic": "e09d12b946c2692042b6efe8011ff198624addb70f860948705c2e4b613dd6d8",
+    "/workspace/scratch/page-link-mvp-audit/apps/web/src/components/viewer/page-links/fixtures/authored-page.rgb": "aa137bbad55d55066b4848cc0ef6feb621555d5063c02c960422272ed7e95805",
+    "/workspace/scratch/indoor-runtime/apps/web/src/test/web-storage.ts": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f",
+    "/workspace/scratch/indoor-runtime/apps/web/src/types/heic-decode.d.ts": "65e340230c9384b7c548021322274e8bab421d47452634d34e14dc385611d20c",
+    "/workspace/scratch/indoor-runtime/node_modules/heic-decode/index.js": "b859430727d74d6f956a6ea5e6c1a1b2be7f6d0e9135afc2116bc93d19269003",
+    "/workspace/scratch/indoor-runtime/node_modules/heic-decode/lib.js": "5d9225ef0a8c55622f54d4a805c641ce355626bb3242dc67b5d8decc4ec94f0e",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "/usr/bin/ffmpeg": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "/tmp/walkthu-heic-checks/vitest.config.mts": "c7ba095476b87cb535baa1a15b063cdf150cb411c98ae09c43839b5c6bad3304",
+    "/tmp/walkthu-heic-checks/tsconfig.json": "b3d047bef20e0d5aa312095b7df6b76e99ed27c14943ae5f4609715c0e0b3563",
+    "/tmp/walkthu-heic-checks/run.py": "ef609b750653c5b0ce7b15c927dd290a7ee48339a5c2281d09febc1a8e7c708a"
+  },
+  "source_unchanged": true,
+  "test_source_unchanged": true,
+  "passed": false
+}

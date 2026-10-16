@@ -65,7 +65,7 @@ it.each(["png", "jpeg", "webp"])("keeps direct %s image previews and their natur
   class AuthoredImage {
     naturalWidth = 900; naturalHeight = 600;
     onload: (() => void) | null = null; onerror: (() => void) | null = null;
-    set src(_value: string) { queueMicrotask(() => this.onload?.()); }
+    set src(value: string) { if (value) queueMicrotask(() => this.onload?.()); }
   }
   vi.stubGlobal("Image", AuthoredImage);
   const session = createPagePreviewSession();

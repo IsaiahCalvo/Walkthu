@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { HEIC_PREVIEW_LIMITS, heicPagePreview, type HeicPreviewCodec } from "./heic-page-preview";
 import { createPagePreviewSession } from "./page-preview-session";
 
-const fixture = new Uint8Array(readFileSync(new URL("./fixtures/authored-page.heic", import.meta.url)));
+const fixturePath = (name: string) => join(dirname(fileURLToPath(import.meta.url)), "fixtures", name);
+const fixture = new Uint8Array(readFileSync(fixturePath("authored-page.heic")));
 const signal = () => new AbortController().signal;
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 function response(bytes = fixture) {
@@ -44,7 +47,7 @@ it("decodes the real derived HEIC through the actual session and installed codec
     expect(new Set(rgba.filter((_, index) => index % 4 !== 3)).size).toBeGreaterThan(8);
     // Cached encoder is lossy: compare actual RGBA against the same area-resized
     // authored PNG, not byte identity or a fabricated mocked codec result.
-    const expected = readFileSync(new URL("./fixtures/authored-page.rgb", import.meta.url));
+    const expected = readFileSync(fixturePath("authored-page.rgb"));
     let error = 0;
     expected.forEach((value, i) => { error += Math.abs(value - rgba[Math.floor(i / 3) * 4 + i % 3]); });
     expect(error / expected.length).toBeLessThan(30);
