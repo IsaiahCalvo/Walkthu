@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-integrated-types-publication/v1",
+  "files": {
+    "actual-integrated-typecheck.log": {
+      "bytes": 339,
+      "sha256": "6f23c767b3a2e617007b69c6d12992ecf9d5a3708fe323279fafe2c8f1542ea4"
+    },
+    "receipt.json": {
+      "bytes": 1604,
+      "sha256": "2d5ce9bf88abd25c0caf7fc2ce00575c71ab54c5148915e96db1e099add5e3dc"
+    },
+    "resource-samples.jsonl": {
+      "bytes": 44917,
+      "sha256": "6527734a323f9ca432e90e3e6f238ecba5d3efdd756fcce85d4f4ed8c2a5a4b3"
+    }
+  }
+}

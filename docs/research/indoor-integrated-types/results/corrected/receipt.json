@@ -1,0 +1,58 @@
+{
+  "state": "passed",
+  "full_verification": false,
+  "commands": [
+    {
+      "name": "actual-integrated-typecheck",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "typecheck"
+      ],
+      "state": "passed",
+      "process_group": 352808,
+      "exit_code": 0,
+      "remaining_owned": [],
+      "elapsed_s": 83.99640822899528
+    }
+  ],
+  "remaining_owned": [],
+  "source_before_verified": true,
+  "plan_sha256": "6a0644719036bd429c00f058db7c5fe407d0f281bc36d7b1ca339eeeba130ac8",
+  "source_commit": "a31f5381800bdb12c169fb2dc4872eb8796ec374",
+  "cpu_affinity": [
+    1
+  ],
+  "source_after_verified": true,
+  "resource_guard": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11171127296,
+    "peak_memory_current_bytes": 13254631424,
+    "minimum_disk_free_bytes": 945774592,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 542134272,
+      "shmem": 8520351744,
+      "kernel": 1862037504,
+      "memory_current": 13011562496,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 945774592,
+      "conservative_bytes": 10924523520,
+      "stage": "actual-integrated-typecheck",
+      "monotonic_s": 161325.778226563,
+      "ordinal": 165
+    }
+  },
+  "elapsed_s": 87.57632891199319
+}
