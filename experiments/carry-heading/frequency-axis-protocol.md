@@ -87,3 +87,46 @@ clock/frame/epoch/tier reset; malformed/nonfinite/extreme finite inputs;
 snapshot immutability. Exact test results belong in a later implementation
 commit. The original PCA and this candidate must receive the same qualified
 world samples and query times in the first real comparison.
+
+## Post-implementation verification (added after the declaration commit)
+
+Declaration commit: `9befd94c24835c5b378113682430d260ab847fd6`. No constants or
+method above changed after synthetic execution. The fixed implementation is
+`FrequencyAxisCandidate()` in `frequency_axis.py`; `configuration()` returns its
+declared configuration. Common output keys match the PCA candidate, with added
+`peak_frequency_hz`, `peak_grid_fraction`, cadence/coverage diagnostics and
+qualification-tier provenance. `rms_mps2` is explicitly labeled peak-frequency
+horizontal RMS, which differs from broadband covariance RMS.
+
+Executed with Python standard library only:
+
+```sh
+python -m unittest discover -s experiments/carry-heading -p 'test_*.py' -v
+git diff --check
+```
+
+All **52 tests passed**, including **20 new frequency-candidate tests**. No real
+log, reference coordinate, network resource or model was accessed during this
+implementation cycle. The parent integration owns the first paired real-data
+comparison and its saved output. No app code/dependencies changed here and no
+full JavaScript application verification was claimed.
+
+Observed synthetic outcomes include recovery of the known linear axis with
+1/2/3 Hz inputs, preservation of both heading signs, rejection of circular
+polarization, low energy, broad grid power, missing/unqualified inputs and
+inadequate temporal coverage. Affine drift plus an orthogonal 6 Hz contaminant
+does not change the declared 2 Hz fixture axis. Native-time jitter is handled
+using its actual timestamps. Invalid segments clear the window while retaining
+same-clock/frame/epoch native-order watermarks, so old packets cannot restart a
+segment; an explicitly new epoch has its own origin. Returned snapshots remain
+unchanged after future inputs; historical recomputation after buffer eviction
+may become unknown rather than reconstructing nonexistent history.
+
+Two explicit counterexamples remain: 2 Hz stationary hand shaking can produce
+exactly the same packets as the nominal walking-like sinusoid, and a synthetic
+2 m/s² DC step at two seconds **passes** the fixed gates via in-band leakage.
+The latter returns a 1 Hz axis with peak RMS `0.2289718381 m/s²` and peak grid
+fraction `0.3068207297`. Neither emits walking heading or position. These are
+documented failures of locomotion identification, not a reason to tune gates
+after observing the comparison. Periodicity availability is not walking or
+position accuracy.
