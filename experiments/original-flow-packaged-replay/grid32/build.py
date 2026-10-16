@@ -6,6 +6,7 @@ PARENT=HERE.parent
 sys.path.insert(0,str(PARENT))
 from resources import snapshot,accounted,ANON_LIMIT,no_new_oom,watch_guard
 from stage import cleanup,children
+from child_usage import wait_until,finish_for_usage
 
 def main():
  started=time.monotonic();os.sched_setaffinity(0,{2});sys.dont_write_bytecode=True
@@ -31,7 +32,7 @@ def main():
   return n
  def verify():
   if str(HERE.parents[2])!=plan['executionTree']:raise ValueError('executing-tree')
-  for p in plan['sourcePins']+plan['retainedObjectsAndDepfiles']+[plan['oldCompleteClosurePlan'],plan['originalCompilePlan']]:check(p)
+  for p in plan['sourcePins']+plan['licensePins']+plan['retainedObjectsAndDepfiles']+[plan['oldCompleteClosurePlan'],plan['originalCompilePlan']]:check(p)
   for p,digest in old['known_sha256'].items():
    if sha(p)!=digest:raise ValueError('retained-source-header-or-object-changed:'+p)
  def command(job):
@@ -42,10 +43,10 @@ def main():
   argv=[v.replace('@OUTPUT@',str(folder)).replace('@PYTHON@',sys.executable)for v in job['argv']];entry={'name':job['name'],'argv':argv,'status':'launch-attempted'};r['commands'].append(entry);disk();save();before=time.monotonic()
   def limits():resource.setrlimit(resource.RLIMIT_FSIZE,(33554432,33554432));resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_AS,(2147483648,2147483648))
   try:
-   with(folder/(job['name']+'.txt')).open('xb')as log:child=subprocess.Popen(argv,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'});entry['exitCode']=child.wait(timeout=seconds)
+   with(folder/(job['name']+'.txt')).open('xb')as log:child=subprocess.Popen(argv,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'});entry['wait4']=wait_until(child,before+seconds);entry['exitCode']=child.returncode
   finally:
-   entry['wallSeconds']=time.monotonic()-before;entry['cleanup']=cleanup(child);child=None
-  entry['status']='passed'if entry.get('exitCode')==0 and entry['cleanup']=={'remaining_owned':[],'group_absent':True}else'failed';disk();save()
+   entry['operationObservedSeconds']=time.monotonic()-before;entry['wait4']=finish_for_usage(child);entry['cleanup']=cleanup(child);entry['wallSeconds']=time.monotonic()-before;child=None
+  entry['status']='passed'if entry.get('exitCode')==0 and entry['wait4'].get('status')=='observed' and entry['cleanup']=={'remaining_owned':[],'group_absent':True}else'failed';disk();save()
   if entry['status']!='passed' or memory['failure']:raise RuntimeError('declared-build-job-failed')
  def depfiles():
   known={**old['known_sha256'],**{x['path']:x['sha256']for x in plan['sourcePins']},**{x['path']:x['sha256']for x in old['sources']}}
@@ -68,7 +69,7 @@ def main():
   if ctypes.CDLL(None).prctl(36,1,0,0,0)!=0 or children():raise ValueError('fresh-subreaper')
   baseline=snapshot();no_new_oom(baseline,baseline)
   if accounted(baseline)+2147483648+268435456>ANON_LIMIT:raise ValueError('compiler-memory-projection')
-  r['initialCgroup']=baseline
+  r['initialCgroup']=baseline;r['memoryAdmissionLimits']='2GiB RLIMIT_AS is inherited per process, not a hard process-tree aggregate;256MiB controller projection is an estimate. Initial shared projected guard is necessary only; explicit quiet resource handoff required. No reservation/overlap-headroom claim.'
   def monitor():
    cpu=time.thread_time()
    try:
@@ -94,7 +95,7 @@ def main():
   try:
    if watch:watch.join(timeout=2)
    r['cleanup']=cleanup(child);r['memoryWatch']=memory
-   if r['cleanup']['remaining_owned']or watch and(watch.is_alive()or memory['failure']):raise ValueError('owned-cleanup-or-resource-watch')
+   if r['cleanup']['remaining_owned']or child and r['cleanup']['group_absent']is not True or watch and(watch.is_alive()or memory['failure']):raise ValueError('owned-cleanup-or-resource-watch')
    signal.signal(signal.SIGALRM,lambda *_:(_ for _ in ()).throw(TimeoutError('postguard-deadline')));signal.alarm(max(1,math.ceil(left())))
    if plan is None or old is None:raise ValueError('no-verified-plan')
    verify();r['postGuard']=True;r['finalCgroup']=snapshot();r['noNewOOM']=no_new_oom(baseline,r['finalCgroup']);r['diskBytes']=disk()

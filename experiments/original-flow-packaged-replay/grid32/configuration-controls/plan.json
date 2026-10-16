@@ -20,8 +20,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
-      "bytes": 15018,
-      "sha256": "7f4165147e7f88b6b8da103c8bf7a35bd9605ecd916b661eb3e9fcd9ba9403ff"
+      "bytes": 18510,
+      "sha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
@@ -44,8 +44,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration-controls/run.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration-controls/run.py",
-      "bytes": 5748,
-      "sha256": "e993a2cc65ef0d436de64e91b0048f18fdb6987606f2040f28f2018ff684cfa2"
+      "bytes": 5905,
+      "sha256": "c97ca1c309dd94f6b2c69a6b7144410fba218c79e3a3b136f3ce5f0a3ede5f9f"
     },
     {
       "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
@@ -66,5 +66,10 @@
   "gridBuildHistoricalPlan": "7f4165147e7f88b6b8da103c8bf7a35bd9605ecd916b661eb3e9fcd9ba9403ff",
   "memory": "fresh shared anon+shmem+kernel+320MiB estimate <=15GiB; .5s/OOM watch; no reservation or aggregate hardcap claim",
   "tmpReserve": 536870912,
-  "overlayReserve": 134217728
+  "overlayReserve": 134217728,
+  "revision": "reporter-recognition-and-future-source-freeze/v2",
+  "previousControlPlanSha256": "4c9109da85407af4114b7d43219a4caec1d54763f90c676554b30bc00d11fd3c",
+  "historicalWholeStage": "failed; actual three assertions passed; new runner UNRUN",
+  "gridBuildCurrentPlanSha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377",
+  "newWait4MockControls": "three authored/unrun; excluded from this exact3configuration batch"
 }

@@ -1,0 +1,16 @@
+{
+  "status": "source-amended-unrun",
+  "buildPlanSha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377",
+  "configurationControlsPlanSha256": "6b34b377f7a7b29c1613084564115c3df4f1f48ce521500daf5b19a86480bb0d",
+  "negativePlanUnchanged": "eb8e1563e1eb5864b919898ee996f55b686765f62770d801ef35d7e642d408ce",
+  "sourceSyntax": "5AST parse; no module imports or controls",
+  "configurationAssertionsActual": {
+    "pass": 3,
+    "fail": 0,
+    "stage": "FAILED reporter recognition; immutable first receipt"
+  },
+  "newReporterRunner": "UNRUN",
+  "wait4MockControls": "3 authored UNRUN",
+  "compilerSDKAndTargetExecution": false,
+  "memoryConclusion": "per-process RLIMIT_AS only; no delegated aggregate cap/reservation; direct-child wait4 evidence remains unmeasured"
+}

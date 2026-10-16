@@ -1,0 +1,11 @@
+{
+  "scope": "metadata-only source investigation; no cgroup modification or process spawn",
+  "cgroupDirectoryWritableOsAccess": false,
+  "memoryMaxWritableOsAccess": false,
+  "hardAggregateCompilerQuotaInstalled": false,
+  "compiledChildRSSMeasured": false,
+  "inheritedRLIMIT_AS": "2GiB per process virtual; not summed resident limit",
+  "controllerProjection": "256MiB estimate only",
+  "watch": "sampled shared 15GiB anon+shmem+kernel/OOM; no capacity reservation or safe overlap guarantee",
+  "licensePinsAuthority": "current grid32 plan licensePins plus immutable9378 prior source/object closure; no new target artifact qualification"
+}

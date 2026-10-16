@@ -58,7 +58,7 @@ def main():
   try:
    with(out/'stdout.txt').open('xb')as log:child=subprocess.Popen(command,cwd=GRID,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits);r['exitCode']=child.wait(timeout=min(45,left()-10))
   finally:r['childWallSeconds']=time.monotonic()-before
-  r['childStatus']='exited';text=(out/'stdout.txt').read_text();r['all3Passed']=all(x in text for x in ['# tests 3\n','# pass 3\n','# fail 0\n']);r['status']='passed'if r['exitCode']==0 and r['all3Passed']else'failed'
+  r['childStatus']='exited';text=(out/'stdout.txt').read_text();r['reportFormat']='tap'if all(x in text for x in ['# tests 3\n','# pass 3\n','# fail 0\n'])else'node-spec'if all(x in text for x in ['ℹ tests 3\n','ℹ pass 3\n','ℹ fail 0\n'])else'unknown';r['all3Passed']=r['reportFormat']!='unknown';r['status']='passed'if r['exitCode']==0 and r['all3Passed']else'failed'
  except BaseException as e:r.update(status='failed',error=type(e).__name__+':'+str(e)[:200])
  finally:
   signal.alarm(0);stop.set()

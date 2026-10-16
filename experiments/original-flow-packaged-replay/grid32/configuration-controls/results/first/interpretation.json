@@ -1,0 +1,13 @@
+{
+  "status": "failed",
+  "actualExitCode": 0,
+  "actualAssertionsPassed": 3,
+  "actualAssertionsFailed": 0,
+  "wholeStagePassed": false,
+  "reason": "Single-process pinnedNode24 default reporter uses spec \u2139 summary; the frozen runner incorrectly demanded TAP # summary. Runtime/algorithm assertions are unchanged.",
+  "durationSeconds": 3.2132184850052,
+  "ownedRemaining": [],
+  "groupAbsent": true,
+  "noNewOOM": true,
+  "rerun": "not executed"
+}

@@ -7,6 +7,42 @@
   "executionCpu": 2,
   "compilerAddressSpaceCapBytes": 2147483648,
   "controllerProjectionBytes": 268435456,
+  "memoryLimitScope": {
+    "RLIMIT_AS": "2GiB per-process virtual address limit inherited by descendants; NOT an aggregate RSS/process-tree cap",
+    "controllerProjection": "256MiB estimate, not hard limit or reservation",
+    "sampledSharedWatch": "0.5s anon+shmem+kernel/OOM guard, not delegated memory quota; unsampled growth possible",
+    "initialProjection": "necessary admission check only; requires separate resource handoff, no overlap-headroom guarantee",
+    "delegatedCgroupAvailable": false
+  },
+  "childUsageEvidence": {
+    "collector": "Linux os.wait4 direct owned child",
+    "ru_maxrss_units": "Linux KiB",
+    "scope": "kernel reported child rusage, not simultaneous process-tree sum, cgroup peak or virtual-address high-water mark",
+    "status": "future-unrun; retain unknown instead of inventing RSS"
+  },
+  "licensePins": [
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "bytes": 1633,
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "bytes": 1919,
+      "sha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7",
+      "role": "owned-native-pipeline-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-frontend-pipeline/OPENCV-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "role": "owned-native-pipeline-source"
+    }
+  ],
   "sharedAnonShmemKernelLimitBytes": 16106127360,
   "watchSeconds": 0.5,
   "maxFileBytes": 33554432,
@@ -14,10 +50,22 @@
   "diskReserveBytes": 536870912,
   "sourcePins": [
     {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.test.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.test.py",
+      "bytes": 1497,
+      "sha256": "053351c5cad295db7a48e78b89cbe540f11b329c61c649a9199b4694fbf6ec2e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "bytes": 2131,
+      "sha256": "44823911ca0c36559b4224ec7966e7926172973a1ba4172cca513cb9342388c8"
+    },
+    {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/build.py",
-      "bytes": 7846,
-      "sha256": "3c212ab91bfc4fafc8e5ca6de5f11cb6cf148e20316b4b61ac7ecc5bf995ab13"
+      "bytes": 8430,
+      "sha256": "0c69b4e33929881b9fc81444bcea92b03909d419556bf4266f7308961b0941d4"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.test.mjs",
@@ -46,14 +94,14 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/protocol.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/protocol.md",
-      "bytes": 4503,
-      "sha256": "b97d402d801fc6e9746c01e88826bdb1899b6d05b1716a9d8bdfb99a37f7cb89"
+      "bytes": 6630,
+      "sha256": "1ef8faba385a01210bcb420d9485fdeb5442443155f32c3e1f34620529ceb177"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/prepare.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/prepare.py",
-      "bytes": 6561,
-      "sha256": "5f6e87ed61ceff63d82dfed5c58ae01a27e787effcdcbae168307e742b78ede4"
+      "bytes": 7793,
+      "sha256": "8a3aaf443a342d31716cde53975bb685b7b368473981ae9339b2ddd335599c2c"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
@@ -78,6 +126,18 @@
       "realpath": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-runtime/authored/common.h",
       "bytes": 712,
       "sha256": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "bytes": 15728,
+      "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "bytes": 5005,
+      "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94"
     },
     {
       "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp",
