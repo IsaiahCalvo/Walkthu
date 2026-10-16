@@ -1,7 +1,7 @@
 {
   "schema": "walkthu-native-auxiliary-request-identity-fix-v1",
   "base_commit": "1473a94b60801da6cba39b8bc0d4e503b5b33681",
-  "status": "RED reproduced; prepared fix; GREEN held before child by unchanged disk reserve",
+  "status": "actual RED reproduced then GREEN types/48tests/lint passed",
   "red_actual_decisions": [
     true,
     false
@@ -21,5 +21,16 @@
   ],
   "maximum_generated_pressure_event_id_characters": 68,
   "raw_clock_or_native_identity_changed": false,
-  "VIO_or_archive_limits_changed": false
+  "VIO_or_archive_limits_changed": false,
+  "green_post_receipt_wall_s": 33.172305882006185,
+  "green_receipt_sha256": "91dce333ad4bf8f1c768f1988bd5e3acc1d8ef48a6f68674770230ebfa754dd8",
+  "green_test_cases": 48,
+  "green_source_unchanged": true,
+  "green_OOM_delta": 0,
+  "green_types_target": "ES2017; existing ES2022 lib preserved",
+  "actual_stop_start_core_decisions": [
+    true,
+    true
+  ],
+  "all_original_failures_retained": true
 }

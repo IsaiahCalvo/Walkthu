@@ -1,0 +1,12 @@
+
+ RUN  v4.1.10 /workspace/scratch/native-auxiliary-restart
+
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (39 tests) 196ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts (9 tests) 474ms
+
+ Test Files  2 passed (2)
+      Tests  48 passed (48)
+   Start at  22:52:47
+   Duration  3.81s (transform 1.75s, setup 0ms, import 2.26s, tests 670ms, environment 0ms)
+
+JSON report written to /tmp/walkthu-native-auxiliary-restart/90fec817-7612-4311-8a6c-d9ffc006852f/vitest.json

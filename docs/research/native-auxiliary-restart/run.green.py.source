@@ -32,6 +32,7 @@ def remember():
 sources={str(p):sha(p) for stem in ['experiments/native-auxiliary-adapter','packages/shared/src','apps/mobile/src/features/capture','apps/mobile/modules/walkthu-indoor-capture','experiments/visual-features','apps/web/src/components/viewer/indoor-tracking'] for p in (ROOT/stem).rglob('*') if p.is_file() and p.suffix in {'.ts','.tsx','.js','.json','.mts','.mjs','.cjs'}}
 for p in [ROOT/'package.json',ROOT/'apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts']:
  sources[str(p)]=sha(p)
+sources['/tmp/walkthu-native-auxiliary-restart/tsconfig.focused.json']=sha('/tmp/walkthu-native-auxiliary-restart/tsconfig.focused.json')
 def verify():
  for p,h in sources.items():
   if sha(p)!=h:raise RuntimeError('source changed '+p)
@@ -50,7 +51,7 @@ def guard():
 child=None
 try:
  guard();verify();save()
- cmds=[('types',[NODE,str(ROOT/'node_modules/typescript/bin/tsc'),'--project','experiments/native-auxiliary-adapter/tsconfig.web.json']),('tests',[NODE,str(ROOT/'node_modules/vitest/vitest.mjs'),'run','--config','experiments/native-auxiliary-adapter/vitest.integration.config.mts','apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts','--reporter=default','--reporter=json','--outputFile='+str(OUT/'vitest.json')]),('lint',[NODE,str(ROOT/'node_modules/eslint/bin/eslint.js'),'--config','/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs','apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts'])]
+ cmds=[('types',[NODE,str(ROOT/'node_modules/typescript/bin/tsc'),'--project','/tmp/walkthu-native-auxiliary-restart/tsconfig.focused.json']),('tests',[NODE,str(ROOT/'node_modules/vitest/vitest.mjs'),'run','--config','experiments/native-auxiliary-adapter/vitest.integration.config.mts','apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts','--reporter=default','--reporter=json','--outputFile='+str(OUT/'vitest.json')]),('lint',[NODE,str(ROOT/'node_modules/eslint/bin/eslint.js'),'--config','/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs','apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts','apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts'])]
  for name,cmd in cmds:
   guard();verify();r={'name':name,'argv':cmd,'status':'started'};result['commands'].append(r);save();t=time.monotonic()
   with (OUT/(name+'.log')).open('wb') as stream:

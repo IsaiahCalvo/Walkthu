@@ -1,0 +1,8 @@
+{
+  "extends": "/workspace/scratch/native-auxiliary-restart/experiments/native-auxiliary-adapter/tsconfig.web.json",
+  "include": [
+    "/workspace/scratch/native-auxiliary-restart/apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+    "/workspace/scratch/native-auxiliary-restart/apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+    "/workspace/scratch/native-auxiliary-restart/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-*.ts"
+  ]
+}

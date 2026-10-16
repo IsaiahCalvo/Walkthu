@@ -131,7 +131,7 @@ describe("native auxiliary request restart",()=>{
   it("keeps unique actual core decisions across stop/start in one engine/web session",async()=>{
     const h=setup({},true);
     const deliver=(epoch:string)=>{
-      const request=h.sent.findLast(row=>row.kind==="start")!,credit=h.sent.findLast(row=>row.schema==="walkthu-native-auxiliary/v1"&&row.kind==="credit")!;
+      const reverse=[...h.sent].reverse(),request=reverse.find(row=>row.kind==="start")!,credit=reverse.find(row=>row.schema==="walkthu-native-auxiliary/v1"&&row.kind==="credit")!;
       h.receive({...request,schema:"walkthu-native-auxiliary/v1",kind:"batch",creditId:credit.creditId,creditSequence:credit.creditSequence,nativeSessionEpoch:epoch,delivery:nativeAuxiliaryFixture(request.requestId as string,0,epoch),transport:{dropped:0,failed:0,unknown:0}});
       return request.requestId;
     };

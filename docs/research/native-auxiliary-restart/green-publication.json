@@ -1,0 +1,68 @@
+{
+  "schema": "walkthu-native-auxiliary-restart-green-publication-v1",
+  "excludes_itself": true,
+  "source_fix_commit": "3d06f409",
+  "red_proof_commit": "eb709e23",
+  "entries": [
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+      "bytes": 14644,
+      "sha256": "be585686b6f1f70dd376989acec17694c88957e1af549a29fd94a9a8d85eca94"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/README.md",
+      "bytes": 2499,
+      "sha256": "d9fd3a1bc59e4ec79297ed15a52372bd0f683e58ad438e2f2a8a156ada1cb69f"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green-types-failed/receipt.json",
+      "bytes": 38034,
+      "sha256": "b87bb679659bf6f1330b263d4045150683bb5b014785ef21fbab0b2316c0e45a"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green-types-failed/types.log",
+      "bytes": 820,
+      "sha256": "6d86e42e65203068d2c37fd00a0efa6cbfbdb284a073d55d1f7809d10e25191a"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green/lint.log",
+      "bytes": 251,
+      "sha256": "744133825ab6825d532076e3c2287e06036ea6ce00cf48ba264e7597c0f0e469"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green/receipt.json",
+      "bytes": 45847,
+      "sha256": "91dce333ad4bf8f1c768f1988bd5e3acc1d8ef48a6f68674770230ebfa754dd8"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green/tests.log",
+      "bytes": 534,
+      "sha256": "8c2533f293e24a2b46ee19c8711446299565a32af35efdb4957214fe952889d9"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/green/vitest.json",
+      "bytes": 20359,
+      "sha256": "f3c2516449590c797c5f47222a7f26cf77086ccf302629bc0b4d3e2f360be37c"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/run.green.py.source",
+      "bytes": 7191,
+      "sha256": "690aa279b415fdf10164a21b4232d9b1070a23fb81753d53a8639af7afbe2b4f"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/status.json",
+      "bytes": 1396,
+      "sha256": "579046a9564cdbc43355330777b9595cd5685fab92b4ed4a64de38022db104c9"
+    },
+    {
+      "path": "docs/research/native-auxiliary-restart/tsconfig.focused.json.source",
+      "bytes": 496,
+      "sha256": "ed11163bfa56e1aa34e7709d337bc16d5a3a1b6ee0e1992b76d5a8e016d25de7"
+    }
+  ]
+}

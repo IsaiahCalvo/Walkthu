@@ -1,0 +1,4 @@
+apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts(134,28): error TS2550: Property 'findLast' does not exist on type 'Record<string, unknown>[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2023' or later.
+apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts(134,37): error TS7006: Parameter 'row' implicitly has an 'any' type.
+apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts(134,77): error TS2550: Property 'findLast' does not exist on type 'Record<string, unknown>[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2023' or later.
+apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts(134,86): error TS7006: Parameter 'row' implicitly has an 'any' type.
