@@ -107,12 +107,13 @@ export function createWebXRProvider(options: WebXRProviderOptions) {
   let generation = 0;
   let sessionSequence = 0;
   let eventSequence = 0;
-  let starting = false;
+  type StartAttempt = { ticket: number; cancelled: boolean; cancel: () => void };
+  let starting: StartAttempt | null = null;
   type Active = {
     session: WebXRSession; reference: WebXRReferenceSpace | null;
     graphics: WebXRGraphics | null; raf: number | null; frame: number;
     epoch: number; animationTime: number | null; lastPose: IndoorPose | null; disposed: boolean; endRequested: boolean;
-    end: () => void; reset: () => void; visibility: () => void;
+    end: () => void; reset: () => void; visibility: () => void; cancelStart: () => void;
     contextLost: (event: Event) => void;
   };
   let active: Active | null = null;
@@ -171,6 +172,7 @@ export function createWebXRProvider(options: WebXRProviderOptions) {
   function dispose(record: Active) {
     if (record.disposed) return;
     record.disposed = true;
+    record.cancelStart();
     if (record.raf !== null) {
       try { record.session.cancelAnimationFrame(record.raf); } catch { /* Session may have ended. */ }
     }
@@ -265,62 +267,82 @@ export function createWebXRProvider(options: WebXRProviderOptions) {
     async start(): Promise<boolean> {
       if (starting || active) return false;
       if (!env.secureContext) { status("unsupported", "webxr-secure-context-required"); return false; }
-      if (!env.xr) { status("unsupported", "webxr-api-unavailable"); return false; }
+      const xr = env.xr;
+      if (!xr) { status("unsupported", "webxr-api-unavailable"); return false; }
       if (env.userGestureActive && !env.userGestureActive()) { status("denied", "webxr-user-gesture-required"); return false; }
-      starting = true;
       const ticket = ++generation;
+      let cancel!: () => void;
+      const cancelled = new Promise<false>((resolve) => { cancel = () => resolve(false); });
+      const attempt: StartAttempt = { ticket, cancelled: false, cancel: () => {
+        attempt.cancelled = true;
+        cancel();
+      } };
+      starting = attempt;
       sessionSequence++;
-      let record: Active | undefined;
-      try {
-        const sessionPromise = env.xr.requestSession("immersive-ar", {
-          requiredFeatures: ["local-floor"], ...(options.overlayRoot ? {
-            optionalFeatures: ["dom-overlay"], domOverlay: { root: options.overlayRoot },
-          } : {}),
-        });
-        const session = await sessionPromise;
-        if (ticket !== generation) { try { await session.end(); } catch { /* Already ended. */ } return false; }
-        record = { session, reference: null, graphics: null, raf: null, frame: 0, epoch: 0, animationTime: null,
-          lastPose: null, disposed: false, endRequested: false,
-          end: () => {}, reset: () => {}, visibility: () => {}, contextLost: () => {} };
-        const current = record;
-        current.end = () => { current.endRequested = true; lost(current, "webxr-session-ended"); dispose(current); };
-        current.reset = () => { lost(current, "webxr-reference-space-reset"); current.epoch++; current.lastPose = null; };
-        current.visibility = () => {
-          const reason = visibilityLossReason(session);
-          if (reason) lost(current, reason);
-        };
-        current.contextLost = (event) => { event.preventDefault(); lost(current, "webxr-webgl-context-lost");
-          status("failed", "webxr-webgl-context-lost", current); void endSession(current); };
-        active = current;
-        session.addEventListener("end", current.end);
-        session.addEventListener("visibilitychange", current.visibility);
-        if (options.overlayRoot && !session.domOverlayState?.type) {
-          status("unsupported", "webxr-dom-overlay-unavailable", current);
-          await endSession(current);
+      const initialize = async (): Promise<boolean> => {
+        let record: Active | undefined;
+        try {
+          const sessionPromise = xr.requestSession("immersive-ar", {
+            requiredFeatures: ["local-floor"], ...(options.overlayRoot ? {
+              optionalFeatures: ["dom-overlay"], domOverlay: { root: options.overlayRoot },
+            } : {}),
+          });
+          const session = await sessionPromise;
+          if (attempt.cancelled || ticket !== generation) {
+            // The platform prompt itself is not cancellable; retire a late session.
+            void session.end().catch(() => {});
+            return false;
+          }
+          record = { session, reference: null, graphics: null, raf: null, frame: 0, epoch: 0, animationTime: null,
+            lastPose: null, disposed: false, endRequested: false,
+            end: () => {}, reset: () => {}, visibility: () => {}, contextLost: () => {},
+            cancelStart: () => { if (starting === attempt) { starting = null; attempt.cancel(); } } };
+          const current = record;
+          current.end = () => { current.endRequested = true; lost(current, "webxr-session-ended"); dispose(current); };
+          current.reset = () => { lost(current, "webxr-reference-space-reset"); current.epoch++; current.lastPose = null; };
+          current.visibility = () => {
+            const reason = visibilityLossReason(session);
+            if (reason) lost(current, reason);
+          };
+          current.contextLost = (event) => { event.preventDefault(); lost(current, "webxr-webgl-context-lost");
+            status("failed", "webxr-webgl-context-lost", current); void endSession(current); };
+          active = current;
+          session.addEventListener("end", current.end);
+          session.addEventListener("visibilitychange", current.visibility);
+          if (options.overlayRoot && !session.domOverlayState?.type) {
+            status("unsupported", "webxr-dom-overlay-unavailable", current);
+            void endSession(current);
+            return false;
+          }
+          current.graphics = env.createGraphics();
+          if (!current.graphics) throw new Error("XR-compatible WebGL unavailable");
+          current.graphics.canvas.addEventListener("webglcontextlost", current.contextLost);
+          await current.graphics.gl.makeXRCompatible();
+          if (active !== current || current.disposed) return false;
+          const layer = env.createLayer(session, current.graphics.gl);
+          layerBySession.set(current, layer);
+          session.updateRenderState({ baseLayer: layer });
+          current.reference = await session.requestReferenceSpace("local-floor");
+          if (active !== current || current.disposed) return false;
+          current.reference.addEventListener("reset", current.reset);
+          status("unknown", "webxr-awaiting-first-pose", current);
+          schedule(current);
+          return true;
+        } catch (error) {
+          if (!attempt.cancelled && ticket === generation) failed(error, record);
+          if (record) void endSession(record);
           return false;
-        }
-        current.graphics = env.createGraphics();
-        if (!current.graphics) throw new Error("XR-compatible WebGL unavailable");
-        current.graphics.canvas.addEventListener("webglcontextlost", current.contextLost);
-        await current.graphics.gl.makeXRCompatible();
-        if (active !== current || current.disposed) return false;
-        const layer = env.createLayer(session, current.graphics.gl);
-        layerBySession.set(current, layer);
-        session.updateRenderState({ baseLayer: layer });
-        current.reference = await session.requestReferenceSpace("local-floor");
-        if (active !== current || current.disposed) return false;
-        current.reference.addEventListener("reset", current.reset);
-        status("unknown", "webxr-awaiting-first-pose", current);
-        schedule(current);
-        return true;
-      } catch (error) {
-        if (ticket === generation) failed(error, record);
-        if (record) await endSession(record);
-        return false;
-      } finally { starting = false; }
+        } finally { if (starting === attempt) starting = null; }
+      };
+      // Calling initialize synchronously preserves requestSession in the user gesture.
+      // Resolving this race cancels only our caller, not the platform permission UI.
+      return Promise.race([initialize(), cancelled]);
     },
     async stop(): Promise<void> {
       generation++;
+      const pending = starting;
+      starting = null;
+      pending?.cancel();
       const record = active;
       if (record) { lost(record, "webxr-stopped"); await endSession(record); }
     },

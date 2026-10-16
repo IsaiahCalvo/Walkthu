@@ -393,6 +393,106 @@ describe("optional WebXR browser provider lifecycle (fake browser, no physical q
     expect(k.poses().at(-1)?.clock.id).not.toBe(receiptPose.clock.id);
   });
 
+
+  it.each(["permission", "graphics", "reference"] as const)(
+    "settles a cancelled %s start before native resolution and permits immediate restart", async (stage) => {
+      const h = harness(); const newer = new Session();
+      let resolve!: (value: Session | WebXRReferenceSpace | undefined) => void;
+      let reject!: (error: Error) => void;
+      const pending = new Promise<Session | WebXRReferenceSpace | undefined>((yes, no) => { resolve = yes; reject = no; });
+      if (stage === "permission") h.requestSession.mockImplementationOnce(() => pending as Promise<Session>);
+      if (stage === "graphics") vi.mocked(h.gl.makeXRCompatible).mockImplementationOnce(() => pending as Promise<void>);
+      if (stage === "reference") h.session.requestReferenceSpace.mockImplementationOnce(() => pending as Promise<WebXRReferenceSpace>);
+      if (stage !== "permission") h.requestSession.mockResolvedValueOnce(h.session);
+      h.requestSession.mockResolvedValue(newer);
+      const oldStart = h.provider.start();
+      expect(h.requestSession).toHaveBeenCalledOnce(); // Still inside the user gesture.
+      if (stage !== "permission") await vi.waitFor(() => expect(h.gl.makeXRCompatible).toHaveBeenCalledOnce());
+      if (stage === "reference") await vi.waitFor(() => expect(h.session.requestReferenceSpace).toHaveBeenCalledOnce());
+      await h.provider.stop();
+      expect(await oldStart).toBe(false); // Native promise deliberately remains unresolved.
+      expect(await h.provider.start()).toBe(true);
+      newer.frame();
+      const eventCount = h.events.length;
+      const latest = h.poses().at(-1)!;
+      expect(latest.webXR.sessionSequence).toBe(2);
+      // A late old failure cannot overwrite the new status, dispose its resources or clear admission.
+      reject(new Error("old platform request rejected"));
+      await Promise.resolve(); await Promise.resolve();
+      expect(h.events).toHaveLength(eventCount);
+      expect(h.provider.isRunning()).toBe(true);
+      expect(newer.end).not.toHaveBeenCalled();
+      expect(await h.provider.start()).toBe(false);
+      await h.provider.stop();
+      expect(newer.end).toHaveBeenCalledOnce();
+      // Keep the unused resolver explicit: the control left the old platform promise pending until rejection.
+      expect(resolve).toBeTypeOf("function");
+    },
+  );
+
+  it.each(["permission", "graphics", "reference"] as const)(
+    "retires late %s success without touching a newer pending start", async (stage) => {
+      const h = harness(); const newer = new Session();
+      let resolveOld!: (value: Session | WebXRReferenceSpace | undefined) => void;
+      const oldPending = new Promise<Session | WebXRReferenceSpace | undefined>((done) => { resolveOld = done; });
+      let resolveNew!: (value: Session) => void;
+      const newPending = new Promise<Session>((done) => { resolveNew = done; });
+      if (stage === "permission") h.requestSession.mockImplementationOnce(() => oldPending as Promise<Session>);
+      if (stage === "graphics") vi.mocked(h.gl.makeXRCompatible).mockImplementationOnce(() => oldPending as Promise<void>);
+      if (stage === "reference") h.session.requestReferenceSpace.mockImplementationOnce(() => oldPending as Promise<WebXRReferenceSpace>);
+      const oldStart = h.provider.start();
+      if (stage !== "permission") await vi.waitFor(() => expect(h.gl.makeXRCompatible).toHaveBeenCalledOnce());
+      if (stage === "reference") await vi.waitFor(() => expect(h.session.requestReferenceSpace).toHaveBeenCalledOnce());
+      await h.provider.stop(); expect(await oldStart).toBe(false);
+      h.requestSession.mockImplementationOnce(() => newPending);
+      const newStart = h.provider.start(); const eventCount = h.events.length;
+      resolveOld(stage === "permission" ? h.session : stage === "reference" ? h.session.reference : undefined);
+      await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+      expect(h.events).toHaveLength(eventCount);
+      expect(h.session.end).toHaveBeenCalledOnce();
+      expect(h.session.callbacks.size).toBe(0);
+      expect(await h.provider.start()).toBe(false); // Old finally must not clear the new pending owner.
+      resolveNew(newer); expect(await newStart).toBe(true);
+      newer.frame();
+      expect(h.poses().at(-1)?.webXR.sessionSequence).toBe(2);
+      expect(h.provider.isRunning()).toBe(true);
+      await h.provider.stop();
+      expect(newer.end).toHaveBeenCalledOnce();
+      expect(h.session.end).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("settles start on browser session end while graphics initialization remains unresolved", async () => {
+    const h = harness();
+    vi.mocked(h.gl.makeXRCompatible).mockImplementationOnce(() => new Promise<void>(() => {}));
+    const start = h.provider.start();
+    await vi.waitFor(() => expect(h.gl.makeXRCompatible).toHaveBeenCalledOnce());
+    h.session.dispatchEvent(new Event("end"));
+    expect(await start).toBe(false);
+    expect(h.provider.isRunning()).toBe(false);
+    expect(h.session.end).not.toHaveBeenCalled();
+    expect(h.loseContext).toHaveBeenCalledOnce();
+  });
+
+  it("settles cancelled start even when platform session.end cleanup remains unresolved", async () => {
+    const h = harness(); let finishEnd!: () => void;
+    h.session.end.mockImplementationOnce(() => new Promise<void>((done) => { finishEnd = done; }));
+    vi.mocked(h.gl.makeXRCompatible).mockImplementationOnce(() => new Promise<void>(() => {}));
+    const start = h.provider.start();
+    await vi.waitFor(() => expect(h.gl.makeXRCompatible).toHaveBeenCalledOnce());
+    const stop = h.provider.stop();
+    expect(await start).toBe(false);
+    expect(h.provider.isRunning()).toBe(false);
+    expect(h.session.end).toHaveBeenCalledOnce();
+    const newer = new Session(); h.requestSession.mockResolvedValue(newer);
+    expect(await h.provider.start()).toBe(true);
+    finishEnd(); await stop;
+    expect(h.provider.isRunning()).toBe(true);
+    expect(newer.end).not.toHaveBeenCalled();
+    await h.provider.stop();
+    expect(newer.end).toHaveBeenCalledOnce();
+  });
+
   it("does not end or dispose twice when initialization rejects after stop", async () => {
     const h = harness(); let reject!: (error: Error) => void;
     vi.mocked(h.gl.makeXRCompatible).mockImplementation(() => new Promise<void>((_, fail) => { reject = fail; }));
