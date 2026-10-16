@@ -1,0 +1,8 @@
+{
+  "status": "additive-noncircular-completed-native-sample-parity-review",
+  "files_sha256": {
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-publication-manifest.json": "6e775d8b5092ed7e5d336548b1947bd5a1a8dacde31804c4419b51d79524fda5",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-independent-audit.json": "869500e879df36d55d4f4335a57a55edab3d5a97f119d7186d18bfdfd3ae884c",
+    "experiments/basalt-browser-frontend/results/postbuild-runtime-review-completion.json": "5528f90a4dced765a64fa2a94e035f7d1327e305a3b7f7e9ec96bff9a222f98d"
+  }
+}

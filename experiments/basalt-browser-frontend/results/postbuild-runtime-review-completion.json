@@ -1,0 +1,20 @@
+{
+  "status": "independent-actual-seven-job-sample-parity-review-passed",
+  "audited_commit": "4b40feb",
+  "audited_publication_manifest_preserved_sha256": "6e775d8b5092ed7e5d336548b1947bd5a1a8dacde31804c4419b51d79524fda5",
+  "independent_actual_result_audit_sha256": "869500e879df36d55d4f4335a57a55edab3d5a97f119d7186d18bfdfd3ae884c",
+  "independent_checks": 115,
+  "independently_byte_compared_complete_frontend_streams": 6,
+  "retained_external_artifacts_verified": 14,
+  "actual_jobs_rerun_by_auditor": false,
+  "raw_affine_rows_parsed_by_auditor": false,
+  "new_broad_runtime_rehash_by_result_auditor": false,
+  "authority": "post-compilation-pinned-artifacts-and-current-runtime-only",
+  "historically_fully_preattested_build": false,
+  "old_failed_charged_history_s": 313.71725166800024,
+  "native_qualified_positions": 0,
+  "WASM_browser_phone_performance_not_established": true,
+  "eight_source_controls_stdout_evidence_limited_to_reported_receipt": true,
+  "pending_text_in_audited_report_and_summary_is_historical_and_resolved_here": true,
+  "no_source_or_output_repair": true
+}
