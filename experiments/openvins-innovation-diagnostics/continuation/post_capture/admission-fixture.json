@@ -1,0 +1,199 @@
+{
+  "post_receipt": {
+    "status": "accepted-current-hook-artifact-postchecks",
+    "post_method_freeze_sha256": "6111ad4504af3dc921afca43f8b725e174027e2c19cf7627eed69e5b7ba2b5a2",
+    "original_hook_build_status": "failed",
+    "prior_hook_build_whole_wall_s": 144.30742973499582,
+    "original_failure_rewritten": false,
+    "new_compiler_actions": 0,
+    "runtime_capture_admitted": false,
+    "historical_extra_raw_alias_chains_attested": false,
+    "wall_s": 42.909756603010464,
+    "cap_s": 150,
+    "within_budget": true,
+    "no_children_remaining": true,
+    "fixture_controls": {
+      "ran": 4,
+      "passed": true,
+      "skipped": 0,
+      "wall_s": 0.2393083189963363,
+      "stage_elapsed_s": 1.1717351569968741
+    },
+    "prerequisite_occurrences": 4219,
+    "unique_raw_prerequisites": 1699,
+    "processes": [
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      },
+      {
+        "started": true,
+        "exit_code": 2,
+        "timed_out": false,
+        "expected_rejection": true
+      }
+    ]
+  },
+  "post_terminal": {
+    "schema": "walkthu-openvins-innovation-terminal-v1",
+    "status": "accepted-current-hook-artifact-postchecks",
+    "receipt": "/workspace/scratch/openvins-innovation-external/hook-post-only-attempts/5afc7106-b1e2-4906-be5e-dfdb70878d5c/receipt.json",
+    "receipt_sha256": "92dd16d41de52e3c9b89caaf9360b3a492d17dc2f1e7120e7f6153e802617842",
+    "whole_stage_wall_s": 42.91752863599686,
+    "cap_s": 150,
+    "within_budget": true,
+    "after_all_terminal_durable_writes": true,
+    "no_children_remaining": true
+  },
+  "post_outer": {
+    "status": "passed",
+    "cap_s": 155.69257026500418,
+    "wall_s": 43.540439313001116,
+    "no_children_remaining": true,
+    "exit_code": 0,
+    "timed_out": false,
+    "remaining_members": []
+  },
+  "post_outer_terminal": {
+    "receipt": "/workspace/scratch/openvins-innovation-external/hook-post-only-supervision/6e2a3976-f73f-43ee-a508-032895e49f58/receipt.json",
+    "receipt_sha256": "6ebc193e78257b816aac75dabb7cd03a1394f353027690865e83c5efbabd87d5",
+    "status": "passed",
+    "actual_after_receipt_write_wall_s": 43.543347565995646,
+    "within_remaining_original300s": true,
+    "no_children_remaining": true,
+    "exit_code": 0,
+    "original_failed_whole_wall_s": 144.30742973499582,
+    "combined_original_method_wall_s": 187.85077730099147
+  },
+  "post_outer_final": {
+    "supervision": "/workspace/scratch/openvins-innovation-external/hook-post-only-supervision/6e2a3976-f73f-43ee-a508-032895e49f58",
+    "status": "passed",
+    "actual_final_postwrite_wall_s": 43.54649007800617,
+    "within_remaining_original300s": true,
+    "no_children_remaining": true,
+    "exit_code": 0,
+    "outer_receipt_sha256": "6ebc193e78257b816aac75dabb7cd03a1394f353027690865e83c5efbabd87d5",
+    "outer_terminal_sha256": "ac1b5dbaea0d4eccd1f29de8e2f3e5d31f5977cb063a3f197eb44304b1aaf711",
+    "bootstrap_terminal_stdout_sha256": "dd2abd76713ef4aad76b334907d51754c7fbe15e0e6c19b0855c8c661004f93d",
+    "failure": null,
+    "original_failed_whole_wall_s": 144.30742973499582,
+    "combined_original_method_wall_s": 187.853919813002
+  },
+  "original_failed_receipt": {
+    "status": "failed",
+    "failure": "Missing/duplicate emitted dependencies",
+    "no_children_remaining": true,
+    "processes": [
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      },
+      {
+        "started": true,
+        "exit_code": 0,
+        "timed_out": false
+      }
+    ]
+  },
+  "original_failed_outer_final": {
+    "supervision": "/workspace/scratch/openvins-innovation-external/hook-build-supervision/edcc3950-654d-45fa-812f-f4e3f38c6a38",
+    "status": "failed",
+    "actual_final_postwrite_wall_s": 144.30742973499582,
+    "within300s": true,
+    "no_children_remaining": true,
+    "exit_code": 1,
+    "outer_receipt_sha256": "f11845c440cb188f05d7cb259f250bf080174af6093f420c275ebabd0555354b",
+    "outer_terminal_sha256": "d109a65b6e771742deef7ce145a45b9c3a9c01c299935648c19ed6bbc7f553f6",
+    "bootstrap_terminal_stdout_sha256": "6b54ac7eb233c9d20a0279cf181a53c1956e9143c1201c3a3eedd476bf5f07b9",
+    "failure": ""
+  }
+}

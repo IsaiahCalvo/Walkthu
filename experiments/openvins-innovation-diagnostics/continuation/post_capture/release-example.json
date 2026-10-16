@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-openvins-innovation-release-v1",
+  "execute": false,
+  "released_phase": "hook-capture",
+  "freeze_sha256": "EXACT_NEW_CAPTURE_ADAPTER_FREEZE_SHA256",
+  "source_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-post-capture-source-review.json",
+    "sha256": "EXACT_SOURCE_ACK_SHA256"
+  },
+  "controls_review": {
+    "path": "/workspace/scratch/openvins-innovation-external/continuation-root-accepted-controls-review.json",
+    "sha256": "5aa5c942a0a2eb480bc71833ccd6a06899fd672a4c776de9665da50765348533"
+  },
+  "postchecks_acceptance": {
+    "path": "/workspace/scratch/openvins-innovation-external/hook-postchecks-root-acceptance.json",
+    "sha256": "EXACT_ROOT_ACTUAL_POSTCHECK_ACCEPTANCE_SHA256"
+  }
+}
