@@ -13,7 +13,48 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 19:58 UTC
+## Current execution checkpoint — 2026-10-16 20:03 UTC
+
+The actual mounted mobile flow now passes53 focused tests/full mobile types/
+20-leaf lint in119.013919s; startup/privacy delta49Node+12status checks and
+lint pass22.095348s. Root's pre-admission-gap fix is integrated; strict
+post-admission250ms gaps, rollback and owner gates remain. Presentation-only
+rotation fix is integrated:94 JS tests/108 JVM assertions/types/lint pass; raw
+upright hints remain emitted, real geometry/model changes still retire. This
+was a verified source defect, not an observed physical rotation failure.
+
+The genuine Android36/current Expo RELEASE API compiles both optional-assets
+ABSENT and INJECTED;24 parser controls pass, whole149.557419s, source/tool guards
+and owned cleanup pass. Earlier85s timeout stays retained. JS's changed string
+channel now has per-realm bounded phase telemetry and distinguishes actual ABI
+disposal from Worker termination requests. An independent actual exported-channel
+control caught an artificial lifetime512-progress limit after101 transactions;
+the corrected per-request64 cap and130-transaction survivor are implemented.
+Corrected28 controls pass5.746s; actual changed four-frame smoke is runningCPU2.
+Final current optional asset manifest4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961;
+external worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets.
+Do not reuse the earlier ba52 manifest as current or erase its failed smoke.
+
+Root is starting full Node22 verify:lint on this integrated snapshot with two
+workers/CPU1,4, owned cleanup and all newly imported experiment sources frozen.
+No current full pass exists. Next root task is cached new-source native APK
+assembly/inspection, using the actual changed-channel result rather than a
+legacy build. Old immutable APK remains byte-identical.833,860,510 bytes of
+inactive generated intermediates were checksummed to/tmp and preserved through
+the original path symlink (20.228s); no source/raw inputs/evidence were removed.
+This regained build headroom; measure current disk/memory before heavy phases.
+
+Actual solver debug wrapper/replay also completes620/620 numerical parity,
+build111.688s and replay44.360s. All ten maximum-damping frames in the fixed
+prefix have tiny but cost-increasing rejected final trials, not nonfinite/model
+failure. No numerical threshold change/recovery follows. Next separate observer
+work is explicit instance/world/reset and rejected-trial-restore certification,
+then positive geometry/lineage qualification; no candidate/default promotion.
+Goal continues. Actual-viewer links pass; sustained phone tracking is unfinished.
+No paid service, owner walk, survey/AI/customer upload, production merge or new
+reminder. Read the retained20:03-and-earlier evidence below for material limits.
+
+## Earlier execution checkpoint — 2026-10-16 19:58 UTC
 
 Goal remains active and unfinished. Actual-viewer page links are delivered in
 source and browser-tested; sustained device tracking is not delivered. No new
