@@ -52,6 +52,20 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe("viewer page-link persistence lifecycle", () => {
+  it("keeps graph storage independent from level changes and retains known conflicts for review", async () => {
+    backend.load.mockResolvedValue(loaded(1, [link]));
+    const initial = props({ physicalFloors: { "floor-doc:0": { id: "ground", label: "Ground" }, "floor-doc:1": { id: "upper", label: "Upper" } } });
+    const hook = render(initial); await waitFor(() => expect(hook.result.current.persistence.editable).toBe(true));
+    expect(hook.result.current.links).toHaveLength(1);
+    expect(hook.result.current.links[0].status).toBe("pending-floor");
+    expect(backend.load.mock.calls[0][0].every((page: { physicalFloorId: string | null }) => page.physicalFloorId === null)).toBe(true);
+    hook.rerender({ ...initial, physicalFloors: { "floor-doc:0": { id: "ground", label: "Ground" }, "floor-doc:1": { id: "ground", label: "Ground" } } });
+    expect(hook.result.current.links[0].status).toBe("confirmed"); expect(backend.load).toHaveBeenCalledTimes(1);
+    act(() => hook.result.current.setLinks(hook.result.current.links));
+    await waitFor(() => expect(backend.save).toHaveBeenCalledTimes(1));
+    expect(backend.save.mock.calls[0][1][0].status).toBe("pending-floor");
+  });
+
   it("waits for positive page counts and metadata proof for the actual current PDF asset", async () => {
     const initial = props({ pdfPageCounts: {}, pdfMetadataAssets: {} });
     const hook = render(initial);

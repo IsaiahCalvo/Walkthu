@@ -5,6 +5,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebXRProviderOptions, WebXRSession } from "./webxr-provider";
 import type { CameraObservationOptions } from "./camera-observations";
+import { IndoorTrackingEngine } from "@walkthrough/shared";
+import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
 
 const mock = vi.hoisted(() => ({ options: null as WebXRProviderOptions | null, stop: vi.fn(async () => {}), running: false, useReal: false }));
@@ -24,12 +26,12 @@ vi.mock("./webxr-provider", async importOriginal => {
 afterEach(() => { cleanup(); vi.useRealTimers(); mock.options = null; mock.running = false; mock.stop.mockClear();
   mock.useReal = false; camera.options = null; camera.running = false; camera.stop.mockClear(); camera.start.mockClear(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const assets = { upload: "asset" };
-function Host({ enabled = true, suspended = false }: { enabled?: boolean; suspended?: boolean }) {
+function Host({ enabled = true, suspended = false, physicalLevels }: { enabled?: boolean; suspended?: boolean; physicalLevels?: PhysicalLevelControls }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [fixing, setFixing] = useState(false);
   return <div ref={viewportRef} data-testid="viewport">
     <div data-page-key="upload:0" data-page-source-width="1000" data-page-source-height="500" data-testid="plan" />
-    <IndoorTrackingPanel viewportRef={viewportRef} assetIds={assets} enabled={enabled} suspended={suspended} fixing={fixing} onFixingChange={setFixing} />
+    <IndoorTrackingPanel physicalLevels={physicalLevels} viewportRef={viewportRef} assetIds={assets} enabled={enabled} suspended={suspended} fixing={fixing} onFixingChange={setFixing} />
   </div>;
 }
 function geometry() {
@@ -76,6 +78,52 @@ async function showCameraCheck() {
 }
 
 describe("actual-viewer location control", () => {
+  it("selects reusable physical levels without a fix until map tap, including return to a prior level", () => {
+    vi.useFakeTimers();
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    const catalog: PhysicalLevelControls = { levels: [{ id: "ground", label: "Ground" }, { id: "upper", label: "Upper" }], bindings: {}, writable: true, status: "loaded",
+      createLevel: vi.fn(async () => null), bindSheet: vi.fn(async () => true), reload: vi.fn(), resetStale: vi.fn(async () => true) };
+    const view = render(<Host physicalLevels={catalog} />); geometry();
+    const fixes = () => accept.mock.calls.map(([event]) => event).filter(event => event.kind === "confirm-location");
+    fireEvent.click(screen.getByRole("button", { name: /^Location/ }));
+    fireEvent.click(screen.getByRole("button", { name: "I am here" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "ground" } });
+    expect(fixes()).toHaveLength(0);
+    fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 100, clientY: 250 });
+    act(() => vi.advanceTimersByTime(200)); expect(fixes().at(-1)).toMatchObject({ physicalFloorId: "ground" });
+    fireEvent.click(screen.getByRole("button", { name: "I am here" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "upper" } });
+    expect(fixes()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel selection" }));
+    view.rerender(<Host physicalLevels={{ ...catalog, bindings: { "upload:0": { id: "upper", label: "Upper" } } }} suspended />);
+    view.rerender(<Host physicalLevels={catalog} />); expect(fixes()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "I am here" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "upper" } });
+    fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 200, clientY: 250 });
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.click(screen.getByRole("button", { name: "I am here" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "ground" } });
+    expect(fixes()).toHaveLength(2);
+    fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 300, clientY: 250 });
+    expect(fixes().map(event => event.kind === "confirm-location" ? event.physicalFloorId : null)).toEqual(["ground", "upper", "ground"]);
+    expect(catalog.bindSheet).not.toHaveBeenCalled();
+  });
+
+  it("preserves a known sheet-level conflict until explicit selection is reviewed", () => {
+    vi.useFakeTimers(); const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    const catalog: PhysicalLevelControls = { levels: [{ id: "ground", label: "Ground" }, { id: "upper", label: "Upper" }], bindings: { "upload:0": { id: "upper", label: "Upper" } }, writable: true, status: "loaded",
+      createLevel: vi.fn(async () => null), bindSheet: vi.fn(async () => true), reload: vi.fn(), resetStale: vi.fn(async () => true) };
+    render(<Host physicalLevels={catalog} />); geometry(); fireEvent.click(screen.getByRole("button", { name: /^Location/ }));
+    fireEvent.click(screen.getByRole("button", { name: "I am here" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "ground" } });
+    fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 100, clientY: 250 });
+    expect(screen.getByRole("alert")).toHaveTextContent("assigned to Upper");
+    expect(accept.mock.calls.filter(([e]) => e.kind === "confirm-location")).toHaveLength(0);
+    fireEvent.change(screen.getByRole("combobox", { name: "Physical level" }), { target: { value: "upper" } });
+    fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX: 100, clientY: 250 });
+    expect(accept.mock.calls.filter(([e]) => e.kind === "confirm-location")).toHaveLength(1);
+  });
+
   it("can restart real WebXR after pause/resume without the old native permission resolving", async () => {
     vi.useFakeTimers(); mock.useReal = true; vi.stubGlobal("isSecureContext", true);
     const deferred = () => { let resolve!: (session: WebXRSession) => void;

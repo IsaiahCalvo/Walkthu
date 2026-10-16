@@ -30,6 +30,15 @@ function choose(side: string, page: number) {
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 }
 describe("controlled viewer page-link focus", () => {
+  it("keeps indirect cross-level links visible and names the conflict through an unassigned sheet", () => {
+    const pages = DEMO_PAGES.map((page, i) => i === 1 ? { ...page, physicalFloorId: null, physicalFloorLabel: null } : i === 3 ? { ...page, physicalFloorId: "upper", physicalFloorLabel: "Upper" } : page);
+    render(<Harness pages={pages} />);
+    expect(screen.getByRole("status").textContent).toContain("Linked pages have conflicting physical levels");
+    fireEvent.click(screen.getByRole("button", { name: "Manage right connection to Page 2" }));
+    expect(screen.getByText("Level conflict — review this connection group")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open Page 2" })).toBeTruthy();
+  });
+
   it("connects reciprocally and browses without emitting a position fix", () => {
     render(<Harness />); choose("bottom", 3);
     fireEvent.click(screen.getByRole("button", { name: "Connect pages" }));

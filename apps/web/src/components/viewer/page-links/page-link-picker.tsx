@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { neighborAt, OPPOSITE_SIDE, PAGE_SIDES, reviewPageLink,
   type LinkPage, type PageLink, type PageSide } from "@/lib/indoor-page-links";
+import { conflictingLevelPages } from "../physical-levels/link-conflicts";
 import { LinkIcon } from "./link-icon";
 import { TemporaryScrollList } from "./temporary-scroll-list";
 
@@ -50,15 +51,16 @@ export function PageLinkPicker({ pages, links, current, side, onClose, onConnect
   const review = selectedPage ? reviewPageLink(pages, links, current.key, side, selectedPage.key) : null;
   const candidates = pages.filter(p => p.key !== current.key &&
     `${p.sheetNumber} ${p.title} ${p.physicalFloorLabel ?? "unassigned"}`.toLowerCase().includes(search.toLowerCase()));
+  const conflicts = conflictingLevelPages(pages, links);
   const existing = occupied && lookup(occupied.key);
   const pending = existing && (!current.physicalFloorId || !existing.physicalFloorId);
-  const floorConflict = existing && current.physicalFloorId && existing.physicalFloorId && current.physicalFloorId !== existing.physicalFloorId;
+  const floorConflict = conflicts.has(current.key) || !!(existing && conflicts.has(existing.key));
   return <div ref={panelRef} className="plf-picker" role="dialog" aria-label={`Link a page ${LABEL[side]}`}>
     <header><h2>{existing && !choosing ? "Connected page" : `Link a page ${LABEL[side]}`}</h2>
       <button type="button" aria-label="Close page picker" onClick={onClose}><LinkIcon name="close" size={16} /></button></header>
     {existing && !choosing ? <>
       <div className="plf-existing">{renderPreview(existing, true)}<strong>Page {existing.sheetNumber}</strong>
-        <span>{existing.title}</span><small>{floorConflict ? "Floor conflict — review this link" : pending ? "Pending floor confirmation" : "Connected"}</small></div>
+        <span>{existing.title}</span><small>{existing.physicalFloorLabel ?? "Level unassigned"}</small><small>{floorConflict ? "Level conflict — review this connection group" : pending ? "Pending floor confirmation" : "Connected"}</small></div>
       <footer>{removing ? <><p>Remove Page {current.sheetNumber} {EDGE[side].toLowerCase()} → Page {existing.sheetNumber} from both pages?</p>
         <button type="button" onClick={() => setRemoving(false)}>Keep connection</button>
         <button type="button" className="plf-primary" onClick={onUnlink}>Unlink both pages</button></> : <>
@@ -77,12 +79,13 @@ export function PageLinkPicker({ pages, links, current, side, onClose, onConnect
           const pendingFloor = assessment.allowed && assessment.status === "pending-floor";
           return <button type="button" key={page.key} className="plf-candidate" aria-pressed={selected === page.key}
             disabled={!assessment.allowed} aria-label={`Page ${page.sheetNumber}, ${page.title}. ${assessment.allowed ? "Available" : assessment.reason}`}
-            aria-describedby={`${detailsId}-connections ${detailsId}-edge${pendingFloor ? ` ${detailsId}-floor` : ""}`}
+            aria-describedby={`${detailsId}-connections ${detailsId}-edge${pendingFloor ? ` ${detailsId}-floor` : ""}${conflicts.has(page.key) ? ` ${detailsId}-conflict` : ""}`}
             onClick={() => { setSelected(page.key); setReviewing(false); }}>
-            <span className="plf-thumb">{renderPreview(page, true)}</span><span className="plf-candidate-copy"><strong>Page {page.sheetNumber}</strong>
+            <span className="plf-thumb">{renderPreview(page, true)}</span><span className="plf-candidate-copy"><strong>Page {page.sheetNumber}</strong><small>{page.physicalFloorLabel ?? "Level unassigned"}</small>
               <small id={`${detailsId}-connections`}>{connectionCaption(pages, links, page.key)}</small>
               <small id={`${detailsId}-edge`} className={reciprocal ? "plf-warning" : undefined}>{assessment.allowed ?
                 reciprocal ? `${EDGE[OPPOSITE_SIDE[side]]} edge occupied` : `${EDGE[OPPOSITE_SIDE[side]]} edge free` : blockedCaption(assessment.reason)}</small>
+              {conflicts.has(page.key) && <small id={`${detailsId}-conflict`} className="plf-warning">Level conflict in existing links</small>}
               {pendingFloor && <small id={`${detailsId}-floor`}>Floor unassigned</small>}
             </span></button>;
         })}

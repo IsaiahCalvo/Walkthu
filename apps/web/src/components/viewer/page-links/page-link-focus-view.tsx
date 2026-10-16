@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { connectPageSide, neighborAt, PAGE_SIDES, retainCurrentPageLinks, unlinkPageSide,
   type LinkPage, type PageLink, type PageSide } from "@/lib/indoor-page-links";
 import { getPageLinkFocusLayout, type FocusRect } from "./focus-layout";
+import { conflictingLevelPages } from "../physical-levels/link-conflicts";
 import { LinkIcon } from "./link-icon";
 import { PageLinkPicker } from "./page-link-picker";
 import { useIsReadonly } from "../viewer-mode";
@@ -27,6 +28,7 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
   const readonly = useIsReadonly();
   const current = pages.find(p => p.key === currentKey);
   const safeLinks = retainCurrentPageLinks(pages, links);
+  const levelConflict = conflictingLevelPages(pages, safeLinks).has(currentKey);
   const pageSize = current ? getPageSize(current) : { width: 1, height: 1 };
   const layout = getPageLinkFocusLayout({ viewportWidth: size.width, viewportHeight: size.height,
     pageWidth: pageSize.width, pageHeight: pageSize.height, selectedSide: side });
@@ -88,6 +90,6 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
           catch (error) { setNotice(error instanceof Error ? error.message : "Connection unavailable."); }
         }} />
     </div>}
-    <div className={side ? "sr-only" : "plf-notice"} role="status" aria-live="polite">{safeLinks.length < links.length ? "Some links reference an older plan revision and are hidden. " : ""}{notice}</div>
+    <div className={side ? "sr-only" : "plf-notice"} role="status" aria-live="polite">{levelConflict ? "Linked pages have conflicting physical levels. Review their sheet levels or unlink the connection. " : ""}{safeLinks.length < links.length ? "Some links reference an older plan revision and are hidden. " : ""}{notice}</div>
   </section>;
 }

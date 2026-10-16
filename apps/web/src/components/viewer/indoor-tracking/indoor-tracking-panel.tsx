@@ -6,6 +6,8 @@ import { createWebXRProvider } from "./webxr-provider";
 import { createCameraObservations } from "./camera-observations";
 import { createBrowserMotionObservations } from "./browser-motion-observations";
 import type { VisualFeatureResult } from "../../../../../../experiments/visual-features/tracker.js";
+import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
+import { LevelSelect } from "../physical-levels/level-select";
 import { trackingMarkerInViewport, trackingPageAtPoint, type TrackingAssetIds } from "./page-location";
 
 const messages: Record<string, string> = {
@@ -17,7 +19,8 @@ const messages: Record<string, string> = {
   "tracking-paused": "Location tracking paused. Audio is independent.",
 };
 
-export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended, fixing, onFixingChange }: {
+export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended, fixing, onFixingChange, physicalLevels }: {
+  physicalLevels?: PhysicalLevelControls;
   viewportRef: RefObject<HTMLDivElement | null>; assetIds: TrackingAssetIds;
   enabled: boolean; suspended: boolean; fixing: boolean; onFixingChange: (fixing: boolean) => void;
 }) {
@@ -31,6 +34,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [expanded, setExpanded] = useState(false);
   const setFixing = onFixingChange;
   const [differentLevel, setDifferentLevel] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState("");
+  const [fixNotice, setFixNotice] = useState<string | null>(null);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraRunning, setCameraRunning] = useState(false);
   const [observationsRunning, setObservationsRunning] = useState(false);
@@ -123,9 +128,12 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     if (!enabled || suspended || !fixing || !viewportRef.current) return;
     const page = trackingPageAtPoint(viewportRef.current, assetIds, clientX, clientY);
     if (!page) return;
-    const physicalFloorId = !level.current || differentLevel ? `level-${crypto.randomUUID()}` : level.current;
+    const physicalFloorId = selectedLevel || (!level.current || differentLevel ? `level-${crypto.randomUUID()}` : level.current);
+    if (selectedLevel && !physicalLevels?.levels.some(l => l.id === selectedLevel)) { setFixNotice("Choose an available level again."); return; }
+    const bound = physicalLevels?.bindings[`${page.documentId}:${page.pageIndex}`];
+    if (bound && bound.id !== physicalFloorId) { setFixNotice(`This sheet is assigned to ${bound.label}. Choose that level or review the sheet level in Link.`); return; }
     const result = send({ ...envelope(), kind: "confirm-location", page, physicalFloorId });
-    if (result.accepted) { level.current = physicalFloorId; setFixing(false); setDifferentLevel(false); }
+    if (result.accepted) { level.current = physicalFloorId; setFixing(false); setDifferentLevel(false); setFixNotice(null); }
   }
 
   function saveLocalSession() {
@@ -156,14 +164,17 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       <button type="button" aria-expanded={expanded} className="flex w-full items-center justify-between text-sm font-medium"
         onClick={() => setExpanded(value => !value)}>Location <span className="text-xs text-[var(--text-muted)]">{expanded ? "−" : "+"}</span></button>
       {activeFixing && <div className="mt-2 space-y-2 text-xs"><p>Tap your present position on a plan.</p>
-        {snapshot.lastConfirmedFix && <label className="flex min-h-8 items-center gap-2"><input type="checkbox" checked={differentLevel}
+        {physicalLevels && <LevelSelect catalog={physicalLevels} value={selectedLevel} emptyLabel="Current / unnamed level"
+          onChange={id => { setSelectedLevel(id); setDifferentLevel(false); setFixNotice(null); }} />}
+        {fixNotice && <p role="alert">{fixNotice}</p>}
+        {snapshot.lastConfirmedFix && !selectedLevel && <label className="flex min-h-8 items-center gap-2"><input type="checkbox" checked={differentLevel}
           onChange={event => setDifferentLevel(event.target.checked)} />I moved to a different physical level</label>}
         <button type="button" className="min-h-8 underline" onClick={() => { setFixing(false); setDifferentLevel(false); }}>Cancel selection</button>
       </div>}
       {expanded && !activeFixing && <div className="mt-2 space-y-2 text-xs">
         <p role="status">{instruction ?? messages[snapshot.reason] ?? (snapshot.lastConfirmedFix ? "Location confirmed. Motion estimate unavailable." : "Confirm where you are on the plan.")}</p>
         <button type="button" className="min-h-10 w-full rounded-lg bg-[var(--accent)] px-3 text-white"
-          disabled={snapshot.mode !== "tracking"} onClick={() => { setDifferentLevel(false); setFixing(!fixing); }}>{activeFixing ? "Cancel location selection" : "I am here"}</button>
+          disabled={snapshot.mode !== "tracking"} onClick={() => { setDifferentLevel(false); setSelectedLevel(physicalLevels?.levels.some(l => l.id === level.current) ? level.current! : ""); setFixNotice(null); setFixing(!fixing); }}>{activeFixing ? "Cancel location selection" : "I am here"}</button>
         <div className="flex gap-2">
           <button type="button" disabled={cameraStarting || cameraRunning || snapshot.mode !== "tracking"} onClick={() => void startCamera()}
             className="min-h-10 flex-1 rounded-lg border border-white/15 px-2 disabled:opacity-50">{cameraStarting ? "Starting…" : "Camera motion"}</button>

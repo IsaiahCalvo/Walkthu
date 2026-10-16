@@ -2,6 +2,7 @@
 
 import {
   memo,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -16,6 +17,8 @@ import {
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
+import { usePhysicalLevels } from "./physical-levels/use-physical-levels";
+import { resolveActiveFloorAsset } from "./floor-rail-model";
 import { IndoorTrackingPanel } from "./indoor-tracking/indoor-tracking-panel";
 import { FloorRail } from "./floor-rail";
 import { NodeDock } from "./node-dock";
@@ -195,11 +198,23 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     notifyViewerInteraction,
   });
 
+  const levelSheets = useMemo(() => sheetEntries.flatMap(sheet => {
+    const floor = initialData.floors.find(f => f.id === sheet.floorId);
+    const asset = floor && resolveActiveFloorAsset(floor);
+    return asset ? [{ key: sheet.key, documentId: sheet.floorId, assetId: asset.id, pageIndex: sheet.pageIndex }] : [];
+  }), [sheetEntries, initialData.floors]);
+  const levelMetadataReady = initialData.floors.every(floor => {
+    const asset = resolveActiveFloorAsset(floor);
+    return !asset || asset.format !== "pdf" || (pdfMetadataAssets[floor.id] === asset.id &&
+      Number.isSafeInteger(pdfPageCounts[floor.id]) && pdfPageCounts[floor.id] > 0);
+  });
+  const physicalLevels = usePhysicalLevels({ ownerId: initialData.owner_id, walkthroughId: initialData.id,
+    enabled: mode === "edit" && isActive, ready: levelMetadataReady, sheets: levelSheets });
   const pageLinks = useViewerPageLinks({
     walkthroughId: initialData.id, ownerId: initialData.owner_id, sheets: sheetEntries, floors: initialData.floors,
     sourceKey: activeSheetEntry?.key ?? null, enabled: mode === "edit" && isActive,
     open: pageLinksOpen, setOpen: setPageLinksOpen, viewportRef, cancelNavigation: cancelPageJump,
-    pdfPageCounts, pdfMetadataAssets,
+    pdfPageCounts, pdfMetadataAssets, physicalFloors: physicalLevels.bindings,
     captureView: () => {
       const saved = { ...transformRef.current };
       const moved = userMovedRef.current;
@@ -442,12 +457,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
                 <div className="pointer-events-none absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]">
                 <IndoorTrackingPanel key={initialData.id} viewportRef={viewportRef} assetIds={pageLinks.assetIds}
-                  enabled={mode === "edit" && isActive} suspended={pageLinks.active} fixing={trackingFixing} onFixingChange={setTrackingFixing} />
+                  physicalLevels={physicalLevels} enabled={mode === "edit" && isActive} suspended={pageLinks.active} fixing={trackingFixing} onFixingChange={setTrackingFixing} />
                 </div>
                 {pageLinks.active && pageLinks.currentKey && <ViewerPageLinkOverlay
                   sheets={sheetEntries} assetIds={pageLinks.assetIds} currentKey={pageLinks.currentKey}
                   onNavigate={pageLinks.navigate} links={pageLinks.links} onLinksChange={pageLinks.setLinks}
-                  onExit={pageLinks.exit} entryPageRect={pageLinks.entryPageRect} persistence={pageLinks.persistence} />}
+                  onExit={pageLinks.exit} entryPageRect={pageLinks.entryPageRect} persistence={pageLinks.persistence} physicalLevels={physicalLevels} />}
 
                 {mode === "edit" && isActive && !pageLinks.active ? (
                   <FavoriteToolsDock

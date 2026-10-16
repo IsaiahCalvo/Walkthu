@@ -10,7 +10,8 @@ import { linkPagesFromSheets } from "./page-link-sheet-adapter";
 
 /** Focus navigation is local: never jump the production canvas or infer physical pose. */
 export function useViewerPageLinks({ walkthroughId, ownerId, sheets, floors, sourceKey, enabled, open, setOpen,
-  viewportRef, cancelNavigation, captureView, pdfPageCounts, pdfMetadataAssets }: {
+  viewportRef, cancelNavigation, captureView, pdfPageCounts, pdfMetadataAssets, physicalFloors = {} }: {
+  physicalFloors?: Readonly<Record<string, { id: string; label: string }>>;
   pdfPageCounts: Readonly<Record<string, number>>; pdfMetadataAssets: Readonly<Record<string, string>>;
   walkthroughId: string; ownerId: string; sheets: readonly SheetEntry[]; floors: readonly FloorRecord[];
   sourceKey: string | null; enabled: boolean; open: boolean; setOpen: (open: boolean) => void;
@@ -62,7 +63,7 @@ export function useViewerPageLinks({ walkthroughId, ownerId, sheets, floors, sou
     busy.current = true; setSaving(true);
     const ticket = generation.current;
     const version = result && "version" in result ? result.version ?? 0 : 0;
-    void store.save(storagePages, next, version).then(saved => {
+    void store.save(storagePages, next.map(link => ({ ...link, status: "pending-floor" as const })), version).then(saved => {
       if (ticket !== generation.current) return;
       const unavailable = ["unavailable", "denied", "blocked", "quota"].includes(saved.status);
       setStored(previous => ({ scope, requestKey, links: "links" in saved ? saved.links : unavailable ? next : previous.links, result: saved }));
@@ -115,7 +116,7 @@ export function useViewerPageLinks({ walkthroughId, ownerId, sheets, floors, sou
   const navigate = useCallback((key: string) => {
     if (sheets.some(sheet => sheet.key === key)) setSelection(previous => previous ? { ...previous, key, entryPageRect: undefined } : previous);
   }, [sheets]);
-  const currentLinks = retainCurrentPageLinks(pages, links);
+  const currentLinks = retainCurrentPageLinks(pages, links).map(link => ({ ...link, status: (physicalFloors[link.from] && physicalFloors[link.to] && physicalFloors[link.from].id === physicalFloors[link.to].id ? "confirmed" : "pending-floor") as PageLink["status"] }));
   return { active, enter, exit, navigate, currentKey: selection?.key ?? sourceKey ?? sheets[0]?.key,
     entryPageRect: selection?.entryPageRect, assetIds, links: currentLinks, setLinks,
     persistence: { status: !result ? "loading" : saving ? "saving" : result.status, editable: Boolean(writable),

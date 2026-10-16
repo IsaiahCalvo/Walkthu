@@ -8,8 +8,11 @@ import { createPagePreviewSession } from "./page-preview-session";
 import { SheetPageLinkFocus } from "./sheet-page-link-focus";
 import { SheetPreview } from "./sheet-preview";
 import "./viewer-page-links.css";
+import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
+import { LevelSelect } from "../physical-levels/level-select";
 
-export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate, links, onLinksChange, onExit, entryPageRect, persistence }: {
+export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate, links, onLinksChange, onExit, entryPageRect, persistence, physicalLevels }: {
+  physicalLevels?: PhysicalLevelControls;
   sheets: readonly SheetEntry[]; assetIds: Readonly<Record<string, string>>; currentKey: string;
   onNavigate: (key: string) => void; links: readonly PageLink[]; onLinksChange: (links: PageLink[]) => void;
   onExit: () => void; entryPageRect?: FocusRect;
@@ -37,8 +40,12 @@ export function ViewerPageLinkOverlay({ sheets, assetIds, currentKey, onNavigate
       {persistence.status === "stale-assets" ? <>Plans were replaced. Old connections were not applied. <button type="button" onClick={persistence.resetStale}>Discard links for replaced plans</button></> :
         <>Device links could not be loaded or changed ({persistence.status}). <button type="button" onClick={persistence.reload}>Reload saved links</button></>}
     </div>}
+    {physicalLevels && <div className="pointer-events-auto absolute left-3 top-12 z-[11] w-64 max-w-[calc(100%-24px)] rounded-lg border border-white/10 bg-[var(--bg-elev-1)] p-2">
+      <LevelSelect catalog={physicalLevels} value={physicalLevels.bindings[currentKey]?.id ?? ""} allowUnassigned createForSheet={currentKey}
+        label="Sheet level" onChange={id => { void physicalLevels.bindSheet(currentKey, id || null); }} />
+    </div>}
     <div className="plh-link-content" inert={persistence ? !persistence.editable : false} aria-busy={persistence?.status === "loading" || persistence?.status === "saving"}>
-    <SheetPageLinkFocus changeNotice="Connection change requested." sheets={sheets} activeAssetIds={assetIds} currentKey={currentKey} onNavigate={onNavigate}
+    <SheetPageLinkFocus changeNotice="Connection change requested." physicalFloors={physicalLevels?.bindings} sheets={sheets} activeAssetIds={assetIds} currentKey={currentKey} onNavigate={onNavigate}
       links={links} onLinksChange={onLinksChange} onExit={onExit} entryPageRect={entryPageRect}
       getPageSize={sheet => sizes[sheet.key] ?? { width: entryPageRect?.width || 612, height: entryPageRect?.height || 792 }}
       renderPreview={(sheet, thumbnail) => <SheetPreview key={`${assetIds[sheet.floorId]}:${sheet.key}:${thumbnail}`}
