@@ -13,7 +13,87 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 21:55 UTC
+## Current execution checkpoint — 2026-10-16 22:08 UTC
+
+Goal ACTIVE. Actual-viewer page linking is implemented. Sustained usable device
+tracking and a complete final application gate remain unqualified. Current
+public Grid40 source still yields zero map estimates under all four fixed
+schedules; no passing metadata/code check is renamed a tracking success.
+
+Actual HEIC Link previews are now implemented beside existing PDF/raster support.
+They reuse the lazy local decoder, bound encoded/pixel/output dimensions and
+retain both job slots through cancellation. Twenty-one preview tests, four-file
+lint and scoped types PASS; real installed decoder reads a tiny authored derived
+HEIC, canvas remains mocked. Cumulative89.768860s/120 includes two retained setup
+failures and fixture encoding. Source/evidence root545df56f;
+`docs/research/page-link-mvp-audit/heic-preview/README.md`. No new browser claim.
+The original requested PDF/PNG UI and native-source-preservation proofs remain.
+
+Generic owned-model context has ACTUALLY compiled under2GiB per-process AS:
+51.683711s/600, one45.416941s wrapper +0.813122s link, no estimator/bridge rebuild.
+All1663 input pins and1103 preflight/actual dependencies match; baselineeb74 exact,
+owned0/OOM0. Module5295052B SHA321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516;
+three-file host83508B SHAdc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8.
+Twenty-six loader/source and3 dependency controls PASS. Module remains UNEXECUTED,
+production registry empty/readyfalse. Matched two-context parity/lifecycle plan is
+being prepared and held through public-browser resource handoff. See
+`docs/research/basalt-generic-context-AS2-actual.md`.
+
+Grid32's NEW actual-header-pinned build PASSES300.878s/600 after the retained
+265.843s failed admission. All1101 path spellings/1093 actual headers and source/
+SDK guards pass; fresh wrapper224.752s, maxRSS721376 LinuxKiB, owned0/OOM0.
+Frontend3274979B SHA656101f6602030bbd026f77c1e59949894ff7173e4bd9d307e937eb0f3357b3c;
+matching old failed bytes do not retroactively bless that old build. Separate
+provided-public assets materialize7.575s/60, manifest08de0cd6dc61ef1da1b76bd2c36663cf4a8121bb7b8d5c2537d9d7699ee2def1.
+Fixed305 runtime plan d8834d2fef0d87501c51567506c14d9f112d98a70b2ba6d36b5005c1eb6a969c
+is resource-admitted CPU2; no runtime pass yet. Original201+101+1+2 denominators,
+900ms RPC/250ms UI/5s init and all four original fix schedules remain. Native4f
+and fd775 defaults stay unchanged. Actual1202-row continuity parity already
+passes; Activity now owns independent compiled-byte review, then the existing
+consumer may run1202 rows/202 pure prefix checks. No recovery admission yet.
+
+The separately versioned retained-accepted-iterate policy completed55 controls,
+reverse check, types,302 strict-result equalities and808 engine prefix checks in
+12.487787s. It produces only1/201 candidate then earlier visual loss80; strict
+baseline remains2/201 then loss125. All four schedules still0 estimates for both.
+Two earlier fixture/type failures retained. It is NOT promoted into the app.
+Report `docs/research/basalt-retained-iterate/results.md`.
+
+The entrance-anchor audit18 actual-engine controls PASS1.535658s: a pre-pose
+manual fix remains saved but cannot acquire a retrospective tie from later
+camera motion, even at equal receipt time. A concise readiness-message/UI check
+is planned after Dense releases its current panel ownership. No origin-zero or
+future-pose assumption. Report `docs/research/indoor-start-anchor-audit/results.md`.
+
+Native auxiliary integration now journals ONE raw envelope + all actual indexed
+core decisions per batch. Authored32-pressure wire117606B becomes ONE140985B
+journal record instead of32 appends/3.79MB; mixed32 becomes ONE115592B record.
+Unmapped pressure observations may be accepted as raw input while pressureHint/
+localPose stay null; do not relabel them rejected. Final162 controls/types/lint
+are running after retained ambiguous-test/type-fixture failures. These app edits
+are not yet root-integrated. Portable UTF8 codec/one Metro watch entry are ready;
+narrow Metro proof exposed isolated-checkout relative-entry and physical-node-
+modules watch issues, retained as harness failures. No current resolver bypass
+or whole-app/APK claim. Existing APK5a05 is immutable PRE-AUX source.
+
+Changed guest source3dd6d133e6e49ba77c42c9a1bd3eeb430d40241526283a27e963ca96d79f2ff0
+is ACTUALLY running after457 file verifications PASS17.500061s. Started22:04:36UTC,
+outerPG344899, inner344929, QEMU344932, CPU0/session5671. Actual user/mount/network
+FD lease executed; boot/app readiness unknown, all5 app lanes unexecuted. Previous
+boot1561s/pre-install failure/warm data LOST remain unchanged. New finite300s
+failure hold is not durable restoration. Phase sum2985s;3030TERM/20KILL emergency
+is failure, never cleanup proof. Root reviewed and resource-admitted this single
+changed guest after both compilers released; no further cold boot authorized.
+
+Next executable work: finish fixed Grid32 runtime + same prospectively fixed
+availability analysis; matched generic context runtime; independent continuity
+review/consumer; atomic auxiliary root/Metro integration, serialized readiness
+copy and real panel regression; finish actual guest; full pinnedNode22 verify:lint
+on settled source. Current scoped archive22+lint and HEIC21+lint/types pass; no
+current whole pass. StableGoQR/lab/inbox/production unchanged; no owner walk,
+paid service/build, mandatory survey/AI, customer upload, merge or reminder.
+
+## Earlier execution checkpoint — 2026-10-16 21:55 UTC
 
 The Goal remains active. Actual viewer page links are delivered; sustained usable
 tracking and a complete final application gate remain unqualified. This checkpoint
