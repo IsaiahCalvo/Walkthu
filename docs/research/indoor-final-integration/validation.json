@@ -332,7 +332,24 @@
     "python_tests": 23,
     "node_tests": 9,
     "publication_leaves": 52,
-    "actual_build_or_replay": "single900s build active: actual SDK/header and native core compiled; terminal receipt/compiled audit/numerical rows not yet available"
+    "actual_build_or_replay": "build completed and independently audited; native-only runtime completed; Node stage active, browser/scorer unexecuted",
+    "build_wall_s": 560.164496755,
+    "build_cap_s": 900,
+    "actual_exit0_commands": 21,
+    "actual_headers": 1740,
+    "actual_encoding_controls": 19,
+    "compiled_independent_checks": 3116,
+    "compiled_audit_sha256": "73f343fee50d2d6ef69202ab723a97011358a1d46c5c7fb8e12cd4665775f188",
+    "build_publication_sha256": "fdfc19618418b217e9fa9fe70f0b471dc332c5d9ca177b84d449e9f1bb9b1cb5",
+    "native_runtime": {
+      "wall_s": 51.490729,
+      "queries": 787,
+      "separate_fresh_owner_emissions": 2,
+      "controls_passed": 4,
+      "receipt_sha256": "6e8640b550d4e4f94b90632077d1d3f5e8e840b8426e9d0015afedb5bf8fb56f",
+      "remaining_live": 0
+    },
+    "phone_accuracy_qualified": false
   },
   "openvins_separate_resume_actual": {
     "attempt": "b94c846a-97c6-48f8-8a23-3568fd11d49a",
@@ -464,9 +481,26 @@
     "full_gate_after_repair": "not run"
   },
   "session_archive_current": {
-    "scope": "source-only isolated review plus actual viewer wiring under review",
+    "scope": "actual viewer wiring integrated locally; source-only audits passed; proper effect-owned runtime lint correction in progress",
     "historical_source_ack": "7a428a31",
-    "tests_types_lint_browser": "not run",
-    "raw_trace_in_git": false
+    "tests_types_lint_browser": "not fully passed; actual browser pending; logical180000event authored fixture is not wall-clock30minutes",
+    "raw_trace_in_git": false,
+    "initial_focused_lease_wall_s": 289.76,
+    "initial_focused_lease_cap_s": 300,
+    "shared_tests_passed": 14,
+    "archive_tests_after_initial_repairs_passed": 37,
+    "shared_types": "passed",
+    "full_web_types": "eight errors found; source corrected but not yet rerun",
+    "scoped_lint": "seven React rules errors found; source lifecycle correction pending"
+  },
+  "session_browser_supervisor_controls": {
+    "source_commit": "436018a",
+    "source_sha256": "39ae8322c76b2229606938c3a55ca493acdccc040c12ac6c273d14ed07382381",
+    "actual_controls_passed": 3,
+    "elapsed_s": 5.203687218003324,
+    "outer_cap_s": 30,
+    "live_owned_after": 0,
+    "proof_sha256": "17deb0acde0da1834b56633fb397ac85f371703b2614638662b3843a2f7bef41",
+    "actual_viewer_or_browser_executed": false
   }
 }

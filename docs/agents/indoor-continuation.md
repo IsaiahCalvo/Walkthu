@@ -566,10 +566,15 @@ After explicit root CPU release, the active lane is the already reviewed
 incremental graph/solver integration: source1633eaea,1188 independent checks,
 23Python/9Node and52publication leaves, cumulative900s native/WASM build followed
 by compiled-closure audit BEFORE any of its787queries/runtime. Precise handoff
-is /tmp/walkthu-incremental-support-build-handoff.json (SHAac54bfe6...). The actual SDK/header scans and native estimator compilation have passed within
-the single900s build allowance; the build remains active, with no completed-build
-claim and no numerical runtime rows. Only a terminal receipt and independent
-compiled-closure audit may admit the seven authored cases.
+is /tmp/walkthu-incremental-support-build-handoff.json (SHAac54bfe6...). The actual build completed560.164497/900s,21 exit0 commands, fresh1740-file
+header closure and19 actual encoding controls, with0live owned children. Native,
+WASM and host identities pass3116 independent compiled checks (SHA73f343fe...),
+29-leaf publicationfdfc1961... independently matches (proofdbb819c8...). Actual
+build evidence source2f99fd1 is integrated without changing equations/layout or
+sourcefreezecf697e3d.... Native runtime then completed7cases/787states plus2
+separate fresh-owner emissions,51.490729/120s,4 controls pass,0live; receipt
+6e8640b5.... Node-only180s stage is active; browser/scorer remain unexecuted.
+No count/convergence/finite-output promotion to graph health, recovery or accuracy.
 
 OpenVINS has all35 genuine library objects and linked library21b27f3e..., but its
 600s separate continuation timed out compiling the driver. Whole529.599518s plus
@@ -610,9 +615,24 @@ erasing stored links, and only an explicit valid location tap emits a fix. New
 original physical-level module has the same scoped MIT license as page links.
 
 The bounded durable device-local session archive is separately source-reviewed
-through7a428a31; actual panel/export/diagnostic/browser-reader wiring is now under
-source review in its isolated tree. No archive tests/IDB/browser/30-minute runtime
-claim yet. The existing8MiB/30k-event ring is not a guaranteed30-minute raw archive.
+through7a428a31; actual panel/export/diagnostic/browser-reader wiringf54a468
+and fifth named-level/reload scenario5c9b4bf pass independent SOURCE-only review
+and are integrated locally. First focused300s lease ended289.76s/0live: shared14
+and repaired archive37 (including180k-event LOGICAL-time fixture) and shared types
+pass. Initial35/37 test failure,8 actual full-web typing errors and7 lint errors
+are retained, not relabelled as pass. Observed deletion API/type corrections
+69a9bed are integrated; proper effect-owned runtime/lint correction is under
+source review before fresh bounded checks. No real browser/30-minute wall-clock
+retention/hardware claim yet. The existing8MiB/30k-event ring is not a guaranteed30-minute raw archive.
 Neither page binding nor browsing may emit a present-location fix. These are code
 tasks, not reasons to request another owner walk. Stable phone lab,
 QR, inbox access/capacity and production remain unchanged; Goal remains active.
+
+New actual-viewer browser supervisor436018a/source39ae8322... preserves pending,
+failed, interrupted and completed receipts; execution540s plus explicit cleanup/
+postcheck bounds. Three actual authored-process controls pass5.203687s/30 with
+0live: dirty input and SIGTERM/INT during blocked HTTP headers. Historical source
+findings, amended source audit and actual OS-process proof17deb0ac... are committed
+in indoor-final-integration/session-browser-supervisor-controls. Fake HTTP server
+controls are not real viewer/browser/storage tests. Actual5XR+2camera scenarios
+remain gated on corrected archive focused checks. No new schedule was created.
