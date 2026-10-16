@@ -1,6 +1,10 @@
 {
   "schema": "walkthu-v12-preparation-publication-v1",
   "files": {
+    ".gitignore": {
+      "sha256": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+      "bytes": 13
+    },
     "README.md": {
       "sha256": "1a5cbb673b2112da297bb89789ecc24fd21342beeb57e562255ed801aca5a086",
       "bytes": 4505
