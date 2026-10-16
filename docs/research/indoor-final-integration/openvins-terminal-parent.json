@@ -1,0 +1,11 @@
+{
+  "scope": "parent current terminal publication byte identity only; no compile/runtime/data",
+  "source_commit": "207e1e7",
+  "manifest_sha256": "54fb93f8cc5d9275be5e32e2cd3c08311ef7849cb0438fb692a34f26d38cefc2",
+  "leaves_verified": 116,
+  "total_bytes": 1256953,
+  "historical105_mapping_preserved": {
+    "docs/research/openvins-calibration-resume-results.md": "experiments/openvins-calibration/results/resume-report-before-execution.md"
+  },
+  "native_runtime_executed": false
+}
