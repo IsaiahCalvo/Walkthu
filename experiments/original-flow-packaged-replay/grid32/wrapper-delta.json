@@ -1,0 +1,20 @@
+{
+  "base": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+    "bytes": 6242,
+    "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+  },
+  "derived": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/frontend.cpp",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/frontend.cpp",
+    "bytes": 6335,
+    "sha256": "c5ca538279dbf54eb7b4cd8f0904039b7ab31a5449df791495d2c2c221e0cacf"
+  },
+  "changes": [
+    "guardgrid40\u219232 only",
+    "explicit ready frontend_profile/grid32 metadata"
+  ],
+  "reverseReconstructionExact": true,
+  "mathSourceChanged": false
+}
