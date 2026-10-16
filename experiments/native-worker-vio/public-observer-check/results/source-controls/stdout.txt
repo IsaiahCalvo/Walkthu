@@ -1,0 +1,14 @@
+✔ requires all60 deterministic source-IMU/input identities (4.269981ms)
+✔ missing tail cannot become a promoted prefix subset (0.544072ms)
+✔ only real receipt/emission times are omitted, raw clocks/ID0/ordered graph/pose retained (3.039225ms)
+✔ case-start is immediately readable before a future async browser launch returns (12.859453ms)
+✔ pixels/rawvectors/pose objects cannot enter the controller metadata journal (2.673862ms)
+✔ a rollback does not create misleading phase durations (2.065994ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.200886
