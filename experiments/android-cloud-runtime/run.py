@@ -77,7 +77,18 @@ def reap_owned(deadline):
         try:
             pid, _ = os.waitpid(-1, os.WNOHANG)
             if pid == 0:
-                children = Path('/proc/self/task/%d/children' % os.getpid()).read_text().split()
+                try:
+                    children = Path('/proc/thread-self/children').read_text().split()
+                except FileNotFoundError:
+                    # Some kernels omit CONFIG_CHECKPOINT_RESTORE's children file.
+                    # Native ps and procfs use the same PID view; no getpid path guess.
+                    parent = Path('/proc/self/stat').read_text().split(' ', 1)[0]
+                    query = subprocess.run(['ps', '--no-headers', '-o', 'pid=', '--ppid', parent],
+                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                        timeout=max(.01, min(2, deadline - time.monotonic())))
+                    if query.returncode not in (0, 1):
+                        return 'Cannot enumerate owned children with native ps'
+                    children = query.stdout.decode('ascii').split()
                 for ident in children:
                     try:
                         os.kill(int(ident), signal.SIGKILL)

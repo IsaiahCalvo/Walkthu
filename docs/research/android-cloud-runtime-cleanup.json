@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-android-cloud-runtime-cleanup-v1",
+  "amendment": "Use /proc/thread-self/children without getpid path; if kernel omits it, native ps --ppid actual procfs self identity enumerates only direct/adopted ownership. No global process scan or kill.",
+  "attempts": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/android-cloud-runtime",
+        "-p",
+        "test_run.py",
+        "-k",
+        "ActualCleanup",
+        "-v"
+      ],
+      "exit": 1,
+      "stdout": "test_adopted_child_is_killed_and_reaped (test_run.ActualCleanup.test_adopted_child_is_killed_and_reaped) ... ERROR\n\n======================================================================\nERROR: test_adopted_child_is_killed_and_reaped (test_run.ActualCleanup.test_adopted_child_is_killed_and_reaped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/scratch/indoor-android-cloud-runtime/experiments/android-cloud-runtime/test_run.py\", line 68, in test_adopted_child_is_killed_and_reaped\n    self.assertIsNone(r.reap_owned(started + 5))\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/indoor-android-cloud-runtime/experiments/android-cloud-runtime/run.py\", line 80, in reap_owned\n    children = Path('/proc/thread-self/children').read_text().split()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/proc/thread-self/children'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/workspace/scratch/indoor-android-cloud-runtime/experiments/android-cloud-runtime/test_run.py\", line 77, in test_adopted_child_is_killed_and_reaped\n    r.reap_owned(time.monotonic() + 5)\n  File \"/workspace/scratch/indoor-android-cloud-runtime/experiments/android-cloud-runtime/run.py\", line 80, in reap_owned\n    children = Path('/proc/thread-self/children').read_text().split()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/proc/thread-self/children'\n\n----------------------------------------------------------------------\nRan 1 test in 0.204s\n\nFAILED (errors=1)\n",
+      "wall_seconds": 30.806191014009528,
+      "cap_seconds": 60,
+      "guest_started": false,
+      "source_sha256": "767ead5d4a711a1b7277c8dab95f0e713a67a4191ba8509fc8522153aa00cbf3",
+      "test_sha256": "97fc7da2bffa62b31046399fecd2a5041afc3d14e448f405bffdd1f6c504493d"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/android-cloud-runtime",
+        "-p",
+        "test_run.py",
+        "-k",
+        "ActualCleanup",
+        "-v"
+      ],
+      "exit": 0,
+      "stdout": "test_adopted_child_is_killed_and_reaped (test_run.ActualCleanup.test_adopted_child_is_killed_and_reaped) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.839s\n\nOK\n",
+      "wall_seconds": 2.3463409210089594,
+      "cap_seconds": 60,
+      "prior_failed_seconds": 30.806191014009528,
+      "guest_started": false,
+      "source_sha256": "adcc8bcff294510cab97b971e0dc5d7ad4b57d5570de4cbff844b297a989bb8b",
+      "test_sha256": "25bd5ec43e195b46c7fd62afe2f002225f7a07bb81db4a14d007d1715d7ba3c5"
+    }
+  ],
+  "original_source_commit": "aa13ea0afc4dc1784ae358be2a50c422c3d9bab5",
+  "cumulative_control_seconds": 33.15253193501849,
+  "guest_started": false
+}

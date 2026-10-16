@@ -1,5 +1,10 @@
 """Pure controls only; importing the runner never launches tools or Android."""
 import importlib.util
+import ctypes
+import os
+import subprocess
+import sys
+import time
 from pathlib import Path
 import tempfile
 import unittest
@@ -46,6 +51,30 @@ class PureControls(unittest.TestCase):
             self.assertIn('actual install still required', actual['abi_scope'])
             with self.assertRaises(ValueError):
                 r.apk_check(p, '0' * 64)
+
+
+class ActualCleanup(unittest.TestCase):
+    def test_adopted_child_is_killed_and_reaped(self):
+        self.assertEqual(ctypes.CDLL(None).prctl(36, 1, 0, 0, 0), 0)
+        # The short helper exits, leaving its real child owned by this subreaper.
+        helper = subprocess.Popen([sys.executable, '-c',
+            'import subprocess,sys; p=subprocess.Popen([sys.executable,"-c",'
+            '"import time; time.sleep(10)"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); print(p.pid,flush=True)'],
+            stdout=subprocess.PIPE, text=True)
+        try:
+            adopted = int(helper.stdout.readline())
+            self.assertEqual(helper.wait(timeout=5), 0)
+            started = time.monotonic()
+            self.assertIsNone(r.reap_owned(started + 5))
+            self.assertLess(time.monotonic() - started, 5)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(adopted, 0)
+        finally:
+            helper.stdout.close()
+            if helper.poll() is None:
+                helper.kill()
+                helper.wait(timeout=5)
+            r.reap_owned(time.monotonic() + 5)
 
 
 if __name__ == '__main__':
