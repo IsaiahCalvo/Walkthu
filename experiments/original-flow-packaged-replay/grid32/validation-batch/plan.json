@@ -1,0 +1,112 @@
+{
+  "schema": "walkthu-grid32-six-pure-controls/v1",
+  "expected": {
+    "configuration": 3,
+    "RSS-mock": 3,
+    "total": 6
+  },
+  "wholeSeconds": 90,
+  "executionCpu": 3,
+  "nodeHeapMiB": 256,
+  "sharedGuardBytes": 16106127360,
+  "watchSeconds": 0.5,
+  "tmpReserveBytes": 536870912,
+  "overlayReserveBytes": 134217728,
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.mjs",
+      "bytes": 1302,
+      "sha256": "ae7ce40c7d22448b22956d98056b6c976859ef0f15b7f6b4148266d73bc29f97"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration.test.mjs",
+      "bytes": 1910,
+      "sha256": "454d8068f29382bd5092781a9013c83999eeb9602c0121db6b94403ccfa3cd42"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/plan.json",
+      "bytes": 18510,
+      "sha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+      "bytes": 2116,
+      "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/stage.py",
+      "bytes": 9469,
+      "sha256": "b1ace83837a93f0c672d60fe12914c6f3660ba6698b23294d049bd05e0b736c8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/negatives/plan.json",
+      "bytes": 33649,
+      "sha256": "eb8e1563e1eb5864b919898ee996f55b686765f62770d801ef35d7e642d408ce"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration-controls/run.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration-controls/run.py",
+      "bytes": 5905,
+      "sha256": "c97ca1c309dd94f6b2c69a6b7144410fba218c79e3a3b136f3ce5f0a3ede5f9f"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration-controls/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/configuration-controls/plan.json",
+      "bytes": 4231,
+      "sha256": "6b34b377f7a7b29c1613084564115c3df4f1f48ce521500daf5b19a86480bb0d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.py",
+      "bytes": 2131,
+      "sha256": "44823911ca0c36559b4224ec7966e7926172973a1ba4172cca513cb9342388c8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.test.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/child_usage.test.py",
+      "bytes": 1497,
+      "sha256": "053351c5cad295db7a48e78b89cbe540f11b329c61c649a9199b4694fbf6ec2e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/validation-batch/run.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/grid32/validation-batch/run.py",
+      "bytes": 6773,
+      "sha256": "04eab01e690a4d3e5135c4b02289d32d35e41519edd0c8f1b3d3aa2ff80e45df"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "node": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "bytes": 125989464,
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node"
+  },
+  "python": {
+    "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "bytes": 30894944,
+    "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+  },
+  "buildPlanSha256": "9094a8d2ffda0e734838e6b4b171b37cc4616efb8b7675a3822f04fac32b0377",
+  "configurationPlanSha256": "6b34b377f7a7b29c1613084564115c3df4f1f48ce521500daf5b19a86480bb0d",
+  "noSDKCompilerMaterializationBrowserDataset": true,
+  "previousFailedBatchUnchanged": true,
+  "negativePlanSha256": "eb8e1563e1eb5864b919898ee996f55b686765f62770d801ef35d7e642d408ce"
+}
