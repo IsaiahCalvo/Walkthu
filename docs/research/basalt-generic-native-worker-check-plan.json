@@ -1,0 +1,32 @@
+{
+  "schema": "generic-native-check-command-v1",
+  "status": "source-prepared-awaiting-queue-resource-admission",
+  "functional_source_commit": "b9458d79",
+  "plan": {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/check-plan-e1dfed78.json",
+    "bytes": 55710,
+    "sha256": "63d85c06d8004751029460cd93522fcf70c7cfac3e6535716fcbc7a100c23d03"
+  },
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/check_run.py",
+    "--plan",
+    "/tmp/walkthu-basalt-generic-native-worker-external/check-plan-e1dfed78.json",
+    "--sha256",
+    "63d85c06d8004751029460cd93522fcf70c7cfac3e6535716fcbc7a100c23d03",
+    "--output",
+    "/tmp/walkthu-basalt-generic-native-worker-external/check-381a871a-b558-40b9-8a3b-c583befb5411"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-generic-native-worker",
+  "output": "/tmp/walkthu-basalt-generic-native-worker-external/check-381a871a-b558-40b9-8a3b-c583befb5411",
+  "source_pins": 123,
+  "expected_actual_authored_frames": 4,
+  "expected_acquired_samples": 0,
+  "whole_s": 180,
+  "module_execution": false,
+  "existing_apps_or_assets_changed": false
+}
