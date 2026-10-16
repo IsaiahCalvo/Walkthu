@@ -4,7 +4,7 @@
   else root.GoWorkerCases = factory();
 })(globalThis, function() {
 'use strict';
-const PHASES = Object.freeze(['setup', 'init', 'ready', 'processing', 'cleanup']);
+const PHASES = Object.freeze(['setup', 'init', 'ready', 'fixture', 'processing', 'cleanup']);
 function createHeartbeat(startNowMs) {
   if (!Number.isFinite(startNowMs) || startNowMs < 0) throw Error('heartbeat-clock');
   let previousNowMs = startNowMs, previousPhase = 'setup', maximumGapMs = null, samples = 0;
@@ -18,6 +18,9 @@ function createHeartbeat(startNowMs) {
     },
     snapshot: () => ({ startNowMs, previousNowMs, maximumGapMs, samples, previousPhase })
   });
+}
+function violatesHeartbeat(snapshot) {
+  return snapshot.samples >= 2 && snapshot.maximumGapMs > 250;
 }
 async function runIndependentCases({ names, run, cleanup, guard, record }) {
   let allPassed = true;
@@ -41,5 +44,5 @@ async function runIndependentCases({ names, run, cleanup, guard, record }) {
   }
   return allPassed;
 }
-return Object.freeze({ PHASES, createHeartbeat, runIndependentCases });
+return Object.freeze({ PHASES, createHeartbeat, violatesHeartbeat, runIndependentCases });
 });

@@ -1,0 +1,789 @@
+{
+  "authority": "SOURCE-only independent-case/complete-heartbeat amendment after actual56ef failed heartbeat; runtime UNRUN, independent new source ACK pending",
+  "expo_camera_git_head": "ad1efa3fa5802156660198ba5d787f91014d8df3",
+  "lab_expo_git_head": "396da4641605bb19c1e6b3efff1cafaab8890a29",
+  "native_go_inclusion": "direct Podfile/lock/local podspec/manager/Fabric source; installed phone binary unknown",
+  "acquisition_requests": 12,
+  "acquisition_body_bytes": 283532,
+  "controls": "UNRUN separate20s amendment-controls:6 existing trace+5 new case/heartbeat controls; unchanged25 not rerun",
+  "browser": "UNRUN independently cleaned fixed3cases/6frames under one60s cap, heartbeat start/gaps/phases retained, all unchanged data/init/UI bounds",
+  "native_qualified_positions": 0,
+  "sources": [
+    {
+      "path": "EXPO-LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "REACT-NATIVE-WEBVIEW-LICENSE",
+      "bytes": 1080,
+      "sha256": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3893,
+      "sha256": "bbe169078a2975b46e68e76706c100833ddb720a2e8df735ae8f9e527349ce66",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "bytes": 1825,
+      "sha256": "c3cc02a6b78e2265d119d5115edfb6eaebfbd9b546f8e8c2388b296b6d09382b",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "acquire.py",
+      "bytes": 2970,
+      "sha256": "2c836c1dfe4ba2d6f670ab82b56269be6947809df533a5412ee41ca3ef824d7f",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "acquisition.json",
+      "bytes": 5133,
+      "sha256": "2272b1548cf2609ba0ec56ccb58f29e687c0dca8fca5e47d975891f57bb80978",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "bridge.cjs",
+      "bytes": 12690,
+      "sha256": "c37d8f5b792aae4ed8d4bb901002b343e73f63332d126b07c7c8e6a072b7ede6",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "bridge.test.cjs",
+      "bytes": 6577,
+      "sha256": "86ae93f304e4f607f9f51d5c47ac0aeb8ea4d11ecf7a5d6a6ea3666fcc44c2cd",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "browser-entry.mjs",
+      "bytes": 6969,
+      "sha256": "dec57d2db80de2d1e0c475cca0901ddfaa99f4a29f769d148afa8def0b1b9575",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "browser-run.cjs",
+      "bytes": 11603,
+      "sha256": "329088f587a9091963e84dc794ce8d8091a7b07675a05d775ddcfc9b9bd38351",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "protocol.md",
+      "bytes": 6296,
+      "sha256": "f63d570ee1102e201cd534985bd82fc905db953c439dda4a79e06e1e4c71757f",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "supervise.py",
+      "bytes": 7268,
+      "sha256": "c1a4fd58cf3d6cd66bf208750ac6bfb9b7c90830c82ee71752eeca4ad1a7d2f9",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/docs/research/go-webview-vio-bridge.md",
+      "bytes": 7382,
+      "sha256": "5e0f755ed4f0a1ed8485cd83687e02c20bdf6451d8e5c60c85385667a62134ec",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go.lock",
+      "bytes": 141709,
+      "sha256": "32263f5ef564e6f69a36aeb5cd9b26fa7c5a23a5a7a4343de9c1f9bf0eead062",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/ios/Podfile.lock"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go-Podfile",
+      "bytes": 6688,
+      "sha256": "641f164eb0437b188ed8b70a7ca5bb282d7ccca68e829ff4b1333a814e78316f",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/ios/Podfile"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-go-package.json",
+      "bytes": 4100,
+      "sha256": "49a7f3446f332bb23a54d07e3c1fa67d93dd40c66cbc91655f3eeadac46474c4",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/package.json"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-directory.json",
+      "bytes": 14554,
+      "sha256": "4949b8a77ee67fdbd23b6f1924d1de19fba11631daf9c8db2f80975b5b555433",
+      "role": "new-primary-source",
+      "url": "https://api.github.com/repos/expo/expo/contents/apps/expo-go/modules/react-native-webview?ref=ad1efa3fa5802156660198ba5d787f91014d8df3"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-podspec",
+      "bytes": 1544,
+      "sha256": "bd4a9e079e77910da726a52df375972719917bfb2e94f452d1b7f0999cae7077",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/react-native-webview.podspec"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-package.json",
+      "bytes": 3656,
+      "sha256": "3c005b61178ac1c10b7136fa2bbd1bf094f235341a4b440a9d38589879349a62",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/package.json"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-config.js",
+      "bytes": 1022,
+      "sha256": "1f430eb7593fad1368023189a0fd6492d79d5d623b034724fe9e0b4150c5c38e",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/react-native.config.js"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-apple-directory.json",
+      "bytes": 17211,
+      "sha256": "c1ed3612ef91e93484abab271cce5bd764d607da390c22b4c9394e975ec8f756",
+      "role": "new-primary-source",
+      "url": "https://api.github.com/repos/expo/expo/contents/apps/expo-go/modules/react-native-webview/apple?ref=ad1efa3fa5802156660198ba5d787f91014d8df3"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-manager.mm",
+      "bytes": 11713,
+      "sha256": "faae22c17fb80d2aa10e71cc6c85cf8430e91d32e55627c98f9fca8a33a687a1",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/apple/RNCWebViewManager.mm"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-impl.m",
+      "bytes": 76460,
+      "sha256": "737f2ab60f67e748027e35e8ed6dd5bae47adc9c3fd879edff841fcd2a0c99aa",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/apple/RNCWebViewImpl.m"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-webview-LICENSE",
+      "bytes": 1080,
+      "sha256": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/apps/expo-go/modules/react-native-webview/LICENSE"
+    },
+    {
+      "path": "/workspace/scratch/go-webview-vio-bridge-external/sources/ad1-expo-package.json",
+      "bytes": 3795,
+      "sha256": "0d22ae84d55c5d9eaff5c957225d69bdf1d4ded6cbe72c0f01ba078e7665a049",
+      "role": "new-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/ad1efa3fa5802156660198ba5d787f91014d8df3/packages/expo/package.json"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-exact-go.lock",
+      "bytes": 141709,
+      "sha256": "6f7642ae889097d33b4a958c81c37a4d52f2976b393ea01ec2565def10bb7086",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/apps/expo-go/ios/Podfile.lock"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-exact-bundled.json",
+      "bytes": 4269,
+      "sha256": "e8ef283c1f0436e339401cf6b54de4ea0b8d48e9433be7f92a0144749034e005",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/expo/bundledNativeModules.json"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-dom-swift",
+      "bytes": 14037,
+      "sha256": "8c292e5c07f0bc4bd2a55763e1aaa5b2d2755ff76c55b352dd8f2864ab5ffc37",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/@expo/dom-webview/ios/DomWebView.swift"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/expo-exact-dom-podspec",
+      "bytes": 788,
+      "sha256": "7b4d6348467cd96e77fee59cb8f572f40543bbfc064f81f310c6c98125d52504",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/packages/@expo/dom-webview/ios/ExpoDomWebView.podspec"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/webview-impl.mm",
+      "bytes": 76435,
+      "sha256": "c9ad96bbc176e0d8fa46f8ccaa8037b520da62522fb8e692be51ed1603107ad1",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/react-native-webview/react-native-webview/v13.16.1/apple/RNCWebViewImpl.m"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/webview-ios.tsx",
+      "bytes": 9526,
+      "sha256": "975efa6293cc07db42cae705895c5604b2504ce060d2b4ea8f88bddb5db3bba9",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/react-native-webview/react-native-webview/v13.16.1/src/WebView.ios.tsx"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/webkit-options-list.h",
+      "bytes": 59849,
+      "sha256": "5b678282235c95dffded3415a31595d82676dfadf5b9a509bd2652ee3bbbe877",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/ca41b9e76df6c5af2ee6624e786c1d852e889cda/Source/JavaScriptCore/runtime/OptionsList.h"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/webkit-options.cpp",
+      "bytes": 53438,
+      "sha256": "9d066f476ea27e2eb1ecdf1175583928ec6ab7f7aeca84d2f483a395c246d490",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/WebKit/WebKit/ca41b9e76df6c5af2ee6624e786c1d852e889cda/Source/JavaScriptCore/runtime/Options.cpp"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/webkit-wasm-blog.html",
+      "bytes": 47524,
+      "sha256": "8afcf313d1332f2a75393dee37712b4920e688bdc5ab8de352cace3e3ee7c4e9",
+      "role": "cached-primary-source",
+      "url": "https://webkit.org/blog/7691/webassembly/"
+    },
+    {
+      "path": "/tmp/walkthu-go-vio-sources/hermes-v1-features.md",
+      "bytes": 7853,
+      "sha256": "f950ab8372063e21d35acbffcb28b580af9b5ec59e1ce8dba5aaaaa4f3956676",
+      "role": "cached-primary-source",
+      "url": "https://raw.githubusercontent.com/facebook/hermes/3477757eb2475555cf8d8df24bfb1deb0613880d/doc/Features.md"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/package.json",
+      "bytes": 1241,
+      "sha256": "41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo/package.json",
+      "bytes": 3627,
+      "sha256": "043c5c084bfd8fab618a88249f147361a4cb07ddccb65909dc0646931e5ea0d9",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo/bundledNativeModules.json",
+      "bytes": 4269,
+      "sha256": "e8ef283c1f0436e339401cf6b54de4ea0b8d48e9433be7f92a0144749034e005",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/package.json",
+      "bytes": 1613,
+      "sha256": "8cbddecdaf7f78d72d8ecd0ff1ab8c99dc828b72a568bb3df8e00276a819e7a1",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-camera/ios/Current/CameraView.swift",
+      "bytes": 12811,
+      "sha256": "7d80d1025c2815643623e74befe945af67ff321d995747e187f2ffa8ac8cb403",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/package.json",
+      "bytes": 1747,
+      "sha256": "b585e28940f60eb94a0901576ce7e45a8fca86d6a76e602277ddf9040c68d2fe",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/src/GLView.tsx",
+      "bytes": 7483,
+      "sha256": "1c43f26fc4a9c7a5e97979f7f7a9bb56cb38adf31dfb13bc3475d425f4c72cad",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/ios/EXGLObjectManager.mm",
+      "bytes": 3597,
+      "sha256": "d7a53e5238804e0665ec9843a9e5ebf550af6718a036f180d2e58f482bcfbda0",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/ios/EXGLCameraObject.mm",
+      "bytes": 3587,
+      "sha256": "effe22243db67ef8d5a7fd05199a0f1beac3ee9ead9bf0f43985f7392780eac0",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-gl/ios/ExpoGLModule.swift",
+      "bytes": 3159,
+      "sha256": "c9fbf4e40a266531f67e417a0288e04130cf9de21db15805d38d3912d7e8bb98",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/package.json",
+      "bytes": 1335,
+      "sha256": "30b7d83657c9dcbd43ab7a4c0154bcda132aad00a2b1110d02e58746c63fd7a3",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/ios/AccelerometerModule.swift",
+      "bytes": 1366,
+      "sha256": "32ce08a0e3cd004d479addf76f0ac47f922536bc0e067ba0ade3432dd6776b0f",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/ios/GyroscopeModule.swift",
+      "bytes": 1288,
+      "sha256": "b6b867c2cd7b817bdbc8a780d6af071681687666c95fdf445faa17b18369cfce",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules/expo-sensors/ios/DeviceMotionModule.swift",
+      "bytes": 3536,
+      "sha256": "2cb8d8e370af572a9f2f64b26717f01be581c97e79c7cfad73217dc4988f50f9",
+      "role": "read-only-lab-installed-source"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-vio-runtime/contract.cjs",
+      "bytes": 8938,
+      "sha256": "0da50ab4412768c48acd1238538c2ea63429fe4f5b3cfd68ba861d9f2acd128e",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/client.mjs",
+      "bytes": 9062,
+      "sha256": "1a190b848978a819b10040fa475b5c963383fd501b5e4b52220c563b04a335e5",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/host.ts",
+      "bytes": 7867,
+      "sha256": "3c147de3e329e3f63fa95e94374dd39dd801a56e0760bd83e61d0f1de0424715",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/processes.py",
+      "bytes": 2700,
+      "sha256": "95b8a60be41256d3206fa6893a059dd0da8a685ed9342579e76f46b906fe1aa4",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/results/build.json",
+      "bytes": 31474,
+      "sha256": "9fe3296d8437c36112f897171f0bb768c8117e83facba4d20ad27f005de045f0",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/results/preparation.json",
+      "bytes": 1191,
+      "sha256": "8515a8e179e4c99979a51e801eedd4d016e11b286f2a4dce3ed43ef8d7e81796",
+      "role": "reused-original-source-or-existing-receipt"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/package.json",
+      "bytes": 2016,
+      "sha256": "f5c873af32da3a56849a77a73eb4e6acf9629d58564ba420077feea88800225c",
+      "role": "selected-future-tool-package-metadata-not-executed"
+    },
+    {
+      "path": "/workspace/Walkthu/node_modules/esbuild/package.json",
+      "bytes": 3980,
+      "sha256": "d55d1d19fcc5b6079e4a71dd4111340c79c682bc36835ac7058a0c364c7db58a",
+      "role": "selected-future-tool-package-metadata-not-executed"
+    },
+    {
+      "path": "source-pins.before-review.json",
+      "bytes": 19830,
+      "sha256": "6e7f02249196e7484881f757597d10a52c5b1480c63eae4a2cf4e706baa5819b",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/basalt-vio-reactor/reactor.cpp",
+      "bytes": 18291,
+      "sha256": "6bb294bbac073965753ce8ff2220fe7c13d63045a9547d81f3b807e662b6f2f9",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "bytes": 1772,
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "/workspace/Walkthu/node_modules/esbuild/lib/main.js",
+      "bytes": 97214,
+      "sha256": "8331fe1d8b3a07381f33cc425fcfaa94776e263113653f80ec3ba433e9657e73",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/index.js",
+      "bytes": 648,
+      "sha256": "4e98f65f0a9d9bcab8cffc0c5cfdd87fd3f5b0be74fc494ff166a466b204cd44",
+      "role": "selected-source-or-notice"
+    },
+    {
+      "path": "source-pins.52af304.json",
+      "bytes": 21839,
+      "sha256": "ef51441bc61a4db411da2f1093562dbd1bff88f0b2f37fbd0c43b9ffe5df811d",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "source-pins.ebfc002.json",
+      "bytes": 22144,
+      "sha256": "cbddd7e6c047406defc23f6779f40fa955e60581788957b63d1e862d05fb8a3e",
+      "role": "owned-source-or-policy"
+    },
+    {
+      "path": "source-pins.json",
+      "bytes": 22344,
+      "sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-protocol.md",
+      "bytes": 5122,
+      "sha256": "69095b9345f9a0aaa88d0e14eb5fbcde8fa596583c8930e29b2318bffc87499f",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-source-delta.diff",
+      "bytes": 25750,
+      "sha256": "df12682f376c8405cdcdd837cb80a796cd716401c3b968995dce8dfa3120b0c6",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-entry.mjs",
+      "bytes": 8696,
+      "sha256": "0a56f52f51963a5802ea7f3829e601f94502a243ac65a5a69b755f693bc214ae",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-run.cjs",
+      "bytes": 14747,
+      "sha256": "5022340383f0c6c0bf00c673916dbc217bc9962ec38c031884e0a02cf9d8b40d",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-supervise.py",
+      "bytes": 7825,
+      "sha256": "656ed5d473c0097b590d44a311ff3e1484675a53d3c898347cd97e76f8a7a360",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-controls.py",
+      "bytes": 462,
+      "sha256": "3ed211d714868f27c80c55d65250844ab1ee1d5444d43cb48648cb300f235195",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "lease.py",
+      "bytes": 6076,
+      "sha256": "75bce222a884131736be49467dcee14804b3de3cd8c00bd047eaed1da17489cf",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "reaping.py",
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "reaping.test.py",
+      "bytes": 1863,
+      "sha256": "89aa69ad7d2fca8f69642aa90bb00eba22c49198b7b4087b1dc51b3999b7f1eb",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "trace.cjs",
+      "bytes": 3968,
+      "sha256": "58bef3a7e040866620b3d14eab12da1fb96a53f506b3d2cf5f0f59bff02dd01a",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "trace.test.cjs",
+      "bytes": 2250,
+      "sha256": "0cf1009b4f09e4753fa2348d7c0d022f38579f4f9967af6817ed8cf37c4f9885",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "results/execution-f2bc1e72/publication.json",
+      "bytes": 1497,
+      "sha256": "0fdcac16a02d3c091149221fae597be53bab8c99ba4358ffa5ccde32c21093f7",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "results/execution-f2bc1e72/independent-actual-audit.json",
+      "bytes": 5644,
+      "sha256": "10f9e8d1d7d361495f3f43d73b101e453a7d98dc97955281fa4b633d5cb8bc86",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "results/original-attempt-audit-closure.json",
+      "bytes": 341,
+      "sha256": "78cb5266a9e5c91f7303a1fbc07ccf1f5b28c4e5184f4904b6605516ce8cb570",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-pins.e2f6400.json",
+      "bytes": 26058,
+      "sha256": "5e8d3a23585e8ef9b6abb1bda1c5a1cce9ce97f378b868bca7450a8f5b49863d",
+      "role": "new-source-diagnostic-or-immutable-history"
+    },
+    {
+      "path": "diagnostic-pins.json",
+      "bytes": 26392,
+      "sha256": "102114ad8aaecf502a96176059621d9583f7a6c9174d0bbaa86cd59ca05263e5",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-kernel.mjs",
+      "bytes": 4600,
+      "sha256": "d8a173738610e4f0c6fdfacae971a8c073aadc1e20837502e00fbc1dea88a74f",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-entry.mjs",
+      "bytes": 7376,
+      "sha256": "5d632e525b3c38c320f3b939c411e2315f9c370f5f34f43ad0c0fc14fea192c9",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-run.cjs",
+      "bytes": 18307,
+      "sha256": "aebf7e71e0496c433b6471af2e23389c17295edc2d7fa661dd23b142dd3679a6",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-supervise.py",
+      "bytes": 8121,
+      "sha256": "8f5fb0bfd093362254bd4807a9fade62a28dc3cb75d890c34e1e5c4a00f32ac2",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "worker-lease.py",
+      "bytes": 6165,
+      "sha256": "2db6524b90b5895f46ebc20d36c19ecbdc56ab4fa8e736e0d949edf260f9cd3d",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "worker-controls.py",
+      "bytes": 510,
+      "sha256": "f3451c3cbecfb8830d565abffac452d583e442d7c2a90bf9b419384353c0a847",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-trace.cjs",
+      "bytes": 5066,
+      "sha256": "cd52a5affaa482ff5ddbaab9413489aa0f6c6afd7f31d7493b5d4d9f38fc0fbc",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-trace.test.cjs",
+      "bytes": 2257,
+      "sha256": "647c4c55140d279bd8bf928707a8d0f318333e429936f6ac6163826fea529917",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-lifecycle.test.cjs",
+      "bytes": 5578,
+      "sha256": "1e34855754e2385df3e96218307184eb92bd353165a5c52c7e809bdbcb9b0e44",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-protocol.md",
+      "bytes": 9773,
+      "sha256": "6276a0fc23d8ab918bf84e72283ef6ea1ff097ffbe1eb6d1f7b6f00839c0c7b4",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "worker-source-delta.diff",
+      "bytes": 27797,
+      "sha256": "43a2fe95fb66b07ccf099b012a19c1aff95761110e7a45cc5a25aaecc58d2f66",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "results/diagnostic-102114ad/publication.json",
+      "bytes": 3203,
+      "sha256": "c114ba3ee5d0e12be5c1290e35f5ac860187b3ed30e9b0ab12f82aa2413d83e9",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "results/diagnostic-102114ad/independent-actual-audit.json",
+      "bytes": 4568,
+      "sha256": "ff2b3c80bf209f766333da3302a38e912c83a9bc7d60afd4a623b81c75fac48f",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "results/diagnostic-102114ad/report-precision.md",
+      "bytes": 703,
+      "sha256": "a79843c1068e1e31a8f70a70597566a2ca318b5de4ee7ba482c12f64123476fc",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "results/diagnostic-review-closure.json",
+      "bytes": 603,
+      "sha256": "3595f6addec5e050bd3d45f54afc489ed59da10d9f9f1e4369f1111753f06b23",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "worker-pins.198453d.json",
+      "bytes": 30091,
+      "sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889",
+      "role": "worker-source-proposal-or-immutable-history"
+    },
+    {
+      "path": "control-cap20.diff",
+      "bytes": 945,
+      "sha256": "04f752b35e04f9edbe0525850bdfba1b42e23a967d4138d9cae35af0aabcfe50",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-lease.py",
+      "bytes": 6144,
+      "sha256": "bc79dec12e4153c659f1fc6df94903ac584a87c321e92ef4fce54da631ce1519",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-supervise.py",
+      "bytes": 7867,
+      "sha256": "3913946087144be10fb7eb8a2466f900fd46ecf148a621b0e81b748213b0d55c",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-protocol.md",
+      "bytes": 5711,
+      "sha256": "23747456b8002c91ec7731b4b688f98f9f14021d62c6cc133fc97e80fefc5125",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "history/control-cap10/worker-pins.json",
+      "bytes": 30412,
+      "sha256": "5b9c5db245cbe92284d85645374df5f3ced112218198a386a2502e3f4a6b3414",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "results/worker-controls-5b9c5db2/publication.json",
+      "bytes": 1555,
+      "sha256": "2099f76c4c1d5a5969f8c6d73386504987b623b77a47cb842065870d586a46f6",
+      "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
+    },
+    {
+      "path": "worker-cases.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 2301,
+      "sha256": "ce19dcc1ed0e56d009646615a68fbf9f9b5b1bd60890a4ccd297ceec69fb6ba1"
+    },
+    {
+      "path": "worker-cases.test.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 3406,
+      "sha256": "f5ff039a8f738d07b8f068e080ec594f42586cc1b4eb8a58d4260bf948589896"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-lease.py",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 6144,
+      "sha256": "4c6c7de0874c6160e7d408171f89110ccbd38fa858a8078d9ca382868cf5482b"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-pins.json",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 32597,
+      "sha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-protocol.md",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 6554,
+      "sha256": "ba5a70836b47aeea45972c09fa8093862939cf20096b56f1b50fe1c1f0ba86fc"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-run.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 16130,
+      "sha256": "da9c5f259467b0aa35716f9e9bd69d5426a43ab3af0abf7dd01ec86ee1236a03"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-supervise.py",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 7867,
+      "sha256": "0b5fa61821e0d344d40dc8b231c6f41d932b3edf5cb433833112172a4e9328dc"
+    },
+    {
+      "path": "history/worker-56ef38aa/worker-trace.cjs",
+      "role": "owned-source-or-preserved-history",
+      "bytes": 4114,
+      "sha256": "646ac591af00fa7e26742399aca225532d482e99b6a0d07754f5e95573df7ddd"
+    }
+  ],
+  "runtimeArtifacts": [
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/reactor.wasm",
+      "bytes": 4388298,
+      "sha256": "07f3c7e6449bab73b6a11cd227564fe7cb3aadf5f0824a495950160d6ac08f1d",
+      "role": "module"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-reactor-external/bundle-initial/host.js",
+      "bytes": 74600,
+      "sha256": "116d8405e5ff12190f1e58bc7fdf178e2eeae2dc8e35a14eb763308b111d193a",
+      "role": "host"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/calibration.json",
+      "bytes": 10779,
+      "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+      "role": "calibrationShape"
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/cases-stage2/mono/config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "role": "config"
+    }
+  ],
+  "tool_fingerprint_limit": "selected package metadata/JS entry pins, not whole Chromium/Node/esbuild binary closure; runtime reports actual browser version and generated JS hash; no binary/runtime portability attestation",
+  "execution_tree": "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/go-webview-vio-bridge",
+  "original_freeze_sha256": "f2bc1e72df91ed3d79764f28072fc24c9bbcec2ce0ee139a7d6b6430dee8f270",
+  "historical_attempt_lower_bounds_s": {
+    "controls": 1.7584509370062733,
+    "browser_failed": 11.609411167009966
+  },
+  "execution_cli": "python3 experiments/go-webview-vio-bridge/worker-lease.py amendment-controls|browser REVIEWED_WORKER_SHA256",
+  "prior_diagnostic_freeze_sha256": "102114ad8aaecf502a96176059621d9583f7a6c9174d0bbaa86cd59ca05263e5",
+  "history": "originalf2bc failed, diagnostic102114ad failed; onecompleted/onetimedout/fourunexecuted; no retroactivepass",
+  "prior_worker_freeze_sha256": "f09a97a048fa75a5c8e2b67b250679adef2b30a99e123b41009d777187a65889",
+  "control_budget_amendment": {
+    "original_controls_cap_s": 10,
+    "new_controls_cap_s": 20,
+    "browser_cap_s_unchanged": 60,
+    "unchanged_implementation_source_audit_sha256": "c22ef71c48aef9133bdd14221500432077a143b70ed8c3f84091c260d60a80cf",
+    "previous_control_whole_stage_status": "failed",
+    "previous_post_publication_lower_bound_s": 11.805164558987599,
+    "timers_ms_unchanged": {
+      "sender": 1000,
+      "watchdog": 1001,
+      "rpc": 900,
+      "init": 5000
+    }
+  },
+  "previous_actual_worker_freeze_sha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50"
+}

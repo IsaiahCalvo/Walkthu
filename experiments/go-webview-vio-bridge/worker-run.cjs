@@ -90,18 +90,18 @@ async function main() {
         const returnedAggregate = { status: 'pending', cleanupWitness: false };
         const barrier = GoBridgeTrace.createBarrier(raw => window.__bridgeTrace(raw));
         let transaction = null, heartbeat = null, phase = 'setup';
-        const heartbeatClock = GoWorkerCases.createHeartbeat(performance.now());
         const trace = (stage, fields = {}) => barrier.submit({ case: name, stage, transaction, rpc: null, action: null, status: null,
           realm: 'page', nowMs: performance.now(), timeOrigin: performance.timeOrigin, ...fields });
-        await trace('case-start');
-        await trace('ui-heartbeat-start', { nowMs: heartbeatClock.snapshot().startNowMs });
-        await trace('ui-phase-setup');
+        const heartbeatClock = GoWorkerCases.createHeartbeat(performance.now());
         heartbeat = setInterval(() => {
           try { const now = performance.now(), value = heartbeatClock.sample(now, phase); void trace('ui-heartbeat', { nowMs: now, heartbeat: value }); }
           catch (error) { clearInterval(heartbeat); barrier.recordFailure(error); }
         }, 100);
         const setPhase = value => { phase = value; void trace('ui-phase-' + value); };
         try {
+        await trace('case-start');
+        await trace('ui-heartbeat-start', { nowMs: heartbeatClock.snapshot().startNowMs });
+        await trace('ui-phase-setup');
         await new Promise(resolve => { iframe.onload = resolve; document.body.append(iframe); });
         for (const source of scripts) { const element = iframe.contentDocument.createElement('script'); element.textContent = source; iframe.contentDocument.head.append(element); }
         const sessionId = 'authored-' + name, epoch = 'epoch-' + name;
@@ -131,7 +131,7 @@ async function main() {
         const receipt = () => ({ id: 'authored-receipt', epoch, value: performance.now(), unit: 'ms', semantics: 'receipt-only', mappedSessionMs: null, mappingErrorMs: null });
         const count = name === 'nominal' ? 3 : name === 'empty' ? 1 : 2;
           for (let sequence = 0; sequence < count; sequence++) {
-            transaction = sequence; setPhase('processing');
+            transaction = sequence; setPhase('fixture'); void trace('fixture-preparation-begin');
             const data = new Uint8Array(320 * 240), shift = name === 'nominal' ? sequence : 0;
             for (let y = 0; y < 240; y++) for (let x = 0; x < 320; x++) {
               let h = Math.imul(x - shift + 400, 374761393) ^ Math.imul(y + 20, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -150,6 +150,7 @@ async function main() {
                 format: 'gray8', base64: btoa(raw), sourceClock: clock(target.toString()), receiptClock: receipt(),
                 pixelTransform: null, calibration: null, captureQualification: 'unknown' },
               imu: { kind: 'vio-imu-input-v1', sessionId, epoch, sequence, records } };
+            void trace('fixture-preparation-end'); setPhase('processing');
             await new Promise((resolve, reject) => { pending = { resolve, reject }; timer = setTimeout(() => {
               void trace('transaction-timeout', { status: 'error' }); sender.close(); endpoint.retire(); pending = null; reject(Error('bridge-transaction-timeout-reset-required'));
             }, 1001); try { sender.send(packet); } catch (e) { clearTimeout(timer); pending = null; reject(e); } });
@@ -159,7 +160,7 @@ async function main() {
           Object.assign(returnedAggregate, out);
           out.uiHeartbeat = { intervalMs: 100, ...heartbeatClock.snapshot() };
           returnedAggregate.uiHeartbeat = out.uiHeartbeat;
-          if (out.uiHeartbeat.samples >= 2 && out.uiHeartbeat.maximumGapMs > 250) throw Error('ui-heartbeat-delay');
+          if (GoWorkerCases.violatesHeartbeat(out.uiHeartbeat)) throw Error('ui-heartbeat-delay');
           if (out.frames !== count || out.transportReceipts !== count || out.completions !== count || out.emitted !== count) throw Error('frame-denominator');
           if (name === 'nominal' && out.frontendStates.map(v => v.state).join(',') !== 'seeded,tracked,tracked') throw Error('nominal-frontend-control');
           if (name === 'empty' && out.frontendStates[0].observations !== 0) throw Error('empty-control');
@@ -190,6 +191,10 @@ async function main() {
               returnedAggregate.cleanupWitness = returnedAggregate.cleanupWitness && returnedAggregate.iframeRemoved;
             }
           } }
+        // Timer is stopped and the final snapshot includes samples during awaited case-end telemetry.
+        if (GoWorkerCases.violatesHeartbeat(returnedAggregate.uiHeartbeat)) {
+          returnedAggregate.status = 'failed'; returnedAggregate.reason ||= 'ui-heartbeat-delay';
+        }
         return returnedAggregate;
       }, { name, scripts, host, workerFrontendSource: Buffer.from(workerFrontend).toString(), moduleBase64: module.toString('base64'), files });
       return aggregate;

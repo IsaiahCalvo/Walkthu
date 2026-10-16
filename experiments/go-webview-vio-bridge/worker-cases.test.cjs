@@ -1,11 +1,14 @@
 // Authored UNRUN source-amendment controls; no Worker/images/WASM/browser.
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createHeartbeat, runIndependentCases } = require('./worker-cases.cjs');
+const { createHeartbeat, violatesHeartbeat, runIndependentCases } = require('./worker-cases.cjs');
 test('first interval, phase tags and maximum survive later short intervals without reset', () => {
   const h = createHeartbeat(10);
   assert.deepEqual(h.sample(410, 'init'), { startNowMs: 10, previousNowMs: 10, gapMs: 400, maximumGapMs: 400, samples: 1, fromPhase: 'setup', toPhase: 'init' });
-  const next = h.sample(510, 'processing'); assert.equal(next.maximumGapMs, 400); assert.equal(next.fromPhase, 'init');
-  assert.equal(h.snapshot().startNowMs, 10); assert.equal(h.snapshot().samples, 2);
+  const next = h.sample(510, 'fixture'); assert.equal(next.maximumGapMs, 400); assert.equal(next.fromPhase, 'init');
+  assert.equal(h.snapshot().startNowMs, 10); assert.equal(h.snapshot().samples, 2); assert.equal(next.toPhase, 'fixture');
+  assert.equal(violatesHeartbeat({ samples: 1, maximumGapMs: 400 }), false);
+  assert.equal(violatesHeartbeat(h.snapshot()), true);
+  assert.equal(violatesHeartbeat({ samples: 2, maximumGapMs: 250 }), false);
   assert.throws(() => h.sample(509, 'ready'), /clock/); assert.throws(() => h.sample(511, 'invented'), /phase/);
 });
 const fixture = ({ badCleanup = false, badGuard = false, unknown = false } = {}) => {

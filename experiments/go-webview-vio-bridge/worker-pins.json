@@ -1,5 +1,5 @@
 {
-  "authority": "SOURCE-only independent-case/complete-heartbeat amendment after actual56ef failed heartbeat; runtime UNRUN, independent new source ACK pending",
+  "authority": "SOURCE-only corrected interval arming before await, fixture phase and independent-case amendment; runtime UNRUN; independent source ACK pending",
   "expo_camera_git_head": "ad1efa3fa5802156660198ba5d787f91014d8df3",
   "lab_expo_git_head": "396da4641605bb19c1e6b3efff1cafaab8890a29",
   "native_go_inclusion": "direct Podfile/lock/local podspec/manager/Fabric source; installed phone binary unknown",
@@ -567,8 +567,8 @@
     },
     {
       "path": "worker-run.cjs",
-      "bytes": 18307,
-      "sha256": "aebf7e71e0496c433b6471af2e23389c17295edc2d7fa661dd23b142dd3679a6",
+      "bytes": 18691,
+      "sha256": "d72824fd85f7fa9c9b4c5bc3a67277fdd6fa63de1dd71678cfd5580d55c407be",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -591,8 +591,8 @@
     },
     {
       "path": "worker-trace.cjs",
-      "bytes": 5066,
-      "sha256": "cd52a5affaa482ff5ddbaab9413489aa0f6c6afd7f31d7493b5d4d9f38fc0fbc",
+      "bytes": 5153,
+      "sha256": "1d12f7536c624fb38c02e3231936ae2036a109f374fef94bc6d8f6a892359f35",
       "role": "worker-source-proposal-or-immutable-history"
     },
     {
@@ -609,8 +609,8 @@
     },
     {
       "path": "worker-protocol.md",
-      "bytes": 9773,
-      "sha256": "6276a0fc23d8ab918bf84e72283ef6ea1ff097ffbe1eb6d1f7b6f00839c0c7b4",
+      "bytes": 11657,
+      "sha256": "e88015b9f250a404184251559cc8b45cde163836073e526f1acb9bac70680caa",
       "role": "declared-control-only-budget-amendment-or-immutable-failure-history"
     },
     {
@@ -688,14 +688,14 @@
     {
       "path": "worker-cases.cjs",
       "role": "owned-source-or-preserved-history",
-      "bytes": 2301,
-      "sha256": "ce19dcc1ed0e56d009646615a68fbf9f9b5b1bd60890a4ccd297ceec69fb6ba1"
+      "bytes": 2435,
+      "sha256": "549be174ba5f031f99c96ab984cf1eed1f1c6e3aa49547c542a51678c7fe7a80"
     },
     {
       "path": "worker-cases.test.cjs",
       "role": "owned-source-or-preserved-history",
-      "bytes": 3406,
-      "sha256": "f5ff039a8f738d07b8f068e080ec594f42586cc1b4eb8a58d4260bf948589896"
+      "bytes": 3670,
+      "sha256": "265d6458f17de9fbd9418e91deddc950cfb69a843642ce0c0d5b4e252f4d021d"
     },
     {
       "path": "history/worker-56ef38aa/worker-lease.py",
@@ -732,6 +732,42 @@
       "role": "owned-source-or-preserved-history",
       "bytes": 4114,
       "sha256": "646ac591af00fa7e26742399aca225532d482e99b6a0d07754f5e95573df7ddd"
+    },
+    {
+      "path": "history/worker-96202027/worker-cases.cjs",
+      "role": "preserved-unexecuted-precorrection-source",
+      "bytes": 2301,
+      "sha256": "ce19dcc1ed0e56d009646615a68fbf9f9b5b1bd60890a4ccd297ceec69fb6ba1"
+    },
+    {
+      "path": "history/worker-96202027/worker-cases.test.cjs",
+      "role": "preserved-unexecuted-precorrection-source",
+      "bytes": 3406,
+      "sha256": "f5ff039a8f738d07b8f068e080ec594f42586cc1b4eb8a58d4260bf948589896"
+    },
+    {
+      "path": "history/worker-96202027/worker-pins.json",
+      "role": "preserved-unexecuted-precorrection-source",
+      "bytes": 34489,
+      "sha256": "962020278093c73fa48d1760046b235d10c62626a04dd8ad8fe1acdee19181e4"
+    },
+    {
+      "path": "history/worker-96202027/worker-protocol.md",
+      "role": "preserved-unexecuted-precorrection-source",
+      "bytes": 9773,
+      "sha256": "6276a0fc23d8ab918bf84e72283ef6ea1ff097ffbe1eb6d1f7b6f00839c0c7b4"
+    },
+    {
+      "path": "history/worker-96202027/worker-run.cjs",
+      "role": "preserved-unexecuted-precorrection-source",
+      "bytes": 18307,
+      "sha256": "aebf7e71e0496c433b6471af2e23389c17295edc2d7fa661dd23b142dd3679a6"
+    },
+    {
+      "path": "history/worker-96202027/worker-trace.cjs",
+      "role": "preserved-unexecuted-precorrection-source",
+      "bytes": 5066,
+      "sha256": "cd52a5affaa482ff5ddbaab9413489aa0f6c6afd7f31d7493b5d4d9f38fc0fbc"
     }
   ],
   "runtimeArtifacts": [
@@ -785,5 +821,6 @@
       "init": 5000
     }
   },
-  "previous_actual_worker_freeze_sha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50"
+  "previous_actual_worker_freeze_sha256": "56ef38aaf5760a6257acd7b1e560d4458031cd3fc011d017031f73cac465ce50",
+  "prior_unexecuted_heartbeat_method_freeze_sha256": "962020278093c73fa48d1760046b235d10c62626a04dd8ad8fe1acdee19181e4"
 }
