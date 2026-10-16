@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-geometric-quality-authored-controls-terminal-v1",
+  "actual_tool_session": 2789,
+  "actual_tool_exit_code": 0,
+  "post_primary_publication_wall_s_lower_bound": 6.783104232017649,
+  "budget_s": 30,
+  "unittest_tests": 46,
+  "unittest_wall_s": 1.81,
+  "no_child_running": true,
+  "source_unchanged": true,
+  "new_public_outputs_evaluated": false,
+  "scope": "authored boundary and existing authored C++ packet only; no new estimator/candidate/data run"
+}

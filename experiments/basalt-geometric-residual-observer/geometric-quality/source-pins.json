@@ -30,6 +30,19 @@
     "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-provider-state.source.md": {
       "sha256": "3763d4b74e1025ef9dcdfb45f92e20a9014e97bced2707f8f7a3e039c630ef78",
       "bytes": 11119
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/decode.py": {
+      "sha256": "30a677787cbdecd4ca0f6345d149ee4bd3507106277155a77fde3946cc0a4bc1",
+      "bytes": 15535
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/verify_runtime_context.py": {
+      "sha256": "fe9e057b15280a5eab4f4097cdb5b6d7818423c4d1b976541bc7b86cc8b56e77",
+      "bytes": 1804
+    },
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/test_decode.py": {
+      "sha256": "7c7494e421f03a3922e248ad744cfaf8363601d6a03c968193f6eb8cf0b154c9",
+      "bytes": 8822
     }
-  }
+  },
+  "metadata_amendment": "Adds explicit unchanged transitive decoder/context/authored-fixture source; executable sources/policies unchanged from actual46-control pass."
 }

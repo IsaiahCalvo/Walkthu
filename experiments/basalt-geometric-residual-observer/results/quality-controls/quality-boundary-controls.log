@@ -1,0 +1,51 @@
+test_authored_byte_bound_context_ignores_inactive_outlier_field (test_qualifier.FileContextControls.test_authored_byte_bound_context_ignores_inactive_outlier_field) ... ok
+test_current_calibration_change_cannot_reuse_compiled_context (test_qualifier.FileContextControls.test_current_calibration_change_cannot_reuse_compiled_context) ... ok
+test_current_runtime_byte_change_cannot_reuse_receipt (test_qualifier.FileContextControls.test_current_runtime_byte_change_cannot_reuse_receipt) ... ok
+test_wrong_processing_identity_not_relabelled (test_qualifier.FileContextControls.test_wrong_processing_identity_not_relabelled) ... ok
+test_absent_observer_unknown (test_qualifier.QualifierControls.test_absent_observer_unknown) ... ok
+test_bool_capture_sequence_failed (test_qualifier.QualifierControls.test_bool_capture_sequence_failed) ... ok
+test_capture_mismatch_failed (test_qualifier.QualifierControls.test_capture_mismatch_failed) ... ok
+test_changed_duplicate_failed_immutable_previous_result (test_qualifier.QualifierControls.test_changed_duplicate_failed_immutable_previous_result) ... ok
+test_contradictory_config_failed (test_qualifier.QualifierControls.test_contradictory_config_failed) ... ok
+test_default_disabled_does_not_read_untrusted_payload (test_qualifier.QualifierControls.test_default_disabled_does_not_read_untrusted_payload) ... ok
+test_empty_source_unknown_not_zero_error_success (test_qualifier.QualifierControls.test_empty_source_unknown_not_zero_error_success) ... ok
+test_exact_large_source_ns_not_float_conversion (test_qualifier.QualifierControls.test_exact_large_source_ns_not_float_conversion) ... ok
+test_host_self_zero_is_not_temporal_evidence (test_qualifier.QualifierControls.test_host_self_zero_is_not_temporal_evidence) ... ok
+test_identical_duplicate_idempotent_owned_result (test_qualifier.QualifierControls.test_identical_duplicate_idempotent_owned_result) ... ok
+test_loss_after_compatibility_cannot_be_cleared_in_owner (test_qualifier.QualifierControls.test_loss_after_compatibility_cannot_be_cleared_in_owner) ... ok
+test_missing_current_or_emission_unknown (test_qualifier.QualifierControls.test_missing_current_or_emission_unknown) ... ok
+test_missing_model_binding_unknown (test_qualifier.QualifierControls.test_missing_model_binding_unknown) ... ok
+test_missing_phase_unknown (test_qualifier.QualifierControls.test_missing_phase_unknown) ... ok
+test_no_unsupported_model_adaptation (test_qualifier.QualifierControls.test_no_unsupported_model_adaptation) ... ok
+test_nonincreasing_capture_sequence_failed (test_qualifier.QualifierControls.test_nonincreasing_capture_sequence_failed) ... ok
+test_oversize_packet_refused_before_hashing (test_qualifier.QualifierControls.test_oversize_packet_refused_before_hashing) ... ok
+test_owner_value_getter_not_evaluated (test_qualifier.QualifierControls.test_owner_value_getter_not_evaluated) ... ok
+test_phase_count_corruption_failed (test_qualifier.QualifierControls.test_phase_count_corruption_failed) ... ok
+test_physical_authority_promotion_failed (test_qualifier.QualifierControls.test_physical_authority_promotion_failed) ... ok
+test_projection_invalid_known_incompatible_strict (test_qualifier.QualifierControls.test_projection_invalid_known_incompatible_strict) ... ok
+test_real_cpp_authored_five_pixel_packet_rejected_without_new_math (test_qualifier.QualifierControls.test_real_cpp_authored_five_pixel_packet_rejected_without_new_math) ... ok
+test_retired_owner_cannot_return_compatible (test_qualifier.QualifierControls.test_retired_owner_cannot_return_compatible) ... ok
+test_reused_graph_target_cannot_be_relabelled_by_current (test_qualifier.QualifierControls.test_reused_graph_target_cannot_be_relabelled_by_current) ... ok
+test_source_clock_mismatch_failed (test_qualifier.QualifierControls.test_source_clock_mismatch_failed) ... ok
+test_startup_bad_prediction_is_not_permanent_loss (test_qualifier.QualifierControls.test_startup_bad_prediction_is_not_permanent_loss) ... ok
+test_strict_above_region_is_not_statistical_inlier_claim (test_qualifier.QualifierControls.test_strict_above_region_is_not_statistical_inlier_claim) ... ok
+test_strict_boundary_inclusive_and_id_zero (test_qualifier.QualifierControls.test_strict_boundary_inclusive_and_id_zero) ... ok
+test_wrong_consumed_raw_clock_failed (test_qualifier.QualifierControls.test_wrong_consumed_raw_clock_failed) ... ok
+test_wrong_current_raw_keyset_failed (test_qualifier.QualifierControls.test_wrong_current_raw_keyset_failed) ... ok
+test_wrong_external_owner_failed_before_packet (test_qualifier.QualifierControls.test_wrong_external_owner_failed_before_packet) ... ok
+test_wrong_pixel_dimension_model_binding_failed (test_qualifier.QualifierControls.test_wrong_pixel_dimension_model_binding_failed) ... ok
+test_duplicates_do_not_mature_temporal_window (test_qualifier.UsableSupportControls.test_duplicates_do_not_mature_temporal_window) ... ok
+test_eight_landmarks_two_views_qualify_without_double_count (test_qualifier.UsableSupportControls.test_eight_landmarks_two_views_qualify_without_double_count) ... ok
+test_large_PRE_error_can_be_corrected_no_upper_gate (test_qualifier.UsableSupportControls.test_large_PRE_error_can_be_corrected_no_upper_gate) ... ok
+test_mature_support_loss_stays_lost_after_future_good_keys (test_qualifier.UsableSupportControls.test_mature_support_loss_stays_lost_after_future_good_keys) ... ok
+test_missing_emission_cannot_bridge_lineage (test_qualifier.UsableSupportControls.test_missing_emission_cannot_bridge_lineage) ... ok
+test_one_downweighted_outlier_does_not_remove_eight_good_hosts (test_qualifier.UsableSupportControls.test_one_downweighted_outlier_does_not_remove_eight_good_hosts) ... ok
+test_pairwise_overlap_cannot_accumulate_disjoint_global_lineage (test_qualifier.UsableSupportControls.test_pairwise_overlap_cannot_accumulate_disjoint_global_lineage) ... ok
+test_recycled_ids_with_different_hosts_not_continuity (test_qualifier.UsableSupportControls.test_recycled_ids_with_different_hosts_not_continuity) ... ok
+test_stereo_four_landmarks_are_not_eight (test_qualifier.UsableSupportControls.test_stereo_four_landmarks_are_not_eight) ... ok
+test_three_transitions_need_four_real_emissions (test_qualifier.UsableSupportControls.test_three_transitions_need_four_real_emissions) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 1.810s
+
+OK

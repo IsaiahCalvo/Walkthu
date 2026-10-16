@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-geometric-quality-authored-controls-v1",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "quality-boundary-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality",
+        "-p",
+        "test_qualifier.py",
+        "-v"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 20,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 295050,
+      "process_group": 295050,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e5355fd82106584b76344da20e070590f259d7eb4b2d9fa7cff4ab844e1f3725",
+      "artifacts_after": {
+        "bytes": 8667,
+        "files": 2
+      },
+      "wall_s": 5.0599965330038685
+    }
+  ],
+  "budget_s": 30,
+  "new_public_outputs_evaluated": false,
+  "cpu_affinity": [
+    3
+  ],
+  "shared_host_contention": true,
+  "launch_source_commit": "c552295",
+  "source_sha256": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/test_qualifier.py": "07e77f70f9088caf378c7c5214e7872c3ceedf4f9d9a84422f1e60ae667912b5",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/qualifier.py": "7943424fdfeb9737cd435fdf5c9fd0d417e131bb5c3b3ce97a6e02e3c6efab28",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/README.md": "233c31a1a0d8f386142e7f98994957b3e468927f623e4c72373e76421721c017",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/support-policy.json": "a5d5856986e308462b067360a32ef53e2636d97ee434cb3ce11276a7e31571b9",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/policy.json": "4b21fc94ddfcd2707ec8531624977d803cd07b7364f239823ef6061231ebe763",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/geometric-quality/source-pins.json": "228966c19510e03319484a5c433bbce72034659e30e1beca62ecfa050a2fbfe5"
+  },
+  "wall_s_lower_bound": 6.777052124001784,
+  "source_unchanged": true,
+  "no_child_running": true,
+  "within_budget": true
+}
