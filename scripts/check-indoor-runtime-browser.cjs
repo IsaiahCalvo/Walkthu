@@ -70,11 +70,19 @@ function installSyntheticXR() {
   };
 }
 
-async function openFixture(browser, viewport, syntheticXR) {
+async function openFixture(browser, viewport, syntheticXR, archiveProbe = false) {
   const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage();
   // This harness qualifies the Blob/gzip download path, not a native file-picker dialog.
   await page.addInitScript(() => Object.defineProperty(window, "showSaveFilePicker", { configurable: true, value: undefined }));
+  if (archiveProbe) await page.addInitScript(() => {
+    const probe = window.__walkthuArchiveProbe = { archiveOpens: 0 };
+    const original = indexedDB.open;
+    Object.defineProperty(indexedDB, "open", { configurable: true, value: function(...args) {
+      if (args[0] === "walkthu-indoor-archive-v1") probe.archiveOpens++;
+      return Reflect.apply(original, this, args);
+    } });
+  });
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); fs.appendFileSync(path.join(output, "page-errors.log"), error.stack + "\n"); });
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -82,6 +90,11 @@ async function openFixture(browser, viewport, syntheticXR) {
   if (syntheticXR) await page.addInitScript(installSyntheticXR);
   else await page.addInitScript(() => { Object.defineProperty(navigator, "xr", { configurable: true, value: undefined }); });
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await readyFixturePage(page);
+  return { context, page, errors };
+}
+
+async function readyFixturePage(page) {
   await page.locator('[data-page-key="fixture-pdf:0"] canvas').first().waitFor({ timeout: 120000 });
   await page.waitForFunction(() => {
     const page = document.querySelector('[data-page-key="fixture-pdf:0"]');
@@ -111,7 +124,6 @@ async function openFixture(browser, viewport, syntheticXR) {
   }
   await page.getByRole("button", { name: /^Location/ }).click();
   await page.getByRole("button", { name: "I am here", exact: true }).waitFor();
-  return { context, page, errors };
 }
 
 async function feedPose(page, x) {
@@ -131,10 +143,11 @@ async function assertLocationCardFits(page) {
   return card;
 }
 
-async function confirmOnPdf(page, xPct, yPct = 0.7) {
+async function confirmOnPdf(page, xPct, yPct = 0.7, physicalLevelId) {
   await assertLocationCardFits(page);
   await page.getByRole("button", { name: "I am here", exact: true }).click();
   await page.getByTestId("physical-location-picker").waitFor();
+  if (physicalLevelId) await page.getByRole("combobox", { name: "Physical level", exact: true }).selectOption(physicalLevelId);
   const selectionCard = await assertLocationCardFits(page);
   const source = await page.locator('[data-page-key="fixture-pdf:0"]').evaluate(node => {
     const rect = node.getBoundingClientRect();
@@ -156,12 +169,12 @@ async function confirmOnPdf(page, xPct, yPct = 0.7) {
   return { sourceWidth: source.sourceWidth, sourceHeight: source.sourceHeight, xPct, yPct };
 }
 
-async function downloadJournal(page, name) {
+async function downloadJournal(page, name, options) {
   const [download] = await Promise.all([page.waitForEvent("download"),
     page.getByRole("button", { name: "Save local session", exact: true }).click()]);
   const filename = path.join(output, `${name}.json`);
   await download.saveAs(filename);
-  const journal = readArchiveJournal(filename);
+  const journal = readArchiveJournal(filename, options);
   assert.equal(journal.archiveCompatibility.format, "archive-ndjson", "Actual scoped archive export must execute; a tail fallback is partial");
   return journal;
 }
@@ -375,6 +388,108 @@ async function unsupportedScenario(browser) {
   } finally { await context.close(); }
 }
 
+
+async function namedLevelArchiveScenario(browser) {
+  const viewport = { width: 390, height: 844 };
+  const { context, page, errors } = await openFixture(browser, viewport, false, true);
+  try {
+    const baseline = await downloadJournal(page, "archive-levels-before");
+    assert.equal(journalEvents(baseline).filter(event => event.kind === "confirm-location").length, 0);
+    await page.getByRole("button", { name: "Link pages", exact: true }).click();
+    const sheet = page.getByRole("combobox", { name: "Sheet level", exact: true });
+    await sheet.waitFor(); await page.getByRole("button", { name: "New level", exact: true }).click();
+    await page.getByRole("textbox", { name: "New level name", exact: true }).fill("Authored shared level");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('[aria-label="Sheet level"]')?.value);
+    const levelId = await sheet.inputValue();
+    assert(levelId); assert.equal(await sheet.locator("option:checked").textContent(), "Authored shared level");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    async function browsePage(number) {
+      await page.getByRole("button", { name: "Edit page number", exact: true }).click();
+      await page.getByRole("textbox", { name: "Page number", exact: true }).fill(String(number));
+      await page.getByRole("textbox", { name: "Page number", exact: true }).press("Enter");
+      await page.waitForFunction(number => document.querySelector('[aria-label="Edit page number"]')?.textContent.trim() === String(number), number);
+    }
+    await browsePage(3);
+    await page.getByRole("button", { name: "Link pages", exact: true }).click();
+    await sheet.waitFor(); await sheet.selectOption(levelId);
+    await page.waitForFunction(id => {
+      const select = document.querySelector('[aria-label="Sheet level"]'); return select?.value === id && !select.disabled;
+    }, levelId);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    const bound = await downloadJournal(page, "archive-levels-bound-without-physical-fix");
+    assert.equal(journalEvents(bound).filter(event => event.kind === "confirm-location").length, 0);
+    assert.equal(bound.snapshot.lastConfirmedFix, null); assert.equal(bound.snapshot.pageEstimate, null);
+    await browsePage(1);
+    await confirmOnPdf(page, 0.2, 0.7, levelId);
+    const fixed = await downloadJournal(page, "archive-levels-explicit-fix");
+    const fixes = journalEvents(fixed).filter(event => event.kind === "confirm-location");
+    assert.equal(fixes.length, 1); assert.equal(fixes[0].physicalFloorId, levelId);
+    assert.equal(fixed.snapshot.lastConfirmedFix.physicalFloorId, levelId);
+    assert.equal(fixed.snapshot.pageEstimate, null);
+    const oldSession = fixed.sessionId, oldThrough = fixed.archiveCompatibility.archiveThrough;
+    // Seed only bounded authored metadata in two foreign scopes, never customer traces.
+    await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => { const r = indexedDB.open("walkthu-indoor-archive-v1", 1);
+        r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+      try { await new Promise((resolve, reject) => {
+        const tx = db.transaction(["sessions", "budget"], "readwrite"), sessions = tx.objectStore("sessions");
+        const rows = [["other-owner", "synthetic-page-link-host"], ["synthetic-owner", "other-walkthrough"]];
+        for (const [ownerId, walkthroughId] of rows) {
+          const sessionId = `foreign-${ownerId}-${walkthroughId}`;
+          sessions.add({ schema: 1, ownerId, walkthroughId, sessionId, writer: "authored-foreign-writer", createdAtReceiptUnixMs: 0,
+            updatedAtReceiptUnixMs: 0, chunks: 0, lastSequence: 0, rawRecords: 0, gapAttempts: 0, bytes: 0, footer: "open" },
+          JSON.stringify([ownerId, walkthroughId, sessionId]));
+        }
+        const request = tx.objectStore("budget").get("origin"); request.onsuccess = () => {
+          tx.objectStore("budget").put({ ...request.result, sessions: request.result.sessions + rows.length }, "origin"); };
+        tx.oncomplete = () => resolve(); tx.onabort = () => reject(tx.error);
+      }); } finally { db.close(); }
+    });
+    await page.reload({ waitUntil: "domcontentloaded" }); await readyFixturePage(page);
+    const choice = page.getByRole("combobox", { name: "Local recording", exact: true }); await choice.waitFor();
+    const choices = await choice.locator("option").evaluateAll(nodes => nodes.map(node => node.value));
+    assert.deepEqual(choices.filter(Boolean), [oldSession], "Actual metadata list must exclude foreign owner and walkthrough scopes");
+    const fresh = await downloadJournal(page, "archive-levels-after-reload-fresh");
+    assert.notEqual(fresh.sessionId, oldSession); assert.equal(fresh.snapshot.lastConfirmedFix, null);
+    assert.equal(fresh.snapshot.localPose, null); assert.equal(fresh.snapshot.pageEstimate, null);
+    await choice.selectOption(oldSession);
+    const historical = await downloadJournal(page, "archive-levels-saved-prefix", { requireDiagnostic: false });
+    assert.equal(historical.sessionId, oldSession); assert.equal(historical.snapshot, null);
+    assert.equal(historical.archiveCompatibility.diagnosticThrough, null);
+    assert(historical.archiveCompatibility.archiveThrough >= oldThrough);
+    assert.deepEqual(historical.events.slice(0, fixed.events.length), fixed.events);
+    assert.equal(historical.archiveFooter.wholeSessionComplete, false);
+    await choice.selectOption("");
+    await page.getByRole("button", { name: "Link pages", exact: true }).click();
+    await sheet.waitFor();
+    await page.waitForFunction(id => document.querySelector('[aria-label="Sheet level"]')?.value === id, levelId);
+    assert.equal(await sheet.inputValue(), levelId);
+    assert.equal(await sheet.locator("option:checked").textContent(), "Authored shared level");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await browsePage(3); await page.getByRole("button", { name: "Link pages", exact: true }).click();
+    await sheet.waitFor();
+    await page.waitForFunction(id => document.querySelector('[aria-label="Sheet level"]')?.value === id, levelId);
+    assert.equal(await sheet.inputValue(), levelId);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    const opens = await page.evaluate(() => window.__walkthuArchiveProbe.archiveOpens);
+    await page.getByRole("button", { name: "Toggle readonly fixture", exact: true }).click();
+    await page.waitForFunction(() => !document.querySelector('section[aria-label="Indoor location"]'));
+    assert.equal(await page.getByRole("button", { name: "Save local session", exact: true }).count(), 0);
+    // Wait for a visible readonly viewer update, not a wall-clock sensor delay.
+    await page.getByTestId("walkthrough-viewer").waitFor();
+    assert.equal(await page.evaluate(() => window.__walkthuArchiveProbe.archiveOpens), opens,
+      "Read-only actual viewer must not open an archive");
+    assert.deepEqual(errors, []);
+    return { viewport, namedLevelCreatedAndReusedOnTwoSheets: true, bindingAndBrowsingInventedNoPhysicalFix: true,
+      explicitSelectedLevelFixRequired: true, catalogAndBindingsRetainedAfterReload: true,
+      freshEngineAfterReload: true, actualIndexedDBSavedPrefixExported: true, savedSnapshotNotInvented: true,
+      foreignOwnerAndWalkthroughMetadataExcluded: true, readOnlyArchiveOpenDenied: true,
+      historicalRawRecords: historical.events.length, historicalGapAttempts: historical.archiveFooter.gapAttempts, pageErrors: errors };
+  } catch (error) { await page.screenshot({ path: path.join(output, "failure-levels-archive.png") }).catch(() => {}); throw error; }
+  finally { await context.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   try {
@@ -385,10 +500,11 @@ async function unsupportedScenario(browser) {
     }
     const cancelledStart = await cancelledStartScenario(browser);
     const unsupported = await unsupportedScenario(browser);
+    const levelsAndArchive = await namedLevelArchiveScenario(browser);
     const result = { url, browserVersion: browser.version(), scriptSha256: crypto.createHash("sha256").update(fs.readFileSync(__filename)).digest("hex"),
       evidenceLimits: ["All XR hardware and motion are synthetic", "Actual app viewer, PDF rendering, provider and engine execute",
-        "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"], results, cancelledStart, unsupported };
+        "No physical accuracy, phone compatibility, camera permission, drift or real sensor timing qualification"], results, cancelledStart, unsupported, levelsAndArchive };
     fs.writeFileSync(path.join(output, "results.json"), JSON.stringify(result, null, 2) + "\n");
-    console.log(JSON.stringify({ passed: results.length + 2, output }));
+    console.log(JSON.stringify({ passed: results.length + 3, output }));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); fs.writeFileSync(path.join(output, "failure.txt"), String(error.stack || error) + "\n"); process.exitCode = 1; });

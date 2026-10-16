@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
-const { parseArchiveBytes } = require("../../../../../../scripts/session-archive-browser-reader.cjs") as { parseArchiveBytes(bytes: Buffer): {
+const { parseArchiveBytes } = require("../../../../../../scripts/session-archive-browser-reader.cjs") as { parseArchiveBytes(bytes: Buffer, options?: { requireDiagnostic: boolean }): {
   events: { sequence: number }[]; snapshot: unknown; archiveCompatibility: { partial: boolean; archiveThrough: number; diagnosticThrough: number; excludedLaterRows: number } } };
 const packet = (gap = false) => [
   { archiveHeader: { format: "walkthu-indoor-archive-ndjson", version: 1, sessionId: "authored", lastSequence: 2 } },
@@ -34,5 +34,12 @@ describe("bounded fixture reader preserves actualM snapshot vs later archiveN", 
     expect(() => parseArchiveBytes(Buffer.from(packet().split("\n").slice(0, 4).join("\n")))).toThrow("footer");
     expect(() => parseArchiveBytes(Buffer.from(packet().replace('"atSessionMs":10', '"atSessionMs":11')))).toThrow("query mismatch");
     expect(() => parseArchiveBytes(Buffer.from(packet().replace('"reason":"captured"', '"reason":"callback-failed"')))).toThrow("snapshot unavailable");
+  });
+  it("requires explicit historical mode and preserves snapshot absence without live reconstruction", () => {
+    const historical = packet().replace('"reason":"captured"', '"reason":"not-requested"').replace('"contiguous-through-observation"', '"not-available"');
+    expect(() => parseArchiveBytes(Buffer.from(historical))).toThrow("snapshot unavailable");
+    const result = parseArchiveBytes(Buffer.from(historical), { requireDiagnostic: false });
+    expect(result.snapshot).toBeNull(); expect(result.events.map(e => e.sequence)).toEqual([1, 2]);
+    expect(result.archiveCompatibility).toMatchObject({ partial: true, diagnosticThrough: null, excludedLaterRows: 0 });
   });
 });

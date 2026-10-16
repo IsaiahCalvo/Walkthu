@@ -11,7 +11,7 @@ function inspect(value) {
   }
   return value;
 }
-function parseArchiveBytes(bytes) {
+function parseArchiveBytes(bytes, { requireDiagnostic = true } = {}) {
   check(bytes.byteLength <= MAX_INPUT, "Fixture file exceeds input bound");
   const gzip = bytes[0] === 0x1f && bytes[1] === 0x8b;
   const decoded = gzip ? gunzipSync(bytes, { maxOutputLength: MAX_OUTPUT }) : bytes;
@@ -48,6 +48,15 @@ function parseArchiveBytes(bytes) {
   }
   check(footer && footer.throughSequence === through && through === first.archiveHeader.lastSequence, "Missing/incomplete fixture footer");
   check(footer.rawRecords === events.length && footer.gapAttempts === gaps.reduce((n, g) => n + g.lastSequence - g.firstSequence + 1, 0), "Fixture coverage totals differ");
+  if (!requireDiagnostic && diagnostic?.reason !== "captured") {
+    // Historical export has no actual snapshot of that old engine. Preserve that absence.
+    check(footer.diagnosticCoverage === "not-available", "Historical diagnostic coverage differs");
+    return { format: "walkthu-indoor-archive-ndjson", sessionId: first.archiveHeader.sessionId,
+      snapshot: null, events, archiveGaps: gaps, archiveHeader: first.archiveHeader, archiveFooter: footer,
+      archiveCompatibility: { format: "archive-ndjson", encoding: gzip ? "gzip" : "plain", partial: true,
+        diagnosticPrefixComplete: false, sourceSuffixCoverage: "unknown", archiveThrough: through,
+        diagnosticThrough: null, excludedLaterRows: 0, gapAttempts: footer.gapAttempts } };
+  }
   check(diagnostic?.reason === "captured" && diagnostic.value && typeof diagnostic.value.snapshot === "object", "Actual click-time snapshot unavailable");
   const value = diagnostic.value, M = value.observedThroughSequence;
   check(Number.isSafeInteger(M) && M >= 0 && M <= through && Number.isFinite(value.queryAtSessionMs) && value.queryAtSessionMs >= 0, "Invalid actual diagnostic watermark/time");
@@ -58,8 +67,8 @@ function parseArchiveBytes(bytes) {
     archiveFooter: footer, exportDiagnostic: value, archiveCompatibility: { format: "archive-ndjson", encoding: gzip ? "gzip" : "plain",
       partial: true, diagnosticPrefixComplete: true, sourceSuffixCoverage: "unknown", archiveThrough: through, diagnosticThrough: M, excludedLaterRows: through - M } };
 }
-function readArchiveJournal(filename) {
+function readArchiveJournal(filename, options) {
   check(fs.statSync(filename).size <= MAX_INPUT, "Fixture file exceeds input bound");
-  return parseArchiveBytes(fs.readFileSync(filename));
+  return parseArchiveBytes(fs.readFileSync(filename), options);
 }
 module.exports = { readArchiveJournal, parseArchiveBytes };
