@@ -29,7 +29,7 @@ for source,name in [(INSTALLED/'@react-native/gradle-plugin','react-native'),(IN
 properties={
  'walkthuCaptureSource':str(SOURCE),'walkthuExpoCoreSource':str(INSTALLED/'expo-modules-core/android'),
  'org.gradle.workers.max':'1','org.gradle.parallel':'false','org.gradle.daemon':'false',
- 'org.gradle.java.installations.auto-download':'false','android.builder.sdkDownload':'false',
+ 'org.gradle.java.installations.auto-download':'false','android.builder.sdkDownload':'false','android.useAndroidX':'true',
  'org.gradle.jvmargs':'-Xmx1536m -Dfile.encoding=UTF-8','kotlin.compiler.execution.strategy':'in-process'
 }
 (DEST/'gradle.properties').write_text(''.join(f'{key}={value}\n' for key,value in properties.items()))

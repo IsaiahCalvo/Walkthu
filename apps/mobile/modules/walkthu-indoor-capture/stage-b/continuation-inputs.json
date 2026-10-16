@@ -1,8 +1,8 @@
 {
-  "scope": "source/metadata-only input snapshot after concrete versionName failure, no tool execution",
-  "prior_receipt_sha256": "b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc",
-  "prior_maven_preflight_tls_bytes": 232026734,
-  "remaining_maven_tls_bytes": 841715090,
+  "scope": "source-only byte snapshot after AndroidX harness configuration failure; existing harness bytes not changed",
+  "prior_receipt_sha256": "9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9",
+  "prior_maven_preflight_tls_bytes": 232241352,
+  "remaining_maven_tls_bytes": 841500472,
   "harness": {
     "root": "/workspace/scratch/walkthu-android-stage-b/runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness",
     "entries": [
@@ -22,19 +22,19 @@
         "path": ".gradle/9.0.0/checksums/checksums.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "f4ba6a230601aacdfe70b3b1f40fca8047bb1914679a12fd4c4256d6a7c07cfa"
+        "sha256": "6fc3874404e77436646bdc3325cce4ff82908380067fe51f8632d9516acae5e3"
       },
       {
         "path": ".gradle/9.0.0/checksums/md5-checksums.bin",
         "kind": "file",
-        "bytes": 32847,
-        "sha256": "5a7e077090eee8c2c94e3505a4f9e1e0affb36ae70b1736cea23a50413dbfe35"
+        "bytes": 36597,
+        "sha256": "1ea3192db50767a6ced9c186e92ea833949978595f29f428eb41a3898e8c40e6"
       },
       {
         "path": ".gradle/9.0.0/checksums/sha1-checksums.bin",
         "kind": "file",
-        "bytes": 80861,
-        "sha256": "e12c3df6a91f858e8f869d945d505db8d714e29d9f6ca42ebff8ace03b6bbbd1"
+        "bytes": 88421,
+        "sha256": "e1ecf78d8b133771a87f97db7dbdfc282a223321e5c733af77446923c20be6eb"
       },
       {
         "path": ".gradle/9.0.0/expanded",
@@ -64,7 +64,7 @@
         "path": ".gradle/9.0.0/fileHashes/fileHashes.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "23c1a97b6bee8008d457a561e8ca57e529d64a84160776db6e769a71f614dc73"
+        "sha256": "418d79439e3cf9b2c5649549adbd618381bfaca457584dd5646e3ae8e66e2fcc"
       },
       {
         "path": ".gradle/9.0.0/fileHashes/resourceHashesCache.bin",
@@ -197,7 +197,7 @@
         "path": "plugins/expo-module/.gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "1c0e9d2afba2892d86f44c59fd77899845966d86bc7602175e4b9f336c5d7d14"
+        "sha256": "ec4851c3f5f06b3a4e72715f663de0689941dbca5613fc513ba4445ddee1c44b"
       },
       {
         "path": "plugins/expo-module/.gradle/buildOutputCleanup",
@@ -207,7 +207,7 @@
         "path": "plugins/expo-module/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "898301bc5c54687b27acaa42f9951a26e31c88f60c6d24bb1ace1e304a70bdc1"
+        "sha256": "7f388e2381a95423afbb00c2b560b7f955658331088ca1f46ba742af7e8cc426"
       },
       {
         "path": "plugins/expo-module/.gradle/buildOutputCleanup/cache.properties",
@@ -767,7 +767,7 @@
         "path": "plugins/react-native/.gradle/9.0.0/executionHistory/executionHistory.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "c7db0f8b8ec3ec1a555b1526600a1c61ff6073d02958c7e19db77b382620f4fa"
+        "sha256": "1a39b4717d811eefda1e37b9586e16a3caa3c8a27e21d608078dec7c298ff268"
       },
       {
         "path": "plugins/react-native/.gradle/buildOutputCleanup",
@@ -777,7 +777,7 @@
         "path": "plugins/react-native/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "eb9a80181ee55d81fa8ae1b2971a217941136d17b5b27c4593b634e237168159"
+        "sha256": "0e3e3c6251bf34465c8babdd6885242ff17f3ab35f49e3e071b834cf2e13f0b4"
       },
       {
         "path": "plugins/react-native/.gradle/buildOutputCleanup/cache.properties",
@@ -2429,7 +2429,7 @@
       }
     ],
     "entry_count": 462,
-    "file_bytes": 1831912,
+    "file_bytes": 1843222,
     "allowed_links": {
       "node_modules/react-native": "/workspace/scratch/indoor-runtime/node_modules/react-native"
     }
@@ -2666,14 +2666,14 @@
       {
         "path": "caches/9.0.0/fileHashes/fileHashes.bin",
         "kind": "file",
-        "bytes": 978635,
-        "sha256": "1a0dfcf313f5ec3a53dad0190e43d963dbbaf017e3d214d25e23252587ac897f"
+        "bytes": 1069453,
+        "sha256": "0d3c1b5148f092960fc88c38d579b498b13415a9730b6afdd70ffaa7e0462640"
       },
       {
         "path": "caches/9.0.0/fileHashes/fileHashes.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "2ef8273c1e4049b9b7b9e3ee8cbc3ca117e1035fc5fb6c273c43705958fb1a25"
+        "sha256": "cff99875b00bef64e33a377e0ec97f49eb68b9a6c076c257f01f8f3f472fd770"
       },
       {
         "path": "caches/9.0.0/fileHashes/kotlinDslCompileAvoidanceClasspathHashCache.bin",
@@ -3287,6 +3287,158 @@
       },
       {
         "path": "caches/9.0.0/groovy-dsl/816a3bda3784f7444d49a52363376395/reports",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/classes",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/classes/cp_proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/classes/cp_proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 1980,
+        "sha256": "dd3477cac88f88f06b0e76e4bbdc4f0692ee2462642a2c45bae8e427476675f3"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/classes/cp_proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 1584,
+        "sha256": "ac3df8deac6a0726f2c5ce650b7a3a30a9d44191085805500a921aea090aef99"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/instrumented",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/instrumented/cp_proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/instrumented/cp_proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 3236,
+        "sha256": "b13a8fa76ee3715c53d79a7de7fe76f750e399f40014b01ad84dfbb7cefa0157"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/instrumented/cp_proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 1627,
+        "sha256": "66d5eb5b12de43370fbf4becc412dca7feafdc260e1e64d68adbc86ee44602c7"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/metadata",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/metadata/metadata.bin",
+        "kind": "file",
+        "bytes": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/metadata.bin",
+        "kind": "file",
+        "bytes": 160,
+        "sha256": "30d0c6a12ddc372f1f2a32a044ce1037441622e86ec4a09af7a3810cf8d8636f"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/99b884a35b03f37f18aaa0892c688aeb/reports",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/classes",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/classes/proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/classes/proj/_BuildScript_$_run_closure1$_closure3.class",
+        "kind": "file",
+        "bytes": 2290,
+        "sha256": "4c36797be4cadebbea6cb8b64e372f90860137a34711ec0213bd3457e9b00eff"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/classes/proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 2181,
+        "sha256": "abb888ce79a2288b136eee7544cbd7d08a292b532de7e63f1711a40591f2b29a"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/classes/proj/_BuildScript_$_run_closure2.class",
+        "kind": "file",
+        "bytes": 2123,
+        "sha256": "e24ea16cbca176cd93c63d58c463dd35a43cbf7af486b9ab6f3b6e1e4b24f5d3"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/classes/proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 1954,
+        "sha256": "cd2b48792a12934db04da6ac8d56f7a99e3f4bba718bae290a3f8abe909d552f"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/instrumented",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/instrumented/proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/instrumented/proj/_BuildScript_$_run_closure1$_closure3.class",
+        "kind": "file",
+        "bytes": 3554,
+        "sha256": "cc8542f50d7103da2b93d0b84291e7b68181255d716f0f66d5fc499a4585760c"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/instrumented/proj/_BuildScript_$_run_closure1.class",
+        "kind": "file",
+        "bytes": 3439,
+        "sha256": "84681f12eb71c40e644a30514d766e8c20137b143cc18a98209eaea986113c19"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/instrumented/proj/_BuildScript_$_run_closure2.class",
+        "kind": "file",
+        "bytes": 3379,
+        "sha256": "0b18aa841c5a3e1db45320ba137d951c26a94cd9ceb47a4597a4b90c173b44d3"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/instrumented/proj/_BuildScript_.class",
+        "kind": "file",
+        "bytes": 2358,
+        "sha256": "4a5dcae3297d11d95a11eae73349fcbd00f5912b89acafcb780ad5945a0f031f"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/metadata",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/metadata/metadata.bin",
+        "kind": "file",
+        "bytes": 2,
+        "sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/metadata.bin",
+        "kind": "file",
+        "bytes": 160,
+        "sha256": "870e8d8a5534af773ab1d48bf636861f8e733c0b836513c376b02649a04ab21b"
+      },
+      {
+        "path": "caches/9.0.0/groovy-dsl/b42f413939defa213d8f3f9bff409d8e/reports",
         "kind": "directory"
       },
       {
@@ -55826,6 +55978,50 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj/build_p6jq8uv4g43v2uhkk1ohm12b$_run_closure1$_closure3.class",
+        "kind": "file",
+        "bytes": 4156,
+        "sha256": "ef1a1dbb44d35a8defbdc6bdddbe51974fbfe92534cb39f644ee6b10f96df46b"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj/build_p6jq8uv4g43v2uhkk1ohm12b$_run_closure1.class",
+        "kind": "file",
+        "bytes": 4047,
+        "sha256": "cd1ace86f5aff9d414530d483d66c965d679bf00ecd24ef85f3956b0ca525ff9"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj/build_p6jq8uv4g43v2uhkk1ohm12b$_run_closure2.class",
+        "kind": "file",
+        "bytes": 3953,
+        "sha256": "5cbc61759710ac40d719c344ed996dc466f929fa0c33c6534512e4a569f07ff0"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj/build_p6jq8uv4g43v2uhkk1ohm12b.class",
+        "kind": "file",
+        "bytes": 2935,
+        "sha256": "0e063cfaf64b6d83dbc39c5f5e1a7210ade697e4a3dc6568720c144265041813"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj.lock.lock",
+        "kind": "file",
+        "bytes": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+      },
+      {
+        "path": "caches/jars-9/5ad288a4bcbd5c92b6215d90f626afae/proj.receipt",
+        "kind": "file",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
         "path": "caches/jars-9/6154dbdbd8671d3f3e4f5c8577eafd2f",
         "kind": "directory"
       },
@@ -56202,8 +56398,8 @@
       {
         "path": "caches/journal-1/file-access.bin",
         "kind": "file",
-        "bytes": 143026,
-        "sha256": "1d6ccb8ef4381097ef163f90b4309affb0bc29d110408685b4e4505b5335fb4b"
+        "bytes": 157285,
+        "sha256": "e6ed1217b1132dd728aa67851986e73e0470abdc961b380068ea99462e56c6aa"
       },
       {
         "path": "caches/journal-1/file-access.properties",
@@ -56215,7 +56411,7 @@
         "path": "caches/journal-1/journal-1.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "5a7d9fd472a9d9b888dc14cd630dc090fbc74e63e5c95db517fec377f040609a"
+        "sha256": "8f7677281b70e802534444ea92117c7aecaa41d4872787505aea7915fc546528"
       },
       {
         "path": "caches/modules-2",
@@ -56224,6 +56420,572 @@
       {
         "path": "caches/modules-2/files-2.1",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.activity",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.activity/activity",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.activity/activity/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.activity/activity/1.0.0/f94af7350c14b899596aefd6c50e381a96d933ba",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.activity/activity/1.0.0/f94af7350c14b899596aefd6c50e381a96d933ba/activity-1.0.0.pom",
+        "kind": "file",
+        "bytes": 2512,
+        "sha256": "27a4be7462629c312da0b831a0978d2076fc34074145fb61dd4e86d7c8469b82"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.8.1/228165dbe2b957115daa6166af380dddb2c5279a",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.8.1/228165dbe2b957115daa6166af380dddb2c5279a/annotation-1.8.1.pom",
+        "kind": "file",
+        "bytes": 2008,
+        "sha256": "b71225974ec087eb96c25ef6819f55b1c22f530e85ca446ba735fb66ed04ff5c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.8.1/8060e9222bd53e8de2b2e348d99b3756d6524a4c",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation/1.8.1/8060e9222bd53e8de2b2e348d99b3756d6524a4c/annotation-1.8.1.module",
+        "kind": "file",
+        "bytes": 34460,
+        "sha256": "e6386e85afdd865044e216575e493ed39a63a6325bd925379a21429c3941c8b5"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-experimental",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.4.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.4.1/9e57caeeb7f02cecfe51c27d11352284b5161276",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.4.1/9e57caeeb7f02cecfe51c27d11352284b5161276/annotation-experimental-1.4.1.pom",
+        "kind": "file",
+        "bytes": 2031,
+        "sha256": "fe57b228417f4d7c677903dc61fb4a7cf993d603499de26d8d8113e477cc4f1b"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.4.1/d46c32224b91dadbcb8fe34afdb14e89b24ebe5e",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-experimental/1.4.1/d46c32224b91dadbcb8fe34afdb14e89b24ebe5e/annotation-experimental-1.4.1.module",
+        "kind": "file",
+        "bytes": 3950,
+        "sha256": "2ac2f7106e12f263425b4a4dfc80989447fb895675fe902d86759aa74fd12b7d"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-jvm",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/6d8ec6767470038194891be616c12e3741f2cdf5",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/6d8ec6767470038194891be616c12e3741f2cdf5/annotation-jvm-1.8.1.module",
+        "kind": "file",
+        "bytes": 3225,
+        "sha256": "c959e3b0cdc75c15efe01605fa56aa79f033e39238e150638b8fabde6aa121a0"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/f948f21604453ee47039d125280c6cbc3f7e3a62",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.annotation/annotation-jvm/1.8.1/f948f21604453ee47039d125280c6cbc3f7e3a62/annotation-jvm-1.8.1.pom",
+        "kind": "file",
+        "bytes": 1826,
+        "sha256": "d49203733aa6fae046c3a3de4e796eed347595755486a64273989844759750b4"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat/1.1.0/83765254bf5e6aa04bb1f35960db460afd70b048",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat/1.1.0/83765254bf5e6aa04bb1f35960db460afd70b048/appcompat-1.1.0.pom",
+        "kind": "file",
+        "bytes": 2786,
+        "sha256": "340d617121f8ef8e02a6680c8f357aa3e542276d0c8a1cdcb6fd98984b2cb7b9"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat-resources",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat-resources/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat-resources/1.1.0/4d25219b17a53da24285e9560bbf5c587abee38",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.appcompat/appcompat-resources/1.1.0/4d25219b17a53da24285e9560bbf5c587abee38/appcompat-resources-1.1.0.pom",
+        "kind": "file",
+        "bytes": 2354,
+        "sha256": "046011e16cb01b6f14842565661551110ef1b6427483f5d9068493f4c49690f2"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.1.0/2b3b788454b0aa77266f2ce191eba3a7768678ca",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.1.0/2b3b788454b0aa77266f2ce191eba3a7768678ca/core-common-2.1.0.pom",
+        "kind": "file",
+        "bytes": 1315,
+        "sha256": "83bbb3960eaabc600ac366c94cb59414e441532a1d6aa9388b0b8bfface5cf01"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/554b1b2e517c41edccd8caa4cc125f96f8ba4901",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/554b1b2e517c41edccd8caa4cc125f96f8ba4901/core-common-2.2.0.module",
+        "kind": "file",
+        "bytes": 3079,
+        "sha256": "edf4200cfdc2d946232252c99e5dcb9c61bb909eb5450b2613d1d4fdc974b981"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/9627f64db0ba64e3c2432a274b83d23e1c0c627e",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-common/2.2.0/9627f64db0ba64e3c2432a274b83d23e1c0c627e/core-common-2.2.0.pom",
+        "kind": "file",
+        "bytes": 1704,
+        "sha256": "1e17d4af8d6425be2a69f8af4d654a87e0456259a9eef1542869bcb023547e28"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-runtime",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-runtime/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-runtime/2.1.0/a86136badfffa9d668106a80ff4cda9ee9c1cc1b",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.arch.core/core-runtime/2.1.0/a86136badfffa9d668106a80ff4cda9ee9c1cc1b/core-runtime-2.1.0.pom",
+        "kind": "file",
+        "bytes": 1531,
+        "sha256": "c0c4ed0160cd2ca18390015de8b392b697c173327c6b2c0947d4e62f6958c05d"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-camera2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-camera2/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-camera2/1.5.1/3e37e4b6aed8540c513e18ac551cc4f31fbd97be",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-camera2/1.5.1/3e37e4b6aed8540c513e18ac551cc4f31fbd97be/camera-camera2-1.5.1.module",
+        "kind": "file",
+        "bytes": 14164,
+        "sha256": "5cba0b6cb594ff9157952edea774b4007503ed58fbd0955e6a9c11d991de5fbc"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-camera2/1.5.1/61e7da3dce94f2bff64ea9b17ed659512125f6f0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-camera2/1.5.1/61e7da3dce94f2bff64ea9b17ed659512125f6f0/camera-camera2-1.5.1.pom",
+        "kind": "file",
+        "bytes": 5737,
+        "sha256": "e83c8b6567b8f834f882ecb2d0aad331f78367baf24fbb39c72050bccbb19464"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-core/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-core/1.5.1/9ee08ec641918092e41d86d2006d85a4db01dcc6",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-core/1.5.1/9ee08ec641918092e41d86d2006d85a4db01dcc6/camera-core-1.5.1.module",
+        "kind": "file",
+        "bytes": 16298,
+        "sha256": "70e1903f46e6456514f0f987847901ec679de55c696a42c1f0e7c81f9d2ab085"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-core/1.5.1/deffc8f37607fcfdfc9002c6de4d9a22a2c344a7",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-core/1.5.1/deffc8f37607fcfdfc9002c6de4d9a22a2c344a7/camera-core-1.5.1.pom",
+        "kind": "file",
+        "bytes": 6813,
+        "sha256": "7e3c37d5427003805ab4d1be73ecd9f801ec98acd91cfec3bc1c6fd2bef2e782"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-lifecycle",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1/a268fdeb493c63be96a0362d6118ad722c9b96a1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1/a268fdeb493c63be96a0362d6118ad722c9b96a1/camera-lifecycle-1.5.1.module",
+        "kind": "file",
+        "bytes": 14572,
+        "sha256": "da2cae6d0eb4cf12b824713904341ee4e47c37bb3c4721855ff33a26c2cc7632"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1/d3a00346a43d27bd38a63e127fa81114420349d1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-lifecycle/1.5.1/d3a00346a43d27bd38a63e127fa81114420349d1/camera-lifecycle-1.5.1.pom",
+        "kind": "file",
+        "bytes": 5505,
+        "sha256": "fe6c15d461318add4ed222abd8f14c6b548ade12d8ea79dbe18a081935fb66af"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-video",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-video/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-video/1.5.1/1f1c057f692f014d57956c3d66e96250fe8d18c5",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-video/1.5.1/1f1c057f692f014d57956c3d66e96250fe8d18c5/camera-video-1.5.1.pom",
+        "kind": "file",
+        "bytes": 5297,
+        "sha256": "1f6fbc7fcf1abbefd46bf0508271b50bc45b3efa89111be0e9baf6c86387fb19"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-video/1.5.1/a2244bea276b224eb1bd625b28935720f0b1d330",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-video/1.5.1/a2244bea276b224eb1bd625b28935720f0b1d330/camera-video-1.5.1.module",
+        "kind": "file",
+        "bytes": 14256,
+        "sha256": "876970da1b5eaaed03c206f116ad9d1e0117faf021effef1a1288340df467e86"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-view",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-view/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-view/1.5.1/cda15db5324660bbb478d475ca00f1bcab1327b5",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-view/1.5.1/cda15db5324660bbb478d475ca00f1bcab1327b5/camera-view-1.5.1.pom",
+        "kind": "file",
+        "bytes": 6328,
+        "sha256": "ac5e71d6af3c5f5c3bfeec3cf49449cc4f687640032aec60b948b4935b95c1cd"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-view/1.5.1/e63fba78a362c30e21f795c491c12e700faaca2f",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera/camera-view/1.5.1/e63fba78a362c30e21f795c491c12e700faaca2f/camera-view-1.5.1.module",
+        "kind": "file",
+        "bytes": 14850,
+        "sha256": "e245f6edbc7c26d88a38472cf62682922302f9d1d1ae087dfa07af031ddcb4bc"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery/featurecombinationquery",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1/3596b24ee2048e9e1f03224d4aa9c7b2bf384c9f",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1/3596b24ee2048e9e1f03224d4aa9c7b2bf384c9f/featurecombinationquery-1.5.1.pom",
+        "kind": "file",
+        "bytes": 2689,
+        "sha256": "21810de1d9536df0924c046d1b81a1e8e68528c732458c1fbb357e05fbe5bc9a"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1/64680fe1017d3fb34127ec8b4934fb7a7667df94",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1/64680fe1017d3fb34127ec8b4934fb7a7667df94/featurecombinationquery-1.5.1.module",
+        "kind": "file",
+        "bytes": 5914,
+        "sha256": "0412d22acd69bdeb54a5990e2898cc830355ac9693fec8e9ac2545f584975074"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection/1.0.0/6b6d5f96527a79bce10e9e9e8c4704f661b2cdc8",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection/1.0.0/6b6d5f96527a79bce10e9e9e8c4704f661b2cdc8/collection-1.0.0.pom",
+        "kind": "file",
+        "bytes": 1497,
+        "sha256": "a7913a5275ad68e555d2612ebe8c14c367b153e14ca48a1872a64899020e54ef"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection/1.1.0/e1eba7bcd8a98744b7850e5c474edebaafba6fbb",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.collection/collection/1.1.0/e1eba7bcd8a98744b7850e5c474edebaafba6fbb/collection-1.1.0.pom",
+        "kind": "file",
+        "bytes": 1338,
+        "sha256": "67e9066ca4acfdc6e3cc508293c31ba0398057ff118e4f70b1e1813c9a3456d1"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures/1.1.0/1a2c7df73a77c58e30bd0b20cbc23e9854515438",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures/1.1.0/1a2c7df73a77c58e30bd0b20cbc23e9854515438/concurrent-futures-1.1.0.pom",
+        "kind": "file",
+        "bytes": 1888,
+        "sha256": "748a34eb5d13d19d187adecaea82667fded5f1b0b98a655e13ed2e4a8b3d8ae6"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures/1.1.0/3f5fb4ebdb2b2b4bc5d6c2de76d90d27efa9b963",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures/1.1.0/3f5fb4ebdb2b2b4bc5d6c2de76d90d27efa9b963/concurrent-futures-1.1.0.module",
+        "kind": "file",
+        "bytes": 3485,
+        "sha256": "77639a0b051e22510bad93affcea0ebd781ef124bf9b7621a95749937bcfcdfd"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx/1.1.0/d0b5bb79220237c33cffffc01aac66723ad1053e",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx/1.1.0/d0b5bb79220237c33cffffc01aac66723ad1053e/concurrent-futures-ktx-1.1.0.module",
+        "kind": "file",
+        "bytes": 4112,
+        "sha256": "69b79724566d49140846700690b8d2165231c577e93e66726a443e8f976bbe19"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx/1.1.0/eeeec8385e5aae89599bbb49309acd677654842",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.concurrent/concurrent-futures-ktx/1.1.0/eeeec8385e5aae89599bbb49309acd677654842/concurrent-futures-ktx-1.1.0.pom",
+        "kind": "file",
+        "bytes": 2143,
+        "sha256": "c903f8f51e3f4ea5e7e1f0a6fe3be873c357221227d103d08d7fd042f4b7570c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core/1.1.0/2a6d529fdea6d3525bd70f46b6f1fc1a580a8513",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core/1.1.0/2a6d529fdea6d3525bd70f46b6f1fc1a580a8513/core-1.1.0.pom",
+        "kind": "file",
+        "bytes": 2367,
+        "sha256": "dae46132cdcd46b798425f7cb78fd65890869b6d26101ccdcd43461a4f51754c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core/1.3.2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core/1.3.2/f2330ce1c60b69f99d55a498f32c0216807214e5",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.core/core/1.3.2/f2330ce1c60b69f99d55a498f32c0216807214e5/core-1.3.2.pom",
+        "kind": "file",
+        "bytes": 2181,
+        "sha256": "afb5ea494dd083ed404cd51f580d218e37362f8ae326e893bee521290ed34920"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.cursoradapter",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.cursoradapter/cursoradapter",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.cursoradapter/cursoradapter/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.cursoradapter/cursoradapter/1.0.0/b1d8c36333871395c98e157e903881d44a509899",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.cursoradapter/cursoradapter/1.0.0/b1d8c36333871395c98e157e903881d44a509899/cursoradapter-1.0.0.pom",
+        "kind": "file",
+        "bytes": 1611,
+        "sha256": "62d95c89850af21030b19f14d5f7ecd6d8bcc9a3014c59002ec99624caac8100"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.customview",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.customview/customview",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.customview/customview/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.customview/customview/1.0.0/53c54220d41f17dcb79d4d7f39432a328df544b2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.customview/customview/1.0.0/53c54220d41f17dcb79d4d7f39432a328df544b2/customview-1.0.0.pom",
+        "kind": "file",
+        "bytes": 1795,
+        "sha256": "ce9e47b87184f5bd5e139e9becd5b26476d42d78c31bf2fdedc37acb41b9ad49"
       },
       {
         "path": "caches/modules-2/files-2.1/androidx.databinding",
@@ -56284,6 +57046,472 @@
         "kind": "file",
         "bytes": 3038,
         "sha256": "96d6cc79695bff3bfa9eac4f17dd96a530bf43d20fe4c4cb29d2fca2238b9917"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.drawerlayout",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.drawerlayout/drawerlayout",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.drawerlayout/drawerlayout/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.drawerlayout/drawerlayout/1.0.0/436d14f0b503b411431a0c38e5368ba4ec4b1e62",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.drawerlayout/drawerlayout/1.0.0/436d14f0b503b411431a0c38e5368ba4ec4b1e62/drawerlayout-1.0.0.pom",
+        "kind": "file",
+        "bytes": 2006,
+        "sha256": "da6733425a83f5ce850878fa7201082345fed7c668dd58550fdd19c0396c6fa4"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface/exifinterface",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface/exifinterface/1.3.2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface/exifinterface/1.3.2/2f7b38976ad64276465c1cb69a1e37e2fdaa4186",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface/exifinterface/1.3.2/2f7b38976ad64276465c1cb69a1e37e2fdaa4186/exifinterface-1.3.2.pom",
+        "kind": "file",
+        "bytes": 1763,
+        "sha256": "8d9ab1a7242fc143fa62f42b5e1600deb3ce57d69fe3423d957a93829157ee37"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface/exifinterface/1.3.2/b98d44cf74b2d9d59f49fdaf54163622c2ad164b",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.exifinterface/exifinterface/1.3.2/b98d44cf74b2d9d59f49fdaf54163622c2ad164b/exifinterface-1.3.2.module",
+        "kind": "file",
+        "bytes": 3071,
+        "sha256": "10ba5b5cbea7f5c8758be4fdaec60a3545e891a1130d830a442b88cf5336a885"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.fragment",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.fragment/fragment",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.fragment/fragment/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.fragment/fragment/1.1.0/753e03826c6efdace71d94ed9d04bf008fa6ad3d",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.fragment/fragment/1.1.0/753e03826c6efdace71d94ed9d04bf008fa6ad3d/fragment-1.1.0.pom",
+        "kind": "file",
+        "bytes": 3100,
+        "sha256": "ef78eb27ac02ddf3545d5f8a3857c73a2837a01853f8d5fcf77251011db52544"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.interpolator",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.interpolator/interpolator",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.interpolator/interpolator/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.interpolator/interpolator/1.0.0/dfa9c6b5826fbf2f910e1720ce2b0421d7aafec3",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.interpolator/interpolator/1.0.0/dfa9c6b5826fbf2f910e1720ce2b0421d7aafec3/interpolator-1.0.0.pom",
+        "kind": "file",
+        "bytes": 1608,
+        "sha256": "0ddc07cc39699f48ecd9ec894b5830c0f09e22e82959294edf37217224c88b7b"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.1.0/de2b915adafa394edd5eadcab6b5089d08fb71f6",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.1.0/de2b915adafa394edd5eadcab6b5089d08fb71f6/lifecycle-common-2.1.0.pom",
+        "kind": "file",
+        "bytes": 1330,
+        "sha256": "692c2a60437a95220c8fbb6e8943196f255f535d1a7c58714e6c46530782f276"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/b5e5c27519d0931380c5985dcd0d9b9547888d1f",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/b5e5c27519d0931380c5985dcd0d9b9547888d1f/lifecycle-common-2.3.1.module",
+        "kind": "file",
+        "bytes": 3140,
+        "sha256": "5fb7c8514d8c56cada5e29ef89dc0289e71942ab4cb0b2e6dca137b9dcb8fdd4"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/ed381b5d87316483120f3328b489056246e6730",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.3.1/ed381b5d87316483120f3328b489056246e6730/lifecycle-common-2.3.1.pom",
+        "kind": "file",
+        "bytes": 1719,
+        "sha256": "8cd23d889a14095c6ce16840d29b1a6388fa5e115144c1309d4d6d469c1bc351"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.1.0/d9ce2eab5e7f47299fd0653cab6862152257e10e",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.1.0/d9ce2eab5e7f47299fd0653cab6862152257e10e/lifecycle-livedata-2.1.0.pom",
+        "kind": "file",
+        "bytes": 1788,
+        "sha256": "1e4c580c995e41cd18455cfb87e3e43955be9db9ec63a8fb3c7259f01b7c4e3c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.3.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.3.1/1345bdf136e07a633f6e83f5e809e3a2d7ecc209",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.3.1/1345bdf136e07a633f6e83f5e809e3a2d7ecc209/lifecycle-livedata-2.3.1.pom",
+        "kind": "file",
+        "bytes": 2177,
+        "sha256": "f8effc901d00ad433f3692b6cc22c792c2c5fbe0ac7bdab4c4da04b9b714510c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.3.1/27244a8057591c28b59319341d45d7870c7431a9",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata/2.3.1/27244a8057591c28b59319341d45d7870c7431a9/lifecycle-livedata-2.3.1.module",
+        "kind": "file",
+        "bytes": 3617,
+        "sha256": "93494e78d5049dff897fde50f477e7b965e9a3de4a1ed453b5f0cbc409eb4e4c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.3.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.3.1/30c43515ee01e54dae9477a18e5f14b18cc445e8",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.3.1/30c43515ee01e54dae9477a18e5f14b18cc445e8/lifecycle-livedata-core-2.3.1.module",
+        "kind": "file",
+        "bytes": 3471,
+        "sha256": "b1e095d550d39a7d6c815761d6dbe3fd64eb31a39dc28146e78bbf2c01ba8f41"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.3.1/33a214022e333d8cd6d8c94b759eeaf2b7e3de79",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-livedata-core/2.3.1/33a214022e333d8cd6d8c94b759eeaf2b7e3de79/lifecycle-livedata-core-2.3.1.pom",
+        "kind": "file",
+        "bytes": 2162,
+        "sha256": "fb996222e3de47f1bdeb8b36590b8c11898a4f72f9138da187365d3103a143fb"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.0.0/46f0c189fc05bc4a80ab5399919d5ba0b5d71a33",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.0.0/46f0c189fc05bc4a80ab5399919d5ba0b5d71a33/lifecycle-runtime-2.0.0.pom",
+        "kind": "file",
+        "bytes": 1731,
+        "sha256": "a92a46fa7aec8ac326a5d578734a2d5b63206976996b9e06cae171b35b0ab6de"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.1.0/87fefa0cd4644709a2afc1f2da09397694bfe8b1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-runtime/2.1.0/87fefa0cd4644709a2afc1f2da09397694bfe8b1/lifecycle-runtime-2.1.0.pom",
+        "kind": "file",
+        "bytes": 1731,
+        "sha256": "af8dcf02db2d79bcd4b53d6be8dbf37d79a32b38a1dfcaebbbd8766e0d959fcb"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.0.0/5ff80c640672babaf445983797eaefc3104bd1af",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.0.0/5ff80c640672babaf445983797eaefc3104bd1af/lifecycle-viewmodel-2.0.0.pom",
+        "kind": "file",
+        "bytes": 1368,
+        "sha256": "60b758fd1c664089f82d1c018ed4ff7955c14a2b1620af7aa106591f733e0827"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.1.0/b95d38b7236e5bb4249d74fdab5044c292158342",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-viewmodel/2.1.0/b95d38b7236e5bb4249d74fdab5044c292158342/lifecycle-viewmodel-2.1.0.pom",
+        "kind": "file",
+        "bytes": 1368,
+        "sha256": "29aa72e339c3e227e74c973a4c85c7b79c926f0d37b61ed94f4d99a137c9a4b4"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.loader",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.loader/loader",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.loader/loader/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.loader/loader/1.0.0/4b1418669a3392afe77045f85ba870f0c3148f67",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.loader/loader/1.0.0/4b1418669a3392afe77045f85ba870f0c3148f67/loader-1.0.0.pom",
+        "kind": "file",
+        "bytes": 2207,
+        "sha256": "c978d550808b47434aa49a63164110a50b55b0bcc6160a93a2e37d5110df8c5e"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.savedstate",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.savedstate/savedstate",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.savedstate/savedstate/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.savedstate/savedstate/1.0.0/3efaae1f3b3dc6c389a390ef716ede40ec63ef06",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.savedstate/savedstate/1.0.0/3efaae1f3b3dc6c389a390ef716ede40ec63ef06/savedstate-1.0.0.pom",
+        "kind": "file",
+        "bytes": 2072,
+        "sha256": "844d7d22fcea798c78bf5559229daf88ec9cad8136f5eea0a29aa76b3f8fde7c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing/1.2.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing/1.2.0/141eea2b77be286c2f1821af2c5b4992aaef964a",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing/1.2.0/141eea2b77be286c2f1821af2c5b4992aaef964a/tracing-1.2.0.pom",
+        "kind": "file",
+        "bytes": 1968,
+        "sha256": "f34bec4eb58871d31002901377108aaa1ebfe77fa6d882b8b86200b158e26ea1"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing/1.2.0/61a605b3ae4e5a3b696d079f479a5ada5663e92",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing/1.2.0/61a605b3ae4e5a3b696d079f479a5ada5663e92/tracing-1.2.0.module",
+        "kind": "file",
+        "bytes": 3429,
+        "sha256": "d0d8d486b6bd33206dbf3f1a6d167e9b43c268ea63c3321c886b1543ad05ece3"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing-ktx",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing-ktx/1.2.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing-ktx/1.2.0/b4ff2671cd314e5a32657c1a72d15957fa8ffe68",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing-ktx/1.2.0/b4ff2671cd314e5a32657c1a72d15957fa8ffe68/tracing-ktx-1.2.0.pom",
+        "kind": "file",
+        "bytes": 2200,
+        "sha256": "8958b5a0153c1a82cb133703d3d11155898738280a354e92ca1817d7ca6f4cb7"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing-ktx/1.2.0/eaad119148a95f80d73e0fa2a4a9e9322f3e4d38",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.tracing/tracing-ktx/1.2.0/eaad119148a95f80d73e0fa2a4a9e9322f3e4d38/tracing-ktx-1.2.0.module",
+        "kind": "file",
+        "bytes": 3967,
+        "sha256": "39288b23c71a4391132aec9951f5e27f41727a2cdff69c6e4b4ece49f63e540c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable/1.1.0/8b15e03d94f7d9a07cbea653ad7f524315d1d507",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable/1.1.0/8b15e03d94f7d9a07cbea653ad7f524315d1d507/vectordrawable-1.1.0.pom",
+        "kind": "file",
+        "bytes": 1726,
+        "sha256": "5b0e2d5b2179e54804785cbc21ce5f473b5e1ddd55a57da482e94dcd39492bb2"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable-animated",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable-animated/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable-animated/1.1.0/2c40e16427f4e94ea471526868ba5ac4bd13de6d",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.vectordrawable/vectordrawable-animated/1.1.0/2c40e16427f4e94ea471526868ba5ac4bd13de6d/vectordrawable-animated-1.1.0.pom",
+        "kind": "file",
+        "bytes": 1798,
+        "sha256": "276a20116b705fb75b9003ee9496c56f6fd3b32375fb232472811eba60a040bd"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.versionedparcelable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.versionedparcelable/versionedparcelable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.versionedparcelable/versionedparcelable/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.versionedparcelable/versionedparcelable/1.1.0/5860ab66f74bffbfcfd51883ddabd477a0b80dc8",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.versionedparcelable/versionedparcelable/1.1.0/5860ab66f74bffbfcfd51883ddabd477a0b80dc8/versionedparcelable-1.1.0.pom",
+        "kind": "file",
+        "bytes": 1643,
+        "sha256": "c729c7be0cc06323bda829d460666e79dbd43b799a21089a44bd3b293dc253b5"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.viewpager",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.viewpager/viewpager",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.viewpager/viewpager/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.viewpager/viewpager/1.0.0/42452223b3d46c0e3bf2c67f226144ce64551be9",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/androidx.viewpager/viewpager/1.0.0/42452223b3d46c0e3bf2c67f226144ce64551be9/viewpager-1.0.0.pom",
+        "kind": "file",
+        "bytes": 1997,
+        "sha256": "1f72f836339d03c6eb013f65075e76ca87075a577578eb4f95f74a3a5d253128"
       },
       {
         "path": "caches/modules-2/files-2.1/com.android",
@@ -57934,6 +59162,20 @@
         "sha256": "05f740c6648165db00cf618dd56c200c4725e358e6d54f5853e0bec15734ea0a"
       },
       {
+        "path": "caches/modules-2/files-2.1/com.google.auto/auto-parent/7",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto/auto-parent/7/2ab24442738fb975a81595ef033f67a72358c1c",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto/auto-parent/7/2ab24442738fb975a81595ef033f67a72358c1c/auto-parent-7.pom",
+        "kind": "file",
+        "bytes": 6539,
+        "sha256": "a46426fccb5d32705ad9cbbc996f786bd048cc8cbdd21db046500169f15a4356"
+      },
+      {
         "path": "caches/modules-2/files-2.1/com.google.auto.value",
         "kind": "directory"
       },
@@ -57966,6 +59208,20 @@
         "sha256": "b48b04ddba40e8ac33bf036f06fc43995fc5084bd94bdaace807ce27d3bea3fb"
       },
       {
+        "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-annotations/1.6.3",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-annotations/1.6.3/8ccd7ba6d7ea8de204f17f6e509d77a76f06d298",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-annotations/1.6.3/8ccd7ba6d7ea8de204f17f6e509d77a76f06d298/auto-value-annotations-1.6.3.pom",
+        "kind": "file",
+        "bytes": 2574,
+        "sha256": "e1fc780f7ee025e662b3da72723dbe2ac8dac0a2f8920f265315c4e1be3d765c"
+      },
+      {
         "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-parent",
         "kind": "directory"
       },
@@ -57982,6 +59238,20 @@
         "kind": "file",
         "bytes": 1689,
         "sha256": "27b640c82179f5cff62009c0b72033d9bc60f60e9902a66802274b7fe37fc81c"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-parent/1.6.3",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-parent/1.6.3/7e21ec842ec2e34f4d8e277ef98be79401dce4c6",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.auto.value/auto-value-parent/1.6.3/7e21ec842ec2e34f4d8e277ef98be79401dce4c6/auto-value-parent-1.6.3.pom",
+        "kind": "file",
+        "bytes": 1689,
+        "sha256": "e59df5732b4cb34d5727181446f9ded9ce4425131a0a1062519eea196de4d8a1"
       },
       {
         "path": "caches/modules-2/files-2.1/com.google.code.findbugs",
@@ -58586,6 +59856,20 @@
       {
         "path": "caches/modules-2/files-2.1/com.google.guava/listenablefuture",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/3e71124fc28b44e29eaa31abbc267faef7ee7d40",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/3e71124fc28b44e29eaa31abbc267faef7ee7d40/listenablefuture-1.0.pom",
+        "kind": "file",
+        "bytes": 2226,
+        "sha256": "53873caf26bc1ed8a567ea6c939ab2aaa3f47a5e32d5cade95ddf5080d23238a"
       },
       {
         "path": "caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava",
@@ -62330,6 +63614,34 @@
         "kind": "directory"
       },
       {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/624a13aad81bb6092442daf33f179ea2877ba621",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/624a13aad81bb6092442daf33f179ea2877ba621/kotlinx-coroutines-android-1.8.1.pom",
+        "kind": "file",
+        "bytes": 2221,
+        "sha256": "88e8c7ede4d29b8027a2da6ea9e3ce550c556a4213633f8f6de28bb9fb201c90"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/9b12a2a176b260e443113b8bfac044d0836d1978",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/9b12a2a176b260e443113b8bfac044d0836d1978/kotlinx-coroutines-android-1.8.1.module",
+        "kind": "file",
+        "bytes": 3555,
+        "sha256": "f00af0920cb7dc4611205ff592eec5aa0071bc959b3797026abfe43cf14bfad4"
+      },
+      {
         "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom",
         "kind": "directory"
       },
@@ -62348,6 +63660,20 @@
         "sha256": "1239e9dbe1397cd5971342956b2511bc3ace7b641842e4372a088dcfa8b9ad55"
       },
       {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/945379b6526660d8768667a096584f2b041dc0ec",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/945379b6526660d8768667a096584f2b041dc0ec/kotlinx-coroutines-bom-1.8.1.pom",
+        "kind": "file",
+        "bytes": 4291,
+        "sha256": "563e4aa29fa8fe09a6e1746d0a5b51308f7c7dedc468dc5a0ca810a485877030"
+      },
+      {
         "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.9.0",
         "kind": "directory"
       },
@@ -62364,6 +63690,30 @@
       {
         "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1/403ccae427a8d258cf1e560d2857f097da4802ba",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1/403ccae427a8d258cf1e560d2857f097da4802ba/kotlinx-coroutines-core-1.8.1.pom",
+        "kind": "file",
+        "bytes": 2057,
+        "sha256": "f88918dbfa8787c4d171ab02553a14ad1def8aa9b0c5c2c20cc99455d3241e22"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1/81ffb8177daa94e25b639cf7d54d9f4b4f754f6e",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1/81ffb8177daa94e25b639cf7d54d9f4b4f754f6e/kotlinx-coroutines-core-1.8.1.module",
+        "kind": "file",
+        "bytes": 40513,
+        "sha256": "08cbaf3325b54e0f8ef8da85e4eb596f7d946f843e5d1600385463f3268a4ef0"
       },
       {
         "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.9.0",
@@ -62426,6 +63776,30 @@
         "kind": "file",
         "bytes": 2196,
         "sha256": "a5633abd53467ceb91622d81f2e982080877145e0b76e1b75788715434885d0b"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/20efb2fe517a0365449b565c1a26a3d1381cac21",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/20efb2fe517a0365449b565c1a26a3d1381cac21/kotlinx-coroutines-core-jvm-1.8.1.module",
+        "kind": "file",
+        "bytes": 4278,
+        "sha256": "09b81c9d11c2deebf133ad87b707927c1f04099cb611ef008c7725b3eb308329"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/a34769025afff86031a8f6c632a26b43df48e1b4",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/a34769025afff86031a8f6c632a26b43df48e1b4/kotlinx-coroutines-core-jvm-1.8.1.pom",
+        "kind": "file",
+        "bytes": 2196,
+        "sha256": "47c6a50b14151e8faf7f350a95235c37d12abc38bfb055b668974293172daf2c"
       },
       {
         "path": "caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.9.0",
@@ -62610,6 +63984,38 @@
         "kind": "file",
         "bytes": 4706,
         "sha256": "227a2a9ad38c010b107bc8058cd615177da5aaa86db37f7d58d49d9c9b7f97d0"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify/jspecify",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/9c18ac54a30620fdc216c01faf87c0f7effbeec7",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/9c18ac54a30620fdc216c01faf87c0f7effbeec7/jspecify-1.0.0.module",
+        "kind": "file",
+        "bytes": 3439,
+        "sha256": "d307ca77a54e18ac1ef1aaed4e5bbe014bd2f49f29e1d2f813e47c278283195b"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/fae4a252aeee8a649653b2f239067bcead8f80cb",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/fae4a252aeee8a649653b2f239067bcead8f80cb/jspecify-1.0.0.pom",
+        "kind": "file",
+        "bytes": 1511,
+        "sha256": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6"
       },
       {
         "path": "caches/modules-2/files-2.1/org.junit",
@@ -62998,6 +64404,452 @@
         "kind": "directory"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.activity",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.activity/activity",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.activity/activity/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.activity/activity/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.activity/activity/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 594,
+        "sha256": "31a40323186ef9216e44872aefcdb662b7276909954c136bca973ae7d33f84c8"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.8.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation/1.8.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 16791,
+        "sha256": "c2802221762b73b80ec7acfdd221a66ec4d6856ca255d531813b96c10fd34526"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-experimental",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-experimental/1.4.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-experimental/1.4.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-experimental/1.4.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1340,
+        "sha256": "2bdaa0e276091dc09ed89610fb7d6829a702509366ccb29f5b80e6351aacfd10"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-jvm",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-jvm/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-jvm/1.8.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.annotation/annotation-jvm/1.8.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1070,
+        "sha256": "b639553d3629a882b2f02381bf98a8462f0966063a591acec24d8b6c33db9417"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 655,
+        "sha256": "6d33079b0c92bd4063c7e334f9cfe7fe973f272a449d33c9bba0367adcfabc8d"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat-resources",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat-resources/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat-resources/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.appcompat/appcompat-resources/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 565,
+        "sha256": "a1438a0f1847e7ba32864a91bb267315f3828b44c96c576227c5603e3143cac3"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common/2.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common/2.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 265,
+        "sha256": "a60edf2e5b2f455ae956aa043b0fd5b697e550b0a50efb844da9d5a96782b839"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common/2.2.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common/2.2.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-common/2.2.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 978,
+        "sha256": "b0e07070d958beb4b0c4e45a727131c2c06d9f38000fc90815ae1d7b321809cf"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-runtime",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-runtime/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-runtime/2.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.arch.core/core-runtime/2.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 316,
+        "sha256": "d9e1272215c6d500519176141f6f64c03dc9a566769477a0623d57372108be90"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-camera2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-camera2/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-camera2/1.5.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-camera2/1.5.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 4968,
+        "sha256": "bc2a8c66ec3d3ffb0783ea1771a26ab247d4bd5a15548cf31f7a8367674b40f5"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-core/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-core/1.5.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-core/1.5.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 5486,
+        "sha256": "be616cf7e5718b09970b2eaebdba21f5fd8dda1451e65370ae8a4329058e8c2a"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-lifecycle",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-lifecycle/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-lifecycle/1.5.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-lifecycle/1.5.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 5060,
+        "sha256": "8a72daa9f2c7361b4e206150b86f68a303bb4260e8505c7bc20fbfc43f6f0a57"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-video",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-video/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-video/1.5.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-video/1.5.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 4849,
+        "sha256": "300fed7c56e7bb0d3c2b83134145ccb96b10f7c664113c31f7e244ab3a579727"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-view",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-view/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-view/1.5.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera/camera-view/1.5.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 5063,
+        "sha256": "0fc7ca4465d8ff0125b80817e980f7e6f5af0fc38e488b88c86c7102534503e1"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera.featurecombinationquery",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera.featurecombinationquery/featurecombinationquery",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.camera.featurecombinationquery/featurecombinationquery/1.5.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 2203,
+        "sha256": "3441cd41b9d8fe926cdc91daaaa21191be3803034612f2b99aeafba4a243ada2"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 292,
+        "sha256": "7288f667e6f6e10c727326f28ed259bcc5e52c73daa1ca5984976c7d14813e96"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.collection/collection/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 264,
+        "sha256": "5a66a06a3f5c8e18bbc9462873b67bfbeb1ea72bf1b66d8c07451c9dba080054"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1139,
+        "sha256": "7f45e646e7fc56ddbb865457eacf6a8c9fca86dbe392e87494d1166367c42e8b"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures-ktx",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures-ktx/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures-ktx/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.concurrent/concurrent-futures-ktx/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1491,
+        "sha256": "2f304a615f45bb5e2049ee6f0aa7299c6f15f5ac2cd7c9111e80c3491fe9a54b"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 480,
+        "sha256": "ccdafaacb194c2185c8b15e22579ed532c2a4c7767f6c1f64113a2a17eb1d536"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core/1.3.2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core/1.3.2/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.core/core/1.3.2/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 458,
+        "sha256": "b16dfa8b2e3b8002470165951649cdcb76d6a3374820766a436f7eb7abe1f68e"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.cursoradapter",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.cursoradapter/cursoradapter",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.cursoradapter/cursoradapter/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.cursoradapter/cursoradapter/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.cursoradapter/cursoradapter/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 279,
+        "sha256": "0abca92af6a7ab511b6d5dc87eea831fcfcf3f94dbdc39d4a7ae0b3a1e432926"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.customview",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.customview/customview",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.customview/customview/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.customview/customview/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.customview/customview/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 314,
+        "sha256": "f91fb8d7a4108bc43d1079ca53064e029c10ed6c624d75708ef4eeee67d94912"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/androidx.databinding",
         "kind": "directory"
       },
@@ -63036,6 +64888,412 @@
         "kind": "file",
         "bytes": 848,
         "sha256": "c4edc8bd64a216d69e928f02e76de92f649bf6ebabd1f3a001403eecbe8ba860"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.drawerlayout",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.drawerlayout/drawerlayout",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.drawerlayout/drawerlayout/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.drawerlayout/drawerlayout/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.drawerlayout/drawerlayout/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 392,
+        "sha256": "579182978f4df626d381152ef48272f2562e8b72325c7d50fafd7827e50d1119"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.exifinterface",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.exifinterface/exifinterface",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.exifinterface/exifinterface/1.3.2",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.exifinterface/exifinterface/1.3.2/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.exifinterface/exifinterface/1.3.2/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 968,
+        "sha256": "58ab5fb7e1112b83f7f0dceab9b158d5b2f50db0b295bb5557bd45a1a06c3b32"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.fragment",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.fragment/fragment",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.fragment/fragment/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.fragment/fragment/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.fragment/fragment/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 664,
+        "sha256": "7512197746fdd9c71e774e2b4edce7d9cd83ae018b93baaba76fc4db59d48dbc"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.interpolator",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.interpolator/interpolator",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.interpolator/interpolator/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.interpolator/interpolator/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.interpolator/interpolator/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 274,
+        "sha256": "0af968dec8229c85b30091def1d0b3c4e4e1236ab5d1a6927e31dde2180cc683"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common/2.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common/2.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 280,
+        "sha256": "35527530e0de283b5f7ec40acab00646715473db4e72b034019c4a4299f3e5a1"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common/2.3.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common/2.3.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-common/2.3.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1023,
+        "sha256": "a81bb47c675b0ec5de897ed91d54700341e2eb4cb50b1ce53bab46752d348772"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata/2.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata/2.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 450,
+        "sha256": "f421f24ebdd31fb7b69622d5d89f603c8c035dcfe20fb9bf002995906ea097c8"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata/2.3.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata/2.3.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata/2.3.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1172,
+        "sha256": "b05349a9456b1478a8e86217e62dc6e627c3b240bc7a0e0140aa9bb04f23281b"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata-core",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata-core/2.3.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata-core/2.3.1/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-livedata-core/2.3.1/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1155,
+        "sha256": "fcd80c390345208962ce591a75e1b1a2b31bc51b2f1b13b6373e154d4e9f0089"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime/2.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime/2.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime/2.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 384,
+        "sha256": "b3af781f7eff795f91652c0121a02f395f64b7b201e262de6527613b102c4ab5"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime/2.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-runtime/2.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 384,
+        "sha256": "82c5b1ac910c8985a537f631f45346db47d859714ebfb66a71dc0d292d82702d"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel/2.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel/2.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel/2.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 289,
+        "sha256": "c8f97c705330cfbd05feaae63b82b5da97b5f2abb1aa413c34c8a935985d3af4"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel/2.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel/2.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.lifecycle/lifecycle-viewmodel/2.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 289,
+        "sha256": "0bbfb5f37ba4f4fab030e9869eef0a04d38ccd60a71a8468f18b7964d225996d"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.loader",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.loader/loader",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.loader/loader/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.loader/loader/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.loader/loader/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 462,
+        "sha256": "8f96cbd0ce7c7ba5a0aafef5bc852abf1e6f019b325c27ac9ba609e50724ec40"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.savedstate",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.savedstate/savedstate",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.savedstate/savedstate/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.savedstate/savedstate/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.savedstate/savedstate/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 391,
+        "sha256": "a48ca8180c180872cb8ebb8d40a2033e450763c2a213da87c0aee150987585a4"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing/1.2.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing/1.2.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing/1.2.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1009,
+        "sha256": "3559b729278a5885df0161c05157139b43b33c5afa0db1a617f2ad06d500d173"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing-ktx",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing-ktx/1.2.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing-ktx/1.2.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.tracing/tracing-ktx/1.2.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 1172,
+        "sha256": "138ca442b304b2b02fc0e9db84fc5f8673598c1dff21ea901063c603c54452b0"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 382,
+        "sha256": "7fe179669bfd0a6311e970ec0786519437b623192114b3c834f9977cf9ddca50"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable-animated",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable-animated/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable-animated/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.vectordrawable/vectordrawable-animated/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 465,
+        "sha256": "6ed3d0a8ff5c05b3f50046284a2b62f3e59ea27ec1dba4b06975c0cba7244836"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.versionedparcelable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.versionedparcelable/versionedparcelable",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.versionedparcelable/versionedparcelable/1.1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.versionedparcelable/versionedparcelable/1.1.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.versionedparcelable/versionedparcelable/1.1.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 357,
+        "sha256": "ae0b90fffbe4cb363b4dc41efcc2639e260bd484776b8085874d8ebd158e73ae"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.viewpager",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.viewpager/viewpager",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.viewpager/viewpager/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.viewpager/viewpager/1.0.0/d4e342018b23d58be902a60e67105aa1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/androidx.viewpager/viewpager/1.0.0/d4e342018b23d58be902a60e67105aa1/descriptor.bin",
+        "kind": "file",
+        "bytes": 377,
+        "sha256": "beb0d57bc5d6a603e9ce662bdfa695d3f862e9bb4a383c9a203dcdbc4b7850cd"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/com.android",
@@ -64016,6 +66274,20 @@
         "sha256": "9cd15aecd667bde227a327d8e0cafb44276b2326b2bcff4b0b08d914e17b0cc8"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto/auto-parent/7",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto/auto-parent/7/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto/auto-parent/7/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 825,
+        "sha256": "366dfa09eaa6c2134a4dfee7f630e914e2418fceb65e41f5848bb81cee425266"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value",
         "kind": "directory"
       },
@@ -64038,6 +66310,20 @@
         "sha256": "8a77404bf73a0b701e9d602173df89cce1c434b40d8a3df564384d37886754dd"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-annotations/1.6.3",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-annotations/1.6.3/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-annotations/1.6.3/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 1048,
+        "sha256": "cf4808f82338b67c402185885fb9f519c01f0ea73f4bcd3a80020230904525be"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-parent",
         "kind": "directory"
       },
@@ -64054,6 +66340,20 @@
         "kind": "file",
         "bytes": 884,
         "sha256": "4ab060333bafdfee5a9addce774f7ac3153918eab4fad223a09035a072de99ea"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-parent/1.6.3",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-parent/1.6.3/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.auto.value/auto-value-parent/1.6.3/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 937,
+        "sha256": "9097b9ebc324cd7df32f990b790ccbc14152425ce16f717e8ec0b57459b3b3cd"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/com.google.code.findbugs",
@@ -64548,6 +66848,20 @@
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/com.google.guava/listenablefuture",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.guava/listenablefuture/1.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.guava/listenablefuture/1.0/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/com.google.guava/listenablefuture/1.0/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 888,
+        "sha256": "3b262585fa0885bdc450211a7ce31e79040165c8b3ca148d6f431ab1c3e4dd9f"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava",
@@ -67356,6 +69670,24 @@
         "kind": "directory"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-android",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-android/1.8.1/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 1349,
+        "sha256": "1b7a28a3145a07a75052c7fb2f8c060adfe15c6068f6a06ab727c5f965a11b45"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-bom",
         "kind": "directory"
       },
@@ -67384,6 +69716,20 @@
         "sha256": "4845121131cfb4c78faedd246af03fe7044f30c4bafcf9b1a62a896f1db8dc80"
       },
       {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 1358,
+        "sha256": "6d2ea79c5e5d785e5f30f9717e8efcdc9f38c1541a192b948d7332165ec62dd9"
+      },
+      {
         "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.9.0",
         "kind": "directory"
       },
@@ -67400,6 +69746,20 @@
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core",
         "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.8.1/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 19443,
+        "sha256": "4757c8736ba983d14aaab6771e5451664ebf0e0f0357362aaf9964e1932d5d20"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core/1.9.0",
@@ -67442,6 +69802,20 @@
         "kind": "file",
         "bytes": 1459,
         "sha256": "277d1b62f5e50b930576521fef06710192975fde5189d6830bef169e6b743f0e"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.1/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 1459,
+        "sha256": "a54ae094bc49b5f6fb4e02e32d4345184edaf48066a4ff90d8270fee890f5697"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.9.0",
@@ -67546,6 +69920,28 @@
         "kind": "file",
         "bytes": 1654,
         "sha256": "d272016047244087ee9f7e2762e62114a9139aabe24e7b306ceec36fa64dc087"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jspecify",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify/1.0.0",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify/1.0.0/26c913274550a0b2221f47a0fe2d2358",
+        "kind": "directory"
+      },
+      {
+        "path": "caches/modules-2/metadata-2.107/descriptors/org.jspecify/jspecify/1.0.0/26c913274550a0b2221f47a0fe2d2358/descriptor.bin",
+        "kind": "file",
+        "bytes": 1057,
+        "sha256": "9d2972e9cd305b6260dabea9cb530b6591bc7cb75696bde7751f083f976d1097"
       },
       {
         "path": "caches/modules-2/metadata-2.107/descriptors/org.junit",
@@ -67822,26 +70218,26 @@
       {
         "path": "caches/modules-2/metadata-2.107/module-artifact.bin",
         "kind": "file",
-        "bytes": 62189,
-        "sha256": "ac8811205dd1f59f910515631b9a545022ccc4da489caf2e9ac79c85d51c40f5"
+        "bytes": 62679,
+        "sha256": "01824931d5511882f8b6b443116cbb75c78e545cbdfc71b0d79942dffcefae56"
       },
       {
         "path": "caches/modules-2/metadata-2.107/module-metadata.bin",
         "kind": "file",
-        "bytes": 30808,
-        "sha256": "cefa0823adcf4d89fc6db7b2a3f48cf5edb2f9fdd19e156960a905d211a1826f"
+        "bytes": 57091,
+        "sha256": "1008ed6fd6f098b7a601a4b97fbcdd3356bd39eb66f38994ae84b18f79713e86"
       },
       {
         "path": "caches/modules-2/metadata-2.107/resource-at-url.bin",
         "kind": "file",
-        "bytes": 231438,
-        "sha256": "a6c11d47f6f18b05f0043d50d2c78ee8e536bb990f3b97b9da1b77e6a215cc60"
+        "bytes": 256009,
+        "sha256": "15aa4da6940e3a3f4ae5c6e1c418da62f48a7c8904f9defa090ffc86dc6624d6"
       },
       {
         "path": "caches/modules-2/modules-2.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "6e80692ff8d4b983d22cd7f9a5ecd919ccb25a72b39ad8acc2653a58b2041764"
+        "sha256": "aa3ee7bced1bd765dbcecfac7412e4fa3b6c3f975a3204a3ad56c55273ec8098"
       },
       {
         "path": "daemon",
@@ -67876,6 +70272,12 @@
         "sha256": "0f6f9828d4810bda1f92c327393a4162ae19bf3abd8fb5a30e0795c874e73a66"
       },
       {
+        "path": "daemon/9.0.0/daemon-220325.out.log",
+        "kind": "file",
+        "bytes": 37468,
+        "sha256": "da8b8fb5584dfd2829ab3196eb73778809ab0d3a144454337f19561eaae2d357"
+      },
+      {
         "path": "daemon/9.0.0/registry.bin",
         "kind": "file",
         "bytes": 9,
@@ -67885,7 +70287,7 @@
         "path": "daemon/9.0.0/registry.bin.lock",
         "kind": "file",
         "bytes": 17,
-        "sha256": "901d22ff7214ab7c7b07e178ab7d2ba544e725d5d87099a0666dcaa7dbc53bfa"
+        "sha256": "a74c3e18665db1d1bd4e8311bc358c41ad1e9507f09ecbe3ed6d8197c88672c1"
       },
       {
         "path": "daemon/CACHEDIR.TAG",
@@ -67902,6 +70304,24 @@
       {
         "path": "kotlin-profile",
         "kind": "directory"
+      },
+      {
+        "path": "kotlin-profile/1e9bc7f6-6ae4-4030-91c5-8dc1c29eea52.profile",
+        "kind": "file",
+        "bytes": 949,
+        "sha256": "eae0695339b7a34207d188109e14677aa7137a810f9c2acaec65538e7a875182"
+      },
+      {
+        "path": "kotlin-profile/37d418c9-0d9c-4a1e-81e1-199f3c53d1f8.profile",
+        "kind": "file",
+        "bytes": 918,
+        "sha256": "99329e62eb9b476065a914d7cb53948cdb0b41f7f497c4e8177298b32ec08f69"
+      },
+      {
+        "path": "kotlin-profile/5c06a9e9-8d1b-4ce5-b90d-6290398212f5.profile",
+        "kind": "file",
+        "bytes": 942,
+        "sha256": "7c835b09ecd3dccf0ec1cf5b29bb56d370c608bb08f625206609214dcb484fa4"
       },
       {
         "path": "kotlin-profile/9a93b4a8-2049-41e4-979c-0540f6f4cdc6.profile",
@@ -68030,8 +70450,8 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
-    "entry_count": 12864,
-    "file_bytes": 913799552,
+    "entry_count": 13392,
+    "file_bytes": 914471861,
     "allowed_links": {}
   },
   "immutable_harness_inputs": [
@@ -68671,12 +71091,13 @@
       "sha256": "b5fd0dc47361cbd16cccc131a8c1540292ae568bd5eca72ded4eef2e9c46b1af"
     }
   ],
-  "old_relay_port_scope": "36853 only previous process argv/environment, not generated properties; new process refreshes only CLI/JAVA_TOOL_OPTIONS",
-  "original_attempts_cumulative_wall_s": 1337.028418528993,
+  "old_relay_port_scope": "36597 only prior CLI/environment, not generated properties; newCLI/env port refresh only",
+  "original_attempts_cumulative_wall_s": 1526.6372054989915,
   "preserved_partial_artifacts": {
     "manifest_path": "/workspace/scratch/walkthu-android-stage-b/preserved-fourth-partial/manifest.json",
     "manifest_sha256": "45e176fcb1dfd31a74ad200a0f7907a631518b53ffc3a1c1ea6d8901b65bb01d",
     "artifact_count": 147,
-    "artifact_bytes": 875547
+    "artifact_bytes": 875547,
+    "identical_to_latest_fifth_compiled_artifacts": true
   }
 }

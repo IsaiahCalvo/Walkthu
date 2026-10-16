@@ -9,10 +9,10 @@ A1=BASE/'acquisition/c57bd4dd-d6e7-4c8b-9c15-af93292b2545/receipt.json'
 A1_SHA='74d915a13f264e8288d8d3aaa9256f41d3230480b7a6db55e6396875f9b5854f'
 REUSE=BASE/'runs/03ea7db6-8133-4028-9fe9-a11940f3fe76/receipt.json'
 REUSE_SHA='81d31f3798ff88f5a5d3f2c50e03671fa3a3e4c7f43da585c1e375d94c1032d8'
-CONTINUATION=BASE/'runs/2475d74d-e1a8-4efe-a3bc-cfdf370d67b0/receipt.json'
-CONTINUATION_SHA='b225bb1c0eb212c0f7d1958562f6830b8905c3845900b5d568fa6d54c6bcd0fc'
-MAVEN_PRIOR_BYTES=232026734
-MAVEN_REMAINING_BYTES=841715090
+CONTINUATION=BASE/'runs/b8eef3ee-31a2-4ccc-93df-569fc8802303/receipt.json'
+CONTINUATION_SHA='9b04a4b8390eeb33edceb740c2842fca539dcdc2f674679bf303713ab00ae8d9'
+MAVEN_PRIOR_BYTES=232241352
+MAVEN_REMAINING_BYTES=841500472
 harness=BASE/'runs/ada1184b-5c1e-4d4e-8607-66ab97799523/harness'
 run=BASE/'runs'/str(uuid.uuid4());run.mkdir(parents=True)
 started=time.monotonic();deadline=started+600;groups=[];children=[];proxy=None;owned_births={}
@@ -186,10 +186,10 @@ try:
  # These user-home properties also apply to composite plugin builds.
  (gradle_home/'gradle.properties').write_text('org.gradle.java.installations.auto-download=false\nandroid.builder.sdkDownload=false\norg.gradle.java.installations.paths='+str(jdk)+'\nkotlin.compiler.execution.strategy=in-process\n')
  environment['JAVA_TOOL_OPTIONS']='-Djavax.net.ssl.trustStore='+str(truststore)+' -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort='+str(port)+' -Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort='+str(port)+' -Dhttp.nonProxyHosts=localhost|127.* -Dorg.gradle.java.installations.auto-download=false'
- argv=[str(gradle/'bin/gradle'),'--project-dir',str(harness),'--no-daemon','--max-workers=1',
+ argv=[str(gradle/'bin/gradle'),'--project-dir',str(harness),'--no-daemon','--max-workers=1','--info','--console=plain',
   '-Djavax.net.ssl.trustStore='+str(truststore),'-Dhttps.proxyHost=127.0.0.1','-Dhttps.proxyPort='+str(port),'-Dhttp.proxyHost=127.0.0.1','-Dhttp.proxyPort='+str(port),
   '-Dhttp.nonProxyHosts=localhost|127.*','-Dorg.gradle.java.installations.auto-download=false',
-  '-Pandroid.builder.sdkDownload=false',':walkthu-indoor-capture:compileDebugKotlin',':walkthu-indoor-capture:compileDebugJavaWithJavac']
+  '-Pandroid.builder.sdkDownload=false','-Pandroid.useAndroidX=true',':walkthu-indoor-capture:compileDebugKotlin',':walkthu-indoor-capture:compileDebugJavaWithJavac']
  command(argv,'gradle-api-compile',environment)
  outputs=harness/'outputs'
  required={'walkthu-indoor-capture':['IndoorCaptureView.class','WalkthuIndoorCaptureModule.class','CaptureContractsKt.class'],'expo-modules-core':['ExpoView.class','ModuleRegistryAdapter.class']}
