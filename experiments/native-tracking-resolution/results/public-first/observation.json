@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "action": "public",
+  "source_commit": "a4ab12c",
+  "plan_sha256": "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174",
+  "candidate_whole_cap_s": 600,
+  "safety_observer_cap_s": 615,
+  "cpu_affinity": [
+    2
+  ],
+  "contention": "PhysicalCPU0/TrackingCPU1/O3compilerCPU3 concurrent per parent; no isolated latency or hardware claim",
+  "output": "/tmp/walkthu-native-tracking-resolution-external/observation-public-95c546ee-b63f-4d3d-a08f-ea79088ff83a",
+  "nativeQualifiedPositions": 0,
+  "liveLatencyQualified": false,
+  "subreaper": {
+    "enabled": true,
+    "historical_PID1_zombies_claimed": false
+  },
+  "candidate_output": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/indoor-go-webview-vio-bridge/experiments/native-tracking-resolution/run.py",
+    "--plan-sha256",
+    "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174",
+    "--output",
+    "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a"
+  ],
+  "started_utc": "2026-10-16T17:33:36Z",
+  "pid": 273156,
+  "exit_code": 0,
+  "adopted_cleanup": {
+    "initial_owned": [],
+    "reaped": [],
+    "remaining_owned_children": [],
+    "scope": "only direct children of this fresh subreaper; no historical/global process claim"
+  },
+  "group_absent": true,
+  "stdout": {
+    "bytes": 179,
+    "sha256": "645d348f756714e1a571f77b02930c66e9439919fa0fd2266e73a4b5137205e5"
+  },
+  "complete_process_wall_s": 177.37781438301317
+}

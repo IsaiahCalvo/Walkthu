@@ -1,0 +1,2133 @@
+{
+  "method": "Post-exit descriptive metadata. Whole external row objects parsed; feature-coordinate/pose/quaternion/IMU-vector values parsed but not used below. Counts, solver status, source-clock differences, actual watermark deltas and opaque hashes only; no GT/fit/replay.",
+  "status": "completed-offline-comparison",
+  "source_commit": "a4ab12c",
+  "plan_sha256": "27019413e4b386aba33e4747258562ba187fc32c4c33926f370096b1f9a2e174",
+  "complete_outer_wall_s": 177.37781438301317,
+  "inner_elapsed_s": 177.01497768200352,
+  "expected_cases": 16,
+  "expected_transactions": 1220,
+  "cases": {
+    "current120x8-nominal": {
+      "method": "current120x8",
+      "case": "nominal",
+      "status": "completed-offline-source-comparison",
+      "expected": 201,
+      "processed": 201,
+      "emitted": 201,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 9,
+        "tracked": 184,
+        "unknown": 8
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 184,
+        "insufficient-consistent-tracks": 8,
+        "features-reseeded": 8
+      },
+      "providerStates": {
+        "waiting": 68,
+        "lost": 133
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "original-current-visual-support-insufficient": 3,
+        "awaiting-continuous-existing-landmarks": 10,
+        "optimizer-not-converged": 50,
+        "qualifying-current-graph-lineage": 1,
+        "unexpected-support_lost": 133
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 0,
+      "originalSupport": 96,
+      "graphBeforeNonempty": 123,
+      "graphAfterNonempty": 129,
+      "maximumBeforeAssociatedIds": 37,
+      "maximumAfterAssociatedIds": 37,
+      "optimizerAttempted": 197,
+      "optimizerConverged": 104,
+      "observedPackets": 184,
+      "maximumCurrentObservations": 41,
+      "topupEvents": 125,
+      "topupDetectionsAdded": 345,
+      "firstLostIndex": 68,
+      "maximumKernelCallWallMs": 390.62563500000033,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "8a00f30c2069d46867af8346c7d57c47b7263ddfbae8e5cba30e8de0ab0f51d2",
+      "sourceDigest": "0c4e9b89cd15457ffb1f7c006ec22b6f38d5e7958bb2604649a7040c7d316308",
+      "inputDigest": "505986af8e70d76e2eaf5751e453ec5631e6e4a6b3bad5431fe39f1252835296",
+      "rawBytes": 2875704,
+      "sourceSpanS": 20.000839106,
+      "rawSha256": "50db64e7e858a6eaac4eef8b0678e18484bcd11cecde7d499302bad942cb600b",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 1730750,
+        "sha256": "89337d3063b9e74301fc89d458550c5de65195548e15cfed18e356cdf6b57a80",
+        "callCount": 4396,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 201,
+        "consumed_lookahead_ns_min": 22772,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "current120x8-prefix": {
+      "method": "current120x8",
+      "case": "prefix",
+      "status": "completed-offline-source-comparison",
+      "expected": 101,
+      "processed": 101,
+      "emitted": 101,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 4,
+        "tracked": 94,
+        "unknown": 3
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 94,
+        "insufficient-consistent-tracks": 3,
+        "features-reseeded": 3
+      },
+      "providerStates": {
+        "waiting": 68,
+        "lost": 33
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "original-current-visual-support-insufficient": 3,
+        "awaiting-continuous-existing-landmarks": 10,
+        "optimizer-not-converged": 50,
+        "qualifying-current-graph-lineage": 1,
+        "unexpected-support_lost": 33
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 0,
+      "originalSupport": 66,
+      "graphBeforeNonempty": 64,
+      "graphAfterNonempty": 65,
+      "maximumBeforeAssociatedIds": 30,
+      "maximumAfterAssociatedIds": 31,
+      "optimizerAttempted": 97,
+      "optimizerConverged": 28,
+      "observedPackets": 94,
+      "maximumCurrentObservations": 40,
+      "topupEvents": 45,
+      "topupDetectionsAdded": 113,
+      "firstLostIndex": 68,
+      "maximumKernelCallWallMs": 286.68072799999936,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "1c23403e5dbc30a99d434ce44daecb3fedc7f1cfd520986899ecc6c00d1feef1",
+      "sourceDigest": "36bacfca0ea9af0d8e5fb61bcb1d940c40b3b54d1c506a957852d370ddb8c4d9",
+      "inputDigest": "b729db36d2931561f5f6f2af92e6e84b2a3fa788a8841903948a8978080d0bf4",
+      "rawBytes": 1460193,
+      "sourceSpanS": 10.001321474,
+      "rawSha256": "385bcaa32ddd985d3660236da112c9ff624893f5a61e33cfc5eaef79e4485783",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 875072,
+        "sha256": "4974ab63092d69fcfb6ba5dd2ff12fdb24f9efe1fc624720fd3ab5ab078e2b2d",
+        "callCount": 2203,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 101,
+        "consumed_lookahead_ns_min": 75474,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "current120x8-empty": {
+      "method": "current120x8",
+      "case": "empty",
+      "status": "completed-offline-source-comparison",
+      "expected": 1,
+      "processed": 1,
+      "emitted": 0,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "insufficient-seed-features": 1
+      },
+      "providerStates": {
+        "lost": 1
+      },
+      "providerReasons": {
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 0,
+      "maximumKernelCallWallMs": 76.2533739999999,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "bed0e893905f29417bd910bb5dccf2f79f8d5fcfc32b2869b214782bd737dbd0",
+      "sourceDigest": "93bf458409ce09b0ff9e45ed99961fa9ebb17b19c2b394dc7b0de726183354d0",
+      "inputDigest": "088dee16230c44c353b3e130b312f2e4d031b9e8d823aa2378987f6b72e5fa18",
+      "rawBytes": 3119,
+      "sourceSpanS": 0,
+      "rawSha256": "c967790863e6310e142b2d1ea05af9ffaec68707fb6ca14044a741b053171403",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 8510,
+        "sha256": "d53d4bfa0b39c5bd38cd0a061fe22e8d1a6b2a699d443e64adb63a4ed5541da3",
+        "callCount": 7,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 0,
+        "consumed_lookahead_ns_min": null,
+        "consumed_lookahead_ns_max": null,
+        "maximum_consumed_gap_ns": null
+      }
+    },
+    "current120x8-frozen": {
+      "method": "current120x8",
+      "case": "frozen",
+      "status": "completed-offline-source-comparison",
+      "expected": 2,
+      "processed": 2,
+      "emitted": 1,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "repeated-pixels-capture-freshness-unknown": 1
+      },
+      "providerStates": {
+        "waiting": 1,
+        "lost": 1
+      },
+      "providerReasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 1,
+      "maximumKernelCallWallMs": 46.26615199999992,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "6599055b415633837a96919e14f6375c4b12a3a288763fdfc346353e0570b13a",
+      "sourceDigest": "c8b433cfffa3b730554976657f65c8433e8b7d69ea7b6db6e8a4c0015a02cf83",
+      "inputDigest": "4a14c64fd33aff7ec98bdc307afd42acc7a7eee00849cc0ee2552f64124ef7ab",
+      "rawBytes": 12965,
+      "sourceSpanS": 0.100003,
+      "rawSha256": "d062ea54cfe3d1fdf44bc854963551d91ee5bcf7f74dc515379f547b19a29477",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 15922,
+        "sha256": "a5917265e55d0f9a0b93b32328cf35c2360db5d524a9700c8537e6ce049f6c12",
+        "callCount": 29,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 1,
+        "consumed_lookahead_ns_min": 2518843,
+        "consumed_lookahead_ns_max": 2518843,
+        "maximum_consumed_gap_ns": 5017000
+      }
+    },
+    "current120x16-nominal": {
+      "method": "current120x16",
+      "case": "nominal",
+      "status": "completed-offline-source-comparison",
+      "expected": 201,
+      "processed": 201,
+      "emitted": 201,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 9,
+        "tracked": 184,
+        "unknown": 8
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 184,
+        "insufficient-consistent-tracks": 8,
+        "features-reseeded": 8
+      },
+      "providerStates": {
+        "waiting": 68,
+        "lost": 133
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "original-current-visual-support-insufficient": 3,
+        "awaiting-continuous-existing-landmarks": 14,
+        "optimizer-not-converged": 44,
+        "qualifying-current-graph-lineage": 3,
+        "unexpected-support_lost": 133
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 0,
+      "originalSupport": 96,
+      "graphBeforeNonempty": 123,
+      "graphAfterNonempty": 129,
+      "maximumBeforeAssociatedIds": 37,
+      "maximumAfterAssociatedIds": 37,
+      "optimizerAttempted": 197,
+      "optimizerConverged": 117,
+      "observedPackets": 184,
+      "maximumCurrentObservations": 41,
+      "topupEvents": 125,
+      "topupDetectionsAdded": 345,
+      "firstLostIndex": 68,
+      "maximumKernelCallWallMs": 351.08879999999954,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "8a00f30c2069d46867af8346c7d57c47b7263ddfbae8e5cba30e8de0ab0f51d2",
+      "sourceDigest": "0c4e9b89cd15457ffb1f7c006ec22b6f38d5e7958bb2604649a7040c7d316308",
+      "inputDigest": "505986af8e70d76e2eaf5751e453ec5631e6e4a6b3bad5431fe39f1252835296",
+      "rawBytes": 2883618,
+      "sourceSpanS": 20.000839106,
+      "rawSha256": "7fbcd22e3da23caeca3cbae144ab73fc54a0873d504b4f345cf9ea9fefb8d850",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 1735147,
+        "sha256": "61aa57c211a46187be1ad878a10c47b33da7fba8c33a76feafd46cc360e9f706",
+        "callCount": 4396,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 201,
+        "consumed_lookahead_ns_min": 22772,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "current120x16-prefix": {
+      "method": "current120x16",
+      "case": "prefix",
+      "status": "completed-offline-source-comparison",
+      "expected": 101,
+      "processed": 101,
+      "emitted": 101,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 4,
+        "tracked": 94,
+        "unknown": 3
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 94,
+        "insufficient-consistent-tracks": 3,
+        "features-reseeded": 3
+      },
+      "providerStates": {
+        "waiting": 68,
+        "lost": 33
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "original-current-visual-support-insufficient": 3,
+        "awaiting-continuous-existing-landmarks": 14,
+        "optimizer-not-converged": 44,
+        "qualifying-current-graph-lineage": 3,
+        "unexpected-support_lost": 33
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 0,
+      "originalSupport": 66,
+      "graphBeforeNonempty": 64,
+      "graphAfterNonempty": 65,
+      "maximumBeforeAssociatedIds": 30,
+      "maximumAfterAssociatedIds": 31,
+      "optimizerAttempted": 97,
+      "optimizerConverged": 34,
+      "observedPackets": 94,
+      "maximumCurrentObservations": 40,
+      "topupEvents": 45,
+      "topupDetectionsAdded": 113,
+      "firstLostIndex": 68,
+      "maximumKernelCallWallMs": 126.76818800000001,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "1c23403e5dbc30a99d434ce44daecb3fedc7f1cfd520986899ecc6c00d1feef1",
+      "sourceDigest": "36bacfca0ea9af0d8e5fb61bcb1d940c40b3b54d1c506a957852d370ddb8c4d9",
+      "inputDigest": "b729db36d2931561f5f6f2af92e6e84b2a3fa788a8841903948a8978080d0bf4",
+      "rawBytes": 1466180,
+      "sourceSpanS": 10.001321474,
+      "rawSha256": "9d08ac16966fba6156a6b90c2163678f9e505cb51fe4a20bc3476b02ec4c06c1",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 877276,
+        "sha256": "ad5af720a76c9a5629843e497aa1c444fb653c702ef06ae48e33a917e94503ce",
+        "callCount": 2203,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 101,
+        "consumed_lookahead_ns_min": 75474,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "current120x16-empty": {
+      "method": "current120x16",
+      "case": "empty",
+      "status": "completed-offline-source-comparison",
+      "expected": 1,
+      "processed": 1,
+      "emitted": 0,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "insufficient-seed-features": 1
+      },
+      "providerStates": {
+        "lost": 1
+      },
+      "providerReasons": {
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 0,
+      "maximumKernelCallWallMs": 43.82127799999989,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "bed0e893905f29417bd910bb5dccf2f79f8d5fcfc32b2869b214782bd737dbd0",
+      "sourceDigest": "93bf458409ce09b0ff9e45ed99961fa9ebb17b19c2b394dc7b0de726183354d0",
+      "inputDigest": "088dee16230c44c353b3e130b312f2e4d031b9e8d823aa2378987f6b72e5fa18",
+      "rawBytes": 3119,
+      "sourceSpanS": 0,
+      "rawSha256": "c967790863e6310e142b2d1ea05af9ffaec68707fb6ca14044a741b053171403",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 8518,
+        "sha256": "d2902b24230220045019d59221b165c9c7fe9e34bf6388d522dbea1b442c1cca",
+        "callCount": 7,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 0,
+        "consumed_lookahead_ns_min": null,
+        "consumed_lookahead_ns_max": null,
+        "maximum_consumed_gap_ns": null
+      }
+    },
+    "current120x16-frozen": {
+      "method": "current120x16",
+      "case": "frozen",
+      "status": "completed-offline-source-comparison",
+      "expected": 2,
+      "processed": 2,
+      "emitted": 1,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "repeated-pixels-capture-freshness-unknown": 1
+      },
+      "providerStates": {
+        "waiting": 1,
+        "lost": 1
+      },
+      "providerReasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 1,
+      "maximumKernelCallWallMs": 760.1970549999996,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        120,
+        120
+      ],
+      "resolutionProfile": "current120",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "6599055b415633837a96919e14f6375c4b12a3a288763fdfc346353e0570b13a",
+      "sourceDigest": "c8b433cfffa3b730554976657f65c8433e8b7d69ea7b6db6e8a4c0015a02cf83",
+      "inputDigest": "4a14c64fd33aff7ec98bdc307afd42acc7a7eee00849cc0ee2552f64124ef7ab",
+      "rawBytes": 12967,
+      "sourceSpanS": 0.100003,
+      "rawSha256": "8ef3e414857f871c707eacda98d30cc40d49fd114c41020a6315470601f9e8ef",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 15952,
+        "sha256": "ae0cb5bae33efe42f6c64ba49308b3efcff92281bb086495e6608248d11a5e3e",
+        "callCount": 29,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 1,
+        "consumed_lookahead_ns_min": 2518843,
+        "consumed_lookahead_ns_max": 2518843,
+        "maximum_consumed_gap_ns": 5017000
+      }
+    },
+    "prospective240x8-nominal": {
+      "method": "prospective240x8",
+      "case": "nominal",
+      "status": "completed-offline-source-comparison",
+      "expected": 201,
+      "processed": 201,
+      "emitted": 201,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 9,
+        "tracked": 184,
+        "unknown": 8
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 184,
+        "insufficient-consistent-tracks": 8,
+        "features-reseeded": 8
+      },
+      "providerStates": {
+        "waiting": 65,
+        "conditional": 3,
+        "lost": 133
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 12,
+        "optimizer-not-converged": 180,
+        "qualifying-current-graph-lineage": 2,
+        "experimental-current-source-candidate": 3
+      },
+      "candidates": 3,
+      "firstCandidateIndex": 65,
+      "lastCandidateIndex": 67,
+      "sourceRejected": 0,
+      "originalSupport": 174,
+      "graphBeforeNonempty": 133,
+      "graphAfterNonempty": 141,
+      "maximumBeforeAssociatedIds": 63,
+      "maximumAfterAssociatedIds": 64,
+      "optimizerAttempted": 197,
+      "optimizerConverged": 109,
+      "observedPackets": 184,
+      "maximumCurrentObservations": 69,
+      "topupEvents": 110,
+      "topupDetectionsAdded": 568,
+      "firstLostIndex": 68,
+      "maximumKernelCallWallMs": 7969.414801000003,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "1cf163824d78f987e1d15b7faca1dc54e44edb953f963bebfc540505a01cafe2",
+      "sourceDigest": "0c4e9b89cd15457ffb1f7c006ec22b6f38d5e7958bb2604649a7040c7d316308",
+      "inputDigest": "5858cfdc94d57920225b4ac3f94365e82df6819a945771826549498c3a280b79",
+      "rawBytes": 3651855,
+      "sourceSpanS": 20.000839106,
+      "rawSha256": "2e1b458eb3a37045f2effba4ea0fb240dd7abf6f03dfd0ef004ed146b9ca6a7e",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 1953412,
+        "sha256": "1e845840e6fee26ed0d33ff0f62ca6f2fe1e6ceee307edaa20dda0655ceb1e96",
+        "callCount": 4396,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 201,
+        "consumed_lookahead_ns_min": 22772,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "prospective240x8-prefix": {
+      "method": "prospective240x8",
+      "case": "prefix",
+      "status": "completed-offline-source-comparison",
+      "expected": 101,
+      "processed": 101,
+      "emitted": 101,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 4,
+        "tracked": 94,
+        "unknown": 3
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 94,
+        "insufficient-consistent-tracks": 3,
+        "features-reseeded": 3
+      },
+      "providerStates": {
+        "waiting": 65,
+        "conditional": 3,
+        "lost": 33
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 12,
+        "optimizer-not-converged": 80,
+        "qualifying-current-graph-lineage": 2,
+        "experimental-current-source-candidate": 3
+      },
+      "candidates": 3,
+      "firstCandidateIndex": 65,
+      "lastCandidateIndex": 67,
+      "sourceRejected": 0,
+      "originalSupport": 90,
+      "graphBeforeNonempty": 68,
+      "graphAfterNonempty": 70,
+      "maximumBeforeAssociatedIds": 56,
+      "maximumAfterAssociatedIds": 56,
+      "optimizerAttempted": 97,
+      "optimizerConverged": 31,
+      "observedPackets": 94,
+      "maximumCurrentObservations": 60,
+      "topupEvents": 38,
+      "topupDetectionsAdded": 179,
+      "firstLostIndex": 68,
+      "maximumKernelCallWallMs": 71.60879600000044,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "bcd9f9396693469178867be6a533535298b30a06c335edc6c39443b1f1165e2f",
+      "sourceDigest": "36bacfca0ea9af0d8e5fb61bcb1d940c40b3b54d1c506a957852d370ddb8c4d9",
+      "inputDigest": "a7f038fbfb04ab05b43cb44c263a93e96da7b259f9268dd583cc13f48fa2647c",
+      "rawBytes": 1892288,
+      "sourceSpanS": 10.001321474,
+      "rawSha256": "e3a638430f2b6e24c6a1d9f18ae717519be8dc911932fd34bd463000dc0b0193",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 987872,
+        "sha256": "2f775b89cac594a4c1ede47e620af29e40608304c93e8c65de6336b13b8c4353",
+        "callCount": 2203,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 101,
+        "consumed_lookahead_ns_min": 75474,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "prospective240x8-empty": {
+      "method": "prospective240x8",
+      "case": "empty",
+      "status": "completed-offline-source-comparison",
+      "expected": 1,
+      "processed": 1,
+      "emitted": 0,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "insufficient-seed-features": 1
+      },
+      "providerStates": {
+        "lost": 1
+      },
+      "providerReasons": {
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 0,
+      "maximumKernelCallWallMs": 39.31169499999987,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "bed0e893905f29417bd910bb5dccf2f79f8d5fcfc32b2869b214782bd737dbd0",
+      "sourceDigest": "93bf458409ce09b0ff9e45ed99961fa9ebb17b19c2b394dc7b0de726183354d0",
+      "inputDigest": "9d25b84217b587c34c6032b2f4c9ea92ccbdadffea5597f882be3a0d0670b1ea",
+      "rawBytes": 3123,
+      "sourceSpanS": 0,
+      "rawSha256": "d47376eeca0b36e07dc2d4b7cde8c44795f2bbf58f8e350c1f1093491a9e71c0",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 8537,
+        "sha256": "50116e04b85d6953447094c6d8c4071d5e575e2c7cb5e4f37acf78973d062cf3",
+        "callCount": 7,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 0,
+        "consumed_lookahead_ns_min": null,
+        "consumed_lookahead_ns_max": null,
+        "maximum_consumed_gap_ns": null
+      }
+    },
+    "prospective240x8-frozen": {
+      "method": "prospective240x8",
+      "case": "frozen",
+      "status": "completed-offline-source-comparison",
+      "expected": 2,
+      "processed": 2,
+      "emitted": 1,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "repeated-pixels-capture-freshness-unknown": 1
+      },
+      "providerStates": {
+        "waiting": 1,
+        "lost": 1
+      },
+      "providerReasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 1,
+      "maximumKernelCallWallMs": 43.68829199999982,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 8,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "frontendDigest": "f0213a7059198ef895a25ef800bf924634e607e7ca6e37cb8e159cc31f6aeef3",
+      "sourceDigest": "c8b433cfffa3b730554976657f65c8433e8b7d69ea7b6db6e8a4c0015a02cf83",
+      "inputDigest": "fcd6a51ce8d337a1ed7fbbcdcccecbe5516aa07bda3f83b0a08e5020d27fab11",
+      "rawBytes": 12981,
+      "sourceSpanS": 0.100003,
+      "rawSha256": "145b3d3439ddd50ca36ae2ae3aa7bf81e199621e5573d00a365262561cac2245",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 16037,
+        "sha256": "fe9753e9ae9c28d0d8b8ed76e4a303febbcfff6f66cd8282dd8796804084ddd4",
+        "callCount": 29,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 1,
+        "consumed_lookahead_ns_min": 2518843,
+        "consumed_lookahead_ns_max": 2518843,
+        "maximum_consumed_gap_ns": 5017000
+      }
+    },
+    "prospective240x16-nominal": {
+      "method": "prospective240x16",
+      "case": "nominal",
+      "status": "completed-offline-source-comparison",
+      "expected": 201,
+      "processed": 201,
+      "emitted": 201,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 9,
+        "tracked": 184,
+        "unknown": 8
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 184,
+        "insufficient-consistent-tracks": 8,
+        "features-reseeded": 8
+      },
+      "providerStates": {
+        "waiting": 63,
+        "conditional": 11,
+        "lost": 127
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 23,
+        "optimizer-not-converged": 155,
+        "qualifying-current-graph-lineage": 8,
+        "experimental-current-source-candidate": 11
+      },
+      "candidates": 11,
+      "firstCandidateIndex": 63,
+      "lastCandidateIndex": 73,
+      "sourceRejected": 0,
+      "originalSupport": 174,
+      "graphBeforeNonempty": 133,
+      "graphAfterNonempty": 141,
+      "maximumBeforeAssociatedIds": 63,
+      "maximumAfterAssociatedIds": 64,
+      "optimizerAttempted": 197,
+      "optimizerConverged": 137,
+      "observedPackets": 184,
+      "maximumCurrentObservations": 69,
+      "topupEvents": 110,
+      "topupDetectionsAdded": 568,
+      "firstLostIndex": 74,
+      "maximumKernelCallWallMs": 133.67027099999996,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "1cf163824d78f987e1d15b7faca1dc54e44edb953f963bebfc540505a01cafe2",
+      "sourceDigest": "0c4e9b89cd15457ffb1f7c006ec22b6f38d5e7958bb2604649a7040c7d316308",
+      "inputDigest": "5858cfdc94d57920225b4ac3f94365e82df6819a945771826549498c3a280b79",
+      "rawBytes": 3681753,
+      "sourceSpanS": 20.000839106,
+      "rawSha256": "b1337c5687f7a9adcddc6b1543f24998964ddaa09f901b39a095ed3aa7339fd5",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 1957809,
+        "sha256": "853944dd36c2a86a5ad205ddbecc584a6ad46449552976ec7cf93d779045f095",
+        "callCount": 4396,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 201,
+        "consumed_lookahead_ns_min": 22772,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "prospective240x16-prefix": {
+      "method": "prospective240x16",
+      "case": "prefix",
+      "status": "completed-offline-source-comparison",
+      "expected": 101,
+      "processed": 101,
+      "emitted": 101,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 4,
+        "tracked": 94,
+        "unknown": 3
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "pixel-correspondences-only": 94,
+        "insufficient-consistent-tracks": 3,
+        "features-reseeded": 3
+      },
+      "providerStates": {
+        "waiting": 63,
+        "conditional": 11,
+        "lost": 27
+      },
+      "providerReasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 23,
+        "optimizer-not-converged": 55,
+        "qualifying-current-graph-lineage": 8,
+        "experimental-current-source-candidate": 11
+      },
+      "candidates": 11,
+      "firstCandidateIndex": 63,
+      "lastCandidateIndex": 73,
+      "sourceRejected": 0,
+      "originalSupport": 90,
+      "graphBeforeNonempty": 68,
+      "graphAfterNonempty": 70,
+      "maximumBeforeAssociatedIds": 56,
+      "maximumAfterAssociatedIds": 56,
+      "optimizerAttempted": 97,
+      "optimizerConverged": 52,
+      "observedPackets": 94,
+      "maximumCurrentObservations": 60,
+      "topupEvents": 38,
+      "topupDetectionsAdded": 179,
+      "firstLostIndex": 74,
+      "maximumKernelCallWallMs": 90.60524799999985,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "bcd9f9396693469178867be6a533535298b30a06c335edc6c39443b1f1165e2f",
+      "sourceDigest": "36bacfca0ea9af0d8e5fb61bcb1d940c40b3b54d1c506a957852d370ddb8c4d9",
+      "inputDigest": "a7f038fbfb04ab05b43cb44c263a93e96da7b259f9268dd583cc13f48fa2647c",
+      "rawBytes": 1921272,
+      "sourceSpanS": 10.001321474,
+      "rawSha256": "e2f263abcda779acdaacdfa034bb53cfdd49fd548c09d903fa6999df4c00ab6e",
+      "hostRetirement": {
+        "beforeState": "active",
+        "afterState": "disposed",
+        "reason": null,
+        "activeFinished": true,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 990076,
+        "sha256": "ac6aa34aa013401d35ca76325ad1f8365b63086227830e372d2e0f89d87fe3dd",
+        "callCount": 2203,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 101,
+        "consumed_lookahead_ns_min": 75474,
+        "consumed_lookahead_ns_max": 5011000,
+        "maximum_consumed_gap_ns": 5035000
+      }
+    },
+    "prospective240x16-empty": {
+      "method": "prospective240x16",
+      "case": "empty",
+      "status": "completed-offline-source-comparison",
+      "expected": 1,
+      "processed": 1,
+      "emitted": 0,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "insufficient-seed-features": 1
+      },
+      "providerStates": {
+        "lost": 1
+      },
+      "providerReasons": {
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 0,
+      "maximumKernelCallWallMs": 42.3974740000001,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "bed0e893905f29417bd910bb5dccf2f79f8d5fcfc32b2869b214782bd737dbd0",
+      "sourceDigest": "93bf458409ce09b0ff9e45ed99961fa9ebb17b19c2b394dc7b0de726183354d0",
+      "inputDigest": "9d25b84217b587c34c6032b2f4c9ea92ccbdadffea5597f882be3a0d0670b1ea",
+      "rawBytes": 3123,
+      "sourceSpanS": 0,
+      "rawSha256": "d47376eeca0b36e07dc2d4b7cde8c44795f2bbf58f8e350c1f1093491a9e71c0",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 8545,
+        "sha256": "dd1381ba7eed0de81c3be8d5822a3a7875fed488d480d2cb8c94421bc3f9cbd5",
+        "callCount": 7,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 0,
+        "consumed_lookahead_ns_min": null,
+        "consumed_lookahead_ns_max": null,
+        "maximum_consumed_gap_ns": null
+      }
+    },
+    "prospective240x16-frozen": {
+      "method": "prospective240x16",
+      "case": "frozen",
+      "status": "completed-offline-source-comparison",
+      "expected": 2,
+      "processed": 2,
+      "emitted": 1,
+      "missingAfterTerminal": 0,
+      "frontendStates": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "frontendReasons": {
+        "source-context-seeded": 1,
+        "repeated-pixels-capture-freshness-unknown": 1
+      },
+      "providerStates": {
+        "waiting": 1,
+        "lost": 1
+      },
+      "providerReasons": {
+        "optimizer-warmup": 1,
+        "source-failure-reset-required": 1
+      },
+      "candidates": 0,
+      "firstCandidateIndex": null,
+      "lastCandidateIndex": null,
+      "sourceRejected": 1,
+      "originalSupport": 0,
+      "graphBeforeNonempty": 0,
+      "graphAfterNonempty": 0,
+      "maximumBeforeAssociatedIds": 0,
+      "maximumAfterAssociatedIds": 0,
+      "optimizerAttempted": 0,
+      "optimizerConverged": 0,
+      "observedPackets": 0,
+      "maximumCurrentObservations": 0,
+      "topupEvents": 0,
+      "topupDetectionsAdded": 0,
+      "firstLostIndex": 1,
+      "maximumKernelCallWallMs": 37.42929800000002,
+      "nativeQualifiedPositions": 0,
+      "groundTruthRead": false,
+      "liveLatencyQualified": false,
+      "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+      "resolution": [
+        240,
+        240
+      ],
+      "resolutionProfile": "prospective240",
+      "maximumOptimizerAttempts": 16,
+      "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+      "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "frontendDigest": "f0213a7059198ef895a25ef800bf924634e607e7ca6e37cb8e159cc31f6aeef3",
+      "sourceDigest": "c8b433cfffa3b730554976657f65c8433e8b7d69ea7b6db6e8a4c0015a02cf83",
+      "inputDigest": "fcd6a51ce8d337a1ed7fbbcdcccecbe5516aa07bda3f83b0a08e5020d27fab11",
+      "rawBytes": 12983,
+      "sourceSpanS": 0.100003,
+      "rawSha256": "12e587b6037506b52f0f39c9f5c3c1cd6da461c2f622de709fe94f60124d0622",
+      "hostRetirement": {
+        "beforeState": "poisoned",
+        "afterState": "poisoned",
+        "reason": "source-failure-reset-required",
+        "activeFinished": false,
+        "poisonedAbiReentry": false,
+        "workerTerminationRequired": true,
+        "nativeQualified": false
+      },
+      "abiTape": {
+        "bytes": 16067,
+        "sha256": "bab8615fc9305a53ff6a1a42b280c19c5227acd0f158fb20836832c972143b53",
+        "callCount": 29,
+        "status": "completed-offline-source-comparison"
+      },
+      "postexit_clock_counts": {
+        "emissions_checked": 1,
+        "consumed_lookahead_ns_min": 2518843,
+        "consumed_lookahead_ns_max": 2518843,
+        "maximum_consumed_gap_ns": 5017000
+      }
+    }
+  },
+  "nominal_gate_metadata": {
+    "current120x8-nominal": {
+      "source_span_s": 20.000839106,
+      "original_support_before_first_provider_loss": 61,
+      "original_support_at_or_after_loss": 35,
+      "selected_gate_emissions": {
+        "68": {
+          "selected_ordinal": 68,
+          "original_source_index": 136,
+          "elapsed_source_s": 6.800471755,
+          "provider_state": "lost",
+          "provider_reason": "unexpected-support_lost",
+          "current": 31,
+          "persistent": 28,
+          "bbox_area_ratio": 0.5400755598796346,
+          "source_support_lost": true,
+          "graph_before_associated_ids": 22,
+          "graph_after_associated_ids": 22,
+          "optimizer_finish": {
+            "converged": true,
+            "iterations": 6,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": true
+          }
+        }
+      },
+      "candidate_source_span_s": null
+    },
+    "current120x16-nominal": {
+      "source_span_s": 20.000839106,
+      "original_support_before_first_provider_loss": 61,
+      "original_support_at_or_after_loss": 35,
+      "selected_gate_emissions": {
+        "68": {
+          "selected_ordinal": 68,
+          "original_source_index": 136,
+          "elapsed_source_s": 6.800471755,
+          "provider_state": "lost",
+          "provider_reason": "unexpected-support_lost",
+          "current": 31,
+          "persistent": 28,
+          "bbox_area_ratio": 0.5400755598796346,
+          "source_support_lost": true,
+          "graph_before_associated_ids": 22,
+          "graph_after_associated_ids": 22,
+          "optimizer_finish": {
+            "converged": true,
+            "iterations": 6,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": true
+          }
+        }
+      },
+      "candidate_source_span_s": null
+    },
+    "prospective240x8-nominal": {
+      "source_span_s": 20.000839106,
+      "original_support_before_first_provider_loss": 66,
+      "original_support_at_or_after_loss": 108,
+      "selected_gate_emissions": {
+        "65": {
+          "selected_ordinal": 65,
+          "original_source_index": 130,
+          "elapsed_source_s": 6.500332685,
+          "provider_state": "conditional",
+          "provider_reason": "experimental-current-source-candidate",
+          "current": 58,
+          "persistent": 58,
+          "bbox_area_ratio": 0.5419111061159515,
+          "source_support_lost": false,
+          "graph_before_associated_ids": 50,
+          "graph_after_associated_ids": 50,
+          "optimizer_finish": {
+            "converged": true,
+            "iterations": 5,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": true
+          }
+        },
+        "67": {
+          "selected_ordinal": 67,
+          "original_source_index": 134,
+          "elapsed_source_s": 6.700362755,
+          "provider_state": "conditional",
+          "provider_reason": "experimental-current-source-candidate",
+          "current": 48,
+          "persistent": 48,
+          "bbox_area_ratio": 0.3891463175674673,
+          "source_support_lost": false,
+          "graph_before_associated_ids": 41,
+          "graph_after_associated_ids": 41,
+          "optimizer_finish": {
+            "converged": true,
+            "iterations": 4,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": true
+          }
+        },
+        "68": {
+          "selected_ordinal": 68,
+          "original_source_index": 136,
+          "elapsed_source_s": 6.800471755,
+          "provider_state": "lost",
+          "provider_reason": "optimizer-not-converged",
+          "current": 55,
+          "persistent": 46,
+          "bbox_area_ratio": 0.4145726946063604,
+          "source_support_lost": false,
+          "graph_before_associated_ids": 39,
+          "graph_after_associated_ids": 39,
+          "optimizer_finish": {
+            "converged": false,
+            "iterations": 8,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": false
+          }
+        }
+      },
+      "candidate_source_span_s": 0.2000300699999995
+    },
+    "prospective240x16-nominal": {
+      "source_span_s": 20.000839106,
+      "original_support_before_first_provider_loss": 72,
+      "original_support_at_or_after_loss": 102,
+      "selected_gate_emissions": {
+        "63": {
+          "selected_ordinal": 63,
+          "original_source_index": 126,
+          "elapsed_source_s": 6.300326685,
+          "provider_state": "conditional",
+          "provider_reason": "experimental-current-source-candidate",
+          "current": 57,
+          "persistent": 56,
+          "bbox_area_ratio": 0.46561303333820936,
+          "source_support_lost": false,
+          "graph_before_associated_ids": 52,
+          "graph_after_associated_ids": 52,
+          "optimizer_finish": {
+            "converged": true,
+            "iterations": 5,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": true
+          }
+        },
+        "73": {
+          "selected_ordinal": 73,
+          "original_source_index": 146,
+          "elapsed_source_s": 7.300194457,
+          "provider_state": "conditional",
+          "provider_reason": "experimental-current-source-candidate",
+          "current": 58,
+          "persistent": 58,
+          "bbox_area_ratio": 0.43784522745419435,
+          "source_support_lost": false,
+          "graph_before_associated_ids": 49,
+          "graph_after_associated_ids": 49,
+          "optimizer_finish": {
+            "converged": true,
+            "iterations": 8,
+            "reason_bytes": 0,
+            "reason_truncated": false,
+            "rejected_iterations": 0,
+            "source_reason": "",
+            "terminated": true
+          }
+        },
+        "74": {
+          "selected_ordinal": 74,
+          "original_source_index": 148,
+          "elapsed_source_s": 7.400197457,
+          "provider_state": "lost",
+          "provider_reason": "optimizer-not-converged",
+          "current": 49,
+          "persistent": 47,
+          "bbox_area_ratio": 0.44459415747936304,
+          "source_support_lost": false,
+          "graph_before_associated_ids": 40,
+          "graph_after_associated_ids": 40,
+          "optimizer_finish": {
+            "converged": false,
+            "iterations": 10,
+            "reason_bytes": 58,
+            "reason_truncated": false,
+            "rejected_iterations": 7,
+            "source_reason": "Solver did not converge and reached maximum damping lambda",
+            "terminated": true
+          }
+        }
+      },
+      "candidate_source_span_s": 0.999867772
+    }
+  },
+  "prefix_comparisons": {
+    "current120x8": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    },
+    "current120x16": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    },
+    "prospective240x8": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    },
+    "prospective240x16": {
+      "status": "completed",
+      "expected_prefix": 101,
+      "matched": 101,
+      "first_difference_index": null,
+      "passed": true,
+      "excluded_fields": [
+        "emissionSteadyNs",
+        "emission_steady_ns",
+        "receiptSteadyNs",
+        "receipt_steady_ns"
+      ],
+      "input_and_source_clock_pose_graph_solver_candidates_compared": true
+    }
+  },
+  "factor_comparisons": {
+    "nominal-source-all-cells": true,
+    "nominal-current120-exact-input-across-budgets": true,
+    "nominal-current120-exact-frontend-across-budgets": true,
+    "nominal-prospective240-exact-input-across-budgets": true,
+    "nominal-prospective240-exact-frontend-across-budgets": true,
+    "prefix-source-all-cells": true,
+    "prefix-current120-exact-input-across-budgets": true,
+    "prefix-current120-exact-frontend-across-budgets": true,
+    "prefix-prospective240-exact-input-across-budgets": true,
+    "prefix-prospective240-exact-frontend-across-budgets": true,
+    "empty-source-all-cells": true,
+    "empty-current120-exact-input-across-budgets": true,
+    "empty-current120-exact-frontend-across-budgets": true,
+    "empty-prospective240-exact-input-across-budgets": true,
+    "empty-prospective240-exact-frontend-across-budgets": true,
+    "frozen-source-all-cells": true,
+    "frozen-current120-exact-input-across-budgets": true,
+    "frozen-current120-exact-frontend-across-budgets": true,
+    "frozen-prospective240-exact-input-across-budgets": true,
+    "frozen-prospective240-exact-frontend-across-budgets": true
+  },
+  "native_qualified_positions": 0,
+  "live_latency_qualified": false,
+  "ground_truth_read": false,
+  "contention": "PhysicalCPU0/TrackingCPU1/O3compilerCPU3 concurrent per parent; no isolated latency or hardware claim",
+  "external_artifacts": [
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-nominal/abi-tape.jsonl",
+      "bytes": 1730750,
+      "sha256": "89337d3063b9e74301fc89d458550c5de65195548e15cfed18e356cdf6b57a80"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-nominal/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-nominal/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-nominal/raw.jsonl",
+      "bytes": 2875704,
+      "sha256": "50db64e7e858a6eaac4eef8b0678e18484bcd11cecde7d499302bad942cb600b"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-nominal/summary.json",
+      "bytes": 2600,
+      "sha256": "68b6c7a44e77efe6b8d2131908d32c317653a3ff99c917f19948cd0eacc332f8"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-prefix/abi-tape.jsonl",
+      "bytes": 875072,
+      "sha256": "4974ab63092d69fcfb6ba5dd2ff12fdb24f9efe1fc624720fd3ab5ab078e2b2d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-prefix/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-prefix/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-prefix/raw.jsonl",
+      "bytes": 1460193,
+      "sha256": "385bcaa32ddd985d3660236da112c9ff624893f5a61e33cfc5eaef79e4485783"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-prefix/summary.json",
+      "bytes": 2588,
+      "sha256": "4ccae4380c2bf0e1cb54276bc8440f00b96078bcc39cca38b05b713d204a39de"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-empty/abi-tape.jsonl",
+      "bytes": 8510,
+      "sha256": "d53d4bfa0b39c5bd38cd0a061fe22e8d1a6b2a699d443e64adb63a4ed5541da3"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-empty/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-empty/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-empty/raw.jsonl",
+      "bytes": 3119,
+      "sha256": "c967790863e6310e142b2d1ea05af9ffaec68707fb6ca14044a741b053171403"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-empty/summary.json",
+      "bytes": 2214,
+      "sha256": "87b7ed9bb5be3aa51649b78e802ec57f9c7a719fa0406dbb31b1fc323667c329"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-frozen/abi-tape.jsonl",
+      "bytes": 15922,
+      "sha256": "a5917265e55d0f9a0b93b32328cf35c2360db5d524a9700c8537e6ce049f6c12"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-frozen/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-frozen/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-frozen/raw.jsonl",
+      "bytes": 12965,
+      "sha256": "d062ea54cfe3d1fdf44bc854963551d91ee5bcf7f74dc515379f547b19a29477"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x8-frozen/summary.json",
+      "bytes": 2335,
+      "sha256": "e5fd7571b6333b95d899bbb7e96fb3edb99c8489839d2eeb92eb2ad291025182"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-nominal/abi-tape.jsonl",
+      "bytes": 1735147,
+      "sha256": "61aa57c211a46187be1ad878a10c47b33da7fba8c33a76feafd46cc360e9f706"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-nominal/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-nominal/raw.jsonl",
+      "bytes": 2883618,
+      "sha256": "7fbcd22e3da23caeca3cbae144ab73fc54a0873d504b4f345cf9ea9fefb8d850"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-nominal/summary.json",
+      "bytes": 2602,
+      "sha256": "7238ddf6329b5ae4c80356b15b99640a38396370d09f96d0c32a316a54132ac9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-prefix/abi-tape.jsonl",
+      "bytes": 877276,
+      "sha256": "ad5af720a76c9a5629843e497aa1c444fb653c702ef06ae48e33a917e94503ce"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-prefix/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-prefix/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-prefix/raw.jsonl",
+      "bytes": 1466180,
+      "sha256": "9d08ac16966fba6156a6b90c2163678f9e505cb51fe4a20bc3476b02ec4c06c1"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-prefix/summary.json",
+      "bytes": 2590,
+      "sha256": "86d3eea57249051f59deb0b4eda97f46ef551aec8e74495e97b5b265a5a2874d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-empty/abi-tape.jsonl",
+      "bytes": 8518,
+      "sha256": "d2902b24230220045019d59221b165c9c7fe9e34bf6388d522dbea1b442c1cca"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-empty/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-empty/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-empty/raw.jsonl",
+      "bytes": 3119,
+      "sha256": "c967790863e6310e142b2d1ea05af9ffaec68707fb6ca14044a741b053171403"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-empty/summary.json",
+      "bytes": 2217,
+      "sha256": "9f74eb05ea51919ec035a78fea7c8812bab6bffc8597f12d95cb3d030b8dff4d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-frozen/abi-tape.jsonl",
+      "bytes": 15952,
+      "sha256": "ae0cb5bae33efe42f6c64ba49308b3efcff92281bb086495e6608248d11a5e3e"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-frozen/provided-calibration.json",
+      "bytes": 2687,
+      "sha256": "afbfafd63cf4f71a272d0749ceb7f47b52781b81da90eb8a063c794bb8b69081"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-frozen/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-frozen/raw.jsonl",
+      "bytes": 12967,
+      "sha256": "8ef3e414857f871c707eacda98d30cc40d49fd114c41020a6315470601f9e8ef"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/current120x16-frozen/summary.json",
+      "bytes": 2337,
+      "sha256": "e1eb87b90237990c5272a668612a0a9918f3bc05de1e3ae32815a671aed622b6"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-nominal/abi-tape.jsonl",
+      "bytes": 1953412,
+      "sha256": "1e845840e6fee26ed0d33ff0f62ca6f2fe1e6ceee307edaa20dda0655ceb1e96"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-nominal/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-nominal/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-nominal/raw.jsonl",
+      "bytes": 3651855,
+      "sha256": "2e1b458eb3a37045f2effba4ea0fb240dd7abf6f03dfd0ef004ed146b9ca6a7e"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-nominal/summary.json",
+      "bytes": 2584,
+      "sha256": "e8f25c01408399e2e6f0f94bbda824c6c1e0e05a69dce4a566bd729dd35ab337"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-prefix/abi-tape.jsonl",
+      "bytes": 987872,
+      "sha256": "2f775b89cac594a4c1ede47e620af29e40608304c93e8c65de6336b13b8c4353"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-prefix/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-prefix/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-prefix/raw.jsonl",
+      "bytes": 1892288,
+      "sha256": "e3a638430f2b6e24c6a1d9f18ae717519be8dc911932fd34bd463000dc0b0193"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-prefix/summary.json",
+      "bytes": 2571,
+      "sha256": "1d6c1692dd8acd97fd7ebc36201c6172ba4d3493c9133b5ad7eb04ace4a4905a"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-empty/abi-tape.jsonl",
+      "bytes": 8537,
+      "sha256": "50116e04b85d6953447094c6d8c4071d5e575e2c7cb5e4f37acf78973d062cf3"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-empty/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-empty/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-empty/raw.jsonl",
+      "bytes": 3123,
+      "sha256": "d47376eeca0b36e07dc2d4b7cde8c44795f2bbf58f8e350c1f1093491a9e71c0"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-empty/summary.json",
+      "bytes": 2223,
+      "sha256": "626c9e2df361bbde6ed40407618945ac5f7ada8f3ba1ccc91074109fdfdc3909"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-frozen/abi-tape.jsonl",
+      "bytes": 16037,
+      "sha256": "fe9753e9ae9c28d0d8b8ed76e4a303febbcfff6f66cd8282dd8796804084ddd4"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-frozen/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-frozen/provided-config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-frozen/raw.jsonl",
+      "bytes": 12981,
+      "sha256": "145b3d3439ddd50ca36ae2ae3aa7bf81e199621e5573d00a365262561cac2245"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x8-frozen/summary.json",
+      "bytes": 2343,
+      "sha256": "dfaa3eb65482029dc6f539f8ed905ce4c9790907d4c398152c0200c61d8138d7"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-nominal/abi-tape.jsonl",
+      "bytes": 1957809,
+      "sha256": "853944dd36c2a86a5ad205ddbecc584a6ad46449552976ec7cf93d779045f095"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-nominal/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-nominal/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-nominal/raw.jsonl",
+      "bytes": 3681753,
+      "sha256": "b1337c5687f7a9adcddc6b1543f24998964ddaa09f901b39a095ed3aa7339fd5"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-nominal/summary.json",
+      "bytes": 2590,
+      "sha256": "c75137da2bd2fb262292a4c317e5c335b79a5e3bed59c3d08bf1087d1cf0f5ee"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-prefix/abi-tape.jsonl",
+      "bytes": 990076,
+      "sha256": "ac6aa34aa013401d35ca76325ad1f8365b63086227830e372d2e0f89d87fe3dd"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-prefix/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-prefix/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-prefix/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-prefix/raw.jsonl",
+      "bytes": 1921272,
+      "sha256": "e2f263abcda779acdaacdfa034bb53cfdd49fd548c09d903fa6999df4c00ab6e"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-prefix/summary.json",
+      "bytes": 2576,
+      "sha256": "4a4657710c5d157d164c03bcb84d2c2d912e18d9f0939610d8f2ee5a2634547d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-empty/abi-tape.jsonl",
+      "bytes": 8545,
+      "sha256": "dd1381ba7eed0de81c3be8d5822a3a7875fed488d480d2cb8c94421bc3f9cbd5"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-empty/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-empty/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-empty/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-empty/raw.jsonl",
+      "bytes": 3123,
+      "sha256": "d47376eeca0b36e07dc2d4b7cde8c44795f2bbf58f8e350c1f1093491a9e71c0"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-empty/summary.json",
+      "bytes": 2224,
+      "sha256": "3e4d5edb3a61806db9fa9f59abede6cc18865b91acbc3c10467326b76263f42d"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-frozen/abi-tape.jsonl",
+      "bytes": 16067,
+      "sha256": "bab8615fc9305a53ff6a1a42b280c19c5227acd0f158fb20836832c972143b53"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-frozen/producer.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-frozen/provided-calibration.json",
+      "bytes": 2686,
+      "sha256": "95a44e424ad8e6447df687a6cdcdd1d074d96e4e58548ffdd9745e372ed68ddf"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-frozen/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-frozen/raw.jsonl",
+      "bytes": 12983,
+      "sha256": "12e587b6037506b52f0f39c9f5c3c1cd6da461c2f622de709fe94f60124d0622"
+    },
+    {
+      "path": "/tmp/walkthu-native-tracking-resolution-external/run-95c546ee-b63f-4d3d-a08f-ea79088ff83a/prospective240x16-frozen/summary.json",
+      "bytes": 2345,
+      "sha256": "27c3e0ddfc3bd73db4fe3fda92e400331cec350832eb5c886fa5cc39d781ef83"
+    }
+  ],
+  "raw_rows_in_git": false,
+  "completed_transactions": 1220,
+  "finite_emissions": 1212,
+  "source_rejections": 8,
+  "conditional_candidate_records": 28,
+  "nominal_candidate_records": 14,
+  "independent_prefix_candidate_records": 14,
+  "new_run_disk_bytes": 31423847,
+  "post_only_processing_wall_s": 6.749166889989283
+}

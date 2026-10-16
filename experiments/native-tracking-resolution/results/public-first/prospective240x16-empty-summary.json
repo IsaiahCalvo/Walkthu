@@ -1,0 +1,71 @@
+{
+  "method": "prospective240x16",
+  "case": "empty",
+  "status": "completed-offline-source-comparison",
+  "expected": 1,
+  "processed": 1,
+  "emitted": 0,
+  "missingAfterTerminal": 0,
+  "frontendStates": {
+    "unknown": 1
+  },
+  "frontendReasons": {
+    "insufficient-seed-features": 1
+  },
+  "providerStates": {
+    "lost": 1
+  },
+  "providerReasons": {
+    "source-failure-reset-required": 1
+  },
+  "candidates": 0,
+  "firstCandidateIndex": null,
+  "lastCandidateIndex": null,
+  "sourceRejected": 1,
+  "originalSupport": 0,
+  "graphBeforeNonempty": 0,
+  "graphAfterNonempty": 0,
+  "maximumBeforeAssociatedIds": 0,
+  "maximumAfterAssociatedIds": 0,
+  "optimizerAttempted": 0,
+  "optimizerConverged": 0,
+  "observedPackets": 0,
+  "maximumCurrentObservations": 0,
+  "topupEvents": 0,
+  "topupDetectionsAdded": 0,
+  "firstLostIndex": 0,
+  "maximumKernelCallWallMs": 42.3974740000001,
+  "nativeQualifiedPositions": 0,
+  "groundTruthRead": false,
+  "liveLatencyQualified": false,
+  "selectedSourceIndices": "0,2,...; authored10Hz receipt-envelope NOT observedAndroiddelivery",
+  "resolution": [
+    240,
+    240
+  ],
+  "resolutionProfile": "prospective240",
+  "maximumOptimizerAttempts": 16,
+  "sampler": "native-floor-nearest-center-full512square; nonintegerKcontinuous-grid-approximation",
+  "configurationSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "frontendDigest": "bed0e893905f29417bd910bb5dccf2f79f8d5fcfc32b2869b214782bd737dbd0",
+  "sourceDigest": "93bf458409ce09b0ff9e45ed99961fa9ebb17b19c2b394dc7b0de726183354d0",
+  "inputDigest": "9d25b84217b587c34c6032b2f4c9ea92ccbdadffea5597f882be3a0d0670b1ea",
+  "rawBytes": 3123,
+  "sourceSpanS": 0,
+  "rawSha256": "d47376eeca0b36e07dc2d4b7cde8c44795f2bbf58f8e350c1f1093491a9e71c0",
+  "hostRetirement": {
+    "beforeState": "poisoned",
+    "afterState": "poisoned",
+    "reason": "source-failure-reset-required",
+    "activeFinished": false,
+    "poisonedAbiReentry": false,
+    "workerTerminationRequired": true,
+    "nativeQualified": false
+  },
+  "abiTape": {
+    "bytes": 8545,
+    "sha256": "dd1381ba7eed0de81c3be8d5822a3a7875fed488d480d2cb8c94421bc3f9cbd5",
+    "callCount": 7,
+    "status": "completed-offline-source-comparison"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "status": "prepared-runtime-input-only-no-estimator-execution",
+  "source_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+  "variant_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "modified_field": "config.vio_max_iterations",
+  "original_value": 7,
+  "variant_value": 15,
+  "original_maximum_attempts": 8,
+  "variant_maximum_attempts": 16,
+  "inclusive_loop": "it starts0; outer and inner it<=config.vio_max_iterations; accepted/rejected incrementit",
+  "all_other_config_bytes_unchanged": true,
+  "convergence_criteria_changed": false,
+  "provider_gates_changed": false,
+  "module_sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+  "physical_accuracy": null,
+  "live_qualification": false
+}
