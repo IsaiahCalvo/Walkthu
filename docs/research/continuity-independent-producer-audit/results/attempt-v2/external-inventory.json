@@ -1,0 +1,18 @@
+{
+  "/tmp/walkthu-continuity-independent-producer-controls-v2/receipt.json": {
+    "sha256": "aa6606affbae04cc182eca5ef3a57d03ee625f325527c324f7e200678cde5c10",
+    "bytes": 5655
+  },
+  "/tmp/walkthu-continuity-independent-producer-controls-v2/run-header-only.log": {
+    "sha256": "bc77dbec76fd349993251bbe739fa5edddc1535216b5b179b7aa22d0f464db30",
+    "bytes": 209
+  },
+  "/tmp/walkthu-continuity-independent-producer-controls-v2/header-scope-controls": {
+    "sha256": "0b1d908350e16d76b8606e8fc51220c09c85234cc631340e29945ad3354646e5",
+    "bytes": 162248
+  },
+  "/tmp/walkthu-continuity-independent-producer-controls-v2/compile-header-only.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "walkthu-independent-continuity-source-controls-v1",
+  "status": "passed-header-and-static-source-controls-only",
+  "commands": [
+    {
+      "name": "compile-header-only",
+      "command": [
+        "/usr/bin/g++",
+        "-std=c++17",
+        "-O0",
+        "-g0",
+        "-UNDEBUG",
+        "-Wall",
+        "-Wextra",
+        "-pedantic",
+        "/workspace/scratch/continuity-independent-producer-audit/docs/research/continuity-independent-producer-audit/header_scope_controls.cc",
+        "-o",
+        "/tmp/walkthu-continuity-independent-producer-controls-v2/header-scope-controls"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 25,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 332758,
+      "process_group": 332758,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "artifacts_after": {
+        "bytes": 166586,
+        "files": 3
+      },
+      "wall_s": 7.2741288429824635
+    },
+    {
+      "name": "run-header-only",
+      "command": [
+        "/tmp/walkthu-continuity-independent-producer-controls-v2/header-scope-controls"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 20,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 332825,
+      "process_group": 332825,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "bc77dbec76fd349993251bbe739fa5edddc1535216b5b179b7aa22d0f464db30",
+      "artifacts_after": {
+        "bytes": 167445,
+        "files": 4
+      },
+      "wall_s": 0.6704597989737522
+    }
+  ],
+  "whole_cap_s": 90,
+  "cpu_affinity": [
+    2
+  ],
+  "shared_host_contention": true,
+  "performance_qualification": false,
+  "estimator_SDK_or_WASM_execution": false,
+  "data_or_GT_read": false,
+  "native_qualified_positions": 0,
+  "source_pins": {
+    "/workspace/scratch/continuity-independent-producer-audit/docs/research/continuity-independent-producer-audit/header_scope_controls.cc": "438b176252ed14ef6934e43fee6b7c671bb25123649030bb3c8a5302146564aa",
+    "/workspace/scratch/continuity-independent-producer-audit/docs/research/continuity-independent-producer-audit/run_controls.py": "55f3647d8fa4d70e82e093f8b9c12fe7444c4ed3200d77a231f358a49c030099",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-geometric-residual-observer/negative-replay/owned_runner.py": "8628224d4478f0c6f5e3812ebe5ee34ad020240691e11ac9016fa72ea4784b48",
+    "/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port/sqrt_keypoint_vio.cpp": "60054bc337f11278a7b2903f0370145533b106e9474248e3c105e8be76a597c4",
+    "/workspace/scratch/basalt-geometric-residual-observer-external/mono-quality-backend-v1/port/reactor.cpp": "62b7acd09c8b849f472b08fc6818b089f3129807626397146d7ba018cdc8d0f3",
+    "/workspace/scratch/basalt-vio-incremental-external/port/include/basalt/vi_estimator/sqrt_keypoint_vio.h": "dba7d5863d2acc9b3649bfdf3798e3c332012331f1001d53e8fd06f91fe916e6",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/core.h": "59b5c73b3d5bb41f7b02314a0c9703c3ca59aaffaeac372ccedb1beb9d6e5fcd",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/snapshot.h": "03a2be717486fa26fe49fc944a6bb0a8392739395ef51e574b97d6419b753db3",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/continuity_collector.h": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/prepare.py": "be283b7d04bb9e20202b3b67bf4b95e73af23ff71c84ca56b5526e75d1c933a0",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/protocol.md": "00e53d89ed9453d18e6a6b7eb6d2f12b05e0d7735789fd89018859f8423d6290",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/reactor.cpp": "4de3bb35710c65af284728b9f25164a5a008cefb48a99fef3c3f3fccff2a84e7",
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/include/basalt/vi_estimator/sqrt_keypoint_vio.h": "bd23bb4096433615ef08b977a7fbbf782e22f3f035e2edeec7be100e3e915728",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/utils/imu_types.h": "203c788497ecb69c2e396a6cac8223ec06705702d1967fde9dbf496c8f2d8cbb",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/landmark_database.h": "9f25d3b004d20226839a9520f0958c99be62a0173d3bf5c2ac8da77607537b84"
+  },
+  "wall_s_lower_bound": 8.724701881001238,
+  "static_source_checks": {
+    "whole_observed_source_restored": true,
+    "observed_addition_blocks": 8,
+    "whole_original_wrapper_restored": true,
+    "wrapper_addition_blocks": 5,
+    "nested_worker_only_header_addition": true,
+    "producer_module_built_by_this_check": false
+  },
+  "controls": {
+    "authored_actual_header_assertions": 25,
+    "private_cache_and_history_omissions_demonstrated": true,
+    "world_event_time_not_recorded_demonstrated": true,
+    "estimator_or_WASM_executed": false,
+    "hardware_qualified": false
+  },
+  "selected_source_unchanged": true,
+  "no_child_running": true,
+  "within_budget": true
+}

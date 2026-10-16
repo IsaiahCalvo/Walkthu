@@ -1,0 +1,60 @@
+{
+  "schema": "walkthu-basalt-continuity-independent-producer-source-review-v1",
+  "status": "accepted-narrow-source-contract-only",
+  "producer_commit": "302f5308b3307920527813e94314006ed08fa0e8",
+  "source_evidence_sha256": "05c201546edef845e5b84af98a64c0e206ddb75c6b4a44477f077aac3b04fd6e",
+  "source_only": true,
+  "actual_compiled_artifact_admission_granted": false,
+  "actual_1202_replay_or_consumer_evaluated": false,
+  "reachable_composed_path_blockers_found": [],
+  "falsifiable_limits": [
+    {
+      "id": "private-state-scope",
+      "scope": "logical public getter-selected trial state only",
+      "actual_header_counterexample_passed": true,
+      "full_private_solver_state_equality": null,
+      "full_frame_rollback": false
+    },
+    {
+      "id": "world-event-target",
+      "actual_core_accepts_authored_event2_target200_then_firstframe100": true,
+      "real_fixed_source_hook_same_first_frame": true,
+      "optional_hardening_patch_applied": false
+    },
+    {
+      "id": "continuity-not-geometry",
+      "certificate_alone_validates_all_geometry": false,
+      "separate_complete_geometry_and_positive_gates_required": true
+    }
+  ],
+  "actual_control_attempts": [
+    {
+      "status": "failed",
+      "wall_s_post_receipt_lower_bound": 8.860924636974232,
+      "child_exit_code": 0,
+      "authored_header_assertions_printed": 25,
+      "timed_out_flag": true,
+      "reason": "five-second allowance minus five-second cleanup reserve left no execution allowance; not a real elapsed-five-second overrun",
+      "no_child_running": true
+    },
+    {
+      "status": "passed-header-and-static-source-controls-only",
+      "wall_s_post_receipt_lower_bound": 8.72568709900952,
+      "whole_cap_s": 90,
+      "runtime_allowance_s": 20,
+      "authored_actual_header_assertions": 25,
+      "compiler_exit_code": 0,
+      "control_exit_code": 0,
+      "no_child_running": true,
+      "whole_source_strip_checks_passed": true
+    }
+  ],
+  "harness_interfaces": "authored state/pose/database stubs; actual snapshot.h and core.h included; no Eigen/JSON/estimator/WASM/Android",
+  "selected_sources_unchanged_during_controls": true,
+  "old_failed_builds_relabelled": false,
+  "root_or_producer_or_consumer_files_modified": false,
+  "independent_hardware_or_heldout_validation": false,
+  "same_world_recovery_qualified": false,
+  "physical_accuracy": null,
+  "native_qualified_positions": 0
+}

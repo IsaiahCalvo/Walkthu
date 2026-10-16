@@ -1,0 +1,66 @@
+{
+  "schema": "walkthu-independent-continuity-producer-source-publication-v1",
+  "scope": "source-plus-small-authored-header-controls-only",
+  "files": {
+    "docs/research/continuity-independent-producer-audit/header_scope_controls.cc": {
+      "sha256": "438b176252ed14ef6934e43fee6b7c671bb25123649030bb3c8a5302146564aa",
+      "bytes": 6181
+    },
+    "docs/research/continuity-independent-producer-audit/source-evidence.json": {
+      "sha256": "05c201546edef845e5b84af98a64c0e206ddb75c6b4a44477f077aac3b04fd6e",
+      "bytes": 10723
+    },
+    "docs/research/continuity-independent-producer-audit/run_controls.py": {
+      "sha256": "55f3647d8fa4d70e82e093f8b9c12fe7444c4ed3200d77a231f358a49c030099",
+      "bytes": 5632
+    },
+    "docs/research/continuity-independent-producer-audit/README.md": {
+      "sha256": "0e85c88c474179a194f84003abc26aef4226f9254c594400d7a75dd45b2e640e",
+      "bytes": 8594
+    },
+    "docs/research/continuity-independent-producer-audit/audit.json": {
+      "sha256": "df035d18d2e17e86be1e041c6f06c4202ef1370f656be4d14bd58d55cd327a1c",
+      "bytes": 2409
+    },
+    "docs/research/continuity-independent-producer-audit/optional-world-target-hardening.patch": {
+      "sha256": "8465df3e5fd3ddf0c71393e8bf17929349bfa06fe09c291f5e8d148a4927b96f",
+      "bytes": 1225
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v2/run-header-only.log": {
+      "sha256": "bc77dbec76fd349993251bbe739fa5edddc1535216b5b179b7aa22d0f464db30",
+      "bytes": 209
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v2/receipt.json": {
+      "sha256": "aa6606affbae04cc182eca5ef3a57d03ee625f325527c324f7e200678cde5c10",
+      "bytes": 5655
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v2/compile-header-only.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v2/external-inventory.json": {
+      "sha256": "f070a8548d11f01769a3d571c41d5a68851ab4eade8862c4a3996f9dee580f08",
+      "bytes": 756
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v1/run-header-only.log": {
+      "sha256": "bc77dbec76fd349993251bbe739fa5edddc1535216b5b179b7aa22d0f464db30",
+      "bytes": 209
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v1/runner-before-cap-correction.py": {
+      "sha256": "6cdac4304efed4dd1a983252ea8e2e4bff996867c42957d7c7c111f7eb639d4f",
+      "bytes": 5631
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v1/receipt.json": {
+      "sha256": "17657e2ac06382d508ab0b43c3ec0c35124692f4c8758a5a8f45073a180330f2",
+      "bytes": 5567
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v1/compile-header-only.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/research/continuity-independent-producer-audit/results/attempt-v1/external-inventory.json": {
+      "sha256": "ec9ba887305e64c85896e225fa0a7dbad1f3d811006c9019097c7f27c70110a5",
+      "bytes": 957
+    }
+  }
+}

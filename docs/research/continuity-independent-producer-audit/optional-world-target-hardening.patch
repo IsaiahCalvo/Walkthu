@@ -1,0 +1,25 @@
+--- current-source/core.h
++++ proposed-future-source/core.h
+@@ -16,6 +16,7 @@
+   uint64_t generation = 0, source_generation = 0, initialization_count = 0, world_establishment_count = 0;
+   bool broken = false, retired = false;
+   int64_t last_target = -1;
++  int64_t world_establishment_target = -1;
+   Frame frame;
+   explicit Engine(uint64_t actual_generation) : generation(actual_generation) {
+     if (!generation) broken = true;
+@@ -31,11 +32,13 @@
+     }
+     if (event == 2) {
+       if (initialization_count != 1 || ++world_establishment_count != 1 || frame.sequence || target < 0) broken = true;
++      else world_establishment_target = target;
+       return;
+     }
+     if (event == 3) {
+       if (initialization_count != 1 || world_establishment_count != 1 ||
+-          target <= last_target || (frame.sequence && !frame.ended) ||
++          target <= last_target || (!frame.sequence && target != world_establishment_target) ||
++          (frame.sequence && !frame.ended) ||
+           frame.sequence == std::numeric_limits<uint64_t>::max()) { broken = true; return; }
+       const uint64_t next = frame.sequence + 1;
+       frame = Frame{}; frame.sequence = next; frame.target = target; frame.complete = true;
