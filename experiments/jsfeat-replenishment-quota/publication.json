@@ -1,0 +1,55 @@
+{
+  "status": "actual4-authored-controls-pass-no-public-qualification",
+  "files": [
+    {
+      "path": "experiments/jsfeat-replenishment-quota/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/protocol.md",
+      "bytes": 3798,
+      "sha256": "e242c6bccfa3e436e3459a09484a9612bd706994d6eed02f35c0d4963d803569"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/focused/aggregate.json",
+      "bytes": 941,
+      "sha256": "553c1b833933cf7b05113478344f6a4953ab5a9ddc338ce9d25926115b79051e"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/focused/receipt.json",
+      "bytes": 6285,
+      "sha256": "5a3200f0ce4999e1f255fe526ca65cda38cefc8d9a85b31c12020b8d7e3c1a95"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results/focused/tests.log",
+      "bytes": 569,
+      "sha256": "f62e0190200646e40a854fd72e831bdb7890ba1705735894b42850b833f58bdd"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/results.md",
+      "bytes": 2584,
+      "sha256": "5be3f30f803f3a84fd09290ed537dc5a3faa54c0e7833e62488433df614cb3f5"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/source-freeze.json",
+      "bytes": 2782,
+      "sha256": "6b783fdc5b9ad3c86bc3f83fc1b6c9d335840b37aff99c95e042317d8bcd53ee"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/source-review.md",
+      "bytes": 2780,
+      "sha256": "d06629dec7e2025ca98b6f9663bf16983a2df931391ca990a21ec654f376c482"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/tracker.mjs",
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/tracker.test.mjs",
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    }
+  ]
+}

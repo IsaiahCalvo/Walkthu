@@ -1,0 +1,35 @@
+{
+  "status": "passed-authored-pixel-controls",
+  "tests": 4,
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "whole_elapsed_s": 13.599559077993035,
+  "test_reported_duration_ms": 9450.004586,
+  "affinity": [
+    2
+  ],
+  "source_inputs_unchanged": 15,
+  "carried_tracks": 31,
+  "legacy_future_pool": 80,
+  "candidate_future_pool": 60,
+  "authored_counterexample": {
+    "baseline_survives": true,
+    "legacy80_ratio_loss": true,
+    "quota60_survives": true,
+    "quota_preserves_all31_existing_feature_ids": true,
+    "pixel_bbox_at_least_original_0_05": true,
+    "LMDB_maturity_tested": false,
+    "provider_eligibility_tested": false
+  },
+  "public_replay_executed": false,
+  "prior_ordinal158_cause_established": false,
+  "default_tracker_changed": false,
+  "assets_changed": false,
+  "native_qualified_positions": 0,
+  "cleanup": {
+    "remaining_owned_children": [],
+    "unknown_proc_entries": 0,
+    "fresh_subreaper": true
+  }
+}
