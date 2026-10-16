@@ -1,0 +1,128 @@
+{
+  "protocol": "walkthu-independent-continuity-closure-plan/v1",
+  "preparedOnly": true,
+  "cpu": 4,
+  "wholeCapSeconds": 180,
+  "reviewCapSeconds": 120,
+  "pythonAddressSpaceBytes": 536870912,
+  "handoff": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-sealed-handoff-b892d247.json",
+    "bytes": 6360,
+    "sha256": "41bc450b6348f689c4f13e9fe01f6ac065e33ec5ab784a304158ff4c6b411694"
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py",
+      "bytes": 20686,
+      "sha256": "1e8c731932a101a29ee049a89424c4ed4bdcdae7cb887d14d5e692ce225be96c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/test_review.py",
+      "bytes": 3643,
+      "sha256": "56152f3e2c80b00245f5933043c6700c8a39ed63549d86b8d09fdde480360a79"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/docs/research/continuity-compiled-review/README.md",
+      "bytes": 3117,
+      "sha256": "9292dd27cc046b4b8032015a2957ef1204488f9e1f70bd4dba0e5084e3d3b7c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/run.py",
+      "bytes": 5523,
+      "sha256": "503b9fb30745fca971b9305d42e26f7b457df0429ba52fa4a82d7ca8527a9399"
+    }
+  ],
+  "metadata": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/sdk-verify.txt",
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/adapter.ts",
+      "bytes": 6190,
+      "sha256": "64fc993bd100ee749d8b85dfd020083ca3413b28c2d85bd163942a20db11f59e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/seal_binding.py",
+      "bytes": 6431,
+      "sha256": "999c95f0480d8950436b340441240429ac870f158ed280d4d291b45b0470a9f2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-certified-continuity/analysis/source-plan.json",
+      "bytes": 5279,
+      "sha256": "f06fddc53bf1105f0854d90301fe60ab860662c22f439b700c1a92b072fc035b"
+    }
+  ],
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "controls": 13,
+  "rawTapesHashOnly": true,
+  "noGT": true,
+  "noEstimator": true,
+  "inheritedKnownAliases": {
+    "/usr/bin/c++": {
+      "resolved": "/usr/bin/x86_64-linux-gnu-g++-14",
+      "sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d"
+    },
+    "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12": {
+      "resolved": "/workspace/scratch/basalt-runtime-external/authored-build/gnu_14.2_cxx17_64_release/libtbb.so.12.14",
+      "sha256": "2a86790dd68863af0da537ee5d2f70aa2818f39e70b9f1e45ee3dbfac24f38f0"
+    }
+  },
+  "historicalOrchestrationRevisions": {
+    "775eb0d3c53a8bafc3a1c66d0fdb5db2d4fcc9ba122bccf684e0b6d8fbe07fa1": {
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/build.py": {
+        "old": "89a62904a16fbabb8d7ec768f30d80707e09ac1a77752249962eba92793cbab6",
+        "current": "9cf9c7ce2739181bbc16eb960fe94622b67121479338451576616eb657f7dbfa"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_build.py": {
+        "old": "b18789aee4015092f8897e7a062b4e84feb9b784787f2c0db91f886371317685",
+        "current": "9aa67f6ccfd48001ffc9ee2035c97d3024eb599b122c04afeaf329f417cb85c4"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_replay.py": {
+        "old": "b01729e60d3fa8eef3b8b91fb5aa40783bda421ab2610bcc5909771dee3a55eb",
+        "current": "f2d9291998d23b5a8dc8b2d4c379c5010c8bda84665bbf01d58515fcd3461ed6"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/source-freeze.json": {
+        "old": "7db4b2d394f4679165e4e04e63f3cdad3e595a4f06b0990653a5defdd6a0ee9b",
+        "current": "a02d4072faa156f2a74c3f608ae119c09647894b43d9b4031253b948a3ca1af4"
+      }
+    },
+    "535368fb0d7fd6a59914addf6a97e0a9350928a727c2fb1388a9ca72f5c1fcd2": {
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/build.py": {
+        "old": "acdcee9321d466473ab03d18932a0e7643a97e59c4003724f3eacc0c4a718bba",
+        "current": "9cf9c7ce2739181bbc16eb960fe94622b67121479338451576616eb657f7dbfa"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_build.py": {
+        "old": "d28df0e319aa7a717616d641107dd7aab8b269d63951ec21cd9034cf53d85241",
+        "current": "9aa67f6ccfd48001ffc9ee2035c97d3024eb599b122c04afeaf329f417cb85c4"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_replay.py": {
+        "old": "b01729e60d3fa8eef3b8b91fb5aa40783bda421ab2610bcc5909771dee3a55eb",
+        "current": "f2d9291998d23b5a8dc8b2d4c379c5010c8bda84665bbf01d58515fcd3461ed6"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/source-freeze.json": {
+        "old": "c69c9558dcaaedd4af07fbf5a4d13148c39edac2772b2af1f3025ca56c16c120",
+        "current": "a02d4072faa156f2a74c3f608ae119c09647894b43d9b4031253b948a3ca1af4"
+      }
+    },
+    "9e2fdcd0acf16f5b17cb75e717fb5d5c66cc41742334a5b6c5e636ddb038c0b5": {
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/build.py": {
+        "old": "dca291ae473f3e5b29ddc06f029b1970d91ef9a10c4bab09a1aec42b66127b6c",
+        "current": "9cf9c7ce2739181bbc16eb960fe94622b67121479338451576616eb657f7dbfa"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_build.py": {
+        "old": "d75e30a0b6e79582e68c48d729baa0c0deb501296539cb6dfc9ed9a82795b277",
+        "current": "9aa67f6ccfd48001ffc9ee2035c97d3024eb599b122c04afeaf329f417cb85c4"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/plan_replay.py": {
+        "old": "b01729e60d3fa8eef3b8b91fb5aa40783bda421ab2610bcc5909771dee3a55eb",
+        "current": "f2d9291998d23b5a8dc8b2d4c379c5010c8bda84665bbf01d58515fcd3461ed6"
+      },
+      "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/source-freeze.json": {
+        "old": "a5e733c826dd3fb2f9fcb70167fdf76aafa869c45695f86d8b3bf5d96c006efb",
+        "current": "a02d4072faa156f2a74c3f608ae119c09647894b43d9b4031253b948a3ca1af4"
+      }
+    }
+  }
+}

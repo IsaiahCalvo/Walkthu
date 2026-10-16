@@ -1,0 +1,216 @@
+{
+  "protocol": "walkthu-continuity-compiled-review-execution/v1",
+  "status": "completed",
+  "planSha256": "c3664ea7215ae431647ae62584dd79fdc6f7cd54132b63bac19d867e253dc9d6",
+  "cpu": 4,
+  "pythonAddressSpaceMiB": 512,
+  "wholeCapSeconds": 180,
+  "workCapSeconds": 160,
+  "cleanupCapSeconds": 10,
+  "postCapSeconds": 10,
+  "stages": [
+    {
+      "name": "authored-controls",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/continuity-compiled-review",
+        "-p",
+        "test_review.py",
+        "-v"
+      ],
+      "pid": 346185,
+      "wallSeconds": 0.5110056929988787,
+      "exitCode": 0,
+      "logSha256": "2ea240710b3e13b28b3e00bdea32a5b818a0985ea7997333b96ea2a727850cbc"
+    },
+    {
+      "name": "compiled-closure",
+      "argv": [
+        "taskset",
+        "-c",
+        "4",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/review.py",
+        "/workspace/scratch/indoor-basalt-optimizer-admission/experiments/continuity-compiled-review/plan.json",
+        "c3664ea7215ae431647ae62584dd79fdc6f7cd54132b63bac19d867e253dc9d6",
+        "/tmp/walkthu-continuity-compiled-review/a4c280a6521a4ace924cf7b6d1836620/independent-review.json"
+      ],
+      "pid": 346190,
+      "wallSeconds": 8.05281811801251,
+      "exitCode": 0,
+      "logSha256": "b1d921cf7db1daebdf03b1ce507896f5b4b23a2f40e934ccf6ddbe9c353a234d"
+    }
+  ],
+  "memory": [
+    {
+      "conservativeBytes": 13021134848,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765130240
+    },
+    {
+      "conservativeBytes": 13021134848,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765130240
+    },
+    {
+      "conservativeBytes": 13021134848,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765130240
+    },
+    {
+      "conservativeBytes": 13021405184,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765130240
+    },
+    {
+      "conservativeBytes": 13026684928,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13026914304,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13053640704,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13066080256,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13076406272,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13091397632,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13104529408,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13114032128,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13120503808,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13129728000,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13141073920,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13145149440,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13154119680,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13164511232,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13172273152,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13176819712,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1765126144
+    },
+    {
+      "conservativeBytes": 13188878336,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1756839936
+    },
+    {
+      "conservativeBytes": 12883255296,
+      "oom": 0,
+      "oomKill": 0,
+      "tmpFreeBytes": 1748316160
+    }
+  ],
+  "noPublicRows": true,
+  "noGT": true,
+  "noEstimator": true,
+  "contention": "Shared host; assigned public/browser/compiler lanes may run. No latency qualification.",
+  "workSeconds": 8.573519443016266,
+  "originalResidue": [],
+  "finalOwned": [],
+  "cleanupSeconds": 0.2094622349832207,
+  "sourceUnchanged": true,
+  "outputs": {
+    "current-inventory.json": {
+      "bytes": 394150,
+      "sha256": "ba2aaa2c2854ec910b68472764066d7f3c9be1565381905e3abd87c32641744d"
+    },
+    "independent-review.json": {
+      "bytes": 7800,
+      "sha256": "ff1fe621d58d1e8b92c902ba404412131da2833819def1977eb0da1e74e35fa4"
+    },
+    "compiled-closure.txt": {
+      "bytes": 227,
+      "sha256": "b1d921cf7db1daebdf03b1ce507896f5b4b23a2f40e934ccf6ddbe9c353a234d"
+    },
+    "authored-controls.txt": {
+      "bytes": 1263,
+      "sha256": "2ea240710b3e13b28b3e00bdea32a5b818a0985ea7997333b96ea2a727850cbc"
+    }
+  },
+  "postSeconds": 0.0022489709954243153,
+  "wholeSeconds": 8.78528785900562
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-independent-continuity-review-publication-v1",
+  "actualPassed": true,
+  "authoredControls": 13,
+  "reviewElapsedSeconds": 7.607520624995232,
+  "wholeElapsedSeconds": 8.78528785900562,
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "currentBuildInputs": 1625,
+  "currentReplayInputs": 1635,
+  "verifiedUniqueFiles": 1677,
+  "hashedBytesIncludingPost": 754084668,
+  "rawTapeHashOnly": true,
+  "independentRowNumericsRecomputed": false,
+  "savedConsumer1202And202Pending": true,
+  "preparedProofLineageOnly": true,
+  "exactHistoricalRevisionsRecorded": true,
+  "finalSourceMapExclusions": [],
+  "peakConservativeBytes": 13188878336,
+  "minimumTmpFreeBytes": 1748316160,
+  "oom": 0,
+  "oomKill": 0,
+  "limitsScope": "512MiB per-child Python address space; shared sampled15GiB/OOM/tmp512 threshold, not OS aggregate quota",
+  "failedAttemptsRetained": [
+    "initial-alias-failure",
+    "caller-pin-failure",
+    "historical-orchestration-refusal"
+  ],
+  "nativeQualification": false,
+  "physicalAccuracy": null
+}

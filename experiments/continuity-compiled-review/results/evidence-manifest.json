@@ -1,0 +1,112 @@
+{
+  "schema": "walkthu-continuity-compiled-review-evidence-v1",
+  "leaves": [
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/authored-controls.txt",
+      "bytes": 1263,
+      "sha256": "2ea240710b3e13b28b3e00bdea32a5b818a0985ea7997333b96ea2a727850cbc"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/compiled-closure.txt",
+      "bytes": 227,
+      "sha256": "b1d921cf7db1daebdf03b1ce507896f5b4b23a2f40e934ccf6ddbe9c353a234d"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/current-inventory.json",
+      "bytes": 394150,
+      "sha256": "ba2aaa2c2854ec910b68472764066d7f3c9be1565381905e3abd87c32641744d"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/executed-plan.json",
+      "bytes": 7051,
+      "sha256": "c3664ea7215ae431647ae62584dd79fdc6f7cd54132b63bac19d867e253dc9d6"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/executed-review.py",
+      "bytes": 20686,
+      "sha256": "1e8c731932a101a29ee049a89424c4ed4bdcdae7cb887d14d5e692ce225be96c"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/executed-run.py",
+      "bytes": 5523,
+      "sha256": "503b9fb30745fca971b9305d42e26f7b457df0429ba52fa4a82d7ca8527a9399"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/independent-review.json",
+      "bytes": 7800,
+      "sha256": "ff1fe621d58d1e8b92c902ba404412131da2833819def1977eb0da1e74e35fa4"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/receipt.json",
+      "bytes": 5383,
+      "sha256": "7a8fe03529250c20675e19bcfb8c5cd274fa12591ffdb7e5125dd4e692672dc2"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/actual/summary.json",
+      "bytes": 1035,
+      "sha256": "7000c0ffe331d60ba332ec12ba9cbc8db343e80dd289756c27971a05323bba36"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/caller-pin-failure/executed-plan.json",
+      "bytes": 3116,
+      "sha256": "4194df619a48ed58a9e690036221af7cb01d1583a4641bdf5c24903ca2d0aac1"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/caller-pin-failure/pending-receipt.json",
+      "bytes": 506,
+      "sha256": "af7938bcfc571b0ff5c84a890a3ef115b8e66f28ac14ef49b63f3d93d4f66827"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/caller-pin-failure/supplement.json",
+      "bytes": 509,
+      "sha256": "c99de588cbbb305a1e98f970998a6f8ea3cb0203d702621b01c8808696532f2a"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/historical-orchestration-refusal/authored-controls.txt",
+      "bytes": 1105,
+      "sha256": "372dd210c419dcd700a66f769897d2c9ca003d6683b0263fe3996971f63e2473"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/historical-orchestration-refusal/compiled-closure.txt",
+      "bytes": 950,
+      "sha256": "5cb434cc8154520e7f939bdc95b7c0d25ff3c2093bb54f7a61be16b36974ce71"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/historical-orchestration-refusal/executed-plan.json",
+      "bytes": 3116,
+      "sha256": "8f9bd3799520bfaa59c1a850c5fc175c435d4672f024be2f5c34022415656e50"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/historical-orchestration-refusal/receipt.json",
+      "bytes": 3724,
+      "sha256": "c0996aab24ab7d6c5f5265dc756a81db0a08179d894df2d4682f4f5644798d7f"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/initial-alias-failure/authored-controls.txt",
+      "bytes": 1105,
+      "sha256": "372dd210c419dcd700a66f769897d2c9ca003d6683b0263fe3996971f63e2473"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/initial-alias-failure/compiled-closure.txt",
+      "bytes": 1228,
+      "sha256": "0ba2ee2a7a57b5078ede23119d519156ee9015cb3a2086a3e8c34bcfe3448971"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/initial-alias-failure/executed-plan.json",
+      "bytes": 2600,
+      "sha256": "77e81375742d717abba28493dd5772d60103a23409ae124e2432a6d1000c8e22"
+    },
+    {
+      "path": "experiments/continuity-compiled-review/results/initial-alias-failure/receipt.json",
+      "bytes": 3481,
+      "sha256": "73a956750ccb20351edca8ff7eb7f892148f8070f913c930b0693effa38e6f06"
+    },
+    {
+      "path": "docs/research/continuity-compiled-review/results.md",
+      "bytes": 6008,
+      "sha256": "e5133402588c69170f277b8724a32e8036fdd254eb59afc09f91c5dd62230da4"
+    }
+  ],
+  "rawCoordinatePayloads": false,
+  "binaryArtifacts": false
+}
