@@ -1,0 +1,16 @@
+{
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs": "49c38415e71932049bd894983849e9ec748d6f21992467b923b38f0722cceb24",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/fixtures.py": "00b55dd49207d77b6e36b300e93f36da10ab486af615c08c4b2ad809f9195212",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run_saved.py": "adf53853e8f9ad139fe4cc5572de9b96c1e1b2ce9a82b86a78553d9b4857c2dd",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/LICENSE": "15a02a9fb2cec491200958eb9a2de85fa528111566e437c9698829e7a07a6745",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prepare.py": "51365b964751df918c3b9008a32a4884ba3d2039c5e42185f882054e91117d80",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy.ts": "d5d4e21acbb3d34220c8b37049282a4e0fbc01a52a7e9874a3c2af2d2944d471",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/evaluate.mjs": "e17521d5f76e9cbf56b75d95fbe6ad0dd5b202108bb95613614ae02d01c4c3ab",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/derivation.json": "4736c896505bd27f52950da23d3dfcfe326dd77a05c65327a921329ceedb2d00",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/PROTOCOL.md": "8903147d79d945d04a0c529e8bebc4b249b13fc37275899fb68d976aa9dae16f",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run.py": "6c6231491154975b092da206fecd445e04bf433ba385a52e49093093c20c6ecb",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prospective-provider.ts": "d92c1ba494f0c94343ea9aa39609ad7badde0134c7bae7ce6fd795e58159326f",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy-plan.json": "a69761bdde4b5eea24e2becb79708131b4a8c19bb8e303298b826b42a524668c",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb",
+  "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+}

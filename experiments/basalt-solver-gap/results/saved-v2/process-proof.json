@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-solver-gap-terminal-exact-argv-scan-v1",
+  "exact_script_arguments": [
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/evaluate.mjs",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run.py",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run_saved.py"
+  ],
+  "matches": [],
+  "including_zombie_states_when_matched": true,
+  "group_absence_basis": "actual Runner terminal records, not only live scan",
+  "no_global_process_absence_claim": true
+}

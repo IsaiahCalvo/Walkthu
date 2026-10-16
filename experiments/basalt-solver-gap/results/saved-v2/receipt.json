@@ -1,0 +1,219 @@
+{
+  "schema": "walkthu-basalt-solver-gap-saved-checks-v1",
+  "status": "passed",
+  "commands": [
+    {
+      "name": "sealed2404-leaf-only",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/evaluate.mjs",
+        "/tmp/walkthu-basalt-solver-gap-checks-v6/policy.mjs",
+        "/tmp/walkthu-basalt-solver-gap-saved-v2",
+        "/tmp/walkthu-basalt-solver-gap-saved-v2/source-pins.json"
+      ],
+      "status": "passed",
+      "declared_inclusive_cap_s": 239.79090971499681,
+      "actual_exit_code": 0,
+      "timed_out": false,
+      "cleanup_complete": true,
+      "pid": 308111,
+      "process_group": 308111,
+      "original_members_before_cleanup": [],
+      "remaining_after_cleanup": [],
+      "log_sha256": "837e14c014d249670ab10d12b15abaab0c2ed4897c9a10f8d5dd92a4ee8a9c58",
+      "artifacts_after": {
+        "bytes": 796910,
+        "files": 8
+      },
+      "wall_s": 27.047785657981876
+    }
+  ],
+  "budget_s": 300,
+  "cpu_affinity": [
+    1
+  ],
+  "shared_host_contention": true,
+  "timing_qualification": false,
+  "estimator_frontend_images_GT_or_new_datasets": false,
+  "native_qualified_positions": 0,
+  "wall_s_lower_bound": 27.259411081991857,
+  "source_pins": {
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs": "49c38415e71932049bd894983849e9ec748d6f21992467b923b38f0722cceb24",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/fixtures.py": "00b55dd49207d77b6e36b300e93f36da10ab486af615c08c4b2ad809f9195212",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run_saved.py": "adf53853e8f9ad139fe4cc5572de9b96c1e1b2ce9a82b86a78553d9b4857c2dd",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/LICENSE": "15a02a9fb2cec491200958eb9a2de85fa528111566e437c9698829e7a07a6745",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prepare.py": "51365b964751df918c3b9008a32a4884ba3d2039c5e42185f882054e91117d80",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy.ts": "d5d4e21acbb3d34220c8b37049282a4e0fbc01a52a7e9874a3c2af2d2944d471",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/evaluate.mjs": "e17521d5f76e9cbf56b75d95fbe6ad0dd5b202108bb95613614ae02d01c4c3ab",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/derivation.json": "4736c896505bd27f52950da23d3dfcfe326dd77a05c65327a921329ceedb2d00",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/PROTOCOL.md": "8903147d79d945d04a0c529e8bebc4b249b13fc37275899fb68d976aa9dae16f",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run.py": "6c6231491154975b092da206fecd445e04bf433ba385a52e49093093c20c6ecb",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prospective-provider.ts": "d92c1ba494f0c94343ea9aa39609ad7badde0134c7bae7ce6fd795e58159326f",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy-plan.json": "a69761bdde4b5eea24e2becb79708131b4a8c19bb8e303298b826b42a524668c",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb",
+    "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+  },
+  "controls_receipt_sha256": "3810aaeeac2bab93e98ccabcb7c653f1923a9024688ce47754effddfe35b92a6",
+  "source_unchanged": true,
+  "summary": {
+    "schema": "walkthu-basalt-solver-gap-saved-output-comparison-v1",
+    "status": "passed",
+    "cases": [
+      {
+        "runtime": "native",
+        "method": "basalt-nominal",
+        "queries": 601,
+        "statuses": {
+          "unknown": 33,
+          "initial": 160,
+          "fatal": 408
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 30,
+          "startup-optimizer-not-converged-no-pose": 2,
+          "warming-complete-joint-lineage": 1,
+          "unchanged-initial-provider-AND": 160,
+          "non-solver-evidence-gap:stored-older-host-evidence-changed-across-phases": 408
+        },
+        "oldProviderStates": {
+          "waiting": 33,
+          "conditional": 568
+        },
+        "unchangedReferenceGeometricAndCandidates": 384,
+        "actualStrictAndCandidates": 160,
+        "reentryProposals": 0,
+        "firstFatalIndex": 193,
+        "firstProposalIndex": null,
+        "firstGapIndex": null,
+        "prefixExact": 101,
+        "inputSha256": "feafa472d2d6d5ab135f1e4f46363f22f235a6560db84b22af269186bc2632a5",
+        "outputSha256": "80536a6f6afa6ec6944164b5f18a2a2d29c5081e3d257fd47787f3a270558033"
+      },
+      {
+        "runtime": "native",
+        "method": "jsfeat-nominal",
+        "queries": 601,
+        "statuses": {
+          "unknown": 33,
+          "initial": 125,
+          "fatal": 443
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 30,
+          "startup-optimizer-not-converged-no-pose": 2,
+          "warming-complete-joint-lineage": 1,
+          "unchanged-initial-provider-AND": 125,
+          "positive-gate:original-current-visual-support-insufficient": 443
+        },
+        "oldProviderStates": {
+          "waiting": 33,
+          "conditional": 125,
+          "lost": 443
+        },
+        "unchangedReferenceGeometricAndCandidates": 125,
+        "actualStrictAndCandidates": 125,
+        "reentryProposals": 0,
+        "firstFatalIndex": 158,
+        "firstProposalIndex": null,
+        "firstGapIndex": null,
+        "prefixExact": 101,
+        "inputSha256": "545118b4b82e6fca7a27589acd8f6c430ff899eefc4cd21dad4be31a24cc2c72",
+        "outputSha256": "0e9328452d049fac8313297ac3e1138a1587f1e815665272f1e5bda65ceb8e8c"
+      },
+      {
+        "runtime": "wasm",
+        "method": "basalt-nominal",
+        "queries": 601,
+        "statuses": {
+          "unknown": 33,
+          "initial": 160,
+          "fatal": 408
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 30,
+          "startup-optimizer-not-converged-no-pose": 2,
+          "warming-complete-joint-lineage": 1,
+          "unchanged-initial-provider-AND": 160,
+          "non-solver-evidence-gap:stored-older-host-evidence-changed-across-phases": 408
+        },
+        "oldProviderStates": {
+          "waiting": 33,
+          "conditional": 568
+        },
+        "unchangedReferenceGeometricAndCandidates": 384,
+        "actualStrictAndCandidates": 160,
+        "reentryProposals": 0,
+        "firstFatalIndex": 193,
+        "firstProposalIndex": null,
+        "firstGapIndex": null,
+        "prefixExact": 101,
+        "inputSha256": "d934e80c9d4305dc86e40bf850bfebf95afee6b6974f2b3fda6ad60b74059f86",
+        "outputSha256": "80536a6f6afa6ec6944164b5f18a2a2d29c5081e3d257fd47787f3a270558033"
+      },
+      {
+        "runtime": "wasm",
+        "method": "jsfeat-nominal",
+        "queries": 601,
+        "statuses": {
+          "unknown": 33,
+          "initial": 125,
+          "fatal": 443
+        },
+        "reasons": {
+          "awaiting-complete-geometric-and-positive-evidence": 30,
+          "startup-optimizer-not-converged-no-pose": 2,
+          "warming-complete-joint-lineage": 1,
+          "unchanged-initial-provider-AND": 125,
+          "positive-gate:original-current-visual-support-insufficient": 443
+        },
+        "oldProviderStates": {
+          "waiting": 33,
+          "conditional": 125,
+          "lost": 443
+        },
+        "unchangedReferenceGeometricAndCandidates": 125,
+        "actualStrictAndCandidates": 125,
+        "reentryProposals": 0,
+        "firstFatalIndex": 158,
+        "firstProposalIndex": null,
+        "firstGapIndex": null,
+        "prefixExact": 101,
+        "inputSha256": "65c74d0d1969e322fec4bdce37df1c4d55074f6d2cd2234f202b56f373c81316",
+        "outputSha256": "0e9328452d049fac8313297ac3e1138a1587f1e815665272f1e5bda65ceb8e8c"
+      }
+    ],
+    "queries": 2404,
+    "prefixQueries": 404,
+    "inputHashes": {
+      "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-basalt-nominal/raw.jsonl": "feafa472d2d6d5ab135f1e4f46363f22f235a6560db84b22af269186bc2632a5",
+      "/tmp/walkthu-basalt-geometric-quality-replay-v1/native-jsfeat-nominal/raw.jsonl": "545118b4b82e6fca7a27589acd8f6c430ff899eefc4cd21dad4be31a24cc2c72",
+      "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-basalt-nominal/raw.jsonl": "d934e80c9d4305dc86e40bf850bfebf95afee6b6974f2b3fda6ad60b74059f86",
+      "/tmp/walkthu-basalt-geometric-quality-replay-v1/wasm-jsfeat-nominal/raw.jsonl": "65c74d0d1969e322fec4bdce37df1c4d55074f6d2cd2234f202b56f373c81316"
+    },
+    "sourcePins": {
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/controls.mjs": "49c38415e71932049bd894983849e9ec748d6f21992467b923b38f0722cceb24",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/fixtures.py": "00b55dd49207d77b6e36b300e93f36da10ab486af615c08c4b2ad809f9195212",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run_saved.py": "adf53853e8f9ad139fe4cc5572de9b96c1e1b2ce9a82b86a78553d9b4857c2dd",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/LICENSE": "15a02a9fb2cec491200958eb9a2de85fa528111566e437c9698829e7a07a6745",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prepare.py": "51365b964751df918c3b9008a32a4884ba3d2039c5e42185f882054e91117d80",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy.ts": "d5d4e21acbb3d34220c8b37049282a4e0fbc01a52a7e9874a3c2af2d2944d471",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/evaluate.mjs": "e17521d5f76e9cbf56b75d95fbe6ad0dd5b202108bb95613614ae02d01c4c3ab",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/derivation.json": "4736c896505bd27f52950da23d3dfcfe326dd77a05c65327a921329ceedb2d00",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/PROTOCOL.md": "8903147d79d945d04a0c529e8bebc4b249b13fc37275899fb68d976aa9dae16f",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/run.py": "6c6231491154975b092da206fecd445e04bf433ba385a52e49093093c20c6ecb",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/prospective-provider.ts": "d92c1ba494f0c94343ea9aa39609ad7badde0134c7bae7ce6fd795e58159326f",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/experiments/basalt-solver-gap/policy-plan.json": "a69761bdde4b5eea24e2becb79708131b4a8c19bb8e303298b826b42a524668c",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality.ts": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb",
+      "/workspace/scratch/indoor-basalt-geometric-residual-observer/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    "proposalAuthority": "software-context-assumption-only",
+    "sameWorldRecoveryQualified": false,
+    "nativeQualified": 0,
+    "estimatorOrFrontendOrImagesOrGTExecuted": false,
+    "rawOutputsExternal": true,
+    "sourceUnchanged": true,
+    "wallS": 26.088315271
+  },
+  "no_child_running": true,
+  "within_budget": true
+}

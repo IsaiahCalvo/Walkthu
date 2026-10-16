@@ -1,0 +1,99 @@
+{
+  "files": {
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/receipt.json": {
+      "bytes": 12119,
+      "sha256": "dfb1915b61498df20ff72d1d043615db73efe9c94cbec17e9a84e19b44e55c61"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/wasm-jsfeat-nominal.jsonl": {
+      "bytes": 193357,
+      "sha256": "0e9328452d049fac8313297ac3e1138a1587f1e815665272f1e5bda65ceb8e8c"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/wasm-basalt-nominal.jsonl": {
+      "bytes": 198090,
+      "sha256": "80536a6f6afa6ec6944164b5f18a2a2d29c5081e3d257fd47787f3a270558033"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/native-jsfeat-nominal.jsonl": {
+      "bytes": 193357,
+      "sha256": "0e9328452d049fac8313297ac3e1138a1587f1e815665272f1e5bda65ceb8e8c"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/native-basalt-nominal.jsonl": {
+      "bytes": 198090,
+      "sha256": "80536a6f6afa6ec6944164b5f18a2a2d29c5081e3d257fd47787f3a270558033"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/summary.json": {
+      "bytes": 7733,
+      "sha256": "fd4926baa76276da697e73f3b94adda27fb621ec1b582348f3e3eb5b8d5f8e01"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/sealed2404-leaf-only.log": {
+      "bytes": 76,
+      "sha256": "837e14c014d249670ab10d12b15abaab0c2ed4897c9a10f8d5dd92a4ee8a9c58"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v2/source-pins.json": {
+      "bytes": 2512,
+      "sha256": "4fc5eecb1e1e200d3fd65c70864bb368675e46c8c352cd61cfbd9bba5ebf7a3e"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/receipt.json": {
+      "bytes": 11346,
+      "sha256": "9f2adc8ef6402f34b02c408c3dfe748792de1c23c9f80efbb6ce579eaa25f2a5"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/wasm-jsfeat-nominal.jsonl": {
+      "bytes": 224908,
+      "sha256": "612d17c31b7d64bf7353a38801e333b006e6e244971a7ab40ce932e2923ef568"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/wasm-basalt-nominal.jsonl": {
+      "bytes": 224908,
+      "sha256": "612d17c31b7d64bf7353a38801e333b006e6e244971a7ab40ce932e2923ef568"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/native-jsfeat-nominal.jsonl": {
+      "bytes": 224908,
+      "sha256": "612d17c31b7d64bf7353a38801e333b006e6e244971a7ab40ce932e2923ef568"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/native-basalt-nominal.jsonl": {
+      "bytes": 224908,
+      "sha256": "612d17c31b7d64bf7353a38801e333b006e6e244971a7ab40ce932e2923ef568"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/summary.json": {
+      "bytes": 6995,
+      "sha256": "8ac2b57689f37dbb493b3e6f93d4472480e891e1b92c1d501da888ee4ea36e5c"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/sealed2404-leaf-only.log": {
+      "bytes": 82,
+      "sha256": "acc85050b36f00fd39ad20f44068a9b8b09ebc2ff9bca921cc41a4a8e83e7c6f"
+    },
+    "/tmp/walkthu-basalt-solver-gap-saved-v1/source-pins.json": {
+      "bytes": 2512,
+      "sha256": "ecfaac1bf3edf3b6030733624f82b7f74340f235225a7e55ff3df54e51ea984e"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/receipt.json": {
+      "bytes": 6620,
+      "sha256": "3810aaeeac2bab93e98ccabcb7c653f1923a9024688ce47754effddfe35b92a6"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/authored-controls.log": {
+      "bytes": 3520,
+      "sha256": "5c4f3059d40f8d8508eb0d50a0244ed34c8005e74bf56098aa61bd64e4dbfe8b"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/policy.mjs": {
+      "bytes": 61828,
+      "sha256": "f32589f7b64e143701a15c92ed1db5bbd5991eacb3e39448fb409bd89445938f"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/bundle.log": {
+      "bytes": 41,
+      "sha256": "0d1fe94d7f5efae87bffb99fe91da9957aa9d48ea2b65ee154f896c7f203214c"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/fixture.json": {
+      "bytes": 29146,
+      "sha256": "f98dc79f90d0f02f6e0a4853a22366ee540e3a17cf4517608ea467557ab6fa6c"
+    },
+    "/tmp/walkthu-basalt-solver-gap-checks-v6/authored-template.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "retained_bytes": 1827056,
+  "source_inputs_unchanged": true,
+  "raw_original_poses_or_key_rows_not_copied_to_Git": true
+}
