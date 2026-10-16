@@ -13,7 +13,9 @@ from capture_resume_inputs import parse_deps,path_identity
 from resume_contract import (command_words,parse_plan,validate_objects,validate_headers,
                              validate_final_ninja_log,validate_receipts,audit_post_dependencies)
 from resume_contract import verify_source_profile
-from resume_native import run_process
+from resume_contract import new_compilation_evidence
+from resume_native import run_process,continuation_history_wall
+import resume_native
 import build_native as native
 
 
@@ -64,6 +66,21 @@ class ResumeContract(unittest.TestCase):
             with self.assertRaises(ValueError):validate_objects(root,partial)
             (root/'.ninja_log').write_text('# ninja log v5\n5\t6\t42\tcached.o\tabc\n')
             with self.assertRaises(ValueError):validate_final_ninja_log(root,partial,complete=False)
+
+    def test_existing_objects_or_unregistered_bytes_do_not_prove_new_compiler(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);elf=bytes([127,69,76,70,2,1])+bytes(10)+bytes([1,0,62,0])
+            (root/'cached.o').write_bytes(elf)
+            partial={'objects':[{'path':'cached.o','ninja_start_ms':0,'ninja_end_ms':1,'ninja_command_hash':'old'}],
+                     'remaining_compile_outputs':['pending.o']}
+            (root/'.ninja_log').write_text('# ninja log v5\n0\t1\t42\tcached.o\told\n')
+            self.assertEqual(new_compilation_evidence(root,partial),[])
+            (root/'pending.o').write_bytes(elf)
+            self.assertEqual(new_compilation_evidence(root,partial),[])
+            with (root/'.ninja_log').open('a') as f:f.write('2\t3\t43\tpending.o\tnew\n')
+            self.assertEqual([x['path'] for x in new_compilation_evidence(root,partial)],['pending.o'])
+            (root/'pending.o').write_bytes(b'incomplete')
+            with self.assertRaises(ValueError):new_compilation_evidence(root,partial)
 
     def test_original_receipt_failures_are_exact_immutable_inputs(self):
         with tempfile.TemporaryDirectory() as t:
@@ -120,6 +137,13 @@ class ResumeLifecycle(unittest.TestCase):
         with patch('resume_native.native.MAX_BUILD_BYTES',1024**2):
             return run_process([sys.executable,'-c',body],root/'log',time.monotonic()+seconds,root,os.environ.copy(),on_start)
 
+    def test_history_charges_closed_failures_but_rejects_unknown_wall(self):
+        self.assertEqual(continuation_history_wall([{'status':'failed','wall_s':2},{'status':'failed','wall_s':3}]),5)
+        for row in ({'status':'pending','wall_s':0},{'status':'failed'},
+                    *({'status':'failed','wall_s':x} for x in (True,-1,float('nan'),float('inf')))):
+            with self.assertRaises((ValueError,KeyError)):continuation_history_wall([row])
+        with self.assertRaises(ValueError):continuation_history_wall([{'status':'failed','wall_s':1e308}]*2)
+
     def test_actual_child_pid_before_exit_and_nonzero_preserved(self):
         with tempfile.TemporaryDirectory() as t:
             snapshots=[];r=self.invoke(Path(t),'raise SystemExit(7)',on_start=lambda v:snapshots.append(copy.deepcopy(v)))
@@ -161,5 +185,35 @@ class ResumeLifecycle(unittest.TestCase):
                 self.assertFalse(row['compiler_started']);self.assertEqual(row['processes'],[])
                 self.assertFalse(row['public_data_opened']);self.assertEqual(row['original_stage_wall_s'],858.8833693039778)
                 self.assertEqual(row['max_separate_stage_s'],600)
+                self.assertIsNone(row['prior_separate_stage_wall_s'])
+                self.assertIsNone(row['within_budget'])
+
+    def test_actual_main_build_process_callback_does_not_claim_compiler_start(self):
+        # Authored main-runner process seams only: no tool or compiler is invoked.
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);here=root/'owned';(here/'results').mkdir(parents=True)
+            (here/'resume-freeze.json').write_text(json.dumps({'native_source_freeze_sha256':'authored','pending_commands':{}}))
+            partial={'objects':[],'remaining_compile_outputs':[]}
+            (here/'results/native-timeout-partial-inventory.json').write_text(json.dumps(partial))
+            snapshots=[]
+            def authored_process(command,log,deadline,cache,env,on_start):
+                on_start({'started':True,'pid':123,'status':'pending','exit_code':None})
+                if log.stem=='compile-link':
+                    snapshots.append(json.loads(next((root/'resume-attempts').glob('*/receipt.json')).read_text()))
+                log.write_text('authored boundary only')
+                return {'started':True,'pid':123,'status':'failed' if log.stem=='compile-link' else 'passed',
+                        'exit_code':7 if log.stem=='compile-link' else 0,'no_children_remaining':True,'wall_s':0}
+            with patch.object(resume_native,'HERE',here),patch.object(sys,'argv',['resume','--external',str(root),'--execute']),\
+                 patch.object(resume_native,'verify_source_profile',return_value=(root,root,{},partial,{})),\
+                 patch.object(resume_native,'original_group_state',return_value={'live_non_zombie_members':0}),\
+                 patch.object(resume_native,'compilation_commands',return_value={}),patch.object(resume_native,'parse_plan',return_value={}),\
+                 patch.object(resume_native,'run_process',side_effect=authored_process),\
+                 patch.object(resume_native,'new_compilation_evidence',return_value=[]):
+                self.assertEqual(resume_native.main(),1)
+            self.assertTrue(snapshots[0]['build_process_started'])
+            self.assertIsNone(snapshots[0]['compiler_started'])
+            final=json.loads(next((root/'resume-attempts').glob('*/receipt.json')).read_text())
+            self.assertIsNone(final['compiler_started'])
+            self.assertTrue(final['build_process_started'])
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,19 @@
+{
+  "scope": "Authored cache/header/lifecycle/receipt controls; no compiler/native estimator/public data",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s experiments/openvins-calibration -p 'test_resume.py' -v",
+  "tests": 16,
+  "exit_code": 0,
+  "reported_wall_s": 0.712,
+  "log_path": "/tmp/walkthu-openvins-resume-final-reviewed-tests.log",
+  "log_sha256": "f34b3a9efd313db0a91fd3ab811a8cca659d852b83eec68572d34f439891920a",
+  "tested_source_sha256": {
+    "resume_native.py": "d4dfe5866f7d592935057f5f840512fc9828243701bc8b028106f9aa328375ce",
+    "resume_contract.py": "191f6b3f657d2529c4531005a595676aae049b1cc4d69a248e42f93ae3c8b9cc",
+    "test_resume.py": "54f058f8f7ab74e8142f4f0cedcef7615880355687ba6026ed4f725ea478ae3c",
+    "capture_resume_inputs.py": "ac082aa9a6a1747d3f350919272b1b4c9157241aaa16e44645564f39444011a5"
+  },
+  "latest_review_fixes": [
+    "Build-tool start leaves compiler unknown until a new completed Ninja/ELF action",
+    "Unread/pending/malformed/overflowing history does not become zero prior wall"
+  ]
+}

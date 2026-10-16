@@ -72,6 +72,7 @@
     "results/independent-partial-build.json": "70a904ad466c9b58c67d55f13e62d62a69df87efdf660814c1be0f3c43e1d1c4",
     "results/independent-replay-binding.json": "8b2b43a7003bd592bc5cb01df72b4a7210a5c8c8268b05ac3fca6cf98a3fd01b",
     "results/independent-replay-source.json": "e7367eb53ff25c663228c5d5a2f9d4ec9fb83ec828c2f7f24025af42f7701eb5",
+    "results/independent-resume-headers.json": "7510c691a18e6f780a32e151cadde42c76cc2f49f817e428365fef22cae8e46a",
     "results/loader-tool-static.json": "da902d5d9cd609087e4168bf1dfe09dc2afeee660edb02f6f685076872a9d13a",
     "results/mask-acquisition.json": "89b003ca9e040046703abd4e483f4760a2bc156016a9ebbe671834714dae08a2",
     "results/native-blas-discovery-failed-attempt.json": "b93992810dc55d73457dea92b28163c58468daf690f1fef9bd0c835aa586d9c8",
@@ -101,7 +102,9 @@
     "results/replay-freeze-before-review-fixes.json": "93188865f4041a3f90f24241043cae0a75914d98da47dc100239d118e4ec6a40",
     "results/resume-absolute-seam-tests.json": "7786302038a88b1824c680502dc9b81509ac8f881a84294a0d783ad40627b469",
     "results/resume-authored-preflight.json": "7ac36a4aaab6203b4241a40d4f7901aeeb51b85c49c17e964ab7919ea6dae5e2",
+    "results/resume-final-reviewed-authored-tests.json": "c355e9dedd7880a6760c480cc28382b46078573d4ad2bea19112151fa65976cb",
     "results/resume-freeze-before-absolute-hook-guard.json": "9ed4e2c68d70b1134ec4b12ac9a45f172f3916c3582b697a95b770d691fe4805",
+    "results/resume-freeze-before-compiler-start-guard.json": "db980a5113e6cf9bad716c5d820a644f816eca48ad2d86c96686f64992c34330",
     "results/resume-header-capture.json": "8712dab051918380d6ba9f1427e5c069f07edc8761c73e8e2b5f1e9e74a18779",
     "results/resume-initial-dependency-capture.json": "fd2f0f9dc071d548ca017753f14b46a5ba55a5aa6ca34289119ebf5c5613cbde",
     "results/resume-source-preflight-before-absolute-seam.json": "ae4307fd95ffbce017f7a70abb8ebdcd49a817372e697de58a2f0a782bb7815b",
@@ -109,9 +112,9 @@
     "results/runtime-authored-review-fixes.json": "cd01c9ed54b41aae409e93892ecce66d28fb66787944bef3374b27e2d83c3796",
     "results/source-acquisition.json": "f064b974b2399f88a9a51ce7837dee9a5b4ce2ac8f2e46f094fc3fad5177477f",
     "results/toolchain-static.json": "4092b53f616c18af358ce904b724af0dbc7a364f94a7b502b5da9edcd1cdcf01",
-    "resume-protocol.md": "ab0396d7cffc637f8a77c0ca075728c0ccfccecf1e3fc3ba17df53e62529d3f9",
-    "resume_contract.py": "b47eb7ebfadef5495161fc480564a7f6b8d7f326134a770178d0603e50b06ecf",
-    "resume_native.py": "25b07a08a4c0d9375010eb55d348341533002edee0eea5d04296ae223f86562e",
+    "resume-protocol.md": "71bac49ba78ade23fb8760edd11433e114a9fcb070035b3b5bda8ad51ad41343",
+    "resume_contract.py": "191f6b3f657d2529c4531005a595676aae049b1cc4d69a248e42f93ae3c8b9cc",
+    "resume_native.py": "d4dfe5866f7d592935057f5f840512fc9828243701bc8b028106f9aa328375ce",
     "source-allowlist.json": "6bc057c0028368d31fe5e0e317a4d6ffd486518adec07c20b21c80de3992624f",
     "stage.py": "970eff18a058799c43a2ab9a31b0cb92c7473f859efd7a7ee63afdc336f884f4",
     "test_acquisition.py": "c61c86d43f284932bed0b8f2f2e35ec63f5ea55a83ba2ff0d457559ebd85a58a",
@@ -119,7 +122,7 @@
     "test_metrics.py": "c1dede2702f4d00f822e53f67d5f8aff4cfffcca629677c667da949e7cdec24b",
     "test_preparation.py": "d38bacb1a592097ab183126e680f98277cf1f2e1bf78d0f4c978c4659699d93a",
     "test_replay.py": "7e0dbfe4e8fa702abd5bcb178daeaa825efbe2a8a9b9e33e5010858316394560",
-    "test_resume.py": "ab8b4397d6e222bb5c15ca813ecca0c94a96776006c1ee0fb9c05b65077c85f1",
+    "test_resume.py": "54f058f8f7ab74e8142f4f0cedcef7615880355687ba6026ed4f725ea478ae3c",
     "test_source_hooks.py": "ac69533700ce85aa055dd6b9b30715b6c26bb0060c2aa5847c954d61ef8cd4fe",
     "test_stage.py": "8e98e57f4cd895b2e58022fdadd827a8f952eda733fa555805376349f74a73db"
   },
@@ -132,5 +135,5 @@
   "absolute_build_inputs": {
     "/workspace/scratch/indoor-openvins-calibration/experiments/openvins-calibration/glog-preimport.cmake": "d7155479c93f9d32cccc1d4d3bdecb7c78145576975fa97b7ec69264d4ae02e1"
   },
-  "amendment": "Preserve prior profile and explicitly pin original cache absolute CMake project hook, independent of wrapper checkout."
+  "amendment": "Retain all prior profiles. Build-process start is not compiler evidence; unread or invalid/overflowing prior history stays unknown. New compiler proof requires a new registered planned ELF object. No original source/flag/math changes."
 }

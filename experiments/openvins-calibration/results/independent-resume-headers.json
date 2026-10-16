@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "scope": "Read-only current post-original-build header/plan and unchanged historical publication identity; not final continuation ACK",
+  "current_header_closure_sha256": "05d6b3f6f6e8d726bb9ef870bb45c10df35b81e336e049eab8754eb6b1ed9c77",
+  "current_ninja_deps_sha256": "e6056dc6148715d01fd6bed15eafabe07ae3d2c4995ad7db46d30318b98b4aa7",
+  "captured_object_dependency_records": 27,
+  "unique_actual_recorded_dependencies": 1477,
+  "current_pinned_header_source_system_superset_files": 3452,
+  "header_superset_bytes": 36183436,
+  "exact_pending_compile_and_link_commands": 11,
+  "historical_original_publication_sha256": "118c2da6070ed03a127d4ab9bbae10206694acc43ae71696ad1faf9aa6899628",
+  "verified_original_publication_files": 85,
+  "historical_header_attestation": false,
+  "method": "Stdlib current hashes plus source-only validate_headers/path-link identity and saved parse_deps/parse_plan; no ninja/compiler/new process command; all85 original publication hashes/bytes",
+  "limits": [
+    "No new CMake/compiler/ldd/native parser/estimator/runtime or public sensor/index/image/IMU/pose/reference reads.",
+    "Header capture is current after original partial build, not an invented historical precompile attestation.",
+    "Final source ACK awaits build-process versus compiler-start metadata repair and refreeze; parent cap/CPU release separately required."
+  ]
+}

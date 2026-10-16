@@ -45,3 +45,17 @@ original failed-stage receipts. No pose or calibration performance follows from
 parser/build success. Public sensor/image/reference staging and fixed six-case
 replay remain blocked pending separately reviewed next-stage binding and explicit
 parent CPU release. Native-qualified positions0 and physical carry/pose unknown.
+
+## Pre-execution receipt corrections from source review
+
+Starting CMake proves only build_process_started, not compiler_started. On actual
+build-tool launch preserve compiler_started=null. Promote it only from a newly
+completed planned Ninja action with a valid ELF object; the original27 cached
+objects and unregistered new bytes are not new compiler evidence. A failed build
+may retain this explicit new-action evidence; a passed build requires it.
+
+Before prior-attempt history is completely validated, prior/aggregate wall and
+within_budget remain null. Pending/missing/nonfinite/negative/boolean wall values
+and overflowing finite sums fail without inferring zero elapsed history. Closed
+preflight failures remain charged. No numerical/flag/source change follows from
+these metadata corrections, and previous source freezes remain immutable.

@@ -13,7 +13,7 @@ import build_native as native
 from controls import run_controls
 from replay import durable_json
 from resume_contract import (audit_post_dependencies, compilation_commands, parse_plan,
-                             validate_final_ninja_log, verify_source_profile)
+                             validate_final_ninja_log, verify_source_profile,new_compilation_evidence)
 
 HERE = Path(__file__).resolve().parent
 MAX_SECONDS = 600
@@ -74,24 +74,31 @@ def original_group_state(group):
     return {'group':group,'members':members,'live_non_zombie_members':sum(x['state']!='Z' for x in members)}
 
 
+def continuation_history_wall(previous):
+    if any(row['status']=='pending' for row in previous):raise ValueError('Prior continuation pending')
+    values=[row['wall_s'] for row in previous]
+    if any(type(value) not in (int,float) or not math.isfinite(value) or value<0 for value in values):
+        raise ValueError('Malformed prior wall budget')
+    total=sum(values)
+    if not math.isfinite(total):raise ValueError('Prior wall aggregate overflows')
+    return total
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--external',type=Path,required=True);parser.add_argument('--execute',action='store_true')
     args=parser.parse_args();external=args.external.resolve();started=time.monotonic()
     parent=external/'resume-attempts';parent.mkdir(exist_ok=True);root=parent/str(uuid.uuid4());root.mkdir()
     result={'attempt':root.name,'scope':'Separate exact-cache original native build/loader/parser checks only; no public data',
-            'status':'pending','processes':[],'no_children_remaining':True,'compiler_started':False,'public_data_opened':False,
+            'status':'pending','processes':[],'no_children_remaining':True,'compiler_started':False,
+            'build_process_started':False,'native_process_started':False,'public_data_opened':False,
             'native_qualified_positions':0,'original_stage_wall_s':858.8833693039778,'max_separate_stage_s':MAX_SECONDS}
-    path=root/'receipt.json';durable_json(path,result);profile=None;cache=None;prior_wall=0
+    path=root/'receipt.json';durable_json(path,result);profile=None;cache=None;prior_wall=None
     try:
         if not args.execute:raise ValueError('Explicit separately reviewed parent compiler release absent')
         previous=[json.loads(p.read_text()) for p in parent.glob('*/receipt.json') if p!=path]
-        if any(r['status']=='pending' for r in previous):raise ValueError('Prior continuation pending')
+        prior_wall=continuation_history_wall(previous)
         if any(p.get('started') is True or (p.get('launch_intent') and p.get('started') is not False) for r in previous for p in r['processes']):
             raise ValueError('Prior continuation already launched; no repeated native attempt')
-        for row in previous:
-            value=row['wall_s']
-            if type(value) not in (int,float) or not math.isfinite(value) or value<0:raise ValueError('Malformed prior wall budget')
-            prior_wall+=value
         deadline=started+MAX_SECONDS-prior_wall
         if time.monotonic()+POSTCHECK_RESERVE+PARSER_RESERVE>=deadline:raise ValueError('Separate cumulative allowance exhausted')
         profile=json.loads((HERE/'resume-freeze.json').read_text())
@@ -108,7 +115,10 @@ def main():
             result['processes'].append(record);result['no_children_remaining']=None;durable_json(path,result)
             def launched(evidence):
                 record.update(evidence);result['no_children_remaining']=False
-                if compiling:result['compiler_started']=True
+                result['native_process_started']=True
+                if compiling:
+                    result['build_process_started']=True
+                    result['compiler_started']=None
                 durable_json(path,result)
             limit=deadline-POSTCHECK_RESERVE-(PARSER_RESERVE if compiling else 0)
             if allowance is not None:limit=min(limit,time.monotonic()+allowance)
@@ -146,6 +156,13 @@ def main():
         result.update(status='passed',binary=str(binary),binary_sha256=native.sha(binary),library_sha256=native.sha(library),build_bytes=native.tree_bytes(cache))
     except Exception as error:result.update(status='failed',failure_type=type(error).__name__,failure=str(error))
     finally:
+        if result['build_process_started'] and cache is not None:
+            try:
+                partial=json.loads((HERE/'results/native-timeout-partial-inventory.json').read_text())
+                result['new_compilation_evidence']=new_compilation_evidence(cache,partial)
+                if result['new_compilation_evidence']:result['compiler_started']=True
+            except Exception as error:
+                result['new_compilation_evidence_status']={'status':'unavailable','reason':str(error)}
         if profile is not None:
             try:
                 # Failed partials retain their27original objects; only a complete
@@ -155,9 +172,12 @@ def main():
             except Exception as error:result.update(status='failed',frozen_inputs_postcheck={'status':'failed','failure':str(error)})
         else:result['frozen_inputs_postcheck']={'status':'unavailable','reason':'source-profile-not-loaded'}
         result['wall_s']=time.monotonic()-started;result['prior_separate_stage_wall_s']=prior_wall
-        result['separate_aggregate_wall_s']=prior_wall+result['wall_s'];result['within_budget']=result['separate_aggregate_wall_s']<=MAX_SECONDS
-        result['cumulative_original_and_resume_wall_s']=result['original_stage_wall_s']+result['separate_aggregate_wall_s']
-        if not result['within_budget'] or result['no_children_remaining'] is not True:result['status']='failed'
+        result['separate_aggregate_wall_s']=prior_wall+result['wall_s'] if prior_wall is not None else None
+        result['within_budget']=result['separate_aggregate_wall_s']<=MAX_SECONDS if prior_wall is not None else None
+        result['cumulative_original_and_resume_wall_s']=result['original_stage_wall_s']+result['separate_aggregate_wall_s'] if prior_wall is not None else None
+        if result['within_budget'] is not True or result['no_children_remaining'] is not True:result['status']='failed'
+        if result['status']=='passed' and result['compiler_started'] is not True:
+            result.update(status='failed',failure='New completed compiler-action evidence unavailable')
         durable_json(path,result);print(json.dumps({'receipt':str(path),'status':result['status'],'sha256':native.sha(path)}))
     return 0 if result['status']=='passed' else 1
 

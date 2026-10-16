@@ -139,6 +139,24 @@ def validate_final_ninja_log(cache, partial, complete=True):
             'all_original_cached_action_records_preserved':True}
 
 
+def new_compilation_evidence(cache, partial):
+    """Only completed planned actions with real new object bytes prove compile."""
+    validate_final_ninja_log(cache,partial,complete=False)
+    records={line.split('\t')[3]:line.split('\t') for line in (cache/'.ninja_log').read_text().splitlines()
+             if line and not line.startswith('#')}
+    evidence=[]
+    for name in partial['remaining_compile_outputs']:
+        if name not in records:continue
+        path=cache/name
+        with path.open('rb') as stream:header=stream.read(20)
+        if len(header)!=20 or header[:6]!=bytes([127,69,76,70,2,1]) or struct.unpack('<HH',header[16:20])!=(1,62):
+            raise ValueError('Newly registered compile output is not an ELF relocatable')
+        row=records[name]
+        evidence.append({'path':name,'sha256':native.sha(path),'bytes':path.stat().st_size,
+                         'ninja_start_ms':int(row[0]),'ninja_end_ms':int(row[1]),'ninja_command_hash':row[4]})
+    return evidence
+
+
 def audit_post_dependencies(text, cache, source, external, baseline, partial, prefix_inventory):
     deps=parse_deps(text)
     expected={row['path'] for row in partial['objects']}|set(partial['remaining_compile_outputs'])
