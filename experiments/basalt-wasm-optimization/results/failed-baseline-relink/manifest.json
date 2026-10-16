@@ -1,0 +1,37 @@
+{
+  "state": "failed-baseline-byte-identity",
+  "files": {
+    "baseline-relink.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build-receipt.json": {
+      "bytes": 4795,
+      "sha256": "cbe14247516b2c9d103504d33119f1284ff4d31f3a368a9eb0c69c58af57a7e6"
+    },
+    "controls-receipt.json": {
+      "bytes": 602,
+      "sha256": "0dbd234b6f4bd5906de04f95d4a7917558d9b4cd25ed68a828cb2b6ac454cbef"
+    },
+    "controls.log": {
+      "bytes": 3794,
+      "sha256": "b5dec7e5da58fb4090cc16cb71cb8ef5ba476fbc3260bb8e3ea62bcf5254d61f"
+    },
+    "diagnosis.json": {
+      "bytes": 999,
+      "sha256": "ff1c52640440f926a3e9e3efde0da8743ad93a3a122e116ac9bfd567e3686e99"
+    },
+    "executed-plan.json": {
+      "bytes": 472964,
+      "sha256": "def50a2c3287290f5d502804c4138b8b70e48ced4978ff1da2632f7050a49e2e"
+    },
+    "sdk-verification.log": {
+      "bytes": 649,
+      "sha256": "bbb30558d2e79019eee0f00823c2e785c67b2235b6ca4d9b558e46b8d3ec884a"
+    },
+    "summary.json": {
+      "bytes": 1305,
+      "sha256": "05d6a77b9ec4f3973cc08f01660cc07a4900f9e6f57822d47eca233337779158"
+    }
+  }
+}

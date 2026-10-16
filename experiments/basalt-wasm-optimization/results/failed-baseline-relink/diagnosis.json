@@ -1,0 +1,22 @@
+{
+  "state": "baseline-relink-identity-failed",
+  "no_compiler_retry": true,
+  "no_wasm_instantiation": true,
+  "baseline_sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+  "relink_sha256": "48b63b0ccf9ed8d52274d988d55a73666fb61f814b166ba53116d390dd5bcd8c",
+  "baseline_bytes": 4657484,
+  "relink_bytes": 4657494,
+  "sections": 20,
+  "non_name_sections_identical": true,
+  "name_subsection_differences": [
+    {
+      "id": 0,
+      "baseline_sha256": "c6b382d6ebc0b5fcc9eb282cc6b3884a9ab78989eee4b06bfa59e7fe727cf528",
+      "relink_sha256": "4de0bfd0f21c2a18cbbb03cfacd1907219aa1fdf2ba678667840d1b1c1ae3867",
+      "baseline_module_name": "reactor.wasm",
+      "relink_module_name": "baseline-relinked.wasm"
+    }
+  ],
+  "same_name_subsection_count": true,
+  "interpretation": "Only module-name custom subsection differs; strict byte-identity prerequisite truthfully failed. New output basename must match original reactor.wasm before a separately authorized retry."
+}

@@ -1,0 +1,20 @@
+{
+  "state": "passed",
+  "cpu": 3,
+  "cap_s": 120,
+  "plan_sha256": "def50a2c3287290f5d502804c4138b8b70e48ced4978ff1da2632f7050a49e2e",
+  "contention": "Other isolated CPU0/1/2 work authorized; no latency qualification",
+  "argv": [
+    "taskset",
+    "-c",
+    "3",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--test",
+    "experiments/basalt-wasm-optimization/compare.test.mjs"
+  ],
+  "pid": 272537,
+  "exit_code": 0,
+  "wall_s": 1.0265508640150074,
+  "owned_group": [],
+  "stdout_sha256": "b5dec7e5da58fb4090cc16cb71cb8ef5ba476fbc3260bb8e3ea62bcf5254d61f"
+}
