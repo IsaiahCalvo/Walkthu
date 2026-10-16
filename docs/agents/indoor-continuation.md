@@ -13,7 +13,56 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 14:38 UTC
+## Current execution checkpoint — 2026-10-16 15:01 UTC
+
+The Goal remains active. Actual-viewer page linking is implemented; the native
+capture-to-estimator-to-viewer path is now wired, rather than a separate demo.
+No scheduler, new phone walk or production merge is needed for this work.
+
+- The actual mobile CaptureScreen/NativeViewerHost now mounts an exclusive source
+  chooser: open-source Basalt or optional ARCore, neither before selection. The
+  Basalt source explicitly opts into an unmeasured Camera2/gravity model, consumes
+  actual native frames/IMU through the offline Worker, and sends conditional
+  observer-backed poses plus raw source-clock/frame/consumption provenance to the
+  real viewer. The viewer alone owns fixes, metric registration and physical
+  floor; browsing/annotations cannot relocate the user. World, calibration,
+  optical-frame or sensor-registration changes retire the request and alignment.
+- Basalt shared eligibility passes40 tests/shared/public ES2017 types, rejecting
+  empty graphs, recycled IDs and duplicate-camera support. Its actual landmark/
+  host lineage and ordered solver evidence do not prove geometric inliers or
+  physical accuracy. The conditional viewer integration passes84 focused tests,
+  full mobile types, narrow ES2017 types and scoped web lint. A separate final
+  session test/lint timeout remains preserved; full combined verification is next.
+- Viewer translation-direction integration passes36 focused tests and scoped
+  lint. It reports conditional device translation, never phone-yaw walking
+  direction. Prior full-web-type timeouts remain separate from narrow passes.
+- Exact offline assets are materialized externally: seven files5,093,824 bytes,
+  manifest SHA25697d43de69f3ca942b28235d97a6d67b42dc7ee1c87da2019ea46f185626820da.
+  The actual bundle and54 authored source/lifecycle controls pass. Native static
+  serving is loopback-only, fixed-route, default-off and separately owned. APK
+  pre/post guards check all assets plus the RN runtime import roots; actual
+  verification and six tamper controls pass. A real Metro config inspection found
+  and fixed the missing estimator-source watch folder. Independent native-host
+  source audit found no further concrete compile/API blocker; APK remains pending.
+- Test-variant prebuild/XML inspection passes: only127.0.0.1 permits cleartext,
+  all other cleartext denied. Mobile-cwd autolinking finds all four native modules.
+  The current local Gradle help/configuration recognizes the verified NDK27.1,
+  configures Expo and all four modules; no APK/JNI/device pass is claimed. Earlier
+  cache-layout/timeout/NDK/configuration failures remain under the APK results.
+- The first new exact-asset Chromium smoke failed before Chromium launch because
+  its harness confused manifest byte count with HTTP body. Failure is preserved;
+  repaired serialization controls pass, and a changed-harness actual smoke is
+  running with unchanged product deadlines. No public replay or latency pass is
+  inferred from authored seam checks.
+
+Next: finish that actual smoke; run npm run verify:lint on the frozen integrated
+source; sync the isolated Android app, prebuild the final fingerprint and assemble
+one arm64 APK with the exact offline assets. Preserve failures and evidence limits.
+Private/raw traces and public dataset rows remain external. Stable Go lab/QR,
+Supabase inbox/access/capacity and production are unchanged; no paid service/build,
+required AI/survey, customer upload or new owner walk.
+
+## Earlier execution checkpoint — 2026-10-16 14:38 UTC
 
 The Goal remains active; actual code and local builds continue without a new
 phone walk or scheduler. Actual-viewer page links already work. New work now
