@@ -40,10 +40,11 @@ def source_inputs():
     paths += [str(p.relative_to(REPO)) for pattern in ['*.js', '*.cjs', '*.json']
               for p in (REPO/'apps/mobile').glob(pattern) if p.is_file()]
     paths += [str(p.relative_to(REPO)) for p in (REPO/'apps/mobile/assets').rglob('*') if p.is_file()]
-    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'apps/mobile/plugins', 'packages/shared/src', 'apps/mobile/android']:
+    for folder in ['apps/mobile/src', 'apps/mobile/modules', 'apps/mobile/plugins', 'packages/shared/src',
+                   'apps/mobile/android', 'experiments/native-worker-vio', 'experiments/visual-features']:
         paths += [str(p.relative_to(REPO)) for p in (REPO/folder).rglob('*')
                   if p.is_file() and not any(part in {'build', '.gradle', '.cxx'} for part in p.relative_to(REPO/folder).parts)
-                  and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml', '.properties', '.cjs'}
+                  and (p.suffix in {'.ts', '.tsx', '.kt', '.kts', '.java', '.gradle', '.xml', '.properties', '.cjs', '.mjs', '.js'}
                        or p.name in {'package.json', 'expo-module.config.json'})]
     return {p: digest(REPO/p) for p in sorted(set(paths))}
 

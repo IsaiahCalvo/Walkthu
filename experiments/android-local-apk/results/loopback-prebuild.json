@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "prebuild_exit_code": 0,
+  "cleartext_domains": [
+    "127.0.0.1"
+  ],
+  "all_other_cleartext": false,
+  "network_security_sha256": "1dd10a95bf85fc8ec4ea5ce3f66c13fa7696e6e61e02e9dd07d0cfee174afe5d",
+  "manifest_sha256": "2adda414a3072f4b22b4c64c8dd7270ff7b11fdbeee299439975de4f681168d8",
+  "apk_or_native_runtime": false
+}

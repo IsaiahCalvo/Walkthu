@@ -43,5 +43,6 @@
   },
   "status": "passed",
   "wall_s": 0.26819477099343203,
-  "device_execution": false
+  "device_execution": false,
+  "verifier_sha256": "13c3b3a2d20e8d3c212a09606255412fb6510e4504501511b3270b6fc3e8ab0e"
 }

@@ -55,5 +55,22 @@ use dedicated Gradle writes, the old dependency cache through Gradle's read-only
 cache facility, verified local NDK/JDK/Gradle/CMake and existing system TLS trust.
 Native downloads use the managed proxy with a1GiB per-attempt transport bound.
 Actual build logs/artifacts stay external; source/tool hashes and process cleanup
-are recorded. Neither command has run yet. A generated APK alone does not verify
-sensor behavior or supply iPhone installation.
+are recorded. Actual configuration attempts and their failures are retained under
+`results/`; configuration is still running, and no APK has been produced yet.
+A generated APK alone does not verify sensor behavior or supply iPhone installation.
+
+The offline estimator build requires `WALKTHU_VIO_ASSETS_DIR` pointing to the
+external `apk-assets` directory emitted by `experiments/native-worker-vio/assets.py`.
+`apk_assets.py` requires the reviewed manifest SHA256
+`97d43de69f3ca942b28235d97a6d67b42dc7ee1c87da2019ea46f185626820da`, exactly seven
+files and no extra directories or symlinks. It checks every byte count and SHA256
+before and after Gradle. Actual verification of the5,093,824 asset bytes and six
+tamper/missing/extra-file controls passes; see `results/offline-asset-verification.json`.
+The APK input guard also includes the RN estimator host/processor sources and
+Metro configuration, not just the packaged WebView assets. Metro explicitly
+watches the external source folder; a real resolved-config check passes.
+
+Actual prebuild and XML inspection pass for the separate test variant's network
+policy: cleartext is permitted only for127.0.0.1, with other domains forbidden.
+See `results/loopback-prebuild.json`. This does not establish runtime WebView
+connectivity, native asset-server execution or sensor accuracy.
