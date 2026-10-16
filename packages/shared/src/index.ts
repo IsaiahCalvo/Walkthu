@@ -44,3 +44,8 @@ export { qualifyAndroidCaptureFrame } from "./indoor/android-capture-qualificati
 export type {
   AndroidCaptureOwner, AndroidCaptureQualification,
 } from "./indoor/android-capture-qualification";
+
+export { deriveDeclaredCamera2CalibrationPrior } from "./indoor/android-camera-calibration-prior";
+export type {
+  DeclaredCamera2Calibration, DeclaredBasaltCamera, DeclaredCamera2CalibrationPrior,
+} from "./indoor/android-camera-calibration-prior";
