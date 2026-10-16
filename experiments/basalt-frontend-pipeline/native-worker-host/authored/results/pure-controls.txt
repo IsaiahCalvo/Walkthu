@@ -1,0 +1,13 @@
+✔ four actual-port completions require both retirements before next profile lease (84.643872ms)
+✔ failed backend call cannot invent frame completion or a successful next world (6.240717ms)
+✔ unavailable old asset manifest never mounts or invokes a factory (1.967783ms)
+✔ retirement before run prevents native asset acquisition (2.2197ms)
+✔ portable native encoding exactly preserves all four original authored rasters (187.370939ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 689.527497

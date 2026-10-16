@@ -1,0 +1,134 @@
+{
+  "schema": "authored-original-flow-source-checks/v1",
+  "sourceCommits": [
+    "87d5866b",
+    "54536cbf",
+    "f4c915ec"
+  ],
+  "status": "passed-focused-source-checks",
+  "scope": "source/typed controller, authored component ports and byte identity; no new WASM/native/browser/guest run",
+  "checks": [
+    {
+      "name": "pure lifecycle/portable four-raster bytes",
+      "passed": 5,
+      "stdout": "pure-controls.txt",
+      "callerCapSeconds": 60
+    },
+    {
+      "name": "component/menu initial",
+      "passed": 31,
+      "vitestSeconds": 26.16,
+      "callerCapSeconds": 180,
+      "evidence": "tool-returned stdout; raw CLI log not separately retained",
+      "source": "87d5866b component/menu before final old-navigation guard"
+    },
+    {
+      "name": "final changed component",
+      "passed": 6,
+      "vitestSeconds": 5.79,
+      "callerCapSeconds": 120,
+      "evidence": "tool-returned stdout; raw CLI log not separately retained",
+      "source": "f4c915ec"
+    },
+    {
+      "name": "full mobile types",
+      "exitCode": 0,
+      "callerCapSeconds": 180,
+      "scope": "87d5866b before private heartbeat/render counter and old-navigation guard; no exported type/API changes afterward"
+    },
+    {
+      "name": "all new scoped source lint",
+      "exitCode": 0,
+      "callerCapSeconds": 120,
+      "notice": "shared Next config reports missing root pages directory; no lint errors"
+    },
+    {
+      "name": "final changed component/controller scoped lint",
+      "exitCode": 0,
+      "callerCapSeconds": 120,
+      "source": "f4c915ec"
+    }
+  ],
+  "fixtureSourceMechanicalEquality": "exact original fixture body; only storage import changed",
+  "assetsManifestSha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+  "markerPrefix": "WALKTHU_AUTHORED_ORIGINAL_FLOW_STATUS ",
+  "markerProtocol": "walkthu-authored-original-flow-selftest/v1",
+  "expectedFrames": 4,
+  "expectedCases": 2,
+  "actualAndroidNewRouteExecution": "not-yet-run",
+  "posesPublished": false,
+  "nativeQualified": false,
+  "numericalParity": "failed",
+  "geometricVerification": null,
+  "runtimeScope": "RN JS pulse only; Worker/WebView runtime remains original guarded actual modules",
+  "liveOwnedNodeOrTimeoutCount": 0,
+  "cleanupLimit": "all tool sessions terminal; narrow current-cwd live executable scan only, not historical/global zombie attestation",
+  "preservedSourcePreparationFailures": [
+    {
+      "stage": "first scoped lint",
+      "exitCode": 2,
+      "reason": "root eslint config not implicit; rerun used explicit apps/web/eslint.config.mjs"
+    },
+    {
+      "stage": "two source preparation helper calls",
+      "reason": "repository-relative paths invoked from apps/mobile; no source changes were applied; corrected absolute-path edit afterward"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/check.test.mjs",
+      "bytes": 4082,
+      "sha256": "12fd4f6cabd50d19c657892b3f9f499162092c018049ccc7fab7032c4a2cd76c"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/check.mjs",
+      "bytes": 8034,
+      "sha256": "060bf168c255b3bde6d736fff48f474dc6d775c3dd16125dbcebfce869fb9803"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/case.mjs",
+      "bytes": 829,
+      "sha256": "5bab3c0c0172ed11782e1c618ff0d9538a40832ddef7bf4ccb6e3796d2b41bf4"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/pixels.mjs",
+      "bytes": 703,
+      "sha256": "96578119b9962ddf96b3d61bda820050c9b09af00ec66c003d7f8eb09db97e51"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/fixture.mjs",
+      "bytes": 3241,
+      "sha256": "063561aa33b60dcc7419963dfdb87426d43c0f90f1e02b1fcceb2ee8604ca891"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/case.d.mts",
+      "bytes": 564,
+      "sha256": "c6d75827142465238d70726bda8b1c25be310b3c720c7430f3cf0c6c3c38f7a9"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/check.d.mts",
+      "bytes": 1717,
+      "sha256": "7d7f73f3d74587a692bf10f391e593f67883d856e9ab5f429bcf785b163dd62d"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/AuthoredOriginalFlowSelfTest.tsx",
+      "bytes": 4080,
+      "sha256": "f6ab37fd1eb77a4b346bb3c91059423915a1b832f02f5244d329c90cc4bf9a1a"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/AuthoredOriginalFlowSelfTest.test.ts",
+      "bytes": 5527,
+      "sha256": "5a7bddef048f0d6d8ba0115d774ffb5ef4da05a52859ea4402ef0488e7366f2f"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 8887,
+      "sha256": "f72fc4374807206b5b4fe4b9312cd0af25ba1f4a54b61753bd865ba0587b4463"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "bytes": 23707,
+      "sha256": "169c0af248751d0450dba76acb811d2bc35c9c0041656c15b7186d062e0a0c44"
+    }
+  ]
+}

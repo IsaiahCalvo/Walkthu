@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/results/summary.json",
+      "bytes": 5114,
+      "sha256": "2f02ecb77103db10c0b3f18cf68a8e294bc90f4bd2be3ec7710abc3960f9b65a"
+    },
+    {
+      "path": "experiments/basalt-frontend-pipeline/native-worker-host/authored/results/pure-controls.txt",
+      "bytes": 558,
+      "sha256": "3c4e91decd5e5e24a8a8995f94e6b0bdeb3dba54d95c56367755e58d4cac29db"
+    }
+  ]
+}
