@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "execution_integrity_ok": true,
+  "compile_cap_s": 180,
+  "attempts": [
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake",
+        "-S",
+        "/workspace/scratch/indoor-jsfeat-device-profiles/experiments/jsfeat-device-profiles",
+        "-B",
+        "/workspace/scratch/jsfeat-device-profiles-external/build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/x86_64-linux-gnu-g++-14",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBASALT=/workspace/scratch/basalt-runtime-external",
+        "-DNATIVE=/workspace/scratch/basalt-public-replay-external/native-prefix"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.7370804169913754,
+      "remaining_inclusive_budget_s": 179.99605569000414,
+      "cleanup_reserved_s": 4,
+      "timed_out": false,
+      "owned_group_active_after_cleanup": false,
+      "external_log_sha256": "39054d4529c8e2a0780b310dd80d7f42c0e7d75c342d635ea7bc8e5a5f74919b"
+    },
+    {
+      "command": [
+        "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake",
+        "--build",
+        "/workspace/scratch/jsfeat-device-profiles-external/build",
+        "--parallel",
+        "1"
+      ],
+      "exit_code": 0,
+      "wall_s": 30.782465987009346,
+      "remaining_inclusive_budget_s": 179.17845012700127,
+      "cleanup_reserved_s": 4,
+      "timed_out": false,
+      "owned_group_active_after_cleanup": false,
+      "external_log_sha256": "069734df659cbe2bc2d587399005ff737d806a7028f545142dc012f1ed35484c"
+    }
+  ],
+  "wall_s": 32.74607259899494,
+  "binary_sha256": "611a2d29506bc13839d595b80f920f3876594c01efb55ab4d40164083b32d076",
+  "disk_bytes": 2570301
+}

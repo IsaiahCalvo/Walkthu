@@ -1,0 +1,132 @@
+{
+  "run_id": "d657dcb9edf04755a6c0dadb1ca093f7",
+  "method": "post-execution descriptive metadata only; position/quaternion/reference fields parsed but not used; no scoring, eligibility, gate or candidate changes",
+  "cases": {
+    "160x120-nominal": {
+      "source_span_s": 60.002681386,
+      "source_cadence": {
+        "min": 48.755263,
+        "max": 50.830912,
+        "effective_hz": 19.999106244608388
+      },
+      "current_id_range": [
+        0,
+        40
+      ],
+      "shared_id_range": [
+        0,
+        40
+      ],
+      "supported_count": 10,
+      "first_supported_query_ordinal": 161,
+      "last_supported_query_ordinal": 170,
+      "supported_elapsed_span_s": 0.450055246,
+      "first_loss_query_ordinal": 171,
+      "first_loss_elapsed_source_s": 8.550835562,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 0,
+      "native_qualified_positions": 0
+    },
+    "320x240-nominal": {
+      "source_span_s": 60.002681386,
+      "source_cadence": {
+        "min": 48.755263,
+        "max": 50.830912,
+        "effective_hz": 19.999106244608388
+      },
+      "current_id_range": [
+        0,
+        79
+      ],
+      "shared_id_range": [
+        0,
+        76
+      ],
+      "supported_count": 156,
+      "first_supported_query_ordinal": 2,
+      "last_supported_query_ordinal": 157,
+      "supported_elapsed_span_s": 7.750197439,
+      "first_loss_query_ordinal": 158,
+      "first_loss_elapsed_source_s": 7.900773316,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 0,
+      "native_qualified_positions": 0
+    },
+    "512x384-nominal": {
+      "source_span_s": 60.002681386,
+      "source_cadence": {
+        "min": 48.755263,
+        "max": 50.830912,
+        "effective_hz": 19.999106244608388
+      },
+      "current_id_range": [
+        0,
+        80
+      ],
+      "shared_id_range": [
+        0,
+        80
+      ],
+      "supported_count": 156,
+      "first_supported_query_ordinal": 2,
+      "last_supported_query_ordinal": 157,
+      "supported_elapsed_span_s": 7.750197439,
+      "first_loss_query_ordinal": 158,
+      "first_loss_elapsed_source_s": 7.900773316,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 0,
+      "native_qualified_positions": 0
+    },
+    "320x240-empty": {
+      "source_span_s": 6.000318088,
+      "source_cadence": {
+        "min": 49.902,
+        "max": 50.101,
+        "effective_hz": 19.998939762874784
+      },
+      "current_id_range": [
+        0,
+        0
+      ],
+      "shared_id_range": [
+        0,
+        0
+      ],
+      "supported_count": 0,
+      "first_supported_query_ordinal": null,
+      "last_supported_query_ordinal": null,
+      "supported_elapsed_span_s": null,
+      "first_loss_query_ordinal": 0,
+      "first_loss_elapsed_source_s": 0.0,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 121,
+      "native_qualified_positions": 0
+    },
+    "320x240-frozen": {
+      "source_span_s": 6.000318088,
+      "source_cadence": {
+        "min": 49.902,
+        "max": 50.101,
+        "effective_hz": 19.998939762874784
+      },
+      "current_id_range": [
+        0,
+        0
+      ],
+      "shared_id_range": [
+        0,
+        0
+      ],
+      "supported_count": 0,
+      "first_supported_query_ordinal": null,
+      "last_supported_query_ordinal": null,
+      "supported_elapsed_span_s": null,
+      "first_loss_query_ordinal": 1,
+      "first_loss_elapsed_source_s": 0.050001,
+      "all_subsequent_emissions_lost": true,
+      "source_invalid_outputs": 120,
+      "native_qualified_positions": 0
+    }
+  },
+  "compile_commands_sha256": "0b7f458786a05164d44035c9d9d04a027b67e9bd8f44a370b9f6cfa8c250ac88"
+}
