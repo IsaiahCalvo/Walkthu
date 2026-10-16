@@ -6,7 +6,7 @@ import type { SheetEntry } from "../floor-rail-model";
 
 const sheet: SheetEntry = { key: "pdf-floor:1", floorId: "pdf-floor", pageIndex: 1, sheetNumber: 2,
   title: "Synthetic page two", nodeCount: 0, thumbnailHint: "PDF", assetFormat: "pdf", signedUrl: "/fixture.pdf" };
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 function engine(renderPromise = Promise.resolve()) {
   const cancel = vi.fn();
   const render = vi.fn((input: { canvas: HTMLCanvasElement }) => ({ promise: renderPromise, cancel, input }));
@@ -42,7 +42,7 @@ it("cancels an in-flight raster and destroys documents when the focus session cl
 it("fails missing/unsupported formats explicitly and refuses disposed sessions", async () => {
   const pdf = engine(); const session = createPagePreviewSession(pdf.load);
   await expect(session.request({ ...sheet, signedUrl: null }, false, new AbortController().signal)).rejects.toThrow("URL unavailable");
-  await expect(session.request({ ...sheet, assetFormat: "heic" }, false, new AbortController().signal)).rejects.toThrow("this format");
+  await expect(session.request({ ...sheet, assetFormat: "gif" as SheetEntry["assetFormat"] }, false, new AbortController().signal)).rejects.toThrow("this format");
   session.dispose();
   await expect(session.request(sheet, false, new AbortController().signal)).rejects.toMatchObject({ name: "AbortError" });
 });
@@ -60,4 +60,17 @@ it("does not start page work when teardown races with document loading completio
   await rejected;
   expect(getPage).not.toHaveBeenCalled();
   session.dispose();
+});
+it.each(["png", "jpeg", "webp"])("keeps direct %s image previews and their natural dimensions", async assetFormat => {
+  class AuthoredImage {
+    naturalWidth = 900; naturalHeight = 600;
+    onload: (() => void) | null = null; onerror: (() => void) | null = null;
+    set src(_value: string) { queueMicrotask(() => this.onload?.()); }
+  }
+  vi.stubGlobal("Image", AuthoredImage);
+  const session = createPagePreviewSession();
+  try {
+    expect(await session.request({ ...sheet, assetFormat, pageIndex: 0, signedUrl: "/image" }, true,
+      new AbortController().signal)).toEqual({ src: "/image", width: 900, height: 600 });
+  } finally { session.dispose(); }
 });

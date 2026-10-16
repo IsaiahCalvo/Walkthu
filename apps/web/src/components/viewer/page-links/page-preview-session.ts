@@ -1,4 +1,5 @@
 import type { SheetEntry } from "../floor-rail-model";
+import { heicPagePreview } from "./heic-page-preview";
 
 export type PagePreview = { src: string; width: number; height: number };
 type Pdfjs = (typeof import("react-pdf"))["pdfjs"];
@@ -101,8 +102,10 @@ export function createPagePreviewSession(loadPdfjs: () => Promise<Pdfjs> = pdfjs
           try {
             if (controller.signal.aborted || disposed) throw cancelled();
             if (!entry.signedUrl) throw new Error("Page URL unavailable");
-            if (!["pdf", "png", "jpeg", "webp"].includes(entry.assetFormat)) throw new Error("Preview unavailable for this format");
-            resolve(await (entry.assetFormat === "pdf" ? pdf(entry, thumbnail, controller.signal) : image(entry, controller.signal)));
+            if (!["pdf", "png", "jpeg", "webp", "heic"].includes(entry.assetFormat)) throw new Error("Preview unavailable for this format");
+            resolve(await (entry.assetFormat === "pdf" ? pdf(entry, thumbnail, controller.signal)
+              : entry.assetFormat === "heic" ? heicPagePreview(entry.signedUrl, entry.pageIndex, thumbnail, controller.signal)
+                : image(entry, controller.signal)));
           } catch (error) { reject(error); }
           finally { controllers.delete(controller); signal.removeEventListener("abort", abort); }
         });
