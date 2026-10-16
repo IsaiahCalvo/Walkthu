@@ -1,0 +1,119 @@
+{
+  "evaluated_source_commit": "c04dba8d3f8c0c3b4e969c0ee6b24e3c0d09c1e3",
+  "parent_feature_commit": "37a25b1dc565c15a2416e6f0c4b1b23976d53179",
+  "recorded_at_utc": "2026-10-16T01:50:42.017441+00:00",
+  "inputs": {
+    "apps/web/src/components/dev/indoor-page-links/fixtures.ts": {
+      "sha256": "884cb192719e3b06753d29c00a5cad372684bbd6360b67dfe6249c938425a44e",
+      "bytes": 2160
+    },
+    "apps/web/src/components/dev/indoor-page-links/plan-art.tsx": {
+      "sha256": "7fda9aac0a1a926130ea9c1b036fc1285f0b3564c723c1fae7aae8ceae957401",
+      "bytes": 3693
+    },
+    "scripts/check-page-link-focus-browser.cjs": {
+      "sha256": "d233a4f4bb7671d57eed41af353f32b9e643ac9b94ad1b703aa36c39a1948c10",
+      "bytes": 7969
+    },
+    "/workspace/Survey/src/utils/overlayScrollbars.js": {
+      "sha256": "4807be1dab0189c7bc7a73d67ccba0180137e04ae5cda4b74dfb8e75e264428b",
+      "purpose": "Read-only interaction reference; no Survey code changed",
+      "checkout": "1b8e49b64dc45fe792e4fc452739dd1f513c5e01"
+    }
+  },
+  "artifacts": {
+    "browser-results.json": {
+      "sha256": "e38e8fcc5ea79a6a64170739b1726c4300578324485f82c0d5560560149e75cc",
+      "bytes": 1719
+    },
+    "focused-tests.log": {
+      "sha256": "514bc7b4e336637d7dacc6b663cf7bcbc330e61b8ffe6b7da1026957953cc21e",
+      "bytes": 236
+    },
+    "full-verify-attempt.log": {
+      "sha256": "b1bdc5d126055c6437f50ac38fcf119c4e174bb0d7d17029b12c0a4a2af147d1",
+      "bytes": 1481
+    },
+    "parallel-test-timeout.log": {
+      "sha256": "eb2d3d9db4f8f3accf2ed2fe0fc682b881fdd84fbae88a3b5068744abd66c5ba",
+      "bytes": 1213
+    },
+    "picker-1280.png": {
+      "sha256": "96abee2528f835d0ade9e44b0c287e35088fd3b9dd5856abaff082a06982ca1a",
+      "bytes": 63516
+    },
+    "picker-390.png": {
+      "sha256": "0fb2e1a119944929d4872774a76ebc8c576a5b1f041c5f5386f8da40a71f2987",
+      "bytes": 34562
+    },
+    "review-1280.png": {
+      "sha256": "9a3cf324e93e9848e81a5a32f1206f8deeaa23d02e91f69af7c815d0c31e475c",
+      "bytes": 44104
+    },
+    "review-390.png": {
+      "sha256": "7ea05ad15a57f8a19ec02a2d952c343815def0c6ea87ba74af68a34e9b054e20",
+      "bytes": 34066
+    },
+    "scoped-eslint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "selected-desktop.png": {
+      "sha256": "b033fe6656217c8129abebfd5e547f33f7515563183f0510c95502671e9f6da9",
+      "bytes": 72642
+    },
+    "selected-reference.png": {
+      "sha256": "c2672b52535a296cf55928f87902a60663c3d08140f4866bb36407c2bdf9ca4b",
+      "bytes": 1565240
+    },
+    "single-worker-server-running-timeout.log": {
+      "sha256": "7338dba831b612fc9af628d48ddf634d2b3ca7e77c5e3d101879cd3128dec49e",
+      "bytes": 1212
+    },
+    "web-typecheck.log": {
+      "sha256": "bae48a247d1675cd11b5454568e2f1235633ad18a29167a188487dac8fdd2f11",
+      "bytes": 52
+    }
+  },
+  "checks": {
+    "focused_vitest": {
+      "exit_code": 0,
+      "test_files": 8,
+      "tests": 53,
+      "command": "npm exec -- vitest run --maxWorkers=1 src/components/viewer/page-links src/lib/indoor-page-links.test.ts src/components/dev/indoor-page-links src/components/viewer/viewer-toolbar-layout.test.tsx src/components/viewer/viewer-toolbar-readonly.test.tsx",
+      "conditions": "Own dev server stopped; unchanged 5000ms default timeout and assertions",
+      "earlier_attempts": "Default workers and single worker with dev server running: 52 pass, existing prototype first test times out; logs preserved"
+    },
+    "scoped_eslint": {
+      "exit_code": 0,
+      "log": "scoped-eslint.log"
+    },
+    "web_typecheck": {
+      "exit_code": 0,
+      "log": "web-typecheck.log"
+    },
+    "browser": {
+      "exit_code": 0,
+      "browser": "147.0.7727.15",
+      "playwright": "1.59.1",
+      "log": "browser-results.json",
+      "associated_browser_plugin": "Skill read; associated js runtime unavailable; existing authorized cloud Playwright fallback used"
+    },
+    "full_verify": {
+      "status": "failed/incomplete",
+      "owned_process_exit_code": 143,
+      "shared_tests_passed": 82,
+      "postgres_authorization_failures": 5,
+      "postgres_suite_total": 12,
+      "log": "full-verify-attempt.log",
+      "limits": "Owned process stopped after recorded failures; remainder of web and downstream gates did not finish; exact baseline cause not re-established"
+    }
+  },
+  "evidence_limits": [
+    "Synthetic fixture and session state only",
+    "No production viewer PDF/image rendering or authenticated persistence qualification",
+    "No physical mobile/Surface, accessibility assistive-device or positioning accuracy qualification",
+    "No public replay rerun and no private trace or inbox access this cycle",
+    "No production merge, deployment, paid service, phone lab or QR change"
+  ]
+}

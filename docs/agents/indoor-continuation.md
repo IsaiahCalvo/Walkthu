@@ -50,7 +50,7 @@ research; another design questionnaire is not the current dependency.
 | Fusion checks | `experiments/fusion-evaluation` | Causal toy model and 100-seed matched-input ablations, not a shipping estimator |
 | Runnable OSS | `experiments/oss-indoor-evaluation` | Pinned MIT Fusion/PDR/EKF/WKNN probes plus existing phone orientation replay |
 | Vendor methods | `docs/research/indoor-vendor-techniques.md` | Primary papers and public implementation constraints, not reproduced vendor performance |
-| Page linking | `/dev/indoor-page-links` in the web app | Synthetic-fixture interaction prototype/model, not production persistence |
+| Page linking | `/dev/indoor-page-links`, reusable `components/viewer/page-links` leaf and optional `ViewerToolbar.afterPin` | Actual SheetEntry/revision boundary and toolbar integration; synthetic session-only demo, no production shell activation/persistence |
 | Online revisit candidates | `experiments/magnetic-revisit` | Past-only magnetic windows, optional radio gate, explicit receipt/native ablations and sparse-label audits; no pose correction |
 | Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
 | Real axis inputs | `experiments/ipin-axis-replay` | Source-audited conditional attitude/gravity adapter and actual public replay; strict physical qualification stays unavailable |
@@ -177,10 +177,17 @@ failures under the indoor feature without justification.
    Capture native-build identity, actual cadence and clock provenance; reject
    silent unit/axis assumptions. Native clock pairs may need a native adapter,
    unavailable in stock Expo Go. Do not promise an unsupported JS-only fix.
-5. Move the page-link model toward the real viewer through an owned leaf adapter
-   and reviewable change: selection, occupied slots, reciprocal replacement,
-   loops, physical-floor uncertainty and asset revisions. Design persistence
-   separately; do not quietly mutate the production schema or viewer hotspot.
+5. Continue [page-link focus integration](../research/page-link-focus-integration.md)
+   through an explicitly owned production viewer-shell adapter: snapshot the
+   selected real PDF/image preview rectangle, focus it without duplicate canvas
+   registration, hide neighboring presentation and restore scroll/zoom/selection.
+   The reusable leaf, real SheetEntry adapter and optional after-Pin toolbar slot
+   now exist. Owner-selected UI: animate page fit, small 28px visible plus controls
+   with 44px hit areas, thumbnails and muted directional neighbor captions, and
+   Survey's temporary 5px scrollbar (600ms hold/200ms fade). Use a bottom sheet
+   when the edge picker cannot fit. Keep reciprocal replacement/unlink review,
+   loops, readonly, pending physical floors and asset revision guards. Design
+   authenticated/concurrent persistence separately; do not quietly mutate schema.
 6. Add optional native radio/VIO providers behind capability checks when a free
    build/distribution path exists. Keep manual/IMU functionality usable when
    absent. Android, Surface and iPad support remain unqualified physically.

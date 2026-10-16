@@ -99,6 +99,18 @@ step can pass the gates. This increases conditional output availability without
 establishing walking activity, signed heading or position. Constants were not
 retuned after the comparison; no app/browser/physical verification is added.
 
+The subsequent [page-link focus integration](page-link-focus-integration.md)
+adds a reusable real-SheetEntry viewer leaf and optional after-Pin toolbar slot,
+with the owner's revised small controls, animated fit, thumbnail picker and
+Survey-style temporary scrollbar. **53 focused UI/model/toolbar checks**, scoped
+lint, web typecheck and desktop/mobile-width Chromium interactions pass.
+Selected-state screenshots and hashes are committed. Activation remains in the
+development route with synthetic session state; the production PDF focus host
+and authenticated persistence are still open. Required full verification was
+attempted: 82 shared tests passed, then five unchanged PostgreSQL authorization
+tests failed; the process was stopped and downstream gates did not finish.
+No new replay or positioning accuracy result is claimed for this UI-only slice.
+
 Use [the durable continuation instructions](../agents/indoor-continuation.md)
 and `python scripts/run-indoor-checks.py --web` after dependency setup. Next
 work is frozen-parameter noise/alias/transient false-positive qualification and

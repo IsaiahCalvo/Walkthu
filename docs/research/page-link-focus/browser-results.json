@@ -1,0 +1,81 @@
+{
+  "browser": "147.0.7727.15",
+  "playwright": "1.59.1",
+  "url": "http://localhost:3016/dev/indoor-page-links",
+  "results": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 890
+      },
+      "placement": "anchored",
+      "hit_and_visible_sizes": [
+        {
+          "hit": 44,
+          "visual": 28
+        },
+        {
+          "hit": 44,
+          "visual": 28
+        },
+        {
+          "hit": 44,
+          "visual": 28
+        },
+        {
+          "hit": 44,
+          "visual": 28
+        }
+      ],
+      "entry_width_before": 1200,
+      "entry_width_after": 985.5,
+      "normal_scroll_restored": 140,
+      "page_errors": [],
+      "console_errors": [],
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "placement": "sheet",
+      "hit_and_visible_sizes": [
+        {
+          "hit": 44,
+          "visual": 28
+        },
+        {
+          "hit": 44,
+          "visual": 28
+        },
+        {
+          "hit": 44,
+          "visual": 28
+        },
+        {
+          "hit": 44,
+          "visual": 28
+        }
+      ],
+      "entry_width_before": 330,
+      "entry_width_after": 254,
+      "normal_scroll_restored": 140,
+      "page_errors": [],
+      "console_errors": [],
+      "passed": true
+    }
+  ],
+  "selected_state": {
+    "viewport": {
+      "width": 1504,
+      "height": 1046
+    },
+    "page": 3,
+    "edge": "left",
+    "candidate": 1,
+    "candidate_opposite_edge": "occupied by Page 2",
+    "page_errors": []
+  },
+  "evidence_limit": "Synthetic session-only fixture, Chromium responsive emulation; no production PDF, persistence, physical device or positioning accuracy qualification"
+}
