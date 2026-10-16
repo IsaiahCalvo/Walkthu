@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: 659 rolling wire is copied without modifying unknown authority fields
+ok 1 - 659 rolling wire is copied without modifying unknown authority fields
+  ---
+  duration_ms: 3.126714
+  type: 'test'
+  ...
+# Subtest: foreign artifact/policy/authority/watermark cannot cross the native wire: artifactSha256
+ok 2 - foreign artifact/policy/authority/watermark cannot cross the native wire: artifactSha256
+  ---
+  duration_ms: 0.688258
+  type: 'test'
+  ...
+# Subtest: foreign artifact/policy/authority/watermark cannot cross the native wire: lineagePolicy
+ok 3 - foreign artifact/policy/authority/watermark cannot cross the native wire: lineagePolicy
+  ---
+  duration_ms: 0.355383
+  type: 'test'
+  ...
+# Subtest: foreign artifact/policy/authority/watermark cannot cross the native wire: walkingHeading
+ok 4 - foreign artifact/policy/authority/watermark cannot cross the native wire: walkingHeading
+  ---
+  duration_ms: 0.580071
+  type: 'test'
+  ...
+# Subtest: foreign artifact/policy/authority/watermark cannot cross the native wire: consumedImuNs
+ok 5 - foreign artifact/policy/authority/watermark cannot cross the native wire: consumedImuNs
+  ---
+  duration_ms: 0.36979
+  type: 'test'
+  ...
+# Subtest: foreign artifact/policy/authority/watermark cannot cross the native wire: frameEpoch
+ok 6 - foreign artifact/policy/authority/watermark cannot cross the native wire: frameEpoch
+  ---
+  duration_ms: 0.274517
+  type: 'test'
+  ...
+# Subtest: conditional candidate cannot borrow a different in-range consumed watermark
+ok 7 - conditional candidate cannot borrow a different in-range consumed watermark
+  ---
+  duration_ms: 5.922673
+  type: 'test'
+  ...
+# Subtest: actual input completion binds published candidate to the backend watermark
+ok 8 - actual input completion binds published candidate to the backend watermark
+  ---
+  duration_ms: 9.861464
+  type: 'test'
+  ...
+# Subtest: factory must explicitly bind native authority,659 artifacts and rolling policy
+ok 9 - factory must explicitly bind native authority,659 artifacts and rolling policy
+  ---
+  duration_ms: 75.873126
+  type: 'test'
+  ...
+# Subtest: unknown model cannot initialize a Worker or substitute source calibration
+ok 10 - unknown model cannot initialize a Worker or substitute source calibration
+  ---
+  duration_ms: 2.524862
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 11 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 7.160391
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 12 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 7.904129
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 13 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 9.721313
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 14 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 5.968846
+  type: 'test'
+  ...
+# Subtest: actual startup source remains explicitly unadmitted without hidden raw buffering
+ok 15 - actual startup source remains explicitly unadmitted without hidden raw buffering
+  ---
+  duration_ms: 14.752717
+  type: 'test'
+  ...
+# Subtest: completed frame retains exact above-binary64 ns and independent consumed dependency evidence
+ok 16 - completed frame retains exact above-binary64 ns and independent consumed dependency evidence
+  ---
+  duration_ms: 28.251372
+  type: 'test'
+  ...
+# Subtest: full512 count is not truncated or presented as a known zero in legacy UI
+ok 17 - full512 count is not truncated or presented as a known zero in legacy UI
+  ---
+  duration_ms: 15.73913
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 18 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 19.757085
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 19 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 24.33165
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 20 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 7.276463
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 21 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 3.309846
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 22 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 9.255538
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 23 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 8.040263
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 24 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 1.621476
+  type: 'test'
+  ...
+# Subtest: camera rollback/replay/gap retires a current source without auto-restart
+ok 25 - camera rollback/replay/gap retires a current source without auto-restart
+  ---
+  duration_ms: 8.75981
+  type: 'test'
+  ...
+# Subtest: camera rollback/replay/gap retires a current source without auto-restart
+ok 26 - camera rollback/replay/gap retires a current source without auto-restart
+  ---
+  duration_ms: 6.495136
+  type: 'test'
+  ...
+# Subtest: camera rollback/replay/gap retires a current source without auto-restart
+ok 27 - camera rollback/replay/gap retires a current source without auto-restart
+  ---
+  duration_ms: 13.539835
+  type: 'test'
+  ...
+# Subtest: receipt rollback retires even when source timestamp advances
+ok 28 - receipt rollback retires even when source timestamp advances
+  ---
+  duration_ms: 2.681513
+  type: 'test'
+  ...
+# Subtest: changed declared profile/world retires rather than borrowing calibration or old fixes
+ok 29 - changed declared profile/world retires rather than borrowing calibration or old fixes
+  ---
+  duration_ms: 7.771714
+  type: 'test'
+  ...
+# Subtest: IMU source20ms gap stays strict
+ok 30 - IMU source20ms gap stays strict
+  ---
+  duration_ms: 6.075452
+  type: 'test'
+  ...
+# Subtest: actual consumed watermark mismatch retires instead of claiming backend consumption
+ok 31 - actual consumed watermark mismatch retires instead of claiming backend consumption
+  ---
+  duration_ms: 23.933395
+  type: 'test'
+  ...
+# Subtest: reset immediately withdraws candidate but awaits actual in-flight work AND dispose
+ok 32 - reset immediately withdraws candidate but awaits actual in-flight work AND dispose
+  ---
+  duration_ms: 7.758089
+  type: 'test'
+  ...
+# Subtest: false dispose ACK remains failed/unknown instead of releasing a runtime
+ok 33 - false dispose ACK remains failed/unknown instead of releasing a runtime
+  ---
+  duration_ms: 7.705184
+  type: 'test'
+  ...
+# Subtest: late initialization cannot revive a cancelled source and is actually disposed
+ok 34 - late initialization cannot revive a cancelled source and is actually disposed
+  ---
+  duration_ms: 2.197991
+  type: 'test'
+  ...
+# Subtest: one outstanding frame cannot be bypassed by a second frame
+ok 35 - one outstanding frame cannot be bypassed by a second frame
+  ---
+  duration_ms: 4.352157
+  type: 'test'
+  ...
+# Subtest: zero or arbitrarily large IMU batches fail rather than queue unbounded work
+ok 36 - zero or arbitrarily large IMU batches fail rather than queue unbounded work
+  ---
+  duration_ms: 10.333637
+  type: 'test'
+  ...
+# Subtest: bounded source adapter takes owned copies without freezing caller samples
+ok 37 - bounded source adapter takes owned copies without freezing caller samples
+  ---
+  duration_ms: 3.383115
+  type: 'test'
+  ...
+# Subtest: first-later wait is rejected at100ms even before its real timer fires
+ok 38 - first-later wait is rejected at100ms even before its real timer fires
+  ---
+  duration_ms: 6.887149
+  type: 'test'
+  ...
+# Subtest: fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall
+ok 39 - fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall
+  ---
+  duration_ms: 10.777715
+  type: 'test'
+  ...
+# Subtest: native receipt rollback is rejected independently of increasing sample acquisition ns
+ok 40 - native receipt rollback is rejected independently of increasing sample acquisition ns
+  ---
+  duration_ms: 10.2939
+  type: 'test'
+  ...
+# Subtest: both actual owner dispose receipts are awaited
+ok 41 - both actual owner dispose receipts are awaited
+  ---
+  duration_ms: 12.887001
+  type: 'test'
+  ...
+# Subtest: frontend rejection cannot skip backend finish/dispose
+ok 42 - frontend rejection cannot skip backend finish/dispose
+  ---
+  duration_ms: 1.872889
+  type: 'test'
+  ...
+# Subtest: pending frontend does not prevent actual backend retirement attempt
+ok 43 - pending frontend does not prevent actual backend retirement attempt
+  ---
+  duration_ms: 7.958228
+  type: 'test'
+  ...
+# Subtest: false frontend ACK remains unknown rather than software-disposed
+ok 44 - false frontend ACK remains unknown rather than software-disposed
+  ---
+  duration_ms: 0.458853
+  type: 'test'
+  ...
+# Subtest: failed backend finish still attempts backend dispose and other owner
+ok 45 - failed backend finish still attempts backend dispose and other owner
+  ---
+  duration_ms: 0.621493
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2079.018802

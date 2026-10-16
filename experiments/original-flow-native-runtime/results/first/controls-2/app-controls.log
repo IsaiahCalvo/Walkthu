@@ -1,0 +1,69 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-original-flow-native/apps/mobile
+
+ ❯ src/features/capture/original-flow-native-source.test.ts (8 tests | 2 failed) 845ms
+     × refreshes actual per-frame raw metadata without treating an exposure/frame timestamp as a new K 172ms
+     × never initializes from wrong-optical-scope 129ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/original-flow-native-source.test.ts > original Flow source through actual native metadata decoder and capture ACK controller > refreshes actual per-frame raw metadata without treating an exposure/frame timestamp as a new K
+AssertionError: expected 'retiring' to be 'ready' // Object.is equality
+
+Expected: "ready"
+Received: "retiring"
+
+ ❯ src/features/capture/original-flow-native-source.test.ts:35:119
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/capture/original-flow-native-source.test.ts > original Flow source through actual native metadata decoder and capture ACK controller > never initializes from wrong-optical-scope
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "cameraPrior": [Object],
+        "cameraRestartKey": "["developer-camera2-back-facing-sensor-orientation-prior/v1","session","session:camera-binding","foreign-optical","1",{"camera_type":"pinhole","intrinsics":{"fx":128,"fy":127.5,"cx":79.375,"cy":59.375}},160,120,[0,0,640,480],[0,0,640,480],{"distortionCorrectionModeRaw":0,"sensorPixelModeRaw":0,"zoomRatioRaw":1,"rotateAndCropModeRaw":0,"videoStabilizationModeRaw":0,"opticalStabilizationModeRaw":0,"extensionModeRaw":null,"extensionRequestedByModule":false,"mirroring":"unknown","matrixPopulationEvidence":null,"physicalCharacteristicsMatch":null}]",
+        "cameraScope": [Object],
+        "continuityQualified": null,
+        "declaration": [Object],
+        "declarationId": "developer-camera2-back-facing-sensor-orientation-prior/v1",
+        "files": [Object],
+        "graphHealth": null,
+        "interpolation": [Object],
+        "metricPose": null,
+        "nativeQualified": false,
+        "protocol": "native-worker-vio-profile/v1",
+        "qualification": "unqualified-source",
+        "registration": [Object],
+        "resolution": [Array],
+        "scope": [Object],
+        "sessionEpoch": "session",
+        "worldEpoch": "explicit-source-world",
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/features/capture/original-flow-native-source.test.ts:43:89
+     41|   if(kind==="unsupported-skew")raw.captureResult.androidLensIntrinsicC…
+     42|   if(kind==="wrong-optical-scope")raw.opticalFrameId="foreign-optical";
+     43|   await s.capture.receiveFrame(ticket,raw);await Promise.resolve();exp…
+       |                                                                                         ^
+     44|   s.capture.stop();await s.source.close();
+     45|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  19:28:06
+   Duration  13.98s (transform 9.01s, setup 0ms, import 10.42s, tests 845ms, environment 1ms)
+
