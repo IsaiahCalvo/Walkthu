@@ -1,0 +1,537 @@
+{
+  "schema_version": 1,
+  "dataset": "HARTH v1.2 four-subject pilot",
+  "source_revision": "4b4eefa27db111665c23c697005916703eac0a2c",
+  "code_revision": "c628836f8eef004b1c824f0d152d099632b560a2",
+  "implementation_sha256": {
+    "activity.py": "c8aa113189f86bdf56d130c3f092ebf1eced143c946fd8e6508c2db453dc4141",
+    "replay.py": "834c1a3bb20cc74b229451543e9663d1b5c1f6f3c49afa7375e939de9c455923",
+    "acquire.py": "49dbe7ab1b40b88f79e5aca88b95df52d970edbfa11e8d9d540d41e300d74b25",
+    "protocol.md": "c3838364040925648c81d39c1407adb8aff05208d639261514a906e65959771a"
+  },
+  "protocol_declaration_revision": "0a8620bcc8c6d5a8f77ba9a26b5a471c579a578c",
+  "split": "train",
+  "split_subjects": {
+    "train": [
+      "S024",
+      "S025"
+    ],
+    "test": [
+      "S026",
+      "S027"
+    ]
+  },
+  "configuration": {
+    "protocol_id": "harth-causal-eligibility-pilot-v1",
+    "samples_per_block": 5,
+    "window_blocks": 40,
+    "gap_limit_ms": 40,
+    "min_deviation_g": 0.04,
+    "stationary_max_deviation_g": 0.015,
+    "min_periodicity": 0.5,
+    "autocorrelation_lags": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "nominal_rate_hz": 50
+  },
+  "inputs": {
+    "S024": {
+      "bytes": 16722098,
+      "git_blob_sha1": "78e84b22da31cc4e124a79b72cddd43fa5d07b71",
+      "sha256": "a1788db2dc0b74b180575ea529fe6a78b704fbbea4a021cd3aea1fb22df30056"
+    },
+    "S025": {
+      "bytes": 21695989,
+      "git_blob_sha1": "89896115d4d72522bc580cabe82f1791f131eb8b",
+      "sha256": "1768410a124abc54df63971050463eca773fee4b36cc429c05aeed8f7867d5d6"
+    }
+  },
+  "evidence_limits": [
+    "Four subjects, two held out; fixed rule, no fitting or threshold tuning",
+    "Lower-back Axivity accelerometer, not a held phone",
+    "Published resampled timestamps, not native acquisition/receipt clock pairs",
+    "No signed walking heading, position, floor or carry qualification",
+    "Periodic hand motion and other activities can alias; candidate is not walking truth"
+  ],
+  "subjects": [
+    {
+      "subject": "S024",
+      "samples": 170534,
+      "invalid_rows": 0,
+      "source_resets": 13,
+      "recording_duration_s": 3438.98,
+      "queries": 34102,
+      "reasons": {
+        "insufficient_past_window": 443,
+        "ambiguous_motion": 2686,
+        "low_magnitude_variation": 9782,
+        "periodic_dynamic_magnitude": 21191
+      },
+      "label_segments": 182,
+      "metrics": {
+        "by_class": {
+          "1": {
+            "name": "walking",
+            "support": 14875,
+            "locomotion_candidate": 13784,
+            "stationary_candidate": 4,
+            "unknown": 1087,
+            "activation_rate": 0.9266554621848739,
+            "unknown_rate": 0.07307563025210084,
+            "stationary_rate": 0.0002689075630252101
+          },
+          "2": {
+            "name": "running",
+            "support": 5147,
+            "locomotion_candidate": 5090,
+            "stationary_candidate": 0,
+            "unknown": 57,
+            "activation_rate": 0.9889255877210025,
+            "unknown_rate": 0.011074412278997475,
+            "stationary_rate": 0.0
+          },
+          "3": {
+            "name": "shuffling",
+            "support": 104,
+            "locomotion_candidate": 17,
+            "stationary_candidate": 3,
+            "unknown": 84,
+            "activation_rate": 0.16346153846153846,
+            "unknown_rate": 0.8076923076923077,
+            "stationary_rate": 0.028846153846153848
+          },
+          "4": {
+            "name": "upstairs",
+            "support": 458,
+            "locomotion_candidate": 368,
+            "stationary_candidate": 0,
+            "unknown": 90,
+            "activation_rate": 0.8034934497816594,
+            "unknown_rate": 0.1965065502183406,
+            "stationary_rate": 0.0
+          },
+          "5": {
+            "name": "downstairs",
+            "support": 397,
+            "locomotion_candidate": 285,
+            "stationary_candidate": 0,
+            "unknown": 112,
+            "activation_rate": 0.7178841309823678,
+            "unknown_rate": 0.28211586901763225,
+            "stationary_rate": 0.0
+          },
+          "6": {
+            "name": "standing",
+            "support": 1311,
+            "locomotion_candidate": 89,
+            "stationary_candidate": 784,
+            "unknown": 438,
+            "activation_rate": 0.06788710907704043,
+            "unknown_rate": 0.3340961098398169,
+            "stationary_rate": 0.5980167810831426
+          },
+          "7": {
+            "name": "sitting",
+            "support": 2732,
+            "locomotion_candidate": 14,
+            "stationary_candidate": 2619,
+            "unknown": 99,
+            "activation_rate": 0.005124450951683748,
+            "unknown_rate": 0.03623718887262079,
+            "stationary_rate": 0.9586383601756955
+          },
+          "8": {
+            "name": "lying",
+            "support": 6152,
+            "locomotion_candidate": 2,
+            "stationary_candidate": 6072,
+            "unknown": 78,
+            "activation_rate": 0.00032509752925877764,
+            "unknown_rate": 0.012678803641092327,
+            "stationary_rate": 0.9869960988296489
+          }
+        },
+        "pedestrian_locomotion": {
+          "support": 20877,
+          "locomotion_candidate": 19527,
+          "stationary_candidate": 4,
+          "unknown": 1346,
+          "activation_rate": 0.9353355367150452,
+          "unknown_rate": 0.06447286487522154
+        },
+        "non_locomotion": {
+          "support": 10299,
+          "locomotion_candidate": 122,
+          "stationary_candidate": 9478,
+          "unknown": 699,
+          "activation_rate": 0.011845810272842023,
+          "unknown_rate": 0.06787066705505389
+        }
+      },
+      "excluded": {
+        "boundary": 2926,
+        "unlabeled": 0
+      },
+      "onset": {
+        "events": 33,
+        "observed": 32,
+        "censored": 1,
+        "median_s": 0.27999999999999997,
+        "p90_s": 1.94,
+        "maximum_s": 5.2
+      },
+      "stop": {
+        "events": 33,
+        "observed": 13,
+        "censored": 20,
+        "median_s": 0.06,
+        "p90_s": 0.36,
+        "maximum_s": 3.46
+      }
+    },
+    {
+      "subject": "S025",
+      "samples": 231729,
+      "invalid_rows": 0,
+      "source_resets": 22,
+      "recording_duration_s": 4712.32,
+      "queries": 46338,
+      "reasons": {
+        "insufficient_past_window": 631,
+        "ambiguous_motion": 15260,
+        "periodic_dynamic_magnitude": 23137,
+        "low_magnitude_variation": 7310
+      },
+      "label_segments": 222,
+      "metrics": {
+        "by_class": {
+          "1": {
+            "name": "walking",
+            "support": 12391,
+            "locomotion_candidate": 11425,
+            "stationary_candidate": 19,
+            "unknown": 947,
+            "activation_rate": 0.9220401904608183,
+            "unknown_rate": 0.0764264385441046,
+            "stationary_rate": 0.001533370995077072
+          },
+          "2": {
+            "name": "running",
+            "support": 6742,
+            "locomotion_candidate": 6736,
+            "stationary_candidate": 0,
+            "unknown": 6,
+            "activation_rate": 0.999110056363097,
+            "unknown_rate": 0.0008899436369029962,
+            "stationary_rate": 0.0
+          },
+          "3": {
+            "name": "shuffling",
+            "support": 635,
+            "locomotion_candidate": 27,
+            "stationary_candidate": 3,
+            "unknown": 605,
+            "activation_rate": 0.04251968503937008,
+            "unknown_rate": 0.952755905511811,
+            "stationary_rate": 0.004724409448818898
+          },
+          "4": {
+            "name": "upstairs",
+            "support": 613,
+            "locomotion_candidate": 555,
+            "stationary_candidate": 0,
+            "unknown": 58,
+            "activation_rate": 0.9053833605220228,
+            "unknown_rate": 0.09461663947797716,
+            "stationary_rate": 0.0
+          },
+          "5": {
+            "name": "downstairs",
+            "support": 349,
+            "locomotion_candidate": 192,
+            "stationary_candidate": 0,
+            "unknown": 157,
+            "activation_rate": 0.5501432664756447,
+            "unknown_rate": 0.4498567335243553,
+            "stationary_rate": 0.0
+          },
+          "6": {
+            "name": "standing",
+            "support": 2255,
+            "locomotion_candidate": 34,
+            "stationary_candidate": 1486,
+            "unknown": 735,
+            "activation_rate": 0.01507760532150776,
+            "unknown_rate": 0.3259423503325942,
+            "stationary_rate": 0.658980044345898
+          },
+          "7": {
+            "name": "sitting",
+            "support": 1668,
+            "locomotion_candidate": 3,
+            "stationary_candidate": 1533,
+            "unknown": 132,
+            "activation_rate": 0.0017985611510791368,
+            "unknown_rate": 0.07913669064748201,
+            "stationary_rate": 0.9190647482014388
+          },
+          "8": {
+            "name": "lying",
+            "support": 4032,
+            "locomotion_candidate": 0,
+            "stationary_candidate": 3971,
+            "unknown": 61,
+            "activation_rate": 0.0,
+            "unknown_rate": 0.015128968253968254,
+            "stationary_rate": 0.9848710317460317
+          },
+          "13": {
+            "name": "cycling_sitting",
+            "support": 10122,
+            "locomotion_candidate": 995,
+            "stationary_candidate": 0,
+            "unknown": 9127,
+            "activation_rate": 0.09830073108081407,
+            "unknown_rate": 0.901699268919186,
+            "stationary_rate": 0.0
+          },
+          "14": {
+            "name": "cycling_standing",
+            "support": 2374,
+            "locomotion_candidate": 1885,
+            "stationary_candidate": 0,
+            "unknown": 489,
+            "activation_rate": 0.7940185341196293,
+            "unknown_rate": 0.2059814658803707,
+            "stationary_rate": 0.0
+          },
+          "130": {
+            "name": "cycling_sitting_inactive",
+            "support": 712,
+            "locomotion_candidate": 66,
+            "stationary_candidate": 0,
+            "unknown": 646,
+            "activation_rate": 0.09269662921348315,
+            "unknown_rate": 0.9073033707865169,
+            "stationary_rate": 0.0
+          },
+          "140": {
+            "name": "cycling_standing_inactive",
+            "support": 604,
+            "locomotion_candidate": 28,
+            "stationary_candidate": 0,
+            "unknown": 576,
+            "activation_rate": 0.046357615894039736,
+            "unknown_rate": 0.9536423841059603,
+            "stationary_rate": 0.0
+          }
+        },
+        "pedestrian_locomotion": {
+          "support": 20095,
+          "locomotion_candidate": 18908,
+          "stationary_candidate": 19,
+          "unknown": 1168,
+          "activation_rate": 0.9409305797462055,
+          "unknown_rate": 0.058123911420751434
+        },
+        "non_locomotion": {
+          "support": 22402,
+          "locomotion_candidate": 3038,
+          "stationary_candidate": 6993,
+          "unknown": 12371,
+          "activation_rate": 0.13561289170609767,
+          "unknown_rate": 0.5522274796893134
+        }
+      },
+      "excluded": {
+        "boundary": 3841,
+        "unlabeled": 0
+      },
+      "onset": {
+        "events": 27,
+        "observed": 22,
+        "censored": 5,
+        "median_s": 1.4399999999995343,
+        "p90_s": 3.0,
+        "maximum_s": 8.4
+      },
+      "stop": {
+        "events": 27,
+        "observed": 17,
+        "censored": 10,
+        "median_s": 0.06,
+        "p90_s": 0.3,
+        "maximum_s": 2.78
+      }
+    }
+  ],
+  "pooled": {
+    "metrics": {
+      "by_class": {
+        "1": {
+          "name": "walking",
+          "support": 27266,
+          "locomotion_candidate": 25209,
+          "stationary_candidate": 23,
+          "unknown": 2034,
+          "activation_rate": 0.9245580576542214,
+          "unknown_rate": 0.07459840093889826,
+          "stationary_rate": 0.0008435414068803638
+        },
+        "2": {
+          "name": "running",
+          "support": 11889,
+          "locomotion_candidate": 11826,
+          "stationary_candidate": 0,
+          "unknown": 63,
+          "activation_rate": 0.9947009841029523,
+          "unknown_rate": 0.005299015897047691,
+          "stationary_rate": 0.0
+        },
+        "3": {
+          "name": "shuffling",
+          "support": 739,
+          "locomotion_candidate": 44,
+          "stationary_candidate": 6,
+          "unknown": 689,
+          "activation_rate": 0.05953991880920163,
+          "unknown_rate": 0.93234100135318,
+          "stationary_rate": 0.008119079837618403
+        },
+        "4": {
+          "name": "upstairs",
+          "support": 1071,
+          "locomotion_candidate": 923,
+          "stationary_candidate": 0,
+          "unknown": 148,
+          "activation_rate": 0.861811391223156,
+          "unknown_rate": 0.13818860877684408,
+          "stationary_rate": 0.0
+        },
+        "5": {
+          "name": "downstairs",
+          "support": 746,
+          "locomotion_candidate": 477,
+          "stationary_candidate": 0,
+          "unknown": 269,
+          "activation_rate": 0.6394101876675603,
+          "unknown_rate": 0.3605898123324397,
+          "stationary_rate": 0.0
+        },
+        "6": {
+          "name": "standing",
+          "support": 3566,
+          "locomotion_candidate": 123,
+          "stationary_candidate": 2270,
+          "unknown": 1173,
+          "activation_rate": 0.034492428491306786,
+          "unknown_rate": 0.3289399887829501,
+          "stationary_rate": 0.6365675827257431
+        },
+        "7": {
+          "name": "sitting",
+          "support": 4400,
+          "locomotion_candidate": 17,
+          "stationary_candidate": 4152,
+          "unknown": 231,
+          "activation_rate": 0.003863636363636364,
+          "unknown_rate": 0.0525,
+          "stationary_rate": 0.9436363636363636
+        },
+        "8": {
+          "name": "lying",
+          "support": 10184,
+          "locomotion_candidate": 2,
+          "stationary_candidate": 10043,
+          "unknown": 139,
+          "activation_rate": 0.00019638648860958367,
+          "unknown_rate": 0.013648860958366064,
+          "stationary_rate": 0.9861547525530243
+        },
+        "13": {
+          "name": "cycling_sitting",
+          "support": 10122,
+          "locomotion_candidate": 995,
+          "stationary_candidate": 0,
+          "unknown": 9127,
+          "activation_rate": 0.09830073108081407,
+          "unknown_rate": 0.901699268919186,
+          "stationary_rate": 0.0
+        },
+        "14": {
+          "name": "cycling_standing",
+          "support": 2374,
+          "locomotion_candidate": 1885,
+          "stationary_candidate": 0,
+          "unknown": 489,
+          "activation_rate": 0.7940185341196293,
+          "unknown_rate": 0.2059814658803707,
+          "stationary_rate": 0.0
+        },
+        "130": {
+          "name": "cycling_sitting_inactive",
+          "support": 712,
+          "locomotion_candidate": 66,
+          "stationary_candidate": 0,
+          "unknown": 646,
+          "activation_rate": 0.09269662921348315,
+          "unknown_rate": 0.9073033707865169,
+          "stationary_rate": 0.0
+        },
+        "140": {
+          "name": "cycling_standing_inactive",
+          "support": 604,
+          "locomotion_candidate": 28,
+          "stationary_candidate": 0,
+          "unknown": 576,
+          "activation_rate": 0.046357615894039736,
+          "unknown_rate": 0.9536423841059603,
+          "stationary_rate": 0.0
+        }
+      },
+      "pedestrian_locomotion": {
+        "support": 40972,
+        "locomotion_candidate": 38435,
+        "stationary_candidate": 23,
+        "unknown": 2514,
+        "activation_rate": 0.9380796641608904,
+        "unknown_rate": 0.06135897686224739
+      },
+      "non_locomotion": {
+        "support": 32701,
+        "locomotion_candidate": 3160,
+        "stationary_candidate": 16471,
+        "unknown": 13070,
+        "activation_rate": 0.09663313048530627,
+        "unknown_rate": 0.3996819669123268
+      }
+    },
+    "excluded": {
+      "boundary": 6767,
+      "unlabeled": 0
+    },
+    "onset": {
+      "events": 60,
+      "observed": 54,
+      "censored": 6,
+      "median_s": 1.1400000000000001,
+      "p90_s": 3.0,
+      "maximum_s": 8.4
+    },
+    "stop": {
+      "events": 60,
+      "observed": 30,
+      "censored": 30,
+      "median_s": 0.06,
+      "p90_s": 0.36,
+      "maximum_s": 3.46
+    }
+  }
+}
