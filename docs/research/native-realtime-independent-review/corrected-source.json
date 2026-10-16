@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-native-realtime-corrected-independent-source-review-v1",
+  "status": "source-ack-only",
+  "source_commit": "c82be60d389f05591ef33fea9e0ae1155e28d781",
+  "runtime_plan_sha256": "ddda6c1cbe1d5e382a38471eeca4d3c43972cb696d800170c388ada5de993325",
+  "files": {
+    "experiments/native-realtime-budget/README.md": "817ab771a4a3c1cc670fe3eb9b0ee7000214f75d32feb32a9fb6eea527b0b3d3",
+    "experiments/native-realtime-budget/cleanup.mjs": "714a8fa0a8af3c904d04a97a7310d714928f64f592ab5c189ee0b93f8d66aa93",
+    "experiments/native-realtime-budget/cleanup.test.mjs": "de57ba498f275db923a21bbbc9bcaccd91618ce5596b9198b87de47b26f11d58",
+    "experiments/native-realtime-budget/freeze.py": "0e45234f72fc65d2afae42c5561b2b1be99b9b03ec21b634c48febef01cab343",
+    "experiments/native-realtime-budget/process_limits.py": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4",
+    "experiments/native-realtime-budget/producer-worker.mjs": "99f45260de69adeb4a427d925c312b9906685f45d834980d8c51bedc957d1e7b",
+    "experiments/native-realtime-budget/producer.mjs": "4c1acdeebd14978e9a12762d623585ec4efa949fb1e14355bbeb442a3582fa81",
+    "experiments/native-realtime-budget/producer.test.mjs": "4d78ace4138e904878e9e36fe8b2086e8745dd7e4de981b12b7afcaf80f28694",
+    "experiments/native-realtime-budget/run-controls.py": "59703c5ade667ba773497dcd952e8d8e486dedbc8685f47151919de2c77ee79b",
+    "experiments/native-realtime-budget/run.cjs": "aff4f2a52de6f7b034d9d2e49322d9400dd4533224f4ae80c818a678faac9432",
+    "experiments/native-realtime-budget/supervise.py": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462",
+    "experiments/native-realtime-budget/test_process_limits.py": "8f808affc31e34cde3892c8912592889ad13a491a7fb41b82139851cbddaf35c"
+  },
+  "resolved_findings": [
+    "Final case reducer executes after every attempted owned cleanup; explicit failed or absent confirmations cannot pass. Global browser/server errors fail whole result.",
+    "Harness-owned supervisor calls the explicit16MiB child limit matching16MiB/case and keeps .5s resource/128MiB overlay checks.",
+    "Initial lastDispatch0 mirrors native first-single-record publication; prospective assertion is included."
+  ],
+  "causality_scope": "Held-case status means hold began before retirement and observed reported guards only; no specific camera-gap causation is inferred.",
+  "controls": {
+    "js": 10,
+    "OS_file_limit": 3,
+    "execution_status": "unrun-at-this-independent-source-review"
+  },
+  "executed_by_reviewer": {
+    "Node_import": false,
+    "tests": false,
+    "browser": false,
+    "WASM": false,
+    "large_closure_hash": false
+  },
+  "findings": [],
+  "limitations": [
+    "No runtime qualification or performance assertion.",
+    "No source change or threshold relaxation in app/module/model/assets.",
+    "Original audit and unexecuted old plan remain historical."
+  ]
+}
