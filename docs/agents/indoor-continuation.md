@@ -13,45 +13,50 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 23:51 UTC
+## Current execution checkpoint — 2026-10-16 23:57 UTC
 
-Goal ACTIVE. Actual-viewer links are delivered; sustained usable tracking remains
-unfinished. Current app/runtime source is frozen at the v12 gate snapshot
-bc03267a (104e assets/a3d0 processing), with later commits confined to new
-experiments, build helpers and evidence. Unchanged full `npm run verify:lint`
-v12 is ACTUALLY RUNNING: lint,624 shared tests and2295 web tests/302 files PASS
-(web787.51s). Mobile tests/types/build/audit remain pending; no whole PASS yet.
-Outer resource plan c5324806, session95163, original caps/unknowns retained.
+Goal ACTIVE. Actual-viewer links are delivered; sustained usable tracking and final
+application validation remain unfinished. Current production app/runtime104e/a3d0
+matches Native build snapshot0d38aa9d. Root differs only in the host test seam:
+ScrollView mock, opening actual Other camera options, named WebView mock. All
+original lifecycle assertions/limits retained;9/9 cases, mobile types24.456s and
+lint6.467s PASS. Initial focused4pass/5fail and display-name lint failure retained.
 
-Higher-detail PRIMARY actual native config7 public610 replay completed PASS
-104.670s/600 and fixed post4.098s/60: all610 ACKs,202 exact logical prefixes,
-explicit negative poison/disposal/exit. Four fixed schedules at EACH rate produce
-ZERO map estimates. Source20Hz has8 candidates/max1.44mm chord; authored0,2 10Hz
-has37/max51.5mm; neither reaches unchanged0.5m registration separation. These
-rates cover different durations. Publication3065fce0; no default promotion.
-Exact source audit shows first losses are eight accepted optimizer attempts at
-the configured seven upper bound (loop inclusive), not rejected steps/damping
-termination. Upstream publishes retained state without a convergence veto, but
-rank/conditioning/step size/accuracy remain UNKNOWN. Existing gates unchanged.
+Actual full unchanged verify:lint v12 FAILED956.018s outer/953.199s core, source
+bc03267a: lint,624 shared,2295 web tests/302files PASS; mobile495pass/7fail all
+explicit missingScrollView mock. Types/build/audits unreached. OOM0/owned0/source
+held,1879resource samples maxgap1.115s. Exact failures/proof/logs retained in
+indoor-final-integration/v12-actual. Complete new full gate remains REQUIRED.
 
-Two new disjoint diagnostic lanes are prepared: config-only7→15 ablation source
-ce1bf9b5 has14/14 controls PASS9.464s and source bundle PASS3.037s; actual manifest
-45b29bf3/runtime plan1585903c remain UNRUN. Fixed-anchor causal post-only reference
-scorer source0aad3075 has40 authored definitions, no actual imports/tests/GT-vector
-or pose parsing yet; plan7ec71442 awaits independent review. It forbids future
-fit/scale/clock tuning and retains all201 denominators, raw flags and unknowns.
-Real-time independent-producer harness has5 pure controls PASS5.955s, but actual
-104e browser/WASM cadence remains HELD until full-gate terminal.
+High-detail actual native-config7 public610 PASS104.670s plus sealedpost4.098s,
+202exactprefixes/explicitnegativeexit. Four fixed schedules per rate ALL ZERO
+map estimates.20Hz8candidates/max1.44mmchord; authored0,2 10Hz37/max51.5mm, different
+extents, unchanged0.5m baseline unmet. Initial loss is8accepted optimizer attempts
+at inclusive7bound, notrejection/dampingtermination. Upstream publishes retained
+state withoutconvergenceveto, butrank/conditioning/physicalaccuracyUNKNOWN.
 
-Final local Android build inputs are bound, release FALSE: Native worktree clean
-0d38aa9d, final wrapper37b0ae52 forces EXPO_NO_DOTENV=1 and passes19 controls;
-504 packaging sources/54 tools/27 external files pinned. Plan c1f4ee22 is UNRUN.
-No prebuild/Gradle/new APK/guest. Preserve old5a05 APK and immutable stopped-AVD
-quarantine. After full-gate terminal, admit bounded real-time/config comparison
-and then local APK with fresh independent resource handoffs; warm guest requires
-new APK/collector fingerprint binding and corrected4.25GiB QEMU forecast.
-No paidservice/build, requiredAI/survey, customerupload, new ownerwalk, lab/QR/
-inbox/production change, merge or hourly reminder. Continue concrete work.
+Newconfig15 first creationFAILED5.688s beforeanyframes (0/610, allunknown), because
+experiment-only JSguardstillrequired7. Preserved originalclosure/receipt. Variant
+only guardcorrected,17/17 actualentry controls PASS6.802s, sourcebundle2.499s;
+newruntime5e55645e/manifest07b7d538 remain UNRUN. Existing7app/publicgates untouched.
+Causal fixed-first-initialized SE3/scale1 postscorer independentlyACKed2390f25d,
+plan4f51f318. Admission attemptFAILED0.954s: frozenforecast exceeds15GiB by73.9MB;
+0/44controls,0/402scoring, no realpose/GTvectors read. WaitAPKresource release;
+retainall201 denominators/unknowns, nofuturefit/reseed/clocktuning/GTtoestimator.
+
+Revised real-time harness source fixes3independent findings: failed cleanup cannot
+pass,16MiB OSfilecap matchesdeclaredbudget, firstIMUflush matchesnative0origin.
+13purecontrols PASS3.524s, source/resourceguards/owned0. Actual104e browser/WASM
+cadence plan ddda6c1c remains UNRUN/HELD. No authoredclock→real-timedeliveryclaim.
+
+Final localFREEAndroidAPK ACTUALLY BUILDING, session67807, outputgeneric-runs/
+853d370c-1712-420a-bb04-4faacb8dc593. Releasedplan183db25f, wrapper37b0ae52,
+Nativeclean0d38,104e/a3d0; prebuild/config/autolinkcomplete, Gradle/Metroactive.
+RootsoleheavyCPU0/3.5GiBforecast; otherheavyjobsHELD. ActualnewAPK/strictinspect/
+freshSDKfingerprint/immutablecopy/guest notyetclaimed. Preserveold5a05/quarantine.
+Next finishbuild, then admittedreference/config/cadence runs, fullverify on final
+source and freshwarmguestbinding ifresourcespermit. No paidservice/build, AI/
+survey/customerupload, newownerwalk, lab/QR/inbox/productionchange, merge/reminder.
 
 ## Earlier execution checkpoint — 2026-10-16 23:33 UTC
 
