@@ -1,0 +1,8 @@
+{
+  "fail": 0,
+  "pass": 7,
+  "provided_image_decode_or_numeric_geometry": false,
+  "schema": "provided-streaming320-long601-source7-counts/v1",
+  "skip": 0,
+  "tests": 7
+}

@@ -1,0 +1,75 @@
+{
+  "CPU3_released_before_publication": true,
+  "actual_outer_monotonic_s": 14.430317864986137,
+  "actual_terminal_chunk": "6658e1",
+  "actual_tool_exit": 0,
+  "actual_tool_session": 62959,
+  "all_inner_groups_absent": true,
+  "all_three_OOM_counters_zero": true,
+  "bash_real_s": 13.5,
+  "caller_result": {
+    "bytes": 1147,
+    "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/caller-result.json",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/caller-result.json",
+    "sha256": "fa3d660b02dd8221bed2ec3abd6fb7d3362cf9ae804e3562d9ec4d013451ce92"
+  },
+  "counts": {
+    "bytes": 173,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual-controls.json",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual-controls.json",
+    "sha256": "adeb04ff163b96763b0c61e1abe82bc99006929b27f79e4be15eee4662edf131"
+  },
+  "fail": 0,
+  "fresh_resources_after34_hashes": {
+    "OOM3_zero": true,
+    "conservative_bytes": 10911526912,
+    "forecast_bytes": 13327446016,
+    "tmp_free_bytes": 538030080,
+    "workspace_free_bytes": 689274880
+  },
+  "inner_groups": [
+    503054,
+    503084,
+    503085
+  ],
+  "known_outer_group": 503049,
+  "known_outer_identity_and_group_absent": true,
+  "known_outer_pid": 503049,
+  "known_outer_start_ticks": "19786340",
+  "launch_AST_resource_tool_chunk": "ca8829",
+  "no_runtime905_authorized_by_this_proof": true,
+  "observed_sampled_owned_peak_bytes": 69701632,
+  "observed_sampled_shared_peak_bytes": 10949599232,
+  "pass": 7,
+  "post_write": {
+    "bytes": 470,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/post-write-observation.json",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/post-write-observation.json",
+    "sha256": "2f74624260a476dd24f302166e8dc05e1bcfc0236cf60e21f2067677ff64ce99"
+  },
+  "provided_images_NumPy_OpenCV_tracker_or_geometry_executed": false,
+  "receipt": {
+    "bytes": 3624,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/receipt.json",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/receipt.json",
+    "sha256": "c60c4bc8208396ec0b65876e2dbba359a94ac032fe91a2a873dcc2b19abc8720"
+  },
+  "remaining_owned": [],
+  "resource_scope": "sampled prepublication; per-child wait4RSS not summed or aggregate reservation",
+  "saved_complete_observer_rehashed_and_AST_parsed_immediately_before_execution": true,
+  "saved_complete_observer_sha256": "8130358682fa137c523292316c651072f2725df69466ba9dfa956c712ec89d45",
+  "schema": "provided-streaming320-long601-source7-completed/v1",
+  "skip": 0,
+  "source_commit": "51cf0560",
+  "source_pins": 34,
+  "source_plan": {
+    "bytes": 15232,
+    "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/source-controls-plan.json",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/source-controls-plan.json",
+    "sha256": "acb9bd57770b16130295ed986266c15f450e9092de603b5f76a5ba7cdcc8a1f8"
+  },
+  "source_pre_post_final_held": true,
+  "status": "passed",
+  "tests": 7,
+  "whole_cap_s": 120
+}

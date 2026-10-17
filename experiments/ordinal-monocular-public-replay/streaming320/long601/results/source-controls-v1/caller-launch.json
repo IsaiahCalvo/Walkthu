@@ -1,0 +1,12 @@
+{
+  "caller": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4",
+  "clock_scope": "host monotonic immediately before Popen through caller final observation; not acquisition time",
+  "command": "time -p timeout --signal=TERM --kill-after=5s 115s /workspace/scratch/rgbd-odometry-venv/bin/python -B /workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/owner.py --plan /workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/source-controls-plan.json --expected-plan-sha256 acb9bd57770b16130295ed986266c15f450e9092de603b5f76a5ba7cdcc8a1f8 --minor-reserve-bytes 1879048192",
+  "identity": {
+    "group": 503049,
+    "pid": 503049,
+    "start_ticks": "19786340",
+    "state": "R"
+  },
+  "plan_sha256": "acb9bd57770b16130295ed986266c15f450e9092de603b5f76a5ba7cdcc8a1f8"
+}

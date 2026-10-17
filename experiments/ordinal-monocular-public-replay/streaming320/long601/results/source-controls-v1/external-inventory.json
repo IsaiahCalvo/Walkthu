@@ -1,0 +1,95 @@
+{
+  "files": [
+    {
+      "bytes": 173,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual-controls.json",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual-controls.json",
+      "sha256": "adeb04ff163b96763b0c61e1abe82bc99006929b27f79e4be15eee4662edf131"
+    },
+    {
+      "bytes": 0,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual7counts.stderr",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual7counts.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 159,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual7counts.stdout",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/actual7counts.stdout",
+      "sha256": "2c95dfc95b19c88c41758d5a2108f35d27f8ff805b40c03095099daa1e5365c8"
+    },
+    {
+      "bytes": 0,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/comparison4.stderr",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/comparison4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 894,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/comparison4.stdout",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/comparison4.stdout",
+      "sha256": "f177d34f5fda15f40e0c0390033815182d0023bc20740f78ddedc87b9a33ea99"
+    },
+    {
+      "bytes": 77,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/injected/BuildConfig.java",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/injected/BuildConfig.java",
+      "sha256": "3fab2abfe989359f85e845f658fa256c1e087499b2e2f231e8677b77cacfda81"
+    },
+    {
+      "bytes": 77,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/missing/BuildConfig.java",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/missing/BuildConfig.java",
+      "sha256": "3fab2abfe989359f85e845f658fa256c1e087499b2e2f231e8677b77cacfda81"
+    },
+    {
+      "bytes": 470,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/post-write-observation.json",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/post-write-observation.json",
+      "sha256": "2f74624260a476dd24f302166e8dc05e1bcfc0236cf60e21f2067677ff64ce99"
+    },
+    {
+      "bytes": 3624,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/receipt.json",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/receipt.json",
+      "sha256": "c60c4bc8208396ec0b65876e2dbba359a94ac032fe91a2a873dcc2b19abc8720"
+    },
+    {
+      "bytes": 435,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/source3.stderr",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/source3.stderr",
+      "sha256": "025d248107b0eeb39c31e615efccc51bfd247bb3726e6798e81266ff2fe64578"
+    },
+    {
+      "bytes": 0,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/source3.stdout",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/2acbb641-8d84-4df2-b9e8-aa3d0d4d79ec/source3.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1147,
+      "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/caller-result.json",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/caller-result.json",
+      "sha256": "fa3d660b02dd8221bed2ec3abd6fb7d3362cf9ae804e3562d9ec4d013451ce92"
+    },
+    {
+      "bytes": 982,
+      "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/launch.json",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/launch.json",
+      "sha256": "ae120c97e2773e27083286c5b6ad40080d5ce9c9161acb9495d6164495f1e23e"
+    },
+    {
+      "bytes": 30,
+      "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/stderr",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/stderr",
+      "sha256": "0ccd4558ebe03f1a0af95bd161148209b0110f3a971827587c15eee3ffb53dd5"
+    },
+    {
+      "bytes": 428,
+      "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/stdout",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-control-callers/fd364cba-3a4b-41de-8019-fb197a795bc4/stdout",
+      "sha256": "4417c18259f0b7eeafa0262325fdcd204367b70843b4e9a98f74bb0d17640fca"
+    }
+  ],
+  "schema": "provided-streaming320-long601-source7-external-inventory/v1"
+}

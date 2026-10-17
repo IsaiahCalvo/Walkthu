@@ -1,0 +1,8 @@
+test_counted_orchestration_derivation_is_exact (__main__.Controls.test_counted_orchestration_derivation_is_exact) ... ok
+test_exact_cached_extent_and_old_prefixes (__main__.Controls.test_exact_cached_extent_and_old_prefixes) ... ok
+test_three_derivatives_reverse_exactly (__main__.Controls.test_three_derivatives_reverse_exactly) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.022s
+
+OK
