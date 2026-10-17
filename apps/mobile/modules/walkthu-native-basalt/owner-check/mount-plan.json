@@ -10,7 +10,7 @@
         "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/vitest.mount.config.ts"
       ],
       "cap_s": 40,
-      "label": "actual-selector-and-capability20"
+      "label": "actual-selector-and-capability21"
     },
     {
       "argv": [
@@ -25,7 +25,7 @@
     }
   ],
   "counts": {
-    "exported_capability_controls": 6,
+    "exported_capability_controls": 7,
     "reused_core_controls": 52,
     "reused_route_controls": 14,
     "selector_controls": 14,
@@ -299,7 +299,7 @@
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze-mount.py": {
       "bytes": 3247,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze-mount.py",
-      "sha256": "c3e210fe9d457118908fb412ee55c4486916b9d34bf77871fea0f7878379af32"
+      "sha256": "a1f865d6396134e55b388320984609faea27a94d5d2a2fbd758bc14ab466bfb9"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze-types.py": {
       "bytes": 1998,
@@ -347,9 +347,9 @@
       "sha256": "d408570ffa52157cb3fbff58998eae4f4bb2503c0831477aa2810bf76c992973"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.test.tsx": {
-      "bytes": 3484,
+      "bytes": 5024,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.test.tsx",
-      "sha256": "003440fd59df9685fab40e65a67c6f57d1fc4f004769399ea66e34598976a8c2"
+      "sha256": "0425a5b6c349c98856cb0ebf8bcafa369a93b2b0647718d4d3e9828796c85c67"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.ts": {
       "bytes": 1269,
@@ -757,9 +757,9 @@
       "sha256": "5620db18d67c820731954b5bf9b69710038dc128a689090ef10b9756af018dc6"
     },
     "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/optional-route-source.md": {
-      "bytes": 3470,
+      "bytes": 3841,
       "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/optional-route-source.md",
-      "sha256": "3df4e579853322970472302744bc095690b5fb3a796f5877dd0d0cd9e83245f5"
+      "sha256": "321125dafc3f9d035ac2e3a2dd552e6b893565d193ef5a3c3fd08d92356b122c"
     },
     "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/owner-lease-v2.md": {
       "bytes": 5858,
