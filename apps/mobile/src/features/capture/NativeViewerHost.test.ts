@@ -38,8 +38,8 @@ vi.mock("./ArcoreIndoorSession",async()=>{
   const React=await import("react");
   return {ArcoreIndoorSession:(props:ArcoreIndoorSessionProps)=>{mock.source=props;return React.createElement("div",{"data-testid":"native-source-seam"});}};
 });
-afterEach(()=>{cleanup();expect(mock.requestCameraPermission).not.toHaveBeenCalled();mock.requestCameraPermission.mockClear();
-  mock.web=null;mock.source=null;mock.scripts=[];mock.serial=0;mock.listeners.clear();});
+afterEach(()=>{cleanup();try{expect(mock.requestCameraPermission).not.toHaveBeenCalled();}
+  finally{mock.requestCameraPermission.mockClear();mock.web=null;mock.source=null;mock.scripts=[];mock.serial=0;mock.listeners.clear();}});
 const url="https://viewer.test/walkthroughs/walk";
 type LoadEvent=Parameters<NonNullable<WebViewProps["onLoadStart"]>>[0];
 type MessageEvent=Parameters<NonNullable<WebViewProps["onMessage"]>>[0];
