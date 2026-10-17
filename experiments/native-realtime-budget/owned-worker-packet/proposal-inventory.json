@@ -1,0 +1,73 @@
+{
+  "schema": "owned-worker-packet20-source-proposal-inventory/v1",
+  "status": "prepared-source-only-assets-runtime-and-new-controls-unrun",
+  "materializePlanSha256": "5d133b9d11ddc4cb7b4c927782a7c5ab880615846eb730a01c8b30df775e6617",
+  "sourceCount": 20,
+  "proposedProcessingSha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+  "files": [
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/README.md",
+      "bytes": 4220,
+      "sha256": "314bd4765ef7ce1c64ec433a86067892fa0ba9a90f18b09223ee6c635275c8f0"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison-proposal.json",
+      "bytes": 2864,
+      "sha256": "1bcf4acef76bc6f73cb68f27d6b4bbe3a90a1ed210b3828183a73fd9f7789fdb"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/materialize-plan.json",
+      "bytes": 81943,
+      "sha256": "5d133b9d11ddc4cb7b4c927782a7c5ab880615846eb730a01c8b30df775e6617"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/materialize-proposal.json",
+      "bytes": 1243,
+      "sha256": "280c2e23c4c31d2d2e492d8951b5efe164ac5e59c9dc87c0d9fd771c09335b6c"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/prepare-replay-proposal.py",
+      "bytes": 6766,
+      "sha256": "409e31a18cb38714f2fba1e6ee92158c031e6cfefaab03b8d9cece7e08b2e823"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/processing-proposal.json",
+      "bytes": 3746,
+      "sha256": "464409e98f097e194a8e5e228a0f53d5caff2dbe13a1f21618568b85de5eb6fb"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/propose.py",
+      "bytes": 8958,
+      "sha256": "299a036b3a6b1f1dc60a71f9155091abf81c79ccf59b2a96eb6558adfbbb74ce"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/proposed-processing-source.json",
+      "bytes": 3586,
+      "sha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/proposed-software-artifact.mjs.txt",
+      "bytes": 866,
+      "sha256": "b3a00023049164408a6e18922e31fa0a3ea98e33c2b369b0e3828db81d82e93c"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/replay-proposal.json",
+      "bytes": 4204,
+      "sha256": "1035dff2480a92c85bb645d3e07681a3cf05fdc1111068e1e6e1dc90f14feefb"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/test_verify_materialized.py",
+      "bytes": 1336,
+      "sha256": "d1f7f96c81add7dd33cf6d38a7d4f0199ec353ab6299c14165dfb510ee543452"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/verify-materialized.py",
+      "bytes": 3941,
+      "sha256": "eac35ba0460778251b453606d001ae7ca624a47d743a0ec33c73a508a1241a7d"
+    }
+  ],
+  "productionPinsEdited": false,
+  "moduleOrBrowserExecuted": false,
+  "largeBinaryPinsFreshlyRehashed": false,
+  "rawRowsReadByProposalGenerators": false
+}

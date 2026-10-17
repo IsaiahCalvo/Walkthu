@@ -1,0 +1,27 @@
+{
+  "plan": "/tmp/walkthu-native-realtime-budget-external/owned-worker-packet-materialize-plan-dd60afd8-836a-4ee4-8e17-4c74aa3c6f22.json",
+  "sha256": "5d133b9d11ddc4cb7b4c927782a7c5ab880615846eb730a01c8b30df775e6617",
+  "output": "/tmp/walkthu-native-realtime-budget-external/owned-worker-packet-materialize-dd60afd8-836a-4ee4-8e17-4c74aa3c6f22",
+  "status": "prepared-unexecuted-requires-root-projected-processing",
+  "processingSha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+  "pins": 335,
+  "freshSmallSourcePins": 300,
+  "cachedGuardedBinaryToolPins": 28,
+  "command": [
+    "timeout",
+    "--kill-after=5s",
+    "65s",
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+    "--plan",
+    "/tmp/walkthu-native-realtime-budget-external/owned-worker-packet-materialize-plan-dd60afd8-836a-4ee4-8e17-4c74aa3c6f22.json",
+    "--sha256",
+    "5d133b9d11ddc4cb7b4c927782a7c5ab880615846eb730a01c8b30df775e6617",
+    "--output",
+    "/tmp/walkthu-native-realtime-budget-external/owned-worker-packet-materialize-dd60afd8-836a-4ee4-8e17-4c74aa3c6f22"
+  ]
+}

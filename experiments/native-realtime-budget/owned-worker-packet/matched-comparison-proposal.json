@@ -1,0 +1,36 @@
+{
+  "schema": "owned-worker-packet-matched-authored-proposal/v1",
+  "status": "source-only-not-frozen-or-executed",
+  "question": "Is redundant owned-receive tree allocation measurably costly for identical source/profile/pixel/raw-IMU packets through old17/new20 actual packaged Worker pipelines?",
+  "dataAuthority": "sealed authored source packets only, not public/device/carry evidence",
+  "fixedSourceSelection": {
+    "attemptPlanSha256": "a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8",
+    "cases": {
+      "diagnostic160-wall": 2,
+      "tracking240-wall": 1,
+      "diagnostic160-held450": 1
+    },
+    "rule": "all4 actual-precall-worker-input packets, including those whose original response was rejected late; no output-based or GT selection"
+  },
+  "pairedOrder": [
+    "old17\u2192new20",
+    "new20\u2192old17"
+  ],
+  "freshContexts": 12,
+  "actualProcessCalls": 16,
+  "rawRowsReadByThisProposalGenerator": false,
+  "proposedWholeS": 180,
+  "proposedChildS": 170,
+  "allExistingRpcInitLimits": "900ms process/5000ms initialize unchanged; explicit failures preserved",
+  "liveProducer": false,
+  "hold450Applied": false,
+  "meaning": "offline fixed-packet full factory/frontend/backend/quality/transport cost only; no continuous backpressure/IMU loss-rate/steady tracking conclusion",
+  "ownerBindingRule": "Use exact captured native profile from startupWitness.profileBinding only if available and equals allpacket copies; otherwise stop. Every cell creates a fresh actual owned module/context. Replace ONLY packet.imuStartupOwner with that cell actual fulfilled genericSoftwareContext; raw source/pixel/profile/witness/counters unchanged. Record original/new owner sidecars externally; no trusted boolean or hash spoof. Ownership differs for both old andnew, never reuse original opaque tokens as current admission.",
+  "equalityRule": "Exact hash of complete profile + packet after excluding ONLY the independently checked fresh imuStartupOwner sidecar; source clocks/receipt clocks/pixels/sample vectors/ordinals/counters/witness are exact. Both owner sidecars still independently validated against their actual create.",
+  "costRule": "Measure actual caller wall and within-realm Worker phases for each call; preserve paired denominators and all failures. No subtraction between source-time spans and Worker clock spans.16 calls is tiny/cold-exposed, no statistical or phone speedup claim.",
+  "blockedBy": [
+    "New20 actual assets/helper emission check and root choice/resource lease",
+    "Source-only proposal sealer/harness not yet implemented; do not reconstruct absent profile bytes or silently alter protocol",
+    "Current selected packets are authored. A public matched fullpipeline case requires separately declared compatible bootstrap/model/clock semantics before any outputs; no false native API labels."
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "owned-worker-packet-guarded150-proposal/v1",
+  "status": "prepared-unexecuted-await-root-choice-assets-and-lease",
+  "priorExactLivePlanSha256": "a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8",
+  "newProcessingSha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+  "actualNewManifestSha256": null,
+  "actualNewAssetDirectory": null,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "resolution": [
+        160,
+        120
+      ],
+      "holdProcessorReturnMs": 0
+    },
+    {
+      "id": "tracking240-wall",
+      "resolution": [
+        240,
+        240
+      ],
+      "holdProcessorReturnMs": 0
+    },
+    {
+      "id": "diagnostic160-held450",
+      "resolution": [
+        160,
+        120
+      ],
+      "holdProcessorReturnMs": 450
+    }
+  ],
+  "sourceKind": "authored-shared-JS-monotonic-contract-fixture-not-Android-acquisition",
+  "harness": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/run.cjs",
+    "sha256": "3b3e66e69b3936ece8d82fc22327d99a1d32ca600ed069b4c4f1e30fe106a69f",
+    "change": "none; use exact retained32 actual capture/controller/mailbox harness"
+  },
+  "producer": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer.mjs",
+    "sha256": "23a562eb7b34f4146dddf6e3bdf5ceacbe5f5e0583b621f358527b1d9d316bad",
+    "change": "none; retain-pending-32/v1 with actual shared-JS-wall source clocks, no filled ticks"
+  },
+  "fixedBudgets": {
+    "whole_s": 180,
+    "execution_s": 170,
+    "additional_reservation_bytes": 2952790016,
+    "minor_reservation_bytes": 536870912,
+    "declared_affinity": [
+      3,
+      4
+    ],
+    "allowed_task_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "productionMsPerCase": 5000,
+    "scheduledCameraOpportunitiesPerCase": 50,
+    "minimumCompletedFramesPerOrdinaryCase": 10,
+    "maxRawRecords": 128,
+    "maxCameraGapMs": 250,
+    "maxRpcMs": 900,
+    "maxInitMs": 5000,
+    "caseRawCapBytes": 16777216,
+    "output_cap_bytes": 67108864
+  },
+  "outerTimeoutS": 185,
+  "scheduledTotal": 150,
+  "rawDerivedClockLimits": {
+    "raw": 128,
+    "derived": 64,
+    "perKindGapMs": 20,
+    "cameraGapMs": 250,
+    "rpcMs": 900,
+    "initMs": 5000
+  },
+  "ordinaryVerdict": "full5000ms + >=10 actual fulfilled/admitted frames + no early retirement; failures/unknowns retained",
+  "heldVerdict": "450ms actual fulfilled-frame return hold; UNKNOWN only if reached and retirement observed; no specific causal attribution or steady throughput pass",
+  "noNewCaseOrNumericalGate": true,
+  "beforeExecutableFreeze": [
+    "Root20 processing/software/web commit + actual new9body materialize + verify-materialized helper inclusion",
+    "Choose actual package branch check and/or fixed matched-packet comparison first;15 source controls do not qualify emitted Worker",
+    "If app source changed from prior88/type/lint/3derivation closure, bind new relevant actual checks before relying on passed-source pointer",
+    "Freeze complete current source/tool/newmanifest map and fresh shared15GiB/.5sOOM/tmp512MiB/overlay128MiB forecast; no other timing/compiler jobs"
+  ],
+  "eventualFreezeCommand": [
+    "python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/freeze-replay.py",
+    "--assets",
+    "<actual-new-assets>",
+    "--processing-sha256",
+    "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+    "--manifest-sha256",
+    "<actual-new-manifest>"
+  ],
+  "matchedInputLimit": "A new live150 uses fresh wall timestamps/scheduler, so it is a functional budget attempt, not a matched-input speedup experiment. Do not launch it automatically because tree allocation was removed.",
+  "publicMatchedClaimAvailable": false,
+  "publicMatchedConstraint": "Current native factory requires Android-contract-shaped current profile/clock evidence. Existing sealed full-pipeline packets are authored, not public TUMVI/native acquisition. Existing public provided-profile Worker cases use a different bootstrap; do not relabel them or borrowed timing as the identical current-native pipeline."
+}
