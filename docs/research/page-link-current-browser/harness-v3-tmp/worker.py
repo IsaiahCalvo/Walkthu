@@ -37,7 +37,7 @@ def main():
     out.mkdir();tmp=external/'tmp';tmp.mkdir();cache=external/'cache';cache.mkdir();home=external/'home';home.mkdir()
     owner_raw=Path(plan['owner']['path']).read_bytes()
     if hashlib.sha256(owner_raw).hexdigest()!=plan['owner']['sha256']:raise ValueError('cleanup owner binding')
-    owner=types.ModuleType('page_link_cleanup');exec(compile(owner_raw,plan['owner']['path'],'exec'),owner.__dict__);owner.enable_subreaper()
+    owner=types.ModuleType('page_link_cleanup');owner.__file__=plan['owner']['path'];exec(compile(owner_raw,plan['owner']['path'],'exec'),owner.__dict__);owner.enable_subreaper()
     def check_git():
         for path,expected in plan['app_trees'].items():
             actual=subprocess.check_output(['git','rev-parse','HEAD:'+path],cwd=root,text=True,timeout=min(10,max(.01,WORK_END-time.monotonic()))).strip()

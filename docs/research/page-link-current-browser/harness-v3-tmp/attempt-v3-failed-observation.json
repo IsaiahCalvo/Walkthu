@@ -1,0 +1,104 @@
+{
+  "schema": "walkthu-current-browser-tmp-attempt-observation/v1",
+  "status": "FAILED-before-Next-browser-launch",
+  "attempt_source_commit": "ab570963",
+  "plan_sha256": "adaeaba99728eb9e308515a9702ea977622315a86148f52d848d26750ddec77e",
+  "actual_tool_exit": 1,
+  "actual_tool_chunk": "74f1b0",
+  "whole_Bash_time_s": 0.573,
+  "Bash_time_precision_s": 0.001,
+  "failure": "cleanup owner dynamic module omitted __file__; NameError before verify_sources/dependency farms/Next/browser",
+  "worker_receipt": "absent; unknown worker postguard, not pass",
+  "actual_Next_browser_commands": 0,
+  "owner_receipt_sha256": "476fadf3f880adc3064551c1de4aab8700d08f0d95d5e2dffa915c3e4ebc2ac3",
+  "owner_receipt": {
+    "budgets_s": {
+      "cleanup": 30,
+      "publication": 20,
+      "tail": 10,
+      "work": 360
+    },
+    "expected_plan_sha256": "adaeaba99728eb9e308515a9702ea977622315a86148f52d848d26750ddec77e",
+    "heavy_inner_admitted": true,
+    "inner_receipt_verified": false,
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "job_error": "RuntimeError: inner actual command failed",
+    "job_exit": 1,
+    "job_passed": false,
+    "phase_observations_before_publication": {
+      "work": {
+        "actual_child_exit": 1,
+        "completion_observed_s_from_start": 0.23558785300002683,
+        "deadline_s_from_start": 360.0,
+        "within_declared_phase": true
+      }
+    },
+    "prepublication_wall_s_lower_bound": 0.24158487100004322,
+    "resource_samples": [
+      {
+        "anon_shmem_kernel": 271429632,
+        "external_bytes": 0,
+        "forecast": 6713880576,
+        "next_bytes": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "other_growth_bytes": 2147483648,
+        "output_free": 9390305280,
+        "reserve_basis": "Root explicit GO: actual-viewer own4GiB plus2GiB for root diagnostic controls; restored low memory baseline; TMP source/output672MiB admission; main outputs protected.",
+        "source_free": 9390305280,
+        "tmp_free": 9390305280
+      },
+      {
+        "anon_shmem_kernel": 271667200,
+        "external_bytes": 0,
+        "forecast": 6714118144,
+        "next_bytes": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "other_growth_bytes": 2147483648,
+        "output_free": 9390305280,
+        "reserve_basis": "Root explicit GO: actual-viewer own4GiB plus2GiB for root diagnostic controls; restored low memory baseline; TMP source/output672MiB admission; main outputs protected.",
+        "source_free": 9390305280,
+        "tmp_free": 9390305280
+      },
+      {
+        "anon_shmem_kernel": 276660224,
+        "external_bytes": 20,
+        "forecast": 6719111168,
+        "next_bytes": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "other_growth_bytes": 2147483648,
+        "output_free": 9390297088,
+        "reserve_basis": "Root explicit GO: actual-viewer own4GiB plus2GiB for root diagnostic controls; restored low memory baseline; TMP source/output672MiB admission; main outputs protected.",
+        "source_free": 9390297088,
+        "tmp_free": 9390297088
+      },
+      {
+        "anon_shmem_kernel": 271613952,
+        "external_bytes": 20,
+        "forecast": 6714064896,
+        "next_bytes": 0,
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0,
+        "other_growth_bytes": 2147483648,
+        "output_free": 9390297088,
+        "reserve_basis": "Root explicit GO: actual-viewer own4GiB plus2GiB for root diagnostic controls; restored low memory baseline; TMP source/output672MiB admission; main outputs protected.",
+        "source_free": 9390297088,
+        "tmp_free": 9390297088
+      }
+    ],
+    "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+    "status": "evidence-published-final-owner-tail-pending"
+  },
+  "inner_log_sha256": "1414d84be360a06997be90fab5efc4608cee340a5807d46d1501a389bffd5df6",
+  "original_outputs": "preserved externally; never reused for retry",
+  "fix": "set dynamic cleanup owner.__file__ before same-byte compile/exec; prospective until new plan GO"
+}
