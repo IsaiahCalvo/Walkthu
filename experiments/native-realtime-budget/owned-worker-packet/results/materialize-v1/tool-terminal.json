@@ -1,0 +1,16 @@
+{
+  "actual_tool_session": 26360,
+  "actual_tool_exit_code": 0,
+  "materializer_supervisor_elapsed_s": 5.229552264994709,
+  "input_pins": 336,
+  "child_PID_absent": true,
+  "owned": [],
+  "oom": 0,
+  "oom_kill": 0,
+  "post_conservative_bytes": 10889355264,
+  "effective_output_filesystem_reserve_bytes": 536870912,
+  "overlay_worker_reserve_bytes": 134217728,
+  "actual_helper_input_and_emitted_call_verified": true,
+  "module_browser_or_throughput_tested": false,
+  "observedAtUnix": 1792211393.6270323
+}

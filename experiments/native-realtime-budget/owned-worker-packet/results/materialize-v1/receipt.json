@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "d84ae9cace9ea3b798eab69aab229c98f9f21a98b8986da7307bd073ed54a54f",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/native-worker-host/mobile-materialize.cjs",
+    "/workspace/scratch/native-worker-assets-external/owned-worker-packet-materialize-v1/assets"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 895885312,
+  "pid": 432367,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 5.229552264994709,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10938327040,
+    "peak_memory_current_bytes": 13728911360,
+    "minimum_disk_free_bytes": 895885312,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 109944832,
+      "shmem": 8904110080,
+      "kernel": 1924272128,
+      "memory_current": 13728911360,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 895885312,
+      "conservative_bytes": 10938327040,
+      "stage": "running",
+      "monotonic_s": 181896.505938336,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

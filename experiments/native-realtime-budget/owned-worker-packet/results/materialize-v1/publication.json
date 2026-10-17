@@ -1,0 +1,24 @@
+{
+  "files": {
+    "manifest.json": {
+      "bytes": 1674,
+      "sha256": "26771ae75d52ec49442b5c50a170469a3c840b9e1fc36c934b110105171f9901"
+    },
+    "assets.json": {
+      "bytes": 11554,
+      "sha256": "99349aeaba23989112accbf09959c4646d6daf609acf14e343726cd1736b1c48"
+    },
+    "receipt.json": {
+      "bytes": 1482,
+      "sha256": "af59d6f2328dd1b2f99ca1c4f1d251363bf227f8e43b1f5d4e0040313a7f0084"
+    },
+    "tool-terminal.json": {
+      "bytes": 506,
+      "sha256": "62b84c57ddb9f55e454f0823112af7e4c006c4bd5149028a71f84db99a4275a3"
+    },
+    "inspection.json": {
+      "bytes": 632,
+      "sha256": "e86f73d8d36f4d9bba0d5f10ec23f46b94e1ed153b409d0245c41840d197d874"
+    }
+  }
+}
