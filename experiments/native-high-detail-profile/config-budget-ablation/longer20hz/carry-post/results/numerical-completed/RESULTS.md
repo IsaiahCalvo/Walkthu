@@ -1,0 +1,17 @@
+The sealed carry replay passed in41.733829s (41.912828s actual outer duration), exit0, with source/data/admission guards held, OOM0 and all owned process groups absent. All906 unique source transactions were decoded; repeated policy/event/fix combinations produced32616 complete engine/helper/viewer query records. All32616 original corresponding engine/fix records remained equal,14508 carry-prefix records and705 raw logical prefix records matched exactly. No estimator, WASM, GT, app or default was run or changed.
+
+The unchanged research-event arm produced zero displayed vectors. Its full-context providerVersion remains unmodified; the production helper's256-character ID screen rejects it. The separately branded companion uses the actual mobile emitter's short algorithm-version format while independently retaining complete creation/profile/frame/clock ownership. It changes no helper or quality threshold. This is compatibility with an existing event format, not evidence of Android capture or a new installed app.
+
+| Companion, ideal readiness fixes | Strict displayed queries | V2 displayed queries | Deliberately wrong second fix | Missing/stale/coincident second fix |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh101 | 0 | 0 | 0 | 0 |
+| Fresh201 | 7 | 7 | 7 for either policy | 0 |
+| Nominal601 | 21 | 21 | 21 for either policy | 0 |
+
+Nominal readiness vectors occur at21 queries between154 and304, with580/601 queries unknown or withdrawn. The largest consecutive displayed streak across every method is1. The helper screens0.25m displacement within its existing1s bound, resets after explicit fixes and requires a current matching pose for the viewer mapper. These are intermittent translation cues, not a continuously available heading. The helper was conditional at22 nominal readiness queries; only21 were registered/current viewer outputs. Source loss withdraws the output; no arrow survives the lost tail or a new source epoch.
+
+All strict fixed schedules remain zero. V2's fixed `[33,200]` schedule gives13 displayed queries216..305; the other three fixed schedules give zero. The prior166 ideal/wrong readiness map estimates and strict fixed zeros are unchanged. Equal ideal/wrong display counts cannot establish correct map placement or angular accuracy. Empty/frozen negatives yield zero displayed vectors in every arm/policy/fix combination.
+
+The translation is the conditional configured-world XY displacement of the estimated IMU/rig origin, not phone yaw, camera attitude, pedestrian torso heading or independently verified walking. Raw provided source target/fulfilled later-IMU clocks remain separate from the unchanged authored receipt-only schedule. Covariance, angular error, body carry, physical walking, acquisition freshness and physical same-world recovery remain unknown. This uses provided TUMVI DS480/config15 research outputs; it does not promote the current240/config7 app profile or qualify real-time/mobile/UI latency.
+
+Only safe aggregate counts, reasons, indices and opaque record/vector hashes are retained here. Complete source rows and context remain in their immutable external artifacts. Per-query carry records were hashed in memory rather than retained as vector arrays; independent re-evaluation of those values would require a separately authorized replay. The original failed typing-scope stage is preserved separately. No failure, threshold or old result was rewritten.

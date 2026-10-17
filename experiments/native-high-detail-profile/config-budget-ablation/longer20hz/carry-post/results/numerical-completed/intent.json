@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "bc9ab7fd",
+  "sourcePlanSha256": "56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0",
+  "analysisAdmissionSha256": "66551f028546c0c459119a41f088577c11ab0c9f548ff13030f33d6be60c6a77",
+  "cpu": 0,
+  "minorReserveBytes": 536870912,
+  "ownEstimateBytes": 1342177280,
+  "expectedQueries": 32616,
+  "expectedCarryPrefixes": 14508,
+  "expectedRawPrefixes": 705,
+  "noGTWasmEstimator": true,
+  "allOtherNumericalLanesInactivePerRootGrant": true
+}
