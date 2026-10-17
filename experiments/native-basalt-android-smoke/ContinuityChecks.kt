@@ -35,7 +35,7 @@ internal object ContinuityChecks {
     for (key in identities + "world_generation") generation(r, key)
     check(text(r, "world_generation") == text(r, "source_owned_engine_generation"))
     val handle = r.get("handle")
-    check((handle is Int || handle is Long) && (handle as Number).toLong() in 1..2147483647)
+    check((handle is Int || handle is Long) && (handle as Number).toLong() in 1L..2147483647L)
     check(same(handle, created.get("handle")))
     check(text(r, "restart_key") == text(declaration, "frame_epoch") + ":" + handle.toString())
     for (key in scope) check(text(r, key) == text(declaration, key))
