@@ -1,0 +1,45 @@
+{
+  "SVD_validators_and_vendor": "unchanged; all 1e-4 active-U/full-V/reconstruction gates unchanged; no exception is caught/reclassified",
+  "actual_controls_executed": 0,
+  "byte_exact_copies": [
+    "linalg12.mjs",
+    "fixtures.mjs",
+    "tracking.test.mjs",
+    "LICENSE"
+  ],
+  "camera_or_dataset_read": false,
+  "expected_controls": 34,
+  "new_geometric_evidence": "C actual centered source covariance, trace normalization, determinant floor64*binary64epsilon; no exact-rank or physical-covariance claim",
+  "new_pnp_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+  "old_27_actual": "26pass1throw;notrewritten",
+  "old_commits": [
+    "8d927d77",
+    "ea12c68c"
+  ],
+  "old_failed_actual_proof_commit": "81927338",
+  "old_pnp_sha256": "6702421a7f59313f8ba244f5d503b49cd8a6669358983d93f1c12ee07e1348e1",
+  "pnp_deltas": [
+    {
+      "new": "import {covarianceRankPreflight} from './covariance-rank.mjs';\n",
+      "old": ""
+    },
+    {
+      "new": "protocol:'walkthu-ordinal-fixed-map-six-point-pnp/v2-rank-preflight'",
+      "old": "protocol:'walkthu-ordinal-fixed-map-six-point-pnp/v1'"
+    },
+    {
+      "new": "  const {center,covariance:C,...preflight}=covarianceRankPreflight(points);\n  // No failed factorization is reclassified. A source-geometric predicate runs first.\n  if(preflight.abstain) return {center,ratio:0,preflight};\n  const {s}=svd12(C,3,3);return {center,ratio:s[0]>0 ? s[2]/s[0] : 0,preflight};",
+      "old": "  const center=[0,1,2].map(k=>points.reduce((s,p)=>s+p[k],0)/points.length), C=Array(9).fill(0);\n  for(const p of points) for(let r=0;r<3;r++) for(let c=0;c<3;c++) C[r*3+c]+=(p[r]-center[r])*(p[c]-center[c]);\n  const {s}=svd12(C,3,3);return {center,ratio:s[0]>0 ? s[2]/s[0] : 0};"
+    },
+    {
+      "new": "  const geometry=shape(pairs.map(p=>p.world));\n  checks.worldShapeRatio=geometry.ratio;checks.worldShapePreflight=geometry.preflight;",
+      "old": "  checks.worldShapeRatio=shape(pairs.map(p=>p.world)).ratio;"
+    }
+  ],
+  "pnp_reversal_byte_exact": true,
+  "schema": "walkthu-PnP-rank-preflight-reversible-port/v1",
+  "supported_shape_lower_bound": "if lambda_min/lambda_max>=r then det(C/trace)>=r^2/27; r=.001 implies >3.7e-8 >>64eps",
+  "threshold_retuning": false,
+  "tracker_only_delta": "explicit new session protocol v2-rank-preflight",
+  "tracker_reversal_byte_exact": true
+}

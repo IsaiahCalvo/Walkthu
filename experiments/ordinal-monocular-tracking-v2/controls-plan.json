@@ -1,0 +1,30 @@
+{
+  "CPU": 1,
+  "actual_controls_executed": 0,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs"
+  ],
+  "execution_cap_s": 100,
+  "expected_controls": 34,
+  "new_independent_PnP_comparison": null,
+  "new_rank_preflight_controls": 7,
+  "old_frozen_sources_modified": false,
+  "original_action_bodies_byte_exact": 27,
+  "own_RSS_coverage": "UNKNOWN;forecast-not-quota",
+  "own_growth_forecast_bytes": 268435456,
+  "owned_runner_exact_plan": null,
+  "phone_metric_floor_up_heading_or_steady_tracking_qualified": false,
+  "previous_actual_failed27_proof": "81927338",
+  "previous_actual_failed27_whole_s": 13.86,
+  "reference_positive_bootstrap_comparison": "actual10scene600pairs5a3/e00e0577; not PnP or this new preflight identity",
+  "released": false,
+  "root_fresh_lease": null,
+  "schema": "walkthu-ordinal-fixed-map-v2-controls-plan/v1",
+  "whole_cap_s": 120
+}

@@ -1,0 +1,50 @@
+{
+  "actual_module_executed": false,
+  "files": {
+    "LICENSE": {
+      "bytes": 283,
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    "README.md": {
+      "bytes": 2666,
+      "sha256": "01673c0a16ce121cb86dcccdb51c4052eafe1549488832bc3af1dae51550eaf3"
+    },
+    "controls-plan.json": {
+      "bytes": 1253,
+      "sha256": "7198888dd313f407fdc89ace7b20232c67750ef2ea2af34f577b8b489220fdbc"
+    },
+    "covariance-rank.mjs": {
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "covariance-rank.test.mjs": {
+      "bytes": 2881,
+      "sha256": "010b945112d5b6098d3b6825ea21a05fef2c92b8e9cb91e5c86e1a7554310710"
+    },
+    "derivation.json": {
+      "bytes": 2375,
+      "sha256": "068de5a860cabacb4755ae7e62f62ace0da7b4f3a1dc0c4b61c179c13d9bf4ff"
+    },
+    "fixtures.mjs": {
+      "bytes": 1585,
+      "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973"
+    },
+    "linalg12.mjs": {
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "pnp.mjs": {
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "tracker.mjs": {
+      "bytes": 6416,
+      "sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52"
+    },
+    "tracking.test.mjs": {
+      "bytes": 9179,
+      "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a"
+    }
+  },
+  "schema": "walkthu-ordinal-fixed-map-v2-source-pins/v1"
+}
