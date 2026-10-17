@@ -13,7 +13,78 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 22:08 UTC
+## Current execution checkpoint — 2026-10-17 22:23 UTC
+
+Goal ACTIVE/UNFINISHED. Pushed main feature/indoor-foundation is `43ebf658`, draft
+PR106, never merged. Actual-viewer page-link browser qualification remains PASS
+(desktop and390×844 portrait). All old public/private traces/cache/artifacts and
+stable phone lab/QR/inbox remain intact. No hourly reminder or owner walk needed.
+
+The full exact `npm run verify:lint` ACTUALLY PASS/tool0/Bash876.57s on isolated
+app snapshot925a146b: lint/shared675/web2343/mobile577/bundle11/alltypes/shared
+build/genuine Next production build/clientaudit. Final12283 source and64826
+installed-dependency files held;276 known epochs/groups plus independent outer
+shell/supervisor epochs absent; OOM0. Proof `685cdde5` (original87790d48), receipt
+SHA `dd84233dc7a66f53944b6377e81090eb90daee306ef8486c4cccb9f6d54d8dbc`.
+Later leaf/capture changes have separate targeted qualification, not retroactive
+whole-app coverage. Full3GiB execution lease is released.
+
+First real camera-gauge poses: separately declared individual-support frontend
+quota60, SAME FIRST201 images/public K and unchanged geometry, now yields three
+actual PnP poses172–174 after seed159→171/47points. At175 current27 contains22
+mapped/5unmapped;24 gate rejects BEFORE map mutation. One newly verified landmark
+was inserted at174; other births lack forward parallax, three old points pruned;
+last map45. This is brief relative-camera evidence, NOT usable building tracking.
+Actual305/fresh101 exact feature+geometry prefix, all633 pins held, empty/frozen
+zero poses, Bash16.31s/tool0. Proof `718e1da3`, receipt
+`7e4aba827a390571283c88ae9cad212907df30d12a461e0a7ed9bdd7e7ea1dbb`.
+Original alias/noise RED and failed setup/orphan-zombie attempt are preserved.
+Corrected source lifecycle3 actually verifies child reap; old zombie is not
+retroactively claimed absent. Unknown source clocks remain unknown.
+
+Real canonical905 old-map recovery still yields zero poses. Actual diagnostic
+2107 (905 baseline/prefix/empty/frozen +wrongimage601 +shuffle601) passes exact
+baseline905 parity and causal prefix; max mutual descriptors16<24. Main distance
+rejections exceed64; borders secondary. Both adversarial cases yield zero poses
+but never reach PnP, so this is NOT measured geometric false-positive rate.
+Proof `57b7ecdb`, SHA
+`e6fae357fa2a246129276a7fd083fa210df283a808df3a1eea31f25e6c71b548`.
+A bounded read-only support audit now tests complementary distinct-landmark
+matches across actual partial60 checkpoints before any pooled recovery change.
+A separate explicit full80 feature-pool candidate has five authored tests PASS;
+its same305 image→unchangedgeometry replay is running, not claimed improved.
+
+Actual optional camera→consumer mount160 is integrated `83e7d54d`:77 controls and
+actual iOS Metro export677modules PASS. Root optional320 plumbing `e45cee0b`
+preserves default160 factory, whitelists exact grid/transform/model ownership and
+keeps capture/native identity/calibration/metres/up/floor/heading unknown.75 Node
++29 owner/composition +87 shared tests pass; shared lint/typecheck and declaration
+types pass. Extraneous root ESLint invocation failed missing config, preserved;
+repository shared lint is the successfully executed tsc command. Independent
+source audit `e22edfad` found/fixed same-epoch grid changes; four decoder tests
+cover exact320 admission, UV mismatch, held grid and new-epoch change.
+
+Combined optional320 wrapper `43ebf658` deliberately selects320 and a matching
+explicitly uncalibrated K240 prior. Actual87 controls PASS/Bash3.61s. Actual iOS
+Metro export678modules PASS/Bash66.51s, rawJS1176932B SHA
+`d3b05c7d4678f08309ab538136c38ff4979c090655eb0661054b9e4774148718`.
+All12504 source/22861 installed-dependency inputs held; group absent/OOM0.
+Safe proof is being committed. Stable lab is STILL v0.4: no release yet. Publisher
+`a9179d4b` includes distinct ORB BSD notice and compatible0.5 manifest. A new
+closed static payload is being prepared, retaining currentv04 and previousv03
+compatible launch assets and exact QR, for root review/deployment to the existing
+Hobby lab only. No source/recording/customer assets are uploaded. The phone path
+still uses canonical frontend, not the experimental partial policy.
+
+Next: finish actual80/support audits, measure complete synchronous JS geometry
+cost against real sealed journals, improve map survival/recovery without lowering
+geometry gates, review/deploy the qualified compatible lab artifact, and connect
+qualified camera gauge/three-fix projection to the actual viewer separately from
+metric providers. Native SDK source exposes no capture time/calibration through
+this texture API; actual Go binary/physical capture remain unqualified. New
+camera sources, radio/IMU/pressure/magnetics and explicit fixes remain candidates.
+
+## Previous execution checkpoint — 2026-10-17 22:08 UTC
 
 Goal ACTIVE/UNFINISHED. Current pushed implementation/evidence is `0f33201c` on
 feature/indoor-foundation / draft PR106. Actual-viewer page linking is now
