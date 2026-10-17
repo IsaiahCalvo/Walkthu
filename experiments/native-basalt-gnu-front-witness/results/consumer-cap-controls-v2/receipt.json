@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-GNU-cap-repair-pure-controls/v1",
+  "status": "passed",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "source_pins": {
+    "run.py": "6f4dfc3f32cb1bf4f5a0d8f9fa6bb1fdd1cb9a0c1518cb00475ea149f130ea6b",
+    "worker.py": "f09dc7d90f89c0dabc32076f3d487ca9cb5f1f9d046e88a692b5dd31cf655319",
+    "consumer.cpp": "15788019bc8687c9f851218ae49a7950f0718a1dcd06bdc3b4f877bf6d22bdf6",
+    "test_cap.py": "4be829247a16eb7f34db15c2aa01e02d80690ff586619def9b0313f63bb4f6d8",
+    "plan-v2.json": "530079310fb4759dd1505fc276879dd8cb903b2106942012d9ef4ff64621e29c"
+  },
+  "source_unchanged": true,
+  "wall_s_lower_bound": 0.33935040401411243,
+  "whole_cap_s": 20,
+  "own_growth_bytes": 268435456,
+  "other_growth_bytes": 2013265920,
+  "reserve_basis": "JSclosure1.5GiB plus root256MiB plus safety128MiB; no APKcompiler/browser/guest",
+  "forecast_bytes": 13399552000,
+  "before": {
+    "anon_shmem_kernel": 11117850624,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 546152448,
+    "source_free": 1113792512
+  },
+  "after": {
+    "anon_shmem_kernel": 11118948352,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 546152448,
+    "source_free": 1113792512
+  },
+  "child_processes_spawned": false,
+  "public_case_GT_estimator_or_compiler_read_execution": false,
+  "log": "test_case_size_within_new_but_outside_old_cap (test_cap.CapRepair.test_case_size_within_new_but_outside_old_cap) ... ok\ntest_exact_bound_and_no_math_or_runtime_command (test_cap.CapRepair.test_exact_bound_and_no_math_or_runtime_command) ... ok\ntest_exact_single_source_delta (test_cap.CapRepair.test_exact_single_source_delta) ... ok\ntest_only_one_new_object_in_same22_order (test_cap.CapRepair.test_only_one_new_object_in_same22_order) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.030s\n\nOK\n"
+}

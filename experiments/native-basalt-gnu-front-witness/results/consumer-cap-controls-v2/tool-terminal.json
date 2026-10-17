@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-GNU-cap-controls-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "actual_bash_wall_s": 0.47,
+  "bash_user_s": 0.32,
+  "bash_sys_s": 0.11,
+  "tests": 4,
+  "source_unchanged": true,
+  "child_processes_spawned": false,
+  "receipt_sha256": "df4470acce09e6d79071c4e1efdd207f272f884858a2414e331b47f56fc887d9",
+  "compile_estimator_GT_execution": false
+}
