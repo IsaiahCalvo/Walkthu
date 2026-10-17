@@ -1,0 +1,31 @@
+{
+  "protocol": "walkthu-NDK-exclusive-prospective-admission/v1",
+  "status": "forecast-prepared-HOLD-no-root-compiler-lease",
+  "observed_at_UTC": "2026-10-17T03:39:02.582201+00:00",
+  "plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "released": false,
+  "observed_conservative_bytes": 10853007360,
+  "current_cgroup_bytes": 13847748608,
+  "own_forecast_bytes": 4294967296,
+  "root_metadata_forecast_bytes": 268435456,
+  "projected_exclusive_bytes": 15416410112,
+  "shared_limit_bytes": 16106127360,
+  "projection_fits": true,
+  "OOM_events": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "tmp_free_bytes": 586731520,
+  "workspace_free_bytes": 413167616,
+  "tmp_reserve_bytes": 536870912,
+  "workspace_full_outputs_plus_reserve_bytes": 335544320,
+  "workspace_full_outputs_fit": true,
+  "exclusive_condition_confirmed": false,
+  "hold_reason": "Parent reports currentunit/types jobs; wait explicit alljob terminal/rootexclusivelease. This snapshot is neither memoryreservation nor launchadmission. The reviewedrunner must samplefreshagain.",
+  "no_estimator_compiler_numerical_execution": true,
+  "notice_bundle_manifest_sha256": "1efc694ccc7eb5dcf9bd426f2271ee3c721dfb4f7a57e1b806d7311b41340577"
+}

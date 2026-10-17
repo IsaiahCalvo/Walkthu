@@ -1,0 +1,14 @@
+{
+  "protocol": "walkthu-NDK-notice-bundle-and-admission-source-publication/v1",
+  "status": "prepared-notices-and-prospective-exclusive-forecast-not-a-compiler-release",
+  "immutable_exclusive_plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "bundle_manifest_sha256": "1efc694ccc7eb5dcf9bd426f2271ee3c721dfb4f7a57e1b806d7311b41340577",
+  "source_availability_sha256": "b3bc5cc979813def3b3fe7fc48d7edc5478edace487f476e2962201fb21663fe",
+  "integrity_sha256": "6c0e8df4cf6b7912f045c4a04ade8a0bd180c2046f932c46e7e5b780ee28a79e",
+  "prospective_admission_sha256": "65e3737d25400cd2be4a77359a21cc48acf8b1dab264d6b86892590d968c1671",
+  "notice_count": 22,
+  "notice_bytes": 1397821,
+  "root_exclusive_compiler_lease": false,
+  "actual_NDK_library_sha256": null,
+  "actual_link_license_closure_reconciled": false
+}

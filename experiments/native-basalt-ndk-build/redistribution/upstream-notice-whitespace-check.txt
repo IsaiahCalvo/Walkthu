@@ -1,0 +1,125 @@
+experiments/native-basalt-ndk-build/redistribution/notices/Eigen/COPYING.MPL2:38: trailing whitespace.
++    means a work that combines Covered Software with other material, in 
+experiments/native-basalt-ndk-build/redistribution/notices/FAST/FAST-NOTICE.txt:43: new blank line at EOF.
+experiments/native-basalt-ndk-build/redistribution/notices/NDK-LLVM-libcxx-libcxxabi-compiler-rt-libunwind/NOTICE.toolchain:346: space before tab in indent.
++    		      51 Franklin St, Fifth Floor, Boston, MA  02111-1307  USA
+experiments/native-basalt-ndk-build/redistribution/notices/NDK-LLVM-libcxx-libcxxabi-compiler-rt-libunwind/NOTICE.toolchain:477: trailing whitespace.
++  
+experiments/native-basalt-ndk-build/redistribution/notices/NDK-LLVM-libcxx-libcxxabi-compiler-rt-libunwind/NOTICE.toolchain:15227: trailing whitespace.
++      
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-msinttypes/LICENSE:2: trailing whitespace.
++Based on ISO/IEC 9899:TC2 Committee draft (May 6, 2005) WG14/N1124 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-msinttypes/LICENSE:26: trailing whitespace.
++OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidjson/LICENSE:10: trailing whitespace.
++Unless required by applicable law or agreed to in writing, software distributed 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidjson/LICENSE:11: trailing whitespace.
++under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidjson/LICENSE:12: trailing whitespace.
++CONDITIONS OF ANY KIND, either express or implied. See the License for the 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:1: trailing whitespace.
++Use of this software is granted under one of the following two licenses,
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:2: trailing whitespace.
++to be chosen freely by the user.
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:3: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:4: trailing whitespace.
++1. Boost Software License - Version 1.0 - August 17th, 2003
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:5: trailing whitespace.
++===============================================================================
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:6: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:7: trailing whitespace.
++Copyright (c) 2006, 2007 Marcin Kalicinski
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:8: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:9: trailing whitespace.
++Permission is hereby granted, free of charge, to any person or organization
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:10: trailing whitespace.
++obtaining a copy of the software and accompanying documentation covered by
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:11: trailing whitespace.
++this license (the "Software") to use, reproduce, display, distribute,
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:12: trailing whitespace.
++execute, and transmit the Software, and to prepare derivative works of the
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:13: trailing whitespace.
++Software, and to permit third-parties to whom the Software is furnished to
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:14: trailing whitespace.
++do so, all subject to the following:
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:15: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:16: trailing whitespace.
++The copyright notices in the Software and this entire statement, including
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:17: trailing whitespace.
++the above license grant, this restriction and the following disclaimer,
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:18: trailing whitespace.
++must be included in all copies of the Software, in whole or in part, and
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:19: trailing whitespace.
++all derivative works of the Software, unless such copies or derivative
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:20: trailing whitespace.
++works are solely in the form of machine-executable object code generated by
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:21: trailing whitespace.
++a source language processor.
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:22: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:23: trailing whitespace.
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:24: trailing whitespace.
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:25: trailing whitespace.
++FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:26: trailing whitespace.
++SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:27: trailing whitespace.
++FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:28: trailing whitespace.
++ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:29: trailing whitespace.
++DEALINGS IN THE SOFTWARE.
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:30: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:31: trailing whitespace.
++2. The MIT License
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:32: trailing whitespace.
++===============================================================================
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:33: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:34: trailing whitespace.
++Copyright (c) 2006, 2007 Marcin Kalicinski
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:35: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:36: trailing whitespace.
++Permission is hereby granted, free of charge, to any person obtaining a copy 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:37: trailing whitespace.
++of this software and associated documentation files (the "Software"), to deal 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:38: trailing whitespace.
++in the Software without restriction, including without limitation the rights 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:39: trailing whitespace.
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:40: trailing whitespace.
++of the Software, and to permit persons to whom the Software is furnished to do so, 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:41: trailing whitespace.
++subject to the following conditions:
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:42: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:43: trailing whitespace.
++The above copyright notice and this permission notice shall be included in all 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:44: trailing whitespace.
++copies or substantial portions of the Software.
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:45: trailing whitespace.
++
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:46: trailing whitespace.
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:47: trailing whitespace.
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:48: trailing whitespace.
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:49: trailing whitespace.
++THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:50: trailing whitespace.
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:51: trailing whitespace.
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS 
+experiments/native-basalt-ndk-build/redistribution/notices/cereal-embedded-rapidxml/license.txt:52: trailing whitespace.
++IN THE SOFTWARE.
+experiments/native-basalt-ndk-build/redistribution/notices/json/LICENSE.MIT:1: trailing whitespace.
++MIT License 

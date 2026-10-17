@@ -1,0 +1,121 @@
+{
+  "protocol": "walkthu-NDK-license-byte-integrity/v1",
+  "all22_source_notice_copies_match": true,
+  "copied_notice_bytes": 1397821,
+  "notice_checks": [
+    {
+      "path": "notices/walkthu-jni/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1398
+    },
+    {
+      "path": "notices/walkthu-original-ports/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1398
+    },
+    {
+      "path": "notices/basalt/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1537
+    },
+    {
+      "path": "notices/basalt-headers/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1537
+    },
+    {
+      "path": "notices/FAST/FAST-NOTICE.txt",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1919
+    },
+    {
+      "path": "notices/Eigen/COPYING.APACHE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 11362
+    },
+    {
+      "path": "notices/Eigen/COPYING.BSD",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1517
+    },
+    {
+      "path": "notices/Eigen/COPYING.MINPACK",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 2193
+    },
+    {
+      "path": "notices/Eigen/COPYING.MPL2",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 16727
+    },
+    {
+      "path": "notices/Eigen/COPYING.README",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 264
+    },
+    {
+      "path": "notices/Eigen/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 16725
+    },
+    {
+      "path": "notices/Sophus/LICENSE.txt",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1096
+    },
+    {
+      "path": "notices/fmt/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1431
+    },
+    {
+      "path": "notices/json/LICENSE.MIT",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1076
+    },
+    {
+      "path": "notices/magic_enum/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1080
+    },
+    {
+      "path": "notices/cereal/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1542
+    },
+    {
+      "path": "notices/cereal-embedded-base64/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 921
+    },
+    {
+      "path": "notices/cereal-embedded-rapidjson/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 678
+    },
+    {
+      "path": "notices/cereal-embedded-msinttypes/LICENSE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 1569
+    },
+    {
+      "path": "notices/cereal-embedded-rapidxml/license.txt",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 2804
+    },
+    {
+      "path": "notices/NDK-Android-runtime/NOTICE",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 522923
+    },
+    {
+      "path": "notices/NDK-LLVM-libcxx-libcxxabi-compiler-rt-libunwind/NOTICE.toolchain",
+      "source_and_copy_equal_recorded_sha256": true,
+      "bytes": 806124
+    }
+  ],
+  "git_diff_check_exit": 2,
+  "git_diff_check_output_sha256": "8d0b9d543e4037797c60d2f0f0650cc34cb4191ae4615b2337633cb8142dc399",
+  "interpretation": "Exact unmodified upstream notice/license whitespace and CRLF trigger Git whitespace warnings. Preserved deliberately, not trimmed or reworded. No C++/app source changed and this is not a compiler/test failure.",
+  "compiler_or_numerical_execution": false
+}
