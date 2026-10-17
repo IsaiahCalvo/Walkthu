@@ -1,0 +1,16 @@
+✔ isolated kernel source graph is exact inverse with only truthful browser provenance changes (10.244701ms)
+✔ browser source cannot use Go protocol, Expo receipt or a mismatched independently held model (7.704758ms)
+✔ real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets (449.926696ms)
+✔ three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses (550.745068ms)
+✔ original source read ordinals and exact skipped counts survive dropped worker deliveries (1.231074ms)
+✔ an annotation on another page cannot silently reuse an old current ticket or register a different page (196.761312ms)
+✔ unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here (214.583855ms)
+✔ foreign feature stream, frame grid, raw buffer and owner are rejected before new authority (1.846099ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1660.850185

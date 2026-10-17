@@ -19,7 +19,7 @@ export type BrowserGaugeWorker = {
   postMessage(message: unknown): void;
   terminate(): void;
   onmessage: ((event: MessageEvent<unknown>) => void) | null;
-  onerror: ((event: Event) => void) | null;
+  onerror: ((event: ErrorEvent) => void) | null;
 };
 export type BrowserGaugeOptions = {
   owner: BrowserGaugeOwner;

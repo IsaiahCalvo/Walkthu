@@ -14,9 +14,9 @@ const model={protocol:'walkthu-declared-ordinal-camera-model/v1',id:'authored-un
   K:[320,0,159.5,0,320,119.5,0,0,1],axes:'software-image-x-right-y-down-z-forward',intrinsicsProvenance:'explicit-developer-intrinsics-not-measured',distortion:'declared-zero-unmeasured',physicalCameraAxes:'unknown'};
 const I=[1,0,0,0,1,0,0,0,1],angle=.035,R=[Math.cos(angle),0,Math.sin(angle),0,1,0,-Math.sin(angle),0,Math.cos(angle)];
 function points(rotation,t){const p=[];for(let row=0;row<6;row++)for(let col=0;col<10;col++){
-  const X=[(col-4.5)*.4,(row-2.5)*.4,5+((col*7+row*3)%11)*.32];
+  const X=[(col-4.5)*.3,(row-2.5)*.3,5+((col*7+row*3)%11)*.32];
   const q=[0,1,2].map(i=>rotation.slice(i*3,i*3+3).reduce((s,x,k)=>s+x*X[k],t[i]));
-  p.push({featureId:1+row*10+col,x:320*q[0]/q[2]+159.5,y:320*q[1]/q[2]+119.5});}return p;}
+  const point={featureId:1+row*10+col,x:320*q[0]/q[2]+159.5,y:320*q[1]/q[2]+119.5};assert.ok(point.x>=0&&point.x<model.width&&point.y>=0&&point.y<model.height,'authored projection must be inside declared image');p.push(point);}return p;}
 function fixture(){const runtime=createBrowserGaugeRuntime();let id=0;
  const send=(op,body={})=>runtime.accept({protocol:BROWSER_GAUGE_PROTOCOL,id:String(++id),owner,op,processingImplementationSha256:BROWSER_KERNEL_SHA256,...body});
  assert.equal(send('init',{source,model}).reason,'waiting-for-browser-feature-read');

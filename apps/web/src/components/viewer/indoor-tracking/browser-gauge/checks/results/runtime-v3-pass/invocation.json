@@ -1,0 +1,9 @@
+{
+  "toolSession": 65260,
+  "terminalChunk": "1a466f",
+  "toolExit": 0,
+  "bashRealSeconds": 2.12,
+  "command": "time -p timeout -k 2s 58s env PYTHONDONTWRITEBYTECODE=1 BROWSER_GAUGE_EVIDENCE_DIR=/tmp/browser-gauge-runtime-controls-v3-bounded-fixture python -B /tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/runtime-check.py",
+  "supervisorAbsentPostcheck": true,
+  "evidenceScope": "Authored input direct Worker runtime owner; actual two-view/PnP/registration. Not real Worker transport, camera, Next emission or device accuracy. Hash scope kernel-only. Combined RSS scope excludes external shell/timeout; their identity UNKNOWN."
+}

@@ -23,7 +23,7 @@ vi.mock("../webxr-provider", () => ({ createWebXRProvider: (options: { nowSessio
 class AuthoredWorker {
   static instances: AuthoredWorker[] = [];
   runtime = createBrowserGaugeRuntime(); terminated = false;
-  onmessage: ((event: MessageEvent) => void) | null = null; onerror: ((event: Event) => void) | null = null;
+  onmessage: ((event: MessageEvent) => void) | null = null; onerror: ((event: ErrorEvent) => void) | null = null;
   constructor() { AuthoredWorker.instances.push(this); }
   postMessage(message: unknown) { void Promise.resolve().then(() => { if (!this.terminated) this.onmessage?.({ data: this.runtime.accept(message) } as MessageEvent); }); }
   terminate() { this.terminated = true; }
@@ -42,7 +42,7 @@ const source: CameraObservationSource = { protocol: "walkthu-browser-camera-sour
   receiptClockId: "browser-performance-receipt", receiptClockDomain: "dom-performance", ordinalOrigin: "browser-callback-sequence-minus-one" };
 const I = [1,0,0,0,1,0,0,0,1], angle = .035, R = [Math.cos(angle),0,Math.sin(angle),0,1,0,-Math.sin(angle),0,Math.cos(angle)];
 function coordinates(rotation: number[], t: number[]) { return Array.from({ length: 60 }, (_, id) => {
-  const row = Math.floor(id / 10), col = id % 10, X = [(col-4.5)*.4,(row-2.5)*.4,5+((col*7+row*3)%11)*.32];
+  const row = Math.floor(id / 10), col = id % 10, X = [(col-4.5)*.3,(row-2.5)*.3,5+((col*7+row*3)%11)*.32];
   const q = [0,1,2].map(i => rotation.slice(i*3,i*3+3).reduce((s,x,k) => s+x*X[k], t[i]));
   return { featureId: id+1, x: 320*q[0]/q[2]+159.5, y: 320*q[1]/q[2]+119.5, forwardBackwardErrorPx: 0, lineage: "continued" as const };
 }); }

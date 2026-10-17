@@ -48,15 +48,26 @@ describe("owned browser Worker bridge", () => {
   it("ignores callbacks from a terminated source generation rather than withdrawing its successor", () => {
     const f = fixture(), old = f.workers[0], lateMessage = old.onmessage!, lateError = old.onerror!;
     f.controller.sourceLost("resize"); f.controller.captureSource({ ...source, epoch: "new-e" });
-    lateMessage({ data: { id: "old", protocol: BROWSER_GAUGE_PROTOCOL } } as MessageEvent); lateError(new Event("error"));
+    lateMessage({ data: { id: "old", protocol: BROWSER_GAUGE_PROTOCOL } } as MessageEvent); lateError(new Event("error") as ErrorEvent);
     expect(f.workers[1].terminated).toBe(false); expect(f.controller.snapshot().reason).not.toBe("browser-camera-worker-response-conflict");
   });
   it("a fresh latest worker-accepted sample remains eligible despite explicitly dropped busy callbacks", () => {
-    const f = fixture(); f.controller.deliver(frame(1), observations); f.controller.deliver(frame(2), observations);
+    const f = fixture(); f.controller.deliver(frame(1), observations); f.controller.deliver(frame(2), observations); f.setClock(400);
     f.workers[0].reply({ kind: "camera-gauge", canConfirmCurrent: true,
       currentSource: { epoch: source.epoch, callbackSequence: 1, receiptPerformanceMs: 100 } });
     expect(f.controller.snapshot().canConfirmCurrent).toBe(true); expect(f.controller.confirmHere(page, "fix")).toBe(true);
-    expect(f.workers[0].messages.at(-1)!.parentReceiptProof).toMatchObject({ sourceReceiptPerformanceMs: 100, beforeSendPerformanceMs: 100 });
+    expect(f.workers[0].messages.at(-1)!.parentReceiptProof).toMatchObject({ sourceReceiptPerformanceMs: 100, beforeSendPerformanceMs: 400 });
+  });
+  it("a solver response older than one second never authorizes a fix even with dropped busy callbacks", () => {
+    const f = fixture(); f.controller.deliver(frame(1), observations); f.controller.deliver(frame(2), observations); f.setClock(1101);
+    f.workers[0].reply({ kind: "camera-gauge", canConfirmCurrent: true,
+      currentSource: { epoch: source.epoch, callbackSequence: 1, receiptPerformanceMs: 100 } });
+    expect(f.controller.snapshot().canConfirmCurrent).toBe(false); expect(f.controller.confirmHere(page, "stale")).toBe(false);
+    expect(f.controller.snapshot().staleResults).toBe(1);
+  });
+  it("an unsolicited reply cannot acquire authority when no request is pending", () => {
+    const f = fixture(); f.workers[0].reply({ id: undefined });
+    expect(f.workers[0].terminated).toBe(true); expect(f.controller.snapshot().canConfirmCurrent).toBe(false);
   });
   it("only the latest current worker source can authorize an explicit fix and busy commands invalidate it", () => {
     const f = fixture(); pose(f); expect(f.controller.snapshot().canConfirmCurrent).toBe(true);

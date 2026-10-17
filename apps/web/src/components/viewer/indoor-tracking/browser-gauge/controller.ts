@@ -50,7 +50,7 @@ export function createBrowserGaugeController(options: BrowserGaugeOptions): Brow
   }
   function received(value: unknown) {
     if (!current()) { withdraw("browser-camera-owner-changed"); return; }
-    if (!object(value) || value.protocol !== BROWSER_GAUGE_PROTOCOL || !same(value.owner, options.owner) || value.id !== pending?.id) {
+    if (!pending || !object(value) || value.protocol !== BROWSER_GAUGE_PROTOCOL || !same(value.owner, options.owner) || value.id !== pending?.id) {
       withdraw("browser-camera-worker-response-conflict"); return;
     }
     const { op, revision } = pending; pending = null; clearTimer();
