@@ -1,0 +1,19 @@
+{
+  "actual_outer_monotonic_s": 19.037181215,
+  "actual_tool_exit": 0,
+  "actual_tool_session": 70274,
+  "actual_wrapper_elapsed_s": 18.851505726983305,
+  "bash_time_real_s": 18.98,
+  "counts": 11,
+  "minor_reserve_bytes": 402653184,
+  "outer_group_absent": true,
+  "plan_sha256": "a69c06e25aecf0df3cdc3bf5975aca245a635c54c4f19953012e39b80acd6e6c",
+  "public_images_or_GT_or_positive_pose_solver_executed": false,
+  "real_empty_bootstrap_lifecycle_executed": true,
+  "remaining_owned": [],
+  "schema": "ordinal-public-v2-binding-tool-observation/v1",
+  "skipped": 0,
+  "source_pre_post_final_held": true,
+  "terminal_tool_chunk": "b9a55e",
+  "three_OOM_observation_calls": 23
+}

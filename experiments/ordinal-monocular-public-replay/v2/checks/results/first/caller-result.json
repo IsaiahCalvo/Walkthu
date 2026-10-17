@@ -1,0 +1,9 @@
+{
+  "actual_inner_command_exit": 0,
+  "actual_outer_monotonic_s": 19.037181215,
+  "caller": "/workspace/scratch/ordinal-monocular-public-controls-external/callers/d07fdd44-9a41-4c90-971f-1c7ccec5112e",
+  "command": "time -p timeout --signal=TERM --kill-after=5s 175s /workspace/scratch/rgbd-odometry-venv/bin/python -B /tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/owner.py --plan /tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/checks/plan.json --expected-plan-sha256 a69c06e25aecf0df3cdc3bf5975aca245a635c54c4f19953012e39b80acd6e6c --minor-reserve-bytes 402653184",
+  "outer_bash_pid_pg": 487670,
+  "outer_group_absent": true,
+  "outer_group_members_after_wait": []
+}

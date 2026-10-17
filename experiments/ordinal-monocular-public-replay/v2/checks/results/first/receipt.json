@@ -1,0 +1,99 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    1
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "487680": true,
+      "487700": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10771197952,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "overlay_free": 963657728,
+      "tmp_free": 538759168
+    },
+    "wall_s": 14.301629412017064
+  },
+  "final_resources": {
+    "conservative_bytes": 10769489920,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 962564096,
+    "tmp_free": 538759168
+  },
+  "group_absence": {
+    "487680": true,
+    "487700": true
+  },
+  "id": "6ec2c344-e599-4978-9175-99c55e851fb7",
+  "initial_resources": {
+    "conservative_bytes": 10737479680,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 962592768,
+    "tmp_free": 538759168
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 8388608,
+  "owned_rss_sampled_peak_bytes": 46141440,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/checks/commands.py",
+        "tests"
+      ],
+      "cap_s": 75,
+      "exit_code": 0,
+      "group": 487680,
+      "label": "binding11",
+      "pid": 487680,
+      "status": "passed",
+      "system_s": 0.177282,
+      "user_s": 0.763934,
+      "wait4_maxrss_kib": 135572,
+      "wall_s": 1.9892052590148523
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/checks/commands.py",
+        "counts",
+        "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7"
+      ],
+      "cap_s": 10,
+      "exit_code": 0,
+      "group": 487700,
+      "label": "actual11counts",
+      "pid": 487700,
+      "status": "passed",
+      "system_s": 0.015796,
+      "user_s": 0.062717,
+      "wait4_maxrss_kib": 135572,
+      "wall_s": 0.8611590240034275
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "ordinal-public-v2-eleven-binding-controls/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 10770931712,
+  "source_final_held": true,
+  "source_plan_sha256": "a69c06e25aecf0df3cdc3bf5975aca245a635c54c4f19953012e39b80acd6e6c",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/tmp",
+  "wall_s_lower_bound": 14.301629412017064
+}

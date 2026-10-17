@@ -1,0 +1,14 @@
+{
+  "actual_empty_bootstrap_lifecycle_executed": true,
+  "counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 11,
+    "skipped": 0,
+    "tests": 11,
+    "todo": 0
+  },
+  "positive_PnP_or_VO_solver_executed": false,
+  "public_images_or_GT_opened": false,
+  "schema": "ordinal-public-v2-binding-counts/v1"
+}

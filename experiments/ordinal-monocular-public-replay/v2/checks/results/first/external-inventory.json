@@ -1,0 +1,42 @@
+{
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/actual-counts.json": {
+    "bytes": 312,
+    "sha256": "d13375f8b2529e049143e5f92dac876d18d8081d546deaa2f4ebd650401cae56"
+  },
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/actual11counts.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/actual11counts.stdout": {
+    "bytes": 116,
+    "sha256": "f02c7faa18dd6a9b125cc53ecee61bd8be22f46a4431e151b2b3943b8ac95d65"
+  },
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/binding11.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/binding11.stdout": {
+    "bytes": 2859,
+    "sha256": "ba3291f429d3ec8e5646a19e05d47eece486cd62bbbde094934766310b9d3e54"
+  },
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/post-write-observation.json": {
+    "bytes": 448,
+    "sha256": "62a727e358186140fcadc6b72688f2988ec5ccc0b1c20823d24272af2902e170"
+  },
+  "/workspace/scratch/native-basalt-v2-android-api-external/6ec2c344-e599-4978-9175-99c55e851fb7/receipt.json": {
+    "bytes": 2910,
+    "sha256": "37d021b4b78f1c7a78b66e7ad2e71d570387e2c85076606740d4cebb1ede687e"
+  },
+  "/workspace/scratch/ordinal-monocular-public-controls-external/callers/d07fdd44-9a41-4c90-971f-1c7ccec5112e/caller-result.json": {
+    "bytes": 744,
+    "sha256": "a13618901d05980b473c89b2dc2d3f1c03d26f50dc2d07f8ef6476e035259c93"
+  },
+  "/workspace/scratch/ordinal-monocular-public-controls-external/callers/d07fdd44-9a41-4c90-971f-1c7ccec5112e/stderr": {
+    "bytes": 30,
+    "sha256": "913c2d42f3ac25141f5084e706c300937ee83d45ff345766eda04ca75edba095"
+  },
+  "/workspace/scratch/ordinal-monocular-public-controls-external/callers/d07fdd44-9a41-4c90-971f-1c7ccec5112e/stdout": {
+    "bytes": 428,
+    "sha256": "8607c064d52df0b61e55c55f97430dd93cc8355995f4d3d245a538269d9a9be5"
+  }
+}
