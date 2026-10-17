@@ -1,6 +1,6 @@
 {
   "schema": "emulator-capacity-v19-small-source-retirement-proposal/v1",
-  "status": "METADATA-PROPOSAL-ONLY-NO-RETIREMENT",
+  "status": "SOURCE-PROPOSAL-ONLY-EXECUTION-REQUIRES-COMMITTED-EXACT-APPROVAL",
   "root_snapshot": "1a6c7eb798191c9d1c3cef82a9be92f2fbb6d363",
   "candidates": [
     {
@@ -1161,7 +1161,7 @@
   "known_prior_hold_not_proposed": [
     "/workspace/scratch/indoor-camera-metadata-priors"
   ],
-  "current_input_and_owned_process_clearance": "PENDING. Clean Git and matching root blobs do not establish this. Root/active owners must confirm exact current and prospective input/alias/process scopes before an actual retirement.",
+  "current_input_and_owned_process_clearance": "Root/own/JS/Android/Tracking factual scoped CLEAR received. Fresh readable process and alias checks remain mandatory inside executor; no global absence claim.",
   "actual_free_bytes_gained": null,
   "possible_capacity_scope": "Metadata allocation estimate only; actual overlay free gain is unmeasured and may differ. No temp reserve reduction or fabricated emulator free bytes.",
   "retained_git_ref_policy": "Keep every listed original branch+commit and Git objects; normal no-force worktree remove only after exact revalidation. Do not prune/delete refs/objects. Root copies remain.",

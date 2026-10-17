@@ -22,12 +22,20 @@
       "owner": "android_runtime_review",
       "status": "CLEAR",
       "basis": "Owner current/future references are protected indoor-runtime/native-basalt-android-smoke/indoor-generic-cloud-selftest/indoor-native-basalt-v2-bridge/external SDK/AVD/APK/fixture roots; no dependency on four candidates."
+    },
+    {
+      "owner": "tracking_core_review",
+      "status": "CLEAR",
+      "basis": "Targeted exact-path search found no current/prospective package-admission/manufacturer-extrinsics/raw-helper references/imports/aliases. Six recorded owned children absent; lane-scoped, no global assertion."
+    },
+    {
+      "owner": "root",
+      "status": "CLEAR",
+      "basis": "Current/prospective whole-v18/ARM, app35333 input scope and native chains use protected runtime/APK/helper/cache roots, not these four; no Next/output read dependency."
     }
   ],
   "remaining": [
-    "Root current/prospective scope confirmation",
-    "Tracking source statement pending",
-    "No global unreadable-process absence claim; before actual retirement revalidate scoped references/readers and all metadata identities."
+    "Fresh executor readable-process and alias checks; knownUID0 infrastructure221/274 remainsUNKNOWN, no global absence claim."
   ],
   "retirement_executed": false
 }

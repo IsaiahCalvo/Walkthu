@@ -1,13 +1,22 @@
 {
-  "schema": "emulator-v19-capacity-source-publication/v1",
+  "schema": "capacity-v19-retirement-source-publication/v2",
+  "previous_metadata_commit": "dbf2f378",
+  "previous_publication_sha256": "5d382492fa9f93333ff998a522e5785d9b6747139f679785dd890124f7660014",
   "retirement_executed": false,
+  "controls_status": "UNRUN",
+  "source_derivation_inverse_byte_equal": true,
   "actual_free_space_gained": null,
-  "body_hash_scope": "Only new own source/metadata publication files; no worktree source bodies, raw/cache/SDK/AVD/artifact files hashed",
+  "body_hash_scope": "Only new own source/metadata publication files and earlier V17/scanner source read for derivation; no candidate/root/vendor/cache/raw/SDK/AVD bodies hashed",
   "files": [
     {
       "path": "docs/research/indoor-capacity-emulator-v19/README.md",
-      "bytes": 5235,
-      "sha256": "11777c3a365755b48caa7a31265200495ba0af15e3df088aa6e9124b6e0fa091"
+      "bytes": 9172,
+      "sha256": "15118f19143859ab451b325364fe8e7ffabf7cb917eee548b31bffa1292dee16"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/approval-template.json",
+      "bytes": 2162,
+      "sha256": "d7cb67a18e2bb635e812b3727a04b3f59d2ce86a2837fcb1a020b441e1e1cfe2"
     },
     {
       "path": "docs/research/indoor-capacity-emulator-v19/audit-strict-v1.py",
@@ -21,8 +30,18 @@
     },
     {
       "path": "docs/research/indoor-capacity-emulator-v19/dependency-statements.json",
-      "bytes": 1545,
-      "sha256": "45b82ad118d4147d4ba2bc6908d1662abc70e3b02733d03b746edacd17cd8ad8"
+      "bytes": 1988,
+      "sha256": "e0670a2d03de354a687990c240b78b47df03c38a66fa464068a13c03fc3635eb"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/derive-retirement.py",
+      "bytes": 6590,
+      "sha256": "8c774d2dc474920ec34b96c5c5abb44eac0ade4e47f26139cb8a6f79ef2d5253"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/guards.py",
+      "bytes": 2270,
+      "sha256": "c8db4c71657d5bed80c462ec9b5b797baec9c5731f2309c65f75a07eabfa9b99"
     },
     {
       "path": "docs/research/indoor-capacity-emulator-v19/inventory-v2.json",
@@ -36,13 +55,33 @@
     },
     {
       "path": "docs/research/indoor-capacity-emulator-v19/proposal.json",
-      "bytes": 51880,
-      "sha256": "aabc5a9a547f800882355037625b7b3fc7b99f6a5f1b4e20823a1ba4be92cea2"
+      "bytes": 51883,
+      "sha256": "ee7f9ee698e013da9d5607139fce7b0cfcc1ec6f6ae9aa40143af6e6b56e1bdd"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/publication-metadata-v1.json",
+      "bytes": 1834,
+      "sha256": "5d382492fa9f93333ff998a522e5785d9b6747139f679785dd890124f7660014"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retire.py",
+      "bytes": 15577,
+      "sha256": "10a8a9df81df3a6c22a9fec78b28b7f7c36db5a8af3376131fa5454b03a617a5"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-derivation.json",
+      "bytes": 6919,
+      "sha256": "4342c37ee566422902eb99f7fb2d5aeefbcf1f696070bfbc24a7b758616fce91"
     },
     {
       "path": "docs/research/indoor-capacity-emulator-v19/terminal.json",
       "bytes": 1030,
       "sha256": "b16a12022550222dabedf5db6593c21b9d20efa48df9742ee0efd87496ea542c"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/test_guards.py",
+      "bytes": 4448,
+      "sha256": "0d0fd31925fecac9b0ca50b94706906fa1d25901fc066984104f7ab65eb32bc8"
     }
   ]
 }
