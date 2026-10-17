@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-safe-GNU601-post-actual/v1",
+  "status": "passed-saved-health-only",
+  "source_plan_sha256": "2e1218618b8d48db3515fdb8ce093ce241d7bb79ac86c5257d31fa14fc07d69b",
+  "receipt_sha256": "65db68023f97dd92d30c2bea76470f6c043a416fec910a0a79c8d7199e129e12",
+  "actual_tool_exit_code": 0,
+  "conservative_charge_s": 9.87,
+  "whole_cap_s": 180,
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "groups": [
+    {
+      "pgid": 418903,
+      "absent": true
+    },
+    {
+      "pgid": 418910,
+      "absent": true
+    }
+  ],
+  "cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "aggregate_sha256": "d9b9fe0de36a4fae052439512d15808545c04b8c8575f25f2f0045661c96e1da",
+  "shared_conservative_peak_bytes": 10971684864,
+  "OOM_or_OOMkill_increase": false,
+  "all601_denominator_preserved": true,
+  "five_fresh_evaluator_prefixes_records": 469,
+  "geometry_AND_qualified_candidates": 0,
+  "estimator_rerun": false,
+  "GT_read": false,
+  "native_qualified": false,
+  "physical_accuracy": null
+}

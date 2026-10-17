@@ -1,0 +1,15 @@
+{
+  "provenance": "Serialized actual session44376 stdout and final exit, not byte-exact stream",
+  "actual_tool_exit_code": 0,
+  "actual_terminal": {
+    "status": "passed",
+    "receipt_sha256": "65db68023f97dd92d30c2bea76470f6c043a416fec910a0a79c8d7199e129e12",
+    "post_publication_s_lower_bound": 9.76095244899625,
+    "cumulative_post_publication_s_lower_bound": 9.760955010016914,
+    "actual_exit_required": true
+  },
+  "time_p_real_s": 9.86,
+  "time_p_user_s": 6.81,
+  "time_p_sys_s": 2.36,
+  "conservative_charge_s": 9.87
+}
