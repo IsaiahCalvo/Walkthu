@@ -13,7 +13,55 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 21:55 UTC
+## Current execution checkpoint — 2026-10-17 22:08 UTC
+
+Goal ACTIVE/UNFINISHED. Current pushed implementation/evidence is `0f33201c` on
+feature/indoor-foundation / draft PR106. Actual-viewer page linking is now
+browser-qualified on desktop and 390×844 portrait: real focus animation,
+28px discs / 44px hit areas, thumbnails/search/existing neighbors, interrupted
+navigation and exact Done view/focus restoration. Actual Bash84.712s/tool0;
+source/dependency/browser postguards held, cleanup empty, OOM deltas zero.
+Proof `b17da6ab`, SHA
+`9a07d21a578314a672599ba0f52d427c1a42bc2c770ac03d60c29a7c0845e3b4`.
+Failed v3–v5 attempts remain archived. v6 uses genuine default Turbopack and
+copied installed dependencies, not substituted PDFs/app/font code. Safari and
+physical tracking remain unqualified.
+
+Licensed explicit-angle single-scale JSFeat ORB extraction `1f6bde56` has
+18 actual controls passing (Bash1.43s). New opt-in private old-map recovery
+`17026835` has 21 actual controls passing (Bash15.09s): bootstrap → private map →
+real ORB descriptors → new-ID old-map PnP → continued bound-ID PnP. Ambiguous
+geometric hypotheses, false/repeated descriptors and foreign/stale sources
+abstain; actual two × 80 associations are retained. Canonical numerical body
+inverse and nine original tracker tests pass. Recovery proof SHA
+`3a9a43afcbe245cd521b8f2bceb8a4440ab6d30c96195ba7a3d4408e757d9093`.
+This is controlled-test evidence, not real-data relocalization or phone accuracy.
+
+Actual same-start continuous frontend305 completed (Bash20.46s/tool0, all574
+pins held, fresh101 exact DTO/diagnostic/feature-pool equality). All192 observed
+reads have ≥24 features, but199 still loses the global retention gate with
+27/60=.45 individually qualified tracks. First frontend loss158; empty/frozen
+produce zero observations. Safe proof `3afa40f4`; raw journals remain external.
+Actual geometry305 then completed (Bash7.15s/tool0, all604 pins held and fresh101
+full-input/output equality): one seed198, anchor193, 38 landmarks, zero tracked
+positions.199 has zero supplied features and one failed PnP;200 reseeds with no
+observations. The201-input cutoff precedes any later fresh-ID recovery chance.
+Geometry proof commit is being published; do not promote this negative outcome.
+
+Active disjoint work: explicit partial-observation frontend policy preserving
+per-track FB/border/clock checks and truthful cohort ratio (canonical .5 policy
+unchanged); real old-map recovery replay on the sealed canonical601 journals
+to include frames after200; actual optional camera/live-consumer mounting in
+the lab (source only, not published). Full `npm run verify:lint` is RUNNING in
+isolated `/tmp/walkthu-full-gate-source-20261017`, source328b2967 / app snapshot
+925a146b, exact plan346944d0963cfaae24dce18b737f9e07fb92b0aef3a856201094a6575a93a0ad.
+Lint/shared675 pass; web suite running; later mobile/types/build/audits have not
+yet executed. Its3GiB lease permits only1GiB concurrent minor growth. Current
+heavy browser and continuous geometry leases are released. No main app output
+is used by that gate. No new owner walk, protected source/cache deletion,
+production merge, hourly reminder or stable lab/QR/inbox change occurred.
+
+## Previous execution checkpoint — 2026-10-17 21:55 UTC
 
 Goal ACTIVE/UNFINISHED. The managed runtime restarted; all old workspace Git
 objects and private external evidence were recovered. Pending mobile/replay
