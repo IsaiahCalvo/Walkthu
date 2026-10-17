@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/actual/diagnostic160-held450-authored-raw.jsonl",
+    "bytes": 645048,
+    "sha256": "03af753af4c94b2a30b5fd48f362d1c0350d619f3acf29476acd002436ad5468"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/actual/diagnostic160-wall-authored-raw.jsonl",
+    "bytes": 649363,
+    "sha256": "03233593c9c153c3748eac94d5ef7af15e947597b4219621e9f0316a734d9d12"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/actual/helpers.mjs",
+    "bytes": 322873,
+    "sha256": "65158caa09f19d703cf91be18d06582065f88b22c7fa2fe8cdd19832bb9d2c05"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/actual/result.json",
+    "bytes": 43593,
+    "sha256": "88b9affc86fbc6c1721a383efc45618a89dd3430b12de9e5c1ddc6388a01d372"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/actual/tracking240-wall-authored-raw.jsonl",
+    "bytes": 1106183,
+    "sha256": "842c997f3eb288391c13a4c5990929c6f0284406e5cc706110f77c7912797884"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/affinity-observations.jsonl",
+    "bytes": 3012,
+    "sha256": "8f98b8fad1eb0714e005ed9b7bb7e2e65dca41728b114e6664708470601e720d"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/postseal-throughput.json",
+    "bytes": 29914,
+    "sha256": "8359e8ab37480d73687ab8ce683aba8a8f588367bfd9fe0f81c70af52b4c6689"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/receipt.json",
+    "bytes": 3548,
+    "sha256": "60017dd6949367c674d941b558b5f8a70890e97cae57110d007084fae60caecf"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/resource-samples.jsonl",
+    "bytes": 3266,
+    "sha256": "bed998d626beaeafabf6ffad91871c19c137c31376ee8410c6d5466c473b7ff7"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/stdout.log",
+    "bytes": 902,
+    "sha256": "9c8f4e4af8f9cffd867cb03af6954fe93b396271fa25bb17c46e3909ef3dfaad"
+  }
+]

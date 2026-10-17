@@ -1,0 +1,19 @@
+{
+  "status": "failed",
+  "toolExitCode": 1,
+  "elapsed_s": 9.019174977001967,
+  "sourceAndToolAndBodyPins": 335,
+  "source_unchanged": true,
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "noRescueReplay": true,
+  "runtimeAndAssetsAndCasesAndLimitsUnchanged": true,
+  "healthyObserverChecks": 12,
+  "healthyObserverMaximumMs": 0.891312985913828,
+  "healthyObserverTotalMs": 5.698938941350207,
+  "healthyChildTaskAffinity": "UNOBSERVED",
+  "fullEndpointMaximumMs": 206.83160700718872,
+  "fullMaximumEndpoint": "after-owned-cleanup",
+  "priorControlResult": "existing immutable actual receipt5.939934663sPASS; restored from metadata, not rerun",
+  "duplicateControlLaunch": "preflight refusal before child; original output unchanged"
+}

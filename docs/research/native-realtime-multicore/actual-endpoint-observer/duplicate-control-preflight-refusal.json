@@ -1,0 +1,10 @@
+{
+  "utc": "2026-10-17T02:30:35.030417+00:00",
+  "kind": "duplicate-control-preflight-refusal",
+  "newChildLaunched": false,
+  "existingOutputMutated": false,
+  "reason": "existing output assertion stopped wrapper before subprocess.call",
+  "preservedActualControlReceipt": "/tmp/walkthu-native-realtime-budget-external/endpoint-controls-inactive-c6e684d6-c819-479c-b00c-2d53831097b2/receipt.json",
+  "receiptSha256": "655743abccb44592ef87047e90c464b87659e0d640a3e7037c433c86b011d699",
+  "preservedActualElapsedS": 5.9399346630088985
+}

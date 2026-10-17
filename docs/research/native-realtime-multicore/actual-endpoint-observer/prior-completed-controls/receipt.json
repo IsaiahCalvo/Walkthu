@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "0aa96abec6e2e12199f9dc7c6353fa29eb4141659a7622f9db9e08693ac77f29",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/endpoint-observer/test_affinity.py"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 503214080,
+  "pid": 401870,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 5.9399346630088985,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10835107840,
+    "peak_memory_current_bytes": 13975621632,
+    "minimum_disk_free_bytes": 633511936,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 75927552,
+      "shmem": 8832614400,
+      "kernel": 1926565888,
+      "memory_current": 13975621632,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 633511936,
+      "conservative_bytes": 10835107840,
+      "stage": "running",
+      "monotonic_s": 174365.519655246,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "actual-endpoint-observer-proof/v1",
+  "planSha256": "ca8ac2143f7fbac33398c953d2f8f6fbf2d494b03ac452ae0d2982adf913f9ea",
+  "status": "failed",
+  "processingSha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "manifestSha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "rawGit": false,
+  "files": [
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/admission.json",
+      "bytes": 617,
+      "sha256": "88546e5693369362f408ba1aea5827e7db879aa3d68c1c076a97e28fdd1e3edd"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/affinity-observations.jsonl",
+      "bytes": 3012,
+      "sha256": "8f98b8fad1eb0714e005ed9b7bb7e2e65dca41728b114e6664708470601e720d"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/duplicate-control-preflight-refusal.json",
+      "bytes": 536,
+      "sha256": "58afda001e3265a920c79f2dafbb513f2129a1f7ca80f19f3a25e84310e28dd2"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/external-inventory.json",
+      "bytes": 2527,
+      "sha256": "224afa7711dc702ad7cd9d977d6d3ff23210bebbad72bb4888a729d2ff09a7bf"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/plan.json",
+      "bytes": 85561,
+      "sha256": "ca8ac2143f7fbac33398c953d2f8f6fbf2d494b03ac452ae0d2982adf913f9ea"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/postseal-throughput.json",
+      "bytes": 29914,
+      "sha256": "8359e8ab37480d73687ab8ce683aba8a8f588367bfd9fe0f81c70af52b4c6689"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/prior-completed-controls/plan.json",
+      "bytes": 84069,
+      "sha256": "0aa96abec6e2e12199f9dc7c6353fa29eb4141659a7622f9db9e08693ac77f29"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/prior-completed-controls/receipt.json",
+      "bytes": 1370,
+      "sha256": "655743abccb44592ef87047e90c464b87659e0d640a3e7037c433c86b011d699"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/prior-completed-controls/stdout.txt",
+      "bytes": 107,
+      "sha256": "b8c3650c99e71d5db289d1082a07d4b6c6f5f827bb44f8811ba55088faf0b3f6"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/receipt.json",
+      "bytes": 3548,
+      "sha256": "60017dd6949367c674d941b558b5f8a70890e97cae57110d007084fae60caecf"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/results.md",
+      "bytes": 2495,
+      "sha256": "6ddecc7999cf4a8e0822a230936b742de14b8edb342fed853cec213cc235520a"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/summary.json",
+      "bytes": 15133,
+      "sha256": "ea9d01255765a078ca0d5bc5203c2421c0fc297d6890e135c67a7d7d917fa555"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-endpoint-observer/terminal.json",
+      "bytes": 741,
+      "sha256": "c12e505267bc6d03861e42944eebefef7164f7df4799300c854d08a9fd1731c6"
+    }
+  ]
+}

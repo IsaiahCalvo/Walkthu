@@ -1,0 +1,25 @@
+{
+  "utc": "2026-10-17T02:30:35.031631+00:00",
+  "baseline_bytes": 10802098176,
+  "own_bytes": 2952790016,
+  "minor512_root256_safety256": 536870912,
+  "inactive_fullgate_bytes": 0,
+  "inactive_Dense_bytes": 0,
+  "inactive_native_compile_bytes": 0,
+  "inactive_JS_bytes": 0,
+  "forecast_bytes": 14291759104,
+  "limit_bytes": 16106127360,
+  "tmp_free_bytes": 633282560,
+  "overlay_free_bytes": 501104640,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "planSha256": "ca8ac2143f7fbac33398c953d2f8f6fbf2d494b03ac452ae0d2982adf913f9ea",
+  "pins": 335,
+  "outer_affinity": [
+    3,
+    4
+  ]
+}

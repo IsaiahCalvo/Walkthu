@@ -1,0 +1,112 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "ca8ac2143f7fbac33398c953d2f8f6fbf2d494b03ac452ae0d2982adf913f9ea",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/startup-v2/run.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-plan-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf.json",
+    "/tmp/walkthu-native-realtime-budget-external/endpoint-realtime-0818c2ad-d32b-40e1-bdfa-b22bea18f6bf/actual"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 501104640,
+  "pid": 402565,
+  "exit_code": 1,
+  "affinity": {
+    "supervisor_and_initial_runner_affinity": [
+      3,
+      4
+    ],
+    "allowed_owned_task_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cpu_max": "800000 200000",
+    "quota_CPUs": 4,
+    "exclusive_core_claim": false,
+    "children_file_state": "unsupported",
+    "traversal_method": "bounded-proc-stat-ppid-index",
+    "samples": 3,
+    "persisted_observations": 7,
+    "task_observations": 6,
+    "owned_processes_observed": 5,
+    "observed_names": [
+      "chrome-headless",
+      "esbuild",
+      "node",
+      "python3"
+    ],
+    "observed_masks": [
+      [
+        3,
+        4
+      ]
+    ],
+    "runner_inheritance": {
+      "pid": 402565,
+      "start_ticks": 17484135,
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "inherited_affinity": [
+        3,
+        4
+      ]
+    },
+    "maximum_sample_ms": 206.83160700718872,
+    "last": {
+      "stage": "after-owned-cleanup",
+      "tasks": 1,
+      "resource_envelope_validated": true,
+      "sample_ms": 206.83160700718872
+    },
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only live observed owned tasks; processes ending between samples may be unobserved; offending observations appended before validation",
+    "observation_mode": "full-initial/direct-runner/final-endpoints-and-fatal-only/v1",
+    "running_resource_checks": 12,
+    "running_check_maximum_ms": 0.891312985913828,
+    "running_check_total_ms": 5.698938941350207,
+    "running_child_task_affinity": "UNOBSERVED; declared managed envelope is checked through actual cgroup, not individual running masks",
+    "healthy_running_proc_scans": 0,
+    "healthy_running_task_identity_reads": 0,
+    "healthy_running_executable_reads": 0,
+    "healthy_running_observation_file_appends": 0,
+    "timing_claim": "source-backed overhead reduction hypothesis only; no throughput attribution"
+  },
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 9.019174977001967,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11126644736,
+    "peak_memory_current_bytes": 14142996480,
+    "minimum_disk_free_bytes": 629100544,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 351928320,
+      "shmem": 8837025792,
+      "kernel": 1937690624,
+      "memory_current": 14142996480,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 629100544,
+      "conservative_bytes": 11126644736,
+      "stage": "running",
+      "monotonic_s": 174846.884387971,
+      "ordinal": 13
+    }
+  },
+  "remaining_groups": []
+}
