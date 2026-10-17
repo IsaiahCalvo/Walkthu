@@ -24,8 +24,9 @@
   "private_journal_cap_bytes": 33554432,
   "tmp_reserve_bytes": 536870912,
   "overlay_reserve_bytes": 134217728,
-  "authored_helper_controls": 4,
+  "authored_helper_controls": 5,
   "controls_executed": false,
   "production_RN_module_exercised": false,
-  "compiler_Android_JNI_Service_execution": false
+  "compiler_Android_JNI_Service_execution": false,
+  "previous_authored_controls_actual": "4/4 PASS at frozen f950; current5/source delta UNRUN"
 }

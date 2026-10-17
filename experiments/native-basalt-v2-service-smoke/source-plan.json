@@ -40,8 +40,8 @@
       "sha256": "045bc12c213f25781880c7bdef69eac3af9bea527369348831d458b653977a20"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/test_level1.py": {
-      "bytes": 1214,
-      "sha256": "58844e780b71ee8090cb0d38a1d68e1b58baf96e3710226ec40e129631685cb8"
+      "bytes": 3863,
+      "sha256": "572a618594bf388ce33c921b92f7872e8806b601b642bee228ce3d6b3f350797"
     },
     "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt": {
       "bytes": 11345,
@@ -104,8 +104,8 @@
       "sha256": "ad49935257bc2b2a45eedb0883e31501ea62cd30aa4fbf82f60cf29deb19f6ff"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/plan.template.json": {
-      "bytes": 1092,
-      "sha256": "b21dce68cb941619ab2c0dd4aa8bb0d4c138f4c30cfffc44a0fd5709c934c54f"
+      "bytes": 1187,
+      "sha256": "7771ad1458dc3fdd05548d5a993bc0ff0eb9b143184683e6080f50a5d2cb5425"
     }
   },
   "ownership": "ONLY NEW experiments/native-basalt-v2-service-smoke/**",
@@ -116,5 +116,5 @@
   "compiler_tests_SDK_runtime_executed": false,
   "production_files_modified": false,
   "publisher_scope": "actual-direct-command<=900 plus actual whole-guest outer/inner pass and duration<=declared<=3990; no component-to-whole promotion",
-  "controls_scope": "previous4/4 only f950; current publisher-scope delta UNRUN"
+  "controls_scope": "prior4 f950 passed; one new explicit-scope authored method UNRUN (5 total prospective)"
 }
