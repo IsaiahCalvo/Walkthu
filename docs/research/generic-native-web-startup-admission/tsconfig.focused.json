@@ -1,0 +1,8 @@
+{
+  "extends": "/workspace/scratch/generic-web-startup-admission/experiments/native-auxiliary-adapter/tsconfig.web.json",
+  "include": [
+    "/workspace/scratch/generic-web-startup-admission/apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+    "/workspace/scratch/generic-web-startup-admission/apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+    "/workspace/scratch/generic-web-startup-admission/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-*.ts"
+  ]
+}

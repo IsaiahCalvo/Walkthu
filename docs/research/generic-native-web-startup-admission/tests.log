@@ -1,0 +1,12 @@
+
+ RUN  v4.1.10 /workspace/scratch/generic-web-startup-admission
+
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts (9 tests) 511ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (122 tests) 400ms
+
+ Test Files  2 passed (2)
+      Tests  131 passed (131)
+   Start at  00:22:52
+   Duration  6.06s (transform 2.74s, setup 0ms, import 4.10s, tests 911ms, environment 0ms)
+
+JSON report written to /tmp/walkthu-generic-web-startup-admission/9598af05-aebc-4c00-8031-7fc79271bf8b/vitest.json

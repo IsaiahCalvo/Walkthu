@@ -1,0 +1,62 @@
+{
+  "schema": "walkthu-owned-evidence-publication-v1",
+  "entries": [
+    {
+      "path": "docs/research/generic-native-web-startup-admission/README.md",
+      "bytes": 3514,
+      "sha256": "c27b0e7cd4b17034f7d6b6db36230c76c595d59b35796e12a5d174d2814038f1"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/lint.log",
+      "bytes": 261,
+      "sha256": "01fdd3f334ff9aa9bbcc623eeb4c36123734cf73b5d0d491a368cf3335689cec"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/processing-source.json",
+      "bytes": 1970,
+      "sha256": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/producer-contract-snapshot.md",
+      "bytes": 6021,
+      "sha256": "3fa9b89e3577d21d840dfc5761bf66e8938757c3cca4817e7b8b1106e01f5670"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/receipt.json",
+      "bytes": 50779,
+      "sha256": "65eb4a34a4bc76fe877ee57f4c4698353de73db0ff52058d284eed5c99d20901"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/run.py.source",
+      "bytes": 7923,
+      "sha256": "eb1cfc410dd74e1a9fbfe3e2686052f9adb7eee8246413ede1af5b3ec0397172"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/summary.json",
+      "bytes": 1267,
+      "sha256": "6474b79d4f102eeec80047f0700137da2e25713cc62db96b6d4eba626a68542c"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/tests.log",
+      "bytes": 547,
+      "sha256": "716bb76700820bbe5493466c28bbdec7e02c710175a98e14a4d4b17f71eeee3e"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/tsconfig.focused.json",
+      "bytes": 516,
+      "sha256": "b33ee2c9bee9b2b6341a1956b27d408688205036139c4c88a6fddfd2e3e22c76"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/generic-native-web-startup-admission/vitest.json",
+      "bytes": 49550,
+      "sha256": "aacb51471a8eca56dd27e311854bd9415feb91ba4fe41b9eea39167a351c8631"
+    }
+  ],
+  "total_bytes": 122348,
+  "excludes_self": true
+}

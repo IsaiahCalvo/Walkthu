@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-generic-native-web-startup-admission-check-v1",
+  "status": "passed-focused-software-controls",
+  "source_commit": "8d85c208f6357f454354b3da01c3850f3ee3558d",
+  "root_base": "7086a5d989f76be0e4af5dcf4f8ad762cc9ad21d",
+  "producer_source": "2ec5d7de",
+  "processing_manifest_sha256": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff",
+  "processing_sources_verified": 11,
+  "tests": {
+    "numTotalTests": 131,
+    "numPassedTests": 131,
+    "numFailedTests": 0,
+    "numPendingTests": 0
+  },
+  "new_startup_cases": 43,
+  "additional_historical_pin_rejection_cases": 2,
+  "actual_wall_s_after_receipt": 41.765408026985824,
+  "persisted_wall_s_lower_bound": 41.76415681897197,
+  "cap_s": 180,
+  "final_process_exit_tail_measured": false,
+  "source_pins_unchanged": 180,
+  "no_child_running": true,
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "OOM_delta": 0,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "new_assets_materialized_by_reviewer": false,
+  "real_module_or_browser_execution_by_reviewer": false,
+  "producer_independent_compact_review_at_check": "pending; focused tests do not substitute for it",
+  "input_kind": "authored DTOs; historical counter literals62/36 are not new sensor measurements"
+}
