@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 04:09 UTC
+## Current execution checkpoint — 2026-10-17 04:21 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
 tracking, final app gates and Android execution remain open. Continue implementation
@@ -44,7 +44,9 @@ proof experiments/native-basalt-ndk-build/results/actual-x86_64. Shared guards/s
 pins/OOM0/final owned groups held. IMPORTANT: arbitrary compiler descendants escaped
 the old RSS sampler's process-group view; full per-compiler4GiB enforcement is UNKNOWN.
 Do not upgrade that to a full resource-supervisor pass. Separate ownership-ledger
-correction has14 authored but UNRUN controls. Never rebuild math just to replace
+correction now actually PASSED14 graph/parser controls in1.205s/tool59527exit0,
+sourceheld/ownedgroupsabsent/OOM0; publication9aea4fb3, root82820379. This tests
+the new graph logic, not real compiler RSS or retrospective coverage. Never rebuild math just to replace
 this truthful limitation. No ELF load, Android Service or Binder execution yet.
 Exact22 notices/1,397,821B manifest1efc694c and actual component bindingacdaff16
 cover1503+31 inputs with zero unmatched components; per-file legal certification
@@ -95,8 +97,11 @@ unchanged imported source files; both strict ES2022/ES2017 type scopes actually 
 final-types-completed retain all failures. Current actual NativeTrackingProvider
 conditionally mounts the exclusive native session, no fake onEvent/position output
 and no user-entered proof hashes. Packaged manifest intentionally NULL until actual
-build/runtime admission, so unavailable option stays hidden. New selector/capability
-controls and refreshed owner-v2 Android API compile/Metro are NEXT, not proven.
+build/runtime admission, so unavailable option stays hidden. All21 selector/capability controls now actually passed across preserved attempts:
+7capability controls in24.94s run that failed on missing sparse selector imports;
+14selector controls in72.46s run whose isolated typecheck lacked two existing JS
+boundary declarations. Strict types-only completion with truthful declarations is
+HELD, no test rerun. Refreshed owner-v2 Android API compile/Metro remain UNRUN.
 
 Separately branded frontend-witness-v2 copies/hash-binds real frontend affine/key
 input BEFORE backend enqueue and preserves model/frame/capture/source clocks. A
@@ -106,7 +111,21 @@ attempt FAILED19.960s before25C++/30TS controls: declared8MiB compiler file limi
 Receipt4ccfed3f/source pins/cleanup held, no control success inferred. Explicit launcher
 repair now uses32MiB per-file, owned workspace TMPDIR and64MiB total output while
 retaining128MiB overlay/512MiB tmp reserves; the19.960s is charged inside180whole/
-170work on the corrected attempt. Source e40b182d/smoke a8395e50 awaits fresh lease.
+170work on the corrected attempt. Source e40b182d/smoke a8395e50 actually ran all12 inner jobs exit0, including
+25C++/30TS controls and both ABI compile-only objects/types. HOWEVER final header
+reconciliation rebuilt the full admitted path set for each header and exceeded
+the original whole cap: outer137/190.00s, prior209.960s including the earlier
+19.960. Original receipt remains pending, sourcepost/RSS UNKNOWN and outerPG426915
+retains exactly one zombiePython426916/PPID1/startticks18075869. All12 inner PGs
+are absent. Never call the original whole successful or claim its zombie reaped.
+Separate O(n), child-free saved-output completion ACTUALLY PASSED20.29s (charged
+20.300), cumulative230.260/300 including prior209.960. Exact e618e511 wrapper/
+stage822f8286/session85377, all5394source/tool+50outputs pre/postheld,5.d/1361
+uniqueheaders/25CPP+30TS logs/four actualRELobjects/fiveJNI signatures reconciled.
+Newchild430330/group absent, owned[], OOM0; wrapperPID not retained so no invented
+wrapperPID observation. Publication17d30772 under frontend-witness-v2/results/
+metadata-completion-v1. Zero controls/compiler/kernel reruns. Original180whole
+FAILED, outerknownzombie and ownRSS UNKNOWN remain explicit in combinedproof.
 Prospective NDK v2 reuses nineteen exact actual old core objects plus three new glue
 units, never GNU/WASM objects; require successful55 control receipt and terminal,
 per-TU argv/dependency identity and actual static inspection before build admission.
@@ -114,18 +133,40 @@ per-TU argv/dependency identity and actual static inspection before build admiss
 Minimal actual Android smoke source uses production Service/Client/Wire/extraction
 helpers and the real c500 library, separate debug package and eight fixed public
 frames. Root source-only5AST+9parser controls actually PASS0.403s, receipt30a207b6;
-an initial caller SyntaxError before any child is retained. Build, ELF load, Binder,
-actual process-exit and guest controls remain UNRUN. Agent is preparing cached
-JDK/Kotlin/Android36/D8/aapt2/apksigner build closure, shipping notices/public dataset
-attribution. Do not mistake source parser success for Android runtime proof.
+an initial caller SyntaxError before any child is retained. Independent smoke source review found/fixed two gaps: exact freshinit1/world0 and
+all8emissions/retireinit1/world1/generation/observer/model joins, and same-byte
+admission/plan hash+parse with final recheck. Source ACKa7d764a2;23 same-reader
+mutation controls are embedded but UNRUN until instrumentation. Primary exact
+Kotlin2.1.20 notices/source and TUMVI attribution are shipped/hashchecked. Fresh
+94input/278,119,615B preparation plus5AST/9parser actually PASS1.792s/tool1abdc9.
+Root independently verified c500/runtime/receipt/terminal/notice-component hashes.
+MinimalAPK build plan17878362 ACTUALLY PASSED tool0/session76846, allninejobs
+exit0/source94held/ninePGsabsent/owned[]. Receipt aac8d44c lowerbound134.216s,
+not externalwholethrough exit. Kotlin50.369s/D848.849s. Signed APK e084f69f18b366fa652b4fca9320361aef8002b673f7e3b6fa91a5f38028ab3e/2,411,903B at
+/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/smoke.apk,0444. APK41entries match nativec500/runtime220f/native27/Kotlin4/TUMnotices;
+inspection4dabbba4. Android install/ELF load/Binder/23authoredKotlin reader controls
+still UNRUN. Guest sourceplan is next; old58MB install failure cause stays UNKNOWN.
 
-Capacity plan docs/research/indoor-capacity-v15 has allseven lane CLEARs for five
-old duplicate source worktrees. Root selected only three large candidates (~564MiB)
-for fresh protected-original/hash/ref/status verification, then must publish explicit
-subset approval BEFORE ordinary non-force git worktree removal. Retain Git refs,
-all raw/data originals, root duplicate blobs,88dependency aliases, artifacts, caches,
-SDK, old APK and AVD/quarantine. No removal yet. Unreadable infrastructure process
-handles stay UNKNOWN, not a false global absence claim. Restore commands are pinned.
+A concrete Worker overhead repair now validates/freezes the actual structured-cloned
+received packet instead of allocating a second container tree. Default/direct and
+bridge copy paths remain byte-exact; node/depth/array/string/JSON-UTF8/descriptor/
+finite/provenance guards remain. Actual15 authored ownership/runtime-context plus
+real frame/input/IMU/Gray8 consumer controls PASS3.820s, Node22/tool3248exit0,
+30pins held/ownedgroupsabsent/OOM0, inventoryd331b8ab/rootc120a417. Actual factory
+write/read source audit finds only private/copied buffer mutations. This is NOT
+measured speedup, actual WASM/backend execution or current asset admission. Runtime,
+new helper and unchanged contract must extend17→20 processing entries before fresh
+assets; source-only proposal is being prepared. Never relabel old17asset success.
+
+Capacity recovery ACTUALLY completed the three approved normal Git source-checkout
+removals after approval was published at e2f20137. No force/prune/rm/branch/cache/raw
+or artifact deletion. All685protected original hashes and88aliases held, refs and
+objects retained, three source paths/registrations absent, ownedcleanup empty.
+Observed overlay free328,253,440→928,731,136B (+600,477,696B); tmp564,224,000B
+unchanged. Receiptc213611e, supplementalpublicationad19fdd1 under
+ docs/research/indoor-capacity-v15/actual. Exact restore arrays remain inapproval.
+Only known unreadable UID0 infrastructure handles remain UNKNOWN; no global absence
+claim. Two small proposed worktrees are preserved, no further retirement planned.
 
 Next executable work: corrected frontend55 contracts and conditional selector
 controls/types; selective native v2 build and real witness replay; current Android
