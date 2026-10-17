@@ -1,0 +1,14 @@
+✔ all20 runtime bodies exactly reverse to genuinely executed21-control source (50.758532ms)
+✔ only four provenance literals change and numerical/import bodies remain exact (1.011215ms)
+✔ provided virtual model is admitted without pretending developer or phone calibration (31.554702ms)
+✔ public model cannot enter canonical owner and developer model cannot enter public owner (9.193846ms)
+✔ public owner still enforces source/model identity and retires unknown input (5.269131ms)
+✔ descriptor extractor source/profile and raw source labels are not rewritten (1.699064ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 482.970056
