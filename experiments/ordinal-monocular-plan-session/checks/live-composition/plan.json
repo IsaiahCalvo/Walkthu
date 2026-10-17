@@ -1,5 +1,5 @@
 {
-  "schema": "walkthu-live-plan-composition7-prospective/v1",
+  "schema": "walkthu-live-plan-composition10-red-prospective/v1",
   "status": "UNRUN",
   "argv": [
     "/usr/bin/taskset",
@@ -11,7 +11,7 @@
     "--test-concurrency=1",
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs"
   ],
-  "output": "/workspace/scratch/owned-live-plan-composition7-3bec685a-v1",
+  "output": "/workspace/scratch/owned-live-plan-composition10-red-v1",
   "pins": {
     "/bin/bash": {
       "realpath": "/usr/bin/bash",
@@ -50,8 +50,8 @@
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/run.py": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/run.py",
-      "bytes": 6387,
-      "sha256": "89150a334b51a16f433d2176eb44940113c88ac96ed57669f6eaead33b01bb80"
+      "bytes": 6389,
+      "sha256": "11d5532eda50135b00d7f1e6117f77764f2ba42bbfe98e62b7227641ff73260d"
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs",
@@ -60,8 +60,8 @@
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
-      "bytes": 6323,
-      "sha256": "9180da17fe08a9408e9a04eef4bbc95c36e0601aeb79a9cbb431ad322545272e"
+      "bytes": 7767,
+      "sha256": "00a08e42f63db35ab4fa3f1f6e6e2fa4d6872e162c8ffe58f730daf665a24cad"
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/session.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/session.mjs",
@@ -150,5 +150,6 @@
   "forecast_other_MiB": 3328,
   "physical_own_RSS_sampled_abort_MiB": 256,
   "other_basis": "Conservative idle full-app allowance3072MiB plus source256MiB retained from actual37 wrapper; no app launch is authorized by this plan. Serialize before another heavy job.",
-  "scope": "7 authored real feature\u2192port\u2192internaltracker\u2192currentfix\u2192futureplan composition cases; prior37 and live45 actualproofs separate. No images/calibration/GT/app/phone runtime."
+  "scope": "New10 authored controls, original composition source unchanged; last3 assert source-audit owner-mutation failures. Expected RED is not a usable-pipeline pass.",
+  "expected_tests": 10
 }

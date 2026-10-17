@@ -96,3 +96,25 @@ test('explicit physical-level change clears only plan anchors while the same cam
  const continued=deliver(f,4);assert.equal(continued.kind,'camera-gauge');
  assert.equal(continued.planState.level.id,'user-confirmed-L2');assert.equal(continued.conditionalPlan,null);
 });
+test('owner mutation while parsing a fix cannot capture or preserve an anchor',()=>{
+ const f=started(), event=deliver(f,3);
+ const changed=new Proxy(page(3),{ownKeys(target){f.owner.navigationNonce='changed-during-fix';return Reflect.ownKeys(target);}});
+ const result=f.session.confirmHere({confirmation:event.confirmation,fixEventId:'during',page:changed},f.owner);
+ assert.equal(result.actionStatus,'unknown');assert.equal(f.session.snapshot().closed,true);
+ assert.equal(f.events.at(-1).kind,'withdrawn');assert.equal(f.events.at(-1).planState.anchorCount,0);
+});
+test('owner mutation during source parsing cannot publish another camera gauge',()=>{
+ const f=started();deliver(f,3);
+ const raw=new Proxy(read(f,4),{ownKeys(target){f.owner.navigationNonce='changed-during-source';return Reflect.ownKeys(target);}});
+ f.session.deliver(raw,f.owner);
+ assert.equal(f.session.snapshot().closed,true);
+ assert.equal(f.events.at(-1).kind,'withdrawn');assert.equal(f.events.at(-1).cameraGauge,null);
+});
+test('an event consumer replacing its owner triggers immediate withdrawal',()=>{
+ let f;const events=[];
+ f=fixture(event=>{events.push(event);if(event.kind==='camera-gauge')f.owner.navigationNonce='changed-in-consumer';});
+ for(let i=0;i<4;i++)deliver(f,i);
+ assert.equal(f.session.snapshot().closed,true);
+ assert.deepEqual(events.slice(-2).map(e=>e.kind),['camera-gauge','withdrawn']);
+ assert.equal(events.at(-1).currentSource,null);
+});

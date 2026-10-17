@@ -102,7 +102,7 @@ def main():
         if sum(p.stat().st_size for p in output.iterdir()) >= 2*M: raise ValueError('whole-output2MiB')
     except BaseException as error:
         failure=failure or type(error).__name__+':'+str(error)[:160]
-    passed=code==0 and failure is None and held and not remaining and counts=={'tests':7,'pass':7,'fail':0,'cancelled':0,'skipped':0,'todo':0}
+    passed=code==0 and failure is None and held and not remaining and counts=={'tests':10,'pass':10,'fail':0,'cancelled':0,'skipped':0,'todo':0}
     result={'schema':'walkthu-owned-plan-session-controls/v1','status':'passed' if passed else 'failed',
             'plan_sha256':sys.argv[2],'counts':counts,'child_exit':code,'failure':failure,'source_held':held,
             'resource_samples':samples,'known_sampled_identities':list(identities.values()),'remaining_process_group':remaining,
