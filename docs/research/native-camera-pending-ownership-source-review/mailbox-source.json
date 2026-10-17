@@ -1,0 +1,76 @@
+{
+  "protocol": "walkthu-owned-camera-mailbox-independent-source-review/v1",
+  "status": "source-ack-only-unimported-leaf",
+  "source_commit": "4f0f2daa59073f63230f317c57203856af309fd0",
+  "control_plan_sha256": "b9198c9bb1de05c2296570f267b1e2ac2048493dbf0f5e9e43c1c228c08cb631",
+  "control_plan_source_pins": 29,
+  "source_files": [
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+      "sha256": "4a0a0822d5f38aedf856069fa1c6d3f31c599b0b2a28bcafe24f332581014f6a",
+      "git_blob": "7c9d5f82463e08baa927f4ed10dee261caa20be2"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.d.mts",
+      "sha256": "4b5b457583143dd6e157ebf70388ffdd1c267746755ef7a00185e402a2d0654f",
+      "git_blob": "a5572f24fa2f475afa15a7531ebebb058774a632"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs",
+      "sha256": "51388f546f235d3f96b3a60ce8010e19b595c4eb506cd6dff5471868b09b0f09",
+      "git_blob": "8ca694430deb4511eb2b87f04f471fd5525a64aa"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-camera-mailbox/README.md",
+      "sha256": "8f6e2255d6d087a841ef662d7ce7804635c9fb581ae04824e4194b2e42b53a92",
+      "git_blob": "6dd0b4c6e679d63397d6dd6075eaf44a77b32e25"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-camera-mailbox/freeze.py",
+      "sha256": "ff116fe4aa7ecaa85026ac0a2bf3bbd0c52be6ae9b4884ed65e4f5421243d98c",
+      "git_blob": "761667efd38d31e025f5b107f541bf4287284933"
+    }
+  ],
+  "primary_boundary_review_commit": "69ebe871f7268aa2ab296c6ef1f6c4b0e25a65a7",
+  "source_assessment": [
+    {
+      "source": "owned-camera-mailbox.mjs:12",
+      "fact": "Descriptor-only recursive copying rejects accessors/borrowed typed arrays and bounds nodes/depth/characters. Retained nested metadata is copied/frozen; canonical bounded Base64 is decoded into new JS gray allocation before ACK, while retained immutable string remains independently owned."
+    },
+    {
+      "source": "owned-camera-mailbox.mjs:143",
+      "fact": "Each offer checks exact opaque owner, independent profile key, stable geometry, declared native source/receipt scopes, increasing source/token order and nondecreasing receipt before any pending replacement. Journal onOwned runs before ACK/replacement."
+    },
+    {
+      "source": "owned-camera-mailbox.mjs:94",
+      "fact": "Only one selected active frame and latest pending frame are kept. Selected processFrame/onCompleted receive exact selected packet/sequence; a new pending packet cannot relabel old output."
+    },
+    {
+      "source": "owned-camera-mailbox.mjs:113",
+      "fact": "At most one ACK promise captures a small token/sequence ticket. A subsequent waiting-for-ACK-issuance packet cannot be overwritten by another publication without retirement. ACK fulfillment requires boolean true; exceptions/rejections fail closed."
+    },
+    {
+      "source": "owned-camera-mailbox.mjs:82",
+      "fact": "Retirement changes phase and drops pending before synchronous onRetire and asynchronous dispose. Active/pending result handlers check current owner/phase before completion callback; failures never fall back to pending."
+    },
+    {
+      "source": "owned-camera-mailbox.d.mts:17",
+      "fact": "close waits actual outstanding work/disposal; no internal deadline or disposal attestation is invented. The caller must preserve external lifetime deadlines and implement synchronous withdrawal/journal/completion hooks."
+    }
+  ],
+  "integration_requirements_not_proven_by_leaf": [
+    "Already canonical capture-controller envelope plus independently admitted current model/profile/geometry are prerequisites; leaf does not independently requalify all camera K, sensor or model evidence. Future adapter must validate full profile at each arrival before offer, including packets that get replaced.",
+    "No existing capture/controller/Worker/app import or runtime was changed. Actual native ACK should occur only once at mailbox ownership boundary; avoid later duplicate ACK after backend completion. ACK failure must retire real downstream owner immediately.",
+    "Actual processing-completion counters/candidate-source evidence must use onCompleted exact selected frame, not queue acceptance/latest native diagnostic or ACK count. All packets journaled by onOwned are ownership history only, not eligible processed frames.",
+    "Existing250ms selected-source gap,20ms IMU gaps,raw128/derived64 bounds,RPC900ms and initialization5s remain unchanged downstream. Latest replacement can still hit those gates and must retain failure.",
+    "Native ACK is publication-slot release only. No backend consumed watermark, camera disposal, acquisition-host mapping, calibrated/native pose, physical up, floor, walking heading or recovery authority follows."
+  ],
+  "remaining_concrete_source_blockers": [],
+  "execution_limits": {
+    "authored_controls": "25 planned, unrun by reviewer",
+    "tests_imports_compilers_assets_backends_browsers": false,
+    "raw_or_vector_or_GT_reads": false,
+    "tool_or_large_body_rehash": false,
+    "verification": "Five owned small source Git/current/control-plan identity checks; all other29-plan pins remain future execution guards."
+  }
+}
