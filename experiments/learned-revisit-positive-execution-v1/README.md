@@ -86,11 +86,11 @@ joint resource grant; no execution lease is embedded in the plan.
 
 ```sh
 time -p python -B experiments/learned-revisit-positive-execution-v1/run.py \
-  --execute --stage controls --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v2.json \
+  --execute --stage controls --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v3.json \
   --sha256 PLAN_SHA --other-growth-bytes ROOT_BYTES --reserve-basis ROOT_BASIS
 
 time -p python -B experiments/learned-revisit-positive-execution-v1/run.py \
-  --execute --stage actual --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v2.json \
+  --execute --stage actual --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v3.json \
   --sha256 PLAN_SHA --other-growth-bytes ROOT_BYTES --reserve-basis ROOT_BASIS
 ```
 
@@ -103,3 +103,9 @@ Source review found that assigning owner.PUBLISH alone does not replace a
 function's captured default argument. V2 explicitly passes publisher=owner.PUBLISH
 into supervise; an authored mechanical binding regression prevents the old
 publisher from silently skipping this namespace's final postguards.
+
+The exact v2 controls attempt failed with14 passes and1 fixture EFBIG error
+because creating1MiB+1 violated the unchanged1MiB OS cap. V3 changes only the
+authored overflow fixture to a one-byte file plus an explicit synthetic lstat
+size observation, retaining the actual symlink fixture and physical cap. The
+old source/plan/tool1 failure remains preserved; no actual data followed it.

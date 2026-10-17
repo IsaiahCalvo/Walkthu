@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+import types
+from unittest.mock import patch
 import unittest
 from contract import captured, controls_admitted, inventory, observed_completion, worker_admitted, RESULT_FILES
 
@@ -76,8 +78,16 @@ class ContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); (root/'alias').symlink_to('missing')
             with self.assertRaises(ValueError): inventory(root)
-            (root/'alias').unlink(); (root/'oversize').write_bytes(b'x'*(1024**2+1))
-            with self.assertRaises(ValueError): inventory(root)
+            (root/'alias').unlink(); oversized=root/'oversize'; oversized.write_bytes(b'x')
+            original=Path.lstat
+            def authored_size(path):
+                value=original(path)
+                return types.SimpleNamespace(st_mode=value.st_mode,st_size=1024**2+1) if path==oversized else value
+            # Exercise the inventory metadata boundary without violating the
+            # independent OS file cap while constructing this authored fixture.
+            with patch.object(Path,'lstat',authored_size):
+                with self.assertRaises(ValueError): inventory(root)
+            self.assertEqual(oversized.stat().st_size,1)
     def test_captured_source_is_exact_same_bytes(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/'source.py'; f.write_bytes(b'x=1\n')

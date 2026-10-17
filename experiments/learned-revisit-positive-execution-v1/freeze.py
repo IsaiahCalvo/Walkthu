@@ -22,7 +22,7 @@ def small(path, expected=None):
     return dict(path=str(p),realpath=str(p.resolve()),bytes=len(raw),sha256=sha),raw
 
 def main():
-    output=H/'execution-plan-v2.json'
+    output=H/'execution-plan-v3.json'
     if output.exists():raise ValueError('separate-version-required-no-frozen-plan-overwrite')
     worker_plan,raw=small(WORKER/'plan.json',PLAN_SHA);p=json.loads(raw)
     source={}
