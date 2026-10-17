@@ -15,16 +15,16 @@
       "sha256": "d9498f1ec61b5a8ab551da624151cd4632d11337c5c1f2c41ed49e77c929f6ee"
     },
     "gnu-object-reuse.source.json": {
-      "bytes": 1117537,
-      "sha256": "5f1227591f899a662a87abfeae15f72a1fc6ed145613b85978f3504f84c07664"
+      "bytes": 159727,
+      "sha256": "976421a95140901e18920a38d8ff1b5433d5f9f78315d9304a022676f0be98c0"
     },
     "reuse-build/CMakeLists.txt": {
       "bytes": 10750,
       "sha256": "8adfa3d9861393a31b91210489f524d3570f7b6d9e3d93646780566a3aa2bc3d"
     },
     "freezer-and-reuse-plan.md": {
-      "bytes": 5721,
-      "sha256": "48c30c36df026e119fc987b9b85b58c69a50fd5de9a601846b4bbe5f1f5754b9"
+      "bytes": 5773,
+      "sha256": "a1b3aa4126eb24a144ca22da80f951f13b679be187a9602dc494335c8f72ead8"
     }
   },
   "launch_argv": [

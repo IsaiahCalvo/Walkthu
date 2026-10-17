@@ -22,7 +22,7 @@ The separate first8 actual consumer exited0, but its whole supervisor FAILED `JS
 
 ## Executable selective rebuild source
 
-`gnu-object-reuse.source.json` records every original TU, exact command/signature, object identity, retained .o.d identity and full perTU header paths. It references the exact actual dependency receipt5745c96c… for the associated header-byte map. These hashes are inherited proof, not a current-byte audit performed here.
+`gnu-object-reuse.source.json` records every original TU, exact command/signature, object identity, retained .o.d identity and exact-receipt references/counts/hashes for every full perTU header path set. It references the exact actual dependency receipt5745c96c… for the associated header-byte map. These hashes are inherited proof, not a current-byte audit performed here.
 
 `reuse-build/CMakeLists.txt` is a separate, unconfigured target. It imports19 exact original objects, replaces the chronological consumer, canonical529a estimator and prepared backend, then appends the witness bridge:23 final objects. The original22 object order is retained with replacements in their slots. The witness requires a new b6dbe355 estimator compile; the other13 of14 math objects need no source-supported rebuild if their full original perTU proof remains current. The alternative backend a506df1d, consumer and bridge need their own new compile/depfile evidence. The source-only full-build fallback remains unchanged.
 
