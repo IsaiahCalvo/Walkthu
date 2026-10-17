@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-authored-safe-evidence-publication/v1",
+  "files": {
+    "independent-caller.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/independent-caller.json",
+      "bytes": 3059,
+      "sha256": "cdf3ec3f21edf42209e1d6a410ceba6727b6a1b048abafba5c4979f4947a4879"
+    },
+    "observer-source.py": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/observer-source.py",
+      "bytes": 4388,
+      "sha256": "e1f1e698062bcacde8050de38aab0f7e59166730af9c98ce7d01c4c3544359ea"
+    },
+    "receipt.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/receipt.json",
+      "bytes": 4670,
+      "sha256": "b2f4a2f66bfeba6a2c6872487de22784ab45e4d71dbb96208bfc37025073d5d5"
+    },
+    "resources.jsonl": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/resources.jsonl",
+      "bytes": 1105,
+      "sha256": "5a549d0a205945ca97c8c85fe5725f910c430859a929f2e9ea247efcc15b53e2"
+    },
+    "stdout.txt": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/stdout.txt",
+      "bytes": 1619,
+      "sha256": "daac238fcb2ebba6ac252f9a2765b6e2b1b357feb81af8cc22e29b7533756924"
+    },
+    "summary.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/summary.json",
+      "bytes": 3361,
+      "sha256": "fdbf1c4e5a5a0a5caae9c895e7b0879316bc661f9d3c965ab2a4b07c01e3c560"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+Ten new artifact controls actually passed on sourcea8f8af00: results/shared-controls-v2. The prior CURRENT-PREPARATION document is the immutable pre-execution description. ROOT outputs and the full application command remain unexecuted by this lane.
+
+After integrating sourcea8f8af00 and this evidence, root can hold final HEAD/app/helper/tool bodies and all competing output writers/readers, re-admit actual conservative+3GiB<15GiB/OOM0/tmp512MiB/workspace419430400B, and run this exact future freezer command. It will independently snapshot the real current Next alias+old target, real shared/dist and web buildinfo. It also runs pinned Node22 --version, so the freeze itself needs the released preparation slot:
+
+```sh
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B /workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/freeze.py --root /workspace/scratch/indoor-runtime --plan /workspace/scratch/walkthu-full-gate-v18-current-plan-20261017t0810.json --label full-v18-current-20261017t0810 --output-readers-released --release
+```
+
+The paths/label must still be absent at execution; otherwise retain existing evidence and select a fresh identity. No current whole-app plan or invented SHA is supplied here. The freezer prints the literal plan SHA and executable argv for those actual final bytes. Root's independently timed foreground/subreaper caller must use that exact SHA and CPU1,4, preserve actual exit plus complete Bash duration, and independently require exit0/wall<3740/final resources/OOM0/source-held and all known owned PID-start identities/groups absent. `run.py` then runs the unchanged real `scripts/check-application-gate.py ... --stage full`, whose command is actual `npm run verify:lint`.
+
+Do not infer a whole pass from individual tests, control results or the gate receipt without the actual external terminal observation. Failure preserves original and new outputs by ownership-checked same-filesystem rename; SIGKILL/host loss can leave a pending cutover requiring explicit recovery. No old artifact is deleted to create admission headroom. Workspace allowance is prospective, and the /tmp floor remains marginal even with known temp/cache paths directed to workspace.

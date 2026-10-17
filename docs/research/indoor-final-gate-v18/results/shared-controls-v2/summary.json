@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-v18-shared-artifact-controls-result/v1",
+  "status": "passed-authored-only",
+  "checked_source_commit": "a8f8af0075ff22c1097b54dbe2ed3fc1545016d7",
+  "plan_sha256": "9f2181cede14d8845bce48208b25acf1a498867b8df3216a064871d52330f5f9",
+  "actual_tests": 10,
+  "actual_tests_reported_s": 0.228,
+  "runner_prepublication_scoped_s": 1.1884222799853887,
+  "independent_caller_prepublication_scoped_s": 1.9698906730045564,
+  "independent_caller_scope": "caller module entry before admission through source/cleanup/final resource observation; output publication tail requires real external exit0",
+  "actual_complete_outer_Bash_wall_s": 2.07,
+  "actual_complete_outer_Bash_stdout": "real 2.07\nuser 1.06\nsys 0.83",
+  "actual_external_tool_exit": 0,
+  "actual_child_control_Bash_wall_s": 1.53,
+  "source_pre_post_held": true,
+  "known_PID_start_identities": {
+    "488464": {
+      "start_ticks": "19497448",
+      "parent": 488463,
+      "group": 488464,
+      "state": "S"
+    },
+    "488465": {
+      "start_ticks": "19497449",
+      "parent": 488464,
+      "group": 488464,
+      "state": "S"
+    },
+    "488466": {
+      "start_ticks": "19497450",
+      "parent": 488465,
+      "group": 488464,
+      "state": "R"
+    },
+    "488468": {
+      "start_ticks": "19497483",
+      "parent": 488466,
+      "group": 488468,
+      "state": "R"
+    }
+  },
+  "known_PIDs_absent": {
+    "488464": true,
+    "488465": true,
+    "488466": true,
+    "488468": true
+  },
+  "known_groups_absent": {
+    "488464": true,
+    "488468": true
+  },
+  "oom_all_zero": true,
+  "peak_conservative_bytes": 10749386752,
+  "joint_forecast_bytes": 536870912,
+  "min_free_bytes": {
+    "/tmp": 538537984,
+    "/workspace": 962011136
+  },
+  "ROOT_output_mutation": false,
+  "Node_or_compiler_or_fullgate_executed": false,
+  "source_control_result": "Ten prepared ownership/restoration/partial-cutover/env/inverse/boundary assertions passed; original full npm command/caps unchanged.",
+  "external_evidence": {
+    "caller": {
+      "path": "/workspace/scratch/walkthu-v18-shared-control-observation-f688a0c81953425cb880745fe272a711/tool.json",
+      "bytes": 3059,
+      "sha256": "cdf3ec3f21edf42209e1d6a410ceba6727b6a1b048abafba5c4979f4947a4879"
+    },
+    "caller_source": {
+      "path": "/workspace/scratch/walkthu-v18-shared-control-observation-f688a0c81953425cb880745fe272a711/observe.py",
+      "bytes": 4388,
+      "sha256": "e1f1e698062bcacde8050de38aab0f7e59166730af9c98ce7d01c4c3544359ea"
+    },
+    "control_receipt": {
+      "path": "/workspace/scratch/walkthu-gate-v18-shared-controls-8fbdc041-643a-44c8-a50a-fe4adb3ac18d/receipt.json",
+      "bytes": 4670,
+      "sha256": "b2f4a2f66bfeba6a2c6872487de22784ab45e4d71dbb96208bfc37025073d5d5"
+    },
+    "control_stdout": {
+      "path": "/workspace/scratch/walkthu-gate-v18-shared-controls-8fbdc041-643a-44c8-a50a-fe4adb3ac18d/stdout.txt",
+      "bytes": 1619,
+      "sha256": "daac238fcb2ebba6ac252f9a2765b6e2b1b357feb81af8cc22e29b7533756924"
+    }
+  },
+  "limits": [
+    "Tiny authored directories/cache file only; actual ROOT cutover remains unrun.",
+    "No original artifacts, caches, SDK, private/native data or output targets read or modified by tests.",
+    "Scope-labelled monotonic values precede publication; actual complete external Bash2.07/tool0 separately observes the publication tail."
+  ]
+}

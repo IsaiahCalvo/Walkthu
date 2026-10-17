@@ -1,0 +1,119 @@
+{
+  "schema": "walkthu-authored-control-independent-tool/v1",
+  "actual_tool_exit": 0,
+  "actual_whole_s": 1.9698906730045564,
+  "whole_clock_scope": "caller module entry before admission through source/cleanup/final resource observation; output publication tail requires real external exit0",
+  "failure": null,
+  "plan_sha256": "9f2181cede14d8845bce48208b25acf1a498867b8df3216a064871d52330f5f9",
+  "source_pre_post_held": true,
+  "known_PID_start_identities": {
+    "488464": {
+      "start_ticks": "19497448",
+      "parent": 488463,
+      "group": 488464,
+      "state": "S"
+    },
+    "488465": {
+      "start_ticks": "19497449",
+      "parent": 488464,
+      "group": 488464,
+      "state": "S"
+    },
+    "488466": {
+      "start_ticks": "19497450",
+      "parent": 488465,
+      "group": 488464,
+      "state": "R"
+    },
+    "488468": {
+      "start_ticks": "19497483",
+      "parent": 488466,
+      "group": 488468,
+      "state": "R"
+    }
+  },
+  "old_PIDs_absent": {
+    "488464": true,
+    "488465": true,
+    "488466": true,
+    "488468": true
+  },
+  "groups_absent": {
+    "488464": true,
+    "488468": true
+  },
+  "samples": [
+    {
+      "elapsed_s": 0.08670123701449484,
+      "conservative": 10729705472,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 538537984,
+        "/workspace": 962043904
+      }
+    },
+    {
+      "elapsed_s": 1.2390487640223,
+      "conservative": 10749386752,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 538537984,
+        "/workspace": 962031616
+      }
+    },
+    {
+      "elapsed_s": 1.6271805069991387,
+      "conservative": 10739568640,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 538537984,
+        "/workspace": 962015232
+      }
+    },
+    {
+      "elapsed_s": 1.8337302110157907,
+      "conservative": 10731409408,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 538537984,
+        "/workspace": 962011136
+      }
+    }
+  ],
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "28s",
+    "/bin/bash",
+    "-c",
+    "time -p \"$@\"",
+    "artifact-controls",
+    "taskset",
+    "-c",
+    "1",
+    "/usr/bin/python3",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/shared_controls.py"
+  ],
+  "control_stdout": "{\"status\": \"passed\", \"exit_code\": 0, \"tests\": 10, \"elapsed_s\": 1.1884222799853887, \"remaining_owned_groups\": [], \"output\": \"/workspace/scratch/walkthu-gate-v18-shared-controls-8fbdc041-643a-44c8-a50a-fe4adb3ac18d\"}\n",
+  "Bash_time": "real 1.53\nuser 0.37\nsys 0.35\n",
+  "own_observer_source_sha256": "e1f1e698062bcacde8050de38aab0f7e59166730af9c98ce7d01c4c3544359ea",
+  "output": "/workspace/scratch/walkthu-v18-shared-control-observation-f688a0c81953425cb880745fe272a711"
+}

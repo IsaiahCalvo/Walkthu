@@ -1,0 +1,77 @@
+{
+  "schema": "v18-authored-control-actual/v1",
+  "status": "passed",
+  "exit_code": 0,
+  "failure": null,
+  "tests": 10,
+  "actual_unittest_summary_matches": true,
+  "elapsed_s": 1.1884222799853887,
+  "whole_cap_s": 30,
+  "execution_cap_s": 20,
+  "child_address_space_bytes": 134217728,
+  "own_forecast_bytes": 134217728,
+  "other_source_writers_bytes": 402653184,
+  "affinity": [
+    1
+  ],
+  "source_before": {
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/shared_controls.py": "b6fdff2afab6ca6ebd84798ccf76eb87b6141f2a70ac4e3184455e135f8a729e",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/test_shared_dist_binding.py": "c4125a9aae4a88540f59d21d18b7fb71e8736f65a9f972b3688a7411cddd5727",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/run.py": "2ec7d00244a9b35e2e1263b512c757855ab2be0615f5ddb8653010c3a73ecc75",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/freeze.py": "580f739766af8155978988a795fd51d3e5ce27238bc1512ee34baf48df36aee4",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/derive.py": "adc37f464092bb4f83a9182ff2bdc13b5a761e7b99d31abdd8df56ece6c86462",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/resource_watch.py": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/next_binding.py": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/shared_dist_binding.py": "30139283d6ff631a7c5793d6faf950b5f40211b222c427b82708c1f4289aa205",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/derivation.json": "cfd5906291414540199e97d7c1248d94b161b2d2d1378f8ed2cef80cf29ec1f7"
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/shared_controls.py": "b6fdff2afab6ca6ebd84798ccf76eb87b6141f2a70ac4e3184455e135f8a729e",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/test_shared_dist_binding.py": "c4125a9aae4a88540f59d21d18b7fb71e8736f65a9f972b3688a7411cddd5727",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/run.py": "2ec7d00244a9b35e2e1263b512c757855ab2be0615f5ddb8653010c3a73ecc75",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/freeze.py": "580f739766af8155978988a795fd51d3e5ce27238bc1512ee34baf48df36aee4",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/derive.py": "adc37f464092bb4f83a9182ff2bdc13b5a761e7b99d31abdd8df56ece6c86462",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/resource_watch.py": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/next_binding.py": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/shared_dist_binding.py": "30139283d6ff631a7c5793d6faf950b5f40211b222c427b82708c1f4289aa205",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/derivation.json": "cfd5906291414540199e97d7c1248d94b161b2d2d1378f8ed2cef80cf29ec1f7"
+  },
+  "source_held": true,
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 4,
+    "max_gap_s": 0.5899514970078599,
+    "peak_conservative_bytes": 10751787008,
+    "peak_memory_current_bytes": 13577388032,
+    "min_tmp_free_bytes": 538537984,
+    "min_overlay_free_bytes": 962027520,
+    "last": {
+      "anon": 54001664,
+      "shmem": 8927588352,
+      "kernel": 1757978624,
+      "memory_current": 13565341696,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538537984,
+      "overlay_free": 962027520,
+      "conservative": 10739568640,
+      "ordinal": 4,
+      "monotonic_s": 194975.994259294,
+      "stage": "after-owned-cleanup"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  },
+  "remaining_owned_groups": [],
+  "actual_root_output_touched": false,
+  "npm_or_next_started": false,
+  "output": "/workspace/scratch/walkthu-gate-v18-shared-controls-8fbdc041-643a-44c8-a50a-fe4adb3ac18d"
+}

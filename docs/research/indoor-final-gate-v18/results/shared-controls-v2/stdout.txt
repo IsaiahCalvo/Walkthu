@@ -1,0 +1,15 @@
+test_build_info_foreign_owner_and_unconfirmed_cleanup_refuse (__main__.SharedDistTests.test_build_info_foreign_owner_and_unconfirmed_cleanup_refuse) ... ok
+test_build_info_success_then_late_failure_restores_exact_original (__main__.SharedDistTests.test_build_info_success_then_late_failure_restores_exact_original) ... ok
+test_exact_derivation_and_all_workspace_temporary_bindings (__main__.SharedDistTests.test_exact_derivation_and_all_workspace_temporary_bindings) ... ok
+test_failed_second_cutover_restores_already_cut_over_next (__main__.SharedDistTests.test_failed_second_cutover_restores_already_cut_over_next) ... ok
+test_failure_retains_new_bytes_and_restores_original_inode (__main__.SharedDistTests.test_failure_retains_new_bytes_and_restores_original_inode) ... ok
+test_late_failure_demotes_success_and_restores_original (__main__.SharedDistTests.test_late_failure_demotes_success_and_restores_original) ... ok
+test_preserved_drift_denies_success_and_retains_all_outputs (__main__.SharedDistTests.test_preserved_drift_denies_success_and_retains_all_outputs) ... ok
+test_rename_boundary_collision_and_original_symlink_refuse (__main__.SharedDistTests.test_rename_boundary_collision_and_original_symlink_refuse) ... ok
+test_success_retains_old_bytes_and_keeps_new_output (__main__.SharedDistTests.test_success_retains_old_bytes_and_keeps_new_output) ... ok
+test_unconfirmed_cleanup_and_foreign_owner_refuse_overwrite (__main__.SharedDistTests.test_unconfirmed_cleanup_and_foreign_owner_refuse_overwrite) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.228s
+
+OK
