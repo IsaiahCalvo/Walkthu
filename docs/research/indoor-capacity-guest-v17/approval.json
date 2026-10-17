@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-guest-capacity-root-approval/v1",
+  "status": "root-approved-exact-one",
+  "proposal_sha256": "12b72c546be0e1eadc31bfa821f3d1ed4e342310ac5155a0e101ec5312d4551c",
+  "executor_sha256": "21d377e1623135c96a4df7bc74b64175afdd91fa4891d57d8b8cbda4e85c3fee",
+  "process_scanner_source_sha256": "c1e6edda65b4e0e19cff89b8ea2dfdd03e47c3288d172a066454c53031c753a4",
+  "independent_executor_review_sha256": "2c813819c43c55138a70b67006f504484389705a7e23faee7dc879c587c6ec86",
+  "selected_paths": [
+    "/workspace/scratch/indoor-android-cloud-selftest"
+  ],
+  "restore_commands": [
+    {
+      "path": "/workspace/scratch/indoor-android-cloud-selftest",
+      "head": "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77",
+      "retained_branch_ref": "refs/heads/feature/android-cloud-selftest",
+      "restore_original_branch_argv": [
+        "git",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-android-cloud-selftest",
+        "feature/android-cloud-selftest"
+      ],
+      "restore_pinned_detached_argv": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-android-cloud-selftest",
+        "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77"
+      ]
+    }
+  ],
+  "basis": "Root approves exact normal retirement of this clean dormant source copy after all seven current owner clearances and independent source review; require fresh per-blob, directory, clean status, ref, alias and readable-process guards. Retain original refs/Git objects and154 identical current-root large/data-like copies. No force/prune/manual deletion or raw/cache/SDK/AVD/APK/quarantine change. UID0 infrastructure221/274 remains UNKNOWN; no global absence claim. Historical absolute source paths need exact restore before historical replay. Approval must be pushed first; actual tool0 and wholewall<240 required. Concurrent allocation limits reclamation attribution.",
+  "publish_before_action": true
+}
