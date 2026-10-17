@@ -1,5 +1,10 @@
 # Current APK guest admission: source implementation and actual controls
 
+**Superseded for execution.** Root found v2's executable old resource guards did
+not enforce the written inside-global1GiB margin. No v2 guest ran. The actual15
+evidence is preserved; use the [v3 resource repair](current-guest-resource-margin-v3.md)
+and its separately reviewed new plan for the pending guest.
+
 The corrected current dual APK now has a newly generated, explicitly unreleased
 RAM guest plan. The 15 actual controls passed, tool exit 0, complete Bash 0.852s.
 They exercised the actual ten-phase build evidence and generated only small NEW

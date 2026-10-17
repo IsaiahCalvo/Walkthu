@@ -1,0 +1,25 @@
+test_actual_ten_complete_phases (test_margin_guest.Controls.test_actual_ten_complete_phases) ... ok
+test_binder_derivation_preserves_original_other_code (test_margin_guest.Controls.test_binder_derivation_preserves_original_other_code) ... ok
+test_changed_builder_refuses (test_margin_guest.Controls.test_changed_builder_refuses) ... ok
+test_duplicate_inventory_refuses (test_margin_guest.Controls.test_duplicate_inventory_refuses) ... ok
+test_duplicate_phase_refuses (test_margin_guest.Controls.test_duplicate_phase_refuses) ... ok
+test_fabricated_old_field_cannot_substitute (test_margin_guest.Controls.test_fabricated_old_field_cannot_substitute) ... ok
+test_failed_phase_refuses (test_margin_guest.Controls.test_failed_phase_refuses) ... ok
+test_forecast_boundary_and_no_size_downgrade (test_margin_guest.Controls.test_forecast_boundary_and_no_size_downgrade) ... ok
+test_historical_eight_is_not_current_proof (test_margin_guest.Controls.test_historical_eight_is_not_current_proof) ... ok
+test_initial_old_formula_fits_but_inside_margin_refuses (test_margin_guest.Controls.test_initial_old_formula_fits_but_inside_margin_refuses) ... ok
+test_missing_independent_source_guard_unknown (test_margin_guest.Controls.test_missing_independent_source_guard_unknown) ... ok
+test_phase_cap_changed_refuses (test_margin_guest.Controls.test_phase_cap_changed_refuses) ... ok
+test_phase_over_cap_refuses (test_margin_guest.Controls.test_phase_over_cap_refuses) ... ok
+test_policy_missing_or_foreign_root_fields_refuse (test_margin_guest.Controls.test_policy_missing_or_foreign_root_fields_refuse) ... ok
+test_postcopy_does_not_charge_copied_bytes_again (test_margin_guest.Controls.test_postcopy_does_not_charge_copied_bytes_again) ... ok
+test_real_NEW_source_binding_without_guest (test_margin_guest.Controls.test_real_NEW_source_binding_without_guest) ... ok
+test_runtime_refuses_before_global_ceiling (test_margin_guest.Controls.test_runtime_refuses_before_global_ceiling) ... ok
+test_short_receipt_is_not_whole_Bash (test_margin_guest.Controls.test_short_receipt_is_not_whole_Bash) ... ok
+test_unknown_cleanup_refuses (test_margin_guest.Controls.test_unknown_cleanup_refuses) ... ok
+test_unknown_or_negative_resource_measurement_refuses (test_margin_guest.Controls.test_unknown_or_negative_resource_measurement_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.251s
+
+OK

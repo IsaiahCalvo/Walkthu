@@ -1,0 +1,48 @@
+{
+  "Level1_or_Level2_produced": false,
+  "SDK_or_AVD_body_read_or_guest_launched": false,
+  "caller_sources_sha256": {
+    "level1_audit.py": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1",
+    "resource_margin.py": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111",
+    "run_guest.py": "6e3439a72212a03e42c47382a4fe721718af5fc4bb4915099800180d3eb6b3c1"
+  },
+  "draft_sha256": "2bb00dc65688d16c912b60e7d40f6487c02bb8c60f26ac84ede71c0cb19f0670",
+  "execution_ready": false,
+  "full_TMP_required_bytes": 1532596224,
+  "initial_memory_growth_bytes": 4820930560,
+  "new_tmp_forensic_destination": "/tmp/walkthu-full-vio-guest-forensics-4c92bd3651d649cc9a5223568b4db337",
+  "plan_path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+  "plan_sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431",
+  "release": false,
+  "root_resource_policy": {
+    "initial_growth_bytes": 4820930560,
+    "postcopy_additional_excludes_already_copied_private_RAM_bytes": true,
+    "root_concurrent_growth_bytes": 0,
+    "unallocated_shared_floor_bytes": 1073741824
+  },
+  "runtime_source_files_sha256": {
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "dual-binding.json": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94",
+    "dual_retention.py": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1",
+    "failure_observation.py": "63c1bd6ce0156ecc22a0e2c29f898f3ada1f1de6ef028f78502213032fade6c4",
+    "forensic_destination.py": "efbe5c8c18927d6747c307d86bf2334c3cc82a12317fb3e21ac95eb7e2d53421",
+    "forensic_stages_v2.py": "74d40d236e1e3685117129fee3baf443da5a4ee4d960368c57fa32016af7f9b6",
+    "generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "guest_collector.py": "f46ed2bb896889a486b207d72cc21ef2e923b38d8e97f53fd0c3630b7832d1c0",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "quarantine_avd.py": "71a4a749a892a6561a5ee213927c392d332935c89128780ee5a695d719bde7e1",
+    "ram_watch.py": "930ecf21aa830f97c8aba257e2ae96c380855c3ccd67d61b9433e7f9fc25cdb4",
+    "resource_margin.py": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111",
+    "reuse_avd.py": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+    "run.py": "ca04557da6a49dc9967b9052d68fe0b02f461c217ab6cfa7d7c15a91dcd93347",
+    "selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "smoke-binding.json": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "verify_plan.py": "5889241ef39f729975897e7c4b51d9fd95edc7ff1af6fb1b846ea584749241f6"
+  },
+  "schema": "walkthu-current-dual-guest-source-binding/v3",
+  "workspace_floor_bytes": 134217728
+}

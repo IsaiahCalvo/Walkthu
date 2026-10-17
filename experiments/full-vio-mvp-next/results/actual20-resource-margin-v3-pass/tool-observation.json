@@ -1,0 +1,8 @@
+{
+  "actual_tool_exit_code": 0,
+  "actual_full_Bash_seconds": 0.641,
+  "tool_completion_chunk": "9548be",
+  "Bash_scope": "Complete timeout plus Python invocation including imports/source guards, actual20 controls, new small source generation and final proof publication.",
+  "controls": 20,
+  "actual_Android_or_JNI_or_SDK_AVD_body_execution": false
+}

@@ -1,0 +1,152 @@
+{
+  "schema": "walkthu-current-dual-guest-root-admission-template/v3",
+  "root_authorized": false,
+  "JSON_does_not_launch_or_enable_any_gate": true,
+  "required_phase": "Browser actual terminal and root review of fresh memory, filesystem, SDK/AVD/source admission.",
+  "command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=10s",
+    "4030s",
+    "/usr/bin/taskset",
+    "-c",
+    "0",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/run_guest.py",
+    "--plan",
+    "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+    "--expected-plan-sha256",
+    "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431"
+  ],
+  "exact_plan": {
+    "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+    "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+    "bytes": 86552,
+    "sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431"
+  },
+  "exact_draft": {
+    "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/draft.json",
+    "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/draft.json",
+    "bytes": 93443,
+    "sha256": "2bb00dc65688d16c912b60e7d40f6487c02bb8c60f26ac84ede71c0cb19f0670"
+  },
+  "exact_caller": [
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/level1_audit.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/level1_audit.py",
+      "bytes": 16110,
+      "sha256": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/resource_margin.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/resource_margin.py",
+      "bytes": 1145,
+      "sha256": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/run_guest.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/run_guest.py",
+      "bytes": 11819,
+      "sha256": "6e3439a72212a03e42c47382a4fe721718af5fc4bb4915099800180d3eb6b3c1"
+    }
+  ],
+  "exact_current_binding": {
+    "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/current-binding.json",
+    "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/current-binding.json",
+    "bytes": 3219,
+    "sha256": "314694a0727ad3b55529fc8f353897d140afb73ca70eac43a0db5334509e778a"
+  },
+  "APK": {
+    "bytes": 3350675,
+    "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/smoke-readonly.apk",
+    "sha256": "b2d833c62c28f407e583120ddc7872542dd59e5926b21ccac227561157c390e9"
+  },
+  "runtime_source_files_sha256": {
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "dual-binding.json": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94",
+    "dual_retention.py": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1",
+    "failure_observation.py": "63c1bd6ce0156ecc22a0e2c29f898f3ada1f1de6ef028f78502213032fade6c4",
+    "forensic_destination.py": "efbe5c8c18927d6747c307d86bf2334c3cc82a12317fb3e21ac95eb7e2d53421",
+    "forensic_stages_v2.py": "74d40d236e1e3685117129fee3baf443da5a4ee4d960368c57fa32016af7f9b6",
+    "generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "guest_collector.py": "f46ed2bb896889a486b207d72cc21ef2e923b38d8e97f53fd0c3630b7832d1c0",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "quarantine_avd.py": "71a4a749a892a6561a5ee213927c392d332935c89128780ee5a695d719bde7e1",
+    "ram_watch.py": "930ecf21aa830f97c8aba257e2ae96c380855c3ccd67d61b9433e7f9fc25cdb4",
+    "resource_margin.py": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111",
+    "reuse_avd.py": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+    "run.py": "ca04557da6a49dc9967b9052d68fe0b02f461c217ab6cfa7d7c15a91dcd93347",
+    "selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "smoke-binding.json": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "verify_plan.py": "5889241ef39f729975897e7c4b51d9fd95edc7ff1af6fb1b846ea584749241f6"
+  },
+  "timing": {
+    "unchanged_actual_success_max_s": 3990,
+    "unchanged_inner_TERM_s": 3990,
+    "unchanged_inner_KILL_grace_s": 20,
+    "unchanged_caller_observation_max_s": 4015,
+    "outer_cleanup_only_TERM_s": 4030,
+    "outer_emergency_KILL_grace_s": 10,
+    "outer_success_bound_extended": false,
+    "SDK_body_admission_s": 120,
+    "independent_SDK_postguard_s": 60,
+    "FULL_forensic_copy_s": 30,
+    "final_cleanup_publication_reserve_s": 30,
+    "raw_retention_s": 120,
+    "both_instrumentations_shared_phase_s": 900
+  },
+  "resources": {
+    "cpu": [
+      0
+    ],
+    "exclusive_initial_guest_growth_bytes": 4820930560,
+    "full_initial_growth_includes_minor128MiB": true,
+    "unallocated_shared_floor_bytes": 1073741824,
+    "strict_shared_stop_bytes": 16106127360,
+    "other_concurrent_growth_bytes": 0,
+    "workspace_min_bytes": 134217728,
+    "tmp_full_copy_growth_logs512floor_min_bytes": 1532596224,
+    "guest_RAM_MiB": 1792,
+    "unchanged_QEMU_overhead_MiB": 1792,
+    "tmpfs_logical_capacity_bytes": 6442450944,
+    "physical_reserved_RAM_or_hardquota": false,
+    "inside_global_floor_enforced_by": [
+      "caller initial/runtime",
+      "verify initial/per-MiB SDK admission",
+      "run initial/postcopy/runtime/postsource",
+      "RamWatch",
+      "ForensicStages",
+      "per-MiB forensic quarantine"
+    ],
+    "root_concurrent_growth_source_constant": 0,
+    "postcopy_private_copy_charged_again": false
+  },
+  "new_run_output_root": "/workspace/scratch/native-basalt-android-smoke-guest-b1f4fb0ce65a4ee5b9d51d68918513ac",
+  "new_tmp_forensic_destination": "/tmp/walkthu-full-vio-guest-forensics-4c92bd3651d649cc9a5223568b4db337",
+  "native_or_hardware_qualified": false,
+  "Level1": {
+    "requires": "Original actual direct-JNI v2 native records, hashes, witness/source verification and true native destroy; collector failure sidecar never substitutes."
+  },
+  "Level2": {
+    "requires": "Separate actual production Service/Binder/client ownership/lifecycle/destroy/death/PID-absence proof. L1/build/offlineGNU success does not qualify L2."
+  },
+  "must_record": [
+    "Exact root grant/hash and fresh baseline plus all concurrent lease forecasts.",
+    "Separate complete outer Bash interval and actual tool exit.",
+    "Unchanged caller terminal metadata/hash, source/plan pre/post and original native/Service outputs.",
+    "All actual phase/source/process/clock failures, OOM counters and cleanup identities.",
+    "Forensic manifest exists/hash or UNKNOWN/failed, full stage intervals and namespace-FD closure.",
+    "No raw traces, frame bodies or coordinates in Git/messages; only safe approved aggregate proof."
+  ],
+  "forbidden": [
+    "No forced provider/registry gate or synthetic successful receipt.",
+    "No SDK downloads/native ELF rebuild/AVD mutation/retry/threshold changes.",
+    "No shortening stages, forensic data or success-bound extension."
+  ],
+  "preserved_rejected_v2_plan_sha256": "6794a49f34165bfebf01e0a095cc60709fedee2424d987363169e6d4b998994b"
+}
