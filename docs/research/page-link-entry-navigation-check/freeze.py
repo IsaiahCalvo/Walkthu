@@ -22,12 +22,11 @@ def main():
  for f in files(ROOT):
   if str(f.relative_to(ROOT)).startswith('packages/shared/src/')and f.suffix in('.ts','.tsx','.js'):pins[str(f)]=pin(f)
  for f in(node,H/'run.py',H/'freeze.py',R/'package.json',R/'package-lock.json',R/'apps/web/package.json',R/'apps/web/vitest.config.ts',R/'apps/web/eslint.config.mjs',R/'apps/web/tsconfig.json',R/'packages/shared/package.json'):pins[str(f)]=pin(f)
- packages=['vitest','@vitest','vite','jsdom','react','react-dom','@testing-library','eslint','eslint-config-next','@next/eslint-plugin-next','typescript-eslint','@typescript-eslint','@eslint','eslint-plugin-react','eslint-plugin-react-hooks','eslint-plugin-jsx-a11y','esbuild','@esbuild','rollup','@rollup']
+ packages=['vitest','@vitest','vite','jsdom','react','react-dom','@testing-library','eslint','eslint-config-next','@next/eslint-plugin-next','typescript-eslint','@typescript-eslint','@eslint','eslint-plugin-react','eslint-plugin-react-hooks','eslint-plugin-jsx-a11y','esbuild','@esbuild','rolldown','@rolldown']
  for name in packages:
   package=ROOT/'node_modules'/name
   assert package.is_dir(),'missing-known-installed-package:'+name
   for f in package.rglob('*'):
-   if f.is_file()and not f.is_symlink()and not any(x in f.parts for x in('node_modules','.vite','.vite-temp')):pass
    # The absolute prefix contains node_modules: only reject nested dependencies/cache here.
    if f.is_file()and not f.is_symlink()and not any(x in f.relative_to(package).parts for x in('node_modules','.vite','.vite-temp')):pins[str(f)]=pin(f)
  aliases=[]

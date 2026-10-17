@@ -1,0 +1,10 @@
+{
+  "status": "FAILED-SOURCE-PREPARATION-NO-NODE-TESTS",
+  "helper_commit": "10d3c0c0",
+  "actual_exit": 1,
+  "exact_error": "missing-known-installed-package:rollup",
+  "source_fact": "actual installed Vite package.json production dependency is rolldown; rollup is only a devDependency and is absent",
+  "correction": "pin actual existing rolldown and @rolldown packages; no test command/deadline or application change",
+  "tool_record": "exec/session3091",
+  "actual_full_preparation_wall_s": null
+}

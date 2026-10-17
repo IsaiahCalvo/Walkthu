@@ -4,6 +4,8 @@ START=time.monotonic()
 import argparse,ctypes,hashlib,json,os,resource,signal,subprocess,sys
 from pathlib import Path
 M=1024**2
+def stop_requested(_signum,_frame):raise TimeoutError('owned-outer-TERM')
+signal.signal(signal.SIGTERM,stop_requested)
 
 def sha(p):
  with Path(p).open('rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
