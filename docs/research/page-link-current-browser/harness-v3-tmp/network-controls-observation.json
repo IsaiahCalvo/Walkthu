@@ -1,0 +1,50 @@
+{
+  "schema": "walkthu-page-link-network-controls-observation/v1",
+  "source_commit": "377a5425",
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=2",
+    "15",
+    "taskset",
+    "-c",
+    "3",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "docs/research/page-link-current-browser/harness-v3-tmp/network-guard-controls.cjs"
+  ],
+  "actual_tool_exit": 0,
+  "tool_chunk_id": "db8f9a",
+  "whole_Bash_time_s": 0.151,
+  "Bash_time_precision_s": 0.001,
+  "tests": {
+    "schema": "walkthu-page-link-network-guard-controls/v1",
+    "passed": true,
+    "count": 12,
+    "tests": [
+      "net-hostname",
+      "net-external-IP",
+      "tls-hostname",
+      "http-hostname",
+      "https-font-host",
+      "DNS-callback",
+      "DNS-resolver",
+      "DNS-promises",
+      "DNS-promises-resolver",
+      "fetch-undici",
+      "localhost-no-DNS",
+      "loopback-retains-real-transport"
+    ],
+    "externalRawCalls": 0,
+    "loopbackRawCalls": 1,
+    "networkIO": false
+  },
+  "stdout_sha256": "0f2d9e40979850702e7af9d3a76bef6c4fc3eb8deefc44e28258a8d6695c3856",
+  "stderr_bytes": 0,
+  "checks": "five Python AST parses and three Node --check commands passed; no app/Next/browser import",
+  "limits": "pure sentinels, no network I/O; no worker-inheritance/native-addon/runtime viewer qualification",
+  "control_sources": {
+    "deny-external-network.cjs": "a9e71f41c31d3fc0b18e7674fe02514b7ce506a827bb150f2c7db3bf3e911883",
+    "network-guard-controls.cjs": "c06ea19073132296ee2713aed8df2f0dee2e92de72747072d50e7912c1657f74"
+  }
+}
