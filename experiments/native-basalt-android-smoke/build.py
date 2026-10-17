@@ -33,10 +33,12 @@ def main():
         parser.add_argument("--" + name, required=True)
     args = parser.parse_args()
     started = time.monotonic()
-    assert digest(args.plan) == args.plan_sha256, "plan-hash"
-    assert digest(args.root_admission) == args.root_admission_sha256, "root-admission-hash"
-    plan = json.loads(pathlib.Path(args.plan).read_text())
-    admission = json.loads(pathlib.Path(args.root_admission).read_text())
+    plan_bytes = pathlib.Path(args.plan).read_bytes()
+    admission_bytes = pathlib.Path(args.root_admission).read_bytes()
+    assert hashlib.sha256(plan_bytes).hexdigest() == args.plan_sha256, "plan-hash"
+    assert hashlib.sha256(admission_bytes).hexdigest() == args.root_admission_sha256, "root-admission-hash"
+    plan = json.loads(plan_bytes)
+    admission = json.loads(admission_bytes)
     assert admission["schema"] == "walkthu-native-android-smoke-root-admission/v1"
     assert admission["plan_sha256"] == args.plan_sha256 and admission["upstream_artifact_audit_passed"] is True
     assert admission["native_library_sha256"] == plan["library"]["sha256"]
@@ -52,8 +54,10 @@ def main():
     receipt = {"schema": "walkthu-native-android-smoke-build-receipt/v1", "status": "failed",
                "plan_sha256": args.plan_sha256, "phases": [], "android_executed": False,
                "native_library_loaded": False, "hardware_qualified": False, "native_qualified": False}
-    pins = plan["inputs"] + plan["case_inputs"] + plan["notices"] + [plan[k] for k in ["library", "runtime", "case", "build_receipt", "build_terminal"]]
+    pins = plan["inputs"] + plan["case_inputs"] + plan["notices"] + plan["upstream_evidence"] + [plan[k] for k in ["library", "runtime", "case", "build_receipt", "build_terminal"]]
     def verify(final=False):
+        assert pathlib.Path(args.plan).read_bytes() == plan_bytes, "exact-used-plan-bytes-changed"
+        assert pathlib.Path(args.root_admission).read_bytes() == admission_bytes, "exact-used-admission-bytes-changed"
         for item in pins:
             path = pathlib.Path(item["path"])
             assert str(path.resolve(strict=True)) == item["realpath"] and path.stat().st_size == item["bytes"] and digest(path) == item["sha256"], "source-pin"
@@ -157,6 +161,10 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(item["path"], target)
         shutil.copyfile(pathlib.Path(plan["own_root"]) / "PUBLIC-CASE-NOTICE.md", out / "assets/PUBLIC-CASE-NOTICE.md")
+        for item in plan['kotlin_notices']:
+            target = out / 'assets/kotlin-notices' / pathlib.Path(item['path']).name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(item['path'], target)
         constants = out / "BuildConfig.java"
         constants.write_text('package expo.modules.walkthunativebasalt; public final class BuildConfig {' + ''.join(
             'public static final String ' + key + '="' + value + '";' for key, value in {
@@ -195,6 +203,20 @@ def main():
             for name, item in [("libwalkthu_basalt_jni.so", plan["library"]), ("libc++_shared.so", plan["runtime"])]:
                 assert hashlib.sha256(archive.read("lib/x86_64/" + name)).hexdigest() == item["sha256"], "packaged-library-identity"
             assert archive.testzip() is None and "classes.dex" in archive.namelist()
+            assert len(archive.namelist()) == len(set(archive.namelist())), 'duplicate-APK-entry'
+            for item in plan['notices']:
+                member = 'assets/notices/' + pathlib.Path(item['path']).relative_to(plan['notice_root']).as_posix()
+                assert hashlib.sha256(archive.read(member)).hexdigest() == item['sha256'], 'packaged-native-notice-identity'
+            for item in plan['kotlin_notices']:
+                member = 'assets/kotlin-notices/' + pathlib.Path(item['path']).name
+                assert hashlib.sha256(archive.read(member)).hexdigest() == item['sha256'], 'packaged-Kotlin-notice-identity'
+            assert hashlib.sha256(archive.read('assets/PUBLIC-CASE-NOTICE.md')).hexdigest() == digest(pathlib.Path(plan['own_root']) / 'PUBLIC-CASE-NOTICE.md')
+            save(out / 'apk-inspection.json', {'schema': 'walkthu-native-smoke-APK-inspection/v1',
+                'apk_sha256': digest(out / 'smoke.apk'), 'native_library_sha256': plan['library']['sha256'],
+                'runtime_sha256': plan['runtime']['sha256'], 'case_sha256': plan['case']['sha256'],
+                'all_notice_bytes_match': True, 'Android_executed': False,
+                'entries': [{'path': info.filename, 'bytes': info.file_size, 'compressed_bytes': info.compress_size,
+                             'sha256': hashlib.sha256(archive.read(info.filename)).hexdigest()} for info in archive.infolist()]})
         verify(final=True)
         receipt.update(status="passed-build-only", apk_sha256=digest(out / "smoke.apk"), apk_bytes=(out / "smoke.apk").stat().st_size,
                        library_sha256=plan["library"]["sha256"], runtime_sha256=plan["runtime"]["sha256"], case_sha256=plan["case"]["sha256"], source_pre_post_held=True)
@@ -229,6 +251,8 @@ def main():
         receipt["remaining_owned"] = [{"pid": pid, "start": data["start"], "state": data["state"]} for pid, data in owned().items()]
         if receipt["remaining_owned"] or not all(absence.values()): receipt["status"] = "failed"
         receipt["wall_s_lower_bound"] = time.monotonic() - started
+        try: verify(final=True)
+        except BaseException as error: receipt.update(status="failed", final_source_error=str(error)[:160])
         try: guard(final=True)
         except BaseException as error: receipt.update(status="failed", final_error=str(error)[:160])
         save(out / "receipt.json", receipt)

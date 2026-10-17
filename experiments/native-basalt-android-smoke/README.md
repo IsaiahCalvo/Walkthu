@@ -1,9 +1,14 @@
 # Small actual Android Service/native smoke
 
-SOURCE ONLY. No compiler, D8, APK signer, adb, guest, JNI library or test has run
-for this lane. Source and authored controls are prepared for independent review
-and a root resource lease. This is an execution path, not delivered Android
-positioning or a replacement for the whole app gate.
+No compiler, D8, APK signer, adb, guest or JNI library has run for this lane.
+Root actually parsed five Python sources and passed nine authored marker-parser
+methods in0.403414s, receipt30a207b6 under results/source-controls-v1. Those parser
+and test sources remain unchanged; later build/preparation additions need fresh
+AST/source review. Child-free actual input preparation v1 passed2.235424s,
+82entries/277,491,910B, plan46be4d65/receipt14a18f4f. Its frozen source pins precede
+the Kotlin-notice and explicit actual NDK evidence additions, so it is retained
+historically and is not the current executable build plan. This is an execution
+path, not delivered Android positioning or a replacement for the whole app gate.
 
 The current production `NativeBasaltService`, `NativeBasaltClient`, `NativeCalls`,
 `NativeWire`, extracted-ELF verifier and ownership/deadline/process helpers use
@@ -55,14 +60,21 @@ walking direction, metric-map accuracy and full-rank observability remain unknow
 
 ## Build binding and bounded execution
 
-The Activity lane's exclusive build685c currently owns the native artifact; an
-in-flight output must not be read, hashed or loaded. After its actual terminal,
-use its actual library SHA/bytes, outer receipt, terminal and observed exit0 plus
+The Activity lane's exclusive build685c completed actual22-TU/14-math/source/static
+checks: libraryc500033c/1,901,696B, receipt72005508 and terminal0197f606. Android
+loading remains unrun. Its active per-compiler descendant RSS coverage is UNKNOWN,
+not a full resource-supervisor pass. Notice component mappingacdaff16 covers1503
+actual dependency paths and31 link inputs with no unmatched components; per-file
+obligation certification is incomplete. Preserve these limits and ship the entire
+22-text bundle1efc694c plus its source-availability records. An in-flight output
+must never be read, hashed or loaded. Use its actual library SHA/bytes, outer
+receipt, terminal and observed exit0 plus
 nested build evidence. Reconcile its actual dependency/link closure with the
 complete redistribution bundle. `prepare.py` binds those exact paths and the
 already prepared fixed8 case, selected runtime, module sources and cached tools.
-It deliberately does not guess the upstream success schema; root's independent
-audit must establish success/cleanup/source identity and emit a separate hashed
+It explicitly checks the actual NDK receipt/terminal/tool observation, artifact,
+runtime and notice binding. Root's independent audit must confirm that scope and
+emit a separate hashed
 `walkthu-native-android-smoke-root-admission/v1` naming the exact new plan,
 library/receipt/terminal hashes, `upstream_artifact_audit_passed:true`,
 `notices_actual_link_reconciled:true`, `cpu` and `other_reserved_bytes`.
@@ -73,7 +85,14 @@ overlay reserves. These are engineering forecasts; fresh measured admission is
 mandatory. The runner samples owned descendants, adopts children, retains start
 identities and refuses exit0 if groups/owned processes remain. Root must also
 record actual outer exit/time, not just the receipt's lower-bound clock. No
-compiler overlap with the currently leased exclusive NDK build is authorized.
+compiler overlap is authorized before a fresh root resource lease.
+
+The actual Kotlin stdlib jar has no embedded license/notice entries. The matching
+cached POM declares Apache2.0. `kotlin-notices` includes the upstream v2.1.20
+license, original compiler NOTICE and contributor copyright fetched through the
+connected read-only GitHub tool. All four notice/source records and the actual
+POM are pinned and the texts are packaged separately from native notices. No
+Kotlin source arithmetic or production helper is changed.
 
 After source review, the next small check is Python AST parsing plus the nine
 authored parser controls, under a separate finite lease. Then bind/build once

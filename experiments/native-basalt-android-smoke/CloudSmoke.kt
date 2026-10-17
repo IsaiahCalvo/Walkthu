@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
@@ -32,6 +31,11 @@ class CloudSmoke : Instrumentation() {
       check(test.getString("schema") == "walkthu-android-public8-smoke/v1")
       val frames = test.getJSONArray("frames")
       check(frames.length() == 8)
+      stage = "authored-continuity-reader-controls"
+      val authoredRejects = ContinuityChecks.authoredControls()
+      check(authoredRejects == 23)
+      journal.appendText(JSONObject().put("scope", "authored-reader-controls-not-IPC-or-native-proof")
+        .put("mutations_rejected", authoredRejects).toString() + "\n")
       val owner = NativeBasaltClient(targetContext) { _, _, _ -> withdrawals.incrementAndGet() }
       client = owner
       stage = "connect-production-client"
@@ -53,12 +57,11 @@ class CloudSmoke : Instrumentation() {
       check(creation.getString("status") == "created")
       check(creation.getString("native_runtime_contract") == "walkthu-native-jni-batch/v1")
       val context = creation.getJSONObject("native_context")
-      val registration = creation.getJSONObject("continuity_registration")
-      check(registration.getBoolean("complete"))
       check(context.getString("artifact_sha256") == BuildConfig.NATIVE_BASALT_X86_64_SHA256)
       check(context.getLong("process_id") != android.os.Process.myPid().toLong())
       check(!context.getBoolean("native_qualified") && context.isNull("physical_accuracy"))
       val declaration = test.getJSONObject("create").getJSONObject("declaration")
+      val registration = ContinuityChecks.fresh(creation, context, declaration)
       val scopeKeys = listOf("source_clock", "clock_epoch", "frame_epoch")
       val modelKeys = scopeKeys + listOf("source_vector_frame", "image_processing_identity", "processing_implementation_sha256",
         "profile_restart_key", "calibration_sha256", "config_sha256")
@@ -74,17 +77,14 @@ class CloudSmoke : Instrumentation() {
         val expected = frame.getJSONObject("expected")
         for (key in listOf("target_ns", "capture_id", "consumed_imu_ns")) check(diagnostic.getString(key) == expected.getString(key))
         check(diagnostic.getBoolean("finite") && diagnostic.getInt("revision") == 0)
-        check(equalJson(diagnostic.getJSONObject("native_context"), context))
+        check(ContinuityChecks.same(diagnostic.getJSONObject("native_context"), context))
         for (key in scopeKeys) check(diagnostic.getString(key) == declaration.getString(key))
         val host = NativeWire.ns(diagnostic.getString("emission_steady_ns"))
         check(host > priorHost && host <= NativeWire.ns(diagnostic.getString("receipt_steady_ns")))
         priorHost = host
         check(!diagnostic.getBoolean("native_qualified_position"))
         check(diagnostic.isNull("sensor_to_host_mapping") && diagnostic.isNull("physical_up_qualification"))
-        val continuity = diagnostic.getJSONObject("solver_continuity")
-        check(continuity.getBoolean("complete") && equalJson(continuity.getJSONObject("registration"), registration))
-        check(continuity.getString("target_ns") == expected.getString("target_ns"))
-        check(continuity.getString("frame_sequence") == (index + 1).toString())
+        ContinuityChecks.emission(diagnostic, registration, expected, index)
         emissions++
       }
       val (closed, transport) = call("close", JSONObject())
@@ -98,11 +98,7 @@ class CloudSmoke : Instrumentation() {
         .put("process_absent", directAbsence ?: JSONObject.NULL).toString() + "\n")
       check(closed.getString("status") == "destroyed")
       val retirement = closed.getJSONObject("continuity_retirement")
-      check(retirement.getBoolean("retired") && retirement.getBoolean("complete") && retirement.getBoolean("eof_finished"))
-      check(!retirement.getBoolean("pending_camera_discarded"))
-      check(equalJson(retirement.getJSONObject("registration"), registration))
-      check(retirement.getString("last_frame_sequence") == "8")
-      check(retirement.getString("last_target_ns") == frames.getJSONObject(7).getJSONObject("expected").getString("target_ns"))
+      ContinuityChecks.retirement(retirement, registration, frames.getJSONObject(7).getJSONObject("expected").getString("target_ns"))
       check(transport["binderDeathObserved"] == true && transport["processExitObserved"] == true && transport["disposed"] == true)
       check(owner.canReplaceAfterExit())
       check(calls == 18 && emissions == 8 && withdrawals.get() == 1)
@@ -124,13 +120,5 @@ class CloudSmoke : Instrumentation() {
       result.putInt("calls", calls); result.putInt("emissions", emissions)
       finish(Activity.RESULT_CANCELED, result)
     }
-  }
-  private fun equalJson(left: Any?, right: Any?): Boolean = when {
-    left is JSONObject && right is JSONObject -> {
-      val keys = left.keys().asSequence().toSet()
-      keys == right.keys().asSequence().toSet() && keys.all { equalJson(left.get(it), right.get(it)) }
-    }
-    left is JSONArray && right is JSONArray -> left.length() == right.length() && (0 until left.length()).all { equalJson(left.get(it), right.get(it)) }
-    else -> left == right
   }
 }

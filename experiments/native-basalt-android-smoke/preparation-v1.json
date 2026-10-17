@@ -1,0 +1,49 @@
+{
+  "Kotlin_stdlib_license_members": [],
+  "child_processes_launched": 0,
+  "compiler_or_Android_or_estimator_executed": false,
+  "cpu": 3,
+  "elapsed_s": 2.235423827980412,
+  "final": {
+    "conservative_bytes": 10913394688,
+    "events": {
+      "high": "0",
+      "low": "0",
+      "max": "101144",
+      "oom": "0",
+      "oom_group_kill": "0",
+      "oom_kill": "0"
+    }
+  },
+  "initial": {
+    "conservative_bytes": 10910441472,
+    "events": {
+      "high": "0",
+      "low": "0",
+      "max": "101144",
+      "oom": "0",
+      "oom_group_kill": "0",
+      "oom_kill": "0"
+    }
+  },
+  "input_bytes": 277491910,
+  "input_entries": 82,
+  "plan_bytes": 35995,
+  "plan_sha256": "46be4d65b68b721df2b341abf1a45c2f48af50c2da61bbce2f738a6adb3421d4",
+  "prepare_stdout": {
+    "input_count": 38,
+    "plan": {
+      "bytes": 35995,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/build-plan-v1.json",
+      "realpath": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/build-plan-v1.json",
+      "sha256": "46be4d65b68b721df2b341abf1a45c2f48af50c2da61bbce2f738a6adb3421d4"
+    },
+    "status": "bound-source-plan-requires-upstream-evidence-review-and-root-lease"
+  },
+  "remaining_lease_s": 42.76457617201959,
+  "schema": "walkthu-native-smoke-child-free-preparation/v1",
+  "status": "passed-plan-binding-only",
+  "unique_input_paths": 82,
+  "virtual_memory_cap_bytes": 268435456,
+  "whole_cap_s": 45
+}
