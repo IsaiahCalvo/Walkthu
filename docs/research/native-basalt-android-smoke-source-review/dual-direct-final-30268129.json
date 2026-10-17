@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-independent-dual-native-APK-source-review/v1",
+  "status": "SOURCE_ACK_PREPARATION_BUILD_ONLY",
+  "reviewed_commit": "302681298a3a52d6a5c9490f04474c3498962d10",
+  "source_chain": [
+    "3dfaeeec",
+    "30268129"
+  ],
+  "checks": [
+    "New org.walkthu.basalt.dualsmoke package retains original ABI1 Service instrumentation and adds separate DirectV2Smoke instrumentation, never production ExtractedElfV2/gate override or fake runtime proof. Production registry unchanged.",
+    "Direct first-load fixes actual c5fe V2 ELF/e8fc Java/runtime/source receipt identities; read-only extracted ELF file and scope checked before/after load. This is extracted-file proof, not mapped-page/package/hardware attestation.",
+    "Actual creation joins process ID/library/model/source context and fresh1/0 registration before submit. Independent input packed-gray hash/target/capture/ordinal/dimensions/stride/context/registration are frozen before each native call.",
+    "Same V2 reader checks original prebackend phase/body hash/context/registration/gray identity/6-affine finite values and exact IDs including zero; pump must retain exact original submit body/digest.",
+    "All8 actual emissions require source/currentconsumed/native context/continuity/generation/observer joins, finite/revision0,1/1 current counts and monotone host receipt/emission. Actual drained last-target/sequence retirement and19JNI/8witness/8emission counts required.",
+    "DirectJNI abort/failure never reenters native close/reset; original raw reply hashes/private journal and failure stage remain separate. Level1 direct result never qualifies Service/Binder/RN/physical accuracy or transport900ms.",
+    "Builder is exact anchored derivation of prior reviewed builder. New V2 native/Java/source-evidence pins and explicit independent static build/admission/notice assertions are added; original ABI1/model/tool/notices identities retain checks.",
+    "Actual APK inspection requires distinct package/two instrumentations/ABI1 Service, all3 native ZIP members and source/notice ZIP hashes. Prepare never treats static build as runtime proof.",
+    "Dual collector preserves two outcomes in one existing900s guest phase, has no new phase reset or fallback, and exact terminal identities/counts. New guest/both raw journal/logcat cleanup binding remains explicitly future."
+  ],
+  "limits": [
+    "No Python/Kotlin controls, preparation/library/tool large hashes, compiler, native load, APK install or emulator/guest by reviewer.15 same-reader Kotlin mutations and7 Python controls are authored, not reviewer execution.",
+    "Existing old guestd97 is HELD for new artifact. New full guest admission, exact both-journal+logcat retention and cleanup bindings are mandatory before actual Android run.",
+    "Standalone direct Level1 may provide genuine future artifact runtime evidence; subsequent production/Service Level2 requires separately reviewed real proof injection, never a fabricated compile constant.",
+    "Original failed guest/build evidence and own-RSS/other unknowns remain historical; no candidate, geometry, carry/heading/default promotion."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt": {
+      "bytes": 12874,
+      "sha256": "3bedeb04130f512195088fdbea6565a52f840d19c9c43ae6e3103629b9dbce62"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/DirectElf.kt": {
+      "bytes": 3596,
+      "sha256": "0fb699071f9079eb48e9f6293eba4583117f427712bba2ba6dfeb25dab96b071"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/V2WitnessChecks.kt": {
+      "bytes": 8855,
+      "sha256": "1379aa326280d95745a626fc28d5ec544ef9a3c89dfe77404a5773fc3a8d18c3"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/derive_builder.py": {
+      "bytes": 5664,
+      "sha256": "b2c5eef1b752c12449d7fb8800f8b63fd3dc168ebd32b3f0e9ee561321f9ff4e"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/build_dual.py": {
+      "bytes": 20787,
+      "sha256": "b3783a1db329db78f95455c3c529d270115ac785e22a01cc2cc587b1c726e591"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py": {
+      "bytes": 6588,
+      "sha256": "fd227b3065525cee522816c9c902a06b3169e2b66f093e0defcc855a5a588a83"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/dual_collector.py": {
+      "bytes": 4328,
+      "sha256": "b6b4482baef7dbbd1fc1ddaa47b3729f45f423188ffa085a2715f02e77d873ed"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/AndroidManifest.xml": {
+      "bytes": 885,
+      "sha256": "e16967f5112361f7520cb869fbb32d085f963a7ffcb98be96bc07f7ca60e1e8e"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/builder-derivation.json": {
+      "bytes": 5243,
+      "sha256": "2b0304e2d821223735f24052e763300b158b59f76a3de71ab16bba0afa03f872"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/source-build-proposal.json": {
+      "bytes": 6256,
+      "sha256": "d479810595bf38bb20428659973e56753977c8ec5d5bff82e29a52e9e6647cd9"
+    },
+    "experiments/native-basalt-android-smoke/v2-direct/test_source_controls.py": {
+      "bytes": 4162,
+      "sha256": "b1cc44f0470ebfee60f544f1d0bca60e2cd0f6c14fec22540fcea3801d5e38b6"
+    }
+  }
+}

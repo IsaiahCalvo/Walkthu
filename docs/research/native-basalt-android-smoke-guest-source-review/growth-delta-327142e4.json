@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-independent-guest-growth-source-delta-review/v1",
+  "status": "SOURCE_ACK_GROWTH_ADMISSION_ONLY",
+  "reviewed_commit": "327142e46ea14ea6bcd71be29995b81d1c57095e",
+  "correction": "Exact660180992-byte copy +4MiBmetadata +256MiBgrowth +128MiBfloor now consistently required by binder, generated admission lower bound, direct runtime initial guard and dynamic actual clone gate. No reserve lowering or zero-extent savings inferred.",
+  "checks": [
+    "Full-growth minimum is1067028480 bytes. Runtime tmp512MiB/workspace128MiB floors remain unchanged.",
+    "Dynamic clone gate uses independently audited actual copy allocation plus same growth/floor, and source postchecks/independent-copy/retention/group guards remain intact.",
+    "Fresh resource admission and all actual output writes remain required; forecast is not a guarantee boot/install fits."
+  ],
+  "limits": [
+    "Source-only selected small byte review; no controls/disk/SDK bodies, copies or guest executed by reviewer.",
+    "Old d97/ABI1 binding does not admit new dual APK. New artifact/dual journals/logcat/cleanup binding still mandatory."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-android-smoke/guest/bind.py": {
+      "bytes": 6903,
+      "sha256": "16fc8ac6c19ee113763fe2032783d89efcf10325aca179af4d0510d7ff713571"
+    },
+    "experiments/native-basalt-android-smoke/guest/prepare_workspace_runtime.py": {
+      "bytes": 16573,
+      "sha256": "819a0bdfe89b19e73375da4f506428c822ce4fa01fbd4439b3d6fb9505b4295c"
+    },
+    "experiments/native-basalt-android-smoke/guest/guest_controls.py": {
+      "bytes": 13599,
+      "sha256": "1aa41f37963027fae5939600db47715414a5191f54182fddc0e32885d842dc69"
+    }
+  }
+}
