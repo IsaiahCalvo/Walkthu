@@ -1,3 +1,4 @@
+const { createLocalFeaturePort } = require('./local-feature-port');
 const WIDTH = 160, HEIGHT = 120, INTERVAL_MS = 125, SUMMARY_MS = 1000;
 let nextEpoch = 0;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
@@ -44,32 +45,39 @@ function createPixelRenderer(gl, cameraTexture) {
   } catch (error) { dispose(); throw error; }
 }
 
-/** No pixel arrays or feature coordinates leave this controller's summary boundary. */
+/** The recording summary never contains pixels/features. An explicitly injected
+ * local sink may receive bounded volatile software observations before summary. */
 function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroyCameraTextureAsync,
-  Tracker, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
+  Tracker, ObservationAdapter, onLocalFeatures, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
   schedule = (callback, delay) => setTimeout(callback, delay), cancel = timer => clearTimeout(timer) }) {
   if (typeof sessionKey !== 'string' || !sessionKey.trim() || typeof Tracker !== 'function') throw TypeError('Explicit camera session and tracker required');
   const epoch = `${sessionKey}:camera-observation-${++nextEpoch}`;
   const tracker = new Tracker();
   let disposed = false, started = false, texture = null, renderer = null, timer = null;
-  let ordinal = 0, lastSummary = -Infinity;
+  let ordinal = 0, lastSummary = -Infinity, ticking = false, localFeatures = null;
+  if (typeof onLocalFeatures === 'function') {
+    try { localFeatures = createLocalFeaturePort({ epoch, ObservationAdapter, onFeatures: onLocalFeatures }); } catch { /* Optional consumer failure cannot stop observation recording. */ }
+  }
   let statesSinceSummary = { unknown: 0, seeded: 0, tracked: 0 };
   const releaseTexture = value => { try { Promise.resolve(destroyCameraTextureAsync(value)).catch(() => {}); } catch {} };
   function dispose() {
     if (disposed) return;
-    disposed = true;
+    disposed = true; localFeatures?.close();
     if (timer !== null) cancel(timer); timer = null;
     renderer?.dispose(); renderer = null; tracker.reset();
     if (texture !== null) releaseTexture(texture); texture = null;
   }
   function fail(reason) { dispose(); onFailure(reason); }
   function tick() {
-    timer = null;
-    if (disposed) return;
-    const before = nowPerformance();
+    if (disposed || ticking) return;
+    timer = null; ticking = true;
     try {
+      const before = nowPerformance();
+      if (disposed) return;
       if (!finite(before)) throw Error('invalid-receipt-clock');
-      const pixels = renderer.read(), after = nowPerformance(), receivedSessionMs = nowSessionMs();
+      const pixels = renderer.read(); if (disposed) return;
+      const after = nowPerformance(); if (disposed) return;
+      const receivedSessionMs = nowSessionMs(); if (disposed) return;
       if (!finite(after) || after < before || !finite(receivedSessionMs) || receivedSessionMs < 0) throw Error('invalid-receipt-clock');
       const sequence = ordinal++;
       const receiptClock = { id: 'expo-js-performance', epoch, value: after, unit: 'ms', semantics: 'receipt-only',
@@ -78,6 +86,11 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
         frameId: `${epoch}:gl-output-pixel-frame`, epoch, imageTransformId: 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down',
         callbackFrameId: `${epoch}:read-attempt-${sequence}`, callbackSequence: sequence,
         nativeFrameId: null, receiptClock, captureClock: null, presentationClock: null, mediaClock: null });
+      if (disposed) return;
+      localFeatures?.deliver(feature, { readOrdinal: sequence, imageFrameId: `${epoch}:gl-output-pixel-frame`,
+        pixelTransformId: 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down',
+        width: WIDTH, height: HEIGHT, beforeMs: before, afterMs: after });
+      if (disposed) return;
       if (Object.prototype.hasOwnProperty.call(statesSinceSummary, feature.state)) statesSinceSummary[feature.state]++;
       if (after - lastSummary >= SUMMARY_MS) {
         lastSummary = after;
@@ -93,8 +106,13 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
           intrinsics: null, extrinsics: null, acquisitionQualification: 'unknown', metricPose: null, walkingHeadingRad: null });
         statesSinceSummary = { unknown: 0, seeded: 0, tracked: 0 };
       }
-      if (!disposed) timer = schedule(tick, Math.max(0, INTERVAL_MS - (nowPerformance() - before)));
-    } catch { fail('camera-readback-or-frontend-failed'); }
+      if (!disposed) {
+        const elapsed = nowPerformance() - before; if (disposed) return;
+        const pending = schedule(tick, Math.max(0, INTERVAL_MS - elapsed));
+        if (disposed) cancel(pending); else timer = pending;
+      }
+    } catch { if (!disposed) fail('camera-readback-or-frontend-failed'); }
+    finally { ticking = false; }
   }
   return { dispose, async start() {
     if (started || disposed) return false;
@@ -105,8 +123,10 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
       if (value == null) throw Error('missing-camera-texture');
       texture = value;
       renderer = createPixelRenderer(gl, texture);
-      timer = schedule(tick, 0);
-      return true;
+      if (disposed) { renderer.dispose(); renderer = null; return false; }
+      const pending = schedule(tick, 0);
+      if (disposed) { cancel(pending); return false; }
+      timer = pending; return true;
     } catch { if (!disposed) fail('camera-texture-unavailable'); return false; }
   } };
 }

@@ -3,11 +3,12 @@ import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native
 import { Camera, CameraView } from 'expo-camera';
 import { GLView } from 'expo-gl';
 import { VisualFeatureTracker } from '@walkthu/visual-features/tracker.js';
+import { FeatureObservationAdapter } from '@walkthu/visual-features/feature-observations.js';
 import { CameraModeGate, createCameraObservationPipeline } from './pipeline';
 import { createCameraSessionCallbacks } from './session-callbacks';
 import { cameraModeStatus } from './status';
 
-function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure }) {
+function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocalFeatures }) {
   const camera = useRef(null), surface = useRef(null), pipeline = useRef(null), lifetime = useRef(null);
   const [ready, setReady] = useState(false), [context, setContext] = useState(null);
   const callbacks = useRef({ nowSessionMs, onSummary, onFailure });
@@ -29,10 +30,12 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure }) {
       createCameraTextureAsync: () => view.createCameraTextureAsync(source),
       destroyCameraTextureAsync: texture => view.destroyObjectAsync(texture),
       nowPerformance: () => performance.now(), nowSessionMs: () => callbacks.current.nowSessionMs(),
-      onSummary: guarded.onSummary, onFailure: guarded.onFailure });
+      onSummary: guarded.onSummary, onFailure: guarded.onFailure,
+      ...(typeof onLocalFeatures === 'function' ? { ObservationAdapter: FeatureObservationAdapter,
+        onLocalFeatures: value => { if (pipeline.current === current) return onLocalFeatures(value); } } : {}) });
     pipeline.current = current; void current.start();
     return () => { current.dispose(); if (pipeline.current === current) pipeline.current = null; };
-  }, [ready, context, sessionKey]);
+  }, [ready, context, sessionKey, onLocalFeatures]);
   return <View style={styles.preview}>
     <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" mute
       onCameraReady={guarded.onReady} onMountError={() => guarded.onFailure('camera-preview-unavailable')} />
@@ -41,7 +44,7 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure }) {
 }
 
 /** Camera stays off unless explicitly enabled during an existing foreground test. */
-export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, onStatus, requestOnMount = false }) {
+export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, onStatus, onLocalFeatures, requestOnMount = false }) {
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [mode, setMode] = useState({ enabled: false, pending: false, reason: 'off' });
   const [summary, setSummary] = useState(null);
@@ -67,7 +70,7 @@ export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={mode.enabled ? 'Turn optional camera off' : 'Turn optional camera on'}
         disabled={!running || !foreground || mode.pending} onPress={() => mode.enabled ? gate.current.disable() : gate.current.enable()}
         style={styles.toggle}><Text style={styles.action}>{mode.pending ? 'Checking…' : enabled ? 'Turn off' : 'Turn on'}</Text></TouchableOpacity></View>
-    {enabled && <CameraSession sessionKey={sessionKey} nowSessionMs={nowSessionMs}
+    {enabled && <CameraSession sessionKey={sessionKey} nowSessionMs={nowSessionMs} onLocalFeatures={onLocalFeatures}
       onFailure={reason => gate.current.disable(reason)} onSummary={next => { setSummary(next); onSummary(next); }} />}
     {enabled && summary && <Text style={styles.detail}>{summary.state} · {summary.quality.retained} tracks</Text>}
     {!enabled && ['camera-denied', 'camera-unavailable', 'camera-preview-unavailable', 'camera-texture-unavailable', 'camera-readback-or-frontend-failed'].includes(mode.reason) &&

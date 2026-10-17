@@ -7,10 +7,11 @@ const { createHash } = require('node:crypto');
 const { createCameraObservationPipeline, createPixelRenderer, CameraModeGate, CAMERA_OBSERVATION_CONFIG } = require('./pipeline');
 const { createCameraSessionCallbacks } = require('./session-callbacks');
 const { buildCameraStatus, createCameraStatusDispatcher, cameraModeStatus } = require('./status');
-let VisualFeatureTracker;
+let VisualFeatureTracker, FeatureObservationAdapter;
 test.before(async () => {
   const base = process.env.WALKTHU_VISUAL_FEATURES_PATH || path.resolve(__dirname, '../../visual-features');
   ({ VisualFeatureTracker } = await import(pathToFileURL(path.join(base, 'tracker.js')).href));
+  ({ FeatureObservationAdapter } = await import(pathToFileURL(path.join(base, 'feature-observations.js')).href));
 });
 function deferred() { let resolve; const promise = new Promise(yes => { resolve = yes; }); return { promise, resolve }; }
 function fixture(options = {}) {
@@ -42,7 +43,7 @@ function fixture(options = {}) {
     }
     frameIndex++; time += 2;
   };
-  const make = overrides => createCameraObservationPipeline({ gl, Tracker: VisualFeatureTracker, sessionKey: 'authored-session',
+  const make = overrides => createCameraObservationPipeline({ gl, Tracker: VisualFeatureTracker, ObservationAdapter: FeatureObservationAdapter, sessionKey: 'authored-session',
     createCameraTextureAsync: async () => ({ id: 'native-camera-texture' }), destroyCameraTextureAsync: async texture => released.push(texture),
     nowPerformance: () => time, nowSessionMs: () => time - 100, onSummary: summary => summaries.push(summary), onFailure: reason => failures.push(reason),
     schedule: (fn, delay) => { const id = ++handle; timers.set(id, { fn, delay }); return id; }, cancel: id => timers.delete(id), ...overrides });
@@ -225,4 +226,45 @@ test('missing/malformed permission result is unavailable rather than invented pe
     gate.setActive(true); await gate.enable(); assert.equal(gate.state.enabled, false);
     assert.equal(gate.state.reason, 'camera-unavailable'); gate.dispose();
   }
+});
+
+
+test('optional real-adapter DTOs arrive for every read before unchanged summaries', async () => {
+  const f = fixture(), values = [], order = [], pipeline = f.make({ onLocalFeatures(value) { values.push(value); order.push(`local:${value.readOrdinal}`); }, onSummary(value) { order.push(`summary:${value.callbackSequence}`); f.summaries.push(value); } });
+  await pipeline.start(); for (let i = 0; i < 12; i++) f.next();
+  assert.equal(values.length, 12); assert.deepEqual(values.map(v => v.readOrdinal), Array.from({ length: 12 }, (_, i) => i)); assert.deepEqual(order.slice(0, 2), ['local:0', 'summary:0']);
+  assert.equal(values[0].state, 'seeded'); assert.deepEqual(values[0].features, []);
+  const observed = values.filter(v => v.state === 'observed'); assert.ok(observed.length > 1);
+  assert.ok(observed.every(v => v.features.length <= 80 && v.features.every(p => Number.isSafeInteger(p.id) && p.id >= 1)));
+  assert.ok(observed[1].features.some(p => observed[0].features.some(previous => previous.id === p.id)));
+  for (const value of values) { assert.ok(Object.isFrozen(value) && Object.isFrozen(value.features)); assert.equal(value.captureTimestamp, null); assert.equal(value.nativeFrameId, null); assert.equal(value.receiptClock.id, 'expo-js-performance'); assert.equal(value.receiptClock.semantics, 'receipt-only'); assert.ok(value.receiptClock.afterMs >= value.receiptClock.beforeMs); assert.ok(!('data' in value) && !('pixels' in value)); }
+  for (const summary of f.summaries) assert.ok(!('features' in summary) && !('tracks' in summary) && !('data' in summary));
+  pipeline.dispose();
+});
+test('default observation recording does not construct or expose a local feature consumer', async () => {
+  let constructions = 0; class ForbiddenAdapter { constructor() { constructions++; throw Error('must-not-construct'); } }
+  const f = fixture(), pipeline = f.make({ ObservationAdapter: ForbiddenAdapter }); await pipeline.start(); for (let i = 0; i < 9; i++) f.next();
+  assert.equal(constructions, 0); assert.equal(f.summaries.length, 2); assert.equal(f.failures.length, 0);
+  assert.ok(f.summaries.every(value => !('features' in value) && !('observations' in value) && !('tracks' in value))); pipeline.dispose();
+});
+test('throwing local sink retires itself while ordinary observations continue', async () => {
+  const f = fixture(); let calls = 0; const pipeline = f.make({ onLocalFeatures() { calls++; throw Error('authored-local-consumer'); } }); await pipeline.start(); for (let i = 0; i < 9; i++) f.next();
+  assert.equal(calls, 1); assert.equal(f.readCount(), 9); assert.equal(f.summaries.length, 2); assert.deepEqual(f.failures, []); pipeline.dispose();
+});
+test('local callback disposal suppresses same-read summary scheduling and retained reads', async () => {
+  const f = fixture(); let calls = 0, pipeline; pipeline = f.make({ onLocalFeatures() { calls++; pipeline.dispose(); } }); await pipeline.start(); const retained = f.timers.values().next().value.fn; f.next(); retained();
+  assert.equal(calls, 1); assert.equal(f.readCount(), 1); assert.equal(f.summaries.length, 0); assert.equal(f.timers.size, 0); assert.equal(f.released.length, 1); assert.deepEqual(f.failures, []);
+});
+test('reentrant read from local callback has no second read or queued delivery', async () => {
+  const f = fixture(); let retained, calls = 0; const pipeline = f.make({ onLocalFeatures() { calls++; retained(); } }); await pipeline.start(); retained = f.timers.values().next().value.fn; f.next();
+  assert.equal(calls, 1); assert.equal(f.readCount(), 1); assert.equal(f.summaries.length, 1); assert.equal(f.timers.size, 1); pipeline.dispose();
+});
+test('retired pipeline cannot deliver into a new owner epoch', async () => {
+  const old = fixture(), current = fixture(), before = [], after = [], first = old.make({ onLocalFeatures(value) { before.push(value); } }), second = current.make({ onLocalFeatures(value) { after.push(value); } });
+  await first.start(); const retained = old.timers.values().next().value.fn; old.next(); first.dispose(); await second.start(); retained(); current.next();
+  assert.equal(before.length, 1); assert.equal(after.length, 1); assert.notEqual(before[0].epoch, after[0].epoch); assert.equal(after[0].readOrdinal, 0); second.dispose();
+});
+test('disposal inside tracker acceptance or post-summary clock stops later delivery', async () => {
+  { const f = fixture(); let pipeline, delivered = 0; class Tracker { reset() {} accept() { pipeline.dispose(); return {}; } } pipeline = f.make({ Tracker, onLocalFeatures() { delivered++; } }); await pipeline.start(); f.next(); assert.equal(delivered, 0); assert.equal(f.summaries.length, 0); assert.equal(f.timers.size, 0); }
+  { const f = fixture(); let pipeline, clock = 0; pipeline = f.make({ nowPerformance() { clock++; if (clock === 3) pipeline.dispose(); return 100 + clock; } }); await pipeline.start(); f.next(); assert.equal(f.summaries.length, 1); assert.equal(f.timers.size, 0); }
 });

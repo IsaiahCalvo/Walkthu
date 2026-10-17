@@ -1,0 +1,61 @@
+{
+  "schema": "walkthu-go-local-feature-source/v1",
+  "status": "source-only-unexecuted",
+  "protocol": "walkthu-go-local-feature-read/v1",
+  "edited_or_added": [
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "bytes": 11050,
+      "sha256": "e75f2672d40858268e6b40b7e0f9c02b1bf9c92af39b248882c40c642a6efe68"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+      "bytes": 23425,
+      "sha256": "7bc5025dd782987d18c0c6019384a7ef9786643929a5f59732d28ffb213bfdb6"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+      "bytes": 6220,
+      "sha256": "8fad635551c2ef0631882a11f5e3d3f9f85fc979b7c78a2ccbd960c29655cb7e"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "bytes": 6018,
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+      "bytes": 5310,
+      "sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9"
+    }
+  ],
+  "canonical_sources_unchanged": [
+    {
+      "path": "experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "scope": "existing canonical licensed source, imported unchanged"
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "scope": "existing canonical licensed source, imported unchanged"
+    }
+  ],
+  "declared_controls": {
+    "existing_pipeline": 18,
+    "new_pipeline": 7,
+    "new_port": 8,
+    "future_total": 33
+  },
+  "source_only_limits": {
+    "features": 80,
+    "dto_utf8_bytes": 16384,
+    "one_synchronous_consumer": true,
+    "await_or_queue": false
+  },
+  "default_app_or_package_scripts_changed": false,
+  "recording_or_network_schema_changed": false,
+  "tests_or_node_or_compiler_executed": false
+}
