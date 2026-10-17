@@ -1,0 +1,12 @@
+{
+  "status": "source-freeze-failed-before-controls",
+  "reason": "full pin dictionary equality compared a newly generated realpath key with historical metadata pin lacking realpath",
+  "declaredKeys": [
+    "path",
+    "bytes",
+    "sha256"
+  ],
+  "bytesAndShaStillExact": true,
+  "rawDataBodiesOpened": false,
+  "controlsTypesBundleOrNumericalExecuted": false
+}

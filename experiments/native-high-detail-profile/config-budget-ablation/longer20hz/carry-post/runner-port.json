@@ -1,0 +1,52 @@
+{
+  "source": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/stage.py",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/stage.py",
+    "bytes": 11683,
+    "sha256": "afbe023b0526b6d6da75ecbf8cb3e461b6683485c98809f41e1f09b2e20365ca"
+  },
+  "derived": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py",
+    "bytes": 11374,
+    "sha256": "61377fa2666352a6f63e666984a7c3b69f4686b302c01cda9ce1dab7d0153f71"
+  },
+  "replacements": [
+    [
+      "from process_scope import census,groups,groups_safe",
+      "sys.path.append(str(H.parent/'v2-post'))\nfrom process_scope import census,groups,groups_safe"
+    ],
+    [
+      "   command('ownership-controls',[plan['tools']['python']['path'],'-B',str(H/'process_scope_test.py'),'-v'],10)\n   text=(out/'ownership-controls.txt').read_text()\n   if not re.search(r'Ran 8 tests\\b',text)or not text.rstrip().endswith('OK'):raise ValueError('exact8-ownership-controls')\n   r['ownershipAuthoredCounts']={'tests':8,'pass':8,'fail':0}\n",
+      ""
+    ],
+    [
+      "longer-v2-bounded-stage/v1",
+      "longer-carry-bounded-stage/v1"
+    ],
+    [
+      "('longer-v2-'",
+      "('longer-carry-'"
+    ],
+    [
+      "LONGER_V2_SOURCE_ROOT",
+      "CARRY_POST_SOURCE_ROOT"
+    ],
+    [
+      "counts!={'tests':16,'pass':16,'fail':0}",
+      "counts!={'tests':8,'pass':8,'fail':0}"
+    ],
+    [
+      "exact16-authored-controls",
+      "exact8-carry-adapter-controls"
+    ],
+    [
+      "COMPLETED-POST-ONLY-NO-APP-PROMOTION",
+      "COMPLETED-CARRY-POST-ONLY"
+    ]
+  ],
+  "deletedBlockReinsertAfter": "  if a.action=='controls':\n",
+  "exactReverseReconstruction": true,
+  "sameFiniteResourceOwnershipGuard": true,
+  "unchangedPythonOwnershipControlsPreviously8Passed": true
+}

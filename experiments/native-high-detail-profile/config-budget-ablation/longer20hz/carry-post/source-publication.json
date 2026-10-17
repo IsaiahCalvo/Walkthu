@@ -1,0 +1,67 @@
+{
+  "schema": "longer20Hz-carry-post-source-publication/v1",
+  "status": "SOURCE-ONLY-ALL-EXECUTION-HELD",
+  "plan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/plan.json",
+    "bytes": 122332,
+    "sha256": "7a57292546a4615b2cd7d4f2deffe5b5b977ce9d721a843ee077fb43caf6ba71"
+  },
+  "protocol": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
+    "bytes": 5061,
+    "sha256": "ec179ae2590616deabcdd1d85d56a6503d29e216809e6c9a332209104d649d21"
+  },
+  "sourceDerivedObserverHooks": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/derivation.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/derivation.json",
+    "bytes": 9033,
+    "sha256": "78835405ba162e6a36dbe1e29caaaa7dc4e52f37acf0700e21d31daeb4cfc3b6"
+  },
+  "boundedRunnerPort": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
+    "bytes": 2151,
+    "sha256": "2c967ef05956c5c08af6800b94c56536306d31e15dbb376b347d606042d5f8f3"
+  },
+  "sourceMetadataToolPins": 307,
+  "opaqueRawPins": 7,
+  "numericPublicRowBodiesOpenedByCarryLane": false,
+  "controlsTypesBundleNumerical": "UNRUN-awaiting root resource lease",
+  "newAuthoredAdapterControls": 8,
+  "prior15StdlibAnd21ProductionTestsNotRepeated": true,
+  "priorProofSource": "35ef6ac0",
+  "actualSourceBoundary": "helper identifiers/providerVersion max256 versus unbounded engine nonempty ID; unchanged research shape preserved",
+  "companionVersion": "exact actual OriginalFlow-generic-observed-reactor: plus whole artifact SHA",
+  "noOwnerScopeTruncationOrHashSubstitute": true,
+  "fullIndependentCreationContextAndPerRowScopeRequired": true,
+  "originalEngineFixRecordsAndProjectionEqualRequired": true,
+  "defaultHelperAndRegistrationGatesUnchanged": true,
+  "policyEstimatorGTWasmAppAndDefaultsUnchanged": true,
+  "scope": "conditional device/provider translation-to-viewer only; phone yaw/body/walking/covariance/accuracy unknown",
+  "expectedCounts": {
+    "decodedRows": 906,
+    "policySamples": 1812,
+    "carryQueries": 32616,
+    "engineRecordsPreserved": 32616,
+    "carryPrefixRecords": 14508,
+    "rawPrefixRecords": 705
+  },
+  "firstSourceFreezeFailurePreserved": {
+    "script": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-preparation/initial-freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-preparation/initial-freeze.py",
+      "bytes": 4377,
+      "sha256": "7e699621c6fe39c318d7ad3adfed71b115747812abaab5fe922196fd4a58e650"
+    },
+    "receipt": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-preparation/initial-freeze-failure.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-preparation/initial-freeze-failure.json",
+      "bytes": 364,
+      "sha256": "7943687f85f10b249d438f861d86e4e3667e2fb673ee238da4cfde667dab8756"
+    },
+    "cause": "historical metadata pin omitted realpath; all declared bytes/hashes matched; new prospective freeze checks every declared field and additionally binds actual realpath"
+  },
+  "futureNumericalLease": "REQUIRED; no result or availability preclaimed"
+}
