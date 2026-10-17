@@ -19,3 +19,9 @@ Proposed post-gate layout: fresh source and immutable internal dependency hardli
 
 
 Latest source-only handoffce123d66 labels `currentSource` with the ingress-read request domain and `planFixedSource` with the numerical-delivery domain. H7 records those labels and exports domain counts; it never treats their sequence values as interchangeable after skipped empty measurements. All16 owner numerical controls remain unrun during the full-gate hold; this is still not a frozen execution plan.
+
+
+Independent source review corrected qualification classification: three captured anchors are reported separately from actual accepted conditional registration. The third reply must explicitly report `conditional-registration`; a three-fix degeneracy remains numerical NEGATIVE with the original source reason. Each continuous fix records its requested stage and actual dispatch stage, including no-dispatch/unknown/crossed-window outcomes; crossings never restart or tune the trajectory and never establish that requested windows were honored. Confirmation replies join by both Worker and request ID, scoped to the current picker attempt. Same-ingress-epoch/later-ordinal future projection remains required. These corrections are source only, with classification controls still pending a fresh lease.
+
+
+Registration classification retains unknown evidence: the engine's present `unknown` status means `not-accepted`, preserving its reason without claiming hard rejection. Missing/invalid status stays `UNKNOWN` even when generic parent reason text exists. The current engine has no explicit hard-rejection status, so that field remains null unless accepted registration establishes false. Only explicit `conditional-registration` may proceed to projection. The missing-status/generic-reason case is added to pending authored controls; nothing ran.

@@ -48,14 +48,14 @@ async function point(page,t=null){return page.locator('[data-page-key="fixture-p
 async function initialFix(page){await expand(page);await page.getByRole('button',{name:'I am here',exact:true}).click();await page.getByTestId('physical-location-picker').waitFor();const p=await point(page);await page.mouse.click(p.x,p.y);await page.getByTestId('physical-location-picker').waitFor({state:'detached'});return p;}
 async function start(page){await expand(page);const check=page.getByRole('button',{name:'Check camera + motion',exact:true});if(!await check.isVisible()){await page.getByRole('button',{name:'Camera motion',exact:true}).click();await page.getByText('Camera motion is unavailable on this browser.',{exact:true}).waitFor();await check.waitFor();}await check.click();return current(page);}
 async function move(page,t,phase,duration=1500){await page.evaluate(({t,phase,duration})=>window.__browserGaugeQA.move(t,.035,duration,phase),{t,phase,duration});}
-async function realFix(page,t,index,moving=false){await page.getByRole('button',{name:'I am here',exact:true}).click();await page.getByTestId('physical-location-picker').waitFor();const p=moving?null:await point(page,t);
+async function realFix(page,t,index,moving=false){const rowStart=await page.evaluate(()=>window.__browserGaugeQA.rows.length);await page.getByRole('button',{name:'I am here',exact:true}).click();await page.getByTestId('physical-location-picker').waitFor();const p=moving?null:await point(page,t);
  const result=moving?await page.evaluate(()=>window.__browserGaugeQA.armMovingFix()):await page.evaluate(({x,y})=>window.__browserGaugeQA.armFix(x,y),p);
  if(!result.dispatched&&result.reason!=='no-genuine-current-worker-pose-within3s')throw Error('authored fixture/control failure: '+result.reason);
  if(result.dispatched)await page.getByTestId('physical-location-picker').waitFor({state:'detached'});
  else await page.getByRole('button',{name:'Cancel selection',exact:true}).click();
  await page.waitForTimeout(250);
- const q=await trace(page),requests=q.rows.filter(x=>x.direction==='request'&&x.op==='confirm'),responses=q.rows.filter(x=>x.direction==='response');
- const sent=requests.at(-1),reply=sent?responses.find(x=>x.id===sent.id):null;
+ const q=await trace(page),requests=q.rows.slice(rowStart).filter(x=>x.direction==='request'&&x.op==='confirm'),responses=q.rows.filter(x=>x.direction==='response');
+ const sent=requests.at(-1),reply=sent?responses.find(x=>x.worker===sent.worker&&x.id===sent.id):null;
  return{index,dispatch:result,actualRequest:sent??null,actualReply:reply??null};
 }
 async function stop(page){await expand(page);const state=await last(page);await page.getByRole('button',{name:'Pause',exact:true}).click();if(state)await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,state.worker.index);await page.getByRole('button',{name:'Resume',exact:true}).waitFor();return state?.worker.index??null;}
@@ -101,7 +101,11 @@ async function one(browser,spec){
    await page.evaluate(()=>window.__browserGaugeQA.beginContinuousPath());
    for(const[index,stage]of[[1,'fix-A'],[2,'fix-B'],[3,'fix-C']]){
     const observedWindow=await page.evaluate(stage=>window.__browserGaugeQA.waitForStage(stage,1500),stage);
-    const fix=await realFix(page,null,index,true);fix.requestedStage=stage;fix.observedWindow=observedWindow;fixes.push(fix);
+    const fix=await realFix(page,null,index,true);fix.requestedStage=stage;fix.observedWindow=observedWindow;
+    fix.actualDispatchStage=fix.dispatch.authoredUserFix?.authoredPhase??null;
+    fix.dispatchStageMatchesRequest=fix.dispatch.dispatched&&fix.actualDispatchStage!==null?fix.actualDispatchStage===stage:null;
+    fix.stageWindowOutcome=!fix.dispatch.dispatched?'no-dispatch':fix.actualDispatchStage===null?'UNKNOWN':fix.dispatchStageMatchesRequest?'requested-stage':'crossed-stage';
+    fixes.push(fix);
    }
   }else{
    // Preserved V6 endpoint-held control, including its genuine negative window.
@@ -111,9 +115,24 @@ async function one(browser,spec){
    }
   }
   result.actualFixes=fixes;
-  const registered=fixes.length===3&&fixes.every(x=>x.actualReply?.planState?.anchorCount===x.index);
-  result.registrationExercised=registered;
-  if(registered){
+  const threeFixesCaptured=fixes.length===3&&fixes.every(x=>x.dispatch.dispatched&&x.actualReply?.planState?.anchorCount===x.index);
+  const thirdReply=fixes.length===3?fixes[2].actualReply:null,thirdPlan=thirdReply?.planState;
+  const rawRegistrationStatus=thirdPlan?.registrationStatus;
+  const registrationStatus=['conditional-registration','unknown'].includes(rawRegistrationStatus)?rawRegistrationStatus:null;
+  const registrationReason=typeof thirdPlan?.reason==='string'?thirdPlan.reason:typeof thirdReply?.reason==='string'?thirdReply.reason:null;
+  const registrationAccepted=threeFixesCaptured&&registrationStatus==='conditional-registration';
+  result.threeFixesCaptured=threeFixesCaptured;result.registrationAttempted=threeFixesCaptured;
+  result.registrationAccepted=registrationAccepted;
+  // The current engine exposes no explicit hard-rejection status. A generic
+  // parent/plan reason cannot manufacture one from missing/unknown evidence.
+  result.registrationRejected=registrationAccepted?false:null;
+  result.registrationNotAccepted=threeFixesCaptured?(registrationStatus==='unknown'?true:registrationStatus==='conditional-registration'?false:null):null;
+  result.registrationStatus=registrationStatus;result.registrationReason=registrationReason;
+  result.registrationOutcome=!threeFixesCaptured?'not-enough-current-fixes':registrationAccepted?'accepted':registrationStatus==='unknown'?'not-accepted':'UNKNOWN';
+  result.registrationExercised=registrationAccepted;
+  result.requestedStageWindowsHonored=spec.motion==='continuous'?fixes.length===3&&fixes.every(x=>x.dispatchStageMatchesRequest===true):null;
+  result.crossedStageWindowCount=spec.motion==='continuous'?fixes.filter(x=>x.stageWindowOutcome==='crossed-stage').length:null;
+  if(registrationAccepted){
    const lastConfirmedOrdinal=fixes.at(-1).actualRequest.sourceRef.sourceReadOrdinal,lastConfirmedEpoch=fixes.at(-1).actualRequest.sourceRef.epoch;
    if(spec.motion==='continuous')await page.evaluate(()=>window.__browserGaugeQA.waitForStage('future',500));
    else await move(page,[.5,.14,.03],'future-projection',1000);
@@ -122,7 +141,7 @@ async function one(browser,spec){
    await page.screenshot({path:path.join(output,spec.name+'-actual-projection.png')});
   }else{
    result.projectionExercised=false;
-   result.availability='NEGATIVE: three genuine current Worker-owned fixes unavailable; integration PASS must not become numerical PASS';
+   result.availability=threeFixesCaptured?'NEGATIVE: three fixes captured but actual conditional registration was not accepted; see original third-reply reason':'NEGATIVE: three genuine current Worker-owned fixes unavailable; integration PASS must not become numerical PASS';
   }
   const location=page.getByRole('button',{name:/^Location(?:\s|$)/});result.controlLatencyMs=[];
   for(let i=0;i<2;i++){const before=performance.now(),expected=await location.getAttribute('aria-expanded')==='true'?'false':'true';await location.click();assert.equal(await location.getAttribute('aria-expanded'),expected);const ms=performance.now()-before;result.controlLatencyMs.push(ms);assert(ms<1000,'actual control response under1s during tracking');}

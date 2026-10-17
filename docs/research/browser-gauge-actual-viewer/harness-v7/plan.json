@@ -45,8 +45,10 @@
     "Wait for default full gate and its heavy lease to finish; obtain fresh root resource admission.",
     "Integrate only the source owner's final passing revision into a NEW isolated qualifier root; preserve all old sources/caches/artifacts and stable phone lab/QR.",
     "Review final safe diagnostic and ingress-admission fields. Run meaningful aggregate controls for missing fields, context changes, sticky-loss0PnP versus consumed-loss1PnP, and no raw coordinate export under a separate approved small lease.",
+    "Add classification controls before runtime:3 captured fixes with degenerate/unknown registration cannot become accepted; late actual dispatch phase must expose requested-stage crossing; identical request IDs in different workers and negative attempts cannot borrow an earlier confirmation. Controls are planned only, not executed during full-gate hold.",
     "Run source syntax checks only after a fresh check lease. Then freeze exact application/product tree, generated authored host, original/config-only cachefalse delta, all dependency body/stat/aliases, runtime/browser tool bodies and harness sources.",
-    "Run actual default Turbopack, actual camera frontend and genuine emitted Worker, retaining H6 license/unknown-authority/network/control/lifecycle/cleanup guards and original geometry/source/receipt policies."
+    "Run actual default Turbopack, actual camera frontend and genuine emitted Worker, retaining H6 license/unknown-authority/network/control/lifecycle/cleanup guards and original geometry/source/receipt policies.",
+    "Planned authored classification control:3 captured anchors plus missing/invalid registrationStatus and a nonnull generic reason must yield UNKNOWN, never hard rejection/acceptance. A present actual engine status unknown preserves reason with outcome not-accepted; explicit conditional-registration is the only accepted case. No control executed during hold."
   ],
   "proposed_runtime_envelope": {
     "status": "PROPOSED_REQUIRES_FRESH_ROOT_GO",
@@ -132,5 +134,13 @@
       8832
     ],
     "measurement_scope": "Per-command ru_maxrss samples, source editing only;32MiB address-space bound enforced on successful system-Python/Git commands, not a continuous whole-tool process-tree attestation."
+  },
+  "classification_review": {
+    "source_only": "Parent independent review corrections; no runtime or checks executed.",
+    "three_fixes": "threeFixesCaptured requires3 dispatched genuine confirmations with actual anchorCount1/2/3. It does not mean accepted registration.",
+    "registration": "registrationAccepted additionally requires the actual third reply status conditional-registration. Actual engine status unknown means not-accepted with its original reason, not hard rejection. Missing/invalid status remains UNKNOWN even if generic parent reason text exists; current engine exposes no explicit hard-rejection status. Projection is entered only on explicit accepted registration.",
+    "stage_windows": "Each continuous fix retains requestedStage, actual dispatch authoredUserFix.authoredPhase, match/unknown/no-dispatch/crossed-stage outcome. A crossing is preserved without trajectory restart or tuning; accepted registration must not be presented as proof that the requested stage windows were honored.",
+    "response_join": "Only confirm requests created after this picker attempt are eligible; replies join by both Worker index and request ID. A negative attempt cannot reuse a previous confirmation.",
+    "future_projection": "Still requires accepted registration and a later ordinal in the same original ingress epoch, with matching Worker/request future-stage record."
   }
 }
