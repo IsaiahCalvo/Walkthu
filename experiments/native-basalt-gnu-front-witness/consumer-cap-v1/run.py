@@ -59,6 +59,12 @@ def worker(a,p):
  except BaseException as e:r.update(status='failed',error_type=type(e).__name__,error=str(e)[:350])
  save();print(json.dumps({'receipt':str(out/'worker.json'),'sha256':identity(out/'worker.json')['sha256']}),flush=True);return r['child_exit']
 
+def clean_compiler_environment():
+ keys=['NODE_OPTIONS','NODE_PATH','PYTHONPATH','PYTHONHOME','LD_PRELOAD','LD_LIBRARY_PATH','TMPDIR','CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','COMPILER_PATH','GCC_EXEC_PREFIX','GCC_SPECS']
+ removed=[k for k in keys if k in os.environ]
+ for k in keys:os.environ.pop(k,None)
+ return removed
+
 def main():
  q=argparse.ArgumentParser();q.add_argument('--execute',action='store_true');q.add_argument('--plan',required=True);q.add_argument('--sha256',required=True);q.add_argument('--other-growth-bytes',type=int,required=True);q.add_argument('--reserve-basis',required=True);q.add_argument('--worker',action='store_true');a=q.parse_args()
  if not a.execute or a.other_growth_bytes<0 or not 1<=len(a.reserve_basis)<=256:raise ValueError('explicit-runtime-admission')
@@ -78,7 +84,7 @@ def main():
  owner.BOOTSTRAP=owner.BOOTSTRAP.replace(anchor,'root.mkdir(parents=True,exist_ok=True)')
  out=Path(p['output'])
  if out.exists()or any(v.is_symlink()for v in out.parents):raise ValueError('fresh-exact-runtime-output')
- for k in ['NODE_OPTIONS','NODE_PATH','PYTHONPATH','PYTHONHOME','LD_PRELOAD','LD_LIBRARY_PATH','TMPDIR']:os.environ.pop(k,None)
+ removed=clean_compiler_environment()
  os.environ.update(LANG='C.UTF-8',LC_ALL='C.UTF-8',PATH='/usr/bin:/bin',PYTHONDONTWRITEBYTECODE='1')
  def probe(_):
   stat=dict(line.split()for line in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines());events=dict(line.split()for line in Path('/sys/fs/cgroup/memory.events').read_text().splitlines())
@@ -92,6 +98,7 @@ def main():
   return {'forecast':used+p['forecast_bytes']+a.other_growth_bytes,'anon_shmem_kernel':used,'own_stage_forecast_bytes':p['forecast_bytes'],'other_growth_bytes':a.other_growth_bytes,'reserve_basis':a.reserve_basis,'oom':int(events['oom']),'oom_kill':int(events['oom_kill']),'tmp_free':free('/tmp'),'source_free':free(H),'output_free':fsfree if out.exists()else None}
  argv=[sys.executable,'-B',str(H/'run.py'),'--execute','--plan',str(Path(a.plan).absolute()),'--sha256',a.sha256,'--other-growth-bytes',str(a.other_growth_bytes),'--reserve-basis',a.reserve_basis,'--worker']
  result=owner.supervise(argv,out/'owner',a.sha256,started=START,budgets=(145,15,15,5),probe=probe)
+ result['removed_ambient_variable_names']=removed
  os.set_blocking(sys.stdout.fileno(),False);b=(json.dumps(result,sort_keys=True)+'\n').encode()
  try:
   if len(b)>8192 or os.write(sys.stdout.fileno(),b)!=len(b):return 1

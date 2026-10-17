@@ -3,14 +3,14 @@
 import ast,hashlib,json,sys
 from pathlib import Path
 H=Path(__file__).resolve().parent;BASE=H.parent
-BUILD=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2');OUT=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/consumer-cap-build-v1')
+BUILD=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2');OUT=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/consumer-cap-build-v2')
 def pin(p):
  p=Path(p);b=p.read_bytes();return {'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'realpath':str(p.resolve())}
 def main():
- dest=H/'plan.json'
+ dest=H/'plan-v2.json'
  if dest.exists():raise ValueError('fresh-plan-only')
  b=json.loads((BUILD/'build-evidence.json').read_bytes());rp=json.loads((BASE/'runtime-v1/plan-v2.json').read_bytes());pins=dict(rp['pins'])
- for p in [H/'run.py',H/'worker.py',H/'freeze.py',H/'consumer.cpp',H/'README.md',BASE/'runtime-v1/plan-v2.json',BASE/'results/runtime-v2-failed/tool-terminal.json'] :pins[str(p.absolute())]=pin(p)
+ for p in [H/'run.py',H/'worker.py',H/'freeze.py',H/'test_cap.py',H/'consumer.cpp',H/'README.md',BASE/'runtime-v1/plan-v2.json',BASE/'results/runtime-v2-failed/tool-terminal.json'] :pins[str(p.absolute())]=pin(p)
  for p in H.glob('*.py'):ast.parse(p.read_text(),filename=str(p))
  canonical='/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/consumer.cpp';source=str((H/'consumer.cpp').resolve());oldsource=str((BASE/'consumer.cpp').resolve());oldobj=str(BUILD/'consumer.cpp.o');newobj=str(OUT/'consumer.o')
  jobs={r['name']:r for r in b['commands']};pre=list(jobs['consumer.cpp-preflight']['argv']);compile=list(jobs['consumer.cpp-compile']['argv']);link=list(jobs['link']['argv'])

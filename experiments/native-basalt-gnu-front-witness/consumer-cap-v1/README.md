@@ -11,7 +11,9 @@ Only this GNU consumer translation unit is fresh. Its original measured compiler
 After exact root lease:
 
 ```sh
-time -p python -B experiments/native-basalt-gnu-front-witness/consumer-cap-v1/run.py --execute --plan experiments/native-basalt-gnu-front-witness/consumer-cap-v1/plan.json --sha256 PLAN_SHA --other-growth-bytes ROOT_RESERVE --reserve-basis 'ROOT_BASIS'
+time -p python -B experiments/native-basalt-gnu-front-witness/consumer-cap-v1/run.py --execute --plan experiments/native-basalt-gnu-front-witness/consumer-cap-v1/plan-v2.json --sha256 PLAN_SHA --other-growth-bytes ROOT_RESERVE --reserve-basis 'ROOT_BASIS'
 ```
 
 Fresh runtime plans must bind the new actual ELF and successful build/tool evidence; the old2d29 executable/case documents stay immutable and are never relabelled.
+
+Plan-v2 also explicitly removes GNU environment search/spec overrides before any compiler child. The four authored controls include actual in-process injected override removal; no compiler is invoked by controls. Original68df plan remains historical unexecuted.
