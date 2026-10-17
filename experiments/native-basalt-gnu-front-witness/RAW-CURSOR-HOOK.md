@@ -33,6 +33,14 @@ Optional `input.onRawVerified(value)` receives a deep-copied/frozen object:
 }
 ```
 
+The per-decision callback also receives a deep-frozen private copy before it can
+be used for carry samples or normalization. A callback cannot mutate eligibility,
+inject a candidate into a retired row or rewrite the internal policy decision.
+The source has13 authored adapter controls in `analysis.test.ts`, including that
+mutation fault, all601 accounting after retirement, false-close rejection, old
+ABI rejection and independent model/PID/current-clock/gray/witness faults. They
+are currently unrun and do not claim native/hardware measurements.
+
 This callback is suitable for a PRIVATE normalization side channel. It is
 called after current raw/witness checks and the same-frame policy decision.
 For the seven-string metric scope, use actual admitted context fields

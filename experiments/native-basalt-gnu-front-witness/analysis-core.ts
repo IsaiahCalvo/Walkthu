@@ -66,7 +66,7 @@ export async function analyzeRecords(records:AsyncIterable<unknown>,input:Input)
     decision={index,witnessSha256:snapshot.bodySha256,policy:'evaluated',strictState:result.strict.state,strictReason:result.strict.reason,modelState:result.model.status,modelReason:result.model.reason,eligible:result.eligible,candidate:result.candidate,retireRequired:result.retireRequired,nativeQualified:false,physicalAccuracy:null};
     if(result.retireRequired){retired=true;retireIndex=index;}
    }
-   decisions.push(decision);await input.onDecision?.(decision);
+   decision=frozenCopy(decision);decisions.push(decision);await input.onDecision?.(decision);
    const candidate=decision.candidate as {xM:number;yM:number;upM:number}|null;
    need(!decision.eligible||candidate!==null&&[candidate.xM,candidate.yM,candidate.upM].every(Number.isFinite),'eligible-actual-candidate-required');
    samples.push({index,sourceNs:f.source_ns,consumedNs:consumed,sourceClock:String(raw.context.source_clock),clockEpoch:String(raw.context.clock_epoch),frameEpoch:String(raw.context.frame_epoch),ownerKey:canonical({context:raw.context,registration:raw.registration}),eligible:decision.eligible,qualification:decision.eligible?'initial':'none',status:decision.policy==='retired'?'policy-retired':decision.eligible?'conditional':decision.strictState,reason:decision.modelReason,position:decision.eligible&&candidate?[candidate.xM,candidate.yM,candidate.upM]:null,receiptSteadyNs:String(verified.receipt_steady_ns),emissionSteadyNs:String(verified.emission_steady_ns)});
