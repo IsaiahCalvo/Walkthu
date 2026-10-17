@@ -1,0 +1,104 @@
+{
+  "schema": "continuous-feature-authored-controls-v1",
+  "wholeSeconds": 45,
+  "workSeconds": 35,
+  "ownRssBytes": 268435456,
+  "otherReservationBytes": 6442450944,
+  "outputBytes": 262144,
+  "cpu": [
+    3
+  ],
+  "realDataRead": false,
+  "pins": [
+    {
+      "path": "experiments/visual-features/continuous-tracker.js",
+      "absolute": false,
+      "sha256": "c01b3de2734c068923a7d635b62d8df8d3d6b5d8ebcdb5dc2b205fc9a80dad0e",
+      "bytes": 2648
+    },
+    {
+      "path": "experiments/visual-features/continuous-tracker.test.js",
+      "absolute": false,
+      "sha256": "9068d9366f47bdad1fc1729000f27a1b296672fcb8177e0635c18f0324e92761",
+      "bytes": 11210
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.js",
+      "absolute": false,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "bytes": 13617
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.test.js",
+      "absolute": false,
+      "sha256": "4fafff3feef0db7cbba8d1659c7d8d17ff24bada52fdb9276773aed9a4ecec56",
+      "bytes": 23980
+    },
+    {
+      "path": "experiments/visual-features/test-tracker.js",
+      "absolute": false,
+      "sha256": "cd6d67e449d1e15c9ea5a2bfacc980398ea4fc28ed80bf30cb0a292ab4801d9c",
+      "bytes": 15150
+    },
+    {
+      "path": "experiments/visual-features/tracker.js",
+      "absolute": false,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "bytes": 9683
+    },
+    {
+      "path": "experiments/visual-features/verify-sources.js",
+      "absolute": false,
+      "sha256": "61d89616d27655fb94797931f2e7542a9e865db30cdd959003419f2f4e4ba176",
+      "bytes": 1085
+    },
+    {
+      "path": "experiments/visual-features/continuous-tracker.d.ts",
+      "absolute": false,
+      "sha256": "3853bed6139358753384048134b9f462598da6a395514fa5170b51dbd5af1d5e",
+      "bytes": 673
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.d.ts",
+      "absolute": false,
+      "sha256": "dcacaad07c44823bb3354d1fece2618c5aa3f91b4b56e787118733fb55ac2297",
+      "bytes": 2933
+    },
+    {
+      "path": "experiments/visual-features/tracker.d.ts",
+      "absolute": false,
+      "sha256": "1ff3c9c78c2a0bf7f96c1d7756374d9c8eb6ea71a4d5550ecad31330727ad42d",
+      "bytes": 3406
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "absolute": false,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "bytes": 85279
+    },
+    {
+      "path": "experiments/jsfeat-replenishment/tracker.mjs",
+      "absolute": false,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb",
+      "bytes": 1745
+    },
+    {
+      "path": "experiments/jsfeat-replenishment-quota/tracker.mjs",
+      "absolute": false,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e",
+      "bytes": 1598
+    },
+    {
+      "path": "experiments/visual-features/continuous-tracker-run.py",
+      "absolute": false,
+      "sha256": "32bb68bf0b7f1df21543cf37f709f365968c9b0c498ea74ef98a02a31362b552",
+      "bytes": 6171
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "absolute": true,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "bytes": 125989464
+    }
+  ]
+}
