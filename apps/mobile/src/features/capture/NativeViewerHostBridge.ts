@@ -14,6 +14,8 @@ export type NativeViewerProviderPortProps = {
   onEvent(event: IndoorTrackingEvent, diagnostic: unknown): void;
   /** Independent optional journal transport; never a pose grant or backend ACK. */
   onAuxiliary?(delivery: NativeAuxiliaryDelivery): void;
+  /** All current default-source capability checks settled without a usable module. */
+  onUnavailable?(): void;
   onClose(): void;
 };
 function encoded(value: unknown): string | null {
@@ -220,6 +222,14 @@ export class NativeViewerHostBridge {
       if (!this.ready) this.retire("native-viewer-transport-unavailable");
     }
     return delivered;
+  }
+  unavailable(request: NativeViewerRequest): boolean {
+    if (this.disposed || this.request !== request || !this.ready || !this.active || this.options.readOnly ||
+      new URL(this.currentUrl).pathname !== this.target.pathname) return false;
+    const sent = this.send({ ...request, kind: "ready", state: "unsupported", reason: "native-provider-capabilities-unavailable" });
+    // The injected response can synchronously make the web consumer stop.
+    if (this.request === request) this.retire("native-provider-capabilities-unavailable");
+    return sent;
   }
   close(request: NativeViewerRequest) { if (request === this.request) this.retire("native-viewer-native-closed"); }
   private retire(reason: string) {

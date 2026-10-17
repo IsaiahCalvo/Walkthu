@@ -14,10 +14,10 @@ export type NativeViewerHostProps = {
   renderProvider?: ((props: NativeViewerProviderPortProps) => ReactNode) | null;
 };
 
-function defaultProvider({ request, onEvent, onAuxiliary, onClose }: NativeViewerProviderPortProps) {
+function defaultProvider({ request, onEvent, onAuxiliary, onClose, onUnavailable }: NativeViewerProviderPortProps) {
   // The request is already bound to owner/walkthrough/navigation. A fresh native
   // mount uses the actual default broker; no caller token can start a camera.
-  return <NativeTrackingProvider request={request} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
+  return <NativeTrackingProvider request={request} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} onUnavailable={onUnavailable} />;
 }
 
 export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly = false, renderProvider }: NativeViewerHostProps) {
@@ -77,7 +77,7 @@ export function NativeViewerHost({ viewerUrl, ownerId, walkthroughId, readOnly =
       <Text>Open walkthrough</Text><Text style={styles.hint}>Sign in on the web page if asked. Your native camera starts only from this walkthrough.</Text>
     </Pressable>
     {request && model && renderSource ? <View key={`${request.navigationNonce}:${request.requestId}`} style={styles.native}>
-      {renderSource({ request, onEvent: (event, diagnostic) => { model.publish(request, event, diagnostic); }, onAuxiliary: delivery => { model.publishAuxiliary(request, delivery); }, onClose: () => model.close(request) })}
+      {renderSource({ request, onEvent: (event, diagnostic) => { model.publish(request, event, diagnostic); }, onAuxiliary: delivery => { model.publishAuxiliary(request, delivery); }, onUnavailable: () => { model.unavailable(request); }, onClose: () => model.close(request) })}
     </View> : null}
   </View>;
 }

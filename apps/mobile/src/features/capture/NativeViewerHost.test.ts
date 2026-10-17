@@ -26,6 +26,9 @@ vi.mock("react-native-webview",async()=>{
     React.useImperativeHandle(ref,()=>({injectJavaScript:(script:string)=>mock.scripts.push(script)}),[]);
     return React.createElement("div",{"data-testid":"real-host-webview-seam"});})};
 });
+vi.mock("../../../modules/walkthu-indoor-capture",()=>({getIndoorCaptureView:()=>({})}));
+vi.mock("../../../modules/walkthu-vio-assets",()=>({getVioAssetFactory:()=>({})}));
+vi.mock("../../../modules/walkthu-arcore-pose",()=>({getOptionalArcorePoseView:()=>({})}));
 vi.mock("./BasaltIndoorSession",()=>({BasaltIndoorSession:()=>null}));
 vi.mock("./OriginalFlowIndoorSession",()=>({OriginalFlowIndoorSession:()=>null}));
 vi.mock("./ArcoreIndoorSession",async()=>{
@@ -115,4 +118,22 @@ describe("actual NativeViewerHost component (mock native rendering, real lifecyc
   });
   it("passes a separate request-scoped auxiliary callback and rejects it after readOnly retirement",()=>{let port:NativeViewerProviderPortProps|null=null;const ui=render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",renderProvider:p=>{port=p;return null;}}));load();receive(command("start"));const current=port! as NativeViewerProviderPortProps;expect(current.onAuxiliary).toBeTypeOf("function");receive({...command("credit",{creditId:"aux-credit",creditSequence:1}),schema:"walkthu-native-auxiliary/v1"});act(()=>current.onAuxiliary!(nativeAuxiliaryFixture(current.request.requestId)));expect(mock.scripts.at(-1)).toContain("walkthu-native-auxiliary/v1");ui.rerender(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",readOnly:true}));load();const count=mock.scripts.length;act(()=>current.onAuxiliary!(nativeAuxiliaryFixture(current.request.requestId,1)));expect(mock.scripts).toHaveLength(count);});
 
+});
+
+it("forwards request-scoped absence without replacing the manual web viewer",()=>{
+  let port:NativeViewerProviderPortProps|null=null;
+  render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",renderProvider:p=>{port=p;return null;}}));
+  load();receive(command("start"));const old=port! as NativeViewerProviderPortProps;
+  act(()=>old.onUnavailable?.());expect(mock.scripts.some(s=>s.includes('"state":"unsupported"'))).toBe(true);
+  expect(screen.getByTestId("real-host-webview-seam")).toBeTruthy();expect(mock.web!.source).toEqual({uri:url});
+  receive(command("start",{requestId:"replacement-available"}));const count=mock.scripts.length;
+  act(()=>old.onUnavailable?.());expect(mock.scripts).toHaveLength(count);
+});
+it("rejects stale absence after readonly navigation without altering the viewer",()=>{
+  let port:NativeViewerProviderPortProps|null=null;const custom=(p:NativeViewerProviderPortProps)=>{port=p;return null;};
+  const ui=render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",renderProvider:custom}));
+  load();receive(command("start"));const old=port! as NativeViewerProviderPortProps;
+  ui.rerender(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",readOnly:true,renderProvider:custom}));load();
+  const count=mock.scripts.length;act(()=>old.onUnavailable?.());expect(mock.scripts).toHaveLength(count);
+  expect(descriptor()).toBeNull();expect(screen.getByTestId("real-host-webview-seam")).toBeTruthy();
 });

@@ -8,11 +8,14 @@ import {nativeAuxiliaryFixture} from "../../../../web/src/components/viewer/indo
 import { basaltViewerFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture";
 
 const mock=vi.hoisted(()=>({basalt:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,
-  arcore:null as Record<string,unknown>|null,flow:null as {variant?:string;onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,native:null as {ownerScope:string;onClose:()=>void}|null,nativeV2:null as {onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,nativeV2Available:false,nativeV2Probe:null as Promise<{status:"available"|"unavailable"}>|null,nativeAvailable:false,nativeProbe:null as Promise<{status:"available"|"unavailable";positionAvailable:false}>|null,verified:false,badVersion:false,generic:false,active:[] as string[]}));
+  arcore:null as Record<string,unknown>|null,flow:null as {variant?:string;onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,native:null as {ownerScope:string;onClose:()=>void}|null,nativeV2:null as {onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,nativeV2Available:false,nativeV2Probe:null as Promise<{status:"available"|"unavailable"}>|null,nativeAvailable:false,nativeProbe:null as Promise<{status:"available"|"unavailable";positionAvailable:false}>|null,verified:false,badVersion:false,generic:false,capture:true,assets:true,arcoreModule:true,probeThrows:false,active:[] as string[]}));
 vi.mock("react-native",async()=>{const React=await import("react");return{
   ScrollView:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),StyleSheet:{create:(s:unknown)=>s},View:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),
   Text:({children}:{children:React.ReactNode})=>React.createElement("span",null,children),
   Pressable:({children,onPress}:{children:React.ReactNode;onPress:()=>void})=>React.createElement("button",{onClick:onPress},children)};});
+vi.mock("../../../modules/walkthu-indoor-capture",()=>({getIndoorCaptureView:()=>{if(mock.probeThrows)throw Error("optional-module-probe-failed");return mock.capture?{}:null;}}));
+vi.mock("../../../modules/walkthu-vio-assets",()=>({getVioAssetFactory:()=>mock.assets?{}:null}));
+vi.mock("../../../modules/walkthu-arcore-pose",()=>({getOptionalArcorePoseView:()=>{if(mock.probeThrows)throw Error("optional-module-probe-failed");return mock.arcoreModule?{}:null;}}));
 vi.mock("./BasaltIndoorSession",async()=>{const React=await import("react");return{BasaltIndoorSession:(props:NonNullable<typeof mock.basalt>)=>{
   mock.basalt=props;React.useEffect(()=>{mock.active.push("basalt");return()=>{mock.active=mock.active.filter(s=>s!=="basalt");};},[]);
   return React.createElement("div",{"data-testid":"basalt-source"});}};});
@@ -26,7 +29,7 @@ vi.mock("../../../modules/walkthu-native-basalt/NativeBasaltIndoorSession",async
 vi.mock("./ArcoreIndoorSession",async()=>{const React=await import("react");return{ArcoreIndoorSession:(props:Record<string,unknown>)=>{
   mock.arcore=props;React.useEffect(()=>{mock.active.push("arcore");return()=>{mock.active=mock.active.filter(s=>s!=="arcore");};},[]);
   return React.createElement("div",{"data-testid":"arcore-source"});}};});
-afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;mock.flow=null;mock.verified=false;mock.badVersion=false;mock.generic=false;mock.nativeV2=null;mock.nativeV2Available=false;mock.nativeV2Probe=null;mock.native=null;mock.nativeAvailable=false;mock.nativeProbe=null;});
+afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;mock.flow=null;mock.verified=false;mock.badVersion=false;mock.generic=false;mock.capture=true;mock.assets=true;mock.arcoreModule=true;mock.probeThrows=false;mock.nativeV2=null;mock.nativeV2Available=false;mock.nativeV2Probe=null;mock.native=null;mock.nativeAvailable=false;mock.nativeProbe=null;});
 const openOther=()=>fireEvent.click(screen.getByRole("button",{name:"Other camera options"}));
 const request:NativeViewerProviderPortProps["request"]={schema:"walkthu-native-viewer/v1",ownerId:"owner",walkthroughId:"walk",navigationNonce:"navigation",requestId:"request",webSessionId:"web"};
 describe("exclusive actual native viewer source chooser (native rendering seams)",()=>{
@@ -74,3 +77,62 @@ it("retires CABI2 selection when the request owner changes",async()=>{mock.nativ
 it("ignores late capability from a retired CABI2 request",async()=>{let resolve!:(v:{status:"available"})=>void;mock.nativeV2Probe=new Promise(r=>{resolve=r;});const props={request,onEvent:vi.fn(),onClose:vi.fn()},view=render(createElement(NativeTrackingProvider,props));mock.nativeV2Probe=null;view.rerender(createElement(NativeTrackingProvider,{...props,request:{...request,requestId:"fresh-v2"}}));await act(async()=>{resolve({status:"available"});await Promise.resolve();});openOther();expect(screen.queryByRole("button",{name:"Experimental native camera tracking"})).toBeNull();expect(mock.active).toEqual([]);});
 
 it("forwards auxiliary only to the explicitly chosen CABI2 source",async()=>{mock.nativeV2Available=true;const sink=vi.fn();render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onAuxiliary:sink}));openOther();fireEvent.click(await screen.findByRole("button",{name:"Experimental native camera tracking"}));const delivery=nativeAuxiliaryFixture(request.requestId);act(()=>mock.nativeV2!.onAuxiliary?.(delivery));expect(sink).toHaveBeenCalledWith(delivery);expect(mock.active).toEqual(["native-basalt-v2"]);expect(mock.flow).toBeNull();expect(mock.native).toBeNull();});
+
+it("reports settled absent modules once without offering Android-only camera sources",async()=>{
+  mock.capture=false;mock.assets=false;mock.arcoreModule=false;const unavailable=vi.fn();
+  const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await waitFor(()=>expect(unavailable).toHaveBeenCalledTimes(1));
+  expect(mock.active).toEqual([]);expect(screen.queryByRole("button",{name:"Open-source camera motion"})).toBeNull();
+  expect(screen.queryByRole("button",{name:"ARCore camera motion"})).toBeNull();
+  expect(screen.queryByRole("button",{name:"Other camera options"})).toBeNull();
+  expect(screen.getByRole("button",{name:"Cancel camera motion"})).toBeTruthy();
+  ui.rerender(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:()=>unavailable()}));
+  expect(unavailable).toHaveBeenCalledTimes(1);
+});
+it("does not declare absence while a current capability remains pending",async()=>{
+  mock.assets=false;mock.arcoreModule=false;let resolve!:(v:{status:"available"|"unavailable"})=>void;
+  mock.nativeV2Probe=new Promise(r=>{resolve=r;});const unavailable=vi.fn();
+  render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await act(async()=>{await Promise.resolve();});expect(unavailable).not.toHaveBeenCalled();
+  await act(async()=>{resolve({status:"available"});await Promise.resolve();});
+  openOther();expect(screen.getByRole("button",{name:"Experimental native camera tracking"})).toBeTruthy();
+  expect(unavailable).not.toHaveBeenCalled();expect(mock.active).toEqual([]);
+});
+it("requires both capture and asset modules for the legacy Basalt option",async()=>{
+  mock.assets=false;mock.arcoreModule=false;const unavailable=vi.fn();
+  render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await waitFor(()=>expect(unavailable).toHaveBeenCalledOnce());
+  expect(screen.queryByRole("button",{name:"Open-source camera motion"})).toBeNull();expect(mock.active).toEqual([]);
+});
+it("handles optional-module lookup failures as unavailable without mounting a camera",async()=>{
+  mock.probeThrows=true;const unavailable=vi.fn();
+  render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await waitFor(()=>expect(unavailable).toHaveBeenCalledOnce());expect(mock.active).toEqual([]);
+});
+it("ignores an absent reply from a retired request when the replacement has a usable module",async()=>{
+  mock.assets=false;mock.arcoreModule=false;let resolve!:(v:{status:"available"|"unavailable"})=>void;
+  mock.nativeV2Probe=new Promise(r=>{resolve=r;});const oldUnavailable=vi.fn(),nextUnavailable=vi.fn();
+  const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:oldUnavailable}));
+  mock.nativeV2Probe=null;mock.nativeV2Available=true;
+  ui.rerender(createElement(NativeTrackingProvider,{request:{...request,requestId:"replacement-capability"},onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:nextUnavailable}));
+  await act(async()=>{resolve({status:"unavailable"});await Promise.resolve();});
+  openOther();expect(screen.getByRole("button",{name:"Experimental native camera tracking"})).toBeTruthy();
+  expect(oldUnavailable).not.toHaveBeenCalled();expect(nextUnavailable).not.toHaveBeenCalled();expect(mock.active).toEqual([]);
+});
+it("does not offer a verified artifact without its required native capture source",async()=>{
+  mock.capture=false;mock.arcoreModule=false;mock.generic=true;mock.nativeV2Available=true;mock.nativeAvailable=true;mock.verified=true;
+  const unavailable=vi.fn();render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await waitFor(()=>expect(unavailable).toHaveBeenCalledOnce());
+  expect(screen.queryByRole("button",{name:"Experimental camera tracking"})).toBeNull();
+  expect(screen.queryByRole("button",{name:"Other camera options"})).toBeNull();expect(mock.active).toEqual([]);
+});
+it("restarts capability ownership for a new navigation even if the request ID is reused",async()=>{
+  mock.assets=false;mock.arcoreModule=false;let resolve!:(v:{status:"available"|"unavailable"})=>void;
+  mock.nativeV2Probe=new Promise(r=>{resolve=r;});const oldUnavailable=vi.fn(),nextUnavailable=vi.fn();
+  const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:oldUnavailable}));
+  mock.nativeV2Probe=null;mock.nativeV2Available=true;
+  ui.rerender(createElement(NativeTrackingProvider,{request:{...request,navigationNonce:"fresh-navigation"},onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:nextUnavailable}));
+  await act(async()=>{resolve({status:"unavailable"});await Promise.resolve();});
+  openOther();expect(screen.getByRole("button",{name:"Experimental native camera tracking"})).toBeTruthy();
+  expect(oldUnavailable).not.toHaveBeenCalled();expect(nextUnavailable).not.toHaveBeenCalled();expect(mock.active).toEqual([]);
+});

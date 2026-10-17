@@ -1,3 +1,4 @@
+import { IndoorTrackingEngine } from "@walkthrough/shared";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { createNativeViewerProvider, type NativeViewerProviderEvent } from "../../../../web/src/components/viewer/indoor-tracking/native-provider";
@@ -102,4 +103,47 @@ describe("native WebView host (authored source/transport seam)",()=>{
     expect(()=>h.host.publish(request,source.nativeEvent,source.diagnostic)).not.toThrow();
     expect(h.requests.at(-1)).toBeNull();expect(h.events).toHaveLength(0);h.host.dispose();h.client.dispose();
   });
+});
+
+it("uses the existing unsupported response and retires only the current request",async()=>{
+  const h=harness();await h.client.start();const r=h.requests.at(-1)!;
+  expect(h.host.unavailable({...r})).toBe(false);
+  expect(h.host.unavailable(r)).toBe(true);
+  expect(h.client.isRunning()).toBe(false);expect(h.requests.at(-1)).toBeNull();
+  expect(h.events.at(-1)).toMatchObject({kind:"signal-status",signal:"vio",status:"unsupported"});
+  expect(h.events.every(e=>e.kind!=="provider-pose")).toBe(true);
+  const count=h.scripts.length;expect(h.host.unavailable(r)).toBe(false);expect(h.scripts).toHaveLength(count);
+  h.host.dispose();h.client.dispose();
+});
+it("cannot let a retired capability callback withdraw a replacement request",async()=>{
+  const h=harness();await h.client.start();const old=h.requests.at(-1)!;
+  await h.client.stop();await h.client.start();const current=h.requests.at(-1)!;const count=h.scripts.length;
+  expect(h.host.unavailable(old)).toBe(false);expect(h.scripts).toHaveLength(count);
+  expect(h.requests.at(-1)).toBe(current);expect(h.client.isRunning()).toBe(true);
+  h.host.dispose();h.client.dispose();
+});
+it.each(["navigation","background","dispose"])("ignores capability absence after %s retirement",async kind=>{
+  const h=harness();await h.client.start();const r=h.requests.at(-1)!;
+  if(kind==="navigation")h.host.beginNavigation("https://viewer.test/auth");
+  else if(kind==="background")h.host.setAppActive(false);else h.host.dispose();
+  const count=h.scripts.length;expect(h.host.unavailable(r)).toBe(false);expect(h.scripts).toHaveLength(count);
+  expect(h.client.isRunning()).toBe(false);h.host.dispose();h.client.dispose();
+});
+it("does not report successful unsupported delivery when injection fails",async()=>{
+  const h=harness();await h.client.start();const r=h.requests.at(-1)!;h.fault();
+  expect(h.host.unavailable(r)).toBe(false);expect(h.requests.at(-1)).toBeNull();
+  expect(h.events.every(e=>e.kind!=="provider-pose")).toBe(true);h.host.dispose();h.client.dispose();
+});
+it("keeps the real engine's manual fix when native capability is unsupported",async()=>{
+  const h=harness(),engine=new IndoorTrackingEngine("manual-viewer");
+  const clock={id:"web-receipt",epoch:"manual-viewer",value:0,unit:"ms" as const,semantics:"receipt-only" as const,mappedSessionMs:null,mappingErrorMs:null};
+  engine.accept({eventId:"manual-asset",receivedSessionMs:0,clock,kind:"plan-asset-current",documentId:"doc",assetId:"asset"});
+  expect(engine.accept({eventId:"manual-fix",receivedSessionMs:1,clock,kind:"confirm-location",physicalFloorId:null,
+    page:{documentId:"doc",assetId:"asset",pageIndex:0,xPct:.4,yPct:.6,width:1000,height:800}}).accepted).toBe(true);
+  const before=engine.snapshot(1).lastConfirmedFix;
+  await h.client.start();const r=h.requests.at(-1)!;expect(h.host.unavailable(r)).toBe(true);
+  for(const event of h.events)engine.accept(event);
+  expect(engine.snapshot(20).lastConfirmedFix).toEqual(before);
+  expect(engine.snapshot(20).pageEstimate).toBeNull();expect(engine.snapshot(20).signalStatus.vio?.status).toBe("unsupported");
+  h.host.dispose();h.client.dispose();
 });
