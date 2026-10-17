@@ -1,0 +1,1888 @@
+{
+  "base_plan_sha256": "1e868108ace1d3ef69cfe00c6b3cf6df05f053ef95b1d759c6517e33e99f85cd",
+  "new_plan_sha256": "051c66e5ef632aefffe3d5eb881816484541ace3c817cfbcdd4cee1c3d1fd237",
+  "operations": [
+    {
+      "old": [
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=256",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.guard.config.ts"
+          ],
+          "cap_s": 40,
+          "label": "actual-no-processor-camera-guards2"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-current-module-es2022"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+            "{OUT}"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-scoped-production-lint"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=512",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "{OUT}"
+          ],
+          "cap_s": 240,
+          "label": "actual-ROOT-android-selector-metro"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=1024",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+          ],
+          "cap_s": 300,
+          "label": "actual-ROOT-full-mobile-types"
+        }
+      ],
+      "op": "replace",
+      "path": [
+        "commands"
+      ],
+      "value": [
+        {
+          "abort_on_failure": true,
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=256",
+            "--test",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/phase-journal.test.cjs"
+          ],
+          "cap_s": 30,
+          "label": "metro-host-phase-controls5"
+        },
+        {
+          "abort_on_failure": true,
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts"
+          ],
+          "cap_s": 60,
+          "label": "actual-CABI2-auxiliary-controls8"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-current-module-es2022"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=1024",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+          ],
+          "cap_s": 300,
+          "label": "actual-ROOT-full-mobile-types"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+            "{OUT}"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-scoped-production-lint"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=512",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "{OUT}"
+          ],
+          "cap_s": 240,
+          "label": "actual-ROOT-android-selector-metro"
+        }
+      ]
+    },
+    {
+      "old": "Owned file-map cache directory created. Actual pinned resolved dependency installation roots added to watchFolders so ROOT installed symlink targets are visible. Production resolver/serializer/transform decisions unchanged; no aliases/download/shared cache mutations. UI render guards use state-backed processor, exact wrappers/callbacks unchanged; three references moved to declaration-only type leaf. Original20processing/2677 asset pins unchanged.",
+      "op": "replace",
+      "path": [
+        "configuration_delta"
+      ],
+      "value": "Effect-owned auxiliary delivery with genuine current controller scope; no pose/floor authority. Research host-monotonic Metro phase observations only. Production resolver/maxWorkers1/240s and algorithm/model/source20/2677 unchanged."
+    },
+    {
+      "op": "add",
+      "path": [
+        "counts",
+        "historical_no_processor_controls_not_reexecuted"
+      ],
+      "value": 2
+    },
+    {
+      "op": "add",
+      "path": [
+        "counts",
+        "new_auxiliary_controls"
+      ],
+      "value": 8
+    },
+    {
+      "op": "add",
+      "path": [
+        "counts",
+        "new_metro_phase_controls"
+      ],
+      "value": 5
+    },
+    {
+      "old": 2,
+      "op": "replace",
+      "path": [
+        "counts",
+        "new_no_processor_camera_controls"
+      ],
+      "value": 0
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-arcore-pose/index.ts"
+      ],
+      "value": {
+        "bytes": 3619,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-arcore-pose/index.ts",
+        "sha256": "c7431b0ee2ba6aa1f3d15722db2257335d7a2c91a04059f27de66763939ab6e0"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-camera-handoff/index.ts"
+      ],
+      "value": {
+        "bytes": 2415,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-camera-handoff/index.ts",
+        "sha256": "754b2852030e864847736a465625edb9846753f23cea86a361a282c651d82d2c"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts"
+      ],
+      "value": {
+        "bytes": 723,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts",
+        "sha256": "c185d4c3a31cc517a97024112733e54823389a4d6d1ae1a429168435d1bd07ea"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-indoor-capture/index.ts"
+      ],
+      "value": {
+        "bytes": 3614,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-indoor-capture/index.ts",
+        "sha256": "690ad26d4287c0a4928a0e31db5a43739d1a72f864c3de27b6516e28e761371b"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx"
+      ],
+      "value": {
+        "bytes": 5089,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx",
+        "sha256": "1c3bc3031d1dd400e4372aa16c0c444cd36d17dab3d831af99e1efbf32fb99a1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx"
+      ],
+      "value": {
+        "bytes": 6490,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "sha256": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.ts"
+      ],
+      "value": {
+        "bytes": 18845,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.ts",
+        "sha256": "4167ed628207ea34cbd0ff89230db64b877800f306db1c980a6d7d2a2b167f1b"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/index.ts"
+      ],
+      "value": {
+        "bytes": 4373,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/index.ts",
+        "sha256": "eee05028f09bd062e8512d8f8ad49bdb9a33fde09964a0c3b7a5701f7f45e33d"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-auxiliary-phases.py"
+      ],
+      "value": {
+        "bytes": 6883,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-auxiliary-phases.py",
+        "sha256": "07f8f4f31a35d4045e18dd99cca78adfd112d8bbfff17500e582d044c7659a67"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/phase-journal.cjs"
+      ],
+      "value": {
+        "bytes": 2160,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/phase-journal.cjs",
+        "sha256": "c437dfdd0645d8ccd64194b4770cc88a6dafd1c166c79544715bb37d0d747fda"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/phase-journal.test.cjs"
+      ],
+      "value": {
+        "bytes": 2201,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/phase-journal.test.cjs",
+        "sha256": "b7abcfc63801f411f623ea9f978416cfa07b04ce8b5a7d0b6a004c5e8587b699"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts"
+      ],
+      "value": {
+        "bytes": 458,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts",
+        "sha256": "2bed5a279122b6e5f8f161e75227984e6677fda109665c53faae40f69992d2f7"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.ts"
+      ],
+      "value": {
+        "bytes": 10634,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.ts",
+        "sha256": "ef972ce1edd1360d1e49204177cae90c7c6c311db7ab4e3c0fcefb5abb4001d9"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.ts"
+      ],
+      "value": {
+        "bytes": 6981,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.ts",
+        "sha256": "6121805ba93df7e8d992c23fa15b697fe71e0771f29df8f79b31b0eaa43f0bbe"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/paired-imu.ts"
+      ],
+      "value": {
+        "bytes": 4862,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/paired-imu.ts",
+        "sha256": "e040b7cec33e2d5f02cd8f102c6934b2cfdc53caa16216b3883a18eddfc8f419"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.ts"
+      ],
+      "value": {
+        "bytes": 1269,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.ts",
+        "sha256": "fd78e1dd35689a54b41c0eaa9b634fb74bf2c9743c77844814b4bf6b4b80fb94"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/packaged-native-build.ts"
+      ],
+      "value": {
+        "bytes": 727,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/packaged-native-build.ts",
+        "sha256": "3c14f093bf76e1ee7844c8e58d231adea5867872fd0323c17afffef3a26f3ac7"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/useNativeBasaltSource.tsx"
+      ],
+      "value": {
+        "bytes": 4216,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/useNativeBasaltSource.tsx",
+        "sha256": "1c600e16aec7a774842c6c8b5d2779e308253a17c7224b890440c64c664cfc7e"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx"
+      ],
+      "value": {
+        "bytes": 10461,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+        "sha256": "52137cb96800be88cda285d11d4fbc0981c1a6fc368f8693203cc267aa2944df"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/binding.ts"
+      ],
+      "value": {
+        "bytes": 7611,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/binding.ts",
+        "sha256": "013faab50cca41b3861513a56016fecd323b5eecc5993f77dad5fde175b31c41"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts"
+      ],
+      "value": {
+        "bytes": 727,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+        "sha256": "f956080ba7b2398624307d8caee04c554a58963cd9f1139d57076280e1ac5542"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/capture.ts"
+      ],
+      "value": {
+        "bytes": 9394,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/capture.ts",
+        "sha256": "3c59a2ce8d54d5441bf17345b88adc9c2084e927a8ddf35f5bd0e15660f82d91"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/context.ts"
+      ],
+      "value": {
+        "bytes": 9845,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/context.ts",
+        "sha256": "53a99f61961d4b3e51790db38d8548d4f7bc7503b36abd9d94a014df9d3e2ff2"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts"
+      ],
+      "value": {
+        "bytes": 1349,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts",
+        "sha256": "9be5d69a33992f8c6e1b497233efe20fd6df29338e43a57cf2551c96a8383944"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/optional.ts"
+      ],
+      "value": {
+        "bytes": 1223,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/optional.ts",
+        "sha256": "5f6e768882f3563d09e7c64df2025682da91579cde781000fb819ad2191bd5d8"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts"
+      ],
+      "value": {
+        "bytes": 7075,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
+        "sha256": "bfcc488f80506ca65af1da4c68fbfee94002c67872382f03d1a99427c5bf0863"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/protocol.ts"
+      ],
+      "value": {
+        "bytes": 838,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/protocol.ts",
+        "sha256": "5a2f451f66045acfe112e2e8e19d400045efb88c1832dd1fbfa2fe35cbdd6f24"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/provider.ts"
+      ],
+      "value": {
+        "bytes": 18904,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/provider.ts",
+        "sha256": "eb61d31a0f7f34a0386d7849a62d7b57f71fc5a20406d227a56676e1ac6c6ee4"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/quality.ts"
+      ],
+      "value": {
+        "bytes": 4710,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/quality.ts",
+        "sha256": "7501be740fdb447719cc6b8ee6f5b42aa45f3ed892e804fe38a0bbee5abbce14"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/session.ts"
+      ],
+      "value": {
+        "bytes": 13655,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/session.ts",
+        "sha256": "5a06aa687e75b09994ed2f5b11f70fd84d1a14251e400d2025762d4f46cf03f7"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/useNativeWitnessV2Source.tsx"
+      ],
+      "value": {
+        "bytes": 5221,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/useNativeWitnessV2Source.tsx",
+        "sha256": "34c74f79c300dbb97b053fe0249347e52e11a3f39c702b05d3ff1f16e5273012"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-contract.ts"
+      ],
+      "value": {
+        "bytes": 10168,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-contract.ts",
+        "sha256": "052db7505498b80c4a7bd368d6ea4b535534aebeee06daac737652154ea77693"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-source.ts"
+      ],
+      "value": {
+        "bytes": 6468,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-source.ts",
+        "sha256": "8d1352f07e6f6897b0d54031fe3082355c977e8074623da1b7c61957c4a2a807"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-vio-assets/generic-flow.ts"
+      ],
+      "value": {
+        "bytes": 2583,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-vio-assets/generic-flow.ts",
+        "sha256": "c991dff546b56a4c7a9f100cf1626b0dd465209f56e038c71845f802ec4849ef"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-vio-assets/index.ts"
+      ],
+      "value": {
+        "bytes": 753,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-vio-assets/index.ts",
+        "sha256": "eb2edde04aef0a5d8eaa2290b585a0bd612bba3bc0f28074afb7c6a09347388b"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-vio-assets/original-flow.ts"
+      ],
+      "value": {
+        "bytes": 2479,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-vio-assets/original-flow.ts",
+        "sha256": "cce9825f87d53f8fb799d9a046a62e26c8ca11a0832e5292f160af07a967897a"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/ArcoreIndoorSession.tsx"
+      ],
+      "value": {
+        "bytes": 15015,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/ArcoreIndoorSession.tsx",
+        "sha256": "3929e7c6c6b6875ba7e05c89c308ddabf3be7cd07503d59b59caccb58132b8e1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/BasaltIndoorSession.tsx"
+      ],
+      "value": {
+        "bytes": 15696,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+        "sha256": "9d98e5addf6dfd8ff808459d0072da737a24cd791d8b8a1c17957a058d12095c"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/IndoorCaptureSession.tsx"
+      ],
+      "value": {
+        "bytes": 10837,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+        "sha256": "0ef6b941abafb31e1030b47d3e16a177747bec6ef55eff6ecc367044868a41df"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts"
+      ],
+      "value": {
+        "bytes": 16421,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "sha256": "5a7b50415e66ac291c056225d206d9edd79e71c23f18cdccdde40b028c1d18ea"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/NativeTrackingProvider.tsx"
+      ],
+      "value": {
+        "bytes": 5939,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "sha256": "98384cb0e9d246a9a47c1f721918e15f39925a58f55016ba8dfcfc22996b8427"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/NativeViewerHostBridge.ts"
+      ],
+      "value": {
+        "bytes": 16010,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+        "sha256": "f2191d5c683d3501730c866082ea2efa47f62ef620a7d8e4525196676d24beed"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx"
+      ],
+      "value": {
+        "bytes": 12242,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+        "sha256": "44395308f718b79dd8d0dfefd1b11729adc5bb1c67d57079baf2b0c0d88e43cc"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/arcore-camera-handoff.ts"
+      ],
+      "value": {
+        "bytes": 8584,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/arcore-camera-handoff.ts",
+        "sha256": "b2c3cfb6df8962562a2f49bfee766e8e63981a900611a99c7d3d0c80ff2b4088"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/arcore-pose-consumer.ts"
+      ],
+      "value": {
+        "bytes": 17138,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/arcore-pose-consumer.ts",
+        "sha256": "8fe574f714377d061533fe91ce9fcb7fdc56fafe362a62ba899c667cd2903dc2"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/capture-processing-cap.ts"
+      ],
+      "value": {
+        "bytes": 839,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/capture-processing-cap.ts",
+        "sha256": "51f6d163920979fe41bbdcc693cbef565e15da57aa646b7af9679e9e9d78f955"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/cloud-worker-status.ts"
+      ],
+      "value": {
+        "bytes": 8268,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/cloud-worker-status.ts",
+        "sha256": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/indoor-capture-controller.ts"
+      ],
+      "value": {
+        "bytes": 60802,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+        "sha256": "b3d1e52fb8f1ba6568dfae6a13ee1774c3a71d9d367ff18cbe0e196370f27068"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/native-auxiliary-source.ts"
+      ],
+      "value": {
+        "bytes": 3827,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/native-auxiliary-source.ts",
+        "sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-asset-capability.ts"
+      ],
+      "value": {
+        "bytes": 558,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-asset-capability.ts",
+        "sha256": "f6626dd78433e5819d9f9f50fe71404b7f31997e328510cb574861d3ec8de9c5"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-native-source.ts"
+      ],
+      "value": {
+        "bytes": 2837,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-native-source.ts",
+        "sha256": "dbc59785782eef57481493272805f55c6761359eac0405c7488b8d9b348fd420"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-viewer-source.ts"
+      ],
+      "value": {
+        "bytes": 9156,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-viewer-source.ts",
+        "sha256": "77cd815a49ee6ccc45cb077b8c095dd789441087cc1ead7d8274c7b1029596fd"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-worker-status.ts"
+      ],
+      "value": {
+        "bytes": 6494,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-worker-status.ts",
+        "sha256": "1339fc69ef064085a0948a0fd40c4b896aaa0de6d48ffbb453a4ac8ec7d53f50"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/owned-camera-mailbox.mjs"
+      ],
+      "value": {
+        "bytes": 12788,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+        "sha256": "db6ffb79b20ba16781e9d94c01d81aca9f40bd6de7fb654d24a32b44ba47985a"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts"
+      ],
+      "value": {
+        "bytes": 2522,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts",
+        "sha256": "dfd48634c5bf219f2e9a37379cebc59317a312d1791b7d059498dc9bdc7bf460"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-protocol.ts"
+      ],
+      "value": {
+        "bytes": 192,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-protocol.ts",
+        "sha256": "4fe547f4bb870e8afdc3f138c0b480839a40a737587594b8a4047e3f1d995682"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts"
+      ],
+      "value": {
+        "bytes": 4257,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts",
+        "sha256": "b19eaca1ce4d9b0c06039eb2e21bf7f32c008cc75b54a1cdaa904ce884c01d51"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts"
+      ],
+      "value": {
+        "bytes": 4640,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts",
+        "sha256": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx"
+      ],
+      "value": {
+        "bytes": 5951,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx",
+        "sha256": "95ca7753e47f36ccc1c1b989e84ab6c8db3fa7f4e1f15c0c38ad7c588da9b7f7"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs"
+      ],
+      "value": {
+        "bytes": 3535,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs",
+        "sha256": "36cb6ea7a5e9be82d32cfa083610b445b3e253fcec7e7ad33a23cf3424f842a8"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs"
+      ],
+      "value": {
+        "bytes": 2161,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs",
+        "sha256": "4ea859a5cc0890d6e40619ac000c353d83a79d158c4d5985187b7d19da7e03fd"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/owner.mjs"
+      ],
+      "value": {
+        "bytes": 1116,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/owner.mjs",
+        "sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/telemetry.mjs"
+      ],
+      "value": {
+        "bytes": 885,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/native-worker-host/telemetry.mjs",
+        "sha256": "877398aa557e70f6b522208bb3b12715516c1da7dcf389a3ca2ab18ac681a205"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/rolling/provider.ts"
+      ],
+      "value": {
+        "bytes": 18786,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+        "sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/candidate.mjs"
+      ],
+      "value": {
+        "bytes": 2203,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/candidate.mjs",
+        "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/controller.mjs"
+      ],
+      "value": {
+        "bytes": 13059,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/controller.mjs",
+        "sha256": "d3df5a8a8f321298f15b91e44856458f870dbbfd43045d7e10d288f2db49f83f"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/imu-loss-admission.mjs"
+      ],
+      "value": {
+        "bytes": 10254,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+        "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/imu.mjs"
+      ],
+      "value": {
+        "bytes": 10366,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/imu.mjs",
+        "sha256": "c628d2e4d6266bbc691d30e183c2aee8257437f462f404b9a6fa6b6c4a4addb8"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/input.mjs"
+      ],
+      "value": {
+        "bytes": 7827,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/input.mjs",
+        "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-source.ts"
+      ],
+      "value": {
+        "bytes": 2654,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-source.ts",
+        "sha256": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/OfflineOriginalFlowNativeHost.tsx"
+      ],
+      "value": {
+        "bytes": 6274,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/OfflineOriginalFlowNativeHost.tsx",
+        "sha256": "548094d35b3df940e02c45cec349f200895cd52f066b45ea201778fe563870b1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/bridge-factory.mjs"
+      ],
+      "value": {
+        "bytes": 3901,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/bridge-factory.mjs",
+        "sha256": "8f38fef616d7a8203effb9a9fa6b729eaf23a9c9f0ded425877ebe8fd25b6ce1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/contract.mjs"
+      ],
+      "value": {
+        "bytes": 2475,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/contract.mjs",
+        "sha256": "bab890b524c346cd816944baee5876031f3d4893343295e221bb9571728bb1f8"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/owner.mjs"
+      ],
+      "value": {
+        "bytes": 1116,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/owner.mjs",
+        "sha256": "e74166f95ae9cf460c50dea8153b7e36052ffb5142d437426dcf92870f086f84"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs"
+      ],
+      "value": {
+        "bytes": 917,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs",
+        "sha256": "f38354a18efb5cb1eb919fba6ee9f68851b42366f9cf029e04ee12ec4ac053bc"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/pins.mjs"
+      ],
+      "value": {
+        "bytes": 847,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/pins.mjs",
+        "sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/provider.ts"
+      ],
+      "value": {
+        "bytes": 18786,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/provider.ts",
+        "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/software-artifact.mjs"
+      ],
+      "value": {
+        "bytes": 866,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/software-artifact.mjs",
+        "sha256": "b3a00023049164408a6e18922e31fa0a3ea98e33c2b369b0e3828db81d82e93c"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/software-context.mjs"
+      ],
+      "value": {
+        "bytes": 3076,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-generic-native-worker/software-context.mjs",
+        "sha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/basalt-native-quality/model-quality.ts"
+      ],
+      "value": {
+        "bytes": 23810,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/basalt-native-quality/model-quality.ts",
+        "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/adapter.ts"
+      ],
+      "value": {
+        "bytes": 18127,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/adapter.ts",
+        "sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/fixtures.ts"
+      ],
+      "value": {
+        "bytes": 2643,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/fixtures.ts",
+        "sha256": "2a86689ef572fb3780872320d6d82452e0b61659d780faf654c522cd4955beae"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/native-types.ts"
+      ],
+      "value": {
+        "bytes": 1038,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/native-types.ts",
+        "sha256": "389a41785a6e9fe35964d1e4b045d66c241a9c47a749d47dfc031e3d2adddf1e"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/processor-port.ts"
+      ],
+      "value": {
+        "bytes": 2103,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/processor-port.ts",
+        "sha256": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/transport.ts"
+      ],
+      "value": {
+        "bytes": 4225,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-auxiliary-adapter/transport.ts",
+        "sha256": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/NativeWorkerHost.tsx"
+      ],
+      "value": {
+        "bytes": 5578,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/NativeWorkerHost.tsx",
+        "sha256": "3190846500e238d04fb368fabd4c66c86098c7cfcd94115d12d38a468faa6f2e"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/OfflineNativeWorkerHost.tsx"
+      ],
+      "value": {
+        "bytes": 3122,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/OfflineNativeWorkerHost.tsx",
+        "sha256": "78e70406411b92088cfd53a70205e5e8d7f1bf72005281f3191f2fad56c36061"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/adapter.mjs"
+      ],
+      "value": {
+        "bytes": 5205,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/adapter.mjs",
+        "sha256": "70a8992c5f34f10abb7b93688928ad5522341a6f637d9ceec321af48014bedcf"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/artifact.mjs"
+      ],
+      "value": {
+        "bytes": 790,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/artifact.mjs",
+        "sha256": "4e3e13898a9931ddd6adb7a08e4544a82cfbe2b58d41f9474f5e72267e77db51"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/bridge-client.mjs"
+      ],
+      "value": {
+        "bytes": 4353,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/bridge-client.mjs",
+        "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/camera-prior-adapter.ts"
+      ],
+      "value": {
+        "bytes": 2584,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/camera-prior-adapter.ts",
+        "sha256": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/candidate.mjs"
+      ],
+      "value": {
+        "bytes": 1974,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/candidate.mjs",
+        "sha256": "447db2bd7619280ac50a2cd955f8acaff36ea9ebfc1d09ffe2ca51677d6d4e33"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/data.mjs"
+      ],
+      "value": {
+        "bytes": 2485,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/data.mjs",
+        "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/developer-profile.ts"
+      ],
+      "value": {
+        "bytes": 3776,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/developer-profile.ts",
+        "sha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/frame.mjs"
+      ],
+      "value": {
+        "bytes": 2216,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/frame.mjs",
+        "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/imu.mjs"
+      ],
+      "value": {
+        "bytes": 7523,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/imu.mjs",
+        "sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/processor.mjs"
+      ],
+      "value": {
+        "bytes": 8714,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/processor.mjs",
+        "sha256": "7cb37a186780ffc751f280e4c6f908b98e2ae68d08004ab8bc41bae57f799fe6"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/profile.mjs"
+      ],
+      "value": {
+        "bytes": 5478,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/native-worker-vio/profile.mjs",
+        "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/candidate.mjs"
+      ],
+      "value": {
+        "bytes": 2203,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/candidate.mjs",
+        "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/controller.mjs"
+      ],
+      "value": {
+        "bytes": 11087,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/controller.mjs",
+        "sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/input.mjs"
+      ],
+      "value": {
+        "bytes": 7376,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/input.mjs",
+        "sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/pins.mjs"
+      ],
+      "value": {
+        "bytes": 541,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/original-flow-native-runtime/pins.mjs",
+        "sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/visual-features/feature-observations.js"
+      ],
+      "value": {
+        "bytes": 13617,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/visual-features/feature-observations.js",
+        "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/visual-features/tracker.js"
+      ],
+      "value": {
+        "bytes": 9683,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/visual-features/tracker.js",
+        "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/experiments/visual-features/vendor/jsfeat-selected.cjs"
+      ],
+      "value": {
+        "bytes": 85279,
+        "realpath": "/tmp/walkthu-native-basalt-async/experiments/visual-features/vendor/jsfeat-selected.cjs",
+        "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-camera-calibration-prior.ts"
+      ],
+      "value": {
+        "bytes": 14408,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+        "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-camera-imu-binding.ts"
+      ],
+      "value": {
+        "bytes": 23531,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-camera-imu-binding.ts",
+        "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-capture-qualification.ts"
+      ],
+      "value": {
+        "bytes": 23243,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-capture-qualification.ts",
+        "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-video-calibration.ts"
+      ],
+      "value": {
+        "bytes": 17493,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/android-video-calibration.ts",
+        "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/basalt-geometric-quality-packet.ts"
+      ],
+      "value": {
+        "bytes": 17836,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+        "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/basalt-provider-state.ts"
+      ],
+      "value": {
+        "bytes": 18030,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/basalt-provider-state.ts",
+        "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/clock-bracket.ts"
+      ],
+      "value": {
+        "bytes": 6089,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/clock-bracket.ts",
+        "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/types.ts"
+      ],
+      "value": {
+        "bytes": 4352,
+        "realpath": "/tmp/walkthu-native-basalt-async/packages/shared/src/indoor/types.ts",
+        "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 487,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd/post-write-observation.json",
+        "sha256": "01bc184d2240670baf8828df67a83a345eb3e5cb75857444bdcb5ecb33b1c4af"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd/receipt.json"
+      ],
+      "value": {
+        "bytes": 5459,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd/receipt.json",
+        "sha256": "c5fbb4e154b553add7848f86c5d2c99964ae76f49fed83d86a804f582d6e8934"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd/scoped-lint-summary.json"
+      ],
+      "value": {
+        "bytes": 326,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd/scoped-lint-summary.json",
+        "sha256": "169cfec1b683c079cb627da6256fba18c4b05bed23c50bc3673c5af1dc2addc5"
+      }
+    },
+    {
+      "old": 5556,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+        "bytes"
+      ],
+      "value": 6057
+    },
+    {
+      "old": "cc04a9576b8b979ba127dadbb31d989462710288aa6ac7b9e5bbfb73a4731be5",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+        "sha256"
+      ],
+      "value": "d7c6cb79eb93ee3387e9d0f06bfbcde2336a8c2167b089ff547a03d4c794d539"
+    },
+    {
+      "old": 5190,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "bytes"
+      ],
+      "value": 6490
+    },
+    {
+      "old": "a64a69b3c7e4ec0f9b98135f99f891e0670f90ad39c9f0f578a8af576e782496",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "sha256"
+      ],
+      "value": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a"
+    },
+    {
+      "old": 5305,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+        "bytes"
+      ],
+      "value": 10461
+    },
+    {
+      "old": "aa1532eb3d132d9586eea6425c24887c77dce1795009534dda1f61bbc6762fd2",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+        "sha256"
+      ],
+      "value": "52137cb96800be88cda285d11d4fbc0981c1a6fc368f8693203cc267aa2944df"
+    },
+    {
+      "old": 15762,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "bytes"
+      ],
+      "value": 16421
+    },
+    {
+      "old": "98e605b497dff6f5032ec874adec0f62a0d969a5d825a6b547569de1f79dd823",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "sha256"
+      ],
+      "value": "5a7b50415e66ac291c056225d206d9edd79e71c23f18cdccdde40b028c1d18ea"
+    },
+    {
+      "old": 5913,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "bytes"
+      ],
+      "value": 5939
+    },
+    {
+      "old": "38fcadfb3367f2ad0c927bf0966083534788749830ae6e145309f161ce5af3c8",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "sha256"
+      ],
+      "value": "98384cb0e9d246a9a47c1f721918e15f39925a58f55016ba8dfcfc22996b8427"
+    },
+    {
+      "old": "native-basalt-source-fixed-current-app-receipt/v1",
+      "op": "replace",
+      "path": [
+        "receipt_schema"
+      ],
+      "value": "native-basalt-auxiliary-phases-current-app-receipt/v1"
+    },
+    {
+      "old": "native-basalt-source-fixed-current-app-plan/v1",
+      "op": "replace",
+      "path": [
+        "schema"
+      ],
+      "value": "native-basalt-auxiliary-phases-current-app-plan/v1"
+    },
+    {
+      "old": [
+        {
+          "after": {
+            "bytes": 5556,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "sha256": "cc04a9576b8b979ba127dadbb31d989462710288aa6ac7b9e5bbfb73a4731be5"
+          },
+          "before": {
+            "bytes": 4068,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "sha256": "ef328631830fcde2ebeea73f825d71d5e348376824b27be64dd99180fb8e2903"
+          },
+          "path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs"
+        },
+        {
+          "after": {
+            "bytes": 3975,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint-scope.json",
+            "sha256": "303095ac8e6b03522296ba56eac70661d5ae3bebdacefdb7f332785dfd2a5e88"
+          },
+          "before": {
+            "bytes": 3922,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint-scope.json",
+            "sha256": "7147a062f325a416b0e91b0858e4377367dfe17d31ff91ee2c4d89528bbd4177"
+          },
+          "path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint-scope.json"
+        },
+        {
+          "after": {
+            "bytes": 5089,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx",
+            "sha256": "1c3bc3031d1dd400e4372aa16c0c444cd36d17dab3d831af99e1efbf32fb99a1"
+          },
+          "before": {
+            "bytes": 5079,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx",
+            "sha256": "544cddaaad91fc5a2ad7a78fb20039c42fbcfe51420d8565fd30378a1c3e46c8"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx"
+        },
+        {
+          "after": {
+            "bytes": 5190,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "a64a69b3c7e4ec0f9b98135f99f891e0670f90ad39c9f0f578a8af576e782496"
+          },
+          "before": {
+            "bytes": 5180,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "83bba02e24b015a2deb8ecc1f6bec5ccee2a82466179deb9aeac6655550787fc"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx"
+        },
+        {
+          "after": {
+            "bytes": 10634,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/native-context.ts",
+            "sha256": "ef972ce1edd1360d1e49204177cae90c7c6c311db7ab4e3c0fcefb5abb4001d9"
+          },
+          "before": {
+            "bytes": 10683,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/native-context.ts",
+            "sha256": "5105b49770ed4192499df67917708f59cf8e906e82578b6c4b7a4740236028aa"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/native-context.ts"
+        },
+        {
+          "after": {
+            "bytes": 5316,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/ui/NativeBasaltIndoorSession.test.tsx",
+            "sha256": "47bcbc2d87f964423af405f2ccd57ba0c05274450c8681bc53aee0e1316eee19"
+          },
+          "before": {
+            "bytes": 4986,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/ui/NativeBasaltIndoorSession.test.tsx",
+            "sha256": "d408570ffa52157cb3fbff58998eae4f4bb2503c0831477aa2810bf76c992973"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/ui/NativeBasaltIndoorSession.test.tsx"
+        },
+        {
+          "after": {
+            "bytes": 5305,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+            "sha256": "aa1532eb3d132d9586eea6425c24887c77dce1795009534dda1f61bbc6762fd2"
+          },
+          "before": {
+            "bytes": 4986,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+            "sha256": "e6e970416b3c0847b4a77d342629ff5c124cac702f048ae9ce760c22ccba809c"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx"
+        },
+        {
+          "after": {
+            "bytes": 1349,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts",
+            "sha256": "9be5d69a33992f8c6e1b497233efe20fd6df29338e43a57cf2551c96a8383944"
+          },
+          "before": {
+            "bytes": 1396,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts",
+            "sha256": "ed315487cbc20b1e80d0f463ae03c44db8ecdc1277602f6269d6372046515a24"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts"
+        },
+        {
+          "after": {
+            "bytes": 7075,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
+            "sha256": "bfcc488f80506ca65af1da4c68fbfee94002c67872382f03d1a99427c5bf0863"
+          },
+          "before": {
+            "bytes": 7125,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
+            "sha256": "669965f03d6bf26912dbaf1cf4259e740c4c7a68fbf5e3f352fd337fc91dae68"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts"
+        }
+      ],
+      "op": "replace",
+      "path": [
+        "source_fix_delta"
+      ],
+      "value": [
+        {
+          "after": {
+            "bytes": 6057,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "sha256": "d7c6cb79eb93ee3387e9d0f06bfbcde2336a8c2167b089ff547a03d4c794d539"
+          },
+          "before": {
+            "bytes": 5556,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "sha256": "cc04a9576b8b979ba127dadbb31d989462710288aa6ac7b9e5bbfb73a4731be5"
+          },
+          "path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs"
+        },
+        {
+          "after": {
+            "bytes": 6490,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a"
+          },
+          "before": {
+            "bytes": 5190,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "a64a69b3c7e4ec0f9b98135f99f891e0670f90ad39c9f0f578a8af576e782496"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx"
+        },
+        {
+          "after": {
+            "bytes": 10461,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+            "sha256": "52137cb96800be88cda285d11d4fbc0981c1a6fc368f8693203cc267aa2944df"
+          },
+          "before": {
+            "bytes": 5305,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+            "sha256": "aa1532eb3d132d9586eea6425c24887c77dce1795009534dda1f61bbc6762fd2"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx"
+        },
+        {
+          "after": {
+            "bytes": 16421,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+            "sha256": "5a7b50415e66ac291c056225d206d9edd79e71c23f18cdccdde40b028c1d18ea"
+          },
+          "before": {
+            "bytes": 15762,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+            "sha256": "98e605b497dff6f5032ec874adec0f62a0d969a5d825a6b547569de1f79dd823"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts"
+        },
+        {
+          "after": {
+            "bytes": 5939,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+            "sha256": "98384cb0e9d246a9a47c1f721918e15f39925a58f55016ba8dfcfc22996b8427"
+          },
+          "before": {
+            "bytes": 5913,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+            "sha256": "38fcadfb3367f2ad0c927bf0966083534788749830ae6e145309f161ce5af3c8"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx"
+        }
+      ]
+    },
+    {
+      "old": "frozen-unrun-awaiting-resource-lease",
+      "op": "replace",
+      "path": [
+        "status"
+      ],
+      "value": "frozen-authorized-once-after-fresh-admission"
+    }
+  ],
+  "schema": "native-basalt-closure-plan-exact-json-delta/v1"
+}
