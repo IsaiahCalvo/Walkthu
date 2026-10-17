@@ -1,0 +1,236 @@
+{
+  "schema": "retained-imu32-first-failure-chronology/v1",
+  "status": "descriptive-completed-not-runtime-pass",
+  "actualAttempt": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034",
+  "planSha256": "a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8",
+  "sourceFacts": [
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/input.mjs",
+      "frozenSha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76",
+      "bytes": 7827
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "frozenSha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2",
+      "bytes": 10254
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/controller.mjs",
+      "frozenSha256": "d3df5a8a8f321298f15b91e44856458f870dbbfd43045d7e10d288f2db49f83f",
+      "bytes": 13059
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "frozenSha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02",
+      "bytes": 12806
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs",
+      "frozenSha256": "1b18e187a26e44bc9ea75360c8a663a58f3d3d25ff4394215ad265cfedf89ceb",
+      "bytes": 3862
+    },
+    {
+      "logicalPath": "experiments/native-realtime-budget/retained-imu32/producer.mjs",
+      "frozenSha256": "23a562eb7b34f4146dddf6e3bdf5ceacbe5f5e0583b621f358527b1d9d316bad",
+      "bytes": 6042
+    }
+  ],
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "firstRecordedError": "imu-loss-admission-clock-or-order",
+      "classification": "actual-authored-generated-internal-over20ms-gap",
+      "failedPublicationIndex": 61,
+      "incomingRecords": 18,
+      "exactGeneratedRecordsRetained": true,
+      "failedBatchInternalClockViolations": [
+        {
+          "kind": "accelerometer",
+          "generatedAndPublishedSameConsecutivePair": true,
+          "gapMs": 39.107442
+        },
+        {
+          "kind": "gyroscope",
+          "generatedAndPublishedSameConsecutivePair": true,
+          "gapMs": 39.128375
+        }
+      ],
+      "maximumFailedBatchInternalPerKindGapMs": 39.128375,
+      "duplicateTimestamps": 0,
+      "timestampRollback": 0,
+      "observationOrdinalOrderFailures": 0,
+      "receiptRollback": 0,
+      "lastSubmittedInputRecords": 96,
+      "acceptedAckedQueuedRecordsSinceLastSubmission": 10,
+      "queueWithIncomingRecords": 28,
+      "queueCap": 128,
+      "nextSubmissionBeforeFailure": false,
+      "sourceEndSpanSinceSubmittedRawEndMs": 107.640756,
+      "frameSourceToFailureSourceEndMs": 202.171134,
+      "sourceSpanMeaning": "same authored source-clock differences, not measured total RPC or Node caller wall durations",
+      "workerReturnsBeforeSourceRetirement": 1,
+      "workerReturnsAfterSourceRetirement": 1,
+      "nativeReportedDropCounters": {
+        "samples": 0,
+        "batches": 0
+      },
+      "withinRealmObservedCosts": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 3,
+          "webviewAwaitWorkerMs": 200.7999999821186,
+          "resultEncodingDurationMs": null,
+          "rnEndToEndDurationMs": null
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 2,
+          "workerObservedProcessMs": 175.7000000178814,
+          "beforeFrontendMs": 73.09999999403954,
+          "originalFrontendCallAndValidationMs": 21.700000017881393,
+          "cameraAndPumpObservedCallMs": [
+            2,
+            38.29999998211861
+          ],
+          "cameraAndPumpSumMs": 40.29999998211861,
+          "afterLastKernelToWorkerCompleteMs": 39.70000001788139
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 4,
+          "webviewAwaitWorkerMs": 132.80000001192093,
+          "resultEncodingDurationMs": null,
+          "rnEndToEndDurationMs": null
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 3,
+          "workerObservedProcessMs": 121.39999997615814,
+          "beforeFrontendMs": 36.69999998807907,
+          "originalFrontendCallAndValidationMs": 20.30000001192093,
+          "cameraAndPumpObservedCallMs": [
+            0.5,
+            18.69999998807907
+          ],
+          "cameraAndPumpSumMs": 19.19999998807907,
+          "afterLastKernelToWorkerCompleteMs": 44.5
+        }
+      ],
+      "rawSha256": "7a42b05679f23f3088794570c4aa5ce0a3245bbd30bcdf3667f71df0e67b9c60"
+    },
+    {
+      "id": "tracking240-wall",
+      "firstRecordedError": "bounded-native-imu-buffer-no-drop",
+      "classification": "input-queued-raw128-bound-before-clock-preview",
+      "failedPublicationIndex": 47,
+      "incomingRecords": 10,
+      "exactGeneratedRecordsRetained": true,
+      "failedBatchInternalClockViolations": [],
+      "maximumFailedBatchInternalPerKindGapMs": 5.983465,
+      "duplicateTimestamps": 0,
+      "timestampRollback": 0,
+      "observationOrdinalOrderFailures": 0,
+      "receiptRollback": 0,
+      "lastSubmittedInputRecords": 38,
+      "acceptedAckedQueuedRecordsSinceLastSubmission": 128,
+      "queueWithIncomingRecords": 138,
+      "queueCap": 128,
+      "nextSubmissionBeforeFailure": false,
+      "sourceEndSpanSinceSubmittedRawEndMs": 406.200795,
+      "frameSourceToFailureSourceEndMs": 499.764653,
+      "sourceSpanMeaning": "same authored source-clock differences, not measured total RPC or Node caller wall durations",
+      "workerReturnsBeforeSourceRetirement": 0,
+      "workerReturnsAfterSourceRetirement": 1,
+      "nativeReportedDropCounters": {
+        "samples": 0,
+        "batches": 0
+      },
+      "withinRealmObservedCosts": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 3,
+          "webviewAwaitWorkerMs": 206.60000002384186,
+          "resultEncodingDurationMs": null,
+          "rnEndToEndDurationMs": null
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 2,
+          "workerObservedProcessMs": 197.30000001192093,
+          "beforeFrontendMs": 47.900000005960464,
+          "originalFrontendCallAndValidationMs": 40.0,
+          "cameraAndPumpObservedCallMs": [
+            3.0,
+            60.70000001788139
+          ],
+          "cameraAndPumpSumMs": 63.70000001788139,
+          "afterLastKernelToWorkerCompleteMs": 39.5
+        }
+      ],
+      "rawSha256": "ad22f90603288c0619163a5e2491df0093ab76d9e3e500383baf17c96b437d1c"
+    },
+    {
+      "id": "diagnostic160-held450",
+      "firstRecordedError": "bounded-native-imu-buffer-no-drop",
+      "classification": "input-queued-raw128-bound-before-clock-preview",
+      "failedPublicationIndex": 49,
+      "incomingRecords": 10,
+      "exactGeneratedRecordsRetained": true,
+      "failedBatchInternalClockViolations": [],
+      "maximumFailedBatchInternalPerKindGapMs": 5.460978,
+      "duplicateTimestamps": 0,
+      "timestampRollback": 0,
+      "observationOrdinalOrderFailures": 0,
+      "receiptRollback": 0,
+      "lastSubmittedInputRecords": 37,
+      "acceptedAckedQueuedRecordsSinceLastSubmission": 122,
+      "queueWithIncomingRecords": 132,
+      "queueCap": 128,
+      "nextSubmissionBeforeFailure": false,
+      "sourceEndSpanSinceSubmittedRawEndMs": 374.330316,
+      "frameSourceToFailureSourceEndMs": 391.072486,
+      "sourceSpanMeaning": "same authored source-clock differences, not measured total RPC or Node caller wall durations",
+      "workerReturnsBeforeSourceRetirement": 1,
+      "workerReturnsAfterSourceRetirement": 0,
+      "nativeReportedDropCounters": {
+        "samples": 0,
+        "batches": 0
+      },
+      "withinRealmObservedCosts": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 3,
+          "webviewAwaitWorkerMs": 183.10000002384186,
+          "resultEncodingDurationMs": null,
+          "rnEndToEndDurationMs": null
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 2,
+          "workerObservedProcessMs": 162.59999999403954,
+          "beforeFrontendMs": 61.39999997615814,
+          "originalFrontendCallAndValidationMs": 30.900000005960464,
+          "cameraAndPumpObservedCallMs": [
+            5.5999999940395355,
+            32.19999998807907
+          ],
+          "cameraAndPumpSumMs": 37.79999998211861,
+          "afterLastKernelToWorkerCompleteMs": 31.30000001192093
+        }
+      ],
+      "rawSha256": "225909aa279ec4b41ff7c0c565f799a839a45b9fbd0c12e73cf7fda9a2477817"
+    }
+  ],
+  "conclusions": [
+    "160 diagnostic failure is an actual gap between consecutive generated authored callback timestamps also present verbatim inside one published batch; not a source drop-counter delta, delivery-only hole, duplicate or128 queue exhaustion",
+    "240 input128 queue guard fires before loss/clock preview while first submission has not been admitted complete; no future watermark may be inferred from the late Worker result",
+    "Held450 case has a real successful frame then intentionally blocked next submission;122+10 reaches the unchanged128 queue bound and retires, not an ordinary throughput success",
+    "Worker progress intervals are measured only within each explicitly reported realm/timeOrigin; do not subtract them from source-data spans or infer unlogged RN/serialization durations",
+    "No current source/cap/timestamp/clock/gate fix is justified by pretending cloud JS callback source is Android sensor acquisition. Native typed alternative remains separate; no new timing attempt or cap relaxation is implemented"
+  ],
+  "unresolved": [
+    "Why authored callback thread incurred the39ms pause (OS/CPU/GC attribution not measured)",
+    "Exact Node caller end-to-end elapsed time for the rejected first240 response and all result serialization/bridge phases; current failure path does not log it",
+    "Physical Android callback/acquisition performance, carry/heading/pose accuracy remain unknown"
+  ]
+}
