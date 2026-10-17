@@ -247,3 +247,18 @@ The complete workspace forecast remains1,067,028,480B including4MiB metadata,
 234,045,440B deficit. A separately authorized capacity action and fresh observed
 disk/memory admission are required before a new-only clone or guest. Preserve
 all original AVD/SDK/cache/quarantine, prior APKs, external raw bodies and receipts.
+
+## Rebound full-growth source candidate (unreleased)
+
+At327142e4 the actual updated20 controls passed again, including the generated
+pure admission threshold rejects for omitted growth and threshold-minus-one.
+Tool f095f7 exit0/0.503829s, inner lower-bound0.487077s; receipt94ee42fb under
+results/guest-source-bind-v2. OwnAST12/generatedAST13 passed and all14 generated
+source/binding bodies matched exact new expected hashes. No SDK or original-disk
+body was reread. New draftccda7abe/overlayae2902a4 is a separate unreleased source
+candidate; old drafte99f is preserved historically. The complete capacity gate
+now applies in binder, actual admission lowerbound, direct run initial guard and
+dynamic clone check. Exact source/plan hashes, proposed argv, finite phase caps,
+post-copy memory forecast and retention/cleanup limits are in execution-proposal.json.
+This source publication does not release execution; fresh exclusive root resource
+admission follows separate source review and completion of other active leases.

@@ -1,0 +1,7 @@
+{
+  "actual_tool_exit_code": 0,
+  "receipt_sha256": "94ee42fb254f8c00540c4d60f07999ea9b98cdff8b9063eff014f5c2b41ffddc",
+  "scope": "20 authored source controls + source-only binder/14 runtime source-body checks; no SDK or originaldisk body reread",
+  "tool_chunk_id": "f095f7",
+  "tool_wall_seconds": 0.503829122
+}

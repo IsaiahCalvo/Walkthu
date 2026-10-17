@@ -1,0 +1,170 @@
+{
+  "SDK_or_original_disk_body_reads": false,
+  "binder_stdout": {
+    "SDK_entries_carried_as_expected_only": 434,
+    "draft_sha256": "ccda7abeb383431319d5c0c7889ff79ef30a55960eac95c2b8e29eac383595c8",
+    "run_id": "native-abi1-smoke-f71e8a63e1984b2088d018bb513607bb",
+    "status": "bound-source-draft-unreleased"
+  },
+  "capacity_root_receipt_sha256": "8d932d83631d9d95a1f0aac5ad51a1129de1718cbfbbcc0d33c515a3e2cbcca9",
+  "child_processes_launched": 0,
+  "cpu": 3,
+  "draft_path": "/workspace/scratch/native-basalt-android-smoke-external/guest-bound-v2-199b183782bd4e0d99b9e82a080f64ad/bound/draft.json",
+  "draft_sha256": "ccda7abeb383431319d5c0c7889ff79ef30a55960eac95c2b8e29eac383595c8",
+  "elapsed_s_lower_bound": 0.4870772919966839,
+  "errors": 0,
+  "events_after": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "events_before": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "failures": 0,
+  "final_shared_bytes": 11146301440,
+  "full_workspace_minimum_bytes": 1067028480,
+  "generated_AST_files": 13,
+  "generated_verified_source_bodies": [
+    {
+      "actual_sha256": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+      "bytes": 5537,
+      "expected_sha256": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+      "name": "authored_flow.py"
+    },
+    {
+      "actual_sha256": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+      "bytes": 5258,
+      "expected_sha256": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+      "name": "generic_flow.py"
+    },
+    {
+      "actual_sha256": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6",
+      "bytes": 4702,
+      "expected_sha256": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6",
+      "name": "guest_collector.py"
+    },
+    {
+      "actual_sha256": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+      "bytes": 5192,
+      "expected_sha256": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+      "name": "namespace_lease.py"
+    },
+    {
+      "actual_sha256": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+      "bytes": 3425,
+      "expected_sha256": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+      "name": "native_smoke.py"
+    },
+    {
+      "actual_sha256": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+      "bytes": 6524,
+      "expected_sha256": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+      "name": "package_readiness.py"
+    },
+    {
+      "actual_sha256": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+      "bytes": 11846,
+      "expected_sha256": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+      "name": "quarantine_avd.py"
+    },
+    {
+      "actual_sha256": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+      "bytes": 13540,
+      "expected_sha256": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+      "name": "reuse_avd.py"
+    },
+    {
+      "actual_sha256": "3ed2649712d7a963635ccd5ec7ce025ba40e0c6a56276b9592e139c346dd8091",
+      "bytes": 51002,
+      "expected_sha256": "3ed2649712d7a963635ccd5ec7ce025ba40e0c6a56276b9592e139c346dd8091",
+      "name": "run.py"
+    },
+    {
+      "actual_sha256": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+      "bytes": 35092,
+      "expected_sha256": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+      "name": "selftest.py"
+    },
+    {
+      "actual_sha256": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+      "bytes": 3997,
+      "expected_sha256": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+      "name": "slow_guest.py"
+    },
+    {
+      "actual_sha256": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+      "bytes": 171,
+      "expected_sha256": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+      "name": "smoke-binding.json"
+    },
+    {
+      "actual_sha256": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+      "bytes": 5944,
+      "expected_sha256": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+      "name": "stopped_avd.py"
+    },
+    {
+      "actual_sha256": "8f73dc591ff96ed599997d246272208ea6df1d861ac336e84f3a703da161cf47",
+      "bytes": 8157,
+      "expected_sha256": "8f73dc591ff96ed599997d246272208ea6df1d861ac336e84f3a703da161cf47",
+      "name": "verify_plan.py"
+    }
+  ],
+  "guest_disk_copy_or_QEMU": false,
+  "initial_shared_bytes": 11115405312,
+  "log_sha256": "b4488e13a4ea7f38293fd055ee129e468eeb664e221e249da09a469a586c0cff",
+  "other_and_own_reserves_bytes": {
+    "JS": 536870912,
+    "native_API": 1610612736,
+    "own": 268435456,
+    "root": 268435456,
+    "safety": 268435456
+  },
+  "own_AST_files": 12,
+  "real_run_root_created": false,
+  "run_output_root": "/workspace/scratch/native-basalt-android-smoke-guest-1fafea8f900449afa3d356af6d6245ae",
+  "schema": "walkthu-guest-full-growth-source-bind/v2",
+  "source_after": {
+    "build.py": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+    "guest/bind.py": "16fc8ac6c19ee113763fe2032783d89efcf10325aca179af4d0510d7ff713571",
+    "guest/cleanup_new_avd.py": "5a1762aa7d4048b7e0f704f8397f5a921e2eb8f6d4ee23cb5a4f05171c5cc08b",
+    "guest/collector.py": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6",
+    "guest/guest_controls.py": "1aa41f37963027fae5939600db47715414a5191f54182fddc0e32885d842dc69",
+    "guest/input_audit.py": "4e2caf9c14948d284b1ccbe6d0c3edaabaea84be7b90f008e9bf893822ce4375",
+    "guest/input_audit_controls.py": "bad8204b177cde04e9dc35cd416aa9e51b507ed4fa6d72f8cded9717bb124dd1",
+    "guest/prepare_workspace_runtime.py": "819a0bdfe89b19e73375da4f506428c822ce4fa01fbd4439b3d6fb9505b4295c",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "prepare.py": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+    "prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963"
+  },
+  "source_before": {
+    "build.py": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+    "guest/bind.py": "16fc8ac6c19ee113763fe2032783d89efcf10325aca179af4d0510d7ff713571",
+    "guest/cleanup_new_avd.py": "5a1762aa7d4048b7e0f704f8397f5a921e2eb8f6d4ee23cb5a4f05171c5cc08b",
+    "guest/collector.py": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6",
+    "guest/guest_controls.py": "1aa41f37963027fae5939600db47715414a5191f54182fddc0e32885d842dc69",
+    "guest/input_audit.py": "4e2caf9c14948d284b1ccbe6d0c3edaabaea84be7b90f008e9bf893822ce4375",
+    "guest/input_audit_controls.py": "bad8204b177cde04e9dc35cd416aa9e51b507ed4fa6d72f8cded9717bb124dd1",
+    "guest/prepare_workspace_runtime.py": "819a0bdfe89b19e73375da4f506428c822ce4fa01fbd4439b3d6fb9505b4295c",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "prepare.py": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+    "prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963"
+  },
+  "source_commit": "327142e4",
+  "source_overlay_sha256": "ae2902a4f63ca049bb461c0c5f5c1c099f5d3327f93b5b33a280653d8958cb19",
+  "status": "passed-source-controls-and-small-binding-only",
+  "tests": 20,
+  "virtual_memory_cap_bytes": 268435456,
+  "whole_cap_s": 45
+}
