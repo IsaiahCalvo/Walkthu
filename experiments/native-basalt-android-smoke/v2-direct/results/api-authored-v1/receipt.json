@@ -1,0 +1,21 @@
+{
+  "AST_files": 4,
+  "AS_bytes": 268435456,
+  "CPU": 0,
+  "actual_Android_API_or_APK_or_SDK_or_guest_read": false,
+  "actual_pid": 456543,
+  "authored_control_methods": 1,
+  "elapsed_s": 0.06483337600366212,
+  "prior14_and8_repeated": false,
+  "remaining_owned": [],
+  "schema": "walkthu-Level1-API-authored-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "level1_audit.py": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1",
+    "level1_controls.py": "35c889c83d70c17de8c040fd8c5963d5b8c1d686c2a4a1356b93dba3f3b77e81",
+    "publish_level1.py": "e9976e1664f59f9b03be974a378567d9736aa80e92847734e797d03208a67f19",
+    "run_guest.py": "821583c8d1761f4667764119075fd3aa529e208177e59a4aee3b9600dacaf01d"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 20
+}

@@ -73,7 +73,7 @@ def main():
     receipt_raw=raw_pin(args.receipt,args.receipt_sha256,4*1024**2); receipt=parse(receipt_raw)
     root=Path(args.run_root).absolute(); need(root==root.resolve() and Path(args.outer)==root/'outer.json' and Path(args.receipt)==root/'receipt.json' and root.name==plan['run_id'],'exact-new-run-metadata')
     need(str(root.parent).startswith('/workspace/scratch/native-basalt-android-smoke-guest-'),'owned-new-run-prefix')
-    need(observed['schema']=='walkthu-dual-guest-tool-observation/v1' and type(observed['actual_tool_exit']) is int and observed['actual_tool_exit']==0 and observed['final_owned']==[] and observed['remaining_groups']==[] and observed['all_observed_owned_groups_absent'] is True,'actual-independent-root-tool-and-process-observations')
+    need(observed['schema']=='walkthu-dual-guest-tool-observation/v1' and observed.get('caller_status')=='terminal-observed' and observed.get('caller_terminal_conditions_passed') is True and type(observed['actual_tool_exit']) is int and observed['actual_tool_exit']==0 and observed['final_owned']==[] and observed['remaining_groups']==[] and observed['all_observed_owned_groups_absent'] is True and observed.get('source_pre_post_held') is True and observed.get('plan_pre_post_held') is True,'actual-independent-root-tool-and-process-observations')
     whole=observed['actual_whole_s']; declared=observed['declared_whole_s']; need(type(whole) in (int,float) and math.isfinite(whole) and 0<whole<=declared and type(declared) is int and declared<=3990,'actual-whole-guest-bound')
     for k,v in [('outer_sha256',args.outer_sha256),('receipt_sha256',args.receipt_sha256),('plan_sha256',args.plan_sha256),('apk_sha256',APK)]: need(observed[k]==v,'root-tool-original-metadata-join')
     need(outer['status']=='passed' and type(outer['exit']) is int and outer['exit']==0 and receipt['status']=='passed' and outer['sources_unchanged'] is True and receipt['sources_unchanged'] is True,'whole-guest-actual-pass-source')
@@ -101,7 +101,11 @@ def main():
         body=raw_pin(root/name,held['host_sha256']); need(len(body)==held['observed_bytes'] and sha(body)==receipt['log_hashes'][name],'actual-retained-journal-byte-join')
         if lane=='direct_v2': journal=body
     logcat=raw['logcat']; need(logcat['status']=='saved-exact-bounded-logcat' and logcat['exit']==0,'bounded-logcat-retained'); raw_pin(root/logcat['external_log'],logcat['sha256'])
-    facts=audit(journal,fixture,EXPECTED); need(facts['private_journal_sha256']==direct['private_journal_sha256'],'host-audited-original-journal-join')
+    facts=audit(journal,fixture,EXPECTED)
+    api_name='guest-api.log'; api_raw=raw_pin(root/api_name,receipt['log_hashes'][api_name],65536)
+    api_commands=[c for c in receipt['commands'] if c['label']=='guest-api']
+    need(len(api_commands)==1 and api_commands[0]['state']=='complete' and api_commands[0]['timed_out'] is False and type(api_commands[0]['exit']) is int and api_commands[0]['exit']==0 and api_raw.decode('utf-8').strip()==str(facts['android_api']),'actual-guest-api-and-loaded-Android-Build-join')
+    need(facts['private_journal_sha256']==direct['private_journal_sha256'],'host-audited-original-journal-join')
     # Check metadata again before publication; never emit proof from stale inputs.
     for path,expected in [(args.plan,args.plan_sha256),(args.root_tool,args.root_tool_sha256),(args.outer,args.outer_sha256),(args.receipt,args.receipt_sha256)]: raw_pin(path,expected,4*1024**2)
     out=Path(args.output).absolute(); need(out==out.resolve() and not out.exists(),'new-canonical-external-publication-root'); out.mkdir(mode=0o700)
@@ -113,11 +117,12 @@ def main():
     owner_pin=write('owner.json',owner)
     tool={'schema':'walkthu-native-v2-direct-Android-tool/v1','scope':'actual-direct-instrumentation-command','actual_tool_exit':command['exit'],'actual_whole_s':duration,'actual_guest_outer_exit':observed['actual_tool_exit'],'actual_guest_inner_exit':outer['exit'],'final_owned':[],'remaining_groups':[],'owner_receipt_path':owner_pin['path'],'owner_receipt_sha256':owner_pin['sha256'],'original_root_tool_sha256':args.root_tool_sha256,'original_direct_log_sha256':sha(output_raw),'clock':'cloud Linux monotonic_ns command interval; not source/Android sensor-clock mapping'}
     tool_pin=write('tool.json',tool)
-    proof={'schema':'walkthu-native-batch-v2-android-jni-proof/v1','status':'passed-android-direct-jni-only','android_executed':True,'service_binder_exercised':False,'runtime_contract':'walkthu-native-jni-batch/v2','abi':'x86_64',**EXPECTED,'apk_sha256':APK,'native':facts,'native_qualified':False,'hardware_qualified':False,'tool_sha256':tool_pin['sha256'],'owner_sha256':owner_pin['sha256'],'object_digest_basis':'UTF8 JSON sort_keys separators comma-colon ensure_ascii=false allow_nan=false; raw replies/witnesses use their original UTF8 bytes','installed_file_scope':'actual extracted regular-file hashes and stat checks, not mapped-page/hardware attestation','source_clock_mapping':None,'V2_Service_qualified':False,'production_availability_modified':False}
+    proof={'schema':'walkthu-native-batch-v2-android-jni-proof/v1','status':'passed-android-direct-jni-only','android_executed':True,'service_binder_exercised':False,'runtime_contract':'walkthu-native-jni-batch/v2','abi':'x86_64','android_api':facts['android_api'],**EXPECTED,'apk_sha256':APK,'native':facts,'native_qualified':False,'hardware_qualified':False,'tool_sha256':tool_pin['sha256'],'owner_sha256':owner_pin['sha256'],'object_digest_basis':'UTF8 JSON sort_keys separators comma-colon ensure_ascii=false allow_nan=false; raw replies/witnesses use their original UTF8 bytes','installed_file_scope':'actual extracted regular-file hashes and stat checks, not mapped-page/hardware attestation','source_clock_mapping':None,'V2_Service_qualified':False,'production_availability_modified':False}
     proof_pin=write('proof.json',proof)
     binding={'schema':'walkthu-V2-Service-Level1-binding/v1','proof':proof_pin,'tool':tool_pin,'owner':owner_pin}
-    write('binding.json',binding)
-    print(json.dumps({'status':'published-actual-Android-direct-JNI-Level1-only','proof_sha256':proof_pin['sha256'],'binding_path':str(out/'binding.json'),'raw_contents_published':False}))
+    binding_pin=write('binding.json',binding)
+    index=write('publication.json',{'schema':'walkthu-native-v2-android-proof-publication/v1','level':'direct-jni-Level1','files':{'proof.json':proof_pin,'tool.json':tool_pin,'owner.json':owner_pin,'binding.json':binding_pin},'raw_contents_in_publication':False,'publisher_tool_exit_self_asserted':False})
+    print(json.dumps({'publication_path':index['path'],'publication_sha256':index['sha256'],'status':'published-actual-Android-direct-JNI-Level1-only','proof_sha256':proof_pin['sha256'],'binding_path':str(out/'binding.json'),'raw_contents_published':False}))
 
 
 if __name__=='__main__': main()

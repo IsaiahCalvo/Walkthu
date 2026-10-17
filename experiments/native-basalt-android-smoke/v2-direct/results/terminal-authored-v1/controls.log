@@ -1,0 +1,6 @@
+test_late_failed_or_changed_terminal_never_promoted (terminal_controls.Controls.test_late_failed_or_changed_terminal_never_promoted) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

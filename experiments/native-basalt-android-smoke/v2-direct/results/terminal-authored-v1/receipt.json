@@ -1,0 +1,23 @@
+{
+  "AST_files": 3,
+  "AS_bytes": 268435456,
+  "CPU": 0,
+  "actual_guest_or_signal_or_APK_or_SDK_read": false,
+  "actual_pid": 456494,
+  "authored_control_methods": 1,
+  "elapsed_s": 0.03509458698681556,
+  "errors": 0,
+  "failures": 0,
+  "negative_cases": 10,
+  "prior14_and8_repeated": false,
+  "remaining_owned": [],
+  "schema": "walkthu-dual-guest-terminal-authored-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "publish_level1.py": "fecdc4214500db49d700cf2eb2d345fefacb954da20ec2be230790675157ef59",
+    "run_guest.py": "821583c8d1761f4667764119075fd3aa529e208177e59a4aee3b9600dacaf01d",
+    "terminal_controls.py": "401cd50102f9e7da87eb7d919d55d2f95b952ac4253aa2fe78bc26dc0171db27"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 20
+}

@@ -27,7 +27,7 @@ def authored():
     def native(operation,value):
         raw=encode(value); record('native-original',dict(operation=operation,reply_utf8=raw,reply_sha256=sha(raw.encode()),host_before_ns='1',host_after_ns='2'))
     record('authored-reader-controls-not-native-proof',{'rejected':15})
-    loaded=dict(ABI='x86_64',Service_or_Binder_exercised=False,source_receipt_sha256=expected['source_receipt_sha256'],facade_sha256=expected['facade_sha256'],process_id=1234)
+    loaded=dict(api=35,ABI='x86_64',Service_or_Binder_exercised=False,source_receipt_sha256=expected['source_receipt_sha256'],facade_sha256=expected['facade_sha256'],process_id=1234)
     for key,name,digest,size in [('library','libwalkthu_basalt_batch_v2.so',expected['artifact_sha256'],1930408),('runtime','libc++_shared.so',expected['runtime_sha256'],1617608)]:
         loaded[key]=dict(path='/data/app/authored/lib/x86_64/'+name,sha256=digest,bytes=size,mode=0o100644,device=1,inode=1,modified_seconds=1,scope='extracted-regular-readonly-file-not-mapped-page-attestation')
     record('loaded-extracted-identities',loaded)
@@ -61,6 +61,10 @@ class Controls(unittest.TestCase):
     def native(self,index,mutate):
         value=self.records[index]['value']; raw=parse(value['reply_utf8']); mutate(raw); value['reply_utf8']=encode(raw); value['reply_sha256']=sha(value['reply_utf8'].encode())
     def test_authored_baseline_only(self): self.assertEqual(self.audit()['jni_calls'],19)
+    def test_actual_API_identity_is_required(self):
+        self.assertEqual(self.audit()['android_api'],35)
+        del self.records[1]['value']['api']
+        with self.assertRaises(KeyError): self.audit()
     def test_original_reply_digest_reject(self):
         self.records[2]['value']['reply_sha256']='0'*64
         with self.assertRaises(ValueError): self.audit()

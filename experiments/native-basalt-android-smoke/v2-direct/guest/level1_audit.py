@@ -114,7 +114,7 @@ def audit(journal, fixture, expected):
     need(records[0]=={'kind':'authored-reader-controls-not-native-proof','value':{'rejected':15}},'authored-controls-distinct')
     loaded=records[1]; need(loaded['kind']=='loaded-extracted-identities','actual-load-identity-record'); loaded=loaded['value']
     need(loaded['ABI']=='x86_64' and loaded['Service_or_Binder_exercised'] is False and loaded['source_receipt_sha256']==expected['source_receipt_sha256'] and loaded['facade_sha256']==expected['facade_sha256'],'current-loaded-source')
-    pid=exact_int(loaded['process_id'],1)
+    pid=exact_int(loaded['process_id'],1); android_api=exact_int(loaded['api'],24,1000)
     for key, name, hash_key, size in [('library','libwalkthu_basalt_batch_v2.so','artifact_sha256',1930408),('runtime','libc++_shared.so','runtime_sha256',1617608)]:
         identity=loaded[key]; need(identity['sha256']==expected[hash_key] and exact_int(identity['bytes'],64,134217728)==size and stat.S_ISREG(exact_int(identity['mode'],0,2**32-1)) and identity['scope']=='extracted-regular-readonly-file-not-mapped-page-attestation','actual-extracted-file-identity')
         path=text(identity['path']); need(path.startswith('/data/app/') and path.endswith('/'+name) and '/..' not in path and '!/' not in path,'actual-extracted-path')
@@ -168,6 +168,6 @@ def audit(journal, fixture, expected):
     for key,n in [('initialization_count',1),('world_establishment_count',1)]: count(retired,key,n)
     for key in ('engine_generation','source_owned_engine_generation'): need(generation(retired[key])==registered[key],'retired-original-owner')
     need(type(retired['last_frame_sequence']) is str and retired['last_frame_sequence']=='8' and type(retired['last_target_ns']) is str and retired['last_target_ns']==fixture['frames'][-1]['expected']['target_ns'] and retired['physical_same_world'] is None and retired['provider_recovery_authorized'] is False,'retired-final-original-sequence')
-    return {'process_id':pid,'jni_calls':19,'witnesses':8,'emissions':8,'drained_close':True,'last_sequence':'8',
+    return {'android_api':android_api,'process_id':pid,'jni_calls':19,'witnesses':8,'emissions':8,'drained_close':True,'last_sequence':'8',
         **{k:True for k in ('all_pre_submit_inputs_verified','all_witness_bodies_verified','all_consumed_watermarks_verified','all_model_source_scopes_verified','registration_verified','installed_native_files_verified')},
         'context_sha256':digest_object(context),'registration_sha256':digest_object(registered),'owner_token_sha256':sha(token.encode()),'private_journal_sha256':sha(journal)}

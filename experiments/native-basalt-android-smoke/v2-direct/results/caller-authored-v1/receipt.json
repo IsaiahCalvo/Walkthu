@@ -1,0 +1,21 @@
+{
+  "AST_files": 3,
+  "AS_bytes": 268435456,
+  "CPU": 0,
+  "actual_pid": 456447,
+  "authored_controls": 8,
+  "elapsed_s": 0.21195633499883115,
+  "errors": 0,
+  "failures": 0,
+  "real_process_signal_or_APK_or_SDK_or_AVD_or_guest": false,
+  "remaining_owned": [],
+  "schema": "walkthu-dual-guest-caller-authored-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "caller_controls.py": "22ad529d6930b1d150813cdc196b2db4254a6ff07d317c2093abeda7cb199da9",
+    "publish_level1.py": "4d49c398495fecfe83404e2452b78d365eeb821c89ac25dd317c7755eb55c830",
+    "run_guest.py": "b691322c0721ac51740fd6dd51edc2a783bd4f19e6a7d66fbdd7a1203c162ef4"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 20
+}

@@ -1,0 +1,13 @@
+test_EPERM_is_unknown_group_absence (caller_controls.Controls.test_EPERM_is_unknown_group_absence) ... ok
+test_ESRCH_is_positive_group_absence (caller_controls.Controls.test_ESRCH_is_positive_group_absence) ... ok
+test_changed_epoch_is_only_old_identity_absence (caller_controls.Controls.test_changed_epoch_is_only_old_identity_absence) ... ok
+test_fixed_plan_and_no_guest_execution_at_import (caller_controls.Controls.test_fixed_plan_and_no_guest_execution_at_import) ... ok
+test_missing_process_is_absence (caller_controls.Controls.test_missing_process_is_absence) ... ok
+test_permission_failure_never_promoted (caller_controls.Controls.test_permission_failure_never_promoted) ... ok
+test_same_process_epoch_is_still_live (caller_controls.Controls.test_same_process_epoch_is_still_live) ... ok
+test_success_is_existing_group (caller_controls.Controls.test_success_is_existing_group) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+OK
