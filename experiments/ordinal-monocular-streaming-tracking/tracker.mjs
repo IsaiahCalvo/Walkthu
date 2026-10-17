@@ -3,6 +3,7 @@ import { createStreamingFrameOwner, freeze } from '../ordinal-monocular-streamin
 import { createStreamingMonocularBootstrap } from '../ordinal-monocular-streaming-bootstrap/bootstrap.mjs';
 import { solveFixedMapPnP } from '../ordinal-monocular-tracking-v2/pnp.mjs';
 import { mat3, transpose, vec3 } from '../ordinal-monocular-tracking-v2/linalg12.mjs';
+import { createMapRecoveryOwner } from '../ordinal-monocular-map-recovery/owner.mjs';
 import { prepareThirdViewCandidates, checkThirdViewCandidates } from '../ordinal-monocular-map-third-view/third-view.mjs';
 
 export const STREAMING_TRACKING_POLICY = freeze({
@@ -30,7 +31,10 @@ function worldFromCamera(pose) {
   return [R[0],R[1],R[2],t[0],R[3],R[4],R[5],t[1],R[6],R[7],R[8],t[2],0,0,0,1];
 }
 
-export function createStreamingCameraTracker(options) {
+const recoveryCapabilities = new WeakSet();
+export function isStreamingRecoveryCapability(value) { return recoveryCapabilities.has(value); }
+
+function createTracker(options, provide = null) {
   // Both owners start at the actual first request; bootstrap never renumbers a prefix.
   const all = createStreamingFrameOwner(options), bootstrap = createStreamingMonocularBootstrap(options);
   const model = freeze({ width: all.model.width, height: all.model.height, K: [...all.model.K] });
@@ -54,7 +58,7 @@ export function createStreamingCameraTracker(options) {
     phase = next; reason = why; all.close(why); bootstrap.close();
     pending = null; previousAccepted = null;
   }
-  return Object.freeze({
+  const tracker = Object.freeze({
     model: all.model, modelKey: all.modelKey,
     accept(raw) {
       if (calls < STREAMING_TRACKING_POLICY.maxReceivedCalls) calls++;
@@ -168,4 +172,65 @@ export function createStreamingCameraTracker(options) {
     close() { retire('retired', 'explicit-close'); return freeze(base()); },
     snapshot() { return freeze(base()); },
   });
+  if (provide !== null) {
+    const tickets = new WeakMap();
+    const compatible = frame => scope !== null && frame.epoch === scope.epoch &&
+      frame.ownerEpoch === scope.ownerEpoch && frame.imageFrameId === scope.imageFrameId &&
+      frame.pixelTransformId === scope.pixelTransformId && frame.modelKey === scope.modelKey &&
+      frame.processingImplementationSha256 === scope.processingImplementationSha256;
+    const mint = (points, frame) => {
+      const ticket = Object.freeze(Object.create(null));
+      tickets.set(ticket, { points, frame }); return ticket;
+    };
+    const capability = Object.freeze({
+      checkpoint(frame, ids) {
+        if (!compatible(frame) || !['provisional-seed', 'tracking'].includes(phase) ||
+            frame.requestId !== lastConsumedSource?.requestId) return null;
+        const points = new Map();
+        for (const id of ids) if (landmarks.has(id)) points.set(id, landmarks.get(id));
+        return points.size ? Object.freeze({ ticket: mint(points, frame), ids: Object.freeze([...points.keys()]) }) : null;
+      },
+      release(ticket) { tickets.delete(ticket); },
+      solve(ticket, frame, matches) {
+        const archived = tickets.get(ticket);
+        if (!archived || !compatible(frame) || frame.readOrdinal <= archived.frame.readOrdinal ||
+            frame.requestSequence <= archived.frame.requestSequence) throw Error('recovery-ticket-source-or-order');
+        const image = new Map(frame.features.map(p => [p.id, p.point]));
+        const oldIds = new Set(), newIds = new Set();
+        const pairs = matches.map(({ leftId, rightId }) => {
+          const point = archived.points.get(leftId);
+          if (!point || !image.has(rightId) || oldIds.has(leftId) || newIds.has(rightId) ||
+              point.verifiedReadOrdinal >= frame.readOrdinal || point.verifiedRequestSequence >= frame.requestSequence)
+            throw Error('recovery-map-correspondence');
+          oldIds.add(leftId); newIds.add(rightId);
+          return { id: rightId, world: point.position, image: image.get(rightId) };
+        });
+        const result = solveFixedMapPnP(pairs, all.model, frame.readOrdinal + 1);
+        if (!result.accepted) return freeze({ accepted: false, reason: result.reason, checks: result.checks });
+        // Bind freshly minted IDs only AFTER old-map geometry has independently solved this pose.
+        const inliers = new Set(result.inlierIds), points = new Map();
+        for (const match of matches) if (inliers.has(match.rightId)) points.set(match.rightId, archived.points.get(match.leftId));
+        return freeze({ accepted: true, reason: result.reason, checks: result.checks,
+          ticket: mint(points, frame), ids: [...points.keys()],
+          pose: { protocol: 'walkthu-conditional-map-recovery-camera-pose/v1',
+            frame: 'owned-bootstrap-anchor-software-camera', scale: 'unit-baseline-gauge-not-metres',
+            effectiveReadOrdinal: frame.readOrdinal, effectiveRequestId: frame.requestId,
+            currentFromAnchor: result.currentFromAnchor, worldFromCurrentCamera: worldFromCamera(result.currentFromAnchor),
+            conditionalGeometryOnly: true, captureClock: null, nativeFrameId: null,
+            physicalUp: null, walkingHeadingRad: null, metricScale: null } });
+      },
+    });
+    recoveryCapabilities.add(capability);
+    provide(capability);
+  }
+  return tracker;
+}
+
+export function createStreamingCameraTracker(options) { return createTracker(options); }
+
+/** Separate opt-in recovery lifecycle; the original tracker is never reopened. */
+export function createStreamingCameraRecoveryOwner(options) {
+  let capability;
+  const tracker = createTracker(options, value => { capability = value; });
+  return createMapRecoveryOwner(options, tracker, capability);
 }
