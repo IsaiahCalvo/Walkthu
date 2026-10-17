@@ -1,0 +1,526 @@
+{
+  "schema": "walkthu-private-check-directory-archive/v1",
+  "status": "failed-or-unknown",
+  "source": "/tmp/walkthu-page-link-title-check-d949a5e8-v2",
+  "destination": "/workspace/scratch/walkthu-page-link-title-check-d949a5e8-v2-preserved",
+  "global_infrastructure_handles": "UNKNOWN; only readable current UID-owned references scoped",
+  "old_global_caches_touched": false,
+  "samples": [
+    {
+      "elapsed_s": 0.06827532799798064,
+      "conservative_bytes": 11105951744,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.391796356998384,
+      "conservative_bytes": 11108892672,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.40700473499600776,
+      "conservative_bytes": 11109003264,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.4213607909914572,
+      "conservative_bytes": 11109097472,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.440295492997393,
+      "conservative_bytes": 11109183488,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.4619743379880674,
+      "conservative_bytes": 11109306368,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.4756886170071084,
+      "conservative_bytes": 11109425152,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.4916551200149115,
+      "conservative_bytes": 11109515264,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.5083636089984793,
+      "conservative_bytes": 11109613568,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.5257242769876029,
+      "conservative_bytes": 11109842944,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.5409001079970039,
+      "conservative_bytes": 11109937152,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.5601734459924046,
+      "conservative_bytes": 11110019072,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.5757373509986792,
+      "conservative_bytes": 11110105088,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.5999596799956635,
+      "conservative_bytes": 11110191104,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.6343726030027028,
+      "conservative_bytes": 11110281216,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.6535139280022122,
+      "conservative_bytes": 11110363136,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.6767756250046659,
+      "conservative_bytes": 11110461440,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.7030480710091069,
+      "conservative_bytes": 11110301696,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.7155716500128619,
+      "conservative_bytes": 11110404096,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049825280
+      }
+    },
+    {
+      "elapsed_s": 0.83832715000608,
+      "conservative_bytes": 11110776832,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522850304,
+        "/workspace": 1049112576
+      }
+    },
+    {
+      "elapsed_s": 6.403991674014833,
+      "conservative_bytes": 11117101056,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.416375319007784,
+      "conservative_bytes": 11117101056,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.432533768995199,
+      "conservative_bytes": 11117101056,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.456836000987096,
+      "conservative_bytes": 11117658112,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.473216125014005,
+      "conservative_bytes": 11117658112,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.488649475009879,
+      "conservative_bytes": 11117658112,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.504354177013738,
+      "conservative_bytes": 11117658112,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.526901943987468,
+      "conservative_bytes": 11117826048,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.556369825004367,
+      "conservative_bytes": 11117826048,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.572563955996884,
+      "conservative_bytes": 11117826048,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.5877074990130495,
+      "conservative_bytes": 11117826048,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.601916848012479,
+      "conservative_bytes": 11117826048,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.6142059240082745,
+      "conservative_bytes": 11118280704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.628063618001761,
+      "conservative_bytes": 11118280704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.644402203004574,
+      "conservative_bytes": 11118280704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.662828239990631,
+      "conservative_bytes": 11118280704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.6872572930005845,
+      "conservative_bytes": 11119235072,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    },
+    {
+      "elapsed_s": 6.702583553997101,
+      "conservative_bytes": 11119235072,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522846208,
+        "/workspace": 1032486912
+      }
+    }
+  ],
+  "free_before": {
+    "/tmp": 522850304,
+    "/workspace": 1049825280
+  },
+  "owned_groups_absent": [
+    463239,
+    463290,
+    463392
+  ],
+  "current_reference_scope": {
+    "matches": [],
+    "unreadable_owned": [],
+    "zombie_owned_dead_nonreaders": 2237,
+    "infrastructure_UID0": "UNKNOWN/not an absence claim"
+  },
+  "error_class": "AssertionError",
+  "error": "independent-destination",
+  "elapsed_before_receipt_s": 6.720960141014075,
+  "source-before.json": {
+    "bytes": 709677,
+    "sha256": "50abecd1b1d3179a783369a15287fcdea45d34713bf7a1f8805960fb153301cf"
+  }
+}

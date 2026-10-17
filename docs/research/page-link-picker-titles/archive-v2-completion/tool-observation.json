@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-private-directory-archive-terminal/v1",
+  "actual_tool_exit": 0,
+  "checked_terminal_s": 3.091386074986076,
+  "exact_external_whole_s": null,
+  "external_wall_reason": "exec yielded session; full external interval not independently captured",
+  "no_children_launched": true,
+  "source_removed_only_after_independent_bytes_metadata_verification": true,
+  "prior_held_attempts_retained": [
+    "archive-v2",
+    "archive-v2-final"
+  ],
+  "total_declared_budget_s": 30,
+  "completion_outer_timeout_s": 22,
+  "destination": "/workspace/scratch/walkthu-page-link-title-check-d949a5e8-v2-preserved"
+}

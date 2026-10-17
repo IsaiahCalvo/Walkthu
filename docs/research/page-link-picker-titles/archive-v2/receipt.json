@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-private-check-directory-archive/v1",
+  "status": "failed-or-unknown",
+  "source": "/tmp/walkthu-page-link-title-check-d949a5e8-v2",
+  "destination": "/workspace/scratch/walkthu-page-link-title-check-d949a5e8-v2-preserved",
+  "global_infrastructure_handles": "UNKNOWN; only readable current UID-owned references scoped",
+  "old_global_caches_touched": false,
+  "samples": [
+    {
+      "elapsed_s": 0.06909595101024024,
+      "conservative_bytes": 11105943552,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 522866688,
+        "/workspace": 1050193920
+      }
+    }
+  ],
+  "free_before": {
+    "/tmp": 522866688,
+    "/workspace": 1050193920
+  },
+  "owned_groups_absent": [
+    463239,
+    463290,
+    463392
+  ],
+  "error_class": "AssertionError",
+  "error": "owned-reference-or-unknown",
+  "elapsed_before_receipt_s": 0.27155499000218697
+}
