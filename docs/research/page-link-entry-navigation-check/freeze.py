@@ -17,7 +17,7 @@ def main():
  guard();green='3ba1c9d6';red='e6f215bcdc50afa727e9d40739fae4ae2c187c32';test='src/components/viewer/walkthrough-viewer.smoke.test.tsx';leaf=R/'apps/web/src/components/viewer/page-links/page-link-focus-view.tsx';node=Path('/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node');pins={}
  for f in files(R):
   rel=str(f.relative_to(R))
-  if f.is_file()and f.suffix in('.ts','.tsx','.js','.mjs','.cjs','.css')and any(rel.startswith(x+'/')for x in('apps/web/src','packages/shared/src','experiments/visual-features','experiments/native-auxiliary-adapter')):pins[str(f)]=pin(f)
+  if f.is_file()and f.suffix in('.ts','.tsx','.js','.mjs','.cjs','.css')and any(rel.startswith(x+'/')for x in('apps/web/src','packages/shared/src','experiments/visual-features','experiments/native-auxiliary-adapter','apps/mobile/modules/walkthu-native-basalt/witness-v2')):pins[str(f)]=pin(f)
  # Installed shared package resolves to ROOT through workspace aliases, not this checkout.
  for f in files(ROOT):
   if str(f.relative_to(ROOT)).startswith('packages/shared/src/')and f.suffix in('.ts','.tsx','.js'):pins[str(f)]=pin(f)

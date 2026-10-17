@@ -1,0 +1,15 @@
+{
+  "status": "FAILED-INFRASTRUCTURE-NOT-RED-BUG-PROOF",
+  "batch": "/workspace/scratch/page-link-entry-navigation-external/batch-a65d1ab0d34846dd9bc14b625bd84b50",
+  "actual_tool_exit": 1,
+  "actual_whole_s": 32.59063780400902,
+  "Node_actual_exit": 1,
+  "Node_observed_wall_s": 25.937869469024008,
+  "actual_cases": 0,
+  "cause": "Missing static mobile witness-v2/build + viewer-contract imports in sparse checkout",
+  "receipt_sha256": "058f6095a842f21846916a08b22b6e4e468ef45d1d61d87e9a3e53a3b8a0b1e2",
+  "source_pre_post_held": true,
+  "owned_groups_absent": true,
+  "oom_all_zero": true,
+  "correction": "materialize exact tracked mobile witness-v2 namespace; include in source pins and recursively inspect static runtime import closure; no test or product source/deadline changes"
+}

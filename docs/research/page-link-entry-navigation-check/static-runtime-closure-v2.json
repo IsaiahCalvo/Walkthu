@@ -1,0 +1,15 @@
+{
+  "status": "SOURCE-INSPECTION-ONLY-NO-NODE",
+  "entry": "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+  "actual_recursive_source_files": 348,
+  "unresolved_literal_relative_or_alias_runtime_imports": [],
+  "method": "literal imports/exports/dynamic import paths; skip explicit import/export type; resolve @/ and actual installed @walkthrough/shared source; no installed-package execution",
+  "included_sparse_roots": [
+    "apps/web/src",
+    "packages/shared/src",
+    "experiments/visual-features",
+    "experiments/native-auxiliary-adapter",
+    "apps/mobile/modules/walkthu-native-basalt/witness-v2"
+  ],
+  "no_complete_dynamic_dependency_claim": true
+}
