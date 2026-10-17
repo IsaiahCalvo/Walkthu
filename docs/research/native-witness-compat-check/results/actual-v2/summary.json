@@ -1,0 +1,90 @@
+{
+  "status": "PASSED-focused15-production-lint-full-mobile-types",
+  "actual_tool_exit": 0,
+  "actual_exec_session": 8993,
+  "complete_external_Bash_real_s": 120.29,
+  "inner_command_observed_whole_s": 119.39564610100933,
+  "independent_observer_timing": "lower bound before caller receipt; complete external Bash is separate",
+  "source_commit": "fbead8187e53025fa0692984ad7f8edfd0ff27f7",
+  "production_fix_commit": "33587d61; exact reparent947e13e9",
+  "fixture_delta": "two required reason:authored mock fields only; original assertions unchanged",
+  "source_plan_sha256": "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868",
+  "pins": 29453,
+  "node_pin": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "basis": "prior-sealed-installed-plan-metadata-only-reuse; mandatory-run-body-check",
+    "bytes": 124827920,
+    "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "source_pre_post_held": true,
+  "source_final_held": true,
+  "test_cases_passed": 15,
+  "test_files_passed": 2,
+  "original_two_full_gate_assertions_unchanged": true,
+  "production_scoped_lint": {
+    "files": 2,
+    "errors": 0,
+    "warnings": 0
+  },
+  "full_mobile_types_exit": 0,
+  "deadline_or_resource_failure": false,
+  "phases": [
+    {
+      "exit_code": 0,
+      "group": 504704,
+      "group_absent_after_exit": true,
+      "label": "focused-port15",
+      "status": "passed",
+      "wait4_maxrss_kib": 203520,
+      "wall_s": 6.028782681009034
+    },
+    {
+      "exit_code": 0,
+      "group": 504744,
+      "group_absent_after_exit": true,
+      "label": "production-rules-two-leaf-lint",
+      "status": "passed",
+      "wait4_maxrss_kib": 248996,
+      "wall_s": 17.528327512991382
+    },
+    {
+      "exit_code": 0,
+      "group": 504814,
+      "group_absent_after_exit": true,
+      "label": "full-mobile-types",
+      "status": "passed",
+      "wait4_maxrss_kib": 561668,
+      "wall_s": 58.640866982983425
+    }
+  ],
+  "fresh_post_groups": {
+    "504704": "absent",
+    "504744": "absent",
+    "504814": "absent",
+    "504648": "absent"
+  },
+  "actual_remaining_owned": [],
+  "oom3_final": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "samples": 100,
+  "sampled_peak_conservative_bytes": 11481567232,
+  "sampled_peak_owned_bytes": 645251072,
+  "min_tmp_free_bytes": 538030080,
+  "min_workspace_free_bytes": 626491392,
+  "max_resource_sample_gap_s": 3.275843398005236,
+  "sampling_scope": "best effort sampled, not continuous/quota",
+  "actual_ROOT_comparison": {
+    "head": "25d923d9e23cf45a3fa839c0c151607a8c08b353",
+    "protected_graph_differences": [
+      "apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts"
+    ],
+    "only_allowed_difference": "two corrected mock reason fields in exact test file"
+  },
+  "native_service_android_browser_executed": false,
+  "whole_npm_verify_lint_pass_claim": false,
+  "previous_actual_v1_failure_retained": "b08bff85/results/actual-v1"
+}

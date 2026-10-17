@@ -1,0 +1,53 @@
+{
+  "schema": "native-witness-compat-independent-caller/v1",
+  "plan_sha256": "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868",
+  "caller_source_sha256": "378157c5aab4f472a2b2131d32b7a3612296a327daca626eb363448a78ea123b",
+  "runner_sha256": "f78744265b77b0bb34d37094e21f938d956a6cdb483305dd8da34f75be0a32d6",
+  "argv": [
+    "/bin/bash",
+    "-c",
+    "time -p \"$@\"",
+    "compat-focused",
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=5s",
+    "185s",
+    "/usr/bin/taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/native-witness-compat-check/run.py",
+    "--plan",
+    "/workspace/scratch/native-witness-compat-check-external/prepared-7989524f54d54dcb920f63c7fa266169/plan.json",
+    "--expected-plan-sha256",
+    "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868",
+    "--minor-reserve-bytes",
+    "1342177280",
+    "--admission",
+    "/workspace/scratch/native-witness-compat-check-external/prepared-7989524f54d54dcb920f63c7fa266169/admission.json",
+    "--admission-sha256",
+    "db5595d105b75ecf44a9342ea7ec84d26c7a8967e11642c7652f54d0bffa8fcf"
+  ],
+  "caller": {
+    "pid": 504647,
+    "start": "19822640",
+    "group": 504642,
+    "state": "R"
+  },
+  "status": "passed-observed-child-terminal",
+  "child": {
+    "pid": 504648,
+    "start": "19822726",
+    "group": 504648,
+    "state": "R"
+  },
+  "actual_exit": 0,
+  "command_observed_whole_s": 119.39564610100933,
+  "child_current": null,
+  "child_group_absent": true,
+  "plan_post_held": true,
+  "runner_post_held": true,
+  "observer_elapsed_s_lower_bound_before_receipt": 119.47635894099949,
+  "actual_tool_exit_and_complete_external_Bash_still_required": true
+}

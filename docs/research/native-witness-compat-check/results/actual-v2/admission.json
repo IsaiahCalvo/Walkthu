@@ -1,0 +1,17 @@
+{
+  "released": true,
+  "plan_sha256": "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868",
+  "source_commit": "fbead8187e53025fa0692984ad7f8edfd0ff27f7",
+  "other_future_growth_bytes": 1342177280,
+  "root_authority": "2026-10-17 explicit root GO corrected plan28b9; one attempt CPU1/180whole150work; all prior failures retained",
+  "fresh_resources": {
+    "conservative_bytes": 10892689408,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 538030080,
+    "workspace_free": 644878336
+  }
+}

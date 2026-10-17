@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-7989524f54d54dcb920f63c7fa266169/plan.json",
+    "bytes": 12409337,
+    "sha256": "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-7989524f54d54dcb920f63c7fa266169/stdout.log",
+    "bytes": 237,
+    "sha256": "284f03f7b95429daa1397912544e7dedfd41b7b1a37a7fb7152225daffb17c59"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-7989524f54d54dcb920f63c7fa266169/stderr-time.log",
+    "bytes": 33,
+    "sha256": "1a469a825e92bdb2f9972b01b36787acde54707d2f874a47ebbd6a23f6519943"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/resources.jsonl",
+    "bytes": 24824,
+    "sha256": "598975150067a91c8473e807143043aedc7341ac4baaddccef7dd6dc031e74bf"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/focused-port15.stdout",
+    "bytes": 547,
+    "sha256": "d2c3d911f1758902c66e2297e9272bdfa98e8133a949479196f5097becd2b5da"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/focused-port15.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/production-rules-two-leaf-lint.stdout",
+    "bytes": 288,
+    "sha256": "7bf20a5bfcbb46dadc2effdeabd9f7c23a0c0e9b7a1a4f5fa509a15040e70fd9"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/production-rules-two-leaf-lint.stderr",
+    "bytes": 257,
+    "sha256": "a6826b68d4250687b8a0284f23c12340b2d564db509c9541408f3fed50d0ad32"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/full-mobile-types.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/full-mobile-types.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

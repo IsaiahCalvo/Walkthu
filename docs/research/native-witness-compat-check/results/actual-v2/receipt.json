@@ -1,0 +1,125 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    1
+  ],
+  "binder_runtime_qualified": false,
+  "command_failures": [],
+  "final_before_publication": {
+    "group_absence": {
+      "504704": true,
+      "504744": true,
+      "504814": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10948636672,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "overlay_free": 626503680,
+      "tmp_free": 538030080
+    },
+    "wall_s": 117.27153585798806
+  },
+  "final_resources": {
+    "conservative_bytes": 10936406016,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 626507776,
+    "tmp_free": 538030080
+  },
+  "group_absence": {
+    "504704": true,
+    "504744": true,
+    "504814": true
+  },
+  "id": "c7adb143-a52a-4135-b409-692b5296a2f2",
+  "initial_resources": {
+    "conservative_bytes": 10904420352,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 644857856,
+    "tmp_free": 538030080
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 645251072,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/native-basalt-witness-owned-port.test.ts",
+        "src/features/capture/native-basalt-witness-capture-port.test.ts",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2/focused-port15.json"
+      ],
+      "exit_code": 0,
+      "group": 504704,
+      "group_absent_after_exit": true,
+      "label": "focused-port15",
+      "status": "passed",
+      "system_s": 0.967344,
+      "user_s": 2.855473,
+      "wait4_maxrss_kib": 203520,
+      "wall_s": 6.028782681009034
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-final-gate-v18-current/docs/research/native-witness-compat-check/lint.mjs",
+        "/workspace/scratch/native-witness-compat-check-external/c7adb143-a52a-4135-b409-692b5296a2f2"
+      ],
+      "exit_code": 0,
+      "group": 504744,
+      "group_absent_after_exit": true,
+      "label": "production-rules-two-leaf-lint",
+      "status": "passed",
+      "system_s": 4.233455,
+      "user_s": 6.654691,
+      "wait4_maxrss_kib": 248996,
+      "wall_s": 17.528327512991382
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=1024",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--project",
+        "/workspace/scratch/indoor-witness-compat-scope/apps/mobile/tsconfig.json"
+      ],
+      "exit_code": 0,
+      "group": 504814,
+      "group_absent_after_exit": true,
+      "label": "full-mobile-types",
+      "status": "passed",
+      "system_s": 3.7715259999999997,
+      "user_s": 40.792856,
+      "wait4_maxrss_kib": 561668,
+      "wall_s": 58.640866982983425
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-witness-compat-focused-actual/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11481567232,
+  "source_final_held": true,
+  "source_plan_sha256": "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868",
+  "source_pre_held": true,
+  "source_pre_post_held": true,
+  "status": "passed",
+  "wall_s_lower_bound": 117.27153585798806
+}
