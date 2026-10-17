@@ -1,0 +1,6 @@
+test_explicit_direct_and_whole_scopes_cannot_substitute (test_level1.RefusalControls.test_explicit_direct_and_whole_scopes_cannot_substitute) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.013s
+
+OK

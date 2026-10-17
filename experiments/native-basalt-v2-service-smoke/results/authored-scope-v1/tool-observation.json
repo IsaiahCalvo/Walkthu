@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-Level2-authored-scope-tool-observation/v1",
+  "source_commit": "98750525",
+  "actual_tool_exit": 0,
+  "initial_tool_chunk": "3b317d",
+  "terminal_tool_chunk": "da5919",
+  "tool_session_id": 96324,
+  "actual_external_whole_wall_s": null,
+  "external_whole_wall_note": "Not separately clocked; checked source monotonic elapsed and actual outer timeout20 exit0 retained, no sum-of-chunks wall inference",
+  "reported_checked_postreceipt_elapsed_s": 2.545327391009778,
+  "receipt_sha256": "7489fec4be5283f21eb1b1547159a9404813dc73f0404b4c227b0005d2d7ad8e",
+  "actual_child_exit": 0,
+  "actual_test_wall_s": 2.2811125139996875,
+  "authored_methods_executed": 1,
+  "previous_four_methods_rerun": false,
+  "AST_sources_parsed": 4,
+  "source_pre_post_held": true,
+  "owned_group_absent": true,
+  "limits": {
+    "whole_s": 20,
+    "work_s": 16,
+    "AS_bytes": 134217728,
+    "cpu": 3,
+    "file_cap_bytes": 8388608
+  },
+  "SDK_builder_compiler_native_model_genuine_Level1_or_guest_execution": false
+}

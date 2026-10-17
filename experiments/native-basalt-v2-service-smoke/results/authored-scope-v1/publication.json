@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-Level2-authored-scope-publication/v1",
+  "files": {
+    "controls.txt": {
+      "bytes": 246,
+      "sha256": "42c557a5a0fecc0e26eb51c5ec29027fe5376453c1ff0f35774e19afd70bd4ca"
+    },
+    "tool-observation.json": {
+      "bytes": 1017,
+      "sha256": "bea74a15ae4bc7ddc5c3c7e3b12f616ef938c938b12785dfc68d2e5a68e0b2f2"
+    },
+    "plan.json": {
+      "bytes": 2997,
+      "sha256": "d5e141453c9695bef5e698355d935c579be1bf2ef38e0710fbd85c96e0add079"
+    },
+    "run.py": {
+      "bytes": 4471,
+      "sha256": "348b35ce6ca54c29c2494f7bb0cd42133d5dca63c03d90ec39c3654bb1f9785a"
+    },
+    "receipt.json": {
+      "bytes": 3224,
+      "sha256": "7489fec4be5283f21eb1b1547159a9404813dc73f0404b4c227b0005d2d7ad8e"
+    }
+  },
+  "actual_runtime_qualification": false
+}
