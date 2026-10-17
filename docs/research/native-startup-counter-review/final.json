@@ -1,0 +1,120 @@
+{
+  "schema": "walkthu-native-startup-counter-final-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "863b9038ad83bbca6d56d33d1fdd8a72e2cdc1f7",
+  "processing_manifest_sha256": "1c89b9131d46448b43ede609bacbeed20774d53dbb7b757142c4a6977ef7faa4",
+  "processing_manifest_entries_verified": 11,
+  "selected_source_files": {
+    "experiments/basalt-generic-native-worker/pipeline.mjs": {
+      "git_blob": "067443caadcf84a72418a44d88a54b282cb3fcd2",
+      "sha256": "b6b565382888bf1eda7566b8de05a04c1e9fa8df5ef5c561ab618275da8d02b7",
+      "bytes": 12705
+    },
+    "experiments/native-worker-vio/frame.mjs": {
+      "git_blob": "672e1c8d958abc9291d8cc1b7f076492ae1f5c48",
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4",
+      "bytes": 2216
+    },
+    "experiments/go-webview-vio-bridge/bridge.cjs": {
+      "git_blob": "54155e3b8451f93fcbc3002fddc670e61a46eac9",
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa",
+      "bytes": 13016
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "git_blob": "b1cdc67f2abc5d62a9c2c582920276c9754cd59f",
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4",
+      "bytes": 11348
+    },
+    "experiments/basalt-generic-native-worker/imu.mjs": {
+      "git_blob": "9c69ef4e28e0b28770682731390228616775dd7d",
+      "sha256": "9fd84ecd125143553b04dbe99fc2b7083bb700c38236f7544e88117ed3de03b8",
+      "bytes": 7934
+    },
+    "experiments/basalt-native-quality/native.ts": {
+      "git_blob": "629440ec3e21b7820a3f2be681a0c3868042ef9e",
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e",
+      "bytes": 13223
+    },
+    "experiments/basalt-native-quality/model-quality.ts": {
+      "git_blob": "dcaafaec6de3e62d9fa3da256fa5c5b0bfc7e1db",
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292",
+      "bytes": 23810
+    },
+    "packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "git_blob": "1654a3bae3cd091d590c7c87b472464affac78c2",
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44",
+      "bytes": 17836
+    },
+    "experiments/basalt-generic-native-worker/imu-loss-admission.mjs": {
+      "git_blob": "e7dd63c08cf75ba0b484a9d8b6645e0db7cc825c",
+      "sha256": "f260b42bac497c9fc7a081796bfd0a2df38fe7ce6b960b23cfc0dd769f7556d1",
+      "bytes": 7869
+    },
+    "experiments/basalt-generic-native-worker/input.mjs": {
+      "git_blob": "535e8b9a53c07545fdf97aa8d39a733f35629583",
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76",
+      "bytes": 7827
+    },
+    "experiments/basalt-generic-native-worker/controller.mjs": {
+      "git_blob": "e3c7ca41400dbfbc5202eb891fcc74df59ac8134",
+      "sha256": "5af720e00cfb4717cef606faded413158f18c490f4e6f2a1607ba2fe9564e557",
+      "bytes": 12081
+    },
+    "experiments/basalt-generic-native-worker/STARTUP-IMU-ADMISSION.md": {
+      "git_blob": "bf18d33c4dd03c7dc10d7c0e6dbda993cca80c99",
+      "sha256": "931bc14a8267dd9d94498e06e189e2cacaf2d4f775f2dac843d1e2174574f411",
+      "bytes": 4544
+    },
+    "experiments/basalt-generic-native-worker/processing-source.json": {
+      "git_blob": "47d52e7535882ed428b5b85f5dc8299c8a52635b",
+      "sha256": "1c89b9131d46448b43ede609bacbeed20774d53dbb7b757142c4a6977ef7faa4",
+      "bytes": 1970
+    },
+    "experiments/basalt-generic-native-worker/software-artifact.mjs": {
+      "git_blob": "1dee71d9851a523b811d56939cb591367fb04849",
+      "sha256": "ead20823833a006712919640736de164e09340f454a0550cea7e67cec909add6",
+      "bytes": 866
+    },
+    "experiments/basalt-generic-native-worker/imu-loss-admission.test.mjs": {
+      "git_blob": "ecfa6134fb2a9dd0fb7a45a66da992b43fd2ef9c",
+      "sha256": "a2a9e4119586ab6ee8922f8cc13f377ebb7467e0676051483dce1309044cbecd",
+      "bytes": 9003
+    },
+    "experiments/basalt-generic-native-worker/controller.test.mjs": {
+      "git_blob": "b048522bbbf6b254d58d6cb8da5768ad171fdca3",
+      "sha256": "351facd7ad6f2e886817a01d180f33f8c4a54c349ee3820b27c98c8815a523f6",
+      "bytes": 16373
+    }
+  },
+  "initial_review_sha256": "79373fb999100d59d72ad985d767d235e5fb59d25fec404670d500448fff6590",
+  "supported_contract": [
+    "Only the generic variant replaces strict zero-origin admission with an explicit RN startup witness; original runtime remains separate",
+    "Current full profile and actual fulfilled runtime owner independently bind RN input/mirror and Worker context before retained ingest",
+    "First retained raw batch independently validated in all paths with both exact unsaturated raw counters; no subtraction or rewriting",
+    "Latest invalid/missing/unknown/rollback startup evidence becomes sticky unknown; no stale-good or legacy-zero fallback after conflict",
+    "Worker imports at packet sequence0; later witness replacement or any admitted counter delta closes source",
+    "Retained source per-kind >20ms gap/rollback, receipt rollback and ordinal rollback are independently rejected; global ordinal gaps are not guessed lost IMU",
+    "Startup samples remain unretained/unsubmitted; no gap-free history claim across that explicit cut",
+    "Raw native source/frame/clock scope and actual consumed watermark remain separate from ACK and independent web receipt",
+    "RN-observed authority and historicalLossUnknown:true/losslessNativeAcquisition:null avoid a native losslessness or accuracy claim"
+  ],
+  "findings_resolved": [
+    {
+      "id": "saturated-startup-baseline",
+      "resolution": "Both observation and imported/retained counters reject Long.MAX_VALUE before any baseline commit"
+    }
+  ],
+  "remaining_source_blockers": [],
+  "numerical_method_change": "None identified; bounded admission bookkeeping only; source equations/solver/support/geometry gates retained",
+  "owner_reported_checks_not_reexecuted_here": {
+    "node_controls": 82,
+    "source_reversal_controls": 3,
+    "scope": "Reported by owner, separate from this SOURCE-only review"
+  },
+  "limits": [
+    "No tests, imports, module/browser, native, SDK or trace-coordinate execution/read by reviewer",
+    "Only selected small source blobs/manifest entries hashed; no runtime/asset-body qualification",
+    "A future materialized Worker/APK must use new processing identity and be independently checked; old assets do not qualify new bytes",
+    "Observed counter equality is a software cut; asynchronously occurring later drops become actionable when their evidence arrives, not an acquisition-losslessness guarantee"
+  ]
+}
