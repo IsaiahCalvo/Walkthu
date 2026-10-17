@@ -1,0 +1,1429 @@
+# Continue Walkthu indoor positioning
+
+Owner goal: enter an unfamiliar building, confirm “I am here” on supplied plans,
+and track the walk with little intervention across iPhone/iPad, Android and
+Windows Surface-class hardware. Keep advancing research, code, UI and cloud
+tests without waiting for another owner phone walk. This is implementation and
+research; another design questionnaire is not the current dependency.
+
+The owner supplied the Goal objective and authorized sustained implementation
+rather than hourly reminders.
+The existing hourly automation was paused, not replaced with another schedule.
+See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md).
+No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
+work during active execution; do not wait for a scheduler or another phone walk.
+
+## Current execution checkpoint — 2026-10-16 17:53 UTC
+
+Goal active; reliable sustained tracking is NOT complete. Continue actual code,
+replay and native delivery, not another report-only handoff or owner walk.
+KAL504/511/520 owner constraints were reread; preserve all stated boundaries.
+
+Completed implementation/evidence:
+
+- Actual-viewer page links now pass BOTH owner layout geometries in Chromium:
+  600x900 focus content and1280x880 browser. Link beside Pin, animated focus,
+  28px visual/44px hit targets, thumbnails/search, linked-neighbor captions,
+  unobstructed top picker, real5px fading scroll thumb, same unfinished level
+  input, original pages/transform/scroll restored. Whole114.457609s/540,
+  source unchanged/finalowned0. Evidence/screenshots in
+  docs/research/page-link-owner-browser-check/completed-e4728c01/.
+  Original metadata preflight and pre-cleanup ownership failures retained;
+  corrected supervisor measures actual bounded cleanup before deciding success.
+- Page portals attach to an existing committed wrapper immediately and still
+  reanchor/cancel on replacement. Node22 actual10focused tests+scoped lint PASS
+  59.349s/120. Only the long13-action page-link integration case now explicitly
+  allows10s; other3smoke cases retain5s. Its actual3.312s is NOT an original5s
+  rerun/pass. All original failures and primitive-phase diagnostics retained;
+  scoped queries/listener-finally improve the test without changing assertions.
+- Optional native320x240 profile is implemented end-to-end through typed prop,
+  native batched acquisition settings, immutable session, bounded pixels/base64,
+  parser/admission and retirement on change. Default diagnostic160x120 remains.
+  Actual132shared+63mobile tests, scoped lint, shared/fullmobile types and actual
+  Kotlin old81/new19assertions+76800pixel comparisons PASS131.683s/300,
+  source unchanged/all8groupsabsent. ReceiptSHA
+  e391db43424a70d60aae426d6979658fc11121e356a332b04f82cf7ae073c33d.
+  No visible selector, AndroidAPI/device qualification or Basalt promotion yet.
+- Changed1Hz monitored public browser replay completes ALL184transactions,
+  exact60/60causal pairs,87nominal+26prefix conditional candidates; negatives
+  pass,9709traceevents sealed/durable, source/cleanup0. Whole45.980s still FAILS
+  nominalUIheartbeat260.6ms>unchanged250ms, no whole pipeline pass.
+  public-observer-check/results/public-monitor-1hz publication53d6f1bbf773c79b227a490101288acf887497f36db32a8d3903b1a4d22cb61c.
+- Actual8/16solver-attempt comparison completes1220/16 in399.677s,4x101exact
+  prefixes and8negative cases pass. Originalconfig7 means8attempts; config15
+  means16. Both16variants extend candidate spans33..157 but lose at158 because
+  FB-consistent flow falls below unchanged support gates. Source/82pins clean.
+  Postsealed independent reference score covers0.645–1.287m eligible path:
+  106/125/109/125 of201queries, nonanchorRMSE5.851/7.440/3.903/4.762mm.
+  Entire input10.001s/3.272m; ALL lose before it ends. FixedfirstcandidateSE3,
+  scale1,<=20msbrackets; actualserializer and correctedGT bothIMUframe, no
+  double camera leverarm. No phone/carry/heading/floor/live qualification.
+  See experiments/basalt-iteration-budget and iteration-translation-score.
+- Actual exact-native resolution/budget factorial1220/16 PASS177.378s operational:
+  120square both0candidates; prospective240square gives3(config7) or11(config15)
+  nominal candidates before loss68/74. At74 solver hits maximum damping after
+  10steps/7rejects despite49current/47persistent. Four101prefixes/factor equality
+  and negatives pass; defaults remain unchanged. Native sampling is isotropic
+  floor-nearest, authored10Hz is not measured native receipt/backpressure.
+  Publication7d21473fdabdebf74aac1c6b19faff97d96cca68d671d32bd07a0a53ed16d0b4.
+- Actual licensed gyro-seeded LK implementation610/8 PASS65.611s,18corrected
+  controls pass with originalscope-sort failure retained. Guesses active197/201,
+  10855points seeded, but BOTH variants still lose158 (FB16vs17), no improvement.
+  Canonical tracker/gates unchanged; no promotion. Code/proof gyro-seeded-flow.
+- Actual scalarO3 estimator build succeeds after preserved basename/dependency
+  failures. Exact baseline9224 identity retained; new4c39b58f artifact4669271B.
+  Real independent-host paired replay2403/2403calls/201targets PASS23.232s,
+  201DIAGNOSTIC emissions/197optimizer pumps perbackend, no differences under
+  frozen tolerances. O3 is not faster: median17.750→17.886ms, p9563.671→72.632.
+  No asset/default promotion, no negative paired cases/live qualification.
+  experiments/basalt-wasm-optimization preserves all three builds and original
+  0-call host-singleton failure. Candidate binary stays external.
+- Actual ARM64 build9f8875d7 FAILED originaldeadline3587.840s/3600 at mergeExtDex,
+  after all custom modules and940module JS bundle compiled. NO APK. All source/
+  assets unchanged/owned0; exact2.72MBlog/resource changes sealed, publication
+  2da1fba544199a4a48b5985f9297d74ddf42b60998609f42e690f7beb3b284ad.
+  An inactive byte-identical740608590B extracted tool duplicate was removed,
+  preserving active tools/unique cache/all run logs/archives, receipt retained.
+
+Actual work NOW running / ownership:
+
+- Native x86_64 selftest APK76129ae8-5b5b-4649-9c3c-aaac3db0cacc, source3f2dbb9
+  in /workspace/scratch/indoor-native-apk, existinge5cd7-file assets UNCHANGED,
+  original3600s, session90047. Includes checkedselftest/ACK/lifecycle and optional
+  capture-profile source. StartedCPU0, now0,3 afterO3terminal; exact identity/
+  thread allocation is externalexpanded-resource-split.json. AGP allmoduleABI
+  headersx86_64; real WorkletsC++ compile active. DO NOT mutate this tree/assets.
+  No APK/install/embedded config or native execution result yet.
+- Full verify:lint v4 NOW RUNNING on ef02939, Node22,1worker/CPU1,3600execution
+  +30preflight20cleanup30post. Current app/package/oldruntime trees FROZEN until
+  terminal; v4receipt/log/claim in indoor-final-integration. Native0,3 shares
+  memory, next frontendcompileCPU2; no quiet-host/performance claim.
+  v3 FAILED1388.681s:lint/548shared pass, web2166pass7fail; laterstagesunrun.
+  Unchanged focused102DBtests later ALLPASS, initial pin5s timeout retained.
+  No final combined app pass yet. Newgeneric scripts/check-application-gate.py
+  fixes stale totalcap metadata and records worker/affinity; executedv3 untouched.
+- AgentJS owns NEWbasalt-frontend-pipeline: persistent actualBasaltSE2/normalized
+  patch frontend→existing9224 backend, not another JSfeat tweak. Cached native
+  scheduler/scalarFAST parity already passes7jobs/288frames. Newboundeddriver
+  reuses exact originalfullaffinestate/ID0/detector, providedDS and same320x240
+  pixels; fixed201/101/empty/frozen comparison planned, noGT. Source/controls then
+  ordinary600nativebuild/600public onCPU2, no existing backend rebuild.
+- AgentDense owns NEWbasalt-geometric-residual-observer source C++collector/
+  optionaldecoder. Calibrated current-observation pixelerror/validity separate
+  from mixed objective; camera-model-aware projection, no z<0 generalization,
+  statisticalinlier/covariance/observability claim or gate change. No new artifact
+  yet; current9224 has none. Source only until next ordinary CPU lease.
+
+Next executable tasks: finish real nativebuild and inspect actual APK ABI/assets/
+signature/embeddedselftest+fingerprint; finish fullv4 without app/source mutation;
+execute actualBasaltfrontend pipeline (thenWASIintegration if useful) and geometric
+health negatives. FreeTCG guest prior4attempts remain failed/bootUNKNOWN, allowned0;
+next diagnostic kernel logging/authflag under quieter resources, separatex86APK
+needed. Physical tracking stays separate from browsing/annotation/equipment,
+pageadjacency is not metric registration, yaw is not walking direction. StableGo
+QR/lab/inbox/production untouched; no paid service/build/AI, mandatorysurvey,
+new ownerwalk or raw/customer uploads. Do not merge production or stop Goal here.
+
+## Earlier execution checkpoint — 2026-10-16 16:48 UTC
+
+Goal active; implementation and actual cloud execution continue. Do not hand back
+only this checkpoint or wait for another owner walk.
+
+- Native selftest now exposes admitted frames and actual awaited successful ACK
+  totals through an optional immutable primitive-only diagnostic callback. No raw
+  frame, token or source clock reaches this presentation. Fixed native-view lookup
+  and controller lifetime availability without suppressing lint or weakening Start.
+  Actual final21 tests/scoped lint PASS21.782s; all three attempts70.254s/180,
+  earlier lint failures retained. Source207b81834794d4205a76f2fbaa94bc69de9a8b7f2ae4ef8f6f53421fea768697,
+  publication6101e9ccb8658551b71c745674cacf2fbc6653f72c501583fdc473fc092a99b2.
+  No broad types/native execution follows from these focused checks.
+- Full npm run verify:lint v3 is NOW RUNNING on committed3910e688699525b898ab0c1d9f38dbff545d01ce,
+  official Node22.23.3, two workers and reservedCPU0,1, ordinary3600s execution
+  bound. Actual receipt/log/claim live in native-integrated-gate-v3.*. Do not
+  modify apps/packages/native-worker-vio/visual-features trees while it runs;
+  even new result leaves under guarded trees must wait for terminal before cherry.
+  Shared types passed and web lint is active; no full pass is claimed.
+- Actual arm64 assembly9f8875d7 continues on isolated APK tree2d879d7 with exact
+  e5cd assets and3600s bound. All requested native CMake stages are arm64; common
+  Android Java/Kotlin dependencies continue compiling, including ExpoUpdates.
+  Source/assets unchanged so far; no APK yet. Resource allocation is recorded in
+  external resource-split.json and verification-resource-split.json: initial4CPUs,
+  then0,1,3 for native, nowCPU3 for native /0,1 finalcheck /2 emulator. Those
+  adjustments do not establish native latency. Do not mutate the active APK tree.
+- Actual free TCG cloud guest has started under owned user/network/mount namespaces,
+  no KVM, no external interface or account/customer data. Three startup failures
+  (ADB flags, listener, minimum disk admission) are retained; private8GiB tmpfs
+  capacity admits a6GiB SPARSE logical userdata image, monitored1GiB allocated cap.
+  Actual emulator minimum RAM is2560MiB, not requested2048. Boot/API/ABI/WebView
+  remain UNKNOWN at429s; ADB handshake is pending. Original cumulative600boot/
+  120smoke bounds remain, zeroOOM/kill but real cgroup reclaim/max pressure is
+  recorded. Namespace resources/logs are isolated; no ARM64 APK is installed.
+- Longer causal frontend comparison is concrete and source-tested: first601
+  chronological public frames (~30s), independent301 prefixes, empty/frozen for
+  baseline/known80/quota60 =2715 source queries, no GT selection/read.18 focused
+  controls pass20.228s/120,29source pins unchanged/zeroowned, publication
+  2a5099c85b038c6adf7fc1e51d658b03eac5334883f13fd928c0fa91e0e84684.
+  Actual long run is UNSTARTED. It will not qualify original browser latency gates.
+- Targeted actual-viewer two-geometry browser scenario is prepared in existing
+  supervisor's optional fixed-script path. No new browser run yet. It checks the
+  owner-requested focus/plus/picker/search/neighbors/scrollbar/restore mechanisms
+  and the fixed top-control overlap using public authored fixtures only.
+
+Next executable tasks: finish/persist actual full check, APK and guest attempts;
+inspect real APK assets/ABI/signature/fingerprint once produced; use freeCPU2 for
+long Node comparison after guest terminal; run changed180s monitored browser replay
+and targeted actual-viewer check when cores are quiet. Then prepare separatex86
+selftest APK with latest immutable availability/ACK source and run real native
+smoke. Physical walking accuracy/carry-heading/floors remain unqualified. Preserve
+all original failures and stable Go lab/QR/inbox/production; no paid service,
+new owner walk, mandatory survey, required AI or raw/customer upload.
+
+## Earlier execution checkpoint — 2026-10-16 16:34 UTC
+
+Goal remains active; source is implemented but sustained tracking/native execution
+are not yet qualified. Continue concrete work, not a report-only handoff.
+
+- The corrected solver actually produces26 conditional candidate positions in a
+  complete60-frame fresh prefix (indices34–59). The containing184-transaction
+  replay still FAILS:103.624s/180,63completed/2backendunknown/119notdispatched,
+  missing nominal comparison and450.9ms UI gap. It is not a complete pipeline pass.
+  A separately frozen post-seal reference assessment finds4.25mm non-anchor RMSE,
+  but reference motion is ONLY13.47mm over1.25s: not walking/heading/drift accuracy.
+  Twelve scoring controls pass; source, protocol and failed first cleanup retained
+  in experiments/public-device-translation-score and its qualification report.
+- Changed bounded telemetry batching preserves2317 ordered trace events in50IPC
+  batches, no dropped/unknown rows. Actual changed replay still FAILS79.046s/180:
+  38completed/2backendunknown/144notdispatched,13available causal pairs match but
+  47missing, zero candidates, empty/frozen negatives pass. Maximum UI gaps946ms
+  and771.8ms remain. Prefix22 spends496.1ms before LK begins; kernel cause is not
+  established. See public-observer-check/results/public-trace-batched.
+- Source investigation measures ten full ownership scans averaging95.934ms with
+  1139processes. Two inherited100ms wait-after-scan monitors plausibly cost~.971
+  CPUcore (estimate, not retrospective attribution). New research-local1Hz sampling
+  retains startticks, exact deadlines, final scans, group/subreaper cleanup and
+  original runtime gates; direct per-phase CPU accounting is now available.
+  Four actual controls pass3.505s, whole14.262s/60/zeroowned. Product assets and
+  thresholds unchanged. One changed public replay waits for native CPU release.
+- Actual arm64 assembly7e341409 fails1187.272s/1200 AFTER five arm64 native builds
+  finish; ExpoUpdates then starts an unwanted armeabi-v7a build. Fixed final AGP
+  DSL applies the requested ABI to EVERY module's NDK and CMake. Actual release
+  dry-plan381f6dbd passes150.122s/900:28modules all arm64, actual CMake task headers
+  onlyarm64, unchanged source/assets/zeroowned. This is a real plan, not an APK.
+  Full corrected assembly9f8875d7 is NOW RUNNING,3600s bound, allfourCPUs, cached
+  native objects, source2d879d7 and exact e5cd offline assets. No APK exists yet.
+- Official emulator/adb/x86QEMU tools are actually extracted:434files/2,703,224,655B
+  in /tmp/walkthu-android-cloud-runtime/sdk; actual version/ldd checks pass. Original
+  short-helper timeouts retained. Only three verified duplicate ZIPs were removed,
+  freeing1.14GB. No guest boot/install yet. SoftwareTCG needs separate x86_64 APK;
+  current arm64 cannot install there. Isolated bounded boot source is in progress.
+- Explicit double-build-flag cloud selftest entry is implemented separately from
+  normal App/auth/sync. It mounts real capture/Basalt components only on user Start,
+  shows aggregate state, and requires the dedicated indoor config package. Fourteen
+  focused tests pass; broad mobile types timed out123s and scoped lint initially
+  failed a test variable name (renamed, final lint still pending). No native boot,
+  capture ACK, physical sensor or supported-pose claim. Current arm64 build excludes
+  this entry; future x86 selftest must include it and inspect embedded flags.
+- Separate opt-in future feature quota60 experiment reuses exact licensed FAST/LK
+  helper, bounds unvalidated-point dilution from30/.5, never changes current tracks
+  or canonical defaults. Four actual authored pixel/ID controls pass13.600s/120:
+ 31 carried tracks survive occlusion where legacy80 top-up loses continuity.
+  Not public backend/long-walk proof; a predeclared longer comparison is next.
+
+Earlier viewer fix, final65solver controls, e5cd7-file assets and frozen magnetic
+37/1127conditional false candidates remain valid within their stated scopes.
+Full final verify:lint remains REQUIRED and has NOT passed current source. Use
+quiet Node22 after runtime source settles; retain prior interrupted/failed gates.
+Next: finish corrected APK, inspect assets/ABI/signature/fingerprint; release CPU
+for changed monitored replay, prepare/build x86 selftest and software guest smoke;
+then longer causal baseline/80/quota60 qualification and final full application
+verification. Stable Go lab/QR/inbox/production and raw private/public data remain
+unchanged; no paid build/service/AI, mandatory survey/new walk or customer upload.
+
+## Earlier execution checkpoint — 2026-10-16 15:57 UTC
+
+Goal active; continue implementation, not a checkpoint-only handoff. New source
+fixes and actual checks are integrated; no scheduler or owner walk is required.
+
+- Fixed source-proven Basalt adapter incompatibilities. Full states legitimately
+  shrink5→3 after marginalization; inner rejected LM steps can skip linearization
+  indices; complete exhausted optimization may be false/false with all attempts
+  rejected. The adapter now respects the actual observer/solver protocol while
+  preserving30current/30persistent/.05coverage and8landmarks/3transitions. Actual
+  final65tests/shared/public ES2017 pass25.985s/120,63inputs/fourtools unchanged,
+  cleanup0. Startup non-convergence waits; loss after a candidate still retires.
+  Exact leafSHA5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55.
+- Actual-viewer UI audit found the floating sheet-level control could cover the
+  anchored top picker/search. It now stays mounted but hidden/inert while a picker
+  is open, retaining an unfinished new-level name. Actual16focused tests and scoped
+  lint pass; no browser/fulltypes claim. Owner's other five requested mechanisms
+  are present. Source and saved logs are in page-link-owner-ui-fix-results.*.
+- Corrected offline assets actually materialize14.785s/60: seven files5,094,541B,
+  manifeste5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae,
+  WorkerSHAa84db220c6b1919f248b0502bd665a85b12b6fd75cdbb5256dbdd45e94bcdc53.
+  Only Worker/manifest changed;9224WASM/config/licenses unchanged. Actual APK
+  verifier checks all7 and rejects the previous985d bundle. Native Gradle pin
+  agrees. The isolated native tree is synced at8f83e3b; no current APK exists.
+- Full Node22 v2 remains FAILED/interrupted, gracefully superseded for the confirmed
+  solver bug after1208.501s (not a timeout). Lint/533shared passed; one PDF geometry
+  failure was reported; other web/mobile/types/build/audit are unqualified. Source
+  trees unchanged/cleanup0. The unchanged PDF file separately passes26tests under
+  quiet Node22, caller16.275s/90; rotation4.041s with original5s limit. This supports
+  load sensitivity but does not identify the sole cause or establish a full pass.
+- Actual previous local native build timed out1191.463s/1200 after Worklets linked
+  and Reanimated native compilation started. All142 observed task headers and
+  original receipt/log/tool/source/assets/scheduler hashes are retained in
+  experiments/android-local-apk/results/assemble-native-timeout. No APK;174owned
+  identities observed/0active/adopted[]. Cached native objects remain for a changed
+  corrected-source incremental build with two CPUs after the public replay.
+- ONE changed causal public replay is NOW RUNNING, original180s whole bound and
+ 900RPC/1000frame/5000init/250UI gates:121nominal+60prefix+empty1+frozen2. It uses
+  the final solver leaf and bounded telemetry completion/drain correction. Do not
+  run the old leaf or infer a result before terminal; the older3-emission/2-ACK
+  failure remains. Native compile/emulator extraction are held during this replay.
+- Free cloud Android runtime is feasible to attempt without KVM using documented
+  explicit softwareTCG. The x86_64 host needs a separately built x86_64 APK; runner
+  now has explicit --abi choice (defaultarm64). Three official pinned archives
+ 1,141,112,381B actually acquire/verify92.935s/600; ZIP totals2,703,224,655B.
+  No extraction/emulator/adb/boot yet. /tmp is separate tmpfs but shares16GiB cgroup;
+  keep staging/guest bounded, account for real anon/shmem/kernel plus reclaimable
+  file cache. No paid build, owner credential or phone dependency follows.
+- Actual frozen magnetic reference experiment proof4e7651a is integrated:1374heldout
+  queries,1127provided-reference negatives→37false candidates/1090abstentions,
+ 22unknown/225not establishednegative. This3.28305% conditional robot-reference
+  rate is not population/mobile FPR; automatic revisit fixes remain disabled.
+
+Next executable: finish/persist the changed public replay and diagnose its real
+outcome; then assemble the corrected arm64 APK incrementally and inspect packaged
+assets/signature/ABI/fingerprint. Advance software-emulator extraction/boot and a
+separate x86_64 build when resources permit. Run final full verify:lint after
+runtime source is settled. Keep all earlier failures; physical accuracy, carry
+heading, floors and same-world recovery remain unknown. Stable Go lab/QR/inbox
+and production are unchanged; no paid service, raw/customer upload, mandatory
+survey or new owner walk.
+
+## Earlier execution checkpoint — 2026-10-16 15:29 UTC
+
+The Goal remains active. Actual viewer linking and the live native/OSS source path
+are implemented; APK delivery and sustained causal qualification remain underway.
+Do not stop at this checkpoint or ask for another phone walk.
+
+- A confirmed startup gap in the conditional Basalt leaf is corrected: the
+  original30current/30persistent/.05coverage gates apply even before the reactor's
+  everSupported latch. Fifty controls/shared/public ES2017 types pass48.818s/120.
+  The8mature-landmark/3consecutive graph-lineage gate and physical unknowns remain.
+- The fixed leaf is actually bundled: seven offline files5,094,358 bytes,
+  manifest985d284352bc98aaf04aec1dc0e8d12b32f424c22faed1d5c28319f98781bc0e,
+  workerSHA04f88d3a301e1e31f0fc590eceed7f980ba4d593af1f623deabb1fc7aba757e6.
+  Materialization passes6.393s/60; new-byte verification rejects the old97d43d
+  bundle. Native Gradle explicitly pins the manifest, so it is a native fingerprint
+  input and stale external assets fail configuration. No APK/device pass yet.
+- Older full Node24 run is preserved as FAILED/superseded after1178.920s, exit130:
+  lint and523shared tests passed; multiple web tests failed, then graceful stop to
+  integrate the confirmed fix/match CI runtime. Source trees unchanged/cleanup0;
+  no full web/mobile/types/build pass follows. CI declares Node22. Official
+  Node22.23.3 archive31,001,304 bytes is publisher-checksummed;37unchanged annotation/
+  native-viewer cases pass21.93s, without timeout or test-source edits. This does
+  not isolate runtime versus load as the sole cause of earlier failures.
+- Final npm run verify:lint is NOW RUNNING on878023ae04b912e1734846167b969198b0d95074,
+  Node22.23.3/two test workers, frozen apps/packages/imported runtime. Actual source
+  and node hash live in native-integrated-gate-v2.json; no newer full pass claimed.
+- First APK assembly failed358.246s because a library defaulted to absent Build
+  Tools35 despite the root ext36. The early Android DSL now explicitly selects
+  verified installed36 for every application/library. Current isolated corrected-
+  source app-only arm64 assembly is running with exact985 assets, Node22 and one
+  CPU. All projects configured and real CMake/native dependency tasks started.
+  Supervisor priority was lowered separately to reduce sampling competition;
+  no device performance or isolated timing claim. Earlier failures remain.
+- New public observed replay actually runs the strict leaf/9224 module, but WHOLE
+  FAILED83.273s/180:3actual emissions/2completed ACKs of184planned transactions,
+  ordinal2hits original1001ms outer transport timeout; graph0/candidate0. Prefix
+  and negative cases were not executed. Same-realm frame2 frontend188.4ms,
+  Worker208.0ms/RPC234.7ms; UI max222.8ms. A research diagnostic drain is inside
+  the completion path (frame1 tail436.6ms); exact frame2 tail remains unknown.
+  A changed bounded one-row telemetry handoff is being implemented, preserving
+  durable drain before producer ACK/next input and all original runtime gates.
+- Magnetic source review corrected an overly strict exact-row join requirement:
+  official NCLT code uses nearest reference timestamps. Exact0joins remains a
+  sampling-grid result, not a detected epoch/parser error. All835469GT/1297cov
+  times parse as exact integral microseconds;1296nearest offsets1–6013us. New
+  independent-of-magnetic-feature full-window reference adapter25controls pass.
+  Actual frozen-heldout run now finishes44.256s/300 with all16orchestration
+  controls:1374queries/171training retained,1127nominal negatives,37false
+  candidates +1090abstentions (3.28305% conditional reference-label rate),22unknown
+  and225not established negative. Not population/mobile/absolute-error FPR;
+  remaining3candidates are not certified true revisits. Raw data stays external.
+
+Next: finish/persist actual reference proof; finish the current Node22 full gate
+and corrected free APK; after its terminal execute the changed public telemetry
+path and diagnose real failures. The estimator remains conditional/unmeasured,
+not qualified walking heading, physical accuracy, floor identity or wall logic.
+No new owner walk, paid service/build/AI, production merge, raw/customer upload,
+or change to the stable Go lab/QR/inbox. Other useful optional signals remain
+candidates. Latest Linear constraints were rechecked; no newer owner decisions.
+
+## Earlier execution checkpoint — 2026-10-16 15:04 UTC
+
+The Goal remains active. Actual-viewer page linking is implemented; the native
+capture-to-estimator-to-viewer path is now wired, rather than a separate demo.
+No scheduler, new phone walk or production merge is needed for this work.
+
+- The actual mobile CaptureScreen/NativeViewerHost now mounts an exclusive source
+  chooser: open-source Basalt or optional ARCore, neither before selection. The
+  Basalt source explicitly opts into an unmeasured Camera2/gravity model, consumes
+  actual native frames/IMU through the offline Worker, and sends conditional
+  observer-backed poses plus raw source-clock/frame/consumption provenance to the
+  real viewer. The viewer alone owns fixes, metric registration and physical
+  floor; browsing/annotations cannot relocate the user. World, calibration,
+  optical-frame or sensor-registration changes retire the request and alignment.
+- Basalt shared eligibility passes40 tests/shared/public ES2017 types, rejecting
+  empty graphs, recycled IDs and duplicate-camera support. Its actual landmark/
+  host lineage and ordered solver evidence do not prove geometric inliers or
+  physical accuracy. The conditional viewer integration passes84 focused tests,
+  full mobile types, narrow ES2017 types and scoped web lint. A separate final
+  session test/lint timeout remains preserved; full combined verification is next.
+- Viewer translation-direction integration passes36 focused tests and scoped
+  lint. It reports conditional device translation, never phone-yaw walking
+  direction. Prior full-web-type timeouts remain separate from narrow passes.
+- Exact offline assets are materialized externally: seven files5,093,824 bytes,
+  manifest SHA25697d43de69f3ca942b28235d97a6d67b42dc7ee1c87da2019ea46f185626820da.
+  The actual bundle and54 authored source/lifecycle controls pass. Native static
+  serving is loopback-only, fixed-route, default-off and separately owned. APK
+  pre/post guards check all assets plus the RN runtime import roots; actual
+  verification and six tamper controls pass. A real Metro config inspection found
+  and fixed the missing estimator-source watch folder. Independent native-host
+  source audit found no further concrete compile/API blocker; APK remains pending.
+- Test-variant prebuild/XML inspection passes: only127.0.0.1 permits cleartext,
+  all other cleartext denied. Mobile-cwd autolinking finds all four native modules.
+  The current local Gradle help/configuration recognizes the verified NDK27.1,
+  configures Expo and all four modules, then times out889.183s/900 while waiting
+  for Maven metadata.295,785,962 relay bytes; source unchanged/cleanup0. No
+  APK/JNI/device pass is claimed. The changed final-source assemble is next. Earlier
+  cache-layout/timeout/NDK/configuration failures remain under the APK results.
+- The first new exact-asset Chromium smoke failed before Chromium launch because
+  its harness confused manifest byte count with HTTP body. Failure is preserved;
+  repaired serialization controls pass. Changed-harness whole smoke also FAILED
+  67.508s/60: actual nonempty2/2 kernel emissions have seeded frontend0observations
+  and max135ms heartbeat, not supported poses. Empty-case completion is unknown.
+  The smoke incorrectly changes coordinateframe identity between images; actual
+  native frameId is stable. No product defect is inferred from that fixture.
+  Separate post-attempt seven-asset rehash passes; terminal finalizer was not
+  completed. No whole latency/public replay/device pass is claimed.
+
+Actual npm run verify:lint is now RUNNING on3d6677139a77be8dec53d88e10aa42ef6e676817,
+source frozen; shared types/lint have passed, web lint is underway. The native
+app has been synced and final test-variant prebuild is running. Next: finish the
+full gate and prebuild, then assemble
+one arm64 APK with the exact offline assets. Preserve failures and evidence limits.
+Private/raw traces and public dataset rows remain external. Stable Go lab/QR,
+Supabase inbox/access/capacity and production are unchanged; no paid service/build,
+required AI/survey, customer upload or new owner walk.
+
+## Earlier execution checkpoint — 2026-10-16 14:38 UTC
+
+The Goal remains active; actual code and local builds continue without a new
+phone walk or scheduler. Actual-viewer page links already work. New work now
+connects native pose capture to that same real viewer instead of a separate map.
+
+- CaptureScreen opens NativeViewerHost on the configured HTTPS walkthrough.
+  The real checked ARCore component is its default optional source, using the
+  native broker and external-viewer presentation. The browser owns page geometry,
+  explicit fixes, levels and registration. The walkthrough data owner is distinct
+  from the logged-in mobile account; account changes retire the committed scope.
+  Native events retain raw clocks/frames; web receipt never becomes acquisition.
+- The native/viewer bridge passes57 distinct focused controls plus web/mobile
+  types and scoped lint, including real panel/engine two-fix behavior and authored
+  host lifecycle. An actual SPA gap was found and fixed: switching walkthroughs
+  or receiving a foreign-document message retires the old source, while same-
+  walkthrough page/query/hash changes preserve tracking. Root CaptureScreen
+  composition passes16 tests; missing configuration/native admission fails closed.
+  Audio remains independent. No installed WebView/device execution is claimed.
+- CameraX's native participant passes42 controls and actual capture+broker API
+  compilation; its initial isolated TS resolution failure and corrected types/
+ 17 controls remain. Broker never-bound cancellation passes89 controls, and the
+  new media admission passes25 controls/narrow types. Media must synchronously
+  obtain admission before mounting; a closing/unknown owner blocks it. The new
+  exported native method still needs final application APK compilation.
+- A causal translation-direction helper passes39 tests and production ES2017
+  types. It derives conditional device translation from positions, never yaw or
+  walking classification; raw endpoint clocks and explicit intervalBasis remain.
+  The broader test-framework typecheck timeout remains separate. Actual viewer
+  movement-indicator integration is now owned by the viewer agent.
+- Learned magnetic matching now has a concrete frozen-training/held-out adapter
+  and independent full-window negative qualification. All18 controls pass.
+  Authored alias negatives retain2false candidates/2queries; no threshold tuning
+  or automatic fix. Existing IPIN191 pairs lack independent endpoint labels;
+  NCLT40 conflicts use a correlated proxy and0/1297 exact graph joins. The checker
+  explicitly abstains from a public false-positive estimate. This is window
+  matching, not a trained neural embedding.
+- Real local Android configuration is running with separate writes and corrected
+  Gradle read-only cache layout. The first stopped attempt83.096s and next287.738s
+  timeout remain in experiments/android-local-apk/results/. Actual composite
+  Kotlin plugins are compiling; no APK/JNI/device success is claimed yet. The
+  test-variant-only loopback network policy is source-ready, awaiting prebuild.
+- The OSS live processor/native loopback static-asset module is being implemented
+  in the JS owner's isolated tree. It will bundle exact assets/notices offline,
+  not upload sensors. A useful source investigation found the already-built,
+  three-runtime-tested incremental-support artifact exposes real landmark-host/
+  solver observer data missing from the older app artifact. Its reuse and strict
+  conditional provider state are being implemented; empty/recycled graph and
+  convergence alone must never admit a pose. No new artifact/runtime check is
+  claimed before actual execution.
+
+Next: complete local configuration and single-ABI APK; integrate the offline
+Worker and observer-backed conditional source; test the actual viewer movement
+indicator; run full local verify:lint on final source. Preserve all earlier
+failures and exact proof scopes. No paid build/service, new survey/walk, customer
+upload, required AI, production merge or change to the stable Go lab/QR/inbox.
+
+## Earlier execution checkpoint — 2026-10-16 14:19 UTC
+
+The Goal remains active: actual-viewer page links are implemented, while live
+tracking/native delivery continues. No new walk or hourly reminder is needed.
+Inspect active owners before editing; their current source work is disjoint.
+
+- Native capture metadata/auxiliary/clock source512f8ca now passes the actual
+  Android/Expo API check (173.894s), in addition to81 helper controls. Mobile
+  metadata wiring passes56 tests and full mobile types (28.942s); it preserves
+  independent magnetic/pressure packets, exact registrations and source-clock
+  read brackets. Cross-read native-clock rollback retires the evidence.
+- Shared capture normalization passes53 controls, shared types and public ES2017
+  compatibility (33.813s including the retained initial fixture failure).
+  The separate explicitly declared Camera2 calibration prior passes33 controls,
+  shared types/public ES2017 (15.681s). Logical-camera correspondence, processing,
+  extrinsics, source-clock errors and physical accuracy remain unqualified.
+- Optional free ARCore source passes63 controls and real Android36/Expo55/API
+  compilation after fixing the actual inherited View setter collision. The
+  conditional consumer passes29 tests/full mobile types (29.730s), including
+  real shared-engine two-fix registration, source loss and vertical excursion.
+  Raw source time and unknown physical-up/floor remain distinct from its explicit
+  SDK-plane projection assumption. ARCore is an optional proprietary platform
+  signal; the OSS estimator work continues separately.
+- Native camera broker passes69 controls and actual five-Kotlin API/narrow types.
+  Its first whole attempt remains failed because a3s command cap included4.672s
+  cleanup; the missing API/type continuation passes, cumulative123.819s/180s.
+  New never-bound cancellation and real CameraX OPEN/requested-CLOSED integration
+  are being checked by their owners. Never infer release from JS unmount or an
+  initial CLOSED state. The actual consumer/default factory/host are being wired.
+- The new public Worker HTTP loader passes all negative cases under unchanged
+  responsiveness/deadline gates. The full63-frame run completes all transactions,
+ 61 kernel states and20/20 exact causal-prefix comparisons; whole run still FAILS
+  solely on a956.3ms nominal FIXTURE heartbeat before first frontend processing.
+  Cause remains unknown; keep the failure, avoid repeated identical retries.
+  New live native input adapter passes30 authored controls (5.422s), preserving
+  independently timed IMU interpolation, explicit priors and actual-consumption
+  provenance. These controls are not a live-camera/backend qualification.
+- Actual GT-free OpenVINS observer capture passes all6 fixed native cases and
+  complete diagnostics (170.457s); separate5 receiver controls plus saved-six
+  summary pass (1.847s). This diagnoses innovation/confounding; it neither chooses
+  a seed nor overturns the earlier six calibration-recovery failures. Exact
+  aggregate evidence is in openvins-innovation-hook-capture-actual.md.
+- The local Android route now has verified NDK extraction (35.865s), a successful
+  isolated mobile/shared dependency install and actual Expo Android prebuild.
+  Test variant adds SDK55 WebView13.16.0, local fingerprint/self-hosted updates
+  and direct JSfeat. See experiments/android-local-apk/. No APK, JNI execution,
+  installed-phone success or native update publication is claimed yet. Existing
+  Go lab/QR remains byte-identical and unchanged.
+
+Next concrete work: finish actual CameraX/native-broker and consumer integration;
+mount the native WebView host in CaptureScreen, forwarding fresh native poses to
+the actual viewer's own fixes/engine; finish the live OSS processor readiness
+adapter; configure/build a single-ABI Android APK locally. Run final full local
+verify:lint for the new integrated source. Earlier full CI on exactc848447 passes
+581s; do not borrow it for later source. The private repository's free Actions
+allowance is unverified, so use local checks and skip automatic CI on intermediate
+pushes rather than initiating potentially billed work. Save exact failures and
+actual results. No paid service, production merge, customer upload or new walk.
+
+## Earlier execution checkpoint — 2026-10-16 13:44 UTC
+
+The Goal remains active. Actual-viewer links are implemented; the automatic
+tracking pipeline is still being built. Continue from live owners rather than
+waiting for another walk or treating source-only modules as delivered tracking.
+
+- Full `verify:lint` now also passes on exact integrated application source
+  c848447f31a7739b70d36787ebd099609432ce0a: run38907284938/job116993938980,
+  581s. All six application/dependency/workflow object comparisons match.
+  Exact proof is `docs/research/indoor-final-integration/ci-38907284938/`.
+  Later optional native modules/source changes require their own checks.
+- The actual public TUM-VI Worker run completes40 nominal and20 independent
+  prefix frames through the real frontend/kernel. A separate post-result task
+  verifies20/20 exact source-IMU/image/feature/logical-state pairs. The whole
+  original run remains FAILED: nominal startup heartbeat604.5ms exceeds250ms,
+  and poisoned-host cleanup initially re-entered an invalid ABI. The new
+  retirement adapter fixes that cleanup on actual empty input; its four controls
+  pass, but the subsequent negative-only run still fails responsiveness585.7ms
+  and leaves two frozen frames unexecuted. Source diagnosis/fixes continue in
+  the JS owner; no threshold/warmup exclusion or phone-accuracy claim.
+- Hooked OpenVINS artifacts now pass current post-only dependency, loader,
+  six-smoke and eight-malformed-input checks, with four parser fixtures and
+  all4219 prerequisite occurrences retained. Original five compiler actions
+  already exited0; their stage remains failed due its former dependency parser.
+  Separate postchecks consume43.546s; combined original method187.854/300s,
+  no owned children. Actual proof0832910 and
+  `docs/research/openvins-innovation-hook-post-only-actual.md` retain that
+  distinction. The six-case GT-free observer capture adapter is source-ready,
+  not yet run or authorized to select calibration from ground truth.
+- Native raw camera/sensor metadata, independent pressure/magnetic channel and
+  real view-clock getter source512f8ca pass81 actual Kotlin helper controls.
+  Dense's exact source audit binds9750cda1. The tenth real Android API attempt
+  is executing on463 pins/freeze09b083f8; prior API9 success remains separate.
+  Keep its8GiB workspace reserve and589860224B remaining Maven allowance.
+- Optional ARCore wrapper source includes bounded pose/status ACKs and hidden-
+  view retirement. Its exact official1.57.0 artifact is acquired, but the queued
+  63-control/API/type stage has NOT run. It is a free optional proprietary
+  platform signal; the OSS estimator remains necessary. Its source/consumer
+  owners are implementing native camera-release ownership and real engine UI;
+  caller-supplied lease strings alone do not prove CameraX/Expo release.
+- Root acquired the free required Android NDK27.1 archive,663976775 bytes,
+  publisher checksum verified and SHA25633e16af1…; no extraction/APK yet.
+  `experiments/android-local-apk/` records exact template, metadata, receipt and
+  prepared bounded extraction. Keep extraction held until the current API
+  releases its8GiB reserve. This advances actual cloud native build delivery;
+  it neither changes stock Go nor claims iPhone native installation.
+
+Next: API-qualified metadata/getter consumer wiring and checked shared normalizer;
+actual ARCore API check/native release broker; Worker binary ingress/startup fix;
+fixed GT-free observer replay; isolated native APK compilation. Inspect actual
+CPU release receipts before heavy jobs. Stable lab/QR/inbox remain unchanged;
+raw data/images/poses/binaries stay external. No paid dependency, required AI,
+mandatory survey, new owner walk, hourly reminder or production merge.
+
+## Earlier execution checkpoint — 2026-10-16 13:22 UTC
+
+The Goal remains active. Actual-viewer page links are delivered; automatic
+cross-device tracking is unfinished. Continue code and public-data validation
+without a new owner walk, production merge, paid dependency or hourly reminder.
+
+- **Real Android capture API compilation passes** on494f37d/f71bcbeda:
+  actual ExpoCore Kotlin/Java and module CameraX1.5.1/Expo55 sources compile,
+  with all5 required class hashes verified. The ninth attempt passes187.477s,
+  all453 source/tool/harness guards unchanged and final owned processes0.
+  All8 earlier failures remain; cumulative2374.714s, remaining589,860,224B
+  Maven/preflight allowance. The final missing lifecycle dependency is declared
+  directly at actual Core's2.6.2 version. Source/proof9358ccb and
+  `apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-*`
+  retain exact inputs, class hashes and logs. This is not JNI/APK/device evidence.
+- **Full application CI passes with the integrated capture baseline**:
+  run38904192201 onfa24ccf, job592s. Exact API/workflow/source boundaries are in
+  `docs/research/indoor-final-integration/ci-38904192201/`. Later shared exports,
+  mobile diagnostics and lifecycle dependency are newer than that CI source;
+  fresh full verification must cover the final integration. Earlier passes,
+  ES2017 BigInt failure and exact constructor repair are retained separately.
+- Mobile now preserves immutable exact native loss counters, request-vs-observed
+  cadence, sensor availability and raw failure reasons through processor handoff.
+  Missing stays unknown; failed stays failed. All39 controller/composition tests
+  and full mobile types pass45.260s. Earlier38/39 failure exposed a fixture that
+  awaited DOM presence before its passive native-host effect; a precise warming
+  barrier fixes the fixture without changing product diagnostics or assertions.
+  The earlier46 baseline tests,932-module Metro export and exact Hermes HBC96
+  compile remain source-specific evidence, not phone accuracy. See
+  `docs/research/native-capture-consumer-integration.md`.
+- Production shared camera geometry passes55 controls/types. New camera–IMU
+  binding and clock-bracket helpers pass49 additional cases (31+18), full shared
+  types and the complete ES2017 public barrel in53.489s/60s measured lower bound.
+  All groups absent/source unchanged. Exact proof:
+  `docs/research/native-clock-bracket-checks/`. Camera2 reference/origin, CameraX
+  raster conventions, raw ns, actual read brackets, explicit rate bounds and
+  owner epochs stay separate. Missing primary-gyro identity does not yield a
+  full transform; physical acquisition errors/pose authority remain unknown.
+- **Actual worker integration now passes all3 cases and6 frame transactions**:
+  nominal, empty and frozen under unchanged900/1000ms transaction and250ms
+  heartbeat gates; maxima166.6/160.9/133.7ms.11 amendment controls pass separately;
+  zero owned processes, exact source and runtime guards. Proof:
+  `experiments/go-webview-vio-bridge/results/worker-408b0e98/`. Earlier timeout/
+  heartbeat/cleanup failures remain. This is authored cloud Chromium evidence,
+  not installed Go/WKWebView or native metric qualification.
+- The next real-data Worker experiment is source-prepared on the already cached
+  TUM-VI room1:40+20 causal-prefix+1 empty+2 frozen=63 frames, provided calibration,
+  unqualified-source role, exact first-later IMU availability and input hashes.
+  Its explicit v2 transport retains64 records; v1 stays16. This fixes a concrete
+  capacity mismatch: real200Hz paired IMU needs18–20 records per20Hz image.
+ 41 compatibility/parser/prefix controls and one120s replay are now queued/running
+  in the isolated owner; do not claim results before actual terminal receipts.
+- The GT-free hooked OpenVINS continuation executes all5 compile/link actions
+  successfully, then fails emitted dependency admission before loader/smokes.
+  Whole144.307s/300s, no owned children/public input. Preserve that failure;
+  inspect the exact duplicate dependency before a separately admitted post-only
+  continuation. Original observer21 Python/C++ controls and all6 public
+  calibration-recovery failures remain source-specific, never a GT seed selector.
+
+Active next implementation: complete raw camera/sensor metadata, optional typed
+pressure/magnetic inputs and a view-scoped actual native-clock getter; wire the
+checked shared boundaries after source review. An optional free ARCore platform
+source is being implemented separately, with its proprietary runtime distinction,
+unknown physical-up/error, one-anchor range limit and capability/ownership gates
+explicit. It is not a mandatory SDK or claimed phone test. Continue the OSS
+estimator/public-prefix path in parallel. Existing private trace/public-prefix
+checks preserve1,613 raw sample identities and match2,182 decisions; activity,
+features and converged states do not prove walking, heading, floor or position.
+Inspect live owners and terminal CPU-release receipts before heavy jobs. Preserve
+stable phone lab/QR/inbox. The following checkpoints retain historical evidence.
+
+## Earlier execution checkpoint — 2026-10-16 12:04 UTC
+
+The Goal remains active. Actual-viewer page linking, named physical levels and
+bounded local archives are implemented and browser tested. The live cross-device
+camera/IMU estimator still lacks qualified capture/calibration; a prototype or
+report alone does not finish this Goal. No new owner walk is a dependency.
+
+- **Full application CI passed** on `46ad99c` in the existing GitHub verify
+  workflow (job 561s). Its apps/packages/root dependency objects exactly match
+  local `df1757f`. The subsequently exported exact-time shared cue is newer than
+  that full CI checkpoint; its focused checks are recorded below. The pinned
+  workflow/API job and step results are preserved in
+  [the CI evidence](../research/indoor-final-integration/ci-38893077304/report.md).
+  `gh --log` returned zero bytes, so no per-test CI counts are invented. Local
+  V5 was intentionally interrupted after learning this result: 158.173s,
+  exit-15/passed:false, unchanged source and zero owned descendants. Its exact
+  receipt/log remain; V4's three PostgreSQL timeouts are also preserved. The
+  coherent serial DB fixture repair is covered by the successful CI source.
+- Seven actual Chromium viewer/XR/camera/motion functional cases pass, including
+  real IndexedDB, reload/gzip, page links and independent physical location.
+  Their strict supervisor still failed on one adopted process before successful
+  bounded cleanup; neither authored browser fixtures nor CI establish hardware
+  accuracy. See `indoor-session-archive-results.md` and existing browser proofs.
+- The real incremental Basalt native/Node/Chromium observer completes 2,361
+  packets and all 35 comparisons. Empty vision can converge with zero landmarks;
+  metric qualification stays zero. The original frontend's seven jobs also pass:
+  160 FAST + 56 grid comparisons, six byte-identical complete streams, 2.590/30s.
+  Its independent actual audit passes 115 checks. Native authored parity is not
+  public-image or phone accuracy. Both original build-admission failures remain.
+- **All six actual OpenVINS public cases completed**, 128.551/1080s, every
+  command exit0. Every case fails the frozen calibration-recovery thresholds.
+  The .5 online case's suffix RMSE improves30.187→0.569m, but still misses
+  focal/ray thresholds; never choose that seed by consulting these outcomes.
+  First-later IMU availability and clock/frame provenance are explicit.
+  [Actual results](../research/openvins-public-runtime-results.md) and the
+  additive [3,738-check audit](../research/openvins-public-runtime-final-audit.md)
+  retain all failures and source limits. A new GT-free innovation/rank-proxy
+  observer is source-only in a separate worktree; no native rerun is authorized
+  by its existence.
+- **The four-subject 20Hz comparison completed** with the original238.520s
+  timeout retained. A separate225.829s completion reuses completed subjects,
+  charges duplicate work and totals464.349/600s; all predictions precede labels.
+  The430-check independent audit passes. Known-regression retained20 activity
+  activation is97.39%positive/24.88%negative and86.29%standing-cycling; overlapping
+  queries are correlated. Hand/DC/alias failures also remain. This cue does not
+  authorize walking, heading, zero velocity or position. See
+  [exact results](../research/motion-20hz-admission-results.md). The separate shared
+  exact-time cue now passes19 authored tests plus full shared types in33.119/60s,
+  independently audited. Root exports it through the public shared API; the new
+  export also passes shared types in14.707s. Native Double bits/exact fractions
+  remain distinct from timestamp precision/session mapping. Private-existing-trace
+  cadence/differential checks and live-provider wiring remain pending.
+- Optional Android same-session capture is source-reviewed and passes actual
+  Kotlin compilation/51 helper controls in23.144s. **Android API compilation and
+  app mounting are still pending.** Four official tool archives457,359,786B were
+  digest-verified and safely extracted. Two actual B0 attempts stopped before API
+  classes: direct networking failed because this cloud requires its managed proxy;
+  corrected TLS then hit our four-connection relay cap. Both failures remain,
+  cumulatively381.903s/zero final owned processes. Eleven controls and a three-POM
+  managed-proxy preflight pass, including the previously unresolved foojay marker.
+  A narrow32-slot/cached-tool reuse amendment is source reviewed and awaits its
+  controls/next explicitly bounded compile. No new tool download/deletion, paid
+  build or credential request is needed. Pure helper compilation is not native
+  API/JNI/hardware proof. An actual JSfeat mobile consumer is source reviewed,
+  with20 focused tests and full mobile types passing in34.438s; its exclusive app
+  mounting is still pending.
+- SDK57 Expo Go's exact source lock includes `react-native-webview13.16.1`.
+  This corrects a name-based inference from the different Pod name; installed
+  phone binary/runtime remain unverified. A bounded default-off frame/IMU string
+  bridge is implemented in `experiments/go-webview-vio-bridge`;12 contract controls
+  pass. Its real Chromium/reactor-WASM attempt failed during the nominal case on
+  a1000ms transaction deadline; the partial frame ordinal/count is unknown and
+  empty/frozen were unexecuted. Zero live workers remain, but a PID1 zombie means
+  strict cleanup failed. Exact failure proof is retained; additive subreaper/stage
+  telemetry diagnostics keep the original deadlines and await source review.
+  Transport receipt, frontend completion and backend consumption stay distinct.
+  This route adds neither ARKit nor missing acquisition/K/extrinsics.
+- Twelve still-prior decoder controls pass without camera execution. Still EXIF
+  cannot qualify video calibration. The stable SDK57 phone lab/QR/inbox remains
+  unchanged; no paid build, credential, Mac, restart or new walk is required.
+
+Next executable work: finish/review Android StageB and compile real unchanged
+Expo/RN/CameraX APIs; run the bounded Go bridge probe after its source gate; port
+and differentially check causal20Hz contracts. Keep useful lanes advancing when
+one is blocked. Inspect live agents and terminal process receipts before taking
+the shared CPU lease. Do not merge production or create another hourly reminder.
+
+The sections below retain earlier checkpoints and evidence limits. Newer actual
+receipts supersede historical pending counts, never the historical failures.
+
+## Earlier implementation checkpoint — 2026-10-16
+
+Actual viewer page linking and device-local persistence remain implemented and
+browser tested. The usable cross-device tracking Goal is still active; no new
+phone walk, paid tool or hourly reminder is a dependency.
+
+- The real incremental Basalt kernel now passes native and WASM controls and all
+  five fixed authored cases: 545 states per runtime, zero missing targets, zero
+  eligible empty-vision outputs, native qualification zero. WASM matches prior
+  batch WASM exactly and both 61-query causal prefixes are unchanged. Its first
+  180-second compiler timeout is retained; a separate declared stage 2 succeeds.
+- `experiments/basalt-vio-reactor` implements the actual C ABI, exact-clock
+  JavaScript caller, persistent readonly WASI host and one-event/ACK/pump browser
+  runner. Its real thin wrapper and both persistent Node/Chromium runs now pass:
+  545 states each, exact cross-runtime parity, 244 unchanged prefix pairs, actual
+  malformed/wait/retry controls, and an independent 365-check audit. See
+  `docs/research/basalt-vio-reactor-results.md`; this is still not phone proof.
+- Real JSfeat device profiles complete 3,845 queries. At 320×240 and 512×384,
+  only 156/1,201 queries support tracking (7.750 seconds of roughly 60 seconds);
+  160×120 supports 10/1,201. Empty/frozen controls remain zero. Source, fixed
+  inputs, failures and final 389-check independent audit are committed. The
+  separately frozen causal replenishment policy also completes 1,443 queries
+  but retains only 156/1,201 nominal supported outputs; its 428-check final
+  audit passes. More feature packets did not extend support. The canonical
+  frontend, confidence gates and loss latch are unchanged.
+- `experiments/go-vio-capture-contract` preserves actual raw binary64 IMU clocks,
+  exact mechanical nanoseconds and processing provenance. Its receipt interval
+  cannot establish camera acquisition, CoreMotion mapping, camera intrinsics or
+  extrinsics. Twenty-one conformance tests and an independent 1,005-case exact
+  rational oracle pass; native metric eligibility remains false.
+- Continuity diagnostics distinguish raw estimator accuracy from a conservative
+  support latch. Full-resolution lost-tail errors can stay small, but the real
+  JSfeat tail can reach metres. High feature counts cannot authorize recovery.
+  The actual graph/optimizer observer now compiles and executes 726 authored
+  queries. Empty vision produces 100 converged states with no landmarks; the
+  nominal mono prefix has 19 converged states among its first 40 zero-map
+  queries. Solver convergence and raw counts cannot establish healthy vision
+  or recovery. Its real native audit passes 170 checks; the 80-leaf publication
+  hashes match. Incremental observer integration is a separate active lane.
+
+Parent current persistent checks verify 100 publication entries and 18 kernel
+controls; see `persistent-actual-parent.json`. The earlier 98-entry/84-control
+preflight proof remains historical. An additional independent publication
+recheck verifies observer/replenishment identities and eight cheap authored
+observer controls, without repeating numerical data.
+
+Actual user-initiated browser motion capture is now integrated in the existing
+viewer panel/journal. It starts in the explicit camera+motion click, independently
+handles permission, preserves raw units/event time/separate receipt clocks, and
+stops on pause/disable/unmount. Sixty-four focused tests, web types and scoped
+lint pass in its author worktree. Parent Chromium camera+motion and page-link
+checks now pass all four desktop/mobile-sized scenarios with zero console/page
+errors; independent audit passes 208 checks. The first failed fixture mixed
+unsolicited headless empty callbacks with authored samples; its failure is
+retained and a harness-only admission filter isolates the authored case. Exact
+raw-motion, missing/invalid fields, rollback epochs and pause detachment are
+checked alongside current camera IDs. The first new full application gate was
+interrupted for diagnostics after three observed failures, exit130 at1166.454s;
+lint/228 shared tests passed but the web suite did not complete and later stages
+were not reached. An exact focused replay confirms a5s PostgreSQL test timeout;
+a file-scoped15s budget now passes all18 DB and5 note tests, with SQL/assertions
+unchanged. The note case itself passes separately; its original full-run cause
+was not captured. No current full-gate pass is claimed. None of those
+authored events qualify hardware, shared acquisition timing, calibration or a
+backend pose. The app still has unknown camera model/extrinsics/acquisition.
+
+Original optical-flow source reuse and incremental graph telemetry remain
+active disjoint lanes. The original OpenVINS native stage timed out after 27/36
+objects, nine translation units/two links still missing. All original attempt
+walls total 858.883 seconds; the cleanup flag remains false because of a zombie,
+with zero live owned workers later. No loader/smokes/rejects or sensor replay
+ran. The independent partial audit passes 615 checks and all 85 publication
+hashes match. A separately frozen exact-cache continuation is now active; see the latest
+execution handoff below. It does not reset the original history. Inspect live agents and explicit no-child handoffs
+before starting another compiler; this document is not a queue-release signal.
+The stable phone lab/QR/inbox and production remain unchanged.
+
+## Durable state and boundaries
+
+- Repository: `IsaiahCalvo/Walkthu`, branch `feature/indoor-foundation`.
+  Read the latest branch/PR before acting; this document is a starting point,
+  not permission to overwrite subsequent work. Main application base is
+  `4a4d72e`; the foundation also contains the existing phone-lab prototype.
+- Linear goal: KAL-504; evidence/direction: KAL-511; phone experiment: KAL-520.
+  Keep findings and next actions there and in reviewable commits.
+- Use free, licensed tools. No paid positioning SDK, AI, build, service,
+  subscription, billing change, overage or proprietary binary extraction.
+  No vendor outreach or customer-document uploads to external tools.
+- No mandatory separate survey walk. Learn opportunistically during the real
+  walkthrough. A first magnetic reading cannot locate an unseen room.
+- Preserve all useful available signals: IMU, pressure, magnetic fields,
+  optional Wi-Fi/BLE/ranging, location, optional camera/VIO/depth, explicit
+  user fixes, and plan topology. Availability and permission are runtime facts.
+  Do not pretend generic Wi-Fi scanning works on iOS or custom native modules
+  can be added to Expo Go by publishing JavaScript.
+- Provided maps can be clean shop drawings, aerial images, noisy CRGs or
+  handwriting. Do not require AI, reliable wall recognition, clean geometry
+  or automatic hallway matching. The multi-floor visitor-map anomaly is out
+  of scope. Plot is not a dependency.
+- Separate physical pose/floor, browsed sheet, annotations and equipment nodes.
+  Browsing/editing another sheet or placing a proposed asset never relocates
+  the person. Only an explicit present-location confirmation does that.
+  Keep past observations/history; corrections apply forward.
+- Linked sheet directions describe adjacency on the document. They are not
+  surveyed metric transforms or true north. Preserve nullable physical-floor
+  identity, asset revision and zero-based page identity.
+- Keep audio and tracking controls independent. Record gaps, tracking loss and
+  uncertainty. Phone orientation is not necessarily walking direction.
+- Target workflow: room/hallway and correct floor, offline after loading assets,
+  ideally no more than two corrections beyond the initial fix during a
+  30-minute same-floor walk. These are goals, not achieved accuracy claims.
+
+## Work delivered and reproducible entry points
+
+| Lane | Implemented artifact | Evidence boundary |
+| --- | --- | --- |
+| Device APIs | `experiments/device-api-contract` | Capability/clock/unit/frame tests, not native drivers or device qualification |
+| Cloud replay | `experiments/indoor-replay` | Real public logs, withheld sparse references, explicit synthetic failure injections |
+| Fusion checks | `experiments/fusion-evaluation` | Causal toy model and 100-seed matched-input ablations, not a shipping estimator |
+| Runnable OSS | `experiments/oss-indoor-evaluation` | Pinned MIT Fusion/PDR/EKF/WKNN probes plus existing phone orientation replay |
+| Vendor methods | `docs/research/indoor-vendor-techniques.md` | Primary papers and public implementation constraints, not reproduced vendor performance |
+| Page linking | Actual `WalkthroughViewer`, page-links host and IndexedDB store | PDF/image focus, thumbnails, reciprocal links, exact view restoration and device-local transactional persistence; server/shared persistence remains separate |
+| Tracking runtime | `packages/shared/src/indoor`, actual viewer Location control, optional browser WebXR adapter | Real lifecycle implementation; conditional two-fix metric registration, explicit loss and provenance; browser hardware is simulated in integration QA, no physical accuracy claim |
+| Activity qualification | `experiments/activity-eligibility`, shared `IndoorActivityEligibility` | Real permitted HARTH replay exposes severe cycling false activation; no displacement/heading authorization |
+| Phone boundary | Shared `PhoneLabAdapter`, local aggregate audit script | Existing private recording normalized without altering raw data or inventing native/session mapping; stock cadence stays unqualified |
+| Provenance journal | Shared `IndoorSessionJournal`, optional local session export | Bounded raw event/decision memory with explicit gaps; no backend upload or full-walk retention guarantee |
+| Online revisit candidates | `experiments/magnetic-revisit` | Past-only magnetic windows, optional radio gate, explicit receipt/native ablations and sparse-label audits; no pose correction |
+| Carry qualification | `experiments/carry-heading` | Causal PCA axis candidate plus synthetic failure fixtures; two heading signs remain unresolved |
+| Real axis inputs | `experiments/ipin-axis-replay` | Source-audited conditional attitude/gravity adapter and actual public replay; strict physical qualification stays unavailable |
+| Periodic axis comparison | `experiments/ipin-axis-replay/compare_frequency.py` | Fixed frequency-selective method, matched query times and exact PCA baseline reproduction; no activity or signed-heading claim |
+| Axis stress controls | `experiments/axis-controls` | Frozen 420-case noise/alias/transient matrix; byte-identical repeat, no physical activity/FPR claim |
+
+Each directory has commands and limits in its README. An aggregate local gate:
+
+```sh
+python scripts/run-indoor-checks.py --output /tmp/walkthu-indoor-checks
+```
+
+This needs Python 3.10+ and Node 18+, no phone, credentials or paid service.
+For the public real-data run, first acquire the free checksummed archive:
+
+```sh
+python experiments/indoor-replay/replay.py --download-ipin
+```
+
+Then use `--ipin /absolute/path/to/archive.zip` on the aggregate gate. Add
+`--phone /absolute/path/to/private-recording.json` only when a recording is
+already available. Add `--oss-cache /tmp/walkthu-oss-source` to execute the
+pinned upstream components; install that directory's requirements in a venv
+and select it with `--oss-python` if needed. First acquisition downloads free
+MIT source, retains notices and verifies hashes. Add `--web` after installing
+monorepo dependencies to include the page-link suites. The aggregate runner
+does not install packages, download the public dataset or publish anything.
+It writes separate logs and derived outputs outside Git and fails on failures.
+
+Earlier source audits remain on the published `research/indoor-ios-radio`,
+`research/indoor-android-windows-radio`, `research/indoor-online-magnetic`,
+`research/indoor-products`, `research/indoor-free-dataset`,
+`research/indoor-opportunistic-fusion`, `research/indoor-supplied-plans` and
+`research/indoor-sheet-links-gli` branches. Read those before repeating the
+same platform, dataset or customer-plan investigation. They are source history;
+the current owner constraints above take precedence over earlier proposals.
+
+Run `npm run verify` for application changes as required by AGENTS.md. Record
+any baseline dependency/test failures precisely; do not turn a partial gate
+into a claim of passing full verification. Do not fix unrelated application
+failures under the indoor feature without justification.
+
+## Important findings to preserve
+
+- The public 29-minute Android route has 576,036 observations. A simple
+  starting-fix pressure baseline matches 49/50 later sparse floor labels under
+  an assumed 3.5 m storey height; **all 50 x/y positions remain unknown**.
+  Injected pressure drift breaks every floor prediction. This is one route's
+  floor-label result, not 98% indoor positioning accuracy.
+- More cues can worsen a result. Synthetic all-cue route RMSE improved while
+  endpoint error worsened. Current toy uncertainty gates reject some plausible
+  radio observations; false correlated revisits can still pass. Do not market
+  these gates as calibrated confidence or ship the toy estimator as validated.
+- The actual upstream EKF accepts a bad fix and can jump hundreds of metres.
+  The actual PDR rotates the path when phone yaw changes. WKNN needs enrollment
+  fingerprints and can confuse duplicate signatures. Preserve these failures.
+- Existing iPhone data supports causal orientation diagnostics, not position
+  accuracy. Keep axis/sign assumptions explicit. Do not mix large raw magnetic
+  readings with calibrated readings or count shared hardware as independent.
+- Expo native interval units/axis mappings differ by platform. Native and JS
+  clocks require measured mapping; package version is not native binary
+  identity. Qualify workarounds against actual build fingerprint and cadence.
+- Online natural-landmark learning exists (UnLoc, CrowdInside, magnetic SLAM).
+  First visits, arbitrary carry, radio restrictions and VIO dependencies remain
+  real limitations. Papers' headline accuracy is not our app's evidence.
+- The follow-up implemented and ran magnetic/radio candidates on both long
+  public recordings. Native-time features avoid 271 quantized receipt-timestamp
+  resets in trial04; endpoints join receipt context by event identity, not an
+  assumed common numeric clock. All online candidate pairs still lack labels
+  near both endpoints. An exploratory labelled-window audit exposes conflicting
+  matches, missed compatible pairs and radio rejection of a compatible match.
+  Keep candidates provisional; see `docs/research/magnetic-revisit-replay.md`.
+- Carry fixtures and a causal PCA candidate now exist. The latter needs qualified
+  gravity-removed world acceleration and returns two opposite axis hypotheses,
+  never signed walking heading or position. Hand shaking can produce the same
+  axis. Do not promote synthetic perfect-frame behavior into device evidence.
+- The actual public logger source now has an audited Euler/gravity/native-clock
+  contract. Its explicit conditional adapter feeds real observations to PCA;
+  strict mode remains unavailable without binary/physical qualification. With
+  unchanged gates, only 8/6,692 and 14/6,899 observed-sample queries return axes
+  (0.120%/0.203%). This is inadequate availability, not measured heading accuracy.
+  See `docs/research/ipin-axis-replay-results.md`; 198 focused checks pass.
+- A fresh first-fix magnetic replay now excludes all 61.5 seconds of preparation
+  readings, radio and learned state. It still emits 97/70 provisional candidates,
+  9/2 radio passes, with correctness unscorable under sparse references. Resetting
+  sampling phase also changes windows. This removes software prehistory, not
+  prior hardware/OS calibration; see `docs/research/entrance-start-ablation.md`.
+- A fixed frequency-selective axis candidate now exists with four-second native
+  windows, actual-time detrending/Fourier polarization and conditional provenance.
+  Hand shaking and a synthetic DC step pass its gates without establishing
+  walking. Bad packets cannot authorize native-clock rollback. See the protocols
+  in `experiments/carry-heading/frequency-axis-protocol.md` and
+  `experiments/ipin-axis-replay/frequency-comparison-protocol.md`; do not retune
+  their constants against the same recordings and call it independent evidence.
+  The actual paired replay returns axes at 2,491/6,692 and 2,445/6,899 queries
+  (37.224%/35.440%), with exact PCA baseline reproduction but zero jointly
+  available queries. Median selected frequency is the 1 Hz lower boundary in
+  both logs. These are availability diagnostics, not walking/heading accuracy;
+  see `docs/research/frequency-axis-comparison.md`. The core gate passes 226
+  checks; app/browser/physical qualification was not rerun.
+- The [frozen axis controls](../research/axis-false-activity-controls.md) now
+  execute 20 deterministic cases and four 100-seed noise families. Two complete
+  runs reproduce exactly. Frequency axes occur on colored-isotropic noise at
+  1,097/3,100 elapsed-window queries, on stationary hand motion, chirps and
+  ideal-sampling aliases. These are counterexamples to treating availability as
+  walking, not wrong-axis counts or a real false-positive rate. Candidates and
+  thresholds remain unchanged; 237 focused checks and all 12 aggregate gates
+  pass. The [HAPT source audit](../research/dense-motion-source-audit.md) adds a
+  website-only activity reference. **That HAPT rights finding is superseded:**
+  the downloaded README prohibits commercial use; HAPT evaluation was stopped.
+  The separate permitted HARTH replay and runtime integration are recorded in
+  `docs/research/motion-activity-results.md` and
+  `docs/research/indoor-runtime-integration.md`. Earlier axis thresholds are unchanged.
+
+## Camera observations and executed causal estimators
+
+Read [the actual-viewer camera integration](../research/camera-observation-integration.md)
+and its `camera-observation/validation.json` manifest, then the
+[executed RGB-D odometry](../research/rgbd-odometry-results.md). The actual viewer
+now offers a separate opt-in camera observation check after WebXR is unsupported:
+real video/Canvas/frame callbacks feed genuine pinned JSfeat FAST/LK and the
+bounded local journal. `camera` feature availability is separate from `vio` pose
+availability. No image bytes or device settings are journaled/uploaded; raw
+clock/frame/transform metadata and bounded pixel correspondences are retained.
+No metres, walking heading, physical floor or pose are inferred from image flow.
+
+Stable coordinate-frame IDs are separate from callback IDs. Repeated pixels,
+unknown native capture identity, bad clocks, gaps, source loss and feature loss
+remain unknown. Integration review fixed numeric watermarks erased by missing
+clocks, recycled upstream scratch nondeterminism, old-epoch asynchronous status
+and raw-frame availability overwriting feature-unknown states. Original code is
+MIT; pinned dependency notices remain intact.
+
+Current camera-slice checks: 179 shared / 141 focused web / 20 frontend / 16
+independently rerun RGB-D tests pass; shared/web/mobile types, shared build and
+lint pass. Two actual browser video/frontend cases and three XR/manual viewer
+regressions pass with synthetic hardware and no physical-accuracy claim. Local
+camera journals replay all 24/24 and 28/28 decisions plus snapshots exactly.
+Required full verify was bounded at 300 seconds: 179 shared pass, seven failures
+observed in three unchanged PostgreSQL suites, then timeout124 before completion.
+No full-app/downstream build or complete failure-stack diagnosis is claimed.
+
+The actual v1 RGB-D KLT/past-depth/PnP estimator runs on checksummed public TUM
+desk and planar recordings (CC BY 4.0). Its desk first segment is 0.0805 m RMSE
+over 179 queries/5.936 s, **not** whole-route accuracy. Reinitialization repeatedly
+changes local origins. Frozen RGB falsely tracks on 594/613 desk queries with
+1.3976 m first-origin RMSE. Planar first-origin scoring stays unknown because no
+eligible past ground-truth origin exists. Later segment-by-segment oracle
+anchors are diagnostic only. Do not promote v1 into a live provider.
+
+## Executed camera and estimator checkpoint (2026-10-16)
+
+- [Phone v0.4 is published](../research/phone-camera-release.md) on the same lab
+  URL and byte-identical QR. Compatible runtime/scope remain unchanged; the old
+  bundle remains available. Default-off Camera/GL records bounded quality/status
+  summaries, no images or tracks. All 19 recorder + 18 camera tests pass. Actual
+  physical Go execution and acquisition/calibration remain unqualified.
+- The [shared camera decoder](../research/phone-camera-adapter.md) preserves native
+  quality/status, clock/frame unknowns and emits signal status only. Its export
+  and local aggregate audit CLI are integrated. 228 shared tests, all three
+  workspace typechecks and shared build pass at this checkpoint.
+- [RGB-D v2](../research/rgbd-odometry-v2-results.md) rejects frozen pixels and
+  preserves one origin until loss. Untouched xyz: 797/798 tracked, one frame for
+  26.536 s, 794 independently scored, RMSE 0.127781 m; frozen controls zero
+  tracked. Desk loses tracking after 5.936 s; all planar absolute estimates are
+  unscorable at the fixed origin. No phone/gravity/floor/long-walk qualification.
+  The [supplemental final audit](../research/rgbd-odometry-v2-final-audit.md)
+  reconciles all six run totals without claiming a new residual/trajectory audit.
+- [RGB-only odometry](../research/monocular-odometry-results.md) is implemented
+  but **fails qualification**: severe drift and false translation in authored
+  rotation-only raster controls. Units stay arbitrary; no metric live provider.
+- [Speed/reversal magnetic matching](../research/magnetic-speed-reversal-results.md)
+  executes on both existing public logs; all candidate correctness remains unknown
+  under sparse independent truth. Radio+magnetic aliases survive. No auto-fix.
+- The [dense magnetic reference pilot](../research/dense-magnetic-pose-results.md)
+  is integrated: 19 controls and independent audit pass, but the selected BROAD
+  optical extent is only 0.572 m. All four verification queries abstain; no distant
+  negatives or measured FPR exist. Unknown calibration/native clocks remain.
+- Active disjoint agents are advancing a licensed established Basalt source build
+  with actual upstream inertial tests, conservative monocular temporal geometry,
+  a separately predeclared NCLT robot-reference stressor, and measured PostgreSQL
+  fixture startup/scenario isolation. Inspect agents
+  and worktrees before edits. Source builds and short replays are implementation
+  progress, not reliable arbitrary-carry phone positioning.
+
+Finish/audit those lanes, retain negative controls, then qualify a defensible
+visual frame/gravity/scale adapter. Arbitrary monocular units must never be put
+in `xM`; page adjacency supplies no metric transform. Lack of WebXR is not proof
+that free camera capture is unavailable. Missing implementation remains work to
+advance. The reliable cross-device Goal remains unfinished.
+
+Read the [executed estimator checkpoint](../research/indoor-implementation-checkpoint.md)
+for integrated Basalt source execution, monocular v2, actual NCLT distant-place
+counterexamples, scoped PostgreSQL fixture changes and the current full gate.
+The initial build/magnetic/monocular experiments remain outside qualified live
+providers. Active implementation now includes the actual feature+IMU driver,
+bounded persistent feature identities and a source-verified Expo DOM boundary.
+
+Read [the compiled tracking integration](../research/compiled-tracking-integration.md)
+for the newer executed checkpoint. Current feature identities are wired into
+the actual viewer journal, the original Basalt stereo/mono authored estimator
+executes with explicit off-grid IMU consumption, and its real inertial component
+matches native output in browser WebAssembly. All application test stages now
+pass (228 shared / 1,975 web / 172 mobile plus 11 Node checks). The required
+command failed at production build because of cloud dependency symlinks; after
+localizing existing dependencies without source/config changes, the separate
+production build and production client-bundle audit both succeed. Consult
+the exact manifest for actual stage results; no single-command full pass or
+reliable phone-positioning claim follows.
+
+The next checkpoint below supersedes this preceding lane status. Original-image
+TUM-VI replay, bounded full VIO WASM scheduling, actual-estimator carry controls
+and hydration-safe viewer restoration have advanced. Checked-runner repair and five-case rotational
+component parity are now integrated; the original image frontend builds/links
+with 31 pre-data checks. Actual desktop/mobile viewer camera and page-link
+actions initially passed while reload logged a hydration mismatch. Preserve that
+red failure and the subsequent source fix/green console-error regression.
+Inspect live agents and ownership before writing those paths. The phone
+lab/QR remain unchanged; no owner walk is a dependency. Existing negative
+magnetic, monocular and empty-vision controls remain relevant.
+
+Newer checkpoint: the hydration-safe saved-view source fix is integrated and
+the actual desktop/mobile host reload cases pass with no console errors. The
+parent's 29 hook tests and seven browser case assertions pass; production build
+and bundle audit pass on the updated application tree. See the compiled report
+for the camera/XR combined-shell exit-recording limit and exact receipts.
+Ten actual native-estimator carry controls and an independent 1,761-check audit
+pass under ideal calibration, while wrong gravity still yields plausible output
+and needs the offline physics oracle to reject it. No native positions qualify.
+Full-estimator WASM stage 1 is a retained six-object partial build; a separately
+bounded incremental stage 2 is running. The first public original-frontend
+replay is integrated with its independent audit and all five actual executions.
+Stereo/mono support only a 25.601-second prefix, lowres supports zero; preserve
+the conservative loss latch and every failure. See the
+[public report](../research/basalt-public-replay-results.md). Root verified all
+52 publication entries and reran 12 controls. Grid40 can replenish only 12 cells
+at 160×120; a separately frozen grid11 variant tests that mechanism without
+lowering support gates. The
+[online-calibration source audit](../research/online-calibration-source-audit.md)
+is integrated: 37 pinned files, 32 path assertions, five rejected mutations.
+This is not estimator execution or recovery evidence for unknown intrinsics.
+Active disjoint next code: area-scaled original grid, actual JSfeat→backend
+replay, 200/100/20 Hz device-envelope comparison, and source-audited online
+calibration. The earlier private 20 Hz capture was requested at 50 ms, not a
+demonstrated hardware ceiling. No phone-lab/QR/inbox change or new walk is needed.
+
+Most recent executed checkpoint: full VIO WASM stage2 and the
+[real offline browser host](../research/basalt-vio-browser-results.md) now pass
+all five authored cases. The original4,370,034B module emits545 states in Node
+and Chromium; browser/Node numerical differences0, both future-prefix checks0,
+empty vision authorizes0, native qualification0. Browser host supervisor exits0
+in34.388s, candidate orchestration27.346s. Original stage1 partial/link failure
+remain retained, not overwritten. Incremental live input is the next source task.
+
+The real [JSfeat→Basalt replay](../research/jsfeat-basalt-replay-results.md) is
+implemented and executes, but supports only2/941 nominal queries. The
+[grid11 variant](../research/basalt-lowres-grid-results.md) increases landmark
+density yet supports only4/941 over0.450s. Empty/frozen controls stay0. The
+[device-envelope replay](../research/basalt-device-envelope-results.md) executes
+all three cases; the visual baseline fails in all,100Hz additionally violates
+lookahead five times and20Hz violates consumed-gap bounds throughout. There is
+no defensible accuracy comparison across rates. Parent focused54 checks pass
+with the documented cached scientific interpreter; initial default-Python cv2
+import failure is retained. All121 lane publication/source identities verify.
+
+Inspect live agents before edits. Current disjoint next code: incremental
+one-target pump/EOF/reset with unchanged original math; actual graph/optimizer
+support observer plus fixed recovery contract; stock-Go camera/IMU/DOM admission;
+bounded GPL local OpenVINS initial-focal experiment. No live provider is promoted
+from authored parity, finite states or recovered raw ID counts. In particular,
+upstream visualization `get_current_points` emits dummy point_ids=1 and cannot
+prove landmark continuity; original frontend IDs narrow to signed int internally.
+
+## Current implementation and remaining critical dependency
+
+Read [the actual runtime integration evidence](../research/indoor-runtime-integration.md)
+and [the actual-host page-link evidence](../research/page-link-host-validation.md).
+The viewer now offers explicit present-location fixes, independent pause/resume,
+optional conditional WebXR metric motion, unknown/lost states and a bounded raw
+journal. Two current explicit fixes on the **same page** establish assumed
+registration. Source display timing remains prediction or receipt-only, never
+acquisition. The receipt-only experimental tier cannot bound acquisition age.
+
+Page links persist in this browser/device via versioned IndexedDB transactions;
+public/readonly views never access those buckets. PDF metadata must prove the
+current asset before loading or discarding links. Cosmetic/node/signed-URL
+refreshes cannot erase unsaved session links. Stale-plan discard is explicit;
+conflicts and unavailable storage are visible. No server schema/RLS changed.
+
+**The reliable cross-device MVP is not complete.** No current validated provider
+supplies arbitrary-carry signed pedestrian displacement on the owner's stock
+Expo Go/iPhone path. A generic native ARKit module cannot be added to Expo Go by
+publishing JavaScript, and a browser without WebXR reports unsupported. Optional
+WebXR source integration is executable but physically unqualified; simulated
+browser success does not resolve this dependency. Existing private data lacks
+independent position truth, the public axis inputs lack dense signed direction,
+and the permitted activity pilot fails many cycling negatives. Keep x/y unknown
+when there is no defensible metric source. No new owner walk is requested.
+
+## Next executable work
+
+1. Resolve the motion-source/distribution dependency using permitted free source
+   and existing public evidence. Verify a concrete free iPhone-compatible
+   provider/distribution path before promising automatic mobile displacement.
+   Keep native build, clock, frame and carry qualification explicit. If no such
+   route is available, retain manual fixes/candidate capture and record that
+   limitation; never substitute phone yaw, activity availability or guessed
+   steps as signed walking direction.
+2. Evaluate pressure-clock/height sensitivity and predeclared speed/reversal
+   magnetic sequence candidates against current false/missed revisit baselines.
+   Use the existing checksummed public logs and fresh-first-fix runner. No
+   automatic correction from sparse or aliased candidates; do not retune and
+   call the same evidence independent. Seek permitted denser pose/carry/revisit
+   references, preserving rights conflicts and source hashes.
+3. Extend actual runtime capture through additional capability-gated providers
+   when accessible: native IMU/pressure/magnetics, optional radio/ranging and
+   VIO/depth. The shared phone boundary exists; the stable phone lab now has a default-off camera observation check alongside
+   the original recorder; neither is silently represented as a positioning app. Stock
+   configured roughly20Hz capture does not qualify the fixed50Hz HARTH activity
+   rule and is not evidence of a hardware ceiling.
+4. Keep improving the actual viewer independently: explicitly map physical-floor
+   bindings without equating them to storage FloorRecords, consider separately
+   authorized shared persistence, HEIC/large-document/signed-URL lifecycle, and
+   real touch/accessibility qualification. Current local graphs are not a
+   metric stitch and cannot move the physical estimate.
+5. Retain exact application gate results. The full test/type/lint stages pass;
+   initial dependency-link production build fails, then localized dependencies
+   permit successful build/bundle audit. Hydration repair has scoped tests,
+   console-error browser regressions and rebuilt application evidence. No
+   single-command full pass is claimed. Further application edits need their
+   appropriate fresh checks before release; experiments alone are not a release.
+
+## Existing phone access and inbox
+
+The stable lab is `https://walkthu-phone-lab.vercel.app`; its experience URL is
+`exps://walkthu-phone-lab.vercel.app/manifest.json`. Existing compatible JS
+updates load on reopen using the same QR. Read
+`experiments/iphone-motion-check/STATIC-PHONE.md` before publishing. Keep the
+dedicated lab Vercel project separate from Survey production; no Expo token,
+Mac/manual installation, paid Apple build or cloud restart is the default path.
+
+Stopped recordings can be sent to the existing private inbox via one button.
+Authorized admin retrieval is Supabase project `cvamwtpsuvxvjdnotbeg`, table
+`public.phone_lab_recordings`. Inspect IDs/created times before reading only
+the needed record. Do not enable anonymous reads, publish raw recordings,
+change retention/capacity, or create another paid backend. Raw traces and
+customer plans stay out of Git, public deployments and automation messages.
+The inbox is optional new evidence, not a prerequisite for further work.
+
+## Continuation operating procedure
+
+1. Read AGENTS.md and `docs/parallel-work-readiness.md`; inspect current branch,
+   working changes, PRs and live agents. Reuse work or isolate a new worktree.
+2. Pick the next concrete bounded task above. The owner explicitly authorized
+   subagents; delegate disjoint paths, keep actual agent status honest, and
+   integrate results after inspecting and testing them.
+3. Run relevant checks, record exact inputs/assumptions/evidence class, commit
+   reviewable changes, and update this backlog/Linear with findings and next
+   action. Push feature branches/draft PRs; do not merge production.
+4. A recurring assistant run is bounded execution, not a persistent 24/7
+   process. If no execution workspace is available, use connected GitHub and
+   Linear for substantive free research/source review and persist findings;
+   never claim tests or code edits occurred when tools were unavailable.
+5. Notify the owner only for meaningful new results, implementation or an
+   unavoidable decision/blocker. Keep unchanged checks quiet. Do not repeatedly
+   ask the owner to walk, scan a code, sign in or restate requirements.
+
+
+## Latest active source and execution handoff — 2026-10-16
+
+Actual-viewer page linking is delivered in the feature draft: Link after Pin,
+animated page focus, compact44px hit/28px visible controls, searchable thumbnails,
+existing-neighbor captions, transient scrollbar, revision/readonly/conflict guards
+and device-local transactional persistence. It remains adjacency, not a metric
+stitch. Browsing/annotation never relocates the physical estimate.
+
+Two additional real viewer defects are repaired. WebXR stop now promptly settles
+its pending start caller, even while native session/GL/reference requests remain
+unresolved; generation/identity ownership prevents late completion from changing a
+new session. Native permission dialogs/end completion remain platform-owned.57
+focused provider tests/scoped lint and26 independent source checks pass. Snapshot
+registration progress now reads actual current eligible source/tie compatibility,
+never the mere existence of an old manual fix. The UI asks for the first source-
+backed fix, then a separated fix only when a current compatible tie exists.
+41 engine+11 actual-panel tests, shared types and scoped lint pass;29 independent
+source checks agree that all old math/eligibility/floor/clock gates are unchanged.
+The focused full-web typecheck reached its remaining73.629s allowance/exit124;
+it is not a type pass. The initial authored Resume fixture failure is retained:
+Resume clears the old pose, so the repaired fixture supplies a fresh source.
+
+Parent actual Chromium attempt0ff933ae-062a-4437-aa48-2287314c421a passes all four
+scenarios in125.338719s, exit0, with no console/page errors. App treea76936a3361a5a09dd710256e332b5c624fe97cd; packages tree7ce721e6c8e05e77c236d0c02e2c895917771158.
+Two XR layouts cover first/second guidance, three unknown/emulated/visibility
+faults, no silent reuse of retired registration, two explicit fixes for recovery,
+physical-fix independence from page linking/browsing and cleanup. The new mobile
+scenario restarts the actual panel before an old native grant settles: only the
+new session publishes poses and both sessions end once. Unsupported/manual case
+invents no pose. Inputs are authored XR/WebGL; no hardware, Safari, acquisition,
+drift, floor or phone-accuracy qualification. Raw journals stay external; Git has
+sanitized booleans/counts/identities. New independent actual-result audit passes168 checks with41 opaque artifact hashes
+(SHA782412bec15ce72bca8ca6a94e0744bcbcd018c658237ed12fd389a22b926814).
+
+The required new full verify:lint v3 completed in749.663903s/exit1, two workers,
+starting source39ce76a: lint/233shared pass,2053web pass and4 fail. All four terminal
+errors explicitly report framework timeouts (annotation5s,composite15s,PDF20s,
+floor-rail5s); no SQL/assertion failure is reported.286web files/2057tests completed;
+mobile/types/build/audit were not reached. App/packages are unchanged and original/
+remaining owned process lists are empty. The unchanged serial four-target diagnostic then passed three and retained a
+composite15s timeout. Only three local test deadlines/comments changed; all
+assertions, SQL and global settings remain byte-equivalent. The identical four
+selected targets now pass (83 skipped, not passes), scoped lint passes,49.101s
+whole attempt; reverse-file proof4c5446da... is committed. See
+indoor-final-integration/four-target-timebudget-repair/README.md. Optional
+physical-level checks also finished before the next CPU lease. Its versioned supervisor adopts/
+reaps child processes, preserves original residue/liveness observations and checks
+unchanged app/packages source. No current whole-suite/types/production-build pass
+is claimed yet. Original interrupted gate1166.454s/exit130 is retained; focused
+PG15s file budget passes18DB+5note tests without SQL/assertion changes. V2 was
+operator-interrupted at80.730577s/-15 for the two concrete viewer repairs, before
+web lint completed. Its remaining-group=true flag remains; a separate scan found
+three PID1 zombies/no executable and zero live workers. All failed receipts/logs
+and interruption reasons are committed, not substituted with earlier build success.
+
+After explicit root CPU release, the active lane is the already reviewed
+incremental graph/solver integration: source1633eaea,1188 independent checks,
+23Python/9Node and52publication leaves, cumulative900s native/WASM build followed
+by compiled-closure audit BEFORE any of its787queries/runtime. Precise handoff
+is /tmp/walkthu-incremental-support-build-handoff.json (SHAac54bfe6...). The actual build completed560.164497/900s,21 exit0 commands, fresh1740-file
+header closure and19 actual encoding controls, with0live owned children. Native,
+WASM and host identities pass3116 independent compiled checks (SHA73f343fe...),
+29-leaf publicationfdfc1961... independently matches (proofdbb819c8...). Actual
+build evidence source2f99fd1 is integrated without changing equations/layout or
+sourcefreezecf697e3d.... Native runtime then completed7cases/787states plus2
+separate fresh-owner emissions,51.490729/120s,4 controls pass,0live; receipt
+6e8640b5.... Node79.407031/180s and Chromium96.909328/180s also finish all787cases
+with4controls+2separatefresh-owner outputs each,0live. Unchanged scorer first
+hit an operator-selected30s cap (30.712060s/exit-15/within=false), preserved
+verbatim with unknown timeout phase. Source-reviewed separate180s cumulative
+continuation INCLUDES that cost;16.118514s later completes actual comparison,
+cumulative46.830573s,0live. All35 baseline/cross-runtime/prefix comparisons pass;
+Node/browser pose differences0 and maxnative/WASM3.7761e-12 authored metres.
+All2361 packets carry complete raw metadata. Actual independent288 checks
+(audita46890d5...) confirm finite/count/convergence is not health: both empty
+cases produce100 converged optimizations with121 zero-pre/post graphs/runtime.
+Native-qualified positions0; all geometric/recovery/physical health remains unknown.
+
+OpenVINS has all35 genuine library objects and linked library21b27f3e..., but its
+600s separate continuation timed out compiling the driver. Whole529.599518s plus
+original858.883369s =1388.482888s retained.2165 independent actual checks verify
+object/header/library/command identities. Driver, loader, six smokes, eight rejects
+and public rows remain absent. Source-cleared new driver-only240s proposal binds
+current compile AND linker closure,121 authored pins/3628 current inputs;14
+controls pass after exact-history-set and unknown-cleanup defects were fixed.
+Final freeze38bd8e6a..., independent1a7d9a53...,127-leaf publication25da2d09....
+It forbids library/cached rebuild/regen and reserves60s final+20s parser checks;
+it is not executed/automatically authorized by this note. Original85 and
+historical105/116 publications are retained via explicit report snapshot mappings.
+
+Original frontend native180s attempt timed out after linking two of four targets;
+all seven authored parity jobs are unexecuted. Child wall176.672620s is retained.
+Separate exact-cache180s continuation14dec9a/4568b997... initially passed source
+review, then failed an independent inherited-Git-timeout audit. Bounded amendment
+f6088a1 and unknown-launch charging repairc0152b9 now pass16 authored controls and
+7872 independent source hashes at6f13d11 (audite6fdb2a2...). Final continuation
+freezedcc4f2ac... and runtime-admissionfreezecb6e343b... remain UNEXECUTED. They
+retain the failed original receipt and require all four actual independently
+audited binaries plus one-time seal before seven authored parity jobs. No public
+images/WASM/frontend numerical parity has run; no subset or invented passed receipt.
+
+Free current iOS arbitrary-URL hosts HelloXR/iQ3 exist, but30 original-bundle
+checks expose pose inversion/nested-overlay bugs and absent native quality/reset
+contracts. Source-to-store binaries/hardware are unverified. See
+ ios-free-native-xr-hosts.md; no silent legacy-host promotion or native-quality
+fabrication follows. Standard WebXR remains conditional on an actual capable
+runtime; stock Expo Go cannot gain ARKit through a JavaScript update.
+
+Optional reusable physical-level catalog/per-sheet binding is integrated through
+3fe032c:94 focused tests,22 affected reruns after retained typing failure, shared
+and full web types and scoped lint pass. Independent source/saved-evidence audit
+ffad4c06... passes19 checks; actual browser/IDB/combined gate remain pending.
+Unknown sheets stay linkable, transitive contradictory bindings warn without
+erasing stored links, and only an explicit valid location tap emits a fix. New
+original physical-level module has the same scoped MIT license as page links.
+
+The bounded durable device-local session archive is separately source-reviewed
+through7a428a31; actual panel/export/diagnostic/browser-reader wiringf54a468
+and fifth named-level/reload scenario5c9b4bf pass independent SOURCE-only review
+and are integrated locally. First focused300s lease ended289.76s/0live: shared14
+and repaired archive37 (including180k-event LOGICAL-time fixture) and shared types
+pass. Initial35/37 test failure,8 actual full-web typing errors and7 lint errors
+are retained, not relabelled as pass. Observed deletion API/type corrections
+69a9bed are integrated; proper effect-owned runtime/lint correction is under
+source review before fresh bounded checks. Corrected effect-owned runtimeada219e
+then passes a SEPARATE134.146991/180s phase: journal14, archive38, full web types,
+scoped lint and3 harness syntax checks.20 source hashes unchanged/0live; actual
+independent auditbcc31c40... reconciles logs/receipts without rerunning. The
+180k-event logical fixture is not a wall-clock30minute/hardware guarantee.
+
+Actual viewer attemptdb42c14b-b807-4cd1-87c5-03b74b4a3b32 runs all5 XR/viewer +2
+camera/motion scenarios successfully, source8blobs unchanged (apps122f822e...,
+packages0584ef96...). Named levels bind/reuse two sheets without fixing position;
+explicit selected-level tap fixes; reload keeps catalog/IDB prefix but not live
+pose; saved historical export has no invented snapshot; foreign owner/walkthrough
+and readonly exclusions hold. Actual gzip records retain finite sequence/footer
+coverage and clickM<=archiveN. The executed supervisor EXIT1 remains: one adopted
+running process after leaders stopped (command/cause unknown), then bounded
+cleanup0.541s leaves0; no whole-supervisor pass or erasing the original flag.
+Functional exits are0, whole124.949588s. Independent15606 structural checks and
+44 opaque artifact hashes (full auditfca15ddb..., compact projection2cfe935d...)
+are committed separately from that failure. All raw records stay external. No
+physical-device or native file-picker qualification is claimed. The existing8MiB/30k-event ring is not a guaranteed30-minute raw archive.
+Neither page binding nor browsing may emit a present-location fix. These are code
+tasks, not reasons to request another owner walk. Stable phone lab,
+QR, inbox access/capacity and production remain unchanged; Goal remains active.
+
+New actual-viewer browser supervisor436018a/source39ae8322... preserves pending,
+failed, interrupted and completed receipts; execution540s plus explicit cleanup/
+postcheck bounds. Three actual authored-process controls pass5.203687s/30 with
+0live: dirty input and SIGTERM/INT during blocked HTTP headers. Historical source
+findings, amended source audit and actual OS-process proof17deb0ac... are committed
+in indoor-final-integration/session-browser-supervisor-controls. Fake HTTP server
+controls are not real viewer/browser/storage tests. Actual5XR+2camera scenarios now complete as above, with the original wrapper
+resource failure preserved separately. No new schedule was created.
+
+OpenVINS driver-only stage now completes driverTU/link and actual loader6smokes/
+8rejects, but WHOLE stage remains FAILED: consumed dependency audit omits its
+separate approved runtime manifest.120.377562/240s plus prior1388.482888s
+=1508.860450s,0live. Source-only diagnosis finds161 raw aliases resolving now to
+160 canonical ELFs in already-frozen205runtime manifest3a414f6d...; pre/post
+canonical hashes were recorded, but no historical alias-chain claim follows.
+Independent actual-failure audit and narrow source guard correction are pending;
+NO public rows, compiler/parser rerun or old failed receipt rewriting. Original
+frontend source6f13d11/dcc4... now owns the active separate180s exact-cache build,
+not7runtimejobs; actual four-binary audit is required before authored parity.
+
+Next full application check is v4, one worker/2400s execution with explicit
+pre/post/cleanup phase caps and pending/interruption receipts. Its isolated source
+review/4 fake-npm controls remain pending; do not confuse those process controls
+with npm verify. Run the full combined feature once those preconditions pass.
+Stable phone lab/QR/inbox and production remain untouched; Goal continues.
+
+FULL V4 IS NOW ACTUALLY RUNNING, not merely prepared: source084a98d554b4641c35f51d455f5cc6fe6c584016,
+supervisorf2862b598d0545221de80f6eaea849ebaf6654c2382e201e11d627d33ebc01f2,
+one worker/npm run verify:lint, command cap2400s plus pre30/cleanup20/post30.
+All4 authored process controls pass5.091776s/30 and final0live; source/AST review
+b75546da... requires measured phase duration gates independently of child exit.
+Root session39336 retains active command; motion-integrated-gate-v4.json/log/claim
+are fresh local pending/running outputs, not a success. Lint and235shared tests
+have passed; web/mobile/types/build/audit are not yet complete. No protected
+apps/packages/root dependency changes while it runs. Native posthoc proposals
+and20Hz cadence work are SOURCE-ONLY disjoint experimental lanes during this
+CPU lease; tests/replays/full runtime hashes wait for explicit release.

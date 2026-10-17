@@ -1,0 +1,971 @@
+{
+  "schema": "walkthu-guest-source-capacity-v17/v1",
+  "status": "PROPOSAL-NO-REMOVAL",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-android-cloud-selftest",
+      "head": "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77",
+      "retained_branch_ref": "refs/heads/feature/android-cloud-selftest",
+      "tracked_count": 5067,
+      "tracked_allocated_bytes": 179552256,
+      "protected_large_or_data_like": [
+        {
+          "candidate_path": ".planning/phases/01-foundations-spikes/01-RESEARCH.md",
+          "blob": "f7de6c986d6a81ffe49cddacda66600e34a95f25",
+          "bytes": 88502,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/01-foundations-spikes/01-RESEARCH.md"
+        },
+        {
+          "candidate_path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "bytes": 119390,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png"
+        },
+        {
+          "candidate_path": ".planning/phases/02-web-viewer-shell-format-support/02-PLAN-02-upload-pipeline-rebuild.md",
+          "blob": "c6e88dfc9db04b738a883cd101aea2f15abd04e7",
+          "bytes": 84281,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/02-web-viewer-shell-format-support/02-PLAN-02-upload-pipeline-rebuild.md"
+        },
+        {
+          "candidate_path": ".planning/phases/02-web-viewer-shell-format-support/02-PLAN-04-viewer-shell-renderers.md",
+          "blob": "cb222f6acf6b062c831f9e06500442c631e7a426",
+          "bytes": 87112,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/02-web-viewer-shell-format-support/02-PLAN-04-viewer-shell-renderers.md"
+        },
+        {
+          "candidate_path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587",
+          "bytes": 103486,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md"
+        },
+        {
+          "candidate_path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115",
+          "bytes": 96501,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md"
+        },
+        {
+          "candidate_path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "blob": "97a513daf206b80631bd4d95745b26e9027d30ee",
+          "bytes": 99670,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/.planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md"
+        },
+        {
+          "candidate_path": "apps/mobile/assets/app-icon-1024.png",
+          "blob": "313695f95526e021ab576666bbb525225ff78924",
+          "bytes": 38955,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/assets/app-icon-1024.png"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-arcore-pose/api-check/continuation-plan.json",
+          "blob": "9206779738ce5d2e71351cbe06db1bfdadc1a627",
+          "bytes": 125235,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-arcore-pose/api-check/continuation-plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-arcore-pose/api-check/execution-plan.json",
+          "blob": "43c1df34bbc278a9bc6772101ac80297a6aadd07",
+          "bytes": 126789,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-arcore-pose/api-check/execution-plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-camera-handoff/api-check/continuation-plan.json",
+          "blob": "ef7db9d9c5db4a746852b4302238232ca904151c",
+          "bytes": 125248,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/api-check/continuation-plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-camera-handoff/api-check/plan.json",
+          "blob": "86c76763eddcd8316ccfc52331e07e67430f192b",
+          "bytes": 126985,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/api-check/plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-controls-plan.json",
+          "blob": "7c96810f4c1783af58597d9774e89d3e08124013",
+          "bytes": 120040,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-controls-plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-plan.json",
+          "blob": "900278bf03d7f6ad3ff3b64243eb33ee4f7b2e6f",
+          "bytes": 127539,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/receipt.json",
+          "blob": "f4cbc3b702bed29c2f3417c439248b8d880d408c",
+          "bytes": 72643,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/receipt.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-pass.json",
+          "blob": "59760d6e343a9c84ff236b8269c2b79c1d9d281b",
+          "bytes": 12948771,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-pass.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.json",
+          "blob": "1da251b2dddd9e7552af1cd3112ee661ee8f8ca5",
+          "bytes": 7906589,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.json",
+          "blob": "b6b5a586c6c5f52db2bf89b5cb98ce0decbcacee",
+          "bytes": 8167382,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.log",
+          "blob": "a9fd26852c4b2b666e4049884b2821fbd19f8217",
+          "bytes": 95678,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.log"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.json",
+          "blob": "feeac71fdabe20b369c271b3d3713f62147e425d",
+          "bytes": 9032640,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.log",
+          "blob": "51d94dd0980602a6bd95567519b8315fe7b023ce",
+          "bytes": 129987,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.log"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-initial-failed-execution.json",
+          "blob": "b61ea479bff0d24bd63ecb7961ecf744b4a049a8",
+          "bytes": 4850232,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-initial-failed-execution.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-managed-failed-execution.json",
+          "blob": "f093d183d1cafec57d1d44685910854012a0e47a",
+          "bytes": 4856735,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-managed-failed-execution.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-same-harness-configuration-failure.json",
+          "blob": "8bca47381cf6a765c0266e9f5c8bf5bd95f75295",
+          "bytes": 7781342,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-same-harness-configuration-failure.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-source-independent-audit.json",
+          "blob": "039916dc4eff2ab5db7250c2ac7648a9b85c979b",
+          "bytes": 88479,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-source-independent-audit.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-thirty-two-timeout-execution.json",
+          "blob": "4f4ee1b3929397c52f2d6901af620fe9f0bbbe22",
+          "bytes": 4977519,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-thirty-two-timeout-execution.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.json",
+          "blob": "9fb3213480e2d558b296e31ec5314162a5a2949e",
+          "bytes": 7900186,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-source-independent-audit.json",
+          "blob": "6556fefce2ecd8e915ef0c46292048473f5d4840",
+          "bytes": 84544,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/managed-proxy-source-independent-audit.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/results/metadata-actual-api-pass.json",
+          "blob": "3cce6ceb19f13500115d87828e4e039027dac6f4",
+          "bytes": 12964463,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/results/metadata-actual-api-pass.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json",
+          "blob": "5ecbd21721c5de0776b5bf7bdfd85bb1f14662a2",
+          "bytes": 3716664,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-continuation-inputs.json",
+          "blob": "d04d98986444cd7f9ce122bb300437eb9e2824be",
+          "bytes": 2802400,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-source-freeze-b0.json",
+          "blob": "69a6fbc62d9f88a0799e3c9a7588f044375aceb5",
+          "bytes": 118503,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-androidx-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-continuation-inputs.json",
+          "blob": "f7f5408ff4db279ca53cb1a7f00d95f25f810f7c",
+          "bytes": 2903511,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-source-freeze-b0.json",
+          "blob": "dbfc44dd848c01d96f65e0e4cdd7e520ea7dcb90",
+          "bytes": 119245,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-buildtools-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-cache-reuse-source-freeze-b0.json",
+          "blob": "ef002989663d7caae299db2e1f0f6b0c69bc297b",
+          "bytes": 115498,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-cache-reuse-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-connection-bound-source-freeze-b0.json",
+          "blob": "12616909d30e308567a197454cacae5b22efffde",
+          "bytes": 115202,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-connection-bound-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-lifecycle-runtime-continuation-inputs.json",
+          "blob": "13078cb7a1dc65af7ef060dbe280e626148e87b9",
+          "bytes": 3143869,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-lifecycle-runtime-continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-lifecycle-runtime-source-freeze-b0.json",
+          "blob": "3052145019eacb821fdebc660950a2b513e0424d",
+          "bytes": 122077,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-lifecycle-runtime-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-managed-proxy-source-freeze-b0.json",
+          "blob": "96730e5b3400b359afe50bd30b986eaeeec20ef5",
+          "bytes": 114126,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-managed-proxy-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-native-metadata-continuation-inputs.json",
+          "blob": "d2ca2ee5892bc00c22d6f3e71136947ab4f052e0",
+          "bytes": 3694872,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-native-metadata-continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-native-metadata-source-freeze-b0.json",
+          "blob": "296d59079c21084927fa4a856bcf90d8967317e8",
+          "bytes": 122907,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-native-metadata-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-output-audit-source-freeze-b0.json",
+          "blob": "93dabd4c3c51fde45c385509192870754fa6289f",
+          "bytes": 113679,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-output-audit-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-continuation-inputs.json",
+          "blob": "7a04e0680f24ec16ad7fdd16a763b173e660cfca",
+          "bytes": 2906897,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-source-freeze-b0.json",
+          "blob": "b3cd4e7521999094448e6cbdffcbf91fa38228fe",
+          "bytes": 120505,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-reactnative-redirect-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-same-harness-source-freeze-b0.json",
+          "blob": "ad9cd32429aa39c16ce861e8882776f9a77e80f4",
+          "bytes": 115991,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-same-harness-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-tls-pending-source-freeze-b0.json",
+          "blob": "68aff0413f4650fd4082da86518087f17d0f36e4",
+          "bytes": 114966,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-tls-pending-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-continuation-inputs.json",
+          "blob": "6e0302a71d9cacf78ba60b9df27631d7a52a2f16",
+          "bytes": 2273135,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-continuation-inputs.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-source-freeze-b0.json",
+          "blob": "7df95c4edc4ffd42983d2d09ec6b9af58d81204a",
+          "bytes": 117515,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/pre-version-name-source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-b/source-freeze-b0.json",
+          "blob": "841adb27d62063a47cd010cbca4071cd1d4e1d9c",
+          "bytes": 125524,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-b/source-freeze-b0.json"
+        },
+        {
+          "candidate_path": "apps/mobile/modules/walkthu-indoor-capture/stage-d/plan.json",
+          "blob": "adc6667902d023f9f22ca4d13567a867f808a57e",
+          "bytes": 79868,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-d/plan.json"
+        },
+        {
+          "candidate_path": "apps/mobile/src/sync/syncQueue.test.ts",
+          "blob": "89f1146f4a89e80aa68e1e86e45fa46684f7c748",
+          "bytes": 68894,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/mobile/src/sync/syncQueue.test.ts"
+        },
+        {
+          "candidate_path": "apps/web/public/dev-page-link-fixtures/image-page.png",
+          "blob": "e49700899456a7fa4a428fbbc53c8cc7c4709916",
+          "bytes": 5281,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/dev-page-link-fixtures/image-page.png"
+        },
+        {
+          "candidate_path": "apps/web/public/dev-page-link-fixtures/two-pages.pdf",
+          "blob": "2f74f6d3b1541aa9ec73b56edd02e1478fafc30a",
+          "bytes": 1260,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/dev-page-link-fixtures/two-pages.pdf"
+        },
+        {
+          "candidate_path": "apps/web/public/embedpdf/pdfium.wasm",
+          "blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "bytes": 4626775,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/embedpdf/pdfium.wasm"
+        },
+        {
+          "candidate_path": "apps/web/public/highlighter-icon.png",
+          "blob": "938c099f8d80dda88a4f7edc85e0bd26874bbe4a",
+          "bytes": 14548,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/highlighter-icon.png"
+        },
+        {
+          "candidate_path": "apps/web/public/icon-192.png",
+          "blob": "e58995d1382afc0c517f34884349dc1a8af599f2",
+          "bytes": 3647,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/icon-192.png"
+        },
+        {
+          "candidate_path": "apps/web/public/icon-512.png",
+          "blob": "058498eb3106f09ec24c2dd6c56829cc8c03816a",
+          "bytes": 13834,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/icon-512.png"
+        },
+        {
+          "candidate_path": "apps/web/public/pdf.worker.min.mjs",
+          "blob": "0850e222af7c1b7b9961be1331146b876445a544",
+          "bytes": 1046214,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/public/pdf.worker.min.mjs"
+        },
+        {
+          "candidate_path": "apps/web/src/app/apple-icon.png",
+          "blob": "e6d52ae50f8fe70d9e006ae617ff1ae85503de59",
+          "bytes": 3367,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/src/app/apple-icon.png"
+        },
+        {
+          "candidate_path": "apps/web/src/components/dev/embedpdf-prototype.tsx",
+          "blob": "64c784307843cafb9c0941bb07d914b2f250cf63",
+          "bytes": 76760,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/src/components/dev/embedpdf-prototype.tsx"
+        },
+        {
+          "candidate_path": "apps/web/src/components/viewer/favorite-tools-dock.tsx",
+          "blob": "3c95ea196cf5bd674ad314314f4c9c25df6a8c1c",
+          "bytes": 68528,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/favorite-tools-dock.tsx"
+        },
+        {
+          "candidate_path": "apps/web/src/components/viewer/pdf-renderer-geometry.test.tsx",
+          "blob": "b8dde67866fdf07e04c3c59b06fb5c7c6ca728b3",
+          "bytes": 74441,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/pdf-renderer-geometry.test.tsx"
+        },
+        {
+          "candidate_path": "apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts",
+          "blob": "791dac69fb7b35726f7fd389930f5855087d0e22",
+          "bytes": 74257,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/src/lib/auth-account-delete-cascade-postgres.test.ts"
+        },
+        {
+          "candidate_path": "apps/web/src/lib/walkthrough-authorization-postgres.test.ts",
+          "blob": "5e85dec03b4cde565d804d66625aea3af59149d6",
+          "bytes": 70937,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/apps/web/src/lib/walkthrough-authorization-postgres.test.ts"
+        },
+        {
+          "candidate_path": "docs/research/android-cloud-runtime-extraction.json",
+          "blob": "41bebbd6ef1d677574e27e9c805dc8d1540908c9",
+          "bytes": 142123,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/android-cloud-runtime-extraction.json"
+        },
+        {
+          "candidate_path": "docs/research/android-cloud-selftest-owned-namespace-plan-v3.json",
+          "blob": "c7568a44ea6fbc8870de980d9a727c4fa455c4f2",
+          "bytes": 88480,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/android-cloud-selftest-owned-namespace-plan-v3.json"
+        },
+        {
+          "candidate_path": "docs/research/android-cloud-selftest-owned-namespace-plan.json",
+          "blob": "911cf0d9ceacead8f52baabead78fe444dd24f0a",
+          "bytes": 87534,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/android-cloud-selftest-owned-namespace-plan.json"
+        },
+        {
+          "candidate_path": "docs/research/camera-observation/camera-check-mobile.png",
+          "blob": "935f32a64571da9fd29a43229afeb7ecd6a6820d",
+          "bytes": 37482,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/camera-observation/camera-check-mobile.png"
+        },
+        {
+          "candidate_path": "docs/research/indoor-runtime/tracking-desktop.png",
+          "blob": "49044717a9d8f063af5c357b4b95028e64f79647",
+          "bytes": 59610,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-runtime/tracking-desktop.png"
+        },
+        {
+          "candidate_path": "docs/research/indoor-runtime/tracking-mobile.png",
+          "blob": "273a251e222d94b5131e6cdeba0377eed53ee926",
+          "bytes": 36905,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-runtime/tracking-mobile.png"
+        },
+        {
+          "candidate_path": "docs/research/native-broker-consumer-focused/passed/receipt.json",
+          "blob": "805f0e8a3a4c7e957837124832429dc74d4b4423",
+          "bytes": 97954,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/native-broker-consumer-focused/passed/receipt.json"
+        },
+        {
+          "candidate_path": "docs/research/page-link-focus/picker-1280.png",
+          "blob": "6fbc8b35f5b519a288882bb18360eca9cacb7ade",
+          "bytes": 63516,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-focus/picker-1280.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-focus/picker-390.png",
+          "blob": "1dca06193065ab1de125afacc538c90c89f6b2a2",
+          "bytes": 34562,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-focus/picker-390.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-focus/review-1280.png",
+          "blob": "be4614cf8f080a68b7b747c6a0a7c27f4b18f8c4",
+          "bytes": 44104,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-focus/review-1280.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-focus/review-390.png",
+          "blob": "63cfd9dc4bb624b7a6efec4b3f20d50d5cf0b1fc",
+          "bytes": 34066,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-focus/review-390.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-focus/selected-desktop.png",
+          "blob": "419a98741e93a063b2d03e0806ef7fcaa8541401",
+          "bytes": 72642,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-focus/selected-desktop.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-focus/selected-reference.png",
+          "blob": "00c8da693cad09ca7fff1b40264f14248201d2dd",
+          "bytes": 1565240,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-focus/selected-reference.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-host/linked-desktop.png",
+          "blob": "52ba473b2da35b6971e972cfac678cda683a3c23",
+          "bytes": 34319,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-host/linked-desktop.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-host/picker-desktop.png",
+          "blob": "ec0b40c36681d2b0db86d709bca5630d7fe28e0c",
+          "bytes": 55879,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-host/picker-desktop.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-host/picker-mobile.png",
+          "blob": "341737abc0b0ddf1599faf4d105ad45853368c35",
+          "bytes": 30801,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-host/picker-mobile.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-owner-browser-check/completed-e4728c01/overlap-focus-600x900-top-picker.png",
+          "blob": "d8323264f21296b73fa77097906ddaa580e172b1",
+          "bytes": 38290,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-owner-browser-check/completed-e4728c01/overlap-focus-600x900-top-picker.png"
+        },
+        {
+          "candidate_path": "docs/research/page-link-owner-browser-check/completed-e4728c01/tablet-window-1280x880-top-picker.png",
+          "blob": "11bac8560aa43d1de22f3e74443a24bf7b0929aa",
+          "bytes": 40807,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/page-link-owner-browser-check/completed-e4728c01/tablet-window-1280x880-top-picker.png"
+        },
+        {
+          "candidate_path": "experiments/android-cloud-runtime/results/cloud35-framework-1800-v1/receipt.json",
+          "blob": "a869120da69da51586caab985178b5c59eef6716",
+          "bytes": 239632,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-cloud-runtime/results/cloud35-framework-1800-v1/receipt.json"
+        },
+        {
+          "candidate_path": "experiments/android-cloud-runtime/results/final-producers-boot20/resource-observations.jsonl",
+          "blob": "5ecea8b291d6dc44994fd5617f7e5c5832def69d",
+          "bytes": 2756,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-cloud-runtime/results/final-producers-boot20/resource-observations.jsonl"
+        },
+        {
+          "candidate_path": "experiments/android-local-apk/results/assemble-buildtools-failure/gradle.log",
+          "blob": "fd36d9c7ac199783c6368c6884792ba0220ae700",
+          "bytes": 161662,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/results/assemble-buildtools-failure/gradle.log"
+        },
+        {
+          "candidate_path": "experiments/android-local-apk/results/assemble-native-abi-timeout/gradle.log",
+          "blob": "390853143724a3b657964113868d2f3f83abdde7",
+          "bytes": 328042,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/results/assemble-native-abi-timeout/gradle.log"
+        },
+        {
+          "candidate_path": "experiments/android-local-apk/results/assemble-native-timeout/gradle.log",
+          "blob": "57c13ca6b9c88073642a8879a75f17d7e00ad0f8",
+          "bytes": 388982,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/results/assemble-native-timeout/gradle.log"
+        },
+        {
+          "candidate_path": "experiments/android-local-apk/results/final-abi-release-plan/gradle.log",
+          "blob": "a7eeb3693f5c98c54d6631e5330026cfbdf74941",
+          "bytes": 246212,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/results/final-abi-release-plan/gradle.log"
+        },
+        {
+          "candidate_path": "experiments/android-local-apk/results/final-assembly/9f8875d7-9ee7-4098-9944-dc33572a3869/gradle.log",
+          "blob": "582928d36734e2a4ba807dd749e92a8fded4139f",
+          "bytes": 2721673,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/results/final-assembly/9f8875d7-9ee7-4098-9944-dc33572a3869/gradle.log"
+        },
+        {
+          "candidate_path": "experiments/android-local-apk/results/help-expo-config-timeout/configuration-thread-dump.txt",
+          "blob": "96e41930fc14c48f511016188e0c769f555f0580",
+          "bytes": 142199,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/android-local-apk/results/help-expo-config-timeout/configuration-thread-dump.txt"
+        },
+        {
+          "candidate_path": "experiments/axis-controls/results.json",
+          "blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e",
+          "bytes": 916787,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/axis-controls/results.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/continuation-freeze.json",
+          "blob": "d06487835d4ed104ee254268f36fb6633a45583d",
+          "bytes": 450198,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/continuation-freeze.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "blob": "c5803a05eaeb5a21f8da99af2aeb0b030426c76d",
+          "bytes": 911670,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/native-freeze.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/continuation-actual-closure-review.json",
+          "blob": "345a784192a03ae9565784d2940c4fea31789780",
+          "bytes": 341724,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/continuation-actual-closure-review.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "blob": "a6bd6749bfc3197a4c5c33b2d362e64e6dc5bf44",
+          "bytes": 910800,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/initial-native-freeze.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/postbuild-artifacts-independent-audit.json",
+          "blob": "e5743cf5165315f85c9da77dc13e9c9d234060b9",
+          "bytes": 2641975,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/postbuild-artifacts-independent-audit.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/postbuild-artifacts.json",
+          "blob": "0780f7fe0334206292ceeedae0e87f5e5ad24ed5",
+          "bytes": 255644,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/postbuild-artifacts.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/postbuild-runtime-seal.json",
+          "blob": "8f6f0898f01c1f5f1710b97eba205ad24deac248",
+          "bytes": 146364,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/postbuild-runtime-seal.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "blob": "a46e19c5b628cb7a2ec084d16e159d9f0a212b01",
+          "bytes": 910983,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-browser-frontend/results/pre-runtime-admission-continuation-freeze.json",
+          "blob": "59436ae95d8f0b3d31512cf70926ce65275a4677",
+          "bytes": 450198,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-browser-frontend/results/pre-runtime-admission-continuation-freeze.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-incremental-support/history/method-before-full-orchestration-review.json",
+          "blob": "88a4eb78f687331ed3380e0751d76f1593c3582f",
+          "bytes": 141955,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/history/method-before-full-orchestration-review.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-incremental-support/method-freeze.json",
+          "blob": "0e65b991c92deda876f6d6cfcf1d65920fd1c82d",
+          "bytes": 142249,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/method-freeze.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-incremental-support/results/actual-headers-f659e80b288c4f629aec472b295bc35b.json",
+          "blob": "5acd7a1881400d1604a56c83c2878b937777c21b",
+          "bytes": 323398,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/results/actual-headers-f659e80b288c4f629aec472b295bc35b.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-incremental-support/results/build-plan.json",
+          "blob": "2998704c798ca7be0fc097733b40b923c845a43c",
+          "bytes": 67117,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support/results/build-plan.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-iteration-budget/results/public-first/receipt.json",
+          "blob": "9e6b4aeddf033ee802faf161baf74b80d5a9d728",
+          "bytes": 80208,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-iteration-budget/results/public-first/receipt.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-public-replay/results/license-closure.json",
+          "blob": "a81c27109470cee2440e401a3cefec26f09fa074",
+          "bytes": 104676,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-public-replay/results/license-closure.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-support-observer/results/compiled-header-closure-ed8ef8823949444d9d46376bde28604e.json",
+          "blob": "64547dd4c88485192f4167e6973c6a1ce460abe1",
+          "bytes": 153478,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-support-observer/results/compiled-header-closure-ed8ef8823949444d9d46376bde28604e.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-vio-incremental/results/stage1/build.json",
+          "blob": "02fa4fc9940749bb86d0bb653f27b5608988d944",
+          "bytes": 81833,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-incremental/results/stage1/build.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-vio-incremental/results/stage2/build-stage2.json",
+          "blob": "1f79d5947ffeeffa9ec24c9a3709cfaf9358ab9f",
+          "bytes": 91162,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-incremental/results/stage2/build-stage2.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-wasm-optimization/plan.json",
+          "blob": "a88d8818cf7643d22e4ce8574e0aa84a419b899e",
+          "bytes": 473326,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-wasm-optimization/plan.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-wasm-optimization/results/failed-baseline-relink/executed-plan.json",
+          "blob": "346a486976bb78d660ff7eea48a7a10bf057e39d",
+          "bytes": 472964,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-wasm-optimization/results/failed-baseline-relink/executed-plan.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-wasm-optimization/results/failed-dependency-alias/executed-plan.json",
+          "blob": "a88d8818cf7643d22e4ce8574e0aa84a419b899e",
+          "bytes": 473326,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-wasm-optimization/plan.json"
+        },
+        {
+          "candidate_path": "experiments/basalt-wasm-optimization/results/failed-dependency-alias/optimized.d",
+          "blob": "1c154f14371f3ee9423621251f28e91a2907af76",
+          "bytes": 162002,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/basalt-wasm-optimization/results/failed-dependency-alias/optimized.d"
+        },
+        {
+          "candidate_path": "experiments/go-webview-vio-bridge/results/diagnostic-102114ad/trace.jsonl",
+          "blob": "9857d2b458b0564f1b51fe4f063526b79863ce9c",
+          "bytes": 14165,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/results/diagnostic-102114ad/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/go-webview-vio-bridge/results/worker-408b0e98/browser.json",
+          "blob": "2207603545571f96db0146399373bed4082d4537",
+          "bytes": 121574,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/results/worker-408b0e98/browser.json"
+        },
+        {
+          "candidate_path": "experiments/go-webview-vio-bridge/results/worker-408b0e98/trace.jsonl",
+          "blob": "aa732cbbaa3f159c6420de74361414af1c796538",
+          "bytes": 71931,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/results/worker-408b0e98/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/go-webview-vio-bridge/results/worker-56ef38aa/trace.jsonl",
+          "blob": "a302b3603072ca14c03a2540054312d4f0fe9e56",
+          "bytes": 20481,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/results/worker-56ef38aa/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/gyro-seeded-flow/results/public-first/receipt.json",
+          "blob": "11393138f79731b37e131c03fac1a1449ae5f28d",
+          "bytes": 65595,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/gyro-seeded-flow/results/public-first/receipt.json"
+        },
+        {
+          "candidate_path": "experiments/iphone-motion-check/package-lock.json",
+          "blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+          "bytes": 263441,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/iphone-motion-check/package-lock.json"
+        },
+        {
+          "candidate_path": "experiments/monocular-odometry/results/desk.json",
+          "blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc",
+          "bytes": 122508,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry/results/desk.json"
+        },
+        {
+          "candidate_path": "experiments/motion-20hz-admission/results/public-replay-completion.json",
+          "blob": "bdebd0bf8e19afb714a90e29951bf9b1acf0ee3e",
+          "bytes": 70193,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/motion-20hz-admission/results/public-replay-completion.json"
+        },
+        {
+          "candidate_path": "experiments/native-tracking-resolution/results/public-first/metadata-summary.json",
+          "blob": "e2f85e1d39fe88c658f4aa5899ed8d21e36994dd",
+          "bytes": 84013,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-tracking-resolution/results/public-first/metadata-summary.json"
+        },
+        {
+          "candidate_path": "experiments/native-tracking-resolution/results/public-first/receipt.json",
+          "blob": "1e8b18861a2dd72656cefa8f8d2dc47370fdb844",
+          "bytes": 97455,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-tracking-resolution/results/public-first/receipt.json"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/monitor-investigation/source-pins.json",
+          "blob": "76d62b0f5c9349419fa1ce1bf23554c8d85276a8",
+          "bytes": 66305,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/monitor-investigation/source-pins.json"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-first/phase-metadata.jsonl",
+          "blob": "f6f13e104ffc390bce1e1dccfc92c11b0b55eea3",
+          "bytes": 4197,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-first/phase-metadata.jsonl"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-first/trace-metadata.jsonl",
+          "blob": "996645d410b40474133b69ea0df2a56e2933f643",
+          "bytes": 45842,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-first/trace-metadata.jsonl"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-monitor-1hz/browser.json",
+          "blob": "b4b7405b40c9cd8ab007a26408802f0d692b06b4",
+          "bytes": 136799,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-monitor-1hz/browser.json"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-monitor-1hz/source-pins.json",
+          "blob": "76d62b0f5c9349419fa1ce1bf23554c8d85276a8",
+          "bytes": 66305,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/monitor-investigation/source-pins.json"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/browser.json",
+          "blob": "17e063ed3e4faa7ae19436e69ebcc3eff49e0411",
+          "bytes": 86664,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/browser.json"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/phase-metadata.jsonl",
+          "blob": "a2e0306cdb9926aee25dee6e9186391f400b8947",
+          "bytes": 209508,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/phase-metadata.jsonl"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/trace-metadata.jsonl",
+          "blob": "517493d11b37bd9ade697609dda4b20dfc007167",
+          "bytes": 741833,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-telemetry-solver/trace-metadata.jsonl"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-trace-batched/browser.json",
+          "blob": "7dd987576c70658372c42d7b66422116d5f3ec9f",
+          "bytes": 83141,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-trace-batched/browser.json"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-trace-batched/phase-metadata.jsonl",
+          "blob": "83959be91119d8556b6115cab7744a79293aa462",
+          "bytes": 153657,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-trace-batched/phase-metadata.jsonl"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/results/public-trace-batched/trace-metadata.jsonl",
+          "blob": "7b399d09076d0e98ea21f862f15f2f51140fb6df",
+          "bytes": 490499,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/public-trace-batched/trace-metadata.jsonl"
+        },
+        {
+          "candidate_path": "experiments/native-worker-vio/public-observer-check/source-pins.json",
+          "blob": "76d62b0f5c9349419fa1ce1bf23554c8d85276a8",
+          "bytes": 66305,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/public-observer-check/results/monitor-investigation/source-pins.json"
+        },
+        {
+          "candidate_path": "experiments/openvins-calibration/results/dependency-abi-initial.json",
+          "blob": "fa93e0081a4f5152ada3d4ba4f4c569c77734f7b",
+          "bytes": 166829,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-calibration/results/dependency-abi-initial.json"
+        },
+        {
+          "candidate_path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66",
+          "bytes": 186354,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-calibration/results/dependency-audit.json"
+        },
+        {
+          "candidate_path": "experiments/openvins-calibration/results/independent-driver-completion-actual.json",
+          "blob": "504065fb0ca25517b48b751bcc6af9cc24a1b055",
+          "bytes": 152063,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-calibration/results/independent-driver-completion-actual.json"
+        },
+        {
+          "candidate_path": "experiments/openvins-calibration/results/independent-public-actual.json",
+          "blob": "6e0768fca09225c69afebe29f9fc590cd1a6bd1e",
+          "bytes": 346878,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-calibration/results/independent-public-actual.json"
+        },
+        {
+          "candidate_path": "experiments/openvins-calibration/results/posthoc-actual-receipt.json",
+          "blob": "acb3fd5d45872d1e08a3654d22a4965c1a2f3de9",
+          "bytes": 116712,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-calibration/results/posthoc-actual-receipt.json"
+        },
+        {
+          "candidate_path": "experiments/openvins-innovation-diagnostics/continuation/post_only/fixtures/compile-driver.d",
+          "blob": "3887cfc9e19e89e372a892a0a7f7a4b38d486fc3",
+          "bytes": 134107,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-innovation-diagnostics/continuation/post_only/fixtures/compile-driver.d"
+        },
+        {
+          "candidate_path": "experiments/openvins-innovation-diagnostics/continuation/post_only/fixtures/compile-observer.d",
+          "blob": "b308e793ea864d81b8c6894130ed47c85628eb7c",
+          "bytes": 98225,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-innovation-diagnostics/continuation/post_only/fixtures/compile-observer.d"
+        },
+        {
+          "candidate_path": "experiments/openvins-innovation-diagnostics/continuation/post_only/fixtures/compile-updater.d",
+          "blob": "fcfa97692d3a0f097d583490656414b954e6941a",
+          "bytes": 142794,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/openvins-innovation-diagnostics/continuation/post_only/fixtures/compile-updater.d"
+        },
+        {
+          "candidate_path": "experiments/public-worker-vio/results/first-1b1b0f19/trace.jsonl",
+          "blob": "0f7dc05dc28884fb2fe8c70e00769d06fa20e964",
+          "bytes": 601689,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/public-worker-vio/results/first-1b1b0f19/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/public-worker-vio/results/full-6583da22/metadata-summary.json",
+          "blob": "ca25ff2b50724041a27cfa972841f06f25b2bb61",
+          "bytes": 98222,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/public-worker-vio/results/full-6583da22/metadata-summary.json"
+        },
+        {
+          "candidate_path": "experiments/public-worker-vio/results/full-6583da22/trace.jsonl",
+          "blob": "c2b30c4250738d9d3c477487e75eb849e37cbdd5",
+          "bytes": 622592,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/public-worker-vio/results/full-6583da22/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/public-worker-vio/results/negative-f96b176d/trace.jsonl",
+          "blob": "fabc89be53d5ab8ac3d6924df4518847666467f8",
+          "bytes": 38524,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/public-worker-vio/results/negative-f96b176d/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/public-worker-vio/results/startup-6583da22/trace.jsonl",
+          "blob": "2740188520536d5c039a05d053f430e4682772e9",
+          "bytes": 43668,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/public-worker-vio/results/startup-6583da22/trace.jsonl"
+        },
+        {
+          "candidate_path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+          "blob": "481dee2b12635fbf22cc3bd1c5bcd24700ed9d05",
+          "bytes": 85279,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs"
+        },
+        {
+          "candidate_path": "supabase/migrations/20260712022000_audio_upload_quota_reservations.sql",
+          "blob": "fc05aa3b0d0876a017e2327de5134203f13cc3de",
+          "bytes": 88947,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/supabase/migrations/20260712022000_audio_upload_quota_reservations.sql"
+        },
+        {
+          "candidate_path": "supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql",
+          "blob": "326211eabd862fc334fff7d575059d18d3667a3b",
+          "bytes": 78618,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/supabase/migrations/20260714060852_kal_187_canonical_org_walkthrough_access.sql"
+        },
+        {
+          "candidate_path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207",
+          "bytes": 96956,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql"
+        },
+        {
+          "candidate_path": "docs/agents/indoor-continuation.md",
+          "blob": "f27535c17ec6452a6c830e0d91c43b9fe5308ab8",
+          "bytes": 103612,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-guest-v17/preserved-source/previous-indoor-continuation.md"
+        },
+        {
+          "candidate_path": "package-lock.json",
+          "blob": "adc20c7668ee5285341fc6d115261d24e365b0de",
+          "bytes": 687530,
+          "protected_root_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-guest-v17/preserved-source/package-lock.json"
+        }
+      ],
+      "missing_root_duplicate": [],
+      "restore_original_branch_argv": [
+        "git",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-android-cloud-selftest",
+        "feature/android-cloud-selftest"
+      ],
+      "restore_pinned_detached_argv": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-android-cloud-selftest",
+        "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77"
+      ]
+    }
+  ],
+  "owner_clearances": [
+    "root",
+    "android_runtime_review",
+    "dense_magnetic_audit",
+    "jsfeat_basalt_integration",
+    "physical_level_review",
+    "tracking_core_review",
+    "monocular_odometry"
+  ],
+  "clearance_scope": "exact clean source copy; not indoor-generic-cloud-selftest; no active/future lane dependency reported",
+  "all_original_refs_Git_objects_retained": true,
+  "no_raw_cache_SDK_AVD_artifact_removal": true,
+  "process_reference_and_alias_preflight_required": true,
+  "current_clean_status": "",
+  "root_snapshot": "94da598f536e761bd458cc1cfa7465b2a6f0a56a",
+  "two_source_metadata_bodies_preserved": "Old continuation and package-lock bytes are copied verbatim and will be Git-tracked before normal removal. No recording/dataset/camera/customer-document bodies are new."
+}

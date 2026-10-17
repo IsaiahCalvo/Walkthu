@@ -1,0 +1,27 @@
+{
+  "checked_non_zombie": 9,
+  "matches": [],
+  "unreadable_infrastructure_unknown": [
+    {
+      "pid": 221,
+      "uid": 0,
+      "fields": [
+        "cwd",
+        "exe",
+        "fd",
+        "maps"
+      ]
+    },
+    {
+      "pid": 274,
+      "uid": 0,
+      "fields": [
+        "cwd",
+        "exe",
+        "fd",
+        "maps"
+      ]
+    }
+  ],
+  "global_absence_claimed": false
+}
