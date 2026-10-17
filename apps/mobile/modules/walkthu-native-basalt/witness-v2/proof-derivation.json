@@ -1,9 +1,9 @@
 {
-  "derived_source_sha256": "669965f03d6bf26912dbaf1cf4259e740c4c7a68fbf5e3f352fd337fc91dae68",
+  "derived_source_sha256": "bfcc488f80506ca65af1da4c68fbfee94002c67872382f03d1a99427c5bf0863",
   "edits": [
     {
-      "derived": "/// <reference path=\"../crypto-js-sha256.d.ts\" />",
-      "original": "/// <reference path=\"./crypto-js-sha256.d.ts\" />"
+      "derived": "// SPDX-License-Identifier: MIT\nimport SHA256 from 'crypto-js/sha256';",
+      "original": "// SPDX-License-Identifier: MIT\n/// <reference path=\"./crypto-js-sha256.d.ts\" />\nimport SHA256 from 'crypto-js/sha256';"
     },
     {
       "derived": "import {copyOwned,object as rawObject,need,integer,clock,digest,strictJson,geometricUtf8Length,text} from '../../../../../packages/shared/src/indoor/basalt-geometric-quality-packet';\ntype JsonRecord=Record<string,unknown>;\nconst object=(value:unknown,fields?:string):JsonRecord=>rawObject(value,fields) as JsonRecord;",
@@ -40,5 +40,5 @@
   ],
   "original_source_sha256": "96af4ccfde205d272402416dd83328ce02c55c1ba14df2d0e152a2dfa89af562",
   "schema": "native-v2-portable-proof-derivation/v1",
-  "scope": "Relative imports and strict unknown/validated field typing. No geometric/solver equation, feature/count/window/clock bound or accepted positive field changed; malformed continuity is explicitly object-checked."
+  "scope": "Relative imports and strict unknown/validated field typing. No geometric/solver equation, feature/count/window/clock bound or accepted positive field changed; malformed continuity is explicitly object-checked. Ambient linkage is supplied by the declaration-only mobile type leaf; header removal changes no emitted runtime instruction."
 }
