@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-jni-full-gate-joint-admission/v1",
+  "source_commit": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "full_gate_plan_sha256": "4e85202042243d6fa00934f8b3832285ce0132b6445addb8cb2ec6c7898bf5f8",
+  "jni_smoke_plan_sha256": "5ef821214e6b5928456e597625ca75ca02e1123f9ec7b29236402f111a873bce",
+  "first_full_gate_conservative": 10788806656,
+  "fresh_conservative": 11298480128,
+  "combined_forecast": 14815338496,
+  "limit": 16106127360,
+  "jni_additional_forecast": 536870912,
+  "additional_safety": 268435456,
+  "full_gate_CPU": [
+    1,
+    4
+  ],
+  "jni_CPU": [
+    0
+  ],
+  "cpu_quota": "800000 200000",
+  "oom_events": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "free_bytes": {
+    "/tmp": 629374976,
+    "/workspace": 389013504
+  },
+  "monotonic_s": 172531.511646224,
+  "authorization": "Pending root explicit exact-smoke-only lease. No other numerical/Gradle/guest job allowed."
+}

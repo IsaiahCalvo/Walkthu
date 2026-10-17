@@ -1,0 +1,718 @@
+{
+  "schema": "walkthu-native-jni-contract-smoke/v1",
+  "status": "passed-authored-contracts-and-NDK-objects-not-tracking",
+  "phases": [
+    {
+      "name": "host-control-compile",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/usr/bin/c++",
+        "-std=c++17",
+        "-O0",
+        "-pthread",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/controls/contract.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/contract-controls"
+      ],
+      "pid": 391937,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 391937,
+        "absent": true
+      },
+      "wall_s": 4.3985634070122615,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "host-controls",
+      "status": "passed",
+      "cap_s": 30,
+      "argv": [
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/contract-controls"
+      ],
+      "pid": 391948,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 391948,
+        "absent": true
+      },
+      "wall_s": 0.8783684170048218,
+      "log_sha256": "a155335ffc6ed4b0b979dc4585740b484b4985860e6f080a331a53a43d22f091"
+    },
+    {
+      "name": "java-declarations",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx128m",
+        "-J-XX:MaxMetaspaceSize=128m",
+        "-J-XX:CompressedClassSpaceSize=64m",
+        "-J-XX:ReservedCodeCacheSize=64m",
+        "-J-XX:+UseSerialGC",
+        "-J-XX:ActiveProcessorCount=1",
+        "-h",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1",
+        "-d",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/NativeBatch.java"
+      ],
+      "pid": 391951,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 391951,
+        "absent": true
+      },
+      "wall_s": 2.726515267015202,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86_64-jni",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/jni.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/x86_64-jni.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/x86_64-jni.d"
+      ],
+      "pid": 392025,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 392025,
+        "absent": true
+      },
+      "wall_s": 4.0155431700113695,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86_64-model",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/controls/model_syntax.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/x86_64-model.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/x86_64-model.d"
+      ],
+      "pid": 392094,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 392094,
+        "absent": true
+      },
+      "wall_s": 4.911930503993062,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "arm64-jni",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/jni.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/arm64-jni.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/arm64-jni.d"
+      ],
+      "pid": 392109,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 392109,
+        "absent": true
+      },
+      "wall_s": 2.11456909799017,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "arm64-model",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/controls/model_syntax.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/arm64-model.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/smoke-d1c4ce0b-v1/arm64-model.d"
+      ],
+      "pid": 392119,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 392119,
+        "absent": true
+      },
+      "wall_s": 4.8993262159929145,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "backend_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "whole_cap_s": 180,
+  "memory": [
+    {
+      "at_s": 1.3089861740008928,
+      "conservative_bytes": 11200106496,
+      "current_bytes": 14245289984,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 1.7369137479981873,
+      "conservative_bytes": 11139330048,
+      "current_bytes": 14184390656,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 1.7446727300120983,
+      "conservative_bytes": 11139645440,
+      "current_bytes": 14184669184,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 2.247628295008326,
+      "conservative_bytes": 11184381952,
+      "current_bytes": 14229708800,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 2.754334273020504,
+      "conservative_bytes": 11196694528,
+      "current_bytes": 14256861184,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 3.2590491239971016,
+      "conservative_bytes": 11252973568,
+      "current_bytes": 14298337280,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 3.761098792019766,
+      "conservative_bytes": 11305111552,
+      "current_bytes": 14350438400,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 4.2668873850198,
+      "conservative_bytes": 11351412736,
+      "current_bytes": 14396575744,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 4.767735539004207,
+      "conservative_bytes": 11379277824,
+      "current_bytes": 14424526848,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 5.2723299320205115,
+      "conservative_bytes": 11299536896,
+      "current_bytes": 14344425472,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 6.137577486020746,
+      "conservative_bytes": 11295526912,
+      "current_bytes": 14339969024,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 6.148645889014006,
+      "conservative_bytes": 11295973376,
+      "current_bytes": 14340362240,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 7.0205919519939926,
+      "conservative_bytes": 11299647488,
+      "current_bytes": 14344220672,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 7.032034361996921,
+      "conservative_bytes": 11299864576,
+      "current_bytes": 14344368128,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 7.538844557013363,
+      "conservative_bytes": 11327754240,
+      "current_bytes": 14402203648,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.040997495001648,
+      "conservative_bytes": 11341602816,
+      "current_bytes": 14415331328,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.548744669998996,
+      "conservative_bytes": 11197874176,
+      "current_bytes": 14271684608,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 9.749468402005732,
+      "conservative_bytes": 11208040448,
+      "current_bytes": 14281891840,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 9.764819802017882,
+      "conservative_bytes": 11208511488,
+      "current_bytes": 14282432512,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 10.266517392999958,
+      "conservative_bytes": 11248611328,
+      "current_bytes": 14322417664,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 10.769399155018618,
+      "conservative_bytes": 11278635008,
+      "current_bytes": 14354661376,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 11.270851673005382,
+      "conservative_bytes": 11318509568,
+      "current_bytes": 14395752448,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 11.774999484012369,
+      "conservative_bytes": 11323998208,
+      "current_bytes": 14401916928,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 12.312375792011153,
+      "conservative_bytes": 11342340096,
+      "current_bytes": 14421233664,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 12.819505351013504,
+      "conservative_bytes": 11358625792,
+      "current_bytes": 14438158336,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 13.76843071100302,
+      "conservative_bytes": 11308093440,
+      "current_bytes": 14387400704,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 13.80798602901632,
+      "conservative_bytes": 11308318720,
+      "current_bytes": 14387490816,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 14.310905304009793,
+      "conservative_bytes": 11335135232,
+      "current_bytes": 14414180352,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 14.81260507600382,
+      "conservative_bytes": 11359186944,
+      "current_bytes": 14438547456,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 15.31670306599699,
+      "conservative_bytes": 11241414656,
+      "current_bytes": 14321430528,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 15.818375297996681,
+      "conservative_bytes": 11276574720,
+      "current_bytes": 14357139456,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 16.322302165004658,
+      "conservative_bytes": 11324571648,
+      "current_bytes": 14435876864,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 16.823352157021873,
+      "conservative_bytes": 11324571648,
+      "current_bytes": 14483587072,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 17.325183064996963,
+      "conservative_bytes": 11324571648,
+      "current_bytes": 14509535232,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 17.82983532900107,
+      "conservative_bytes": 11324571648,
+      "current_bytes": 14543851520,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 18.68280201300513,
+      "conservative_bytes": 11322155008,
+      "current_bytes": 14402580480,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 18.69118576400797,
+      "conservative_bytes": 11322363904,
+      "current_bytes": 14402981888,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 19.192813278001267,
+      "conservative_bytes": 11349659648,
+      "current_bytes": 14430343168,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 19.69490589099587,
+      "conservative_bytes": 11233898496,
+      "current_bytes": 14314684416,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 20.801210686011473,
+      "conservative_bytes": 11192156160,
+      "current_bytes": 14272880640,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 20.811321273999056,
+      "conservative_bytes": 11192389632,
+      "current_bytes": 14273277952,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 21.313385387999006,
+      "conservative_bytes": 11207348224,
+      "current_bytes": 14288355328,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 21.816827061993536,
+      "conservative_bytes": 11260919808,
+      "current_bytes": 14341857280,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 22.317885790020227,
+      "conservative_bytes": 11281813504,
+      "current_bytes": 14362804224,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 22.819208592001814,
+      "conservative_bytes": 11297980416,
+      "current_bytes": 14378999808,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 23.326572991005378,
+      "conservative_bytes": 11363213312,
+      "current_bytes": 14443950080,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 23.828828571015038,
+      "conservative_bytes": 11409641472,
+      "current_bytes": 14490611712,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 24.33346891301335,
+      "conservative_bytes": 11457531904,
+      "current_bytes": 14538330112,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 24.834804147016257,
+      "conservative_bytes": 11474034688,
+      "current_bytes": 14554959872,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 26.759668205020716,
+      "conservative_bytes": 11212152832,
+      "current_bytes": 14293487616,
+      "oom": 0,
+      "oom_kill": 0
+    }
+  ],
+  "elapsed_s_lower_bound": 26.77301118799369,
+  "actual_affinity": [
+    0
+  ],
+  "source_pre_guard": true,
+  "ownership": {
+    "linux_child_subreaper": true,
+    "owner_pid": 391917,
+    "historical_pid1_zombies_claimed": false
+  },
+  "source_post_guard": true,
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "final_groups": [
+    {
+      "pgid": 391937,
+      "absent": true
+    },
+    {
+      "pgid": 391948,
+      "absent": true
+    },
+    {
+      "pgid": 391951,
+      "absent": true
+    },
+    {
+      "pgid": 392025,
+      "absent": true
+    },
+    {
+      "pgid": 392094,
+      "absent": true
+    },
+    {
+      "pgid": 392109,
+      "absent": true
+    },
+    {
+      "pgid": 392119,
+      "absent": true
+    }
+  ],
+  "after_cleanup_resource_sample": {
+    "at_s": 26.759668205020716,
+    "conservative_bytes": 11212152832,
+    "current_bytes": 14293487616,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "outputs": {
+    "contract-controls": {
+      "bytes": 229288,
+      "sha256": "3100e4fbf5ac0e346de8ab031bfd13371f3bbbac52df9af926075299d44b37d2"
+    },
+    "arm64-jni.o": {
+      "bytes": 169336,
+      "sha256": "ad8d32194aece41e3461e2ea43ee11f9646d3ca167b322af4aec7df556be2076"
+    },
+    "java-declarations.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86_64-jni.d": {
+      "bytes": 150442,
+      "sha256": "52ef17c1437fac53aa5de6c5436775513682c0dc5c72bd0d839c521b334e0ba9"
+    },
+    "x86_64-jni.o": {
+      "bytes": 157272,
+      "sha256": "c1d70143860833dc3ab5360a2c82529eb267fe14fed685ca3dbf84bd36f9e3dc"
+    },
+    "host-controls.log": {
+      "bytes": 1130,
+      "sha256": "a155335ffc6ed4b0b979dc4585740b484b4985860e6f080a331a53a43d22f091"
+    },
+    "x86_64-model.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86_64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "arm64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "org_walkthu_nativebasalt_NativeBatch.h": {
+      "bytes": 1731,
+      "sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74"
+    },
+    "arm64-model.d": {
+      "bytes": 164895,
+      "sha256": "49af2e5bcf00ab9f58ed8233019e2352d70d964405e4e502cf5b8bd21b74b361"
+    },
+    "arm64-jni.d": {
+      "bytes": 150605,
+      "sha256": "cf8fcfcc11599d7b6e3303db476d8c59394a50ac8fc52fad16dc5050bfc121ec"
+    },
+    "arm64-model.o": {
+      "bytes": 784,
+      "sha256": "b35052bc42dd1c571365c0758812c27b2e95c295c3cfdae3a9fc0f394522c01d"
+    },
+    "x86_64-model.d": {
+      "bytes": 164731,
+      "sha256": "fd54c575e70d88cea670117d885acfde6582ce7aa17ca68e33b4e2eeefd23427"
+    },
+    "arm64-model.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host-control-compile.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86_64-model.o": {
+      "bytes": 760,
+      "sha256": "303813f4ab64f8578e7701defaf7c1275e271b44235b9bebbac6c2db7564169a"
+    },
+    "org/walkthu/nativebasalt/NativeBatch.class": {
+      "bytes": 520,
+      "sha256": "391378c08d51fa620ca3d7de8342419276831b7382c08dd03bd10e41e463ca80"
+    }
+  }
+}

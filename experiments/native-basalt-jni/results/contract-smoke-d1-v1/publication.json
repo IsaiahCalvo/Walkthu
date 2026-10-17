@@ -1,0 +1,63 @@
+{
+  "schema": "walkthu-native-jni-contract-publication/v1",
+  "source_at_launch": "d1c4ce0b",
+  "artifacts": {
+    "README.md": {
+      "bytes": 802,
+      "sha256": "c279108e99754d2970abbb1052a62c959b358e35859a11cad7cc0ba3a1812bc0"
+    },
+    "arm64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "arm64-model.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final.json": {
+      "bytes": 12623,
+      "sha256": "97a0a84c703c11a9018d9ba1fa6f36fd19806a3084029e00e45d0d04fe85b180"
+    },
+    "host-control-compile.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host-controls.log": {
+      "bytes": 1130,
+      "sha256": "a155335ffc6ed4b0b979dc4585740b484b4985860e6f080a331a53a43d22f091"
+    },
+    "java-declarations.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "org_walkthu_nativebasalt_NativeBatch.h": {
+      "bytes": 1731,
+      "sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74"
+    },
+    "receipt.json": {
+      "bytes": 20498,
+      "sha256": "8ed93757011e697f2700d5117fca567242a11e7f4fc807e600ba889f81508f0a"
+    },
+    "smoke-plan.json": {
+      "bytes": 45816,
+      "sha256": "5ef821214e6b5928456e597625ca75ca02e1123f9ec7b29236402f111a873bce"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 816,
+      "sha256": "c27ed7aff4169b8e253572786fcae7aabcfd972303372f197b56d82fe51e9e62"
+    },
+    "walkthu-jni-full-gate-joint-admission-v1.json": {
+      "bytes": 989,
+      "sha256": "4b615c3152782a5318404f8eeb05c60efb28997e0b8b4249ab126f4822fbe286"
+    },
+    "x86_64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86_64-model.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "manifest_excludes_itself": true
+}
