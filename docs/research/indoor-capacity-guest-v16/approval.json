@@ -1,0 +1,64 @@
+{
+  "schema": "walkthu-guest-capacity-root-approval/v1",
+  "status": "root-approved-exact-two",
+  "proposal_sha256": "91603d429f176dcb0a58484030a868431683dfa738af6443c41c554280859bcc",
+  "executor_sha256": "2b3a2314cd9f5b0447d4fcb4ddca4e43f1f65165386dd80c708d80063de8a72d",
+  "process_scanner_source_sha256": "c1e6edda65b4e0e19cff89b8ea2dfdd03e47c3288d172a066454c53031c753a4",
+  "independent_executor_review_sha256": "b4c0c873617c8ed097b50e4c3aaf05fc40f5fa67387745fe36c0ed1e0c4431c3",
+  "selected_paths": [
+    "/workspace/scratch/indoor-android-cloud-runtime",
+    "/workspace/scratch/indoor-rolling-translation-score"
+  ],
+  "restore_commands": [
+    {
+      "path": "/workspace/scratch/indoor-android-cloud-runtime",
+      "head": "0d529539c9f7b341f2aef6ed7da5db12829cc91e",
+      "retained_branch_ref": "refs/heads/feature/android-cloud-runtime",
+      "restore_original_branch_argv": [
+        "git",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-android-cloud-runtime",
+        "feature/android-cloud-runtime"
+      ],
+      "restore_pinned_detached_argv": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-android-cloud-runtime",
+        "0d529539c9f7b341f2aef6ed7da5db12829cc91e"
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-rolling-translation-score",
+      "head": "c51019853bdea4d6ec1bcbbcc91432a166a2e2cc",
+      "retained_branch_ref": "refs/heads/experiments/rolling-translation-score",
+      "restore_original_branch_argv": [
+        "git",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-rolling-translation-score",
+        "experiments/rolling-translation-score"
+      ],
+      "restore_pinned_detached_argv": [
+        "git",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-rolling-translation-score",
+        "c51019853bdea4d6ec1bcbbcc91432a166a2e2cc"
+      ]
+    }
+  ],
+  "basis": "Root approves normal retirement of only these clean dormant source copies after actual fresh blob/directory/status/ref/alias/process checks. Five live owners cleared. Absent Activity is not an invented fresh reply. Root current/new tracking, metric, guest, API and viewer work does not consume these paths. Original branches/Git objects/root data-like copies remain. No force/prune/manual raw/cache/artifact/SDK/AVD deletion.",
+  "historical_replay_limit": "Two old rolling target-worker source-evidence paths require exact restore arrays before historical replay; no claim that every historical absolute path remains materialized.",
+  "known_unreadable_UID0_scopes": [
+    221,
+    274
+  ],
+  "global_process_absence_claimed": false,
+  "publish_before_action": true,
+  "actual_external_exit0_and_wall_less_than240_required": true,
+  "concurrent_writer_allocation_attribution": "Actual df delta is observed; nominal301776896 allocation is not guaranteed reclamation."
+}

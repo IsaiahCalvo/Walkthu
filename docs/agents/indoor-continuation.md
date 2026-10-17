@@ -13,7 +13,72 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 04:43 UTC
+## Current execution checkpoint — 2026-10-17 04:58 UTC
+
+Goal remains ACTIVE/UNFINISHED. Actual-viewer page linking is delivered. New
+CABI2 native private Service/client/module and real mobile→host→web viewer event
+path are implemented (no fake position events); default package admission remains
+NULL until real runtime qualification. Native21-file source6fe7ccf7 is independently
+ACKed17c44dcf; old ABI1 unchanged. Exact facade e8fc7749 and lib basename are
+separately joined. Runtime proof has two explicit levels: actual standalone Android
+JNI first, actual Service/Client/Binder second. Static build/compile fixtures cannot
+substitute. Current V2 actual API check plan5c6b18fe is RUNNING CPU0/session43236,
+360whole340work/1.5GiB+minor1.25GiB. Original V2 source12 controls passed within
+that live attempt, but no terminal/35Kotlin/API2 success yet.
+
+The previous genuine owner API stage actually PASSED203.84s/203.859 external,
+missing scope98.254s/injected76.316s, four PGs absent/source187 held/OOM0 and owned
+sampled peak452,702,208B. Proof49e301a0/root4af6602d preserves all earlier failures.
+New V2 TypeScript source snapshots the model/admission before async calls and
+joins actual observer/solver generations before the unchanged strict AND gate.
+The51 authored source/UI/viewer controls and strict ES2022/ES2017 check are now
+RUNNING separately, CPU2/session86598/plan4a87e7cd/180whole150work/Node384/own512.
+Current20 processing9da62b and all20 bodies are pinned; no Metro/currentfullAPK/
+wholeverify success inferred. No source mutations in either active check's inputs.
+
+GNUv2 estimator executable ACTUALLY BUILT120.48s/tool10799exit0: ELF
+2d29cefbf2f138ad65ca210781e6a28759c598dbcde8ec58b6dc8b57e3e1ed74/1,959,008B.
+All19 actual same-platform core objects plus3 fresh glue/consumer units,22 ordered
+objects/40 link inputs and fresh .d/header/source checks held; owned groups absent.
+Receipt1d5fe697/evidencefb7b0f71/publicationbd0e7a83 under
+native-basalt-gnu-front-witness/results/attempt-v2. Actual26 metadata controls
+passed3.89s. Earlier24 pass7.24s and firstbuild9.71s FAILED before compilation on
+omitted measured dlfcn.h admission remain separate; exact896 GNU header map fix
+was independently ACKed. No v2 estimator601 or Android runtime yet. This new
+consumer is offline source-ordered file replay, not the old ABI1 source-paced
+timing test. All601 raw-proof cursor plus sticky policy prefix is implemented;
+independent review found callback decision mutation and its correction is pending.
+
+New diagnostic601 reference scorer reversibly ports the old first-source-SE3
+algorithm (query cap/group/error label only); actual42 authored controls PASS
+0.416616s/tool0/0.535864wall/sourceheld, receipt5f94162d. NO real GT/pose records
+opened by that lane. Metrics require an exact sealed independently validated
+601-cursor output/proof and bounded runner, never caller booleans or GT feedback.
+Raw diagnostic output after policy retirement is not an app candidate.
+
+Android smoke guest source corrections actually pass20 controls/binder1.519957s
+and independent ACKc85622b7. Read-only input audits actually verify six original
+disk files759,300,104B/6.291s and455 SDK/tool/source/APK files2,737,061,356B/26.207s,
+OOM0/zerochildren, receiptsb844f706/a89b9561. Nonzero4KiB copy forecast is exactly
+660,180,992B; old copier already skips zeros, so no extra savings. Full copy+4MiB
+metadata+256MiB growth+128MiB floor needs1,067,028,480B; old e99f draft remains
+unreleased. Binder/clone initial admission now enforces that full growth prospectively
+(327142e4); updated controls/rebind/source check still needed. No disk copy/QEMU/
+Android run occurred. Two dormant CLEAN source checkout retirements are separately
+root-approved under indoor-capacity-guest-v16/approval.json AFTER publication and
+fresh executor checks; expected301,776,896B is prospective until actual df. Only
+normal worktree removal, all refs/Git objects/root data-like copies retained. Real
+ignored node_modules at mount-audit is HELD. No raw/cache/AVD/SDK deletion.
+
+The actual retained-packet Worker ABBA comparison harness is implemented620e803c,
+requiring four verbatim sealed authored packets,12 fresh contexts/16 calls and
+exact old/new package/input equality. Twenty pure controls/input extraction and
+browser runtime remain unrun. This is a future performance measurement, not a
+claimed speedup or throughput pass. Full current app verify/verify:lint, Metro,
+current APK and real guest/metric execution remain required. Stable Expo lab/QR,
+inbox and production are unchanged. Advance active lanes; no owner walk/reminder.
+
+## Previous execution checkpoint — 2026-10-17 04:43 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
 tracking, final app gates and Android execution remain open. Continue implementation
