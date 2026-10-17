@@ -33,6 +33,7 @@
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/hook-cleanup.test.tsx",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/optional.ts",
+  "apps/mobile/modules/walkthu-native-basalt/witness-v2/owned-capture-port.ts",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/protocol.ts",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/provider.ts",

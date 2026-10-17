@@ -2,11 +2,11 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {AppState,BackHandler,Pressable,Text,View} from "react-native";
 import {IndoorCaptureSession} from "../../src/features/capture/IndoorCaptureSession";
-import type {IndoorCaptureProcessor,NativeCaptureFrame,NativeImuBatch} from "../../src/features/capture/indoor-capture-controller";
-import {createNativeAuxiliarySource,type NativeAuxiliarySourceScope} from "../../src/features/capture/native-auxiliary-source";
+import {createNativeAuxiliarySource} from "../../src/features/capture/native-auxiliary-source";
 import type {NativeAuxiliaryDelivery} from "../../../../experiments/native-auxiliary-adapter/transport";
 import type {IndoorTrackingEvent} from "@walkthrough/shared";
 import type {WitnessV2Close as NativeCloseEvidence} from "./witness-v2/session";
+import {createWitnessCapturePort} from "./witness-v2/owned-capture-port";
 import {useNativeWitnessV2Source} from "./witness-v2/useNativeWitnessV2Source";
 export type NativeBasaltWitnessIndoorSessionProps=Readonly<{ownerScope:string;onClose():void;onEvent(event:IndoorTrackingEvent,diagnostic:unknown):void;onAuxiliary?(delivery:NativeAuxiliaryDelivery):void}>;
 /** Explicit CABI2 source. Only genuine current strict AND geometry output reaches the viewer. */
@@ -48,25 +48,9 @@ function NativeBasaltRun(props:RunProps){
   latest.current.onRetired(disposed,owner.exit);
  },[]);
  const stop=useCallback((exit:boolean)=>{const owner=lifetime.current;if(owner)return retire(owner,runtime.close,exit);},[retire,runtime.close]);
- const capture=useMemo(()=>{
-  const source=runtime.processor;
-  let acquired:Owner|null=null;
-  const bind=()=>{const owner=acquired??lifetime.current;if(!owner||!owner.live||owner.retired||lifetime.current!==owner)throw Error("native-session-retired");acquired=owner;return owner;};
-  const processor:IndoorCaptureProcessor|undefined=source?{
-   processFrame(frame:NativeCaptureFrame){bind();return source.processFrame(frame);},
-   processImu(batch:NativeImuBatch){bind();return source.processImu?.(batch);},
-   processAuxiliary(batch){const owner=acquired;if(owner?.live&&!owner.retired&&lifetime.current===owner)owner.auxiliary?.processAuxiliary(batch);},
-   // Permission-free controller setup/reset is not an acquired native source.
-   // Later reset closes the exact source captured here, never a replacement hook owner.
-   reset(){if(acquired)void retire(acquired,runtime.close,false);},
-  }:undefined;
-  return{processor,sourceScope(scope:NativeAuxiliarySourceScope){
-   // Only actual active controller admission binds an unacquired owner. An old
-   // inactive cleanup cannot attach to the replacement effect lifetime.
-   const owner=scope.active?(acquired??lifetime.current):acquired;
-   if(owner?.live&&!owner.retired&&lifetime.current===owner){if(scope.active)bind();owner.auxiliary?.scope(scope);}
-  }};
- },[runtime.processor,runtime.close,retire]);
+ const capture=useMemo(()=>createWitnessCapturePort({source:runtime.processor,currentOwner:()=>lifetime.current,
+  retire:owner=>{void retire(owner,runtime.close,false);},
+ }),[runtime.processor,runtime.close,retire]);
  useEffect(()=>{const sub=AppState.addEventListener("change",value=>{if(value!=="active")void stop(false);});return()=>sub.remove();},[stop]);
  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
  return <View>
