@@ -1,6 +1,11 @@
 # Current-camera confirmations to a supplied plan
 
-Source only; no tests or runtime executed for these new bytes.
+Eight real streaming-tracker/plan-owner integration controls and the unchanged
+29 registration controls ACTUALLY PASS as one serial batch:37/37, tool0, full
+Bash11.14s. Source held, sampled OOM counters zero, and all five independently
+observed live wrapper/child epochs absent after terminal. Exact evidence and
+clock/resource limits are in checks/results/actual37-v1. This is authored
+mathematical/lifecycle evidence; no pixels, phone or application mount ran.
 
 This owner composes the actual streaming tracker and three-fix registration.
 There is no caller pose/position/map setter. Only a private, exact latest-event
