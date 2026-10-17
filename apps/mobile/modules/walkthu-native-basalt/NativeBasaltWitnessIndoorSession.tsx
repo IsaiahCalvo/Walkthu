@@ -2,11 +2,12 @@
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {AppState,BackHandler,Pressable,Text,View} from "react-native";
 import {IndoorCaptureSession} from "../../src/features/capture/IndoorCaptureSession";
-import {createNativeAuxiliarySource} from "../../src/features/capture/native-auxiliary-source";
+import {createNativeAuxiliarySource,type NativeAuxiliarySourceScope} from "../../src/features/capture/native-auxiliary-source";
+import type {IndoorCaptureProcessor} from "../../src/features/capture/indoor-capture-controller";
 import type {NativeAuxiliaryDelivery} from "../../../../experiments/native-auxiliary-adapter/transport";
 import type {IndoorTrackingEvent} from "@walkthrough/shared";
 import type {WitnessV2Close as NativeCloseEvidence} from "./witness-v2/session";
-import {createWitnessCapturePort} from "./witness-v2/owned-capture-port";
+import {createWitnessCaptureEventPort} from "./witness-v2/owned-capture-port";
 import {useNativeWitnessV2Source} from "./witness-v2/useNativeWitnessV2Source";
 export type NativeBasaltWitnessIndoorSessionProps=Readonly<{ownerScope:string;onClose():void;onEvent(event:IndoorTrackingEvent,diagnostic:unknown):void;onAuxiliary?(delivery:NativeAuxiliaryDelivery):void}>;
 /** Explicit CABI2 source. Only genuine current strict AND geometry output reaches the viewer. */
@@ -48,15 +49,20 @@ function NativeBasaltRun(props:RunProps){
   latest.current.onRetired(disposed,owner.exit);
  },[]);
  const stop=useCallback((exit:boolean)=>{const owner=lifetime.current;if(owner)return retire(owner,runtime.close,exit);},[retire,runtime.close]);
- const capture=useMemo(()=>createWitnessCapturePort({source:runtime.processor,currentOwner:()=>lifetime.current,
-  retire:owner=>{void retire(owner,runtime.close,false);},
- }),[runtime.processor,runtime.close,retire]);
+ const capture=useMemo(()=>createWitnessCaptureEventPort<Owner>(runtime.processor),[runtime.processor]);
+ const processFrame=useCallback<IndoorCaptureProcessor["processFrame"]>(frame=>capture.processFrame(frame,lifetime.current),[capture]);
+ const processImu=useCallback<NonNullable<IndoorCaptureProcessor["processImu"]>>(batch=>capture.processImu(batch,lifetime.current),[capture]);
+ const processAuxiliary=useCallback<NonNullable<IndoorCaptureProcessor["processAuxiliary"]>>(batch=>capture.processAuxiliary(batch,lifetime.current),[capture]);
+ const reset=useCallback(()=>{const owner=capture.withdraw();if(owner)void retire(owner,runtime.close,false);},[capture,retire,runtime.close]);
+ const sourceScope=useCallback((scope:NativeAuxiliarySourceScope)=>capture.sourceScope(scope,lifetime.current),[capture]);
+ const processor=useMemo<IndoorCaptureProcessor|undefined>(()=>capture.available?{processFrame,processImu,processAuxiliary,reset}:undefined,
+  [capture,processFrame,processImu,processAuxiliary,reset]);
  useEffect(()=>{const sub=AppState.addEventListener("change",value=>{if(value!=="active")void stop(false);});return()=>sub.remove();},[stop]);
  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
  return <View>
   {runtime.status==="ready"&&runtime.processor&&!stopping?<>
    <Text>Experimental native camera tracking</Text>
-   <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={capture.processor} onSourceScope={capture.sourceScope} onClose={()=>{void stop(true);}}/>
+   <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={processor} onSourceScope={sourceScope} onClose={()=>{void stop(true);}}/>
   </>:<Text>{runtime.status==="checking"?"Checking native camera support.":"Native camera processing unavailable in this build."}</Text>}
   <Pressable accessibilityRole="button" disabled={stopping} onPress={()=>{void stop(true);}}><Text>{stopping?"Stopping…":"Close"}</Text></Pressable>
  </View>;
