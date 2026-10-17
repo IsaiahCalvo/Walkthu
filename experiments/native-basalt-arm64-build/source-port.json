@@ -1,0 +1,118 @@
+{
+  "schema": "fresh-arm64-v2-reversible-orchestration-port/v1",
+  "ports": [
+    {
+      "original": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/exclusive/build.py",
+      "original_sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726",
+      "derived": "build.py",
+      "derived_sha256": "31d1f01428175e8499feb7ef16a482c97db643515141dad1b1b2e85f28dd6042",
+      "edits": [
+        {
+          "original": "org_walkthu_nativebasalt_NativeBatch.h",
+          "replacement": "org_walkthu_nativebasalt_NativeBatchV2.h",
+          "occurrences": 2
+        },
+        {
+          "original": "Java_org_walkthu_nativebasalt_NativeBatch_",
+          "replacement": "Java_org_walkthu_nativebasalt_NativeBatchV2_",
+          "occurrences": 1
+        },
+        {
+          "original": "--target=x86_64-none-linux-android24",
+          "replacement": "--target=aarch64-none-linux-android24",
+          "occurrences": 1
+        },
+        {
+          "original": "libwalkthu_basalt_jni.so",
+          "replacement": "libwalkthu_basalt_batch_v2.so",
+          "occurrences": 1
+        },
+        {
+          "original": "!=(3,62)",
+          "replacement": "!=(3,183)",
+          "occurrences": 1
+        },
+        {
+          "original": "shared-runtime-must-be-x86_64-ELF64",
+          "replacement": "shared-runtime-must-be-AArch64-ELF64",
+          "occurrences": 1
+        },
+        {
+          "original": "ELF64_x86_64_shared_header_checked",
+          "replacement": "ELF64_AArch64_shared_header_checked",
+          "occurrences": 1
+        },
+        {
+          "original": "passed-NDK-x86_64-build-and-static-ELF-inspection-only",
+          "replacement": "passed-NDK-arm64-v2-build-and-static-ELF-inspection-only",
+          "occurrences": 1
+        },
+        {
+          "original": "    closure_guard(union);r['status']='passed-NDK-arm64-v2-build-and-static-ELF-inspection-only'",
+          "replacement": "    closure_guard(union)\n    manifest={'schema':'walkthu-native-basalt-arm64-source-build-artifact/v1','abi':'arm64-v8a','target':'aarch64-none-linux-android24','library_name':'libwalkthu_basalt_batch_v2.so','ELF':r['ELF'],'shared_runtime':r['separately_required_packaged_shared_runtime'],'objects':r['actual_compiler_depfiles'],'source_header_union_sha256':hashlib.sha256(json.dumps(union,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'fresh_objects':22,'fresh_math_objects':14,'reused_objects':0,'Android_executed':False,'loaded':False,'native_qualified':False,'physical_accuracy':None}\n    manifest_path=OUT/'artifact-manifest.json';manifest_path.write_text(json.dumps(manifest,indent=2)+'\\n');r['artifact_manifest']=pin(manifest_path)\n    r['status']='passed-NDK-arm64-v2-build-and-static-ELF-inspection-only'",
+          "occurrences": 1
+        }
+      ],
+      "inverse_byte_equal": true
+    },
+    {
+      "original": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/exclusive/run.py",
+      "original_sha256": "0f134a1df01436687acfad6bcf04b3489644c5d066bbf02b1205ea858095914b",
+      "derived": "run.py",
+      "derived_sha256": "b2fa79f8a3db34e192cc0049034f16e6949bf189a9e6dc29a5f41067355e9b30",
+      "edits": [
+        {
+          "original": "assert str(Path(sys.executable).resolve())==plan['python']",
+          "replacement": "assert plan.get('released') is True;assert str(Path(sys.executable).resolve())==plan['python']",
+          "occurrences": 1
+        },
+        {
+          "original": "Path('/workspace/scratch/native-basalt-ndk-build-external')",
+          "replacement": "Path('/workspace/scratch/native-basalt-arm64-build-external')",
+          "occurrences": 1
+        },
+        {
+          "original": "passed-NDK-x86_64-build-and-static-ELF-inspection-only",
+          "replacement": "passed-NDK-arm64-v2-build-and-static-ELF-inspection-only",
+          "occurrences": 1
+        },
+        {
+          "original": " r['actual_ELF']=evidence['ELF'];",
+          "replacement": " r['actual_manifest']=evidence['artifact_manifest'];r['actual_ELF']=evidence['ELF'];",
+          "occurrences": 1
+        },
+        {
+          "original": "if sha(r['build_evidence']['path'])!=r['build_evidence']['sha256']or sha(r['actual_ELF']['realpath'])!=r['actual_ELF']['sha256']:",
+          "replacement": "if sha(r['build_evidence']['path'])!=r['build_evidence']['sha256']or sha(r['actual_ELF']['realpath'])!=r['actual_ELF']['sha256']or sha(r['actual_manifest']['realpath'])!=r['actual_manifest']['sha256']:",
+          "occurrences": 1
+        }
+      ],
+      "inverse_byte_equal": true
+    },
+    {
+      "original": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/inspect.py",
+      "original_sha256": "b4582e798112eccc124df7d646fc413aadfdbe1f8327f5b82840214e1cc5543b",
+      "derived": "inspect.py",
+      "derived_sha256": "c598f5d96e92cf00b6e524587d37b500993baa4df8ef295bdd0c3d222d84c497",
+      "edits": [
+        {
+          "original": "if machine!=62 or kind",
+          "replacement": "if machine!=183 or kind",
+          "occurrences": 1
+        },
+        {
+          "original": "choices=['android','gnu-host']",
+          "replacement": "choices=['android']",
+          "occurrences": 1
+        }
+      ],
+      "inverse_byte_equal": true
+    }
+  ],
+  "math_or_JNI_source_changed": false,
+  "fresh_NDK_objects": 22,
+  "fresh_math_objects": 14,
+  "GNU_x86_WASM_object_reuse": false,
+  "compiler_launched": false,
+  "runtime_qualification": null
+}

@@ -1,0 +1,294 @@
+{
+  "schema": "genuine-native-arm64-source-proposal/v1",
+  "status": "SOURCE-ONLY-UNCOMPILED",
+  "actual_x86_artifact_sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+  "actual_x86_stage_plan_sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
+  "actual_x86_source_commit": "d39b57f6",
+  "actual_x86_source_manifest_sha256": "e40b182d0aeb9088f3c73a0b905739b30456d7fbdbc1f6df56b6f66f503381ea",
+  "actual_x86_evidence_metadata": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/results/actual-selective-NDK-v2/build-evidence.json",
+    "bytes": 1753314,
+    "sha256": "ecebfa201aa427bed84147b8ddf54d364f6c5a8b3a0beb4588d2dfbce52cf245"
+  },
+  "all23_current_prepared_source_files_equal_actual_x86_glue_generation": true,
+  "current_prepared_source_bindings": [
+    {
+      "relative": "frontend.cpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/frontend.cpp",
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/frontend.cpp"
+    },
+    {
+      "relative": "contract.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/contract.hpp",
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/contract.hpp"
+    },
+    {
+      "relative": "model_store.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/model_store.hpp",
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/model_store.hpp"
+    },
+    {
+      "relative": "residual_integration.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/residual_integration.h",
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/residual_integration.h"
+    },
+    {
+      "relative": "witness.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/witness.hpp",
+      "bytes": 4797,
+      "sha256": "1fc5b6856d15515bd52369100709373182f7271c3236fae819653e54bf0f0c4d",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/witness.hpp"
+    },
+    {
+      "relative": "batch.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/batch.h",
+      "bytes": 445,
+      "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/batch.h"
+    },
+    {
+      "relative": "exports.map",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/exports.map",
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/exports.map"
+    },
+    {
+      "relative": "batch_v2.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/batch_v2.h",
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/batch_v2.h"
+    },
+    {
+      "relative": "backend.cpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/backend.cpp",
+      "bytes": 28508,
+      "sha256": "e20c9c2ba1188b000f55999fcb65e5f0b36ad0cd2340dd7e61b46205a8e16072",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/backend.cpp"
+    },
+    {
+      "relative": "derivation.json",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/derivation.json",
+      "bytes": 6763,
+      "sha256": "4a8cd9bfdf0781ea19ef15990f86e7663bf7adddf823c3cd5ba04a546da45def",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/derivation.json"
+    },
+    {
+      "relative": "reply_buffer.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/reply_buffer.hpp",
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/reply_buffer.hpp"
+    },
+    {
+      "relative": "jni_v2.cpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/jni_v2.cpp",
+      "bytes": 5552,
+      "sha256": "fe10fbde5e11f817f6a79af674d2bfed149b075c538733cbf0b1f93629acd0db",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/jni_v2.cpp"
+    },
+    {
+      "relative": "sha256.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/sha256.hpp",
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/sha256.hpp"
+    },
+    {
+      "relative": "native_context_adapter.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/native_context_adapter.h",
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/native_context_adapter.h"
+    },
+    {
+      "relative": "inputs.cmake",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/inputs.cmake",
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/inputs.cmake"
+    },
+    {
+      "relative": "include/contract.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/contract.hpp",
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/contract.hpp"
+    },
+    {
+      "relative": "include/model_store.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/model_store.hpp",
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/model_store.hpp"
+    },
+    {
+      "relative": "include/batch.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/batch.h",
+      "bytes": 445,
+      "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/batch.h"
+    },
+    {
+      "relative": "include/exports.map",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/exports.map",
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/exports.map"
+    },
+    {
+      "relative": "include/batch_v2.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/batch_v2.h",
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/batch_v2.h"
+    },
+    {
+      "relative": "include/reply_buffer.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/reply_buffer.hpp",
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/reply_buffer.hpp"
+    },
+    {
+      "relative": "include/sha256.hpp",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/sha256.hpp",
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/sha256.hpp"
+    },
+    {
+      "relative": "include/native_context_adapter.h",
+      "current_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/prepared-v2-current/include/native_context_adapter.h",
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+      "actual_x86_generated_path": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/prepared/include/native_context_adapter.h"
+    }
+  ],
+  "exact_current_static_sources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/CMakeLists.txt",
+      "bytes": 5320,
+      "sha256": "8afa16aa2ecfef9cbed21a963953fa972bb2533e1f0d64dcdc269e1dca11c1f2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/exports.map",
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/NativeBatchV2.java",
+      "bytes": 1139,
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/THIRD-PARTY-NOTICES.md",
+      "bytes": 1213,
+      "sha256": "026e482fe15a8ddbd391a012fc2895bb5d4a0014f12059515c34117f0ba24d3e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/exclusive/plan.json",
+      "bytes": 23523,
+      "sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc"
+    }
+  ],
+  "NDK_source_properties": "Pkg.Desc = Android NDK\nPkg.Revision = 27.1.12297006\nPkg.BaseRevision = 27.1.12297006\nPkg.ReleaseName = r27b\n",
+  "cached_target_availability_metadata": [
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+      "bytes": 205,
+      "mode": 33261,
+      "symlink_text": null,
+      "observation": "stat/alias only; no binary body read or execution"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-18",
+      "bytes": 135210856,
+      "mode": 33261,
+      "symlink_text": "clang",
+      "observation": "stat/alias only; no binary body read or execution"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/lld",
+      "bytes": 60015536,
+      "mode": 33261,
+      "symlink_text": "lld",
+      "observation": "stat/alias only; no binary body read or execution"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/aarch64-linux-android",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/aarch64-linux-android",
+      "bytes": 4096,
+      "mode": 16832,
+      "symlink_text": null,
+      "observation": "stat/alias only; no binary body read or execution",
+      "files": 37,
+      "logical_bytes_stat_only": 32979
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so",
+      "bytes": 1794776,
+      "mode": 33261,
+      "symlink_text": null,
+      "observation": "stat/alias only; no binary body read or execution"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24",
+      "bytes": 4096,
+      "mode": 16832,
+      "symlink_text": null,
+      "observation": "stat/alias only; no binary body read or execution",
+      "files": 25,
+      "logical_bytes_stat_only": 739255
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/libclang_rt.builtins-aarch64-android.a",
+      "exists": true,
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/libclang_rt.builtins-aarch64-android.a",
+      "bytes": 488484,
+      "mode": 33188,
+      "symlink_text": null,
+      "observation": "stat/alias only; no binary body read or execution"
+    }
+  ],
+  "compiler_or_target_executed": false,
+  "binary_artifact_bodies_read": false,
+  "SDK_download": false,
+  "new_output_manifest": {
+    "architecture": "arm64-v8a",
+    "objects": 22,
+    "math_objects": 14,
+    "library": "libwalkthu_basalt_batch_v2.so",
+    "runtime": "libc++_shared.so",
+    "artifact_sha256": null,
+    "runtime_sha256": null,
+    "software_qualified": false,
+    "physical_qualified": false
+  },
+  "next_stage": "After guest cleanup+exclusive lease, source/platform freeze with precompiler closure hashes; then all22fresh source build+staticELF only. No registry mutation."
+}

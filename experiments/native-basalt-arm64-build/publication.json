@@ -1,0 +1,55 @@
+{
+  "schema": "arm64-native-source-only-publication/v1",
+  "compiler_executed": false,
+  "target_executed": false,
+  "source_AST_and_exact_reverse_passed": true,
+  "authored_controls_executed": false,
+  "actual_build_plan_frozen": false,
+  "files": [
+    {
+      "path": "experiments/native-basalt-arm64-build/README.md",
+      "bytes": 6712,
+      "sha256": "c5c4d26d5e31e2fdc8908df347791cdf9d376aaad448293027fc28a59ec3d185"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/THIRD-PARTY-NOTICES.md",
+      "bytes": 993,
+      "sha256": "62037d71310dfe0a276c635bf8fd6f042e5b0f4afe029b63734f56433021f993"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/build.py",
+      "bytes": 9311,
+      "sha256": "31d1f01428175e8499feb7ef16a482c97db643515141dad1b1b2e85f28dd6042"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/derive.py",
+      "bytes": 4943,
+      "sha256": "b28c03300eae42a858bb604f121eae41e2d66507291ed9074734032745b3c794"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/freeze.py",
+      "bytes": 10109,
+      "sha256": "7977616d682677c4019abf281f9b1fe51868820cf3c404aa5bc47f117df25f57"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/inspect.py",
+      "bytes": 5552,
+      "sha256": "c598f5d96e92cf00b6e524587d37b500993baa4df8ef295bdd0c3d222d84c497"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/run.py",
+      "bytes": 13477,
+      "sha256": "b2fa79f8a3db34e192cc0049034f16e6949bf189a9e6dc29a5f41067355e9b30"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/source-port.json",
+      "bytes": 5533,
+      "sha256": "139238c2b73d187b35f0c3cfe6b32e4de7cdfb17e71b2691ac6a6d34b41a0052"
+    },
+    {
+      "path": "experiments/native-basalt-arm64-build/source-proposal.json",
+      "bytes": 16901,
+      "sha256": "2a87e89d5c690c1a3db1d5c9388e1a05aa5a7c59809c289549af61db0a49c364"
+    }
+  ]
+}
