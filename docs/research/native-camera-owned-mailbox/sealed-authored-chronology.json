@@ -1,0 +1,129 @@
+{
+  "schema": "sealed-first-camera-ownership-chronology/v1",
+  "sourceRunStatus": "failed",
+  "relativeAuthoredProducerClockOnly": true,
+  "runtimeRerun": false,
+  "GTRead": false,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "sourceFileSha256": "03233593c9c153c3748eac94d5ef7af15e947597b4219621e9f0316a734d9d12",
+      "firstProcessedImageOrdinal": 5,
+      "firstProcessedCameraOpportunitySlot": 7,
+      "processingMs": 194.0347109999998,
+      "events": [
+        {
+          "event": "camera-cadence-skip",
+          "relativeToFirstProcessedSourceMs": -105.944206,
+          "slot": 6
+        },
+        {
+          "event": "frame-published",
+          "relativeToFirstProcessedSourceMs": 0.0,
+          "slot": 7,
+          "actualProcessedFrame": true
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 93.080797,
+          "slot": 8
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 195.747453,
+          "slot": 9
+        },
+        {
+          "event": "frame-transport-ack",
+          "relativeToFirstProcessedSourceMs": 196.289148,
+          "actualProcessedFrame": true
+        },
+        {
+          "event": "frame-published",
+          "relativeToFirstProcessedSourceMs": 296.987013,
+          "slot": 10,
+          "actualProcessedFrame": false
+        }
+      ],
+      "droppedImagePixels": "not-copied/not-published; no retrospective optical/backend observation fabricated"
+    },
+    {
+      "id": "tracking240-wall",
+      "sourceFileSha256": "842c997f3eb288391c13a4c5990929c6f0284406e5cc706110f77c7912797884",
+      "firstProcessedImageOrdinal": 5,
+      "firstProcessedCameraOpportunitySlot": 8,
+      "processingMs": 279.2990179999997,
+      "events": [
+        {
+          "event": "camera-cadence-skip",
+          "relativeToFirstProcessedSourceMs": -100.511591,
+          "slot": 7
+        },
+        {
+          "event": "frame-published",
+          "relativeToFirstProcessedSourceMs": 0.0,
+          "slot": 8,
+          "actualProcessedFrame": true
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 100.909139,
+          "slot": 9
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 203.036402,
+          "slot": 10
+        },
+        {
+          "event": "frame-transport-ack",
+          "relativeToFirstProcessedSourceMs": 286.389443,
+          "actualProcessedFrame": true
+        },
+        {
+          "event": "frame-published",
+          "relativeToFirstProcessedSourceMs": 300.991638,
+          "slot": 11,
+          "actualProcessedFrame": false
+        }
+      ],
+      "droppedImagePixels": "not-copied/not-published; no retrospective optical/backend observation fabricated"
+    },
+    {
+      "id": "diagnostic160-held450",
+      "sourceFileSha256": "03af753af4c94b2a30b5fd48f362d1c0350d619f3acf29476acd002436ad5468",
+      "firstProcessedImageOrdinal": 5,
+      "firstProcessedCameraOpportunitySlot": 8,
+      "processingMs": 160.24686699999984,
+      "events": [
+        {
+          "event": "camera-cadence-skip",
+          "relativeToFirstProcessedSourceMs": -97.973167,
+          "slot": 7
+        },
+        {
+          "event": "frame-published",
+          "relativeToFirstProcessedSourceMs": 0.0,
+          "slot": 8,
+          "actualProcessedFrame": true
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 102.599472,
+          "slot": 9
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 207.589077,
+          "slot": 10
+        },
+        {
+          "event": "camera-pending-ack-drop",
+          "relativeToFirstProcessedSourceMs": 299.97422,
+          "slot": 11
+        }
+      ],
+      "droppedImagePixels": "not-copied/not-published; no retrospective optical/backend observation fabricated"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "owned-camera-mailbox-source-proposal/v1",
+  "sourceCommit": "4f0f2daa",
+  "state": "source-only-unimported-controls-unrun",
+  "existingRuntimeChanged": false,
+  "actualRunPlanSha256": "ca8ac2143f7fbac33398c953d2f8f6fbf2d494b03ac452ae0d2982adf913f9ea",
+  "actualRunStatus": "failed",
+  "actualRunElapsedS": 9.019174977,
+  "chronologySha256": "52fb403760fef4f28d011cd993a392131f25e1502fccf5d226f7f4800170d1a9",
+  "controlPlanSha256": "b9198c9bb1de05c2296570f267b1e2ac2048493dbf0f5e9e43c1c228c08cb631",
+  "controlsPrepared": 25,
+  "controlsExecuted": false,
+  "nativeFPS": null,
+  "throughputQualification": null,
+  "metricPose": null,
+  "physicalAccuracy": null,
+  "inputPins": [
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+      "bytes": 12346,
+      "sha256": "4a0a0822d5f38aedf856069fa1c6d3f31c599b0b2a28bcafe24f332581014f6a"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.d.mts",
+      "bytes": 2474,
+      "sha256": "4b5b457583143dd6e157ebf70388ffdd1c267746755ef7a00185e402a2d0654f"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs",
+      "bytes": 15127,
+      "sha256": "51388f546f235d3f96b3a60ce8010e19b595c4eb506cd6dff5471868b09b0f09"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 54616,
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40149,
+      "sha256": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11348,
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4"
+    },
+    {
+      "path": "experiments/native-realtime-budget/producer.mjs",
+      "bytes": 5869,
+      "sha256": "4c1acdeebd14978e9a12762d623585ec4efa949fb1e14355bbeb442a3582fa81"
+    },
+    {
+      "path": "experiments/native-realtime-budget/producer-worker.mjs",
+      "bytes": 3041,
+      "sha256": "99f45260de69adeb4a427d925c312b9906685f45d834980d8c51bedc957d1e7b"
+    }
+  ]
+}
