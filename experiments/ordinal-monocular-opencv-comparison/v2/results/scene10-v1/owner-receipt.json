@@ -1,0 +1,214 @@
+{
+  "budgets_s": {
+    "cleanup": 7,
+    "publication": 5,
+    "tail": 3,
+    "work": 105
+  },
+  "expected_plan_sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "ca52bd07fc78d5448644e6c858954494dd0fc921cef1164870eea1ab446c8bac",
+  "inner_receipt": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json",
+  "inner_receipt_sha256": "4fd023df2262c6e0426a545da693326eb183442f5abbbf78e592b6e35e30f81e",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 6.267221634014277,
+      "deadline_s_from_start": 105.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 7.371997028996702,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 10698657792,
+      "forecast": 12846141440,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": null,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038708736,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10698870784,
+      "forecast": 12846354432,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": null,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038708736,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10703896576,
+      "forecast": 12851380224,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038692352,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038692352,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10709454848,
+      "forecast": 12856938496,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038692352,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038692352,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10709442560,
+      "forecast": 12856926208,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038692352,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038692352,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10709417984,
+      "forecast": 12856901632,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038692352,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038692352,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10716573696,
+      "forecast": 12864057344,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038598144,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038598144,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10727866368,
+      "forecast": 12875350016,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038598144,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038598144,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10712911872,
+      "forecast": 12860395520,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038503936,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038503936,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10728771584,
+      "forecast": 12876255232,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038503936,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038503936,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10728796160,
+      "forecast": 12876279808,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038503936,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038503936,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10729627648,
+      "forecast": 12877111296,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1038495744,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1038495744,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10736267264,
+      "forecast": 12883750912,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1036464128,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1036464128,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10720841728,
+      "forecast": 12868325376,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1036075008,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1036206080,
+      "tmp_free": 539324416
+    },
+    {
+      "anon_shmem_kernel": 10700722176,
+      "forecast": 12848205824,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 805306368,
+      "output_free": 1037058048,
+      "own_growth_forecast_bytes": 1342177280,
+      "reserve_basis": "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+      "source_free": 1037058048,
+      "tmp_free": 539324416
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

@@ -1,0 +1,158 @@
+{
+  "schema": "walkthu-v2-eightpoint-fivepoint-scene10-safe-proof/v1",
+  "status": "completed-diagnostics",
+  "source_commit": "6628e02b",
+  "metadata14_proof": "a39c20f2",
+  "plan_sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4",
+  "actual_tool_exit": 0,
+  "Bash_reserved_time_p": "real 8.71\nuser 5.47\nsys 2.85\n",
+  "monotonic_whole_s": 8.717540299025131,
+  "owner_lower_bound_s": 8.595326906011906,
+  "cases": 10,
+  "pairs": 600,
+  "portable_accept": 3,
+  "portable_abstain": 7,
+  "required_positive_cases": 2,
+  "required_abstention_cases": 6,
+  "new_noisy_diagnostic_cases": 2,
+  "all_required_regressions": 0,
+  "reference_relative_pose_returns_not_qualifications": 10,
+  "reference_four_alternatives_retained": 40,
+  "portable_actual_four_support_records_retained": 12,
+  "prediction_seals_before_analytic_truth": true,
+  "no_scale_rotation_fit_or_retune": true,
+  "source_tool_input_guards_held": true,
+  "all_OOM0": true,
+  "owned_groups_absent": true,
+  "CPU1_released": true,
+  "phone_or_physical_or_steady_qualification": false,
+  "raw_pixel_pose_E_matrices_inGit": false,
+  "external_output": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c",
+  "external_inventory": [
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/.gitignore",
+      "bytes": 14,
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/actual-tool-observation.json",
+      "bytes": 3273,
+      "sha256": "2ecefc822a24a41438a97383965f06cc2129e2f02df97d397d06c7bfb72c75b4"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/authored-truth.json",
+      "bytes": 2058,
+      "sha256": "f9dfe1942afa5184228c39127ca749f0969ea22b3d5169e6a8e897d883a3852b"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json",
+      "bytes": 54258,
+      "sha256": "3d8c4e2bba34eb5c446bf04b32538b9a8b1f64c4d387695697939ceb82d6b056"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/input-seal.json",
+      "bytes": 598,
+      "sha256": "801e3f48d3851a08ec6fbcbf2cec887ce8f444b9d312b96aec6dd70f7ace044a"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/inputs.json",
+      "bytes": 53025,
+      "sha256": "db63c3c3b35bafbc9b362b6517bcacc76e4fac6f128c2e4dac29042317ec3110"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/06c6049b",
+      "bytes": 1964,
+      "sha256": "7b91ef5e29f6e787a21afd34e1fae2428b1878a0ec7adaa435419d21fa9f08de"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/5fda3568",
+      "bytes": 4972,
+      "sha256": "6a96f6f56b9e789bd864057c15e7fcb54f5b19c5de2dbd68a76220b143e793c4"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/64eaf820",
+      "bytes": 2220,
+      "sha256": "b8ad03f50d2e8ac1526d5fb17d03d615cd3864faf50c96732c0651a99c85c0f9"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/6bb6d0d2",
+      "bytes": 5828,
+      "sha256": "ead225af707a0c1a536a2d4bf7a7bb24fde22e8fa64115ce7cd6f55e6a969002"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/6d5e47fa",
+      "bytes": 4644,
+      "sha256": "3756d407611fb28d9b5b5a33c214bf31e0d64c130f9edf90e3b5bbe954971a5c"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/785ae3df",
+      "bytes": 2748,
+      "sha256": "ae77c633f296b0ee73a6cbcc0ec153b8f04917d2e3deed690abeb954146a2866"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/node-cache/v22.23.3-x64-fdac5549-1000/d2e5d46b",
+      "bytes": 10404,
+      "sha256": "5cd1aab5389e589919f0bde723308cc9ec150f309b9c48dcea81aa1f303db570"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-results.json",
+      "bytes": 38273,
+      "sha256": "6d46c52f6181b6ac72bc9923f50346e362fa2a70b7b65f0fcafe8195bd1320b6"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-seal.json",
+      "bytes": 338,
+      "sha256": "24c3341c7717234bbc1320a185ce5f3c777cc4bf9ab03ee9757bc2c3bb72f469"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv.log",
+      "bytes": 29,
+      "sha256": "c227262fc32385e4c6796eb2e710c908ada79a621394374f84632fd3e3e14827"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/outer-one-shot.claim",
+      "bytes": 6,
+      "sha256": "f371121a2eaf1530434e679ba19d405c46fafcfc3880c75c224309a526a671f0"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/inner.log",
+      "bytes": 248,
+      "sha256": "ca52bd07fc78d5448644e6c858954494dd0fc921cef1164870eea1ab446c8bac"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json",
+      "bytes": 6909,
+      "sha256": "e00e0577695597de9e1b4feb2015da852a61f59db3ebdfbd429b27185de582a2"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-results.json",
+      "bytes": 51569,
+      "sha256": "df22e64f6786ac9ba1957840e7a3e3d8090e32ed36d6917e7a7b16069b8583da"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-seal.json",
+      "bytes": 198,
+      "sha256": "b769a7ba86c9a73d140071fb6407d74fd329e45be1124e152d774c327503a30b"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable.log",
+      "bytes": 132,
+      "sha256": "2185c388602cc270d2b2becefc7f3828859510e9bec8e64e37e58c5fcb7fef08"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/score.log",
+      "bytes": 118,
+      "sha256": "6aa9064f9de038c7d75f8622362c15c17d25f81100809e40e936717c60b347ed"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/seal-inputs.log",
+      "bytes": 141,
+      "sha256": "cb89ad6bef2248adf7fb9a508ad5918e20a01d62a689b8b3355c8fad4d769721"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json",
+      "bytes": 2590,
+      "sha256": "4fd023df2262c6e0426a545da693326eb183442f5abbbf78e592b6e35e30f81e"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-scene-v2-ten-case-external-tool-observation/v1",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "125",
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/run.py",
+    "--execute",
+    "--plan-sha256",
+    "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4",
+    "--controls-admission",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/prerequisites.json",
+    "--controls-admission-sha256",
+    "fb292693d4882ce31c9cc779e7a5460a15d9ad531827ca9ba24596c225026483",
+    "--other-growth-bytes",
+    "805306368",
+    "--reserve-basis",
+    "PageUI512MiB; jointsource256MiB; own1280MiB; total2048MiB",
+    "--output",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c"
+  ],
+  "output": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c",
+  "actual_tool_exit": 0,
+  "monotonic_whole_s": 8.717540299025131,
+  "Bash_reserved_time_p": "real 8.71\nuser 5.47\nsys 2.85\n",
+  "stdout": "{\"actual_inner_exit\": 0, \"error\": null, \"final_owned\": [], \"job_cleanup\": {\"initial\": [], \"remaining\": []}, \"phase_observations\": {\"publication\": {\"actual_child_exit\": 0, \"completion_observed_s_from_start\": 7.474746941996273, \"deadline_s_from_start\": 12.37230193099822, \"within_declared_phase\": true}, \"work\": {\"actual_child_exit\": 0, \"completion_observed_s_from_start\": 6.267221634014277, \"deadline_s_from_start\": 105.0, \"within_declared_phase\": true}}, \"postpublication_wall_s_lower_bound\": 8.595326906011906, \"publication\": {\"inner_receipt_verified\": true, \"job_passed\": true, \"receipt\": \"/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json\", \"sha256\": \"e00e0577695597de9e1b4feb2015da852a61f59db3ebdfbd429b27185de582a2\"}, \"publication_cleanup\": {\"initial\": [], \"remaining\": []}, \"publisher_exit\": 0, \"receipt_terminal_and_actual_exit_all_required\": true, \"status\": \"passed\", \"whole_cap_s\": 120}\n",
+  "known_live_owned_identities": [
+    {
+      "pid": 480858,
+      "ppid": 480857,
+      "group": 480858,
+      "start_ticks": 19304563
+    },
+    {
+      "pid": 480859,
+      "ppid": 480858,
+      "group": 480859,
+      "start_ticks": 19304564
+    },
+    {
+      "pid": 480860,
+      "ppid": 480859,
+      "group": 480859,
+      "start_ticks": 19304564
+    }
+  ],
+  "known_identity_post_absence": {
+    "480858": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    },
+    "480859": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    },
+    "480860": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    }
+  },
+  "actual_group_post_absence": {
+    "480858": true,
+    "480859": true
+  },
+  "final3OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "plan_sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4"
+}
