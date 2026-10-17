@@ -38,7 +38,7 @@ export function createMonotonicFeatureLineage(options) {
   const maxFrames = integer(o.maxFrames ?? 4096, 1, 1000000);
   const maxId = integer(o.maxId ?? Number.MAX_SAFE_INTEGER, 0, Number.MAX_SAFE_INTEGER);
   let state = 'open', why = null, acceptedFrames = 0, lastSequence = 0, mintHighWater = -1;
-  let alive = new Set();
+  let alive = new Set(), accepting = false;
   function snapshot() {
     return Object.freeze({ policy: LINEAGE_POLICY, contract: LINEAGE_CONTRACT, status: state,
       reason: why, scopeKey, acceptedFrames, lastSequence, mintHighWater,
@@ -53,6 +53,8 @@ export function createMonotonicFeatureLineage(options) {
   return Object.freeze({
     accept(value) {
       if (state !== 'open') return snapshot();
+      if (accepting) return fail('reentrant-accept');
+      accepting = true;
       try {
         const f = data(value, ['scopeKey', 'sequence', 'ids']);
         if (f.scopeKey !== scopeKey) throw Error('scope-conflict');
@@ -70,11 +72,15 @@ export function createMonotonicFeatureLineage(options) {
           if (!alive.has(id) && id <= mintHighWater) throw Error('retired-or-late-old-id');
           current.add(id); high = Math.max(high, id);
         }
+        // Even a hostile Proxy cannot close/fail/reenter during reads and then commit.
+        if (state !== 'open') return snapshot();
         // All checks precede commit; caller mutation cannot affect this private Set.
         alive = current; mintHighWater = high; lastSequence = next; acceptedFrames++;
         return Object.freeze({ ...snapshot(), status: 'accepted' });
       } catch (error) {
         return fail(error instanceof Error ? reason(error.message, 'invalid-frame') : 'invalid-frame');
+      } finally {
+        accepting = false;
       }
     },
     fail,

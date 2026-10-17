@@ -1,23 +1,23 @@
 {
   "schema": "walkthu-monotonic-lineage-source-plan/v1",
-  "status": "SOURCE-ONLY-24-CONTROLS-UNRUN",
+  "status": "SOURCE-ONLY-26-CONTROLS-UNRUN",
   "policy": "walkthu-bounded-monotonic-feature-lineage/v1",
   "contract": "monotonic-mint/v1",
   "sourcePins": [
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/lineage.mjs",
-      "bytes": 4757,
-      "sha256": "78ec2476448a966becca6a285e4a380a2c703cee715bc3ddb389ceadfecc97d9"
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/lineage.test.mjs",
-      "bytes": 6744,
-      "sha256": "5990eeb0ce55b748fc0eed69cb8f5b40d939d09f848346fc91f1000610dfa2b0"
+      "bytes": 7555,
+      "sha256": "f0970ed019448c4d813ce70812e228e391fbd424b95ee2b2d65855bbf1d80475"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/README.md",
-      "bytes": 3572,
-      "sha256": "6eaff73fe781e684882732c77b2217cb68e14f0dc6ee650a6808235678b60425"
+      "bytes": 3628,
+      "sha256": "8ca81e00ffc5564dac247ef1f357c88347e1363d306444a1b7c7a1e8442f5187"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/LICENSE",
@@ -44,7 +44,7 @@
     "Actual chronological frame/model/receipt/currentowner validation is caller responsibility"
   ],
   "prospectiveControls": {
-    "tests": 24,
+    "tests": 26,
     "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
     "argv": [
       "--test",
@@ -57,5 +57,6 @@
     "output_MiB": 4,
     "executionAuthorized": false
   },
-  "numericOrSensorInputs": false
+  "numericOrSensorInputs": false,
+  "previous_source_only_commit": "a0cb56f9"
 }

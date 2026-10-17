@@ -94,3 +94,16 @@ test('bounded memory keeps only alive IDs across4096 churn frames, without a ret
   const r = l.snapshot(); assert.equal(r.aliveCount, 2); assert.equal(r.mintHighWater, 8193); assert.equal(r.acceptedFrames, 4096);
   assert.equal('retiredIds' in r, false); assert.equal(r.acquisitionProvenance, 'unknown'); assert.equal(r.allocatorAttested, false);
 });
+test('lifecycle retirement during a proxy read cannot commit a frame afterward', () => {
+  const l = make(); const p = new Proxy({ scopeKey: 'owner:model', sequence: 1, ids: [0] }, {
+    ownKeys(target) { l.close('proxy-close'); return Reflect.ownKeys(target); },
+  });
+  assert.equal(l.accept(p).status, 'closed'); assert.equal(l.snapshot().acceptedFrames, 0);
+});
+test('reentrant accept during a proxy read is terminal and neither tail commits', () => {
+  const l = make(); const p = new Proxy({ scopeKey: 'owner:model', sequence: 1, ids: [0] }, {
+    ownKeys(target) { accept(l, 1, [100]); return Reflect.ownKeys(target); },
+  });
+  const r = l.accept(p); assert.equal(r.status, 'lost'); assert.equal(r.reason, 'reentrant-accept');
+  assert.equal(r.acceptedFrames, 0); assert.equal(r.mintHighWater, -1);
+});
