@@ -1,0 +1,227 @@
+{
+  "schema": "partial-policy-authored-controls/v1",
+  "status": "passed",
+  "self": {
+    "pid": 18279,
+    "start": "232355",
+    "pgid": 18277,
+    "rss": 11010048
+  },
+  "plan_sha256": "8eb905cad7ce207a09fd07acb45161d21afe4bf7baf12e8b7a4451ffe5785458",
+  "out": "/tmp/partial-controls-bae61d3f-936a-4706-9b3a-73cbb6dd84ca",
+  "initial": {
+    "conservative": 7405481984,
+    "ceiling": 16106127360,
+    "tmp_free": 4262895616,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_post_final_held": true,
+  "exact_named_source_derivation": true,
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/profile80/profile.test.mjs"
+  ],
+  "exit": 0,
+  "tests": 5,
+  "pass": 5,
+  "source_post_held": true,
+  "remaining_owned": [],
+  "source_final_held": true,
+  "known": [
+    {
+      "pid": 18316,
+      "start": "232381",
+      "pgid": 18316,
+      "rss": 0
+    },
+    {
+      "pid": 18322,
+      "start": "232395",
+      "pgid": 18316,
+      "rss": 136966144
+    }
+  ],
+  "samples": [
+    {
+      "t": 0.20071952399985094,
+      "owned_rss": 14790656,
+      "conservative": 7399202816,
+      "ceiling": 16106127360,
+      "tmp_free": 4262830080,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.31000759200014727,
+      "owned_rss": 64090112,
+      "conservative": 7408484352,
+      "ceiling": 16106127360,
+      "tmp_free": 4262830080,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.42552334699985295,
+      "owned_rss": 115585024,
+      "conservative": 7417724928,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.5351950979998037,
+      "owned_rss": 129478656,
+      "conservative": 7423598592,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.6485143740001149,
+      "owned_rss": 144814080,
+      "conservative": 7439826944,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.7566290099998696,
+      "owned_rss": 155217920,
+      "conservative": 7450120192,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.867681975999858,
+      "owned_rss": 160034816,
+      "conservative": 7455436800,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.9797041739998349,
+      "owned_rss": 166469632,
+      "conservative": 7461691392,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.0872706360000848,
+      "owned_rss": 176463872,
+      "conservative": 7471812608,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.2039122589999351,
+      "owned_rss": 178651136,
+      "conservative": 7473881088,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.319686744000137,
+      "owned_rss": 180862976,
+      "conservative": 7476240384,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.4283861829999296,
+      "owned_rss": 186109952,
+      "conservative": 7481528320,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.5405305200001749,
+      "owned_rss": 198995968,
+      "conservative": 7494955008,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.6496282819998669,
+      "owned_rss": 200450048,
+      "conservative": 7496515584,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.7609621709998464,
+      "owned_rss": 201973760,
+      "conservative": 7498022912,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.8759925379999913,
+      "owned_rss": 11870208,
+      "conservative": 7399997440,
+      "ceiling": 16106127360,
+      "tmp_free": 4262825984,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "owned_peak_rss": 201973760,
+  "final": {
+    "conservative": 7291469824,
+    "ceiling": 16106127360,
+    "tmp_free": 4262825984,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "elapsed_s": 2.24260134799988,
+  "error": null,
+  "resource_scope": "best-effort sampled Python+owned groups; hashing scope sampled only at boundaries; OS/stdlib DSO closure and outer-shell PID epoch unknown",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

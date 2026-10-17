@@ -1,0 +1,41 @@
+TAP version 13
+# Subtest: separate80 declaration accepts only null/80, initial seeds unchanged and no policy camouflage
+ok 1 - separate80 declaration accepts only null/80, initial seeds unchanged and no policy camouflage
+  ---
+  duration_ms: 281.010985
+  type: 'test'
+  ...
+# Subtest: authored occlusion preserves≥24 old IDs from explicit80 pool without lowering per-track gates
+ok 2 - authored occlusion preserves≥24 old IDs from explicit80 pool without lowering per-track gates
+  ---
+  duration_ms: 517.695363
+  type: 'test'
+  ...
+# Subtest: 80 policy keeps frozen, blank and time discontinuity unknown states
+ok 3 - 80 policy keeps frozen, blank and time discontinuity unknown states
+  ---
+  duration_ms: 302.639731
+  type: 'test'
+  ...
+# Subtest: same unrelated noise10 false candidates are rejected by unchanged geometry
+ok 4 - same unrelated noise10 false candidates are rejected by unchanged geometry
+  ---
+  duration_ms: 171.413943
+  type: 'test'
+  ...
+# {"noiseCandidates":10,"geometryAccepted":false,"geometryReason":"insufficient-common-features"}
+# Subtest: actual80 adapter/port/binding retains partial24/80 and refuses old60 policy
+ok 5 - actual80 adapter/port/binding retains partial24/80 and refuses old60 policy
+  ---
+  duration_ms: 6.650144
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1566.181953
