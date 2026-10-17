@@ -1,0 +1,93 @@
+{
+  "schema": "walkthu-capture-worker-independent-proof/v1",
+  "status": "passed",
+  "implementationCommit": "d2e0afc6",
+  "programSha256": "763cbe9632cf6afa9434c69770c30b1ab4cee956362967e678c31406c263c88e",
+  "programBytes": 128465,
+  "planSha256": "9370cb67b4ad33e56e0cd0b520b25843c9a39f376bc390b9c2974a545275a31a",
+  "externalPlan": "/tmp/walkthu-capture-realms-final-plan.json",
+  "externalOutput": "/tmp/walkthu-capture-worker-realms-b04c20d2-152c-49eb-84bc-126fb81e3f96",
+  "externalReceiptSha256": "fb995fc6ce42d5e3fcfef0a2a53fc0c45e8a842fe1c36a27f3a2a514c1e29dd0",
+  "timingSha256": "7a2c12446576df9b43e7c0af126bd421a5b2c14c4df921aa1831c4a63edadaab",
+  "actualToolExit": 0,
+  "actualSupervisorExit": 0,
+  "independentStaleControlExit": 0,
+  "elapsedSeconds": 26.523944293000113,
+  "inputSourceToolPins": 69,
+  "sourcePrePostHeld": true,
+  "authoredControlSha256": "99cf3faec3db03131df5bb1a762a6dd0b9d5e9df51e263f584e63f4dcc78c52f",
+  "knownInnerEpochs": {
+    "26056": {
+      "start": "389802",
+      "parent": 26055,
+      "group": 26056,
+      "state": "S",
+      "rss": 52887552
+    },
+    "26062": {
+      "start": "389813",
+      "parent": 26056,
+      "group": 26056,
+      "state": "R",
+      "rss": 73138176
+    },
+    "26096": {
+      "start": "389917",
+      "parent": 26055,
+      "group": 26096,
+      "state": "R",
+      "rss": 121860096
+    }
+  },
+  "innerEpochsAbsent": {
+    "26056": true,
+    "26062": true,
+    "26096": true
+  },
+  "innerGroupsAbsent": {
+    "26056": true,
+    "26096": true
+  },
+  "remainingInnerProcesses": {},
+  "outerWrapperPIDAndEpoch": "not independently captured; UNKNOWN",
+  "samples": 94,
+  "maximumSampleGapSeconds": 0.7586265590002768,
+  "peakSampledOwnRssBytes": 246124544,
+  "peakConservativeCgroupBytes": 6439788544,
+  "minimumFreeTmpBytes": 4112138240,
+  "minimumFreeWorkspaceBytes": 540160000,
+  "oomEvents": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "originalJournalSha256": {
+    "nominal": "96aca40faa68ffa05857c7e4e277532d5d8d196dc86765abac62fc80fbde3faf",
+    "prefix": "ab794c647d0a116acec831b56d030456e6139b6035c5d65fcebc6eda7e1b02c8",
+    "empty": "964b051d62cdb77cabb54416052d12d1d4bba6ee54e4f777bea5254903060395",
+    "frozen": "912e49294e80c0d597545ba3b828372887496b668353d2016602d877e4f47c27"
+  },
+  "actualIndependentControlStdoutSha256": "5e945e349208ee8eae64ec9827ac752aa1d7fcdc9668126f78defff87ceea860",
+  "actualIndependentControlStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "bounds": {
+    "CPU": [
+      1
+    ],
+    "wholeSeconds": 180,
+    "sampledOwnRssBytes": 1073741824,
+    "otherGrowthBytes": 3221225472,
+    "separateReserveBytes": 1073741824
+  },
+  "limits": [
+    "Node22 worker_threads and directVM execute exact same generated IIFE; no actual Expo Go/WebView/native/component/device execution.",
+    "Canonical305 sealed public feature rows via separately named research label adapter; original source/frame/clock/calibration sidecars retained external unchanged.",
+    "No partial-observed promotion, new feature points, GT alignment, capture timestamps or synthetic measured Expo clock. Existing authored receipt metadata is validation data only.",
+    "Actual parent heartbeat is a Node event-loop responsiveness proxy, not phone UI, React recording-control or hardware performance.",
+    "Thread-phase process.cpuUsage is process-wide including worker thread; it is not parent-only CPU attribution.",
+    "Extra4 authored positive reads use the pre-existing60-point scene/receipt fixture and actual consumer PnP; no measured acquisition claim.",
+    "No host-current-freshness qualification from public workload: actual host freshness rejection is checked separately.",
+    "RSS/process/resource sampling is best effort; a transient peak between samples remains unknown.",
+    "This run does not reproduce the separate partial-support three-pose estimator workload or its prior2.53s maximum.",
+    "Exact source/tool/input plan contains original public calibration and remains external; only safe hashes/counts/timings are committed."
+  ]
+}

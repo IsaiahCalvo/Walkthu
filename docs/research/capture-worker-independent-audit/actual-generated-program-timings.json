@@ -1,0 +1,254 @@
+{
+  "schema": "walkthu-generated-worker-real305-heartbeat/v1",
+  "status": "passed",
+  "programSha256": "763cbe9632cf6afa9434c69770c30b1ab4cee956362967e678c31406c263c88e",
+  "alteredFields": [
+    "localPort.protocol",
+    "localPort.epoch",
+    "localPort.imageFrameId",
+    "localPort.pixelTransformId",
+    "localPort.receiptClock.epoch",
+    "model.protocol/declaration/source-authority labels",
+    "new research owner/channel/generation/source-scope envelope"
+  ],
+  "originalNumericFeaturePayloadAndReceiptValuesPreserved": true,
+  "all305ThreadDirectNormalizedResultsEqual": true,
+  "fresh101PrefixEqual": true,
+  "phases": [
+    {
+      "mode": "thread",
+      "cases": [
+        {
+          "case": "nominal",
+          "reads": 201,
+          "gauges": 0,
+          "states": {
+            "waiting": 199,
+            "retired": 2
+          }
+        },
+        {
+          "case": "prefix",
+          "reads": 101,
+          "gauges": 0,
+          "states": {
+            "waiting": 101
+          }
+        },
+        {
+          "case": "empty",
+          "reads": 1,
+          "gauges": 0,
+          "states": {
+            "waiting": 1
+          }
+        },
+        {
+          "case": "frozen",
+          "reads": 2,
+          "gauges": 0,
+          "states": {
+            "waiting": 2
+          }
+        },
+        {
+          "case": "authored-positive",
+          "reads": 4,
+          "gauges": 1,
+          "states": {
+            "waiting": 3,
+            "tracking": 1
+          }
+        }
+      ],
+      "readCount": 309,
+      "publicReadCount": 305,
+      "originalPayloadHashSequenceSha256": "24c9a28562c680bb6a505bdd8c619bb55d3cd7192a32c339839cc4bbcb86ce87",
+      "normalizedOutputSequenceSha256": "c39de0f9e94951fa1801016f5cdff44cf3d8d34f7cfa2086e22bd8c0ec8c25a8",
+      "heartbeat": {
+        "targetIntervalMs": 10,
+        "gapsMs": {
+          "n": 354,
+          "min": 0.6159579999998641,
+          "p50": 10.19277000000011,
+          "p95": 14.866367000000082,
+          "p99": 21.223365999999942,
+          "max": 24.69615399999998,
+          "over16_67Ms": 9,
+          "over50Ms": 0,
+          "over125Ms": 0
+        },
+        "callbacksWhileReadPending": 340
+      },
+      "latencies": {
+        "roundTripWallMs": {
+          "n": 309,
+          "min": 0.1716870000000199,
+          "p50": 3.4869260000000395,
+          "p95": 55.821358000000146,
+          "p99": 107.23491200000012,
+          "max": 124.9864749999997,
+          "over16_67Ms": 42,
+          "over50Ms": 19,
+          "over125Ms": 0
+        },
+        "processCpuUserMs": {
+          "n": 309,
+          "min": 0.024,
+          "p50": 3.332,
+          "p95": 51.724,
+          "p99": 101.153,
+          "max": 120.965,
+          "over16_67Ms": 39,
+          "over50Ms": 18,
+          "over125Ms": 0
+        },
+        "processCpuSystemMs": {
+          "n": 309,
+          "min": 0,
+          "p50": 0,
+          "p95": 1.546,
+          "p99": 4.156,
+          "max": 6.67,
+          "over16_67Ms": 0,
+          "over50Ms": 0,
+          "over125Ms": 0
+        },
+        "actualWorkerProcessingMs": {
+          "n": 309,
+          "min": 0.0010179999999309075,
+          "p50": 2.583548999999948,
+          "p95": 55.3490069999998,
+          "p99": 106.63465399999995,
+          "max": 124.28827699999965,
+          "over16_67Ms": 38,
+          "over50Ms": 18,
+          "over125Ms": 0
+        }
+      },
+      "elapsedMs": 3883.005278
+    },
+    {
+      "mode": "direct",
+      "cases": [
+        {
+          "case": "nominal",
+          "reads": 201,
+          "gauges": 0,
+          "states": {
+            "waiting": 199,
+            "retired": 2
+          }
+        },
+        {
+          "case": "prefix",
+          "reads": 101,
+          "gauges": 0,
+          "states": {
+            "waiting": 101
+          }
+        },
+        {
+          "case": "empty",
+          "reads": 1,
+          "gauges": 0,
+          "states": {
+            "waiting": 1
+          }
+        },
+        {
+          "case": "frozen",
+          "reads": 2,
+          "gauges": 0,
+          "states": {
+            "waiting": 2
+          }
+        },
+        {
+          "case": "authored-positive",
+          "reads": 4,
+          "gauges": 1,
+          "states": {
+            "waiting": 3,
+            "tracking": 1
+          }
+        }
+      ],
+      "readCount": 309,
+      "publicReadCount": 305,
+      "originalPayloadHashSequenceSha256": "24c9a28562c680bb6a505bdd8c619bb55d3cd7192a32c339839cc4bbcb86ce87",
+      "normalizedOutputSequenceSha256": "c39de0f9e94951fa1801016f5cdff44cf3d8d34f7cfa2086e22bd8c0ec8c25a8",
+      "heartbeat": {
+        "targetIntervalMs": 10,
+        "gapsMs": {
+          "n": 198,
+          "min": 9.373343999999634,
+          "p50": 14.472157000000152,
+          "p95": 482.6623419999996,
+          "p99": 812.3902769999986,
+          "max": 832.391329,
+          "over16_67Ms": 78,
+          "over50Ms": 36,
+          "over125Ms": 36
+        },
+        "callbacksWhileReadPending": 0
+      },
+      "latencies": {
+        "roundTripWallMs": {
+          "n": 309,
+          "min": 0.0680449999999837,
+          "p50": 6.485695000000305,
+          "p95": 453.46353799999997,
+          "p99": 739.8664480000007,
+          "max": 831.0329979999988,
+          "over16_67Ms": 55,
+          "over50Ms": 36,
+          "over125Ms": 36
+        },
+        "processCpuUserMs": {
+          "n": 309,
+          "min": 0.066,
+          "p50": 6.415,
+          "p95": 422.562,
+          "p99": 604.52,
+          "max": 762.737,
+          "over16_67Ms": 51,
+          "over50Ms": 36,
+          "over125Ms": 36
+        },
+        "processCpuSystemMs": {
+          "n": 309,
+          "min": 0,
+          "p50": 0,
+          "p95": 1.013,
+          "p99": 4.168,
+          "max": 6.378,
+          "over16_67Ms": 0,
+          "over50Ms": 0,
+          "over125Ms": 0
+        },
+        "actualWorkerProcessingMs": {
+          "n": 309,
+          "min": 0.0012449999994714744,
+          "p50": 5.598146999999699,
+          "p95": 451.4208099999996,
+          "p99": 738.2342759999992,
+          "max": 830.1774130000013,
+          "over16_67Ms": 48,
+          "over50Ms": 36,
+          "over125Ms": 36
+        }
+      },
+      "elapsedMs": 19164.869333000002
+    }
+  ],
+  "limits": [
+    "Node22 worker_threads and directVM execute exact same generated IIFE; no actual Expo Go/WebView/native/component/device execution.",
+    "Canonical305 sealed public feature rows via separately named research label adapter; original source/frame/clock/calibration sidecars retained external unchanged.",
+    "No partial-observed promotion, new feature points, GT alignment, capture timestamps or synthetic measured Expo clock. Existing authored receipt metadata is validation data only.",
+    "Actual parent heartbeat is a Node event-loop responsiveness proxy, not phone UI, React recording-control or hardware performance.",
+    "Thread-phase process.cpuUsage is process-wide including worker thread; it is not parent-only CPU attribution.",
+    "Extra4 authored positive reads use the pre-existing60-point scene/receipt fixture and actual consumer PnP; no measured acquisition claim.",
+    "No host-current-freshness qualification from public workload: actual host freshness rejection is checked separately."
+  ]
+}
