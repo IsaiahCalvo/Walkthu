@@ -1,0 +1,33 @@
+✔ slot7 active stays paired while8/9 are replaced by10; all50 opportunities remain the declared denominator (24.828634ms)
+✔ owns immutable packet and canonical pixels before publication ACK, without changing raw diagnostics (2.763172ms)
+✔ at most two images retained through50 genuine owned offers; all overwritten packets were journaled beforeACK (22.287918ms)
+✔ serializes real ACK promises without retaining replaced images or acknowledging a different token (4.725279ms)
+✔ fails unpublished overlap rather than keeping an unbounded ACK queue (1.622313ms)
+✔ validates foreign-owner before it could overwrite a pending packet (2.009683ms)
+✔ validates foreign-profile before it could overwrite a pending packet (4.37243ms)
+✔ validates foreign-session before it could overwrite a pending packet (3.484948ms)
+✔ validates geometry before it could overwrite a pending packet (4.046215ms)
+✔ validates source-rollback before it could overwrite a pending packet (6.88695ms)
+✔ validates receipt-rollback before it could overwrite a pending packet (4.572014ms)
+✔ validates token-reuse before it could overwrite a pending packet (2.428308ms)
+✔ bad canonical pixels/getters/borrowed-array envelopes fail before ACK and never invoke a getter (0.79898ms)
+✔ ACK rejection synchronously withdraws and disposes active+pending; its late fulfilled result cannot publish (5.371765ms)
+✔ ACK exception and truthy nonboolean response both fail closed (2.748104ms)
+✔ stop before ACK or while active invalidates generation before asynchronous owners settle (2.290593ms)
+✔ stale source-owned currentness suppresses queued start and late completion without owner reuse (1.936025ms)
+✔ processing failure cannot fall back to the pending packet or reuse a retired world (2.707756ms)
+✔ actual unchanged generic raw128 synchronizer retirement propagates while camera ownership was released early (20.95446ms)
+✔ never substitutes a new source timestamp to evade a downstream250ms source gap (4.243127ms)
+✔ journal rejection/stop cannot release the native packet or resume processing (2.471623ms)
+✔ real disposal rejection remains an explicit failed retirement reason (0.236363ms)
+✔ three32-record ordered batches survive one held frame and drain exactly on the next≤250ms frame (58.423553ms)
+✔ raw128 remains a hard no-drop bound and leaves derived-grid64 unchanged (5.334052ms)
+✔ a65-point derived transaction is still rejected even though its67 raw records fit128 (5.165157ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 456.209992
