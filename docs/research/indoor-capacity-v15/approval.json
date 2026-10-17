@@ -1,0 +1,149 @@
+{
+  "approval_basis": "Root explicitly approves ONLY these3 conditional on fresh685protected-root+1696candidate duplicate hashes/ref/ignored-status unchanged and approval published BEFORE mutation. All seven lane CLEARs retained. Root future nativev2/ownerAPI/Metro/minimal smoke/guest/wholegate have no use for these exact source paths; source factories bind protected root/external paths.",
+  "candidate_duplicate_count": 1696,
+  "executor_source_sha256": "678e23f4f6310711897ca0cf144e0c03be8c4a7e2b781950b9cc707b362fa6d5",
+  "expected_candidates": [
+    {
+      "conditional_root_approval": true,
+      "directory_allocated_bytes": 2400256,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-go-camera-clock-contract",
+        "47298180bea79541a90aa2baa990c28690c3da89"
+      ],
+      "expected_head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-go-camera-clock-contract",
+        "research/go-camera-clock-contract"
+      ],
+      "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-go-camera-clock-contract"
+      ],
+      "retained_ref": "refs/heads/research/go-camera-clock-contract",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "source_proposal_was_unapproved": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 205905920
+    },
+    {
+      "conditional_root_approval": true,
+      "directory_allocated_bytes": 1794048,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-overlay-diagnosis",
+        "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f"
+      ],
+      "expected_head": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-overlay-diagnosis",
+        "docs/overlay-failure-diagnosis"
+      ],
+      "path": "/workspace/scratch/indoor-overlay-diagnosis",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-overlay-diagnosis"
+      ],
+      "retained_ref": "refs/heads/docs/overlay-failure-diagnosis",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "source_proposal_was_unapproved": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 164343808
+    },
+    {
+      "conditional_root_approval": true,
+      "directory_allocated_bytes": 2768896,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-solver-health-score",
+        "b2bf33277fd2e15045a0f345c3fc83b92da8c878"
+      ],
+      "expected_head": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-solver-health-score",
+        "experiments/basalt-solver-health-score"
+      ],
+      "path": "/workspace/scratch/indoor-solver-health-score",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-solver-health-score"
+      ],
+      "retained_ref": "refs/heads/experiments/basalt-solver-health-score",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "source_proposal_was_unapproved": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 221040640
+    }
+  ],
+  "force_prune_branch_cache_raw_deletion_allowed": false,
+  "fresh_check_sha256": "7d4537f9ffecb21b792cc4cddf46f16dda0e9dcd0ad1e2b10bc51bfdd9cea641",
+  "fresh_checker_sha256": "c1e6edda65b4e0e19cff89b8ea2dfdd03e47c3288d172a066454c53031c753a4",
+  "known_unreadable_uid0_pids_accepted": [
+    221,
+    274
+  ],
+  "mutation_not_executed": true,
+  "only_normal_git_worktree_remove": true,
+  "owner_clearances_final_sha256": "a64947f4cd58982a461793a9e7bd4c5663336f0540a879737cbeff597086aff5",
+  "protected_alias_count": 88,
+  "protected_root_count": 685,
+  "published_state": "source-prepared approval; root will pick/push then send exact mutation authorization. This JSON does not pretend its own future push has already happened.",
+  "root_known_unreadable_scope_decision": "UID0 infrastructure221/274 remains UNKNOWN, not proven clear. Given no readable candidate process/alias/source references and lane CLEAR, root accepts the known limitation for normal clean Git removal.",
+  "root_requires_publish_before_mutation": true,
+  "schema": "walkthu-capacity-v15-three-normal-removals-approval-v1",
+  "selected_paths": [
+    "/workspace/scratch/indoor-go-camera-clock-contract",
+    "/workspace/scratch/indoor-overlay-diagnosis",
+    "/workspace/scratch/indoor-solver-health-score"
+  ],
+  "status": "approved-exact-three-normal-retirements"
+}

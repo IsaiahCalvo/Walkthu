@@ -1,0 +1,32 @@
+{
+  "artifacts": [
+    {
+      "bytes": 10603,
+      "path": "docs/research/indoor-capacity-v15/fresh_three.py",
+      "sha256": "c1e6edda65b4e0e19cff89b8ea2dfdd03e47c3288d172a066454c53031c753a4"
+    },
+    {
+      "bytes": 1068762,
+      "path": "docs/research/indoor-capacity-v15/fresh-three-check.json",
+      "sha256": "7d4537f9ffecb21b792cc4cddf46f16dda0e9dcd0ad1e2b10bc51bfdd9cea641"
+    },
+    {
+      "bytes": 10931,
+      "path": "docs/research/indoor-capacity-v15/retire_three.py",
+      "sha256": "678e23f4f6310711897ca0cf144e0c03be8c4a7e2b781950b9cc707b362fa6d5"
+    },
+    {
+      "bytes": 6145,
+      "path": "docs/research/indoor-capacity-v15/approval.json",
+      "sha256": "8b1e39375c89dd1db6ad704cb742aff57c431118faed38e49c5209aff952532d"
+    },
+    {
+      "bytes": 3022,
+      "path": "docs/research/indoor-capacity-v15/FRESH-THREE.md",
+      "sha256": "797fc105c5e61c43ec58e07fb57c22e9942a5ec904a67f0e18a50950d15a278b"
+    }
+  ],
+  "excludes_self": true,
+  "schema": "walkthu-capacity-v15-fresh-three-publication-v1",
+  "status": "fresh-evidence-and-conditional-approval-source-only-no-removal"
+}
