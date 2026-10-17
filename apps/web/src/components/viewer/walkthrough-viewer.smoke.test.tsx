@@ -539,7 +539,7 @@ describe("Walkthrough viewer smoke", () => {
       pending.forEach(callback => callback(16));
     });
     expect(focus).toHaveAttribute("data-arrived", "false");
-    fireEvent.click(rail.getByRole("button", { name: "2 Sheet 2" }));
+    fireEvent.click(rail.getByRole("button", { name: /\bSheet 2\b/ }));
     const nextFocus = pageLinkOverlay().getByRole("region", { name: "Link pages around Page 2" });
     // This state controls CSS visibility and pointer access, not just whether buttons exist.
     expect(nextFocus).toHaveAttribute("data-arrived", "true");

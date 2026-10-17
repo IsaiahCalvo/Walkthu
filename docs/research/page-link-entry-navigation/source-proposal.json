@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-page-link-entry-navigation-source-proposal/v1",
+  "status": "SOURCE-ONLY-UNRUN",
+  "root_base": "2866c8166d13adda6122cd27cb1b4ce4d4f7718c",
+  "exact_claimed_app_files": {
+    "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx": {
+      "bytes": 6992,
+      "sha256": "ff0a50e63d66d8d0f73240847017823ca48c1cf3c128b534e98037f79fc20b1f"
+    },
+    "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": {
+      "bytes": 22335,
+      "sha256": "38be1a03b757392cd5d6eeaf477e24522adf71eead6d19af2b9eb8b6f9b23b40"
+    }
+  },
+  "ROOT_modified": false,
+  "product_deadlines_changed": false,
+  "test_name": "keeps link controls available when the sheet rail interrupts entry animation",
+  "future_test_case_cap_ms": 10000,
+  "browser_or_Node_executed": false,
+  "actual_RED_or_GREEN_results": null,
+  "no_physical_pose_or_registration_authority_change": true
+}

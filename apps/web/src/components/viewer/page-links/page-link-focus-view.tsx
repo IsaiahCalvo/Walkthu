@@ -24,7 +24,9 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [side, setSide] = useState<PageSide | null>(null);
   const [notice, setNotice] = useState("");
-  const [arrived, setArrived] = useState(!entryPageRect);
+  const [entryArrived, setEntryArrived] = useState(!entryPageRect);
+  // Rail navigation cancels entry animation; its new page has no entry rectangle to await.
+  const arrived = !entryPageRect || entryArrived;
   const readonly = useIsReadonly();
   const current = pages.find(p => p.key === currentKey);
   const safeLinks = retainCurrentPageLinks(pages, links);
@@ -48,7 +50,7 @@ export function PageLinkFocusView({ pages, links, currentKey, onNavigate, onLink
     if (!entryPageRect) return;
     let second = 0;
     const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setArrived(true));
+      second = requestAnimationFrame(() => setEntryArrived(true));
     });
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
   }, [entryPageRect]);
