@@ -1,0 +1,3 @@
+{"v1SourceHeld": true, "exactDeclaredPorts": 4, "geometryMathChanged": false, "rowsRead": false}
+{"readinessCopies": 6, "readinessMathUnchanged": true, "portsVerified": 2, "savedRowsRead": false}
+{"config15IndependentCreationCases": 8, "v2PolicyCodeUnchanged": true, "noRawRowsRead": true, "GTRead": false}

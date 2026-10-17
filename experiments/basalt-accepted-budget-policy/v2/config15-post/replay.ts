@@ -15,7 +15,7 @@ const read=(p:{path:string;bytes:number;sha256:string})=>{const b=fs.readFileSyn
 const logical=(v:any):any=>Array.isArray(v)?v.map(logical):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!['emission_steady_ns','receipt_steady_ns','emissionSteadyNs','receiptSteadyNs','module_instance_token','owner_binding'].includes(k)).map(([k,x])=>[k,logical(x)])):v;
 const fingerprint=(v:unknown)=>sha(JSON.stringify(logical(v)));
 const policies=['originalStrict','originalStrictAndSurviving','acceptedBudgetV1AndSurviving','acceptedBudgetV2AndSurviving']as const;
-export async function decodeCase(body:string,spec:Row,model:Row,admission:Row,context:Row){
+export async function decodeCase(body:string,spec:Row,model:Readonly<{files:unknown;processing:unknown}>,admission:Row,context:Row){
  assert.equal(context.authority,AUTHORITY);assert(body.endsWith('\n'));const lines=body.trimEnd().split('\n');assert.equal(lines.length,spec.expected);
  const owner=context.owner,scope={source_clock:owner.sourceClock,clock_epoch:owner.clockEpoch,frame_epoch:owner.frameEpoch};
  const options:PolicyOptions=config15Options(model,admission,context as any);

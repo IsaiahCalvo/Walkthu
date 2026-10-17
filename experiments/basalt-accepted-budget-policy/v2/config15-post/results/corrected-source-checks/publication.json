@@ -1,0 +1,69 @@
+{
+  "schema": "accepted-budget-config15-source-publication/v1",
+  "status": "passed-9-adapter-controls-ES2017-and-Node-replay-types-sourcebundle",
+  "actualToolExitCode": 0,
+  "checkedPostterminalSeconds": 25.353702205000445,
+  "planSha256": "56bb66bbc452b6c2e45b6e15fcad39c22a139b67f79b6d0982f716d9806aa20a",
+  "controls": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+  },
+  "sourceHeld": true,
+  "finalOwned": [],
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "065b88d1a2e55b10e7da4fdb1fd18f873d47f6498d0becf994122d6bf6d4436d",
+    "terminal_sha256": "b3bd05daf1cf85a6fcde1d27b4b30e71261a16266f9d5a638505809be5c1f6a8"
+  },
+  "savedRowsRead": false,
+  "GTRead": false,
+  "WASMOrEstimator": false,
+  "policy74AndReadiness26NotRepeated": true,
+  "priorTypeFailurePreserved": true,
+  "priorBootstrapArgFailure": {
+    "argvHash": "PLACEHOLDER",
+    "actualToolExitCode": 1,
+    "firstError": "AssertionError exact plan hash mismatch",
+    "receiptCreated": false,
+    "childCreated": false,
+    "dataRead": false
+  },
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 307,
+      "sha256": "6c2378d3f5edbb46bd7cc430c38654ac33ac6e6b947dbfc11525473159e9405a"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "adapter-ES2017-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bundle-v2-source-only.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 1923,
+      "sha256": "3d9307aefddb68a5b4830ca518ebbe4c33cd01c641fc511216ca29d470274c32"
+    },
+    "receipt.json": {
+      "bytes": 17823,
+      "sha256": "065b88d1a2e55b10e7da4fdb1fd18f873d47f6498d0becf994122d6bf6d4436d"
+    },
+    "executed-plan.json": {
+      "bytes": 20321,
+      "sha256": "56bb66bbc452b6c2e45b6e15fcad39c22a139b67f79b6d0982f716d9806aa20a"
+    },
+    "terminal.json": {
+      "bytes": 831,
+      "sha256": "b3bd05daf1cf85a6fcde1d27b4b30e71261a16266f9d5a638505809be5c1f6a8"
+    }
+  }
+}
