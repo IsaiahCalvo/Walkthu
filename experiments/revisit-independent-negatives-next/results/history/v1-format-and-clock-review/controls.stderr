@@ -1,0 +1,19 @@
+test_all_statuses_and_false_alias_remain_in_one_negative_universe (test_next.NextTests.test_all_statuses_and_false_alias_remain_in_one_negative_universe) ... ok
+test_clock_rollback_duplicate_nonfinite_and_footer_corruption_fail (test_next.NextTests.test_clock_rollback_duplicate_nonfinite_and_footer_corruption_fail) ... ok
+test_correlated_sparse_unknown_error_frame_or_clock_do_not_qualify (test_next.NextTests.test_correlated_sparse_unknown_error_frame_or_clock_do_not_qualify) ... ok
+test_duplicate_windows_or_unknown_status_fail_explicitly (test_next.NextTests.test_duplicate_windows_or_unknown_status_fail_explicitly) ... ok
+test_error_expansion_can_remove_apparent_eight_metre_negative (test_next.NextTests.test_error_expansion_can_remove_apparent_eight_metre_negative) ... ok
+test_full_sensor_window_checks_intermediate_original_rows (test_next.NextTests.test_full_sensor_window_checks_intermediate_original_rows) ... ok
+test_missing_old_label_invalidates_negative_even_when_candidate_old_is_known (test_next.NextTests.test_missing_old_label_invalidates_negative_even_when_candidate_old_is_known) ... ok
+test_missing_predictions_do_not_produce_zero_false_positive_fraction (test_next.NextTests.test_missing_predictions_do_not_produce_zero_false_positive_fraction) ... ok
+test_native_ms_exact_and_sensor_units_never_become_pose_labels (test_next.NextTests.test_native_ms_exact_and_sensor_units_never_become_pose_labels) ... ok
+test_schedule_is_feature_blind_and_does_not_cross_clock_gap (test_next.NextTests.test_schedule_is_feature_blind_and_does_not_cross_clock_gap) ... ok
+test_segments_crossing_window_are_membership_not_interpolated_points (test_next.NextTests.test_segments_crossing_window_are_membership_not_interpolated_points) ... ok
+test_unknown_or_shared_trial_group_is_not_independent_episode (test_next.NextTests.test_unknown_or_shared_trial_group_is_not_independent_episode) ... ok
+test_unsealed_or_incomplete_official_training_prevents_negative_denominator (test_next.NextTests.test_unsealed_or_incomplete_official_training_prevents_negative_denominator) ... ok
+test_window_inventory_is_generated_without_parsing_reference_values (test_next.NextTests.test_window_inventory_is_generated_without_parsing_reference_values) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.028s
+
+OK

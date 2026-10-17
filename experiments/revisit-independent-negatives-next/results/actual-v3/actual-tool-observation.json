@@ -1,0 +1,27 @@
+{
+  "scope": "Transcribed exact command/result from execution tool; no independent outer supervisor tail or OS/DSO attestation.",
+  "source_acquisition": {
+    "tool_chunk": "aa6f7d",
+    "exit": 0,
+    "full_bash_time_p_seconds": 1.06,
+    "command": "time -p timeout -k 3s 40s python -B experiments/revisit-independent-negatives-next/acquire.py afc7d762f0a54622582935fdb5edbd8435acce8fee8d48aed5e1cb6fb9b521ab /tmp/revisit-independent-uci343-20261017-v1"
+  },
+  "first14_plus_actual": {
+    "tool_chunk": "0413ae/6844ef",
+    "exit": 1,
+    "full_bash_time_p_seconds": 1.41,
+    "result": "14controls PASS; actual source parser rejects literal angle count marker"
+  },
+  "second18_plus_actual": {
+    "tool_chunk": "37b601/95e3b5",
+    "exit": 1,
+    "full_bash_time_p_seconds": 1.18,
+    "result": "18controls PASS; actual curve index domain inconsistent"
+  },
+  "corrected18_plus_actual": {
+    "tool_chunk": "29a75b",
+    "exit": 0,
+    "full_bash_time_p_seconds": 1.01,
+    "command": "time -p timeout -k 3s 42s python -B experiments/revisit-independent-negatives-next/run_checks.py experiments/revisit-independent-negatives-next/checks-plan-v3.json 0d06b25557b5f0cf6f9c6195cf3543e28e7bde0ab4b7e019d336fcde180575bf /tmp/revisit-independent-negatives-checks-20261017-v3"
+  }
+}

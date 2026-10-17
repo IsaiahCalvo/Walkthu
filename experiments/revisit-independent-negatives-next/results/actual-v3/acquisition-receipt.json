@@ -1,0 +1,1591 @@
+{
+  "status": "passed",
+  "plan_sha256": "afc7d762f0a54622582935fdb5edbd8435acce8fee8d48aed5e1cb6fb9b521ab",
+  "source_sha256": "2bc0a9f0e3917540232ff2a98201f35e43267ef999f47ead605fe320c00418c8",
+  "initial": {
+    "accounting": "anon+shmem+kernel; filecache excluded explicitly",
+    "conservative": 8699875328,
+    "memory_current": 11671715840,
+    "filecache": 10669867008,
+    "ceiling": 16106127360,
+    "tmp_free": 1766748160,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "request_count": 1,
+  "archive_fully_validated": false,
+  "directory_and_selected_members_validated": true,
+  "source_pre_held": true,
+  "source_final_held": true,
+  "http": {
+    "status": 200,
+    "final_url": "https://archive.ics.uci.edu/static/public/343/ujiindoorloc+mag.zip",
+    "content_length": null,
+    "content_type": null
+  },
+  "archive": {
+    "path": "/tmp/revisit-independent-uci343-20261017-v1/source.partial.zip",
+    "bytes": 1455359,
+    "sha256": "f739144b10f5820d4623c3594030144a6189c7c1243606dcd42311f92b276cc4"
+  },
+  "archive_inventory": [
+    {
+      "name": "UJIIndoorLoc-Mag/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n4r_01.txt",
+      "bytes": 11785,
+      "compressed_bytes": 3792
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n4r_02.txt",
+      "bytes": 12094,
+      "compressed_bytes": 3924
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n4r_03.txt",
+      "bytes": 12313,
+      "compressed_bytes": 4030
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n4r_04.txt",
+      "bytes": 12747,
+      "compressed_bytes": 4088
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n4r_05.txt",
+      "bytes": 13123,
+      "compressed_bytes": 4247
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n5r_01.txt",
+      "bytes": 12325,
+      "compressed_bytes": 3967
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n5r_02.txt",
+      "bytes": 11819,
+      "compressed_bytes": 3781
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n5r_03.txt",
+      "bytes": 12118,
+      "compressed_bytes": 3940
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n5r_04.txt",
+      "bytes": 12681,
+      "compressed_bytes": 4084
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n5r_05.txt",
+      "bytes": 12243,
+      "compressed_bytes": 3822
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n6r_01.txt",
+      "bytes": 16138,
+      "compressed_bytes": 5042
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n6r_02.txt",
+      "bytes": 14914,
+      "compressed_bytes": 4659
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n6r_03.txt",
+      "bytes": 14895,
+      "compressed_bytes": 4608
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n6r_04.txt",
+      "bytes": 14241,
+      "compressed_bytes": 4488
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n6r_05.txt",
+      "bytes": 14587,
+      "compressed_bytes": 4588
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n7r_01.txt",
+      "bytes": 17123,
+      "compressed_bytes": 5411
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n7r_02.txt",
+      "bytes": 16779,
+      "compressed_bytes": 5286
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n7r_03.txt",
+      "bytes": 17374,
+      "compressed_bytes": 5400
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n7r_04.txt",
+      "bytes": 17231,
+      "compressed_bytes": 5440
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n7r_05.txt",
+      "bytes": 17425,
+      "compressed_bytes": 5457
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n8r_01.txt",
+      "bytes": 20752,
+      "compressed_bytes": 6629
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n8r_02.txt",
+      "bytes": 21378,
+      "compressed_bytes": 6640
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n8r_03.txt",
+      "bytes": 20627,
+      "compressed_bytes": 6479
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n8r_04.txt",
+      "bytes": 21083,
+      "compressed_bytes": 6493
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n8r_05.txt",
+      "bytes": 21356,
+      "compressed_bytes": 6710
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r4r_01.txt",
+      "bytes": 19617,
+      "compressed_bytes": 6244
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r4r_02.txt",
+      "bytes": 20230,
+      "compressed_bytes": 6375
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r4r_03.txt",
+      "bytes": 20526,
+      "compressed_bytes": 6408
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r4r_04.txt",
+      "bytes": 20572,
+      "compressed_bytes": 6452
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r4r_05.txt",
+      "bytes": 20262,
+      "compressed_bytes": 6354
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r5r_01.txt",
+      "bytes": 18224,
+      "compressed_bytes": 5770
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r5r_02.txt",
+      "bytes": 18854,
+      "compressed_bytes": 6003
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r5r_03.txt",
+      "bytes": 18757,
+      "compressed_bytes": 5951
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r5r_04.txt",
+      "bytes": 18396,
+      "compressed_bytes": 5733
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r5r_05.txt",
+      "bytes": 18103,
+      "compressed_bytes": 5795
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r6r_01.txt",
+      "bytes": 16385,
+      "compressed_bytes": 5163
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r6r_02.txt",
+      "bytes": 16508,
+      "compressed_bytes": 5045
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r6r_03.txt",
+      "bytes": 16267,
+      "compressed_bytes": 5161
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r6r_04.txt",
+      "bytes": 16107,
+      "compressed_bytes": 5026
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r6r_05.txt",
+      "bytes": 15931,
+      "compressed_bytes": 5076
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r7r_01.txt",
+      "bytes": 13226,
+      "compressed_bytes": 4175
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r7r_02.txt",
+      "bytes": 13466,
+      "compressed_bytes": 4258
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r7r_03.txt",
+      "bytes": 13477,
+      "compressed_bytes": 4273
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r7r_04.txt",
+      "bytes": 13494,
+      "compressed_bytes": 4188
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1r7r_05.txt",
+      "bytes": 14068,
+      "compressed_bytes": 4453
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n4n_01.txt",
+      "bytes": 13927,
+      "compressed_bytes": 4295
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n4n_02.txt",
+      "bytes": 14032,
+      "compressed_bytes": 4474
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n4n_03.txt",
+      "bytes": 14042,
+      "compressed_bytes": 4463
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n4n_04.txt",
+      "bytes": 14166,
+      "compressed_bytes": 4544
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n4n_05.txt",
+      "bytes": 14695,
+      "compressed_bytes": 4721
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n5n_01.txt",
+      "bytes": 15977,
+      "compressed_bytes": 5008
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n5n_02.txt",
+      "bytes": 16023,
+      "compressed_bytes": 5155
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n5n_03.txt",
+      "bytes": 16279,
+      "compressed_bytes": 5283
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n5n_04.txt",
+      "bytes": 16130,
+      "compressed_bytes": 5103
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n5n_05.txt",
+      "bytes": 16745,
+      "compressed_bytes": 5365
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n6n_01.txt",
+      "bytes": 19943,
+      "compressed_bytes": 6395
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n6n_02.txt",
+      "bytes": 20273,
+      "compressed_bytes": 6467
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n6n_03.txt",
+      "bytes": 20196,
+      "compressed_bytes": 6454
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n6n_04.txt",
+      "bytes": 19964,
+      "compressed_bytes": 6255
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n6n_05.txt",
+      "bytes": 20308,
+      "compressed_bytes": 6285
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n7n_01.txt",
+      "bytes": 21233,
+      "compressed_bytes": 6764
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n7n_02.txt",
+      "bytes": 21275,
+      "compressed_bytes": 6655
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n7n_03.txt",
+      "bytes": 21140,
+      "compressed_bytes": 6718
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n7n_04.txt",
+      "bytes": 21290,
+      "compressed_bytes": 6621
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n7n_05.txt",
+      "bytes": 21326,
+      "compressed_bytes": 6764
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n8n_01.txt",
+      "bytes": 26979,
+      "compressed_bytes": 8299
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n8n_02.txt",
+      "bytes": 26859,
+      "compressed_bytes": 8463
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n8n_03.txt",
+      "bytes": 27276,
+      "compressed_bytes": 8493
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n8n_04.txt",
+      "bytes": 26887,
+      "compressed_bytes": 8425
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2n8n_05.txt",
+      "bytes": 27200,
+      "compressed_bytes": 8636
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r3n_01.txt",
+      "bytes": 23359,
+      "compressed_bytes": 7451
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r3n_02.txt",
+      "bytes": 25126,
+      "compressed_bytes": 7656
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r3n_03.txt",
+      "bytes": 24151,
+      "compressed_bytes": 7561
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r3n_04.txt",
+      "bytes": 24082,
+      "compressed_bytes": 7573
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r3n_05.txt",
+      "bytes": 24742,
+      "compressed_bytes": 7717
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r4n_01.txt",
+      "bytes": 22613,
+      "compressed_bytes": 7041
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r4n_02.txt",
+      "bytes": 22383,
+      "compressed_bytes": 6771
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r4n_03.txt",
+      "bytes": 22268,
+      "compressed_bytes": 7094
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r4n_04.txt",
+      "bytes": 22195,
+      "compressed_bytes": 6807
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r4n_05.txt",
+      "bytes": 22121,
+      "compressed_bytes": 7015
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r5n_01.txt",
+      "bytes": 22048,
+      "compressed_bytes": 6984
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r5n_02.txt",
+      "bytes": 21911,
+      "compressed_bytes": 6973
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r5n_03.txt",
+      "bytes": 21592,
+      "compressed_bytes": 6635
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r5n_04.txt",
+      "bytes": 21282,
+      "compressed_bytes": 6747
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r5n_05.txt",
+      "bytes": 21372,
+      "compressed_bytes": 6640
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r6n_01.txt",
+      "bytes": 18453,
+      "compressed_bytes": 5869
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r6n_02.txt",
+      "bytes": 18140,
+      "compressed_bytes": 5774
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r6n_03.txt",
+      "bytes": 17957,
+      "compressed_bytes": 5720
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r6n_04.txt",
+      "bytes": 17754,
+      "compressed_bytes": 5679
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r6n_05.txt",
+      "bytes": 18328,
+      "compressed_bytes": 5741
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r7n_01.txt",
+      "bytes": 16696,
+      "compressed_bytes": 5241
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r7n_02.txt",
+      "bytes": 15978,
+      "compressed_bytes": 5118
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r7n_03.txt",
+      "bytes": 16573,
+      "compressed_bytes": 5221
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r7n_04.txt",
+      "bytes": 16497,
+      "compressed_bytes": 5316
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c2/c2r7n_05.txt",
+      "bytes": 16404,
+      "compressed_bytes": 5147
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c3/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c3/c3r2n_01.txt",
+      "bytes": 12203,
+      "compressed_bytes": 3945
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c3/c3r2n_02.txt",
+      "bytes": 12058,
+      "compressed_bytes": 3808
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c3/c3r2n_03.txt",
+      "bytes": 12435,
+      "compressed_bytes": 3982
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c3/c3r2n_04.txt",
+      "bytes": 12811,
+      "compressed_bytes": 4006
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c3/c3r2n_05.txt",
+      "bytes": 12388,
+      "compressed_bytes": 4008
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1n_01.txt",
+      "bytes": 11636,
+      "compressed_bytes": 3666
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1n_02.txt",
+      "bytes": 11878,
+      "compressed_bytes": 3722
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1n_03.txt",
+      "bytes": 11881,
+      "compressed_bytes": 3753
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1n_04.txt",
+      "bytes": 12471,
+      "compressed_bytes": 4035
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1n_05.txt",
+      "bytes": 12155,
+      "compressed_bytes": 3876
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1r_01.txt",
+      "bytes": 11874,
+      "compressed_bytes": 3858
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1r_02.txt",
+      "bytes": 12020,
+      "compressed_bytes": 3919
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1r_03.txt",
+      "bytes": 12203,
+      "compressed_bytes": 3961
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1r_04.txt",
+      "bytes": 12590,
+      "compressed_bytes": 4065
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4n1r_05.txt",
+      "bytes": 12420,
+      "compressed_bytes": 3960
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2n_01.txt",
+      "bytes": 12690,
+      "compressed_bytes": 4118
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2n_02.txt",
+      "bytes": 12452,
+      "compressed_bytes": 3992
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2n_03.txt",
+      "bytes": 12794,
+      "compressed_bytes": 4134
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2n_04.txt",
+      "bytes": 11962,
+      "compressed_bytes": 3824
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2n_05.txt",
+      "bytes": 11917,
+      "compressed_bytes": 3804
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2r_01.txt",
+      "bytes": 14159,
+      "compressed_bytes": 4556
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2r_02.txt",
+      "bytes": 13998,
+      "compressed_bytes": 4488
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2r_03.txt",
+      "bytes": 14340,
+      "compressed_bytes": 4500
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2r_04.txt",
+      "bytes": 14320,
+      "compressed_bytes": 4619
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c4/c4r2r_05.txt",
+      "bytes": 14548,
+      "compressed_bytes": 4543
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1n_01.txt",
+      "bytes": 13063,
+      "compressed_bytes": 4089
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1n_02.txt",
+      "bytes": 13402,
+      "compressed_bytes": 4195
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1n_03.txt",
+      "bytes": 13564,
+      "compressed_bytes": 4322
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1n_04.txt",
+      "bytes": 13437,
+      "compressed_bytes": 4276
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1n_05.txt",
+      "bytes": 13504,
+      "compressed_bytes": 4347
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1r_01.txt",
+      "bytes": 12414,
+      "compressed_bytes": 3876
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1r_02.txt",
+      "bytes": 12284,
+      "compressed_bytes": 3965
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1r_03.txt",
+      "bytes": 12479,
+      "compressed_bytes": 4026
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1r_04.txt",
+      "bytes": 12504,
+      "compressed_bytes": 3896
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5n1r_05.txt",
+      "bytes": 12749,
+      "compressed_bytes": 4127
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2n_01.txt",
+      "bytes": 14262,
+      "compressed_bytes": 4517
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2n_02.txt",
+      "bytes": 14437,
+      "compressed_bytes": 4553
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2n_03.txt",
+      "bytes": 14336,
+      "compressed_bytes": 4524
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2n_04.txt",
+      "bytes": 14660,
+      "compressed_bytes": 4727
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2n_05.txt",
+      "bytes": 14550,
+      "compressed_bytes": 4553
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2r_01.txt",
+      "bytes": 12575,
+      "compressed_bytes": 4117
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2r_02.txt",
+      "bytes": 12422,
+      "compressed_bytes": 4019
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2r_03.txt",
+      "bytes": 12664,
+      "compressed_bytes": 4088
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2r_04.txt",
+      "bytes": 12566,
+      "compressed_bytes": 4074
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c5/c5r2r_05.txt",
+      "bytes": 12662,
+      "compressed_bytes": 4105
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1n_01.txt",
+      "bytes": 12469,
+      "compressed_bytes": 3785
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1n_02.txt",
+      "bytes": 13641,
+      "compressed_bytes": 4357
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1n_03.txt",
+      "bytes": 13443,
+      "compressed_bytes": 4209
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1n_04.txt",
+      "bytes": 14124,
+      "compressed_bytes": 4370
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1n_05.txt",
+      "bytes": 13813,
+      "compressed_bytes": 4344
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1r_01.txt",
+      "bytes": 14095,
+      "compressed_bytes": 4529
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1r_02.txt",
+      "bytes": 13774,
+      "compressed_bytes": 4232
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1r_03.txt",
+      "bytes": 14434,
+      "compressed_bytes": 4550
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1r_04.txt",
+      "bytes": 13648,
+      "compressed_bytes": 4259
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6n1r_05.txt",
+      "bytes": 14887,
+      "compressed_bytes": 4676
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2n_01.txt",
+      "bytes": 11564,
+      "compressed_bytes": 3690
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2n_02.txt",
+      "bytes": 11727,
+      "compressed_bytes": 3821
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2n_03.txt",
+      "bytes": 11762,
+      "compressed_bytes": 3711
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2n_04.txt",
+      "bytes": 12081,
+      "compressed_bytes": 3908
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2n_05.txt",
+      "bytes": 12502,
+      "compressed_bytes": 4027
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2r_01.txt",
+      "bytes": 14633,
+      "compressed_bytes": 4511
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2r_02.txt",
+      "bytes": 14458,
+      "compressed_bytes": 4647
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2r_03.txt",
+      "bytes": 14688,
+      "compressed_bytes": 4617
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2r_04.txt",
+      "bytes": 14733,
+      "compressed_bytes": 4751
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c6/c6r2r_05.txt",
+      "bytes": 14531,
+      "compressed_bytes": 4705
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1n_01.txt",
+      "bytes": 13440,
+      "compressed_bytes": 4290
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1n_02.txt",
+      "bytes": 13133,
+      "compressed_bytes": 4159
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1n_03.txt",
+      "bytes": 12749,
+      "compressed_bytes": 3971
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1n_04.txt",
+      "bytes": 13268,
+      "compressed_bytes": 4160
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1n_05.txt",
+      "bytes": 13046,
+      "compressed_bytes": 4164
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1r_01.txt",
+      "bytes": 11923,
+      "compressed_bytes": 3708
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1r_02.txt",
+      "bytes": 12668,
+      "compressed_bytes": 4041
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1r_03.txt",
+      "bytes": 12791,
+      "compressed_bytes": 3959
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1r_04.txt",
+      "bytes": 12065,
+      "compressed_bytes": 3766
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7n1r_05.txt",
+      "bytes": 12392,
+      "compressed_bytes": 3941
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2n_01.txt",
+      "bytes": 14251,
+      "compressed_bytes": 4453
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2n_02.txt",
+      "bytes": 15837,
+      "compressed_bytes": 5012
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2n_03.txt",
+      "bytes": 15713,
+      "compressed_bytes": 4941
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2n_04.txt",
+      "bytes": 14529,
+      "compressed_bytes": 4586
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2n_05.txt",
+      "bytes": 14915,
+      "compressed_bytes": 4716
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2r_01.txt",
+      "bytes": 11513,
+      "compressed_bytes": 3696
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2r_02.txt",
+      "bytes": 11355,
+      "compressed_bytes": 3583
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2r_03.txt",
+      "bytes": 12129,
+      "compressed_bytes": 3901
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2r_04.txt",
+      "bytes": 12272,
+      "compressed_bytes": 3983
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c7/c7r2r_05.txt",
+      "bytes": 12349,
+      "compressed_bytes": 3976
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8n1r_01.txt",
+      "bytes": 14467,
+      "compressed_bytes": 4588
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8n1r_02.txt",
+      "bytes": 14377,
+      "compressed_bytes": 4567
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8n1r_03.txt",
+      "bytes": 14361,
+      "compressed_bytes": 4599
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8n1r_04.txt",
+      "bytes": 14372,
+      "compressed_bytes": 4530
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8n1r_05.txt",
+      "bytes": 14103,
+      "compressed_bytes": 4477
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8r2r_01.txt",
+      "bytes": 15910,
+      "compressed_bytes": 1664
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8r2r_02.txt",
+      "bytes": 15151,
+      "compressed_bytes": 1579
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8r2r_03.txt",
+      "bytes": 16211,
+      "compressed_bytes": 5114
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8r2r_04.txt",
+      "bytes": 16195,
+      "compressed_bytes": 5124
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c8/c8r2r_05.txt",
+      "bytes": 15758,
+      "compressed_bytes": 5002
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1n_01.txt",
+      "bytes": 15179,
+      "compressed_bytes": 4778
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1n_02.txt",
+      "bytes": 15416,
+      "compressed_bytes": 4882
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1n_03.txt",
+      "bytes": 15283,
+      "compressed_bytes": 4808
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1n_04.txt",
+      "bytes": 14613,
+      "compressed_bytes": 4625
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1n_05.txt",
+      "bytes": 14534,
+      "compressed_bytes": 4617
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1r_01.txt",
+      "bytes": 15679,
+      "compressed_bytes": 4868
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1r_02.txt",
+      "bytes": 15140,
+      "compressed_bytes": 4707
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1r_03.txt",
+      "bytes": 15169,
+      "compressed_bytes": 4717
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1r_04.txt",
+      "bytes": 15395,
+      "compressed_bytes": 4800
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1r_05.txt",
+      "bytes": 13937,
+      "compressed_bytes": 4350
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2n_01.txt",
+      "bytes": 19185,
+      "compressed_bytes": 6165
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2n_02.txt",
+      "bytes": 19351,
+      "compressed_bytes": 6175
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2n_03.txt",
+      "bytes": 19289,
+      "compressed_bytes": 6141
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2n_04.txt",
+      "bytes": 19415,
+      "compressed_bytes": 6187
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2n_05.txt",
+      "bytes": 20592,
+      "compressed_bytes": 6622
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2r_01.txt",
+      "bytes": 19779,
+      "compressed_bytes": 6356
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2r_02.txt",
+      "bytes": 20010,
+      "compressed_bytes": 6413
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2r_03.txt",
+      "bytes": 19646,
+      "compressed_bytes": 6251
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2r_04.txt",
+      "bytes": 19649,
+      "compressed_bytes": 6285
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c2/l2r_05.txt",
+      "bytes": 20093,
+      "compressed_bytes": 6407
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3n_01.txt",
+      "bytes": 10834,
+      "compressed_bytes": 3500
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3n_02.txt",
+      "bytes": 10449,
+      "compressed_bytes": 3362
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3n_03.txt",
+      "bytes": 10997,
+      "compressed_bytes": 3560
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3n_04.txt",
+      "bytes": 10173,
+      "compressed_bytes": 3287
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3n_05.txt",
+      "bytes": 10490,
+      "compressed_bytes": 3387
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3r_01.txt",
+      "bytes": 10245,
+      "compressed_bytes": 3316
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3r_02.txt",
+      "bytes": 10252,
+      "compressed_bytes": 3283
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3r_03.txt",
+      "bytes": 10366,
+      "compressed_bytes": 3360
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3r_04.txt",
+      "bytes": 10447,
+      "compressed_bytes": 3402
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c3/l3r_05.txt",
+      "bytes": 10344,
+      "compressed_bytes": 3342
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4n_01.txt",
+      "bytes": 10082,
+      "compressed_bytes": 1124
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4n_02.txt",
+      "bytes": 10091,
+      "compressed_bytes": 1127
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4n_03.txt",
+      "bytes": 10506,
+      "compressed_bytes": 1128
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4n_04.txt",
+      "bytes": 10495,
+      "compressed_bytes": 1111
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4n_05.txt",
+      "bytes": 10282,
+      "compressed_bytes": 1126
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4r_01.txt",
+      "bytes": 9892,
+      "compressed_bytes": 1057
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4r_02.txt",
+      "bytes": 10907,
+      "compressed_bytes": 1180
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4r_03.txt",
+      "bytes": 10775,
+      "compressed_bytes": 1147
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4r_04.txt",
+      "bytes": 10683,
+      "compressed_bytes": 1158
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c4/l4r_05.txt",
+      "bytes": 11220,
+      "compressed_bytes": 1179
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5n_01.txt",
+      "bytes": 11921,
+      "compressed_bytes": 3864
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5n_02.txt",
+      "bytes": 12350,
+      "compressed_bytes": 3975
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5n_03.txt",
+      "bytes": 12267,
+      "compressed_bytes": 3962
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5n_04.txt",
+      "bytes": 11736,
+      "compressed_bytes": 3789
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5n_05.txt",
+      "bytes": 11544,
+      "compressed_bytes": 3693
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5r_01.txt",
+      "bytes": 12157,
+      "compressed_bytes": 3937
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5r_02.txt",
+      "bytes": 11747,
+      "compressed_bytes": 3778
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5r_03.txt",
+      "bytes": 12191,
+      "compressed_bytes": 3946
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5r_04.txt",
+      "bytes": 11756,
+      "compressed_bytes": 3813
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c5/l5r_05.txt",
+      "bytes": 11971,
+      "compressed_bytes": 3871
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6n_01.txt",
+      "bytes": 10648,
+      "compressed_bytes": 3450
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6n_02.txt",
+      "bytes": 10423,
+      "compressed_bytes": 3317
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6n_03.txt",
+      "bytes": 11357,
+      "compressed_bytes": 3612
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6n_04.txt",
+      "bytes": 11554,
+      "compressed_bytes": 3646
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6n_05.txt",
+      "bytes": 11085,
+      "compressed_bytes": 3515
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6r_01.txt",
+      "bytes": 10860,
+      "compressed_bytes": 3495
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6r_02.txt",
+      "bytes": 10747,
+      "compressed_bytes": 3397
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6r_03.txt",
+      "bytes": 11328,
+      "compressed_bytes": 3626
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6r_04.txt",
+      "bytes": 11462,
+      "compressed_bytes": 3665
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c6/l6r_05.txt",
+      "bytes": 11321,
+      "compressed_bytes": 3617
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7n_01.txt",
+      "bytes": 10529,
+      "compressed_bytes": 3384
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7n_02.txt",
+      "bytes": 11590,
+      "compressed_bytes": 3715
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7n_03.txt",
+      "bytes": 10898,
+      "compressed_bytes": 3492
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7n_04.txt",
+      "bytes": 10543,
+      "compressed_bytes": 3404
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7n_05.txt",
+      "bytes": 10545,
+      "compressed_bytes": 3357
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7r_01.txt",
+      "bytes": 11293,
+      "compressed_bytes": 3588
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7r_02.txt",
+      "bytes": 11268,
+      "compressed_bytes": 3603
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7r_03.txt",
+      "bytes": 10267,
+      "compressed_bytes": 3326
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7r_04.txt",
+      "bytes": 11840,
+      "compressed_bytes": 3798
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c7/l7r_05.txt",
+      "bytes": 11202,
+      "compressed_bytes": 3585
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8n_01.txt",
+      "bytes": 10410,
+      "compressed_bytes": 3397
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8n_02.txt",
+      "bytes": 10479,
+      "compressed_bytes": 3343
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8n_03.txt",
+      "bytes": 9897,
+      "compressed_bytes": 3210
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8n_04.txt",
+      "bytes": 10253,
+      "compressed_bytes": 3344
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8n_05.txt",
+      "bytes": 10299,
+      "compressed_bytes": 3288
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8r_01.txt",
+      "bytes": 9953,
+      "compressed_bytes": 3247
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8r_02.txt",
+      "bytes": 9777,
+      "compressed_bytes": 3152
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8r_03.txt",
+      "bytes": 10733,
+      "compressed_bytes": 3459
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8r_04.txt",
+      "bytes": 10395,
+      "compressed_bytes": 3359
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c8/l8r_05.txt",
+      "bytes": 10703,
+      "compressed_bytes": 3465
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/",
+      "bytes": 0,
+      "compressed_bytes": 0
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt01.txt",
+      "bytes": 60155,
+      "compressed_bytes": 18221
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt02.txt",
+      "bytes": 39696,
+      "compressed_bytes": 12278
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt03.txt",
+      "bytes": 97840,
+      "compressed_bytes": 29558
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt04.txt",
+      "bytes": 95806,
+      "compressed_bytes": 28893
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt05.txt",
+      "bytes": 40465,
+      "compressed_bytes": 12380
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt06.txt",
+      "bytes": 25114,
+      "compressed_bytes": 7740
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt07.txt",
+      "bytes": 23874,
+      "compressed_bytes": 7492
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt08.txt",
+      "bytes": 27616,
+      "compressed_bytes": 8598
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt09.txt",
+      "bytes": 21904,
+      "compressed_bytes": 6883
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt10.txt",
+      "bytes": 24428,
+      "compressed_bytes": 6626
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt11.txt",
+      "bytes": 31403,
+      "compressed_bytes": 8527
+    }
+  ],
+  "selected": [
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/lines/c1/l1n_01.txt",
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-0.txt",
+      "bytes": 15179,
+      "sha256": "13b71689c70c226f869476f5fcbe90398e348eeaa2daed6250f7bab0e0d80f92",
+      "role": "training"
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/curves/c1/c1n4r_01.txt",
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-1.txt",
+      "bytes": 11785,
+      "sha256": "1efa7d1575f979978dbc14a0dac9b20a3ca18b32f3182f98ebb43f73214ef1f5",
+      "role": "training"
+    },
+    {
+      "name": "UJIIndoorLoc-Mag/UJIIndoorLoc-Mag/tests/tt01.txt",
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-2.txt",
+      "bytes": 60155,
+      "sha256": "9a02cb694fd70a1c93aa89a9fff773cb7ce9ad16a068e058f3019ad4408357c1",
+      "role": "test"
+    }
+  ],
+  "final": {
+    "accounting": "anon+shmem+kernel; filecache excluded explicitly",
+    "conservative": 8704913408,
+    "memory_current": 11676524544,
+    "filecache": 10671411200,
+    "ceiling": 16106127360,
+    "tmp_free": 1765199872,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "error": null,
+  "elapsed_s": 0.7221531409995805,
+  "maxrss_bytes": 45088768,
+  "retained_archive_or_partial": {
+    "path": "/tmp/revisit-independent-uci343-20261017-v1/source.partial.zip",
+    "bytes": 1455359,
+    "sha256": "f739144b10f5820d4623c3594030144a6189c7c1243606dcd42311f92b276cc4"
+  },
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

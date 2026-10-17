@@ -1,0 +1,116 @@
+{
+  "schema": "walkthu-revisit-independent-negative-small-checks/v1",
+  "source_acquisition_receipt_sha256": "8b6e4d5c2e0d9d8cab7bb7639fb892647af54e5d2a66ce4a9c7d77c8003e8397",
+  "expected_tests": 14,
+  "actual_source_audit": "three fixed lexicographic selected UCI343 recordings; no matcher/DTW/prediction/FPR",
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next",
+        "-p",
+        "test_next.py",
+        "-v"
+      ]
+    ],
+    [
+      "actual",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit.py",
+        "/tmp/revisit-independent-uci343-20261017-v1/receipt.json",
+        "/tmp/revisit-independent-negatives-checks-20261017-v1/actual"
+      ]
+    ]
+  ],
+  "pins": [
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire.py",
+      "bytes": 6043,
+      "sha256": "2bc0a9f0e3917540232ff2a98201f35e43267ef999f47ead605fe320c00418c8"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit.py",
+      "bytes": 4395,
+      "sha256": "ee982a8fbfc9f9440b3700ce836080c4da089a42ed26b4e707e3ad02fd84d674"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/negative_universe.py",
+      "bytes": 4844,
+      "sha256": "a0f81c904ea0e47943c1801874e17d52e2964efb18fd4d94273da9320e739dff"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_checks.py",
+      "bytes": 5269,
+      "sha256": "a921f993d307cd20900a1a116cc5054dfc957a9523532ea5b6ab85633fe9b5cc"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/source_format.py",
+      "bytes": 6144,
+      "sha256": "7e20c920c8dbbb646a103f0f79ee964f14618690b4c19dd3465fba769188ef00"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_next.py",
+      "bytes": 7205,
+      "sha256": "913364bcc511dc5493bfcb446bb7312bf5b8b1e09280a0bf81052728148c1192"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/usr/bin/bash",
+      "bytes": 1298416,
+      "sha256": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f"
+    },
+    {
+      "path": "/usr/bin/timeout",
+      "bytes": 47984,
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/receipt.json",
+      "bytes": 44127,
+      "sha256": "8b6e4d5c2e0d9d8cab7bb7639fb892647af54e5d2a66ce4a9c7d77c8003e8397"
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-0.txt",
+      "bytes": 15179,
+      "sha256": "13b71689c70c226f869476f5fcbe90398e348eeaa2daed6250f7bab0e0d80f92"
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-1.txt",
+      "bytes": 11785,
+      "sha256": "1efa7d1575f979978dbc14a0dac9b20a3ca18b32f3182f98ebb43f73214ef1f5"
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-2.txt",
+      "bytes": 60155,
+      "sha256": "9a02cb694fd70a1c93aa89a9fff773cb7ce9ad16a068e058f3019ad4408357c1"
+    }
+  ],
+  "limits": {
+    "whole_seconds": 45,
+    "work_seconds": 35,
+    "own_forecast_bytes": 268435456,
+    "other_growth_bytes": 5368709120,
+    "memory_floor_bytes": 1073741824,
+    "strict_global_bytes": 16106127360,
+    "cpu": [
+      0
+    ],
+    "output_bytes": 4194304,
+    "tmp_reserve_bytes": 536870912
+  },
+  "accounting": "Explicit anon+shmem+kernel, reclaimable filecache excluded; memory.current recorded, OOM3 checked; forecast not quota.",
+  "output": "/tmp/revisit-independent-negatives-checks-20261017-v1",
+  "no_parameter_tuning": true
+}

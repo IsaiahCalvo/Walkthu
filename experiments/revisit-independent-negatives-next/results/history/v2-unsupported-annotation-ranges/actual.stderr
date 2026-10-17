@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit.py", line 40, in <module>
+    r=audit(*sys.argv[1:]);print(json.dumps({'status':'audit-complete-reference-insufficient','queries':r['counts']['all_queries'],'negative_denominator':r['counts']['fully_labeled_negative_queries'],'population_FPR':None}))
+      ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit.py", line 25, in audit
+    p=pathlib.Path(source_rows[name]['path']);post=parse_uci343(p.read_bytes(),name)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/source_format.py", line 78, in parse_uci343
+    if not bases:raise ValueError('segment range cannot reference source rows')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: segment range cannot reference source rows
