@@ -4,7 +4,7 @@
   "stage": "gnu-dependencies",
   "parent_plan": {
     "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json",
-    "sha256": "bb4e23b80a73932cae721df6cc1ebfaca43d495a2fabeb2720f484338fe9008c"
+    "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb"
   },
   "reaper": {
     "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
@@ -996,5 +996,6 @@
   "no_objects_or_assembler_or_linker": true,
   "no_JNI_or_javac": true,
   "preprocessor_resource_basis": "lexing/expanding22existingTUs only; no template code generation; compiler per-process AS384MiB plus Python/driver overhead;512MiB remains an unmeasured forecast",
-  "unknown_system_headers": "record exact observed hashes for root expensive-build admission; do not automatically compile them"
+  "unknown_system_headers": "record exact observed hashes for root expensive-build admission; do not automatically compile them",
+  "authored_protocol_controls": 17
 }

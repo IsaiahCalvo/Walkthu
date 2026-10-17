@@ -75,10 +75,10 @@ def main():
  common=['-G','Ninja','-DCMAKE_MAKE_PROGRAM='+str(NINJA),'-DCMAKE_EXPORT_COMPILE_COMMANDS=ON','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_CXX_FLAGS=','-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG','-DCMAKE_EXE_LINKER_FLAGS=','-DCMAKE_SHARED_LINKER_FLAGS=']
  commands={
   'ndk_configure':[str(CMAKE),'-S',str(H),'-B','@OUT@/ndk',*common,'-DCMAKE_TOOLCHAIN_FILE='+str(NDK/'build/cmake/android.toolchain.cmake'),'-DANDROID_ABI=x86_64','-DANDROID_PLATFORM=android-24','-DANDROID_STL=c++_shared','-DWB_JNI_HEADER_DIR=@OUT@/jni'],
-  'ndk_serial_build':[str(CMAKE),'--build','@OUT@/ndk','--parallel','1','--target','walkthu_basalt_jni'],
+  'ndk_serial_build':[str(CMAKE),'--build','@OUT@/ndk','--parallel','1','--target','walkthu_basalt_jni','--','-d','keepdepfile'],
   'ndk_inspect':[str(Path(sys.executable).resolve()),'-B',str(H/'inspect_elf.py'),'--platform','android','@OUT@/ndk/actual-ndk/libwalkthu_basalt_jni.so'],
   'host_configure':[str(CMAKE),'-S',str(H),'-B','@OUT@/host',*common,'-DCMAKE_CXX_COMPILER=/usr/bin/c++','-DCMAKE_EXE_LINKER_FLAGS=-Wl,-Map=@OUT@/host-link.map,--trace'],
-  'host_serial_build':[str(CMAKE),'--build','@OUT@/host','--parallel','1','--target','walkthu_basalt_host'],
+  'host_serial_build':[str(CMAKE),'--build','@OUT@/host','--parallel','1','--target','walkthu_basalt_host','--','-d','keepdepfile'],
   'host_inspect':[str(Path(sys.executable).resolve()),'-B',str(H/'inspect_elf.py'),'--platform','gnu-host','@OUT@/host/walkthu_basalt_host'],
   'host_future_consumer':['@OUT@/host/walkthu_basalt_host','@FROZEN_CASE_PATH@','@FROZEN_CASE_SHA256@','@OWNED_0700_MODEL_PARENT@']}
  # Reuse actual javac signature recipe; no handwritten JNI header.

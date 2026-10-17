@@ -4,7 +4,7 @@
   "stage": "prepare-public-case",
   "parent_plan": {
     "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json",
-    "sha256": "bb4e23b80a73932cae721df6cc1ebfaca43d495a2fabeb2720f484338fe9008c"
+    "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb"
   },
   "reaper": {
     "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",

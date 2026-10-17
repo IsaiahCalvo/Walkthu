@@ -122,16 +122,18 @@ def main():
   replace=lambda argv:[v.replace('@OUT@',str(out)).replace('@STAGE_PLAN_SHA@',a.plan_sha256)for v in argv]
   if plan['stage']=='gnu-dependencies':
    expected=plan['commands'];r['expected_TUs']=len(expected)
-   command('protocol-controls',[full['python'],'-B',str(H/'protocol_controls.py')])
+   controls=command('protocol-controls',[full['python'],'-B',str(H/'protocol_controls.py')]);summary=controls.read_text()
+   if '\nRan '+str(plan['authored_protocol_controls'])+' tests in 'not in summary or not summary.strip().endswith('OK'):raise ValueError('exact-authored-protocol-control-denominator')
    for index,job in enumerate(expected):command('dependencies-'+str(index),replace(job['argv']),job['cwd'])
-   union=set()
-   for index,job in enumerate(expected):union.update(dep_paths(out/('unit-'+str(index)+'.d'),job['cwd']))
+   union=set();per_TU={}
+   for index,job in enumerate(expected):
+    headers=dep_paths(out/('unit-'+str(index)+'.d'),job['cwd']);per_TU[job['source']]=sorted(headers);union.update(headers)
    allowed={str(Path(k).resolve())for mapping in [full['source'],full['candidate_source_tool_platform_closure']]for k in mapping};new=[]
    for path in sorted(union):
     if path not in allowed and not path.startswith(('/usr/include/','/usr/lib/gcc/')):raise ValueError('unexpected-dependency-outside-declared-roots:'+path)
     closure[path]=pin(path)
     if path not in allowed:new.append(path)
-   r.update(status='passed-dependency-discovery-only',measured_header_closure=closure,new_system_header_candidates_requiring_build_admission=new,expensive_compilation_admitted=False,objects_compiled=False,estimator_executed=False,compile_signatures={j['source']:signature(j['argv'])for j in expected})
+   r.update(status='passed-dependency-discovery-only',measured_header_closure=closure,preprocessor_TU_headers=per_TU,new_system_header_candidates_requiring_build_admission=new,expensive_compilation_admitted=False,objects_compiled=False,estimator_executed=False,compile_signatures={j['source']:signature(j['argv'])for j in expected})
   elif plan['stage']=='gnu-build':
    if not a.dependency_receipt or not a.dependency_sha256 or admission.get('dependency_receipt_sha256')!=a.dependency_sha256:raise ValueError('exact-prerequisite-closure-admission')
    dep=read_json(a.dependency_receipt,a.dependency_sha256)
@@ -147,6 +149,18 @@ def main():
     argv=ent.get('arguments')or shlex.split(ent['command']);source=str(Path(ent['file']).resolve());observed[source]=signature(argv)
    if len(entries)!=len(observed)or observed!=dep['compile_signatures']:raise ValueError('CMake-compile-inputs-differ-from-actual-dependency-preflight')
    command('build',replace(full['commands']['host_serial_build']))
+   actual_deps={}
+   for ent in entries:
+    argv=ent.get('arguments')or shlex.split(ent['command']);source=str(Path(ent['file']).resolve())
+    obj=Path(argv[argv.index('-o')+1]);obj=obj if obj.is_absolute()else Path(ent['directory'])/obj
+    depfile=Path(str(obj)+'.d')
+    if depfile.is_symlink()or not depfile.is_file():raise ValueError('actual-compiler-depfile-not-retained:'+source)
+    paths=dep_paths(depfile,ent['directory'])
+    if paths!=set(dep['preprocessor_TU_headers'][source]):raise ValueError('actual-compile-header-paths-differ-from-admitted-preflight:'+source)
+    for name in paths:verify_pin(name,closure[name])
+    actual_deps[source]={'depfile':str(depfile),'depfile_identity':pin(depfile),'header_count':len(paths),'matches_admitted_preprocessor_paths':True}
+   if len(actual_deps)!=22:raise ValueError('actual22compiler-depfile-denominator')
+   r['actual_compiler_depfiles']=actual_deps
    link_inputs={};known={str(Path(k).resolve())for mapping in [full['source'],full['candidate_source_tool_platform_closure']]for k in mapping}
    for line in (out/'host-link.map').read_text().splitlines():
     if not line.startswith('LOAD '):continue
@@ -162,6 +176,7 @@ def main():
    target=out/'case/case.json';r.update(status='passed-public-case-preparation-only',case_path=str(target),case=pin(target),estimator_executed=False)
   elif plan['stage']=='run-GNU-case':
    if not all([a.prepared_case,a.case_sha256,a.host_elf,a.host_sha256]):raise ValueError('actual-case-and-host-ELF-bindings-required')
+   if not a.prepared_case.is_absolute()or not a.host_elf.is_absolute()or a.prepared_case.is_symlink()or a.host_elf.is_symlink():raise ValueError('absolute-regular-owned-case-and-ELF-paths')
    if admission.get('case_sha256')!=a.case_sha256 or admission.get('host_elf_sha256')!=a.host_sha256:raise ValueError('exact-root-case-and-host-admission')
    for key,status,artifact,wanted in [('host_build','passed-GNU-core-build-and-ELF-only','elf',a.host_sha256),('case_preparation','passed-public-case-preparation-only','case',a.case_sha256)]:
     witness=admission[key];prior=read_json(witness['path'],witness['sha256'])
@@ -170,8 +185,12 @@ def main():
    private=out/'models';private.mkdir(mode=0o700)
    log=command('consumer',[str(a.host_elf),str(a.prepared_case),a.case_sha256,str(private)])
    rows=[json.loads(line)for line in log.read_text().splitlines()]
-   vb=(H/'validate_case.py').read_bytes();validator=types.ModuleType('actual_core_validator');exec(compile(vb,str(H/'validate_case.py'),'exec'),validator.__dict__)
-   validation=validator.validate(rows,json.loads(a.prepared_case.read_bytes()),a.host_sha256)
+   vb=(H/'validate_case.py').read_bytes()
+   if hashlib.sha256(vb).hexdigest()!=full['source'][str(H/'validate_case.py')]['sha256']:raise ValueError('pre-import-validator-identity')
+   validator=types.ModuleType('actual_core_validator');exec(compile(vb,str(H/'validate_case.py'),'exec'),validator.__dict__)
+   fixture=json.loads(a.prepared_case.read_bytes());declaration_pin=fixture['model']['declaration'];declaration_bytes=Path(declaration_pin['path']).read_bytes()
+   if len(declaration_bytes)!=declaration_pin['bytes']or hashlib.sha256(declaration_bytes).hexdigest()!=declaration_pin['sha256']:raise ValueError('independent-case-declaration-identity')
+   validation=validator.validate(rows,fixture,a.host_sha256,json.loads(declaration_bytes))
    if validation['frames']!=plan['expected_frames']:raise ValueError('exact-fixed-eight-frame-case')
    (out/'validation.json').write_text(json.dumps(validation,indent=2)+'\n');r.update(status='passed-GNU-case-ABI-only',validation=validation,submitted_frames=plan['expected_frames'],native_qualified=False,physical_accuracy=None)
   else:raise ValueError('fixed-supported-stage')

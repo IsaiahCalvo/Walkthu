@@ -153,13 +153,13 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.py": {
-      "bytes": 11406,
-      "sha256": "732005cd3e06ce193fb983ba62df8047819b5ede47f50a809ab83b9a0fe4e95f",
+      "bytes": 11454,
+      "sha256": "84fe277082db095b7f25751abae785c8630721384ba21d7bfa9a9c7f3e87d721",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/stage_plans.py": {
-      "bytes": 7710,
-      "sha256": "9c4fb1d439417f2b5c9d6b57305668d16bc7ae4f10981b49d2ed23c0b3021236",
+      "bytes": 7796,
+      "sha256": "c83b624df4518926ca3c59576cea2fb47afd8b22abe7a23b749cf15dda536fd5",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/stage_plans.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/inspect_elf.py": {
@@ -173,8 +173,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/host_consumer.cpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/supervise.py": {
-      "bytes": 16355,
-      "sha256": "30fbcc6a7f758ae132964c55695b3b5dcbb9df05534632151c0886f552484080",
+      "bytes": 18268,
+      "sha256": "1e6e5151311ea605355a66c9b75132833e7c2060cb23a59538111ba24c5d6c81",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/supervise.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/CMakeLists.txt": {
@@ -183,18 +183,18 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/CMakeLists.txt"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/README.md": {
-      "bytes": 11303,
-      "sha256": "f02f9dcff0f867bad1995ab6b6feed8c5c9d6080755cfcc393d5c7e815d29029",
+      "bytes": 11919,
+      "sha256": "3769f697a3fd12d7ec58b7bb56afe34e3a4fd3c6b9baa8ecc621064dab70b3c0",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/protocol_controls.py": {
-      "bytes": 4127,
-      "sha256": "90c2d29888da9754b386c61ba273d1d6f52419260d30ce92443001478ba8b4e0",
+      "bytes": 5869,
+      "sha256": "42d1cc0c13c7e56a5012342160c18b80c3986e28a9f345459118ec8da010dda9",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/protocol_controls.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/validate_case.py": {
-      "bytes": 4066,
-      "sha256": "a90d86e6179aa7f53ad3ea8b422e42562cf0c34c3ce764da6ac7e63705c18d17",
+      "bytes": 4812,
+      "sha256": "f260d4262d703f3fc2228805d156d667b2e34deb4a1a977f0ddb4667726f6c69",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/validate_case.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/prepare_case.py": {
@@ -25304,7 +25304,10 @@
       "--parallel",
       "1",
       "--target",
-      "walkthu_basalt_jni"
+      "walkthu_basalt_jni",
+      "--",
+      "-d",
+      "keepdepfile"
     ],
     "ndk_inspect": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
@@ -25339,7 +25342,10 @@
       "--parallel",
       "1",
       "--target",
-      "walkthu_basalt_host"
+      "walkthu_basalt_host",
+      "--",
+      "-d",
+      "keepdepfile"
     ],
     "host_inspect": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",

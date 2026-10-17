@@ -100,7 +100,7 @@ walkthu-native-basalt-execution-admission/v1, released:true, stage_plan_sha256,
 and nonnegative other_future_growth_bytes; it is not created by this source
 checkpoint. No stage starts from a mutable released flag in the source plan.
 
-The first stage is dependency discovery only: thirteen unrun authored reply
+The first stage is dependency discovery only: seventeen unrun authored reply
 correlation controls and22 direct GNU `-M` preprocessors. It does not execute
 CMake, javac, an assembler/linker, generate object files, load a model, read
 sensor rows, or run an estimator. Its separate180s whole/160s work cap includes
@@ -142,7 +142,7 @@ required, not relabeled a pose; the validator requires eight actual correlated
 finite emissions after the eight pumps, exact source/model/loaded-file scope,
 current creation witness and complete drained retirement. Convergence,
 geometric inliers, full rank, physical accuracy and eligibility are not inferred.
-Its thirteen authored metadata controls are not a fake estimator and remain
+Its seventeen authored metadata controls are not a fake estimator and remain
 unrun in this source checkpoint.
 
 Freeze using plan.py then stage_plans.py (stdlib/source-input hashing only).
@@ -160,3 +160,5 @@ with --prepared-case/--case-sha256 and --host-elf/--host-sha256, and actual
 build/preparation receipt hashes in admission. Receipts, tool terminal output
 and actual exit0 are all required. Case diagnostics/raw transformed inputs and
 binaries remain external. Source plans stay released:false; no execution occurred.
+
+The compiler build now uses Ninja -d keepdepfile and retains all22 actual .o.d files. Each exact per-TU compile header set and every header body must match the preflight admitted closure before build success; preprocessor discovery is not relabeled actual compilation. GNU link inputs remain separately checked. The case validator also checks the independently hash-verified model declaration for clock/frame/vector/processing/profile fields, then exact per-emission continuity target/sequence and final retirement sequence. Consistently foreign returned contexts are rejected. These added controls remain unrun.
