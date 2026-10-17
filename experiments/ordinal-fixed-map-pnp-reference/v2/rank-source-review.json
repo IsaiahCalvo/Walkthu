@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-independent-PnP-rank-preflight-source-review/v1",
+  "status": "no-concrete-source-blocker-found",
+  "new_math": "4bdcf1d7",
+  "new_runner": "af201e87",
+  "old_failed27_proof": "81927338",
+  "old27_actions_and_fixtures_byte_exact": true,
+  "PnP_port_reversal_exact": true,
+  "tracker_protocol_reversal_exact": true,
+  "reference_numeric_bodies_byte_identical": [
+    "seal_inputs.mjs",
+    "portable.mjs",
+    "reference.py",
+    "geometry.py",
+    "score.py"
+  ],
+  "unchanged_arithmetic_gate": 0.0001,
+  "unchanged_shape_ratio": 0.001,
+  "preflight_floor": "64*Number.EPSILON",
+  "lower_bound_for_supported_PSD_shape": "r^2/27 >3.7e-8 for r=.001; far above64eps",
+  "no_caught_SVD_failures": true,
+  "future_actual34": null,
+  "source_only": true,
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs",
+      "bytes": 2881,
+      "sha256": "010b945112d5b6098d3b6825ea21a05fef2c92b8e9cb91e5c86e1a7554310710"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/derivation.json",
+      "bytes": 2375,
+      "sha256": "068de5a860cabacb4755ae7e62f62ace0da7b4f3a1dc0c4b61c179c13d9bf4ff"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2-checks/plan.json",
+      "bytes": 35305,
+      "sha256": "910a04c9154e31a49e92eecd978b6b6dcd950262e6889fd6c6825927e0af372a"
+    }
+  ]
+}
