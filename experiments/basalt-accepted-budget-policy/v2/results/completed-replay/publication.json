@@ -1,0 +1,997 @@
+{
+  "schema": "accepted-budget-v2-sealed-replay-publication/v1",
+  "status": "completed-policy-mechanics-map-availability-insufficient",
+  "actualToolExitCode": 0,
+  "planSha256": "8199fadd187d293d61666047f7df824ec4afd4d1a9fe3644697b6f3dae4942f0",
+  "checkedAfterTerminalPublicationSeconds": 48.92675831099041,
+  "sourceHeld": true,
+  "finalOwned": [],
+  "oom": 0,
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "15a6a1f8b76a3095792e7077be3007f8b14f61e6194bffc9c620f3ea875313ee",
+    "terminal_sha256": "8ea2f231793ae2d6bb14321931c1e802741506992e5af487b37b8d32011b2936"
+  },
+  "actualDenominators": {
+    "savedRows": 610,
+    "cases": 8,
+    "policySelectors": 4,
+    "policyDecisionRecords": 2440,
+    "freshPrefixSourceRows": 202,
+    "prefixPolicyRecordsCompared": 808,
+    "prefixEngineRecordsCompared": 3232,
+    "positiveFixedScheduleEngineQueries": 9664,
+    "negativeRows": 6,
+    "negativePolicyDecisions": 24,
+    "readinessEngineQueries": 12080,
+    "readinessFreshPrefixRecordsCompared": 4040,
+    "readinessNominalPrefixPairs": 40,
+    "readinessVariants": 5
+  },
+  "allOldStrictStrictANDV1DecisionHashesExact": true,
+  "nominal": {
+    "source20Hz": {
+      "originalStrict": {
+        "states": {
+          "waiting": 35,
+          "conditional": 8,
+          "lost": 158
+        },
+        "conditionalQueries": 8,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": [
+          {
+            "first": 35,
+            "last": 42,
+            "queries": 8,
+            "sourceDurationNs": "350023122",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.0014369351852824314
+          }
+        ]
+      },
+      "originalStrictAndSurviving": {
+        "states": {
+          "waiting": 35,
+          "conditional": 8,
+          "lost": 158
+        },
+        "conditionalQueries": 8,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": [
+          {
+            "first": 35,
+            "last": 42,
+            "queries": 8,
+            "sourceDurationNs": "350023122",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.0014369351852824314
+          }
+        ]
+      },
+      "acceptedBudgetV1AndSurviving": {
+        "states": {
+          "waiting": 28,
+          "lost": 173
+        },
+        "conditionalQueries": 0,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": []
+      },
+      "acceptedBudgetV2AndSurviving": {
+        "states": {
+          "waiting": 32,
+          "conditional": 111,
+          "lost": 58
+        },
+        "conditionalQueries": 111,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": [
+          {
+            "first": 32,
+            "last": 142,
+            "queries": 111,
+            "sourceDurationNs": "5500032193",
+            "separationAvailable": true,
+            "firstSeparationIndex": 141,
+            "maximumProviderChordM": 0.512819875004355
+          }
+        ]
+      }
+    },
+    "authored10Hz": {
+      "originalStrict": {
+        "states": {
+          "waiting": 19,
+          "conditional": 37,
+          "lost": 145
+        },
+        "conditionalQueries": 37,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": [
+          {
+            "first": 19,
+            "last": 55,
+            "queries": 37,
+            "sourceDurationNs": "3600120983",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.05149826915728797
+          }
+        ]
+      },
+      "originalStrictAndSurviving": {
+        "states": {
+          "waiting": 19,
+          "conditional": 37,
+          "lost": 145
+        },
+        "conditionalQueries": 37,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": [
+          {
+            "first": 19,
+            "last": 55,
+            "queries": 37,
+            "sourceDurationNs": "3600120983",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.05149826915728797
+          }
+        ]
+      },
+      "acceptedBudgetV1AndSurviving": {
+        "states": {
+          "waiting": 14,
+          "lost": 187
+        },
+        "conditionalQueries": 0,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": []
+      },
+      "acceptedBudgetV2AndSurviving": {
+        "states": {
+          "waiting": 18,
+          "conditional": 41,
+          "lost": 142
+        },
+        "conditionalQueries": 41,
+        "fixedScheduleEstimates": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "intervals": [
+          {
+            "first": 18,
+            "last": 58,
+            "queries": 41,
+            "sourceDurationNs": "4000133983",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.07327595897330996
+          }
+        ]
+      }
+    }
+  },
+  "readiness": {
+    "source20Hz": {
+      "originalStrict": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        }
+      ],
+      "originalStrictAndSurviving": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 35,
+              "last": 42,
+              "eligibleQueries": 8,
+              "firstFixIndex": 35,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        }
+      ],
+      "acceptedBudgetV1AndSurviving": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        }
+      ],
+      "acceptedBudgetV2AndSurviving": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 1,
+          "firstEstimate": 142,
+          "lastEstimate": 142,
+          "longestConsecutiveEstimates": 1,
+          "explicitAuthoredTapCount": 2,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 32,
+              "last": 142,
+              "eligibleQueries": 111,
+              "firstFixIndex": 32,
+              "secondFixIndex": 142
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 32,
+              "last": 142,
+              "eligibleQueries": 111,
+              "firstFixIndex": 32,
+              "secondFixIndex": 142
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 2,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 32,
+              "last": 142,
+              "eligibleQueries": 111,
+              "firstFixIndex": 32,
+              "secondFixIndex": 142
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 2,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 32,
+              "last": 142,
+              "eligibleQueries": 111,
+              "firstFixIndex": 32,
+              "secondFixIndex": 142
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 1,
+          "firstEstimate": 142,
+          "lastEstimate": 142,
+          "longestConsecutiveEstimates": 1,
+          "explicitAuthoredTapCount": 2,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 32,
+              "last": 142,
+              "eligibleQueries": 111,
+              "firstFixIndex": 32,
+              "secondFixIndex": 142
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        }
+      ]
+    },
+    "authored10Hz": {
+      "originalStrict": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        }
+      ],
+      "originalStrictAndSurviving": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 19,
+              "last": 55,
+              "eligibleQueries": 37,
+              "firstFixIndex": 19,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        }
+      ],
+      "acceptedBudgetV1AndSurviving": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 0,
+          "episodes": [],
+          "lossEvents": 0,
+          "prefixEstimatedQueries": 0
+        }
+      ],
+      "acceptedBudgetV2AndSurviving": [
+        {
+          "variant": "normal",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 18,
+              "last": 58,
+              "eligibleQueries": 41,
+              "firstFixIndex": 18,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "missing-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 18,
+              "last": 58,
+              "eligibleQueries": 41,
+              "firstFixIndex": 18,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "late-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 18,
+              "last": 58,
+              "eligibleQueries": 41,
+              "firstFixIndex": 18,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "same-page-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 18,
+              "last": 58,
+              "eligibleQueries": 41,
+              "firstFixIndex": 18,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        },
+        {
+          "variant": "wrong-second",
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "explicitAuthoredTapCount": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 18,
+              "last": 58,
+              "eligibleQueries": 41,
+              "firstFixIndex": 18,
+              "secondFixIndex": null
+            }
+          ],
+          "lossEvents": 1,
+          "prefixEstimatedQueries": 0
+        }
+      ]
+    }
+  },
+  "GTRead": false,
+  "WASMOrEstimator": false,
+  "sourcePacketsRewritten": false,
+  "appOrDefaultChange": false,
+  "physicalAccuracy": null,
+  "nativeQualified": false,
+  "automaticSameWorldRecovery": false,
+  "sourceToHostMapping": null,
+  "walkingHeading": null,
+  "syntheticSimilarityFixesOnly": true,
+  "independentValidation": false,
+  "knownDevelopmentSequence": true,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 97,
+      "sha256": "42d590038636fd954780216720e9c850eff06ed419950a281fa37ae7dd9aa369"
+    },
+    "aggregate.json": {
+      "bytes": 290815,
+      "sha256": "efd0af4b102c80cde81fc1446f93e39c9c166c326e37701fd9513cc9e4451392"
+    },
+    "bundle-sealed-replay.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sealed610-post-only-policy-engine.txt": {
+      "bytes": 99,
+      "sha256": "cc3a17b2b3f6d9c7f338ce0a631e322aab54cf84beb1f8d52746d5235ba77e7d"
+    },
+    "receipt.json": {
+      "bytes": 19091,
+      "sha256": "15a6a1f8b76a3095792e7077be3007f8b14f61e6194bffc9c620f3ea875313ee"
+    },
+    "executed-plan.json": {
+      "bytes": 32051,
+      "sha256": "8199fadd187d293d61666047f7df824ec4afd4d1a9fe3644697b6f3dae4942f0"
+    },
+    "terminal.json": {
+      "bytes": 817,
+      "sha256": "8ea2f231793ae2d6bb14321931c1e802741506992e5af487b37b8d32011b2936"
+    }
+  },
+  "limits": [
+    "Only one ideal readiness-assisted estimated query, no sustained map estimate interval. All fixed schedules remain zero.",
+    "Wrong-second is also accepted for that query: two-fix geometric ambiguity remains; not actual map accuracy.",
+    "Current source-index logical engine receipt schedule is not measured acquisition freshness or phone runtime performance.",
+    "All old strict/AND/v1 verdicts exactly preserved; v1 zero outcome remains intact.",
+    "No physical accuracy, native/hardware calibration, conditioning/fullrank or app delivery qualification.",
+    "Complete exit wall was not separately measured; checked postterminal time precedes the successful exit."
+  ]
+}
