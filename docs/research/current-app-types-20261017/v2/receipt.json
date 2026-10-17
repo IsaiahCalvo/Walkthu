@@ -1,0 +1,44 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=32",
+    "/tmp/walkthu-current-app-types-v2/sequence.cjs"
+  ],
+  "exit": 0,
+  "seconds": 77.13752158299985,
+  "sourcePins": 1485,
+  "sourceChanged": [],
+  "sampledNodeGroupRssPeak": 1382055936,
+  "combinedPythonPeak": "unknown",
+  "remainingGroup": [],
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "baselineAnonShmemKernel": 5917802496,
+  "violation": null,
+  "bounds": {
+    "nodeGroupMiB": 3072,
+    "stageHeapMiB": 2048,
+    "wholeSeconds": 235,
+    "otherMiB": 3072,
+    "globalGiB": 15,
+    "marginGiB": 1
+  },
+  "pass": true
+}

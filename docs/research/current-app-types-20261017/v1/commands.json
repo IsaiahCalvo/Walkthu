@@ -1,0 +1,22 @@
+[
+  [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=768",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+    "--project",
+    "apps/web/tsconfig.json",
+    "--noEmit",
+    "--incremental",
+    "false"
+  ],
+  [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=768",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+    "--project",
+    "apps/mobile/tsconfig.json",
+    "--noEmit",
+    "--incremental",
+    "false"
+  ]
+]

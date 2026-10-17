@@ -1,0 +1,62 @@
+[
+  {
+    "path": "v1/commands.json",
+    "bytes": 578,
+    "sha256": "7a23867cfb183748a52cc35de5bf9feb61e06adb213572e09378226d7d42d5b0"
+  },
+  {
+    "path": "v1/inputs.json",
+    "bytes": 330623,
+    "sha256": "352b90ae2a71f87b8628ee13cccf974dec3ffbe96e381ab373b0736bc7ddc9ef"
+  },
+  {
+    "path": "v1/receipt.json",
+    "bytes": 880,
+    "sha256": "b6d50aa7e1729402fbb95912595cf9541bdb96caf32ebb2cca862d306b021878"
+  },
+  {
+    "path": "v1/run.py",
+    "bytes": 4417,
+    "sha256": "ee4ca2a7ba5a8e2ee6462a497e4ac5afd4743a4ccafc9e3b39a2aa89256582f6"
+  },
+  {
+    "path": "v1/sequence.cjs",
+    "bytes": 361,
+    "sha256": "72241eee077674d8647c4de252597bac6a83f4f8a130943ce81b17b52fe5ec2a"
+  },
+  {
+    "path": "v1/tests.tap",
+    "bytes": 1417,
+    "sha256": "0c1ebdb2e64a9dffbd17ff094fa71df8c44fcc54ef934685ab204500e82d0415"
+  },
+  {
+    "path": "v2/commands.json",
+    "bytes": 580,
+    "sha256": "15ca58a9c8f24a19949085c4a3ed26470b1f46965b60b8e19dcca217e8caed34"
+  },
+  {
+    "path": "v2/inputs.json",
+    "bytes": 330623,
+    "sha256": "352b90ae2a71f87b8628ee13cccf974dec3ffbe96e381ab373b0736bc7ddc9ef"
+  },
+  {
+    "path": "v2/receipt.json",
+    "bytes": 886,
+    "sha256": "b3d7ce09c64c25acfd5c7e705e6c5d156f78ba8b6b4187884e9739710739ef1d"
+  },
+  {
+    "path": "v2/run.py",
+    "bytes": 4425,
+    "sha256": "4805fd444c4198ac5b3b0067bd6dc2dfcd9071eaeacea32c28c7e260a6356bc9"
+  },
+  {
+    "path": "v2/sequence.cjs",
+    "bytes": 361,
+    "sha256": "0137e67c1ba15fdd54298e0466b849897bb030ba8cc9cce2136d1a22201e9c83"
+  },
+  {
+    "path": "v2/tests.tap",
+    "bytes": 16,
+    "sha256": "c30ac5e3d261ea3511345e6c911fa0ebd263191f07657c7e8a6b925cdd85d564"
+  }
+]

@@ -1,0 +1,1 @@
+const {spawnSync}=require('node:child_process'),fs=require('node:fs');const commands=JSON.parse(fs.readFileSync("/tmp/walkthu-current-app-types-v1/commands.json"));for(let i=0;i<commands.length;i++){console.log('STAGE',i+1);const [bin,...args]=commands[i];const r=spawnSync(bin,args,{stdio:'inherit',env:process.env});if(r.status!==0)process.exit(r.status??1);}

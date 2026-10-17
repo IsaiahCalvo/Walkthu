@@ -1,0 +1,47 @@
+import os,sys,subprocess,time,json,hashlib,pathlib,signal
+root=pathlib.Path('/workspace/scratch/indoor-runtime'); out=pathlib.Path('/tmp/walkthu-current-app-types-v2'); node=pathlib.Path('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node')
+paths=[]
+for folder in ['experiments/visual-features','experiments/visual-descriptor-recovery','experiments/ordinal-monocular-map-recovery','experiments/ordinal-monocular-streaming-tracking','experiments/ordinal-monocular-streaming-bootstrap','experiments/ordinal-monocular-tracking-v2','experiments/ordinal-monocular-vo','experiments/ordinal-monocular-vo-v2','experiments/ordinal-streaming-lineage','experiments/ordinal-monocular-map-extension','experiments/ordinal-monocular-map-third-view','experiments/ordinal-monocular-live-session','experiments/ordinal-monocular-plan-session','experiments/ordinal-three-fix-plan-registration','experiments/iphone-motion-check/camera-observations','apps/mobile/src','apps/web/src','packages/shared/src']:
+ paths += [p for p in (root/folder).rglob('*') if p.is_file() and '.git' not in p.parts]
+paths += [root/'package.json',root/'apps/mobile/package.json',root/'experiments/iphone-motion-check/package.json',node]
+def sha(p):
+ h=hashlib.sha256()
+ with p.open('rb') as f:
+  for chunk in iter(lambda:f.read(65536),b''):h.update(chunk)
+ return h.hexdigest()
+manifest=[{'path':str(p),'sha256':sha(p),'bytes':p.stat().st_size} for p in sorted(set(paths))]
+(out/'inputs.json').write_text(json.dumps(manifest,indent=2)+'\n')
+dependencies=pathlib.Path('/workspace/scratch/indoor-runtime/node_modules')
+commands=[
+ [str(node),'--max-old-space-size=2048',str(dependencies/'typescript/bin/tsc'),'--project','apps/web/tsconfig.json','--noEmit','--incremental','false'],
+ [str(node),'--max-old-space-size=2048',str(dependencies/'typescript/bin/tsc'),'--project','apps/mobile/tsconfig.json','--noEmit','--incremental','false']
+]
+cmd=['taskset','-c','1',str(node),'--max-old-space-size=32',str(out/'sequence.cjs')]
+(out/'commands.json').write_text(json.dumps(commands,indent=2)+'\n')
+(out/'sequence.cjs').write_text("const {spawnSync}=require('node:child_process'),fs=require('node:fs');const commands=JSON.parse(fs.readFileSync("+json.dumps(str(out/'commands.json'))+"));for(let i=0;i<commands.length;i++){console.log('STAGE',i+1);const [bin,...args]=commands[i];const r=spawnSync(bin,args,{stdio:'inherit',env:process.env});if(r.status!==0)process.exit(r.status??1);}")
+events=lambda:dict((line.split()[0],int(line.split()[1])) for line in pathlib.Path('/sys/fs/cgroup/memory.events').read_text().splitlines())
+def shared():
+ d=dict((a,int(b)) for a,b in (line.split() for line in pathlib.Path('/sys/fs/cgroup/memory.stat').read_text().splitlines()))
+ return d.get('anon',0)+d.get('shmem',0)+d.get('kernel',0)
+def group(pg):
+ total=0; pids=[]
+ for p in pathlib.Path('/proc').iterdir():
+  if not p.name.isdigit():continue
+  try:
+   s=(p/'stat').read_text();f=s[s.rfind(')')+2:].split()
+   if int(f[2])==pg:total+=int(f[21])*os.sysconf('SC_PAGE_SIZE');pids.append(int(p.name))
+  except (OSError,ValueError,IndexError):pass
+ return total,pids
+start=time.monotonic();before=events();baseline=shared();peak=0; violation=None
+if baseline+3072*1024**2+3072*1024**2+1024**3>=15*1024**3:raise RuntimeError('global admission')
+with (out/'tests.tap').open('wb') as log:
+ p=subprocess.Popen(cmd,cwd=root,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+ while p.poll() is None:
+  own,ids=group(p.pid);peak=max(peak,own);now=time.monotonic()
+  if own>3072*1024**2 or shared()+1024**3>=15*1024**3 or now-start>235:
+   violation='resource-or-wall';os.killpg(p.pid,signal.SIGKILL);break
+  time.sleep(.1)
+ code=p.wait()
+post=[r['path'] for r in manifest if sha(pathlib.Path(r['path']))!=r['sha256']]
+receipt={'command':cmd,'exit':code,'seconds':time.monotonic()-start,'sourcePins':len(manifest),'sourceChanged':post,'sampledNodeGroupRssPeak':peak,'combinedPythonPeak':'unknown','remainingGroup':group(p.pid)[1],'oomBefore':before,'oomAfter':events(),'baselineAnonShmemKernel':baseline,'violation':violation,'bounds':{'nodeGroupMiB':3072,'stageHeapMiB':2048,'wholeSeconds':235,'otherMiB':3072,'globalGiB':15,'marginGiB':1},'pass':code==0 and not post and not violation and not group(p.pid)[1] and events()==before}
+(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt));sys.exit(0 if receipt['pass'] else 1)
