@@ -1,0 +1,35 @@
+{
+  "API_compile_actual_s": {
+    "injected": 88.1576767039951,
+    "missing": 72.21799149201252
+  },
+  "actual_API_scenarios": 2,
+  "actual_Bash_time_p_s": 199.86,
+  "actual_external_whole_s": 199.50849753801594,
+  "actual_tool_exit": 0,
+  "all_seven_groups_observed_absent": true,
+  "authored_contract_checks": 35,
+  "classes_by_scenario": {
+    "injected": 100,
+    "missing": 100
+  },
+  "final_owned": [],
+  "frozen_API_plan_sha256": "1686ba99f34fc44449c061ee9da90c9a55676d628a12c925bc5f612a81a685f9",
+  "limits": [
+    "Compilation uses actual cached Android36/Expo/RN interfaces on host; Android ART/Context/chmod/Service/Binder/JNI and physical accuracy are not exercised.",
+    "Injected proof strings are compiler scenario fixtures, not valid runtime proofs; no registry/default availability changes.",
+    "Original Android failure guard remains unknown; full native guest rerun requires independent admission and corrected source/APK binding.",
+    "Original interrupted attempt43c55b08 remains preserved.",
+    "Resource accounting is sampled; outer observation additionally joined all three OOM counters."
+  ],
+  "owned_sampled_peak_bytes": 471584768,
+  "per_scenario_cap_s": 100,
+  "shared_sampled_anon_shmem_kernel_peak_bytes": 11541843968,
+  "source_methods": 13,
+  "source_pre_post_final_held": true,
+  "status": "passed-real-cached-Android36-Expo-RN-API-compile-only",
+  "three_external_OOM_counters_pre_post_zero": true,
+  "tool_session": 92548,
+  "tool_terminal_chunk": "36533f",
+  "warnings": "Existing deprecated Bundle.getParcelable calls; both actual compiler jobs exited0. Exact logs retained."
+}

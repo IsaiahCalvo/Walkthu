@@ -1,0 +1,24 @@
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt:118:24: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      if(retired) { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); return }
+                       ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt:151:16: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      try { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close() } catch(_: Exception) {}
+               ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt:118:24: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      if(retired) { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); return }
+                       ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt:152:16: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      try { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close() } catch(_: Exception) {}
+               ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt:40:21: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      (message.data.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); retire("foreign-or-retired-binder"); return
+                    ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt:40:21: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      (message.data.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); retire("foreign-or-retired-binder"); return
+                    ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt:81:65: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+  fun descriptor(bundle: Bundle): ParcelFileDescriptor = bundle.getParcelable("pipe") as? ParcelFileDescriptor ?: error("missing-pipe")
+                                                                ^^^^^^^^^^^^^
+apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt:81:65: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+  fun descriptor(bundle: Bundle): ParcelFileDescriptor = bundle.getParcelable("pipe") as? ParcelFileDescriptor ?: error("missing-pipe")
+                                                                ^^^^^^^^^^^^^

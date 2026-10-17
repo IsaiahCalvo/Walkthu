@@ -1,0 +1,930 @@
+{
+  "actual_classes": {
+    "injected": {
+      "constants/expo/modules/walkthunativebasalt/BuildConfig.class": {
+        "bytes": 691,
+        "sha256": "dccbfbcb22896a53cf9af539cbb5b442e747734d1bcb41f5118a53903fc5d4c4"
+      },
+      "constants/org/walkthu/nativebasalt/NativeBatch.class": {
+        "bytes": 520,
+        "sha256": "391378c08d51fa620ca3d7de8342419276831b7382c08dd03bd10e41e463ca80"
+      },
+      "constants/org/walkthu/nativebasalt/NativeBatchV2.class": {
+        "bytes": 524,
+        "sha256": "576d4dd3418b7065f57ff35def2d11a12b738796c9bb9a328ab6a0455f99afce"
+      },
+      "module/expo/modules/walkthunativebasalt/ExitEvidence.class": {
+        "bytes": 3214,
+        "sha256": "18e4717c8823a20862e4e2eca7df95de776fbaa9a1a874a5b6a2557f992d0104"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElf$Identity.class": {
+        "bytes": 6089,
+        "sha256": "9135ff44b44660c0e6c0e810855fed5b6aaf80a5508a38bb11a0dab25bdaf392"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElf.class": {
+        "bytes": 8346,
+        "sha256": "ee933448e0da9fabde2dd034f72bc9f08ee49bd6f628ac2c99b058725f19c6c3"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElfV2$Identity.class": {
+        "bytes": 6854,
+        "sha256": "3e4704ed01c6198ea23724c94e58272c115c69644c62d369dfb824657dab1f6f"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElfV2.class": {
+        "bytes": 8574,
+        "sha256": "60c17600df7c33d21c73d38355ce880caff455adbb65285522aa39080c8ebf74"
+      },
+      "module/expo/modules/walkthunativebasalt/LifecycleExitKt.class": {
+        "bytes": 3813,
+        "sha256": "788b85b88df23061a2c53d65cb914804367db73f8b1beac7d1639b98b7e8a03d"
+      },
+      "module/expo/modules/walkthunativebasalt/ModelDirectory.class": {
+        "bytes": 4057,
+        "sha256": "568d8934d7d3228df497bf63108fa987f75455ebf2afb5647839e6c47596118d"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$Pending.class": {
+        "bytes": 9278,
+        "sha256": "da84978cb561cdf8f519d050b4b5abdf7b9aa950ff4109488814dcd5bd3eb21b"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$call$budget$1.class": {
+        "bytes": 1339,
+        "sha256": "56c2cec34efced7d0e8afa8bd93c51b5160177ba41aad3682f1dde9cbb9bc7f7"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$call$evidence$3.class": {
+        "bytes": 1423,
+        "sha256": "868143ad7e780de9a863c0ad7f9e8a7a35017509d45fa196ab93dd505e60a300"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$call$exitBudget$1.class": {
+        "bytes": 1347,
+        "sha256": "755428797d614115855f344c532343c3ff1090f134066b5d079168245c161b46"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$connection$1.class": {
+        "bytes": 4551,
+        "sha256": "77206b04881bd529e8897910e83731d436649274bfde5f2776e8094b42ea66a7"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient.class": {
+        "bytes": 25239,
+        "sha256": "f566622400217b94a038b987337c1fa78cf59450a3dcdd0b4a0648dcb2483de5"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$Pending.class": {
+        "bytes": 9294,
+        "sha256": "1958d7f37840d431b79f2c461213e458b9bd3d75c18b069fd3cc14211758acae"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$call$budget$1.class": {
+        "bytes": 1347,
+        "sha256": "04cc87675f0966b98d918d64a95a587cd792da6d2434ef777303f09c6ff865f9"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$call$evidence$3.class": {
+        "bytes": 1431,
+        "sha256": "ce39b76cb9da4059cddefad21ba389fd10b0b9a6b4db14530696f3e0de950b12"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$call$exitBudget$1.class": {
+        "bytes": 1355,
+        "sha256": "be87f7871cb8c985cd8c61bd0bde9ccc5fff73b739b7fc591d5bfae32c9aa68c"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$connection$1.class": {
+        "bytes": 4593,
+        "sha256": "0f9966e517e1deb2e5e5ba2a4b355fcd63dfca008d6bdedc5c377a14dbf2841a"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2.class": {
+        "bytes": 25675,
+        "sha256": "e9c75230c95d24d4568448390cb2709322bc340d1e895be3ba44ecfbec1876f6"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService$Companion.class": {
+        "bytes": 939,
+        "sha256": "f20f726ef0e752614f31207f5b95a3370b3a05d245842c3d1a3e0df9ab737c99"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService$gate$1.class": {
+        "bytes": 1261,
+        "sha256": "f906ffb496830729f8e75ab037e3b9ef25acfccd76ad572cbddd3f038405c8f7"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService$receive$4.class": {
+        "bytes": 1802,
+        "sha256": "ae242ab87dbda82145e426f280abd01c76cbc9de4a1a14c65dd5cf5048844ad9"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService.class": {
+        "bytes": 19493,
+        "sha256": "20d97f35bd4e0d06314c6a3691e5ec33216315ed56dc7d8fa23e349b715cc4bf"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2$Companion.class": {
+        "bytes": 947,
+        "sha256": "439c17a58955a752962e4d057d1accc1f4e83ef4e5d29d5ad020cf9910e7df20"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2$gate$1.class": {
+        "bytes": 1269,
+        "sha256": "c16adde0576f1fde9a29fa1f9995a237f65168e8dfebbf305487d841a2992121"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2$receive$4.class": {
+        "bytes": 1822,
+        "sha256": "10de651fd0f1b06be1dca2de6a59b5cae8394e2eccc8e563b019d1bb70c1fdf0"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.class": {
+        "bytes": 20216,
+        "sha256": "cced6e7798738ecc1661772de9fde8beac23151c940467cfc3fe8477382183a0"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeCalls.class": {
+        "bytes": 12350,
+        "sha256": "cddb58e413a3926850e51371c842291a52048bb4dc66a80328cf3f4eb4da2e0e"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeCallsV2.class": {
+        "bytes": 12896,
+        "sha256": "ad41f92531d4b397d84484113c5f743209ed3a070575cfc82947c8efdb9720e4"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeLeaseGate$Phase.class": {
+        "bytes": 2270,
+        "sha256": "78052607903aa2292d0e767e800319512f3516f64783b5e75b4eb7c9e3733f83"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeLeaseGate$Slot.class": {
+        "bytes": 5401,
+        "sha256": "34e15eb6ef9168ef9922d67674f2541a57845b07dcb504594b193c56db865aed"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeLeaseGate.class": {
+        "bytes": 5479,
+        "sha256": "7d240debd38a94a319ae805285f1c016ae6db43b74707d37e10432e0f03465d3"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeReplyFailure.class": {
+        "bytes": 1092,
+        "sha256": "663a6b07963d43f46ae1f00aef7eb466dd637bb2a40e16ed755fdde24f28b8a6"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeReplyFailureV2.class": {
+        "bytes": 1098,
+        "sha256": "fe5f29d95c7664f202b846cbdcc00d0a1c08039bfafc50159a133b7f90f826d1"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeV2Contract.class": {
+        "bytes": 3796,
+        "sha256": "e0ef484cee22abb0b069bdb3f5797c25f9b044df93f82b0a42a2ce268ca11adb"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire$Grid.class": {
+        "bytes": 3017,
+        "sha256": "caa2cc0c482fb6f4abc0bdcb26fba4be0cdd041e0872dc4a6ed7d998f6c8c0f4"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire$Scope.class": {
+        "bytes": 4556,
+        "sha256": "21f723f6297a2740f0a33e9d7c74a5c66b9088c115fff027d893701aa551ce90"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire$WhenMappings.class": {
+        "bytes": 956,
+        "sha256": "13d42893382fa872044cd281d5f2b135b06d3f13912e1ec7532c1b231ef2188a"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire.class": {
+        "bytes": 15568,
+        "sha256": "5061a30ccaeea1a5559c28ced454b6a19d56ce6fea49796da2f36ca5653ba3b4"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2$Grid.class": {
+        "bytes": 3031,
+        "sha256": "ebf0f412a16e4a979087f54d6582aa09f3a54a6f53a520f7d5d25ab88c737722"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2$Scope.class": {
+        "bytes": 4586,
+        "sha256": "a743a12273aa5edcbc6aff642d3160f8b8621591b6d95c54eb73bd1df1f1c8de"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2$WhenMappings.class": {
+        "bytes": 962,
+        "sha256": "71f80ae1244d1ad54c5b4ccb034d9f40c2e18527cd8c594ca015ca4500998970"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2.class": {
+        "bytes": 15634,
+        "sha256": "05827d6c9546cc6ad534a6f272ec66ad8a074cdafe279f5caa25e22587915946"
+      },
+      "module/expo/modules/walkthunativebasalt/OperationDeadline.class": {
+        "bytes": 2734,
+        "sha256": "b5a4398310e80cb840c9008644cca997ded2e801cbcaf50051c66b47710f5324"
+      },
+      "module/expo/modules/walkthunativebasalt/OwnerGate$Phase.class": {
+        "bytes": 2154,
+        "sha256": "a0c1ad068487249e3867a6280b9eab3aab9007e83b082fd99d3c30056f3f9115"
+      },
+      "module/expo/modules/walkthunativebasalt/OwnerGate.class": {
+        "bytes": 6021,
+        "sha256": "f653771f17e13221289d85678abd8d6457f1509d18fd214b67f722c8711a1901"
+      },
+      "module/expo/modules/walkthunativebasalt/ProcessEvidence.class": {
+        "bytes": 3826,
+        "sha256": "9f6fed66943359d4d841d9cdf31e17f551202d83b9ffa9d416e8b8dbd143ea3b"
+      },
+      "module/expo/modules/walkthunativebasalt/ProcessStat.class": {
+        "bytes": 2154,
+        "sha256": "7e2c8a97747ac07375f0d112a5751395d781c0b09678bad7e24415534ad5a6db"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$Companion.class": {
+        "bytes": 922,
+        "sha256": "a6a32c021279f0cfb62f73be52a8a68cfe49211722d9664cd903fe7384077f93"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$call$2$3.class": {
+        "bytes": 1932,
+        "sha256": "ecabeb7995b331c4477a7679b901b4fb12580551291ab5ae3ced52f4a964382f"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$1.class": {
+        "bytes": 1462,
+        "sha256": "6542adfbdf90f3770c9cd2530f6f530a0004c3f42b8c96d4a894a266bec4dd33"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$10.class": {
+        "bytes": 2923,
+        "sha256": "743ff2ac32116b058ef968df9d483c230c133cd18f4ca2782695dea517490ec7"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$11.class": {
+        "bytes": 1464,
+        "sha256": "f6d2eda8e30249b4d6a5f997ac663b39a893bb49a706eea8a6ccfa8a26534bd5"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$12.class": {
+        "bytes": 3275,
+        "sha256": "6beafdc3f3c44c7106c5af8ccb648360ecdb3afd57b0c48b07db85629c1a0f7a"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$2.class": {
+        "bytes": 1462,
+        "sha256": "be911a54f8cd93c3158facb57a4ffda99cbb66373c4530bc29d8fe3ed8257409"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$3.class": {
+        "bytes": 3307,
+        "sha256": "3b56ac62df9144c21095066715275501e98d4335f4aed5fff804f6881213739c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$4.class": {
+        "bytes": 1462,
+        "sha256": "c8394f33ed8d33b073e03e5c5bcca89b4176471b985289e665fbb6ba36103418"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$5.class": {
+        "bytes": 1462,
+        "sha256": "22624faf366ad54469165abe213637e5444ef380324df0628bc0a5f07a815e41"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$6.class": {
+        "bytes": 3307,
+        "sha256": "2ded3f1a8d8e9a53c54b79f9c068f2563391e907d7fd6340e9e7ea00e0557b7c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$7.class": {
+        "bytes": 1462,
+        "sha256": "3f4fc63946f88f2e581e94516daafeff165d8f8b9309509cff56ba2d9dd4cf8e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$8.class": {
+        "bytes": 1462,
+        "sha256": "fb9b8561220566aef20608265f73a98e28df5dae880d5157964bac2b81a36570"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$9.class": {
+        "bytes": 3305,
+        "sha256": "68763e8f2790a132c0a9c9f412c4d878242a9a2db02a628314d9410a3fa93ff9"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunctionWithoutArgs$1.class": {
+        "bytes": 2598,
+        "sha256": "fb87c78689106f49d0845c65b10d1089d3d22f5589ff81117de31118ad1bdf78"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$Function$1.class": {
+        "bytes": 1446,
+        "sha256": "c3d3f3b2de5848792dbd5a1c73230910128c083fa516baa78655d7ba0fdb8d5b"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$Function$2.class": {
+        "bytes": 3096,
+        "sha256": "ef2ec84cfd2248f7423621bab915e4418fb0a9358279ec66e4374061009b68c7"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$FunctionWithoutArgs$1.class": {
+        "bytes": 2335,
+        "sha256": "e9e2acd05075877e0fa70976a32aadf648579f28af3a106235cb6243e2598a3e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$FunctionWithoutArgs$2.class": {
+        "bytes": 2567,
+        "sha256": "2200bf1c1848c7c215ba57efe474f4ac56db1f76ff810558934c28daf2533241"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$OnActivityEntersBackground$1.class": {
+        "bytes": 2392,
+        "sha256": "aafd393db685c6aeb9e3389604a66bbed7be2d1fbe6c6d93ff5b0eb2aea0c549"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$OnDestroy$1.class": {
+        "bytes": 2809,
+        "sha256": "fa4025878c60e5e2c86cdb0c9a613da52d0817aff7b3f687b6a80ebea3acb697"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$reserve$1$1.class": {
+        "bytes": 1330,
+        "sha256": "37034146a5bc3681472ddd5650aa6c04ec695912fa976837f325e82ef02892a8"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.class": {
+        "bytes": 35201,
+        "sha256": "8010c703165bf66e970e667cdeb7febc4a85958b81571c032e11d765d679830c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$Companion.class": {
+        "bytes": 958,
+        "sha256": "48d1721ee6b0d956235480c9dfe52e2a0a43a34a877eb02217ae5c67dcbdf610"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$call$2$3.class": {
+        "bytes": 1977,
+        "sha256": "a98aaa9455b1fa39f63e02d483d0229c5906f017f2790ce13804fd0d9889a45e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$1.class": {
+        "bytes": 1489,
+        "sha256": "c57d2104693f098340386113dee1d24231ffaa2d7ca3acda3112c8e43fab427d"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$10.class": {
+        "bytes": 3023,
+        "sha256": "9a96d6e748dd08f51b5479fe0dee623bd930fac8b7faf1c767c3c93cecac7553"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$11.class": {
+        "bytes": 1491,
+        "sha256": "914bb592e914c3bd3d8efb4ecd28bb6bffd5e81aecda77acf23a4971420a2487"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$12.class": {
+        "bytes": 3375,
+        "sha256": "9f7d852771896a512e6fb197d2a2f832fbdb7e1d57949f3fa608677647f4c09c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$2.class": {
+        "bytes": 1489,
+        "sha256": "757339ae598294e3e638cf844a51c9ac72172abd66834cb069bf5ff30ff9bc18"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$3.class": {
+        "bytes": 3406,
+        "sha256": "ca2da4bd7dbee70c5bdb96b1144835fd1c2025979de18652764353ff7de5ea86"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$4.class": {
+        "bytes": 1489,
+        "sha256": "160e271be6a48a290e46bd12a014fda1a2d14e5ef25618eede1095c765e9cc33"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$5.class": {
+        "bytes": 1489,
+        "sha256": "42d49dd5cfd721a494879de6274e8ad62a3a373dd4c4d152f3e7d08ea5d31226"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$6.class": {
+        "bytes": 3406,
+        "sha256": "f8defb78e151ca6a593e1db260a056f3c078fed2eb085c93d4ef901b395a5cec"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$7.class": {
+        "bytes": 1489,
+        "sha256": "995b144d439a75797836b5e9fdad03d458ac7c7b44c7566a8401ecf0effcd08c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$8.class": {
+        "bytes": 1489,
+        "sha256": "4dcac64d87a4488e10792c0be6790ba11f4b8b78e7f820b226c548e99c16817e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$9.class": {
+        "bytes": 3404,
+        "sha256": "0afff9efa3219c6c8532d453f64e77fedfacb25ec4da027b422ea7e64f16d768"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunctionWithoutArgs$1.class": {
+        "bytes": 2697,
+        "sha256": "686b30cbcf7e7bc35e3216f3369b73059c4dbd2942d4926aca6aa69653def534"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$Function$1.class": {
+        "bytes": 1473,
+        "sha256": "2d3f927001237ba0d1acd43f343f47eff0cfcc5fe76a958b7ae715946a732b38"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$Function$2.class": {
+        "bytes": 3196,
+        "sha256": "0824b844c06dc82dd0699ee3827102957dcde41cfe6f0f21f43985309d224125"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$1.class": {
+        "bytes": 2407,
+        "sha256": "e45d0bd19c01c9a6328991ecf238578b1b0b49c61429deb7c9e2b8f002d27835"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$2.class": {
+        "bytes": 2399,
+        "sha256": "e0557e2ef67ccd863476131c7935db9e87a02183dad1f603b00ff388d944b735"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$3.class": {
+        "bytes": 2436,
+        "sha256": "97b3c53357530ff06963967c6def5b722a8bdd63c654d094fede76faffa7d923"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$4.class": {
+        "bytes": 2401,
+        "sha256": "7ed37c07f21e7b1f83ff7ce21f9e3205f72e369da0b10cf89d0c1e57cd8151fc"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$5.class": {
+        "bytes": 2666,
+        "sha256": "6bfd822efa38aa58dd4df01e7f91457ea0184d112689cb0edc243984678ac2d9"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$OnActivityEntersBackground$1.class": {
+        "bytes": 2492,
+        "sha256": "25b77e270f5ad50f3c12c5a080bac3b6b0b5dd7551804c9b37247b449c55a69b"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$OnDestroy$1.class": {
+        "bytes": 2935,
+        "sha256": "e88bb10e8adc32c6d8d04ace994f4dd842a03867ea432a822e2c56f429f52aca"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$reserve$1$1.class": {
+        "bytes": 1366,
+        "sha256": "800688c49d522506d0ce73e82188156071347250a0207ee2518f732abd035336"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module.class": {
+        "bytes": 38033,
+        "sha256": "082c7f0393bdfe9b9d8f34982ba37a8973777ae78866077335d6a8d4244dab0e"
+      }
+    },
+    "missing": {
+      "constants/expo/modules/walkthunativebasalt/BuildConfig.class": {
+        "bytes": 627,
+        "sha256": "0faf1fae7529ade01c8e76a44210b6b688882bf9f9cccb8aa56c533ab15e8a33"
+      },
+      "constants/org/walkthu/nativebasalt/NativeBatch.class": {
+        "bytes": 520,
+        "sha256": "391378c08d51fa620ca3d7de8342419276831b7382c08dd03bd10e41e463ca80"
+      },
+      "constants/org/walkthu/nativebasalt/NativeBatchV2.class": {
+        "bytes": 524,
+        "sha256": "576d4dd3418b7065f57ff35def2d11a12b738796c9bb9a328ab6a0455f99afce"
+      },
+      "module/expo/modules/walkthunativebasalt/ExitEvidence.class": {
+        "bytes": 3214,
+        "sha256": "18e4717c8823a20862e4e2eca7df95de776fbaa9a1a874a5b6a2557f992d0104"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElf$Identity.class": {
+        "bytes": 6089,
+        "sha256": "9135ff44b44660c0e6c0e810855fed5b6aaf80a5508a38bb11a0dab25bdaf392"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElf.class": {
+        "bytes": 8276,
+        "sha256": "0fe26aa53c4d87ba852586bda6bc8632608e99c7d475348b13073c194f8a1139"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElfV2$Identity.class": {
+        "bytes": 6854,
+        "sha256": "3e4704ed01c6198ea23724c94e58272c115c69644c62d369dfb824657dab1f6f"
+      },
+      "module/expo/modules/walkthunativebasalt/ExtractedElfV2.class": {
+        "bytes": 8503,
+        "sha256": "a675daa3d9c324b4aa2e8a68ae0a0f30ffefc582f5b02ecec174087ac9989028"
+      },
+      "module/expo/modules/walkthunativebasalt/LifecycleExitKt.class": {
+        "bytes": 3813,
+        "sha256": "788b85b88df23061a2c53d65cb914804367db73f8b1beac7d1639b98b7e8a03d"
+      },
+      "module/expo/modules/walkthunativebasalt/ModelDirectory.class": {
+        "bytes": 4057,
+        "sha256": "568d8934d7d3228df497bf63108fa987f75455ebf2afb5647839e6c47596118d"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$Pending.class": {
+        "bytes": 9278,
+        "sha256": "da84978cb561cdf8f519d050b4b5abdf7b9aa950ff4109488814dcd5bd3eb21b"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$call$budget$1.class": {
+        "bytes": 1339,
+        "sha256": "56c2cec34efced7d0e8afa8bd93c51b5160177ba41aad3682f1dde9cbb9bc7f7"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$call$evidence$3.class": {
+        "bytes": 1423,
+        "sha256": "868143ad7e780de9a863c0ad7f9e8a7a35017509d45fa196ab93dd505e60a300"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$call$exitBudget$1.class": {
+        "bytes": 1347,
+        "sha256": "755428797d614115855f344c532343c3ff1090f134066b5d079168245c161b46"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient$connection$1.class": {
+        "bytes": 4551,
+        "sha256": "77206b04881bd529e8897910e83731d436649274bfde5f2776e8094b42ea66a7"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClient.class": {
+        "bytes": 25239,
+        "sha256": "f566622400217b94a038b987337c1fa78cf59450a3dcdd0b4a0648dcb2483de5"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$Pending.class": {
+        "bytes": 9294,
+        "sha256": "1958d7f37840d431b79f2c461213e458b9bd3d75c18b069fd3cc14211758acae"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$call$budget$1.class": {
+        "bytes": 1347,
+        "sha256": "04cc87675f0966b98d918d64a95a587cd792da6d2434ef777303f09c6ff865f9"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$call$evidence$3.class": {
+        "bytes": 1431,
+        "sha256": "ce39b76cb9da4059cddefad21ba389fd10b0b9a6b4db14530696f3e0de950b12"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$call$exitBudget$1.class": {
+        "bytes": 1355,
+        "sha256": "be87f7871cb8c985cd8c61bd0bde9ccc5fff73b739b7fc591d5bfae32c9aa68c"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2$connection$1.class": {
+        "bytes": 4593,
+        "sha256": "0f9966e517e1deb2e5e5ba2a4b355fcd63dfca008d6bdedc5c377a14dbf2841a"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltClientV2.class": {
+        "bytes": 25675,
+        "sha256": "e9c75230c95d24d4568448390cb2709322bc340d1e895be3ba44ecfbec1876f6"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService$Companion.class": {
+        "bytes": 939,
+        "sha256": "f20f726ef0e752614f31207f5b95a3370b3a05d245842c3d1a3e0df9ab737c99"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService$gate$1.class": {
+        "bytes": 1261,
+        "sha256": "f906ffb496830729f8e75ab037e3b9ef25acfccd76ad572cbddd3f038405c8f7"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService$receive$4.class": {
+        "bytes": 1802,
+        "sha256": "ae242ab87dbda82145e426f280abd01c76cbc9de4a1a14c65dd5cf5048844ad9"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltService.class": {
+        "bytes": 19493,
+        "sha256": "20d97f35bd4e0d06314c6a3691e5ec33216315ed56dc7d8fa23e349b715cc4bf"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2$Companion.class": {
+        "bytes": 947,
+        "sha256": "439c17a58955a752962e4d057d1accc1f4e83ef4e5d29d5ad020cf9910e7df20"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2$gate$1.class": {
+        "bytes": 1269,
+        "sha256": "c16adde0576f1fde9a29fa1f9995a237f65168e8dfebbf305487d841a2992121"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2$receive$4.class": {
+        "bytes": 1822,
+        "sha256": "10de651fd0f1b06be1dca2de6a59b5cae8394e2eccc8e563b019d1bb70c1fdf0"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.class": {
+        "bytes": 20216,
+        "sha256": "cced6e7798738ecc1661772de9fde8beac23151c940467cfc3fe8477382183a0"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeCalls.class": {
+        "bytes": 12350,
+        "sha256": "cddb58e413a3926850e51371c842291a52048bb4dc66a80328cf3f4eb4da2e0e"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeCallsV2.class": {
+        "bytes": 12896,
+        "sha256": "ad41f92531d4b397d84484113c5f743209ed3a070575cfc82947c8efdb9720e4"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeLeaseGate$Phase.class": {
+        "bytes": 2270,
+        "sha256": "78052607903aa2292d0e767e800319512f3516f64783b5e75b4eb7c9e3733f83"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeLeaseGate$Slot.class": {
+        "bytes": 5401,
+        "sha256": "34e15eb6ef9168ef9922d67674f2541a57845b07dcb504594b193c56db865aed"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeLeaseGate.class": {
+        "bytes": 5479,
+        "sha256": "7d240debd38a94a319ae805285f1c016ae6db43b74707d37e10432e0f03465d3"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeReplyFailure.class": {
+        "bytes": 1092,
+        "sha256": "663a6b07963d43f46ae1f00aef7eb466dd637bb2a40e16ed755fdde24f28b8a6"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeReplyFailureV2.class": {
+        "bytes": 1098,
+        "sha256": "fe5f29d95c7664f202b846cbdcc00d0a1c08039bfafc50159a133b7f90f826d1"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeV2Contract.class": {
+        "bytes": 3796,
+        "sha256": "e0ef484cee22abb0b069bdb3f5797c25f9b044df93f82b0a42a2ce268ca11adb"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire$Grid.class": {
+        "bytes": 3017,
+        "sha256": "caa2cc0c482fb6f4abc0bdcb26fba4be0cdd041e0872dc4a6ed7d998f6c8c0f4"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire$Scope.class": {
+        "bytes": 4556,
+        "sha256": "21f723f6297a2740f0a33e9d7c74a5c66b9088c115fff027d893701aa551ce90"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire$WhenMappings.class": {
+        "bytes": 956,
+        "sha256": "13d42893382fa872044cd281d5f2b135b06d3f13912e1ec7532c1b231ef2188a"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWire.class": {
+        "bytes": 15568,
+        "sha256": "5061a30ccaeea1a5559c28ced454b6a19d56ce6fea49796da2f36ca5653ba3b4"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2$Grid.class": {
+        "bytes": 3031,
+        "sha256": "ebf0f412a16e4a979087f54d6582aa09f3a54a6f53a520f7d5d25ab88c737722"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2$Scope.class": {
+        "bytes": 4586,
+        "sha256": "a743a12273aa5edcbc6aff642d3160f8b8621591b6d95c54eb73bd1df1f1c8de"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2$WhenMappings.class": {
+        "bytes": 962,
+        "sha256": "71f80ae1244d1ad54c5b4ccb034d9f40c2e18527cd8c594ca015ca4500998970"
+      },
+      "module/expo/modules/walkthunativebasalt/NativeWireV2.class": {
+        "bytes": 15634,
+        "sha256": "05827d6c9546cc6ad534a6f272ec66ad8a074cdafe279f5caa25e22587915946"
+      },
+      "module/expo/modules/walkthunativebasalt/OperationDeadline.class": {
+        "bytes": 2734,
+        "sha256": "b5a4398310e80cb840c9008644cca997ded2e801cbcaf50051c66b47710f5324"
+      },
+      "module/expo/modules/walkthunativebasalt/OwnerGate$Phase.class": {
+        "bytes": 2154,
+        "sha256": "a0c1ad068487249e3867a6280b9eab3aab9007e83b082fd99d3c30056f3f9115"
+      },
+      "module/expo/modules/walkthunativebasalt/OwnerGate.class": {
+        "bytes": 6021,
+        "sha256": "f653771f17e13221289d85678abd8d6457f1509d18fd214b67f722c8711a1901"
+      },
+      "module/expo/modules/walkthunativebasalt/ProcessEvidence.class": {
+        "bytes": 3826,
+        "sha256": "9f6fed66943359d4d841d9cdf31e17f551202d83b9ffa9d416e8b8dbd143ea3b"
+      },
+      "module/expo/modules/walkthunativebasalt/ProcessStat.class": {
+        "bytes": 2154,
+        "sha256": "7e2c8a97747ac07375f0d112a5751395d781c0b09678bad7e24415534ad5a6db"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$Companion.class": {
+        "bytes": 922,
+        "sha256": "a6a32c021279f0cfb62f73be52a8a68cfe49211722d9664cd903fe7384077f93"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$call$2$3.class": {
+        "bytes": 1932,
+        "sha256": "ecabeb7995b331c4477a7679b901b4fb12580551291ab5ae3ced52f4a964382f"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$1.class": {
+        "bytes": 1462,
+        "sha256": "6542adfbdf90f3770c9cd2530f6f530a0004c3f42b8c96d4a894a266bec4dd33"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$10.class": {
+        "bytes": 2923,
+        "sha256": "743ff2ac32116b058ef968df9d483c230c133cd18f4ca2782695dea517490ec7"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$11.class": {
+        "bytes": 1464,
+        "sha256": "f6d2eda8e30249b4d6a5f997ac663b39a893bb49a706eea8a6ccfa8a26534bd5"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$12.class": {
+        "bytes": 3275,
+        "sha256": "6beafdc3f3c44c7106c5af8ccb648360ecdb3afd57b0c48b07db85629c1a0f7a"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$2.class": {
+        "bytes": 1462,
+        "sha256": "be911a54f8cd93c3158facb57a4ffda99cbb66373c4530bc29d8fe3ed8257409"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$3.class": {
+        "bytes": 3307,
+        "sha256": "3b56ac62df9144c21095066715275501e98d4335f4aed5fff804f6881213739c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$4.class": {
+        "bytes": 1462,
+        "sha256": "c8394f33ed8d33b073e03e5c5bcca89b4176471b985289e665fbb6ba36103418"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$5.class": {
+        "bytes": 1462,
+        "sha256": "22624faf366ad54469165abe213637e5444ef380324df0628bc0a5f07a815e41"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$6.class": {
+        "bytes": 3307,
+        "sha256": "2ded3f1a8d8e9a53c54b79f9c068f2563391e907d7fd6340e9e7ea00e0557b7c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$7.class": {
+        "bytes": 1462,
+        "sha256": "3f4fc63946f88f2e581e94516daafeff165d8f8b9309509cff56ba2d9dd4cf8e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$8.class": {
+        "bytes": 1462,
+        "sha256": "fb9b8561220566aef20608265f73a98e28df5dae880d5157964bac2b81a36570"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunction$9.class": {
+        "bytes": 3305,
+        "sha256": "68763e8f2790a132c0a9c9f412c4d878242a9a2db02a628314d9410a3fa93ff9"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$AsyncFunctionWithoutArgs$1.class": {
+        "bytes": 2598,
+        "sha256": "fb87c78689106f49d0845c65b10d1089d3d22f5589ff81117de31118ad1bdf78"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$Function$1.class": {
+        "bytes": 1446,
+        "sha256": "c3d3f3b2de5848792dbd5a1c73230910128c083fa516baa78655d7ba0fdb8d5b"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$Function$2.class": {
+        "bytes": 3096,
+        "sha256": "ef2ec84cfd2248f7423621bab915e4418fb0a9358279ec66e4374061009b68c7"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$FunctionWithoutArgs$1.class": {
+        "bytes": 2335,
+        "sha256": "e9e2acd05075877e0fa70976a32aadf648579f28af3a106235cb6243e2598a3e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$FunctionWithoutArgs$2.class": {
+        "bytes": 2567,
+        "sha256": "2200bf1c1848c7c215ba57efe474f4ac56db1f76ff810558934c28daf2533241"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$OnActivityEntersBackground$1.class": {
+        "bytes": 2392,
+        "sha256": "aafd393db685c6aeb9e3389604a66bbed7be2d1fbe6c6d93ff5b0eb2aea0c549"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$definition$lambda$24$$inlined$OnDestroy$1.class": {
+        "bytes": 2809,
+        "sha256": "fa4025878c60e5e2c86cdb0c9a613da52d0817aff7b3f687b6a80ebea3acb697"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule$reserve$1$1.class": {
+        "bytes": 1330,
+        "sha256": "37034146a5bc3681472ddd5650aa6c04ec695912fa976837f325e82ef02892a8"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.class": {
+        "bytes": 35201,
+        "sha256": "8010c703165bf66e970e667cdeb7febc4a85958b81571c032e11d765d679830c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$Companion.class": {
+        "bytes": 958,
+        "sha256": "48d1721ee6b0d956235480c9dfe52e2a0a43a34a877eb02217ae5c67dcbdf610"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$call$2$3.class": {
+        "bytes": 1977,
+        "sha256": "a98aaa9455b1fa39f63e02d483d0229c5906f017f2790ce13804fd0d9889a45e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$1.class": {
+        "bytes": 1489,
+        "sha256": "c57d2104693f098340386113dee1d24231ffaa2d7ca3acda3112c8e43fab427d"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$10.class": {
+        "bytes": 3023,
+        "sha256": "9a96d6e748dd08f51b5479fe0dee623bd930fac8b7faf1c767c3c93cecac7553"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$11.class": {
+        "bytes": 1491,
+        "sha256": "914bb592e914c3bd3d8efb4ecd28bb6bffd5e81aecda77acf23a4971420a2487"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$12.class": {
+        "bytes": 3375,
+        "sha256": "9f7d852771896a512e6fb197d2a2f832fbdb7e1d57949f3fa608677647f4c09c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$2.class": {
+        "bytes": 1489,
+        "sha256": "757339ae598294e3e638cf844a51c9ac72172abd66834cb069bf5ff30ff9bc18"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$3.class": {
+        "bytes": 3406,
+        "sha256": "ca2da4bd7dbee70c5bdb96b1144835fd1c2025979de18652764353ff7de5ea86"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$4.class": {
+        "bytes": 1489,
+        "sha256": "160e271be6a48a290e46bd12a014fda1a2d14e5ef25618eede1095c765e9cc33"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$5.class": {
+        "bytes": 1489,
+        "sha256": "42d49dd5cfd721a494879de6274e8ad62a3a373dd4c4d152f3e7d08ea5d31226"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$6.class": {
+        "bytes": 3406,
+        "sha256": "f8defb78e151ca6a593e1db260a056f3c078fed2eb085c93d4ef901b395a5cec"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$7.class": {
+        "bytes": 1489,
+        "sha256": "995b144d439a75797836b5e9fdad03d458ac7c7b44c7566a8401ecf0effcd08c"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$8.class": {
+        "bytes": 1489,
+        "sha256": "4dcac64d87a4488e10792c0be6790ba11f4b8b78e7f820b226c548e99c16817e"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunction$9.class": {
+        "bytes": 3404,
+        "sha256": "0afff9efa3219c6c8532d453f64e77fedfacb25ec4da027b422ea7e64f16d768"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$AsyncFunctionWithoutArgs$1.class": {
+        "bytes": 2697,
+        "sha256": "686b30cbcf7e7bc35e3216f3369b73059c4dbd2942d4926aca6aa69653def534"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$Function$1.class": {
+        "bytes": 1473,
+        "sha256": "2d3f927001237ba0d1acd43f343f47eff0cfcc5fe76a958b7ae715946a732b38"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$Function$2.class": {
+        "bytes": 3196,
+        "sha256": "0824b844c06dc82dd0699ee3827102957dcde41cfe6f0f21f43985309d224125"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$1.class": {
+        "bytes": 2407,
+        "sha256": "e45d0bd19c01c9a6328991ecf238578b1b0b49c61429deb7c9e2b8f002d27835"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$2.class": {
+        "bytes": 2399,
+        "sha256": "e0557e2ef67ccd863476131c7935db9e87a02183dad1f603b00ff388d944b735"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$3.class": {
+        "bytes": 2436,
+        "sha256": "97b3c53357530ff06963967c6def5b722a8bdd63c654d094fede76faffa7d923"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$4.class": {
+        "bytes": 2401,
+        "sha256": "7ed37c07f21e7b1f83ff7ce21f9e3205f72e369da0b10cf89d0c1e57cd8151fc"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$FunctionWithoutArgs$5.class": {
+        "bytes": 2666,
+        "sha256": "6bfd822efa38aa58dd4df01e7f91457ea0184d112689cb0edc243984678ac2d9"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$OnActivityEntersBackground$1.class": {
+        "bytes": 2492,
+        "sha256": "25b77e270f5ad50f3c12c5a080bac3b6b0b5dd7551804c9b37247b449c55a69b"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$definition$lambda$27$$inlined$OnDestroy$1.class": {
+        "bytes": 2935,
+        "sha256": "e88bb10e8adc32c6d8d04ace994f4dd842a03867ea432a822e2c56f429f52aca"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module$reserve$1$1.class": {
+        "bytes": 1366,
+        "sha256": "800688c49d522506d0ce73e82188156071347250a0207ee2518f732abd035336"
+      },
+      "module/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module.class": {
+        "bytes": 38033,
+        "sha256": "082c7f0393bdfe9b9d8f34982ba37a8973777ae78866077335d6a8d4244dab0e"
+      }
+    }
+  },
+  "class_count": {
+    "injected": 100,
+    "missing": 100
+  },
+  "contents_published": false,
+  "tested_production_source_closure": {
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml": {
+      "bytes": 562,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
+      "sha256": "93aba18cccbcd9b1a42c3517b08f34760f1837ec39dd16f73efd1df03b5dfcc4"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt": {
+      "bytes": 3593,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+      "sha256": "f10ea749fc7d5cb31e03c43d1e8adaa6d3ca19a7227e273dbdc63bd5df78783b"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElfV2.kt": {
+      "bytes": 4063,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElfV2.kt",
+      "sha256": "c6f063d370aa45c3e4888b61bc86ffbd744a128bb60d22895239ab46f0547ed0"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt": {
+      "bytes": 1577,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+      "sha256": "85b37eda386968e878581e1460cbbf88b0606796ef33c2481cfd3eb5eca1e7fc"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ModelDirectory.kt": {
+      "bytes": 1433,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ModelDirectory.kt",
+      "sha256": "a6f5c58d2dc221b93256c2c7705dc4cad7adc2c38da9f8942a5bef63c73ec9c9"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt": {
+      "bytes": 11140,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+      "sha256": "eca91817eb432d2ab10af74be492a2acf690ccfa452c0e7eedcce4859424c94f"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt": {
+      "bytes": 11345,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt",
+      "sha256": "7bac45991e2e6a93423b6b47c77fbefde21695035d10e903ead9170b56f16499"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt": {
+      "bytes": 6726,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+      "sha256": "4fb120e9e63d312bc4ad537d640290c6a79cea7b4f77b887bb6076886451ac2e"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt": {
+      "bytes": 6893,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt",
+      "sha256": "9d2cf8cd9c2187eb3b528a93efa7e62c3785633bb699cf368a540beb68b34891"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt": {
+      "bytes": 5701,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+      "sha256": "4fc6a7f07770a869b5bff1614f4c1f1e4e55ac6d9dacb77d704bfab513348114"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCallsV2.kt": {
+      "bytes": 6537,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCallsV2.kt",
+      "sha256": "019d5ae9d35dfd78fec9dd25b3bca01721acb169710f74df334d8b28cdfa832a"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt": {
+      "bytes": 2141,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+      "sha256": "1ba247ea8e2a3a9fc464926d82a7948917a58e03d72d1df920e11e8dea131144"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeV2Contract.kt": {
+      "bytes": 1081,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeV2Contract.kt",
+      "sha256": "d10e080a834c9b468615d34eac40c32d641c471bc4e9d69ae919bcf924dd731c"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt": {
+      "bytes": 4965,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt": {
+      "bytes": 4967,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt",
+      "sha256": "a8367c2c9b5c37b736872527ce9497c063b92bda3de5afe0191c6501019a213d"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt": {
+      "bytes": 584,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt": {
+      "bytes": 2342,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt": {
+      "bytes": 1090,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt": {
+      "bytes": 423,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt": {
+      "bytes": 6170,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt",
+      "sha256": "0152d1303bc50ed2812539e08e713f67cdea2a2b3c65cea3db25bae815b8fad9"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module.kt": {
+      "bytes": 6422,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module.kt",
+      "sha256": "8a1cf072e53bab40914e73edf4172661b66afd01d6f8446a8fbbbc9e2f50bca4"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java": {
+      "bytes": 1135,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
+    },
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java": {
+      "bytes": 1139,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java",
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b"
+    }
+  }
+}
