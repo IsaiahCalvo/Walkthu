@@ -1,0 +1,1 @@
+{"status":"post-only-comparison-completed-no-app-promotion","cases":8,"policies":3,"GTRead":false}

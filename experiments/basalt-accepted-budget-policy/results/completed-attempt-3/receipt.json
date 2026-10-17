@@ -1,0 +1,385 @@
+{
+  "schema": "walkthu-accepted-budget-replay-execution-v1",
+  "status": "completed",
+  "plan_sha256": "109a72d9d81287597840cca6ee7767759d660e9e79c83e8f2fdd6c775c56a863",
+  "uuid": "c2f5adc9985b4f1abc5c93e11a055d2d",
+  "binding_path": "/tmp/walkthu-accepted-budget-replay/c2f5adc9985b4f1abc5c93e11a055d2d/binding.json",
+  "analysis_output": "/tmp/walkthu-accepted-budget-replay/c2f5adc9985b4f1abc5c93e11a055d2d/analysis",
+  "stages": [
+    {
+      "name": "reverse-source-proof",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py"
+      ],
+      "cap_s": 5,
+      "status": "passed",
+      "pid": 384492,
+      "exit_code": 0,
+      "wall_s": 0.6782601119775791,
+      "log_sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    {
+      "name": "bundle-sealed-replay",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-accepted-budget-replay/c2f5adc9985b4f1abc5c93e11a055d2d/replay.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 384506,
+      "exit_code": 0,
+      "wall_s": 0.6243392929900438,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sealed610-post-only-policy-engine",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-accepted-budget-replay/c2f5adc9985b4f1abc5c93e11a055d2d/replay.cjs",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-plan.json",
+        "109a72d9d81287597840cca6ee7767759d660e9e79c83e8f2fdd6c775c56a863",
+        "/tmp/walkthu-accepted-budget-replay/c2f5adc9985b4f1abc5c93e11a055d2d/analysis/aggregate.json"
+      ],
+      "cap_s": 110,
+      "status": "passed",
+      "pid": 384510,
+      "exit_code": 0,
+      "wall_s": 11.569169322989183,
+      "log_sha256": "76e0f70a8f832f6442af2bedbffc8e04a8c304cf30169571dab662a02c20b0b7"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 2.212442624004325,
+      "conservative_bytes": 10652413952,
+      "memory_current_bytes": 13694902272,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779890688,
+      "overlay_free_bytes": 216805376
+    },
+    {
+      "at_s": 2.213045291020535,
+      "conservative_bytes": 10652413952,
+      "memory_current_bytes": 13694902272,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779890688,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 33304576
+    },
+    {
+      "at_s": 3.4786933390132617,
+      "conservative_bytes": 10662633472,
+      "memory_current_bytes": 13705162752,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779890688,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43401216
+    },
+    {
+      "at_s": 3.5825978649954777,
+      "conservative_bytes": 10662928384,
+      "memory_current_bytes": 13705474048,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779890688,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43253760
+    },
+    {
+      "at_s": 4.712828512012493,
+      "conservative_bytes": 10743390208,
+      "memory_current_bytes": 13710184448,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779886592,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43683840
+    },
+    {
+      "at_s": 4.796494473004714,
+      "conservative_bytes": 10743390208,
+      "memory_current_bytes": 13705994240,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779886592,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43708416
+    },
+    {
+      "at_s": 5.839743296994129,
+      "conservative_bytes": 10743390208,
+      "memory_current_bytes": 13698547712,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43716608
+    },
+    {
+      "at_s": 5.911378693010192,
+      "conservative_bytes": 10743390208,
+      "memory_current_bytes": 13698940928,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 89714688
+    },
+    {
+      "at_s": 6.576859833003255,
+      "conservative_bytes": 10684342272,
+      "memory_current_bytes": 13719826432,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 139714560
+    },
+    {
+      "at_s": 7.284075191011652,
+      "conservative_bytes": 10779496448,
+      "memory_current_bytes": 13815107584,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 203190272
+    },
+    {
+      "at_s": 7.947293361008633,
+      "conservative_bytes": 10803429376,
+      "memory_current_bytes": 13838962688,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 228515840
+    },
+    {
+      "at_s": 8.623229312011972,
+      "conservative_bytes": 10810806272,
+      "memory_current_bytes": 13846302720,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 233893888
+    },
+    {
+      "at_s": 9.299508177005919,
+      "conservative_bytes": 10811158528,
+      "memory_current_bytes": 13846781952,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 234655744
+    },
+    {
+      "at_s": 9.95282321900595,
+      "conservative_bytes": 10801627136,
+      "memory_current_bytes": 13831348224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 224825344
+    },
+    {
+      "at_s": 10.615354837995255,
+      "conservative_bytes": 10803298304,
+      "memory_current_bytes": 13832519680,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 226480128
+    },
+    {
+      "at_s": 11.264872966014082,
+      "conservative_bytes": 10803187712,
+      "memory_current_bytes": 13832466432,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 226734080
+    },
+    {
+      "at_s": 12.014853457018035,
+      "conservative_bytes": 10815524864,
+      "memory_current_bytes": 13843292160,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 238784512
+    },
+    {
+      "at_s": 12.74320393599919,
+      "conservative_bytes": 10815553536,
+      "memory_current_bytes": 13843550208,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 238813184
+    },
+    {
+      "at_s": 13.387499878008384,
+      "conservative_bytes": 10815705088,
+      "memory_current_bytes": 13843701760,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 238952448
+    },
+    {
+      "at_s": 14.038894922996406,
+      "conservative_bytes": 10816352256,
+      "memory_current_bytes": 13844135936,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 229376000
+    },
+    {
+      "at_s": 14.73844514900702,
+      "conservative_bytes": 10806046720,
+      "memory_current_bytes": 13833846784,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 229421056
+    },
+    {
+      "at_s": 15.387521070020739,
+      "conservative_bytes": 10806087680,
+      "memory_current_bytes": 13833846784,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 229543936
+    },
+    {
+      "at_s": 16.147927845013328,
+      "conservative_bytes": 10861506560,
+      "memory_current_bytes": 13889409024,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 299909120
+    },
+    {
+      "at_s": 16.840169071016135,
+      "conservative_bytes": 10931322880,
+      "memory_current_bytes": 13959118848,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779722752,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 219492352
+    },
+    {
+      "at_s": 18.23824246399454,
+      "conservative_bytes": 10663124992,
+      "memory_current_bytes": 13691097088,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779599872,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43872256
+    },
+    {
+      "at_s": 18.30779819501913,
+      "conservative_bytes": 10663129088,
+      "memory_current_bytes": 13691097088,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 779599872,
+      "overlay_free_bytes": 216805376,
+      "owned_rss_sum_bytes": 43872256
+    }
+  ],
+  "phase_caps_s": {
+    "work": 150,
+    "reverse": 5,
+    "bundle": 20,
+    "savedPolicyAndEngine": 110,
+    "cleanup": 10,
+    "postpublication": 20,
+    "whole": 180
+  },
+  "whole_cap_s": 180,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "sealed_row_access_authorized": true,
+  "sealed_rows_may_be_read": true,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    2
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 805306368,
+    "concurrent_forecast_bytes": 2147483648,
+    "conservative_plus_forecast_bytes": 13605203968,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 282155,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "analysis_summary_sha256": "f28b7a223a57823ac822f8c8e45375e2b3e331ba356c4c3c34432f816ee4f02a",
+  "work_elapsed_s": 17.47195697101415,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.2875691989902407,
+  "outputs": {
+    "sealed610-post-only-policy-engine.txt": {
+      "bytes": 99,
+      "sha256": "76e0f70a8f832f6442af2bedbffc8e04a8c304cf30169571dab662a02c20b0b7"
+    },
+    "replay.cjs": {
+      "bytes": 157138,
+      "sha256": "6a8a2e0605f53215c91af58fbab01e74f6b32c338b100b570fb6144fefc17afa"
+    },
+    "bundle-sealed-replay.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    "analysis/aggregate.json": {
+      "bytes": 114389,
+      "sha256": "f28b7a223a57823ac822f8c8e45375e2b3e331ba356c4c3c34432f816ee4f02a"
+    }
+  },
+  "post_elapsed_s": 0.6721947350015398,
+  "whole_elapsed_s": 18.431779610022204,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

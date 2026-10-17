@@ -1,0 +1,180 @@
+{
+  "schema": "accepted-budget-sealed-replay-publication/v1",
+  "status": "post-only-analysis-completed-new-policy-usability-failed",
+  "actualToolExitCode": 0,
+  "planSha256": "109a72d9d81287597840cca6ee7767759d660e9e79c83e8f2fdd6c775c56a863",
+  "checkedAfterTerminalPublicationSeconds": 18.683696640015114,
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "oom": 0,
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "c03cf3ae699cbfbc0b3b6a4552b51e591c8ad7f95aeaedcbb930fc33ff476d17",
+    "terminal_sha256": "a95af14e16c773c273bb50fa87396604e7c1d62207068d920392866f18acfd66"
+  },
+  "actualDenominators": {
+    "savedRows": 610,
+    "cases": 8,
+    "policySelectors": 3,
+    "policyDecisionRecords": 1830,
+    "freshPrefixSourceRows": 202,
+    "prefixPolicyRecordsCompared": 606,
+    "prefixEngineRecordsCompared": 2424,
+    "positiveEngineQueryRecordsAll4Schedules": 7248,
+    "negativeRows": 6,
+    "negativePolicyRecords": 18
+  },
+  "nominal": {
+    "source20Hz": {
+      "originalStrict": {
+        "states": {
+          "waiting": 35,
+          "conditional": 8,
+          "lost": 158
+        },
+        "conditionalQueries": 8,
+        "fixedScheduleEstimatedQueries": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximumProviderChordM": 0.0014369351852824314
+      },
+      "originalStrictAndSurviving": {
+        "states": {
+          "waiting": 35,
+          "conditional": 8,
+          "lost": 158
+        },
+        "conditionalQueries": 8,
+        "fixedScheduleEstimatedQueries": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximumProviderChordM": 0.0014369351852824314
+      },
+      "acceptedBudgetAndSurviving": {
+        "states": {
+          "waiting": 28,
+          "lost": 173
+        },
+        "conditionalQueries": 0,
+        "fixedScheduleEstimatedQueries": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximumProviderChordM": null
+      }
+    },
+    "authored10Hz": {
+      "originalStrict": {
+        "states": {
+          "waiting": 19,
+          "conditional": 37,
+          "lost": 145
+        },
+        "conditionalQueries": 37,
+        "fixedScheduleEstimatedQueries": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximumProviderChordM": 0.05149826915728797
+      },
+      "originalStrictAndSurviving": {
+        "states": {
+          "waiting": 19,
+          "conditional": 37,
+          "lost": 145
+        },
+        "conditionalQueries": 37,
+        "fixedScheduleEstimatedQueries": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximumProviderChordM": 0.05149826915728797
+      },
+      "acceptedBudgetAndSurviving": {
+        "states": {
+          "waiting": 14,
+          "lost": 187
+        },
+        "conditionalQueries": 0,
+        "fixedScheduleEstimatedQueries": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximumProviderChordM": null
+      }
+    }
+  },
+  "unchangedStrictCandidateCounts": [
+    8,
+    37
+  ],
+  "newPolicyCandidateCounts": [
+    0,
+    0
+  ],
+  "newPolicyMapEstimatesEveryFixedSchedule": 0,
+  "newPolicyFirstRetirementIndices": [
+    28,
+    14
+  ],
+  "newPolicyFirstRetirementReason": "all-accepted-exact-budget-only",
+  "GTRead": false,
+  "estimatorOrWASMExecuted": false,
+  "currentAppOrDefaultChanged": false,
+  "physicalAccuracy": null,
+  "nativeQualified": false,
+  "independentValidation": false,
+  "knownDevelopmentSequence": true,
+  "sourceToHostMapping": null,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    "aggregate.json": {
+      "bytes": 114389,
+      "sha256": "f28b7a223a57823ac822f8c8e45375e2b3e331ba356c4c3c34432f816ee4f02a"
+    },
+    "bundle-sealed-replay.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sealed610-post-only-policy-engine.txt": {
+      "bytes": 99,
+      "sha256": "76e0f70a8f832f6442af2bedbffc8e04a8c304cf30169571dab662a02c20b0b7"
+    },
+    "receipt.json": {
+      "bytes": 12063,
+      "sha256": "c03cf3ae699cbfbc0b3b6a4552b51e591c8ad7f95aeaedcbb930fc33ff476d17"
+    },
+    "executed-plan.json": {
+      "bytes": 21522,
+      "sha256": "109a72d9d81287597840cca6ee7767759d660e9e79c83e8f2fdd6c775c56a863"
+    },
+    "terminal.json": {
+      "bytes": 814,
+      "sha256": "a95af14e16c773c273bb50fa87396604e7c1d62207068d920392866f18acfd66"
+    }
+  },
+  "limits": [
+    "Analysis completion is not a successful usable tracking pipeline. New policy produces no candidates or map estimates.",
+    "The all-accepted-only condition currently throws before visual eligibility and makes first nonqualifying solve permanently lost; later source convergence cannot revive it.",
+    "All original raw packets, strict outputs and all four prospective schedules were retained; no favorable tap selection, GT or estimator rerun.",
+    "Synthetic page fixes test registration software availability, not actual map accuracy. All physical/native/conditioning authority remains unknown.",
+    "Two prior actual replay failures and CLI hash rejection remain preserved.",
+    "Checked elapsed is a postterminal sample before actual process exit; exact complete exit wall was not separately measured."
+  ]
+}
