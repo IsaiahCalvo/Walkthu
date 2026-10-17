@@ -1,0 +1,28 @@
+{
+  "actual_Node_driver_check_exit": 0,
+  "assertion_count": 5,
+  "modules_or_VO_PnP_executed": false,
+  "negative_extra_indent_fixture_rejected": true,
+  "public_images_decoded": false,
+  "python_entry_AST_checks": [
+    {
+      "module_executed": false,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/commands.py",
+      "python_AST_parse": true,
+      "sha256": "825d0b6f326a4352ce42795e8c247f9c35ef927eea23a21c88f7148d01e6d4e8"
+    },
+    {
+      "module_executed": false,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/owner.py",
+      "python_AST_parse": true,
+      "sha256": "2a5e4ff0d101f0709e25f72343bb5780d9e580ecbfb72255d8609fde82c4b2a4"
+    },
+    {
+      "module_executed": false,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "python_AST_parse": true,
+      "sha256": "b590defb09974aabc456117a5eb50e8fb1db905655aba144178f6b78426360a2"
+    }
+  ],
+  "schema": "ordinal-public-runtime-entry-syntax/v1"
+}

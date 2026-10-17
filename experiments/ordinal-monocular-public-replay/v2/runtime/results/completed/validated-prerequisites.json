@@ -1,0 +1,11 @@
+{
+  "admission_sha256": "a6ff0ad02564002f4cc41e32c22f9675618baaa7f15fd66d7249d097b3074e87",
+  "base_plan_sha256": "3171ca770ab00e4aec740c244380e88a539b43050ab9f9416455be7cc4014af9",
+  "fixed185": true,
+  "independent_root_reference": {
+    "bytes": 2292,
+    "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/prerequisites/pnp11-completed-proof.json",
+    "sha256": "389f1fb15aee8e4882dbcf79d4cfe7ef66b5afc1a65de9f3b413d5c47c7dc627"
+  },
+  "schema": "ordinal-public-v2-validated-prerequisites/v1"
+}

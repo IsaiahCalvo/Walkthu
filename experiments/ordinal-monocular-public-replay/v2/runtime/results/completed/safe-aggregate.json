@@ -1,0 +1,158 @@
+{
+  "GT_opened": false,
+  "cases": [
+    {
+      "name": "empty",
+      "phases": {
+        "waiting": 1
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "reasons": {
+        "waiting-for-initial-features": 1
+      },
+      "safeFinalState": {
+        "acceptedRequests": 1,
+        "actualPnPCalls": 0,
+        "calibrationQualified": false,
+        "hardwareQualified": false,
+        "landmarks": 0,
+        "lastConsumedReadOrdinal": 0,
+        "metricScaleIsNull": true,
+        "nativeQualified": false,
+        "phase": "waiting",
+        "poseIsNull": true,
+        "reason": "waiting-for-initial-features",
+        "receivedCalls": 1,
+        "seedIsNull": true,
+        "steadyTrackingQualified": false,
+        "successfulPnPFrames": 0
+      },
+      "stderrBytes": 0,
+      "transactions": 1
+    },
+    {
+      "name": "frozen",
+      "phases": {
+        "waiting": 2
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "reasons": {
+        "waiting-for-initial-features": 2
+      },
+      "safeFinalState": {
+        "acceptedRequests": 2,
+        "actualPnPCalls": 0,
+        "calibrationQualified": false,
+        "hardwareQualified": false,
+        "landmarks": 0,
+        "lastConsumedReadOrdinal": 1,
+        "metricScaleIsNull": true,
+        "nativeQualified": false,
+        "phase": "waiting",
+        "poseIsNull": true,
+        "reason": "waiting-for-initial-features",
+        "receivedCalls": 2,
+        "seedIsNull": true,
+        "steadyTrackingQualified": false,
+        "successfulPnPFrames": 0
+      },
+      "stderrBytes": 0,
+      "transactions": 2
+    },
+    {
+      "name": "prefix",
+      "phases": {
+        "retired": 45,
+        "waiting": 16
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "reasons": {
+        "bootstrap-frame-budget": 45,
+        "waiting-for-initial-features": 16
+      },
+      "safeFinalState": {
+        "acceptedRequests": 17,
+        "actualPnPCalls": 0,
+        "calibrationQualified": false,
+        "hardwareQualified": false,
+        "landmarks": 0,
+        "lastConsumedReadOrdinal": 16,
+        "metricScaleIsNull": true,
+        "nativeQualified": false,
+        "phase": "retired",
+        "poseIsNull": true,
+        "reason": "bootstrap-frame-budget",
+        "receivedCalls": 61,
+        "seedIsNull": true,
+        "steadyTrackingQualified": false,
+        "successfulPnPFrames": 0
+      },
+      "stderrBytes": 0,
+      "transactions": 61
+    },
+    {
+      "name": "nominal",
+      "phases": {
+        "retired": 105,
+        "waiting": 16
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "reasons": {
+        "bootstrap-frame-budget": 105,
+        "waiting-for-initial-features": 16
+      },
+      "safeFinalState": {
+        "acceptedRequests": 17,
+        "actualPnPCalls": 0,
+        "calibrationQualified": false,
+        "hardwareQualified": false,
+        "landmarks": 0,
+        "lastConsumedReadOrdinal": 16,
+        "metricScaleIsNull": true,
+        "nativeQualified": false,
+        "phase": "retired",
+        "poseIsNull": true,
+        "reason": "bootstrap-frame-budget",
+        "receivedCalls": 121,
+        "seedIsNull": true,
+        "steadyTrackingQualified": false,
+        "successfulPnPFrames": 0
+      },
+      "stderrBytes": 0,
+      "transactions": 121
+    }
+  ],
+  "causal_prefix61": true,
+  "execution_scope": {
+    "actual_JS_tracker_adapter_local_port_VO_bootstrap": true,
+    "actual_PnP_calls": 0,
+    "actual_Python_PNG_decode_and_DS_remap": true,
+    "native_library_service_Android_Expo_UI": false,
+    "receipt_runtime_executed_false_scope": "inherited native API constant, not the JS replay execution result"
+  },
+  "metric_scale_up_or_walking_known": false,
+  "nominal_pose_availability": {
+    "poses": 0,
+    "qualification": "unavailable; no seed and no actual PnP calls",
+    "queries": 121
+  },
+  "schema": "ordinal-public-v2-actual185-denominators/v1",
+  "source_capture_clock_borrowed_for_ordinal_receipts": false,
+  "transactions": 185
+}
