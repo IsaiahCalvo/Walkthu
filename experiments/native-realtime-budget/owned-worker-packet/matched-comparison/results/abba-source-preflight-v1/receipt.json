@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "error_type": "AssertionError",
+  "error": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+  "minimum_tmp_free_bytes": 555220992,
+  "affinity": null,
+  "source_after": false,
+  "source_unchanged": false,
+  "post_source_error": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+  "elapsed_s": 6.812294967996422,
+  "resource": null,
+  "remaining_groups": []
+}

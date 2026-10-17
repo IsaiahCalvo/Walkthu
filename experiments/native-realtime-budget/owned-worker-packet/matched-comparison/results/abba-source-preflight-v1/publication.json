@@ -1,0 +1,17 @@
+{
+  "schema": "owned-worker-abba-failed-preflight-publication/v1",
+  "files": {
+    "actual.json": {
+      "bytes": 1304,
+      "sha256": "9159087b3abc5706ed37847b821e30a7604e1ec13daeea4f74433b16ef348bc9"
+    },
+    "plan.json": {
+      "bytes": 369991,
+      "sha256": "0e69ff3b7221c7dd73a971238339b901667ffa2508005ae2039587ab8ca8727d"
+    },
+    "receipt.json": {
+      "bytes": 505,
+      "sha256": "2c922442220d8fb3ebb102d6e7f82969c019f553eff79b950c56094a3add775b"
+    }
+  }
+}

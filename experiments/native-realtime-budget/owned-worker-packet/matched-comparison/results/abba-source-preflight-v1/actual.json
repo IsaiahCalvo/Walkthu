@@ -1,0 +1,38 @@
+{
+  "schema": "owned-worker-abba-source-preflight-actual/v1",
+  "status": "failed-source-preflight-before-target",
+  "toolSession": 69302,
+  "actualToolExitCode": 1,
+  "supervisorElapsedS": 6.812294967996422,
+  "planSha256": "0e69ff3b7221c7dd73a971238339b901667ffa2508005ae2039587ab8ca8727d",
+  "scheduledContexts": 12,
+  "actualContexts": 0,
+  "unexecutedContexts": 12,
+  "scheduledProcessCalls": 16,
+  "actualProcessCalls": 0,
+  "unexecutedProcessCalls": 16,
+  "firstMismatch": {
+    "expected": {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+      "bytes": 3691,
+      "sha256": "91c2383951a27bde31adc21b0a84de1a0531d4e44e7100cb9e18e39fa832ac38"
+    },
+    "actualBytes": 3691,
+    "actualSha256": "7379602dfce1cfe3428ffb1b2d43f9f91960a3729453c25673d839f5fb8b3a04"
+  },
+  "sourceBefore": null,
+  "sourceAfter": false,
+  "sourceUnchanged": false,
+  "childSpawned": false,
+  "runtimeStdoutCreated": false,
+  "ownedTempCreated": false,
+  "browserOrKernelExecuted": false,
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "minimumTmpFreeBytes": 555220992,
+  "resourceWatchStarted": false,
+  "actualPeakMemory": null,
+  "byteParityResult": "unobserved",
+  "performanceClaim": null,
+  "observedAtUtc": "2026-10-17T05:17:18.309531+00:00"
+}
