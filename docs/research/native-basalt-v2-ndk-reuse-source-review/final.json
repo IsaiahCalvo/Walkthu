@@ -1,0 +1,84 @@
+{
+  "schema": "walkthu-independent-selective-ndk-v2-source-review/v1",
+  "status": "SOURCE_ACK",
+  "reviewed_commit": "d39b57f6b91b5f8cc2ffbdc8b51177b44e0dc34f",
+  "stage_sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
+  "wrapper_sha256": "2264900980c1d2494fbfec2715f03785f918b485bc3aa4f2c8bfe24a432f1da0",
+  "method": "Read-only source and small sealed metadata review; selected bytes compared to exact Git blobs. No project imports, tests, compiler, SDK execution, tool/header/object body hashing, ELF loading, numerical computation or raw records.",
+  "resolved_findings": [
+    {
+      "historical_commit": "effb789c",
+      "issue": "Final-only source/resource guard failure wrote failed receipt but could return exit0.",
+      "fix": "fd0548aa/f020fd45 make final status authoritative for actual exit. Real finalize_build returns nonzero on failed final guard or publication. Five authored child-free fault controls remain UNRUN by reviewer."
+    },
+    {
+      "historical_commit": "f020fd45",
+      "issue": "Moving output to overlay activates ResourceWatch512MiB output-filesystem reserve, stronger than declared128MiB.",
+      "fix": "d39b57f6 declares effective512MiB overlay reserve; launcher requires workspace576MiB (64 output+512 reserve) and tmp512MiB before output creation."
+    }
+  ],
+  "reviewed_properties": [
+    "19 reused actual NDK objects bind exact actual depfiles/per-TU inputs, body and resolved-alias identities, ordered compiler arguments/macros/includes; ABI1/JNI header dependencies reject reuse. No GNU/WASM object reuse.",
+    "Planner asserts recorded22-object order equals actual pinned Ninja edge. Only3 fresh glue source/object paths and explicit v2 include roots replace old glue.",
+    "Three fresh -M closures must be admitted and equal actual compiler .d paths; body/alias checks precede and follow compilation.",
+    "Every observed link input must be one of22 current objects or admitted original31 runtime/CRT/archive inputs; all22 objects and actual shared runtime are mandatory; old3 glue rejects.",
+    "Distinct ABI2 SONAME and exact11 exports including NativeBatchV2, reply TLS lowering, relative runtime,16KiB segment alignment and no text relocations are required by static ELF inspection. Inspector never loads target.",
+    "Launcher authenticates pinned root supervisor import graph and rejects higher-priority shadows before same-PID exec. Worker separately authenticates actual transitive PID/start ownership helper.",
+    "Saved55 prerequisite joins original12 inner exits0 to separate actual metadata exit0 while preserving original FAILED209.960s/tool137/zombie and missing original terminal. Historical failed result is never rewritten.",
+    "820s worker/840s root execution/900s whole declarations remain. Physical4GiB forecast is not a reservation or enforced own-RSS quota;6GiB child virtual limit is separate."
+  ],
+  "mandatory_actual_acceptance": [
+    "Caller retains actual exit0 and measured complete launcher-to-publication wall<=900s, exact source/artifact/header/link evidence and passed worker receipt. Missing or failed terminal is failure.",
+    "Caller retains actual root/worker/descendant PID-start and process-group absence; known historical zombie is not reclassified absent.",
+    "Actual post-wrapper memory/OOM/tmp/overlay/output-size observation is required, compared to original baseline. Reused root supervisor does not sample its cleanup/source-hash/publication tail; worker final sample precedes that tail.",
+    "Fresh admission must satisfy workspace576MiB and tmp512MiB. During execution actual output filesystem requires512MiB free; worker128MiB check cannot replace it.",
+    "All controls/compiler/header-object body checks/link/static ELF outcomes remain future until separately leased execution. Own/per-compiler RSS coverage remains UNKNOWN."
+  ],
+  "limitations": [
+    "Source ACK is not actual reuse/build/runtime success or proof of tool/header/object identity.",
+    "Sampled shared resource observations and final caller checks cannot certify unobserved instantaneous peaks.",
+    "Static ABI/ELF success would not qualify Android execution, capture, geometry, physical accuracy or default promotion."
+  ],
+  "counts": {
+    "reused_NDK_objects": 19,
+    "fresh_glue_objects": 3,
+    "old_link_input_pins": 31,
+    "authored_finalization_controls_unrun": 5,
+    "commands": 11,
+    "wrapper_input_pins": 17
+  },
+  "source_pins": {
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py": {
+      "bytes": 12280,
+      "sha256": "7bac2f02923f07c64cf81e40a1769074a6f50353f0250e5957318515b67aff7b"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py": {
+      "bytes": 12626,
+      "sha256": "773a6dea194668bc92005e94571160d86961e53ca9009b8517ca72e5fccc9683"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py": {
+      "bytes": 2907,
+      "sha256": "a65bbc98b3dc3c12c5833d280f64e73775bb0eeefbea4c6252f1799cc900ec8a"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/inspect.py": {
+      "bytes": 5562,
+      "sha256": "b4582e798112eccc124df7d646fc413aadfdbe1f8327f5b82840214e1cc5543b"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/test_finalization.py": {
+      "bytes": 2148,
+      "sha256": "44f9c0d12df9921f7d1900cfbc22ed6f13f42659aa5df2b7a6f75cb3d199368a"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/README.md": {
+      "bytes": 4044,
+      "sha256": "8b7eb2e6528dc2ae25f4620306a5b23d428b38f1ea283bb2ac52011405a33f62"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json": {
+      "bytes": 185873,
+      "sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab"
+    },
+    "experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/wrapper-plan.json": {
+      "bytes": 6072,
+      "sha256": "2264900980c1d2494fbfec2715f03785f918b485bc3aa4f2c8bfe24a432f1da0"
+    }
+  }
+}
