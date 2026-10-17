@@ -1,0 +1,11 @@
+{
+  "actual_exit_code": 1,
+  "actual_prior_capability_controls_passed": 7,
+  "actual_selector_controls_passed": 14,
+  "failure": "Strict selector/module types requires two existing JS module declarations; full Expo config uses allowJs, this isolated strict config does not. No runtime/test failure.",
+  "outer_wall_s": 72.46,
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "source_final_held": true,
+  "status": "failed"
+}

@@ -1,0 +1,6 @@
+{
+  "actual_exit_code": 1,
+  "time_p": "real 72.46\nuser 45.58\nsys 17.52\n",
+  "stdout": "{\"status\": \"failed\", \"receipt\": \"/tmp/walkthu-native-basalt-android-host-external/a41b4282-a675-4e14-8caa-c48b77e3c727/receipt.json\", \"wall_s_lower_bound\": 71.89121788801276, \"remaining_owned\": [], \"actual_exit0_required\": true}\n",
+  "stderr": ""
+}
