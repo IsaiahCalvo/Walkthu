@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "0c86813784f8ac287d545804ae2f8ca3e1b52e6c342a55eb0601ae5b5e21b1ce",
+  "source_before": true,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "python3",
+    "-B",
+    "-c",
+    "import subprocess,sys,json,pathlib,hashlib,ast; root=pathlib.Path('/workspace/scratch/indoor-basalt-generic-native-worker');\nfor command in [['/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node', '--max-old-space-size=256', '--test', 'experiments/native-realtime-budget/startup-v2/verdict.test.mjs'], ['/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node', '--max-old-space-size=256', '--check', 'experiments/basalt-generic-native-worker/native-worker-host/startup-browser.cjs']]:\n r=subprocess.run(command,cwd=root);\n if r.returncode:sys.exit(r.returncode)\np=root/'experiments/native-realtime-budget/startup-v2/source-derivation.json'; d=json.loads(p.read_text());text=(p.parent/'run.cjs').read_text();assert hashlib.sha256(text.encode()).hexdigest()==d['derivedSha256'];\nfor e in reversed(d['edits']):text=text.replace(e['after'],e['before'])\nassert text==(root/d['originalPath']).read_text();ast.parse((p.parent/'freeze.py').read_text());print('new harness reverse-source/AST PASS')\n"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 144646144,
+  "pid": 380628,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 2.0964675969735254,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10537730048,
+    "peak_memory_current_bytes": 13578952704,
+    "minimum_disk_free_bytes": 883019776,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 50176000,
+      "shmem": 8583106560,
+      "kernel": 1904447488,
+      "memory_current": 13578952704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 883019776,
+      "conservative_bytes": 10537730048,
+      "stage": "running",
+      "monotonic_s": 167261.950426318,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}

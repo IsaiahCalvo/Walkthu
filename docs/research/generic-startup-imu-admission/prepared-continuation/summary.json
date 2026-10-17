@@ -1,0 +1,14 @@
+{
+  "schema": "startup-admission-prepared-continuation/v1",
+  "sourceCommit": "c985b985",
+  "sourceProcessingSha256": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff",
+  "status": "source-prepared-runtime-unexecuted",
+  "pureVerdictTests": 2,
+  "browserHarnessSyntaxCheck": true,
+  "oldHarnessWholeReversalAndFreezeASTCheck": true,
+  "actualControlsElapsedS": 2.0964675969735254,
+  "runtimeActuallyLaunched": false,
+  "moduleActuallyExecuted": false,
+  "materializePlanSha256": "2e8a1b9aadcb9a019bc82c680001d5e27097e3452582fc883ec4fa81abfa606c",
+  "rawSourceSamplesInGit": false
+}

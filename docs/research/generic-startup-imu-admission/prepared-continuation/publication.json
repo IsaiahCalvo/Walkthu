@@ -1,0 +1,35 @@
+{
+  "schema": "sanitized-proof-publication/v1",
+  "files": [
+    {
+      "path": "docs/research/generic-startup-imu-admission/prepared-continuation/controls-plan.json",
+      "bytes": 74587,
+      "sha256": "0c86813784f8ac287d545804ae2f8ca3e1b52e6c342a55eb0601ae5b5e21b1ce"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/prepared-continuation/controls-receipt.json",
+      "bytes": 2253,
+      "sha256": "ca73ae6cc1d53675ca4a0bd8141df5a0c140e4a907dc5e9bff9aad4a78d31ca5"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/prepared-continuation/controls-stdout.txt",
+      "bytes": 342,
+      "sha256": "ea5bdfd9bf07f36cc99d8d785fab3ab07e9caf195492b44e75c49890ce9f91ac"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/prepared-continuation/materialize-command.json",
+      "bytes": 908,
+      "sha256": "8e843dfc7766b1c4496d879f5f640491436f355660b06713fd6e674228ea9e7f"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/prepared-continuation/materialize-plan.json",
+      "bytes": 73852,
+      "sha256": "2e8a1b9aadcb9a019bc82c680001d5e27097e3452582fc883ec4fa81abfa606c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/prepared-continuation/summary.json",
+      "bytes": 599,
+      "sha256": "4352fe68ebc76aba57b50035888ebf552984076cb6037eb6e100c53dd97f27e2"
+    }
+  ]
+}

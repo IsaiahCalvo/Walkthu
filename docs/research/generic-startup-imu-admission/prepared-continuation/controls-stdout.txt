@@ -1,0 +1,11 @@
+✔ five-second ordinary window needs real fulfilled processing and no retirement (2.487652ms)
+✔ expected held retirement remains UNKNOWN and cannot borrow preexisting failure (0.441285ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.191324
+new harness reverse-source/AST PASS
