@@ -1,0 +1,1 @@
+{"status": "passed", "output": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/output", "seconds": 1.4991375979734585, "remainingOwnedChildren": []}

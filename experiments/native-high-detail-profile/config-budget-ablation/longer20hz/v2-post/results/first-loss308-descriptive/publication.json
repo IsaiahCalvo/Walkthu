@@ -1,0 +1,150 @@
+{
+  "schema": "single-first-loss308-descriptive-publication/v1",
+  "status": "PASSED-DESCRIPTIVE-ONLY-NO-POLICY-RERUN",
+  "plan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/plan.json",
+    "bytes": 2634,
+    "sha256": "e9923eb7ac92232b9211534531e44cb17a2280196464feb297dfbeb315c3ff95"
+  },
+  "source": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/project.py",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/project.py",
+    "bytes": 4865,
+    "sha256": "6ae4414a07e2b218f47c10c422b9e0293edd50ad77009e0511adb172bfe1c678"
+  },
+  "receipt": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/receipt.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/receipt.json",
+    "bytes": 3442,
+    "sha256": "43cb92da45a0cdcd795bcc563e1bd198660824c1b9b0ab3ffc957d6af2f5d447"
+  },
+  "projection": {
+    "index": 308,
+    "opaqueInputSha256": "c9df54179233d709a9f19ca4367005f00ec6263957f047dc139a108d74d07e2d",
+    "converged": false,
+    "terminated": true,
+    "sourceReason": "Solver did not converge and reached maximum damping lambda",
+    "iterations": 9,
+    "rejectedIterations": 7,
+    "trialAccounting": {
+      "backup_trials": 9,
+      "accepted_trials": 2,
+      "restore_returned_trials": 7,
+      "exact_public_state_equal_restores": 7
+    }
+  },
+  "innerSeconds": 1.4991375979734585,
+  "outer": {
+    "exitCode": 0,
+    "outerSeconds": 1.6170743419788778,
+    "outerPG": 398241,
+    "outerGroupAbsent": true,
+    "wait4MaxRssLinuxKiB": 11368,
+    "sourcePlanHeld": true,
+    "scriptHeld": true
+  },
+  "rawRowsStreamedForHash": 601,
+  "rawRowsDecodedForAllowedFields": 1,
+  "exactRawSourceHashVerified": true,
+  "directObservedGuardFailure": "nonempty source_reason; both booleans have correct type",
+  "nonexecutedLaterRuleObservation": "nonconverged terminated=true/9of16 would also be ineligible, but guard exits before that check",
+  "notNormalAllAcceptedBudgetExhaustion": true,
+  "later293RawSolveOutcomesClassified": false,
+  "noWasmEstimatorGTOrPolicyRerunOrChange": true,
+  "separateFromPrior49point755SecondPostReceipt": true,
+  "noOwnedChildrenWaitpidProof": true,
+  "postOnlyFreshOuterGroupProof": {
+    "pg": 398241,
+    "absent": true,
+    "error": null,
+    "monotonic": 173652.777398267
+  },
+  "CPU0Released": true,
+  "byteIdenticalCopies": [
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/output/receipt.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/output/receipt.json",
+        "bytes": 3442,
+        "sha256": "43cb92da45a0cdcd795bcc563e1bd198660824c1b9b0ab3ffc957d6af2f5d447"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/receipt.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/receipt.json",
+        "bytes": 3442,
+        "sha256": "43cb92da45a0cdcd795bcc563e1bd198660824c1b9b0ab3ffc957d6af2f5d447"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/frozen-plan.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/frozen-plan.json",
+        "bytes": 2634,
+        "sha256": "e9923eb7ac92232b9211534531e44cb17a2280196464feb297dfbeb315c3ff95"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/frozen-plan.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/frozen-plan.json",
+        "bytes": 2634,
+        "sha256": "e9923eb7ac92232b9211534531e44cb17a2280196464feb297dfbeb315c3ff95"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/launch.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/launch.json",
+        "bytes": 472,
+        "sha256": "2a305fc1c6770dd5d008cf2022441a7ada31ed658d9ecc1f29669b1eb46ba8c8"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/launch.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/launch.json",
+        "bytes": 472,
+        "sha256": "2a305fc1c6770dd5d008cf2022441a7ada31ed658d9ecc1f29669b1eb46ba8c8"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/outer-terminal.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/outer-terminal.json",
+        "bytes": 187,
+        "sha256": "7b0d67507fc36d839d42363c10ef2ee5a7169d6e96a1803b4676281bf7d9d5d7"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/outer-terminal.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/outer-terminal.json",
+        "bytes": 187,
+        "sha256": "7b0d67507fc36d839d42363c10ef2ee5a7169d6e96a1803b4676281bf7d9d5d7"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/outer-stderr-time.txt",
+        "bytes": 29,
+        "sha256": "8ca06d72fe580f582f2ddf1d28515c50e2b40de1ea35ee33a99fc8dd2c16534e"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/outer-stderr-time.txt",
+        "bytes": 29,
+        "sha256": "8ca06d72fe580f582f2ddf1d28515c50e2b40de1ea35ee33a99fc8dd2c16534e"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/outer-stdout.txt",
+        "bytes": 214,
+        "sha256": "87114cee47bceccd64cf15295b666c2b839f0b47d9e151796ec2e1901e126be5"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/outer-stdout.txt",
+        "bytes": 214,
+        "sha256": "87114cee47bceccd64cf15295b666c2b839f0b47d9e151796ec2e1901e126be5"
+      }
+    }
+  ]
+}

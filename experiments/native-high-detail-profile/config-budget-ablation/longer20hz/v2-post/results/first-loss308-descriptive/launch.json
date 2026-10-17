@@ -1,0 +1,5 @@
+{
+  "pg": 398241,
+  "command": "time -p /usr/bin/timeout --signal=TERM --kill-after=5s 25s /workspace/scratch/rgbd-odometry-venv/bin/python -B /tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/project.py /tmp/walkthu-native-high-detail-profile-external/first-loss308-descriptive-c3a913e2-4fd4-4b07-8539-16a9949a0a4d/output",
+  "monotonicStart": 173623.584217313
+}

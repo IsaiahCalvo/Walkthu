@@ -1,0 +1,49 @@
+{
+  "schema": "single-predeclared-first-loss-finish-projection/v1",
+  "index": 308,
+  "raw": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-nominal601/raw.jsonl",
+    "bytes": 63344603,
+    "sha256": "1ed692ae2d80ece73569435a627e21e758eb909610c4e8b6dd54f971e42d7f06",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-nominal601/raw.jsonl"
+  },
+  "expectedRows": 601,
+  "parentSourcePlanSha256": "9e65a410e466fe8521b7393ac510c1de4fae260b3c8b86fc6137ffd3e00ebf53",
+  "fields": [
+    "output.source_support_observer.optimizer_finish.converged",
+    "output.source_support_observer.optimizer_finish.terminated",
+    "output.source_support_observer.optimizer_finish.source_reason",
+    "output.source_support_observer.optimizer_finish.iterations",
+    "output.source_support_observer.optimizer_finish.rejected_iterations",
+    "output.solver_continuity.backup_trials",
+    "output.solver_continuity.accepted_trials",
+    "output.solver_continuity.restore_returned_trials",
+    "output.solver_continuity.exact_public_state_equal_restores"
+  ],
+  "opaqueInputHash": "SHA256 Python json.dumps(input,sort_keys=True,separators=(comma,colon)); no coordinate payload published",
+  "laterRawOutcomeClassification": false,
+  "GTOrEstimatorOrWasmOrPolicyExecution": false,
+  "cpu": 0,
+  "forecastBytes": 134217728,
+  "outerTermSeconds": 25,
+  "outerKillAfterSeconds": 5,
+  "wholeExternalBoundSeconds": 30,
+  "tmpMinimumBytes": 536870912,
+  "overlayMinimumBytes": 134217728,
+  "conservativeLimitBytes": 16106127360,
+  "originalRootBaseline": 10788806656,
+  "fullGateAllowance": 3221225472,
+  "rootSafety": 268435456,
+  "source": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/project.py",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/project.py",
+    "bytes": 4865,
+    "sha256": "6ae4414a07e2b218f47c10c422b9e0293edd50ad77009e0511adb172bfe1c678"
+  },
+  "resourceHelper": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/original-flow-packaged-replay/resources.py",
+    "bytes": 2116,
+    "sha256": "29b60dee0416990892326d4ca14114cd8274f8670d045c2ee1b0a7f19a7ae31d"
+  }
+}
