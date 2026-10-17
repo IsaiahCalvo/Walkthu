@@ -1,0 +1,35 @@
+✖ latest explicit unadmitted startup counters62/36 admit one exact first retained window (13.759242ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 249.993753
+
+✖ failing tests:
+
+test at experiments/basalt-generic-native-worker/controller.test.mjs:76:1
+✖ latest explicit unadmitted startup counters62/36 admit one exact first retained window (13.759242ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "native-imu-loss-reset-required"
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs:81:9)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: native-imu-loss-reset-required
+        at retire (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/input.mjs:8:75)
+        at Object.acceptImu (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/input.mjs:23:278)
+        at Object.processImu (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.mjs:95:29)
+        at file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs:81:39
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs:81:9)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }

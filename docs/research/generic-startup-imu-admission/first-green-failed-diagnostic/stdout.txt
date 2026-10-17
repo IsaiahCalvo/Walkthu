@@ -1,0 +1,103 @@
+✔ factory must explicitly bind native authority,generic321a artifacts and rolling policy (14.606627ms)
+✔ unknown model cannot initialize a Worker or substitute source calibration (3.566753ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (2.790635ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (4.790446ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (2.677793ms)
+✔ unknown/raw malformed capture provenance stays unadmitted (2.747629ms)
+✔ actual startup source remains explicitly unadmitted without hidden raw buffering (12.50985ms)
+✔ completed frame retains exact above-binary64 ns and independent consumed dependency evidence (16.272478ms)
+✔ full512 count is not truncated or presented as a known zero in legacy UI (18.864525ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (3.245795ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (2.084978ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (2.210461ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (2.80347ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (4.126691ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (3.084852ms)
+✔ mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility (1.18006ms)
+✔ camera rollback/replay/gap retires a current source without auto-restart (4.260481ms)
+✔ camera rollback/replay/gap retires a current source without auto-restart (6.666097ms)
+✔ receipt rollback retires even when source timestamp advances (3.648281ms)
+✔ changed declared profile/world retires rather than borrowing calibration or old fixes (1.786773ms)
+✔ IMU source20ms gap stays strict (2.857326ms)
+✔ actual consumed watermark mismatch retires instead of claiming backend consumption (5.349174ms)
+✔ reset immediately withdraws candidate but awaits actual in-flight work AND dispose (4.766859ms)
+✔ false dispose ACK remains failed/unknown instead of releasing a runtime (1.421383ms)
+✔ late initialization cannot revive a cancelled source and is actually disposed (1.191033ms)
+✔ one outstanding frame cannot be bypassed by a second frame (14.248165ms)
+✔ zero or arbitrarily large IMU batches fail rather than queue unbounded work (15.7098ms)
+✔ bounded source adapter takes owned copies without freezing caller samples (2.713429ms)
+✔ first-later wait is rejected at100ms even before its real timer fires (11.946ms)
+✔ fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall (5.616786ms)
+✖ native receipt rollback is rejected independently of increasing sample acquisition ns (4.308124ms)
+✔ explicit512 native processing returns the full actual count through the declared contract (7.955138ms)
+✔ a gap while real factory initialization is pending is unadmitted startup rather than backend history (3.582587ms)
+✔ startup rollback is still fatal before backend admission (5.839001ms)
+✔ startup owner or clock epoch changes cannot borrow the pending factory (14.111564ms)
+✔ after the first actual backend call a251ms camera gap still retires without a second call (6.922952ms)
+✔ malformed fulfilled init context retires and disposes the actual returned Worker port (1.510847ms)
+✔ response context replacement fails before consumption or completed-frame publication (3.941026ms)
+✔ latest explicit unadmitted startup counters62/36 admit one exact first retained window (5.279944ms)
+✔ independent RN input, mirror and Worker retain exact historical counters without rewriting raw rows (20.394857ms)
+✔ zero legacy first window is admitted only without conflicting startup history (2.075571ms)
+✔ first retained requires exact unsaturated startup counter droppedSamples=0 (2.317695ms)
+✔ first retained requires exact unsaturated startup counter droppedSamples=63 (1.373865ms)
+✔ first retained requires exact unsaturated startup counter droppedSamples=9223372036854775807 (1.617472ms)
+✔ first retained requires exact unsaturated startup counter droppedBatchesForUnacknowledgedImu=0 (1.971007ms)
+✔ first retained requires exact unsaturated startup counter droppedBatchesForUnacknowledgedImu=63 (3.378616ms)
+✔ first retained requires exact unsaturated startup counter droppedBatchesForUnacknowledgedImu=9223372036854775807 (0.907376ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (3.695181ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (1.864316ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (1.068444ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (2.681438ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (4.270268ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (2.08003ms)
+✔ invalid latest startup witness cannot fall back to earlier valid or legacy zero (5.083631ms)
+✔ both saturated startup counters invalidate history permanently (0.777348ms)
+✔ any post-retention raw loss counter delta is fatal 61 (2.526821ms)
+✔ any post-retention raw loss counter delta is fatal 63 (1.017604ms)
+✔ any post-retention raw loss counter delta is fatal 0 (1.08424ms)
+✔ missing post-retention counter stays fatal and cannot be replaced by a startup rebase (4.812995ms)
+✔ a later valid startup report replaces only an unretained monotone witness (2.126226ms)
+✔ global observation ordinal gaps are explicit unknown interleaving, not invented IMU loss (1.096977ms)
+✔ first retained internal source gap above20ms cannot be hidden by matching history (1.676561ms)
+✔ foreign owner, model bytes, registration and current epoch cannot import RN witness (3.360609ms)
+✔ first retained overlap with witnessed samples cannot reset clocks at the cut (0.592972ms)
+✔ independent RN, mirror and Worker baseline disagreement fails rather than choosing a winner (1.537057ms)
+✔ startup receipt/ordinal overlap invalidates latest history even when its last row advances (0.539855ms)
+✔ Worker witness import is one-shot and cannot rebase even before retention (2.279712ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 66
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 741.154097
+
+✖ failing tests:
+
+test at experiments/basalt-generic-native-worker/controller.test.mjs:64:1
+✖ native receipt rollback is rejected independently of increasing sample acquisition ns (4.308124ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /receipt-rollback/. Input:
+  
+  'Error: imu-loss-admission-clock-or-order'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs:64:210)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: imu-loss-admission-clock-or-order
+        at retire (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/input.mjs:10:97)
+        at Object.acceptImu (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/input.mjs:28:318)
+        at Object.processImu (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.mjs:97:29)
+        at file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs:64:234
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs:64:210)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7),
+    expected: /receipt-rollback/,
+    operator: 'throws',
+    diff: 'simple'
+  }

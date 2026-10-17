@@ -1,0 +1,182 @@
+{
+  "schema": "generic-native-startup-imu-admission-proof/v1",
+  "sourceCommit": "863b9038",
+  "status": "focused-software-controls-passed",
+  "sourceProcessingSha256": "1c89b9131d46448b43ede609bacbeed20774d53dbb7b757142c4a6977ef7faa4",
+  "controls": {
+    "node": 82,
+    "pythonSourceAndReversal": 3
+  },
+  "attempts": [
+    {
+      "attempt": "red",
+      "planSha256": "b931b3ee2b8de7f7650e1b769d6159673de3d24fd86e9c52ff52926f49a0ba87",
+      "status": "failed",
+      "exitCode": 1,
+      "elapsedS": 0.7287509879970457,
+      "sourceUnchanged": true,
+      "remainingOwned": [],
+      "remainingGroups": [],
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 10512900096,
+        "peak_memory_current_bytes": 13596123136,
+        "minimum_disk_free_bytes": 902238208,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 50667520,
+          "shmem": 8563888128,
+          "kernel": 1898344448,
+          "memory_current": 13596123136,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 902238208,
+          "conservative_bytes": 10512900096,
+          "stage": "running",
+          "monotonic_s": 166541.43096166,
+          "ordinal": 2
+        }
+      }
+    },
+    {
+      "attempt": "first-green-failed-diagnostic",
+      "planSha256": "d2deb6c091ede992b7c571278a5c5a597349bde09c47c59c064f85e62a7d20d6",
+      "status": "failed",
+      "exitCode": 1,
+      "elapsedS": 1.572945844993228,
+      "sourceUnchanged": true,
+      "remainingOwned": [],
+      "remainingGroups": [],
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 10555326464,
+        "peak_memory_current_bytes": 13640704000,
+        "minimum_disk_free_bytes": 901713920,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 90066944,
+          "shmem": 8564412416,
+          "kernel": 1900847104,
+          "memory_current": 13640704000,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 901713920,
+          "conservative_bytes": 10555326464,
+          "stage": "running",
+          "monotonic_s": 166643.934242373,
+          "ordinal": 3
+        }
+      }
+    },
+    {
+      "attempt": "initial81-pass",
+      "planSha256": "18dd4c1f99ed4d769b04e5b54fc20b74d0acebd934de78171df8237c4ca1f2dd",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedS": 2.9757726329844445,
+      "sourceUnchanged": true,
+      "remainingOwned": [],
+      "remainingGroups": [],
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 10549772288,
+        "peak_memory_current_bytes": 13610205184,
+        "minimum_disk_free_bytes": 901361664,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 84275200,
+          "shmem": 8564764672,
+          "kernel": 1900732416,
+          "memory_current": 13610205184,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 901361664,
+          "conservative_bytes": 10549772288,
+          "stage": "running",
+          "monotonic_s": 166707.324180314,
+          "ordinal": 4
+        }
+      }
+    },
+    {
+      "attempt": "final82-pass",
+      "planSha256": "33ec61f72e6de505a0e6e541e4e604c7f5db50545790ede219fffdbe1e2ce00c",
+      "status": "passed",
+      "exitCode": 0,
+      "elapsedS": 2.027444787992863,
+      "sourceUnchanged": true,
+      "remainingOwned": [],
+      "remainingGroups": [],
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 10551951360,
+        "peak_memory_current_bytes": 13612679168,
+        "minimum_disk_free_bytes": 901316608,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 86355968,
+          "shmem": 8564809728,
+          "kernel": 1900773376,
+          "memory_current": 13612109824,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 901316608,
+          "conservative_bytes": 10551939072,
+          "stage": "running",
+          "monotonic_s": 166768.348703658,
+          "ordinal": 4
+        }
+      }
+    }
+  ],
+  "actualModuleExecution": false,
+  "actualAndroidExecution": false,
+  "realTimeBudgetQualified": false,
+  "physicalAccuracy": null,
+  "sourceOnlyReview": "independent Physical review pending final immutable ACK",
+  "sourceChangedSinceActualTimingFailure": true,
+  "priorTimingFailureCommit": "b179ebf4",
+  "futureActualRequirements": [
+    "real controller/string bridge/URLWorker62/36 witness positive",
+    "zero-history legacy positive",
+    "actual post-retention counter increase retirement/disposal",
+    "new materialized assets and processing brand",
+    "three fixed5s real-time schedules with usableprocessing expectations"
+  ]
+}

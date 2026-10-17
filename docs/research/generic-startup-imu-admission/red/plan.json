@@ -1,0 +1,44 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-name-pattern=latest explicit unadmitted",
+    "experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-generic-native-worker",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs",
+      "bytes": 15697,
+      "sha256": "34c2252c523fc5c2f5c1ec23d903234377a7243f748e470ca27406aee97b64db"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.mjs",
+      "bytes": 11441,
+      "sha256": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7377,
+      "sha256": "0be8d8092ab320eb17638ba2d6b821c79d0fb38876c1ef36d3b2863d9ee7c532"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu.mjs",
+      "bytes": 7543,
+      "sha256": "9f7539afd42e4585dca9b68b2caa0f118d87ddbdafc12070b3d013ce800f90c0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/packaging-step.py",
+      "bytes": 3208,
+      "sha256": "1d027bfda8bed5170d467d76152498d48eca829fda9f78e55884ae98f47185e7"
+    }
+  ],
+  "whole_s": 60,
+  "execution_s": 50,
+  "additional_reservation_bytes": 536870912,
+  "output_cap_bytes": 8388608
+}

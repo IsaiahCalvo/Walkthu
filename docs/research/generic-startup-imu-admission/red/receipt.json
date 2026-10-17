@@ -1,0 +1,51 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "b931b3ee2b8de7f7650e1b769d6159673de3d24fd86e9c52ff52926f49a0ba87",
+  "source_before": true,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-name-pattern=latest explicit unadmitted",
+    "experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "pid": 378508,
+  "exit_code": 1,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 0.7287509879970457,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10512900096,
+    "peak_memory_current_bytes": 13596123136,
+    "minimum_disk_free_bytes": 902238208,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 50667520,
+      "shmem": 8563888128,
+      "kernel": 1898344448,
+      "memory_current": 13596123136,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 902238208,
+      "conservative_bytes": 10512900096,
+      "stage": "running",
+      "monotonic_s": 166541.43096166,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}

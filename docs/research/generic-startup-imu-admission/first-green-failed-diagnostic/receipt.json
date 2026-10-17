@@ -1,0 +1,49 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "d2deb6c091ede992b7c571278a5c5a597349bde09c47c59c064f85e62a7d20d6",
+  "source_before": true,
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "python3",
+    "-c",
+    "import subprocess,sys; cmds=[['/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node', '--max-old-space-size=512', '--test', 'experiments/basalt-generic-native-worker/controller.test.mjs', 'experiments/basalt-generic-native-worker/imu-loss-admission.test.mjs'], ['python3', '-m', 'unittest', 'test_derivation.py']];\nfor c in cmds:\n r=subprocess.run(c,cwd='/workspace/scratch/indoor-basalt-generic-native-worker' if c[0]!='python3' else '/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker');\n if r.returncode:sys.exit(r.returncode)\n"
+  ],
+  "pid": 378845,
+  "exit_code": 1,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 1.572945844993228,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10555326464,
+    "peak_memory_current_bytes": 13640704000,
+    "minimum_disk_free_bytes": 901713920,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 90066944,
+      "shmem": 8564412416,
+      "kernel": 1900847104,
+      "memory_current": 13640704000,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 901713920,
+      "conservative_bytes": 10555326464,
+      "stage": "running",
+      "monotonic_s": 166643.934242373,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

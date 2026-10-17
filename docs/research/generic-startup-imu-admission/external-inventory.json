@@ -1,0 +1,74 @@
+[
+  {
+    "attempt": "red",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-red-e0a3014e-ade6-4bb5-9b20-f1af5a42d707/receipt.json",
+    "bytes": 1343,
+    "sha256": "962d0c5a8472524b033169c073d53356a7ab9bd4c8b2ed25af97bc62bfc942c8"
+  },
+  {
+    "attempt": "red",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-red-e0a3014e-ade6-4bb5-9b20-f1af5a42d707/resource-samples.jsonl",
+    "bytes": 501,
+    "sha256": "a85ea138553cc4217d12c35f9a2ef1fcdff2ec275e26911702ed5a400538b26f"
+  },
+  {
+    "attempt": "red",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-red-e0a3014e-ade6-4bb5-9b20-f1af5a42d707/stdout.log",
+    "bytes": 2020,
+    "sha256": "d2394b5c1e4c843e1c450146b267bd424b157e0af73fb4e80bb03ac2386eaa22"
+  },
+  {
+    "attempt": "first-green-failed-diagnostic",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-311693d7-938f-4694-8189-033c04a5caab/receipt.json",
+    "bytes": 1727,
+    "sha256": "d33440a5119d507ea5a8ffeffb67c6bc57429e4e17fb1798278d77ff4a2c1e99"
+  },
+  {
+    "attempt": "first-green-failed-diagnostic",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-311693d7-938f-4694-8189-033c04a5caab/resource-samples.jsonl",
+    "bytes": 752,
+    "sha256": "20bbfe1be8f206afa1910074c89650cc05ac91a485f51bc9959349d3d31b41ab"
+  },
+  {
+    "attempt": "first-green-failed-diagnostic",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-311693d7-938f-4694-8189-033c04a5caab/stdout.log",
+    "bytes": 8404,
+    "sha256": "a6030ffc8d45039cfb26a08557ed03cb6e633a7f465cf50b2ff13edb6ebdff94"
+  },
+  {
+    "attempt": "initial81-pass",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-final-88349048-ed65-44d1-b957-02d7ae2dadf6/receipt.json",
+    "bytes": 1857,
+    "sha256": "5e910e387ca7a79c848641fd5ef7c924b122bb2825a0aeb19c566969ea0186e2"
+  },
+  {
+    "attempt": "initial81-pass",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-final-88349048-ed65-44d1-b957-02d7ae2dadf6/resource-samples.jsonl",
+    "bytes": 1001,
+    "sha256": "ea538d67279042a15b53e9fcd89cc6ee62cb98d5d11c78611d520f9e68cb9fe1"
+  },
+  {
+    "attempt": "initial81-pass",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-final-88349048-ed65-44d1-b957-02d7ae2dadf6/stdout.log",
+    "bytes": 8051,
+    "sha256": "3c0906b3838392a046ff9d697a4343ab1b0b39d00eabfdf141fcbcd613b5a4ed"
+  },
+  {
+    "attempt": "final82-pass",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-closed-49e81c1f-7610-44c5-b11f-138845c49286/receipt.json",
+    "bytes": 1856,
+    "sha256": "a2d6bd3e9bff4e1ab66e44f5e3db710bf25cbf7e1a04c9e603a3f08ae4d3faf4"
+  },
+  {
+    "attempt": "final82-pass",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-closed-49e81c1f-7610-44c5-b11f-138845c49286/resource-samples.jsonl",
+    "bytes": 1002,
+    "sha256": "0e8a1b3d27f63819e65a0175f499dec580ef2850098b28a68a983618313fc290"
+  },
+  {
+    "attempt": "final82-pass",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-controls-closed-49e81c1f-7610-44c5-b11f-138845c49286/stdout.log",
+    "bytes": 8150,
+    "sha256": "5e155c35c46b905f6c44b12fda1ac65ec2ca5035534772c858ec20c954b04b04"
+  }
+]
