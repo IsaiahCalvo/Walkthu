@@ -9,7 +9,7 @@ files=[p for p in HERE.glob('*.py')]+[HERE/'derivation.json',SMOKE/'native_smoke
 python=pathlib.Path(sys.executable).resolve();files.append(python)
 plan={'schema':'walkthu-full-vio-safe-failure-collector-controls/v1','JSON_is_execution_authorization':False,'root_source_commit':'8cc49c1a2b0124e82c88579715a3cc049cf095cf',
  'python':str(python),'argv':[str(python),'-B','-m','unittest','discover','-s',str(HERE),'-p','test_collector.py','-v'],
- 'pins':{str(p):item(p)for p in sorted(set(files))},'controls':16,'actual_retained_failures':2,
+ 'pins':{str(p):item(p)for p in sorted(set(files))},'controls':17,'actual_retained_failures':2,
  'limits':{'whole_seconds':60,'work_seconds':50,'cpu':[2],'own_bytes':512*1024**2,'other_bytes':3*1024**3,'unallocated_shared_floor_bytes':1024**3,'strict_shared_bytes':15*1024**3},
  'scope':'Safe failed-marker collector wrapper only. Original success parsers/command order/phase deadlines unchanged. No Android/SDK/compiler/guest/native/GT/pixels execution; completed returns are not proved JNI entries.',
  'full_OS_stdlib_DSO_attestation':False}

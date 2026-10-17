@@ -1,6 +1,6 @@
 """MIT. Finite one-attempt controls with exact input/resource/epoch observations."""
 import hashlib,json,os,pathlib,resource,signal,subprocess,time
-HERE=pathlib.Path(__file__).resolve().parent;PLAN=HERE/'plan.json';OUT=pathlib.Path('/tmp/walkthu-full-vio-collector-controls-v1')
+HERE=pathlib.Path(__file__).resolve().parent;PLAN=HERE/'plan.json';OUT=pathlib.Path('/tmp/walkthu-full-vio-collector-controls-v2')
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def events():
  d=dict(line.split()for line in pathlib.Path('/sys/fs/cgroup/memory.events').read_text().splitlines());return {k:int(d[k])for k in ['oom','oom_kill','oom_group_kill']}
