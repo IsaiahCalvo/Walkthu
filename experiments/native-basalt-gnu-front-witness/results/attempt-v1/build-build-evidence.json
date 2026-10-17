@@ -1,0 +1,203 @@
+{
+  "schema": "walkthu-GNU-v2-three-TU-build/v1",
+  "status": "failed",
+  "commands": [
+    {
+      "name": "prepare-v2",
+      "argv": [
+        "python3",
+        "-B",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/prepare.py",
+        "--output",
+        "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared"
+      ],
+      "status": "passed",
+      "pid": 436611,
+      "exit_code": 0,
+      "completion_observed_wall_s": 0.35712849197443575
+    },
+    {
+      "name": "consumer.cpp-preflight",
+      "argv": [
+        "/usr/bin/c++",
+        "-I/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include",
+        "-I/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared",
+        "-DBASALT_INSTANTIATIONS_DOUBLE",
+        "-DEIGEN_DONT_PARALLELIZE",
+        "-DNDEBUG",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared",
+        "-I/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/include",
+        "-I/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1",
+        "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+        "-I/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/shim",
+        "-I/workspace/scratch/basalt-vio-wasm-external/port/include",
+        "-I/workspace/scratch/basalt-browser-frontend-external/port/include",
+        "-I/workspace/scratch/basalt-browser-frontend-external/detector-port",
+        "-I/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port",
+        "-I/workspace/scratch/basalt-incremental-support-external/port",
+        "-I/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support",
+        "-I/workspace/scratch/indoor-runtime/experiments/basalt-runtime/authored",
+        "-I/workspace/scratch/basalt-runtime-external/source/include",
+        "-I/workspace/scratch/basalt-runtime-external/headers/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+        "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+        "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+        "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+        "-O1",
+        "-DNDEBUG",
+        "-std=gnu++17",
+        "-std=gnu++17",
+        "-O1",
+        "-g0",
+        "-fPIC",
+        "-fexceptions",
+        "-frtti",
+        "-pthread",
+        "-M",
+        "-MF",
+        "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/consumer.cpp.pre.d",
+        "-MT",
+        "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/consumer.cpp.o",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/consumer.cpp"
+      ],
+      "status": "passed",
+      "pid": 436612,
+      "exit_code": 0,
+      "completion_observed_wall_s": 0.6227528299787082
+    }
+  ],
+  "reused_GNU_objects": 19,
+  "new_GNU_TUs": 3,
+  "math_TUs_compiled": 0,
+  "JNI_compiled": false,
+  "NDK_or_WASM_objects_reused": false,
+  "estimator_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "source_pre_guard": true,
+  "source_post_guard": false,
+  "elapsed_s_lower_bound": 4.591790481004864,
+  "generated_source_pins": {
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/frontend.cpp": {
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/frontend.cpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/contract.hpp": {
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/contract.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/model_store.hpp": {
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/model_store.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/residual_integration.h": {
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/residual_integration.h"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/witness.hpp": {
+      "bytes": 4797,
+      "sha256": "1fc5b6856d15515bd52369100709373182f7271c3236fae819653e54bf0f0c4d",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/witness.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/batch.h": {
+      "bytes": 445,
+      "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/batch.h"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/exports.map": {
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/exports.map"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/batch_v2.h": {
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/batch_v2.h"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/backend.cpp": {
+      "bytes": 28508,
+      "sha256": "e20c9c2ba1188b000f55999fcb65e5f0b36ad0cd2340dd7e61b46205a8e16072",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/backend.cpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/derivation.json": {
+      "bytes": 6763,
+      "sha256": "4a8cd9bfdf0781ea19ef15990f86e7663bf7adddf823c3cd5ba04a546da45def",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/derivation.json"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/reply_buffer.hpp": {
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/reply_buffer.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/jni_v2.cpp": {
+      "bytes": 5552,
+      "sha256": "fe10fbde5e11f817f6a79af674d2bfed149b075c538733cbf0b1f93629acd0db",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/jni_v2.cpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/sha256.hpp": {
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/sha256.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/native_context_adapter.h": {
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/native_context_adapter.h"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/inputs.cmake": {
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/inputs.cmake"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/contract.hpp": {
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/contract.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/model_store.hpp": {
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/model_store.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/batch.h": {
+      "bytes": 445,
+      "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/batch.h"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/exports.map": {
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/exports.map"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/batch_v2.h": {
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/batch_v2.h"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/reply_buffer.hpp": {
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/reply_buffer.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/sha256.hpp": {
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/sha256.hpp"
+    },
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/native_context_adapter.h": {
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/prepared/include/native_context_adapter.h"
+    }
+  },
+  "error_type": "ValueError",
+  "error": "unadmitted fresh GNU dependency:/usr/include/dlfcn.h"
+}

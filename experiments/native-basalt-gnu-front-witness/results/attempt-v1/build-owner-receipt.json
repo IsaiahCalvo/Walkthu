@@ -1,0 +1,188 @@
+{
+  "budgets_s": {
+    "cleanup": 30,
+    "publication": 20,
+    "tail": 10,
+    "work": 840
+  },
+  "expected_plan_sha256": "1e51b83315d6b3cc704cf5827eede6d86b24f823d4c584e32f1c588cff636157",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "0ed4b983f6e078037b00f828595be4a280918324f6de192853fce0e4efd76415",
+  "inner_receipt_verified": false,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": "RuntimeError: inner actual command failed",
+  "job_exit": 1,
+  "job_passed": false,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 1,
+      "completion_observed_s_from_start": 5.246976643014932,
+      "deadline_s_from_start": 840.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 7.906581406015903,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 10895224832,
+      "forecast": 14116450304,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": null,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849645568,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10895462400,
+      "forecast": 14116687872,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": null,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849645568,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10900373504,
+      "forecast": 14121598976,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849629184,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849629184,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10909831168,
+      "forecast": 14131056640,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849625088,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849625088,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10910146560,
+      "forecast": 14131372032,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849625088,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849625088,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10914709504,
+      "forecast": 14135934976,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849625088,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849625088,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10914750464,
+      "forecast": 14135975936,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849620992,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849620992,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10914865152,
+      "forecast": 14136090624,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849620992,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849620992,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10914897920,
+      "forecast": 14136123392,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849620992,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849620992,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10914910208,
+      "forecast": 14136135680,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849620992,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849620992,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10923462656,
+      "forecast": 14144688128,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849620992,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849620992,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10925719552,
+      "forecast": 14146945024,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849457152,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849457152,
+      "tmp_free": 560672768
+    },
+    {
+      "anon_shmem_kernel": 10896650240,
+      "forecast": 14117875712,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 849432576,
+      "own_stage_forecast_bytes": 2684354560,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 849432576,
+      "tmp_free": 560672768
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

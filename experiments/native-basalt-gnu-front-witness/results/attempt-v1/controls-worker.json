@@ -1,0 +1,14 @@
+{
+  "schema": "walkthu-gnu-front-witness-owned-worker/v1",
+  "status": "passed",
+  "stage": "controls",
+  "source_unchanged": true,
+  "child_exit": 0,
+  "compiler_execution": "not-configured-authored-metadata-only",
+  "estimator_executed": false,
+  "pid": 436562,
+  "actual_tests": 24,
+  "actual_control_exit": 0,
+  "log_sha256": "42d2678f34e590dc745292a1878a66682baa7c36a5b2d78cb5855db22fedcb38",
+  "authored_metadata_only": true
+}
