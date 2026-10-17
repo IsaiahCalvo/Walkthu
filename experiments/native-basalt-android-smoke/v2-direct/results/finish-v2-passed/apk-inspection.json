@@ -1,0 +1,320 @@
+{
+  "Android_executed": false,
+  "all_notice_bytes_match": true,
+  "apk_sha256": "23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d",
+  "case_sha256": "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b",
+  "entries": [
+    {
+      "bytes": 2244,
+      "compressed_bytes": 778,
+      "path": "AndroidManifest.xml",
+      "sha256": "c78821ea40ba7e6ce9959c0bc991f6409dc4db4d15b84bdf6a1fccc32902d62b"
+    },
+    {
+      "bytes": 40,
+      "compressed_bytes": 40,
+      "path": "resources.arsc",
+      "sha256": "1fa3cb291285348ec1b33c85e7317d989467707f4791c4e5302f2d312d1e18c8"
+    },
+    {
+      "bytes": 1360,
+      "compressed_bytes": 809,
+      "path": "assets/PUBLIC-CASE-NOTICE.md",
+      "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
+    },
+    {
+      "bytes": 1454,
+      "compressed_bytes": 802,
+      "path": "assets/V2-SOURCE-NOTICE.md",
+      "sha256": "c118e32b81337e736a77590517960d7e333e6b13d531bed247bc9babddb64865"
+    },
+    {
+      "bytes": 647,
+      "compressed_bytes": 403,
+      "path": "assets/kotlin-notices/COPYRIGHT.txt",
+      "sha256": "8f1a1700adb5490604c6094fb137bf73f6c28d3ee554b58f3ff8ef975a79672d"
+    },
+    {
+      "bytes": 11358,
+      "compressed_bytes": 3950,
+      "path": "assets/kotlin-notices/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 482,
+      "compressed_bytes": 194,
+      "path": "assets/kotlin-notices/NOTICE.txt",
+      "sha256": "0b09a83d3ef7795c7dec65e815866597c066c53898f2852a76599b8f5552941a"
+    },
+    {
+      "bytes": 1030,
+      "compressed_bytes": 528,
+      "path": "assets/kotlin-notices/SOURCES.md",
+      "sha256": "c6b00bf7fdd02554abff88e7154ae769719df00dcf2ba978e37366df07476dac"
+    },
+    {
+      "bytes": 2175,
+      "compressed_bytes": 1150,
+      "path": "assets/notices/README.md",
+      "sha256": "fea1778a87a9392f0e0a83080ae4ab7e26fde880876e7a841fa9efc2a09010ca"
+    },
+    {
+      "bytes": 7018,
+      "compressed_bytes": 2717,
+      "path": "assets/notices/SOURCE-AVAILABILITY.json",
+      "sha256": "b3bc5cc979813def3b3fe7fc48d7edc5478edace487f476e2962201fb21663fe"
+    },
+    {
+      "bytes": 9750,
+      "compressed_bytes": 2347,
+      "path": "assets/notices/bundle-manifest.json",
+      "sha256": "1efc694ccc7eb5dcf9bd426f2271ee3c721dfb4f7a57e1b806d7311b41340577"
+    },
+    {
+      "bytes": 3550,
+      "compressed_bytes": 770,
+      "path": "assets/notices/integrity.json",
+      "sha256": "6c0e8df4cf6b7912f045c4a04ade8a0bd180c2046f932c46e7e5b780ee28a79e"
+    },
+    {
+      "bytes": 11362,
+      "compressed_bytes": 3954,
+      "path": "assets/notices/notices/Eigen/COPYING.APACHE",
+      "sha256": "03379001a7b12a2ec997a25554247d985270b353c10d5bafee9ac8d6519820b7"
+    },
+    {
+      "bytes": 1517,
+      "compressed_bytes": 789,
+      "path": "assets/notices/notices/Eigen/COPYING.BSD",
+      "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb"
+    },
+    {
+      "bytes": 2193,
+      "compressed_bytes": 1071,
+      "path": "assets/notices/notices/Eigen/COPYING.MINPACK",
+      "sha256": "c87b7f8ee88f6195e91743820c00354833583aef091b72e2d4a49c8e28e798a0"
+    },
+    {
+      "bytes": 16727,
+      "compressed_bytes": 5294,
+      "path": "assets/notices/notices/Eigen/COPYING.MPL2",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+    },
+    {
+      "bytes": 264,
+      "compressed_bytes": 175,
+      "path": "assets/notices/notices/Eigen/COPYING.README",
+      "sha256": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644"
+    },
+    {
+      "bytes": 16725,
+      "compressed_bytes": 5293,
+      "path": "assets/notices/notices/Eigen/LICENSE",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "bytes": 1919,
+      "compressed_bytes": 989,
+      "path": "assets/notices/notices/FAST/FAST-NOTICE.txt",
+      "sha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7"
+    },
+    {
+      "bytes": 522923,
+      "compressed_bytes": 44189,
+      "path": "assets/notices/notices/NDK-Android-runtime/NOTICE",
+      "sha256": "4d5224d1c0b54ffa88b0dc0088191638fdbb7227835095dfb98f7f66b416a323"
+    },
+    {
+      "bytes": 806124,
+      "compressed_bytes": 90960,
+      "path": "assets/notices/notices/NDK-LLVM-libcxx-libcxxabi-compiler-rt-libunwind/NOTICE.toolchain",
+      "sha256": "cbe3237be53c0a819f8df6aac5358fdee848eee3b6571b4e2ca20767ebd7465e"
+    },
+    {
+      "bytes": 1096,
+      "compressed_bytes": 640,
+      "path": "assets/notices/notices/Sophus/LICENSE.txt",
+      "sha256": "22ba6b6434263aea3a4c80328257e8b23ff3148930d3ce8320cc1cb33e085c5d"
+    },
+    {
+      "bytes": 1537,
+      "compressed_bytes": 807,
+      "path": "assets/notices/notices/basalt-headers/LICENSE",
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "bytes": 1537,
+      "compressed_bytes": 807,
+      "path": "assets/notices/notices/basalt/LICENSE",
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "bytes": 921,
+      "compressed_bytes": 496,
+      "path": "assets/notices/notices/cereal-embedded-base64/LICENSE",
+      "sha256": "642e7003561473f4f1f3dd09e053ee2a6ecfb0563e961a3392e914295f9d350c"
+    },
+    {
+      "bytes": 1569,
+      "compressed_bytes": 854,
+      "path": "assets/notices/notices/cereal-embedded-msinttypes/LICENSE",
+      "sha256": "bf3c9bf6a176c890c7387c71f9ae5bcaf9d33324b9d4a5f8524a6f8bf3063097"
+    },
+    {
+      "bytes": 678,
+      "compressed_bytes": 423,
+      "path": "assets/notices/notices/cereal-embedded-rapidjson/LICENSE",
+      "sha256": "dc2ef044e52a4c0ea784f9b54229775ce5275505cc09f21283dfa301e9c962fa"
+    },
+    {
+      "bytes": 2804,
+      "compressed_bytes": 1105,
+      "path": "assets/notices/notices/cereal-embedded-rapidxml/license.txt",
+      "sha256": "794bf3b2ecf5cf0c740ac6c524d66ce6284c4b1de1f983d21a242b8abbeb9720"
+    },
+    {
+      "bytes": 1542,
+      "compressed_bytes": 800,
+      "path": "assets/notices/notices/cereal/LICENSE",
+      "sha256": "58604a126af6a671ea390ee3d5b3e42228aa59b2858fb7af1d5b20b31739ccbb"
+    },
+    {
+      "bytes": 1431,
+      "compressed_bytes": 798,
+      "path": "assets/notices/notices/fmt/LICENSE",
+      "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8"
+    },
+    {
+      "bytes": 1076,
+      "compressed_bytes": 636,
+      "path": "assets/notices/notices/json/LICENSE.MIT",
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
+    },
+    {
+      "bytes": 1080,
+      "compressed_bytes": 638,
+      "path": "assets/notices/notices/magic_enum/LICENSE",
+      "sha256": "bd227b8a5586dc73012262abfc0fc4eb84c2a91ad3f93b3591f8148fe17324d3"
+    },
+    {
+      "bytes": 1398,
+      "compressed_bytes": 816,
+      "path": "assets/notices/notices/walkthu-jni/LICENSE",
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "bytes": 1398,
+      "compressed_bytes": 816,
+      "path": "assets/notices/notices/walkthu-original-ports/LICENSE",
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "bytes": 11050,
+      "compressed_bytes": 1932,
+      "path": "assets/notices/upstream-notice-whitespace-check.txt",
+      "sha256": "8d0b9d543e4037797c60d2f0f0650cc34cb4191ae4615b2337633cb8142dc399"
+    },
+    {
+      "bytes": 858519,
+      "compressed_bytes": 316136,
+      "path": "assets/smoke-case.json",
+      "sha256": "8247550d9f1be47c3ec4888108012213bd5bf79691c2df743ceac7c1a38ea601"
+    },
+    {
+      "bytes": 1139,
+      "compressed_bytes": 541,
+      "path": "assets/v2-source-evidence/NativeBatchV2.java",
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b"
+    },
+    {
+      "bytes": 1753314,
+      "compressed_bytes": 222008,
+      "path": "assets/v2-source-evidence/build-evidence.json",
+      "sha256": "ecebfa201aa427bed84147b8ddf54d364f6c5a8b3a0beb4588d2dfbce52cf245"
+    },
+    {
+      "bytes": 1708,
+      "compressed_bytes": 759,
+      "path": "assets/v2-source-evidence/outer-receipt.json",
+      "sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c"
+    },
+    {
+      "bytes": 794,
+      "compressed_bytes": 478,
+      "path": "assets/v2-source-evidence/publication.json",
+      "sha256": "697469a7150598ff88eb7bb57b9718eefadfbae7ab59a9bf6d35be3242054876"
+    },
+    {
+      "bytes": 15587,
+      "compressed_bytes": 3025,
+      "path": "assets/v2-source-evidence/source-plan.json",
+      "sha256": "e40b182d0aeb9088f3c73a0b905739b30456d7fbdbc1f6df56b6f66f503381ea"
+    },
+    {
+      "bytes": 3592,
+      "compressed_bytes": 1579,
+      "path": "assets/v2-source-evidence/summary.json",
+      "sha256": "f4c2944216111bb25361b2b3716ef989088b47cf3106d52fd6dca00ad4eb36e4"
+    },
+    {
+      "bytes": 416,
+      "compressed_bytes": 251,
+      "path": "assets/v2-source-evidence/tool-observed-terminal.json",
+      "sha256": "795b5975abcae9a8dcd302df66ce9e798e03bc7d02db572cea57f84266953465"
+    },
+    {
+      "bytes": 2455660,
+      "compressed_bytes": 767184,
+      "path": "classes.dex",
+      "sha256": "2bc88eae1abea95051a44db4fc98b5772587fa222fa3b4635e93ab40a082cc5b"
+    },
+    {
+      "bytes": 1901696,
+      "compressed_bytes": 675796,
+      "path": "lib/x86_64/libwalkthu_basalt_jni.so",
+      "sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0"
+    },
+    {
+      "bytes": 1617608,
+      "compressed_bytes": 476563,
+      "path": "lib/x86_64/libc++_shared.so",
+      "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383"
+    },
+    {
+      "bytes": 1930408,
+      "compressed_bytes": 686963,
+      "path": "lib/x86_64/libwalkthu_basalt_batch_v2.so",
+      "sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2"
+    },
+    {
+      "bytes": 5399,
+      "compressed_bytes": 2382,
+      "path": "META-INF/CLOUD-SM.SF",
+      "sha256": "58d6b2b3ebb480cc2321ea7c21cc87a44d9b364f73fa2e1f3d704e9415e15665"
+    },
+    {
+      "bytes": 1144,
+      "compressed_bytes": 1047,
+      "path": "META-INF/CLOUD-SM.RSA",
+      "sha256": "2147d8a33bf1c52caf42a23faebd097d5c8c97a4068b2497097674e8b058d220"
+    },
+    {
+      "bytes": 5272,
+      "compressed_bytes": 2229,
+      "path": "META-INF/MANIFEST.MF",
+      "sha256": "cb6423f49a131a9b1652379cda3fd4ff0e68c9233df17dc80f587c68fa5d2d11"
+    }
+  ],
+  "native_library_sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+  "package": "org.walkthu.basalt.dualsmoke",
+  "production_v2_gate_or_registry_modified": false,
+  "runtime_sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+  "schema": "walkthu-native-smoke-APK-inspection/v1",
+  "separate_instrumentations": [
+    "CloudSmoke",
+    "DirectV2Smoke"
+  ],
+  "v2_facade_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+  "v2_library_sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+  "v2_source_receipt_sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c"
+}

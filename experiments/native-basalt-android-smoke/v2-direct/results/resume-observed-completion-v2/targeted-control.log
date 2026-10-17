@@ -1,0 +1,6 @@
+test_late_zero_completion_preserves_failure_facts (test_resume_controls.FinishControls.test_late_zero_completion_preserves_failure_facts) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+OK

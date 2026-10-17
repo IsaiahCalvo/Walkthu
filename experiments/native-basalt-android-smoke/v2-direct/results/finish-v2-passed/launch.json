@@ -1,0 +1,11 @@
+{
+  "Bash_time_p_external": true,
+  "actual_launcher_PID": 452832,
+  "admission_path": "/tmp/walkthu-dual-finish-admission-59b0a38da3ca49f28f8fea53594d8c24.json",
+  "admission_sha256": "6e7c17cecb98553d1af18afeceb5ab237997e1ce78706b0d0b55391b01d799a3",
+  "builder_sha256": "bfb7fe47bc3c59ad3aecfe571b9d7ac917a20eaae9278efc68440eed71e46052",
+  "monotonic_preexec": 186088.119554948,
+  "output_root": "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba",
+  "plan_path": "/workspace/scratch/native-basalt-android-smoke-external/dual-resume-plan-v2-af3e46466d3a451cb73b7da1e6c94daa/plan.json",
+  "plan_sha256": "1add7d737bd8adf6592ace92ba6dfbc80e9efec4bde43a547c0995a918528784"
+}

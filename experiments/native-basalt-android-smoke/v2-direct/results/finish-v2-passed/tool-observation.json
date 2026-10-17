@@ -1,0 +1,21 @@
+{
+  "Android_runtime_executed": false,
+  "Bash_time_p_real_s": 128.66,
+  "Bash_time_p_sys_s": 41.38,
+  "Bash_time_p_user_s": 83.5,
+  "D8_peak_sampled_owned_RSS_bytes": 307253248,
+  "D8_wall_s": 50.22097038701759,
+  "Java_or_Kotlin_repeated": false,
+  "Kotlin_mutations": "23unchanged+15new compiled earlier, UNRUN",
+  "RSS_scope": "sampled known-owned ledger, not a hardRSS quota or continuous descendant proof",
+  "actual_terminal_chunk": "522ff6",
+  "actual_tool_exit_code": 0,
+  "actual_tool_session": 28819,
+  "all8_groups_absent": true,
+  "compiled_class_jar_sha256": "754b17a2b0035344179ee4ca0efc4f9c0c737f21d25d2ce71de934676627b3c0",
+  "inspection_sha256": "31262f9c0a9f13a2df5af56cffb336e57dd24d405d4f505e9f30051f347bcf5f",
+  "post_source_guard_returned": true,
+  "receipt_sha256": "6ffc479b5f1948e822a4f151d1347076e50b73a0f4f4402feaa47fc300d27031",
+  "remaining_owned": [],
+  "schema": "walkthu-dual-finish-tool-observation/v1"
+}

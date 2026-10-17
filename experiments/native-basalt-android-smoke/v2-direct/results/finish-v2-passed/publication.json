@@ -1,0 +1,124 @@
+{
+  "APK": {
+    "bytes": 3350675,
+    "mode": "0444",
+    "path": "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/smoke.apk",
+    "sha256": "23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d"
+  },
+  "APK_entries": 50,
+  "Android_execution_or_V2_runtime_proof": false,
+  "V2_Service_or_production_registry_qualified": false,
+  "V2_facade_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+  "V2_source_receipt_sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c",
+  "actual_manifest_two_instrumentations": true,
+  "admission_sha256": "6e7c17cecb98553d1af18afeceb5ab237997e1ce78706b0d0b55391b01d799a3",
+  "all_native_Kotlin_publicdataset_and_V2source_notice_bytes_match": true,
+  "build_plan_sha256": "1add7d737bd8adf6592ace92ba6dfbc80e9efec4bde43a547c0995a918528784",
+  "earlier_failure_preserved_and_cause_unknown": true,
+  "files": {
+    "aapt.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "aapt.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "admission.json": {
+      "bytes": 2476,
+      "sha256": "6e7c17cecb98553d1af18afeceb5ab237997e1ce78706b0d0b55391b01d799a3"
+    },
+    "align.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "align.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apk-inspection.json": {
+      "bytes": 11218,
+      "sha256": "31262f9c0a9f13a2df5af56cffb336e57dd24d405d4f505e9f30051f347bcf5f"
+    },
+    "badging.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "badging.stdout": {
+      "bytes": 622,
+      "sha256": "610e0e0cfd53942b7557863c73364abef94b9aabd0297cd54657d7fe48cba739"
+    },
+    "d8.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "d8.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "debug-key.stderr": {
+      "bytes": 578,
+      "sha256": "ece86a8038273519924df811f03d53d72a0d557e3a7b21251022763538abd349"
+    },
+    "debug-key.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "launch.json": {
+      "bytes": 726,
+      "sha256": "b129027202cd6ddc0445d0df50a02eefaa00146cf9e156dd256fff2cbf20ec33"
+    },
+    "manifest.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "manifest.stdout": {
+      "bytes": 2442,
+      "sha256": "564cb7d2eafaba4b544cbe8d65fa775ac0ed1ffeee39b30528f68cf5a8ad55e0"
+    },
+    "progress.json": {
+      "bytes": 11095,
+      "sha256": "5783bc161871706947e91a9687ddf7dde3142e7071624358594b9b1a62c4faf0"
+    },
+    "receipt.json": {
+      "bytes": 12243,
+      "sha256": "6ffc479b5f1948e822a4f151d1347076e50b73a0f4f4402feaa47fc300d27031"
+    },
+    "sign.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sign.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signature.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signature.stdout": {
+      "bytes": 944,
+      "sha256": "8a16c88928b462513210ccce79236b94a06c1dacd887bb87aa453f8117631b8f"
+    },
+    "tool-observation.json": {
+      "bytes": 939,
+      "sha256": "4e2fa0613795546397e0f58e755dc25c2fd948f1d0fbba286c0d3dfbcb5615de"
+    }
+  },
+  "first_D8_70s_failure_receipt_sha256": "3bb425d325e9431d4ccf769147888d9622520971dac8b7d5d8d61b0785e07abb",
+  "inspection_sha256": "31262f9c0a9f13a2df5af56cffb336e57dd24d405d4f505e9f30051f347bcf5f",
+  "native_ABI1_library_sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+  "native_V2_library_sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+  "native_or_hardware_qualified": false,
+  "old_e084_APK_untouched": true,
+  "public8_case_sha256": "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b",
+  "receipt_sha256": "6ffc479b5f1948e822a4f151d1347076e50b73a0f4f4402feaa47fc300d27031",
+  "runtime_sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+  "schema": "walkthu-dual-smoke-actual-APK-publication/v1",
+  "separate_scopes": [
+    "UNCHANGED ABI1ServiceClient",
+    "standalonefirstAndroidJNIv2only"
+  ],
+  "source_resume_commit": "ba2367bb",
+  "status": "passed-build-and-package-inspection-only"
+}

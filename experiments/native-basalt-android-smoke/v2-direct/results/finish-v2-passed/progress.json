@@ -1,0 +1,344 @@
+{
+  "elapsed_s_lower_bound": 81.19706550298724,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/d8.jar",
+        "com.android.tools.r8.D8",
+        "--min-api",
+        "28",
+        "--lib",
+        "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+        "--output",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/dex",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/classes.jar",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar"
+      ],
+      "exit_code": 0,
+      "label": "d8",
+      "last_progress_save_s": 186158.186887869,
+      "latest_process_sample": {
+        "elapsed_s": 49.72055437800009,
+        "owned": [
+          {
+            "group": 452834,
+            "parent": 452833,
+            "pid": 452834,
+            "rss": 291749888,
+            "start": "18610955",
+            "state": "S"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11864576000,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 307253248,
+      "pid": 452834,
+      "process_group": 452834,
+      "start_ticks": "18610955",
+      "status": "passed",
+      "wall_s": 50.22097038701759
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2",
+        "link",
+        "-I",
+        "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+        "--manifest",
+        "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/AndroidManifest.xml",
+        "-A",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/assets",
+        "-o",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/base.apk"
+      ],
+      "exit_code": 0,
+      "label": "aapt",
+      "last_progress_save_s": 186160.227615006,
+      "latest_process_sample": {
+        "elapsed_s": 0.3651630730018951,
+        "owned": [
+          {
+            "group": 452893,
+            "parent": 452833,
+            "pid": 452893,
+            "rss": 37060608,
+            "start": "18615986",
+            "state": "R"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11619958784,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 52568064,
+      "pid": 452893,
+      "process_group": 452893,
+      "start_ticks": "18615986",
+      "status": "passed",
+      "wall_s": 0.8660000069939997
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/zipalign",
+        "-f",
+        "4",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/base.apk",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/aligned.apk"
+      ],
+      "exit_code": 0,
+      "label": "align",
+      "last_progress_save_s": 186161.45184417,
+      "latest_process_sample": {
+        "elapsed_s": 0.17384078100440092,
+        "owned": [
+          {
+            "group": 452894,
+            "parent": 452833,
+            "pid": 452894,
+            "rss": 0,
+            "start": "18616128",
+            "state": "Z"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11592245248,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 15634432,
+      "pid": 452894,
+      "process_group": 452894,
+      "start_ticks": "18616128",
+      "status": "passed",
+      "wall_s": 0.6759504430228844
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/keytool",
+        "-genkeypair",
+        "-keystore",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/debug.keystore",
+        "-storetype",
+        "JKS",
+        "-storepass",
+        "android",
+        "-keypass",
+        "android",
+        "-alias",
+        "cloud-smoke",
+        "-keyalg",
+        "RSA",
+        "-keysize",
+        "2048",
+        "-validity",
+        "30",
+        "-dname",
+        "CN=Walkthu cloud smoke"
+      ],
+      "exit_code": 0,
+      "label": "debug-key",
+      "last_progress_save_s": 186162.594928332,
+      "latest_process_sample": {
+        "elapsed_s": 2.4875273109937552,
+        "owned": [
+          {
+            "group": 452904,
+            "parent": 452833,
+            "pid": 452904,
+            "rss": 0,
+            "start": "18616207",
+            "state": "Z"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11593175040,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 64090112,
+      "pid": 452904,
+      "process_group": 452904,
+      "start_ticks": "18616207",
+      "status": "passed",
+      "wall_s": 2.9879388279805426
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx256m",
+        "-jar",
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/apksigner.jar",
+        "sign",
+        "--ks",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/debug.keystore",
+        "--ks-pass",
+        "pass:android",
+        "--key-pass",
+        "pass:android",
+        "--ks-key-alias",
+        "cloud-smoke",
+        "--out",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/smoke.apk",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/aligned.apk"
+      ],
+      "exit_code": 0,
+      "label": "sign",
+      "last_progress_save_s": 186165.623497723,
+      "latest_process_sample": {
+        "elapsed_s": 1.621340740006417,
+        "owned": [
+          {
+            "group": 452954,
+            "parent": 452833,
+            "pid": 452954,
+            "rss": 88039424,
+            "start": "18616516",
+            "state": "S"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11663962112,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 103718912,
+      "pid": 452954,
+      "process_group": 452954,
+      "start_ticks": "18616516",
+      "status": "passed",
+      "wall_s": 2.121825035981601
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx256m",
+        "-jar",
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/apksigner.jar",
+        "verify",
+        "--verbose",
+        "--print-certs",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/smoke.apk"
+      ],
+      "exit_code": 0,
+      "label": "signature",
+      "last_progress_save_s": 186167.815134627,
+      "latest_process_sample": {
+        "elapsed_s": 0.4505794309952762,
+        "owned": [
+          {
+            "group": 452972,
+            "parent": 452833,
+            "pid": 452972,
+            "rss": 42622976,
+            "start": "18616736",
+            "state": "S"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11619930112,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 58642432,
+      "pid": 452972,
+      "process_group": 452972,
+      "start_ticks": "18616736",
+      "status": "passed",
+      "wall_s": 0.9535030120168813
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2",
+        "dump",
+        "badging",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/smoke.apk"
+      ],
+      "exit_code": 0,
+      "label": "badging",
+      "last_progress_save_s": 186168.621161477,
+      "latest_process_sample": {
+        "elapsed_s": 0.1886080919939559,
+        "owned": [
+          {
+            "group": 452987,
+            "parent": 452833,
+            "pid": 452987,
+            "rss": 0,
+            "start": "18616843",
+            "state": "Z"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11598585856,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 16023552,
+      "pid": 452987,
+      "process_group": 452987,
+      "start_ticks": "18616843",
+      "status": "passed",
+      "wall_s": 0.6894549340067897
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2",
+        "dump",
+        "xmltree",
+        "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/smoke.apk",
+        "--file",
+        "AndroidManifest.xml"
+      ],
+      "label": "manifest",
+      "last_progress_save_s": 186169.392414808,
+      "latest_process_sample": {
+        "elapsed_s": 0.180485139018856,
+        "owned": [
+          {
+            "group": 452988,
+            "parent": 452833,
+            "pid": 452988,
+            "rss": 0,
+            "start": "18616921",
+            "state": "Z"
+          }
+        ],
+        "shared": {
+          "memory_bytes": 11596460032,
+          "oom": 0,
+          "oom_kill": 0
+        }
+      },
+      "observation_scope": "sampled owned-process ledger; not a hardRSS quota",
+      "peak_sampled_owned_rss_bytes": 15364096,
+      "pid": 452988,
+      "process_group": 452988,
+      "start_ticks": "18616921",
+      "status": "started"
+    }
+  ],
+  "plan_sha256": "1add7d737bd8adf6592ace92ba6dfbc80e9efec4bde43a547c0995a918528784",
+  "schema": "walkthu-dual-finish-progress/v1",
+  "status": "running-not-terminal-proof"
+}
