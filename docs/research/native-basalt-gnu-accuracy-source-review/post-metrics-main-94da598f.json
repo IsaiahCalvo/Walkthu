@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-independent-GNU-post-metrics-runner-source-review/v1",
+  "status": "SOURCE_ACK_MAIN_ONLY_EXECUTABLE_PROOF_INPUTS_PENDING",
+  "reviewed_commit": "94da598f536e761bd458cc1cfa7465b2a6f0a56a",
+  "source_pin": {
+    "path": "experiments/native-basalt-gnu-accuracy-v1/post_metrics.py",
+    "bytes": 8564,
+    "sha256": "4b9025e545ea4136861469aeafab8103abe961872e2f732c046ce216b7c86dcd"
+  },
+  "resolved_findings": [
+    "Final resource observation now enforces actual conservative memory<15GiB, OOM equality and tmp512/workspace128 floors.",
+    "Source/resource/time checks now follow scoring, final receipt and one-shot nonblocking stdout. Failure is nonzero; provisional passed receipt/stdout explicitly requires actual external tool exit0 and wall<60."
+  ],
+  "checks": [
+    "prepare(raw_inputs) must complete exact rows/scope/proof contract and all601 normalization BEFORE first reference hash/read. No reference parameter is passed to prepare or estimator.",
+    "Fixed checksum/length public author-clock IMU reference is postseal input only. Numerical port reverses exactly to original fixed-first-source SE3/scale1 math, no clock fit/later best fit/extra lever arm.",
+    "All601 cohort and prefixes1/8/32/128/300 require exact normalized rows and trace-prefix equality, no GT-assisted row/anchor selection. Unknown/lost/retired rows remain denominator.",
+    "Private error trace stays fresh owned external0700 directory. Only aggregate/receipt hashes/counts/limitations are publication candidates; source/GT/raw inputs and prefix bodies are not copied into Git by this runner.",
+    "Child-free256MiB AS/30CPU/50scoring/55process with future60outer; bounded output files and pre/post source/reference/raw-proof checks. Raw input preparation repeated after scoring must equal original preparation."
+  ],
+  "mandatory_pending": [
+    "Independently reviewed runner_inputs actual12seals, whole source/tool/raw-runtime/cursor/model/input/output proof plan and exact normalized601 output hash.",
+    "Separate finite external60s owner/admission with actual final tool0/wall/resource/no-owned evidence. Missing/nonzero/late terminal fails even if a provisional receipt says passed.",
+    "No actual reference/rows may be consumed before these requirements freeze and root releases actual post-only stage."
+  ],
+  "limits": [
+    "Source-only small selected Git-byte review and exact numerical-source reversal check. No tests, classifier/scorer import, rows/poses/vectors/reference/hash, estimator or actual metric execution by reviewer.",
+    "No physical accuracy/Android/carry/heading/app-gate qualification is granted. Diagnostic alignment uses reference orientation unavailable from one app map fix."
+  ]
+}
