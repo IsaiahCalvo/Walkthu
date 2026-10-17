@@ -1,0 +1,180 @@
+{
+  "schema": "walkthu-readonly-worktree-retirement-proposal-v1",
+  "created_utc": "2026-10-17T00:30:48Z",
+  "status": "proposal-only-no-removal",
+  "root_integration_snapshot": "4c459c20ab97ccf9e71d0dc891e213f3ca83a380",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/viewer-session-hydration",
+      "head": "3d8ed91182b53d61dc47372e9c699c4f833c8415",
+      "branch": "refs/heads/fix/viewer-session-hydration",
+      "subject": "fix(viewer): restore saved session after matching hydration",
+      "status": "",
+      "ignored": [
+        "apps/web/node_modules",
+        "node_modules/"
+      ],
+      "tracked_allocated_bytes": 27697152,
+      "tracked_logical_bytes": 23575910,
+      "integration": [
+        {
+          "original": "3d8ed91182b53d61dc47372e9c699c4f833c8415",
+          "subject": "fix(viewer): restore saved session after matching hydration",
+          "root_matches": [
+            {
+              "commit": "d5d9ff093d72909c56fbaa169af769966b54ce9c",
+              "exact_raw_diff": true
+            }
+          ]
+        }
+      ],
+      "retained_branch_head": "3d8ed91182b53d61dc47372e9c699c4f833c8415",
+      "tracked_inode_link_counts": {
+        "1": 1821
+      },
+      "ignored_dependency_links": {
+        "root_and_scope_symlinks": 741,
+        "real_nonlink_files_or_extra_directories": [],
+        "app_web_node_modules": "outbound symlink",
+        "workspace_scope_links": "self-contained inside candidate; not inbound from other trees"
+      }
+    },
+    {
+      "path": "/workspace/scratch/page-link-accessible-descriptions",
+      "head": "8d0185e3510615598e737298a4469bf20090dee9",
+      "branch": "refs/heads/feature/page-link-accessible-descriptions",
+      "subject": "fix(viewer): describe page connection candidates accessibly",
+      "status": "",
+      "ignored": [
+        "apps/web/node_modules",
+        "node_modules/"
+      ],
+      "tracked_allocated_bytes": 27439104,
+      "tracked_logical_bytes": 23425781,
+      "integration": [
+        {
+          "original": "8d0185e3510615598e737298a4469bf20090dee9",
+          "subject": "fix(viewer): describe page connection candidates accessibly",
+          "root_matches": [
+            {
+              "commit": "eb7be8fb7ad92e8615ec621ab9c89c237cd30082",
+              "exact_raw_diff": true
+            }
+          ]
+        }
+      ],
+      "retained_branch_head": "8d0185e3510615598e737298a4469bf20090dee9",
+      "tracked_inode_link_counts": {
+        "1": 1779
+      },
+      "ignored_dependency_links": {
+        "root_and_scope_symlinks": 741,
+        "real_nonlink_files_or_extra_directories": [],
+        "app_web_node_modules": "outbound symlink",
+        "workspace_scope_links": "self-contained inside candidate; not inbound from other trees"
+      }
+    },
+    {
+      "path": "/workspace/scratch/indoor-device-api",
+      "head": "70199545b4947bd8fbeebef6223e6e4fa3acce68",
+      "branch": "refs/heads/research/device-api-contract",
+      "subject": "Reject nonfinite measurements after unit conversion",
+      "status": "",
+      "ignored": [],
+      "tracked_allocated_bytes": 19939328,
+      "tracked_logical_bytes": 17279638,
+      "integration": [
+        {
+          "original": "70199545b4947bd8fbeebef6223e6e4fa3acce68",
+          "subject": "Reject nonfinite measurements after unit conversion",
+          "root_matches": [
+            {
+              "commit": "464844bac26a51c1324a42008d661c5525758ec5",
+              "exact_raw_diff": true
+            }
+          ]
+        },
+        {
+          "original": "7a1de48db7858bfad05efddcf57c21f7a2090ee3",
+          "subject": "Implement device capability and measurement normalization contract",
+          "root_matches": [
+            {
+              "commit": "e9f96f05653c1b45eef37708b677e308ec7f21eb",
+              "exact_raw_diff": true
+            }
+          ]
+        }
+      ],
+      "retained_branch_head": "70199545b4947bd8fbeebef6223e6e4fa3acce68",
+      "tracked_inode_link_counts": {
+        "1": 1222
+      }
+    }
+  ],
+  "tracked_allocated_total_bytes": 75075584,
+  "tracked_logical_total_bytes": 64281329,
+  "integration_method": "all commits unique versus root mapped to root commits by exact subject and identical diff-tree mode/path/before+after Git blobs; original branch refs retained",
+  "process_reference_scan": {
+    "timestamp": "2026-10-17T00:30:22Z",
+    "readable_matches": [],
+    "nonzombie_unreadable": [
+      {
+        "pid": 221,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ],
+        "state": "S",
+        "uid": 0
+      },
+      {
+        "pid": 274,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ],
+        "state": "S",
+        "uid": 0
+      }
+    ],
+    "zombie_fd_permission_denied_count": 1743,
+    "global_no_open_fd_claim": false
+  },
+  "known_dependency_alias_scan": {
+    "scope": "all registered worktrees top-level, apps/web, apps/mobile and packages/shared node_modules symlink plus real @walkthrough scopes only; no cache/dependency traversal",
+    "inbound_matches": []
+  },
+  "root_source_path_scan": {
+    "scope": "git grep literal three absolute paths in tracked HEAD scripts/experiments/apps/packages, excluding results/jsonl/log",
+    "exit_code": 1,
+    "matches": []
+  },
+  "spaces": {
+    "overlay": {
+      "available_bytes": 140804096,
+      "block_size": 4096
+    },
+    "tmp": {
+      "available_bytes": 867545088,
+      "block_size": 4096
+    }
+  },
+  "limits": [
+    "No files removed/moved; no caches pruned; no datasets/SDK/APKs/quarantine scanned or modified.",
+    "Tracked st_blocks sum is an allocation observation, not a guaranteed overlay reclaim forecast; future df delta required.",
+    "No all-files content rehash; Git object identities and lstat metadata only.",
+    "Unreadable UID0 process refs remain unknown; current owner confirmations and readable process/known aliases checks do not prove global absence.",
+    "Future removal requires fresh clean/ignored/refs/owner/process/alias checks and root approval; ordinary git worktree remove only, never force."
+  ],
+  "owner_confirmations": {
+    "monocular_odometry": "CLEAR: no current/planned source inputs, aliases, imports or process refs to all three candidates",
+    "jsfeat_basalt_integration": "CLEAR: no current/planned inputs, imports, aliases or processes to all three candidates",
+    "activity_replay_review": "CLEAR: no current/planned inputs, imports, aliases, pins or owned process refs to all three candidates",
+    "dense_magnetic_audit": "PENDING response; retirement not cleared by this proposal",
+    "tracking_core_review": "PENDING response; retirement not cleared by this proposal"
+  }
+}
