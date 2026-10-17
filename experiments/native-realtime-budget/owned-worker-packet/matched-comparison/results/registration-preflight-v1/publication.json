@@ -1,0 +1,13 @@
+{
+  "schema": "owned-worker-three-registration-preflight-publication/v1",
+  "files": {
+    "all-input-preflight.json": {
+      "bytes": 1994,
+      "sha256": "a2a5537e0d4dfc7870778bc484e1a9ee0f01368f63fe3db0d7c910c310bbe0ad"
+    },
+    "actual.json": {
+      "bytes": 588,
+      "sha256": "e91131024583b3b082ff2ae114be7d7b2e8725b764a6177f4bb8ee85dc662b69"
+    }
+  }
+}

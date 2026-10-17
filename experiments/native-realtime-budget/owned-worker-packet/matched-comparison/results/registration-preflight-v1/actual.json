@@ -1,0 +1,18 @@
+{
+  "schema": "owned-worker-registration-preflight-actual/v1",
+  "status": "failed-three-stale-inherited-registration-pins",
+  "actualToolSession": 58798,
+  "actualToolExitCode": 1,
+  "elapsedS": 5.690826850011945,
+  "childFree": true,
+  "allOriginalInputsChecked": 1506,
+  "unchangedOriginalInputs": 1503,
+  "mismatches": 3,
+  "onlyInitiallyAuthorizedRefreshRows": 1,
+  "newRuntimePlanCreated": false,
+  "browserOrKernelExecuted": false,
+  "addressSpaceCapBytes": 268435456,
+  "physicalPeakMemoryObserved": false,
+  "deadlineS": 30,
+  "originalZeroCallBrowserAttemptStillFailed": true
+}
