@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "8017fb3c",
+  "sourcePlanSha256": "7a57292546a4615b2cd7d4f2deffe5b5b977ce9d721a843ee077fb43caf6ba71",
+  "cpu": 0,
+  "minorReserveBytes": 536870912,
+  "expectedControls": 8,
+  "sequence": [
+    "controls",
+    "prepare-only-if-whole-controls-passed"
+  ],
+  "controlsOuter": "115s TERM plus5sKILL",
+  "prepareOuter": "55sTERM plus5sKILL",
+  "numericalCarry": "HELD-no-raw-read"
+}

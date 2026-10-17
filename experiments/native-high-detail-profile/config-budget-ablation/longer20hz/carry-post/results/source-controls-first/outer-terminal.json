@@ -1,0 +1,9 @@
+{
+  "action": "controls",
+  "exitCode": 1,
+  "outerSeconds": 18.659063541999785,
+  "outerGroup": 402115,
+  "outerGroupAbsent": true,
+  "wait4MaxRssLinuxKiB": 219180,
+  "maxRssNotAggregate": true
+}

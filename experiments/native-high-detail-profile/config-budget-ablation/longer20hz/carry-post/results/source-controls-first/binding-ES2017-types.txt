@@ -1,0 +1,7 @@
+controls.ts(13,24): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+controls.ts(13,55): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+controls.ts(13,100): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+readiness.ts(13,176): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+readiness.ts(19,289): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts(13,176): error TS2737: BigInt literals are not available when targeting lower than ES2020.
+../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts(19,289): error TS2737: BigInt literals are not available when targeting lower than ES2020.

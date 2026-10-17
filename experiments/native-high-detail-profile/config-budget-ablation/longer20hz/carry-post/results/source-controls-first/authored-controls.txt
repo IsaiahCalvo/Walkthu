@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: observer-only source hooks reverse exactly and production engine identity is exact
+ok 1 - observer-only source hooks reverse exactly and production engine identity is exact
+  ---
+  duration_ms: 11.496733
+  type: 'test'
+  ...
+# Subtest: all five readiness fixtures retain exact original engine and fix records in both event arms
+ok 2 - all five readiness fixtures retain exact original engine and fix records in both event arms
+  ---
+  duration_ms: 167.071293
+  type: 'test'
+  ...
+# Subtest: research IDs remain intact while separately branded mobile version arm reaches unchanged production helper
+ok 3 - research IDs remain intact while separately branded mobile version arm reaches unchanged production helper
+  ---
+  duration_ms: 33.096656
+  type: 'test'
+  ...
+# Subtest: fixed tap resets and sticky loss are forwarded through both engine/helper without stale display
+ok 4 - fixed tap resets and sticky loss are forwarded through both engine/helper without stale display
+  ---
+  duration_ms: 22.704386
+  type: 'test'
+  ...
+# Subtest: real raw source/consumed endpoint sidecars remain separate from receipt-only helper clocks
+ok 5 - real raw source/consumed endpoint sidecars remain separate from receipt-only helper clocks
+  ---
+  duration_ms: 16.516576
+  type: 'test'
+  ...
+# Subtest: new adapter preserves full prefixes and cannot substitute a foreign current profile
+ok 6 - new adapter preserves full prefixes and cannot substitute a foreign current profile
+  ---
+  duration_ms: 51.950173
+  type: 'test'
+  ...
+# Subtest: pause and new physical fixes clear the wired observer instead of retaining a previous arrow
+ok 7 - pause and new physical fixes clear the wired observer instead of retaining a previous arrow
+  ---
+  duration_ms: 5.691726
+  type: 'test'
+  ...
+# Subtest: no candidate orientation or empty/lost payload manufactures walking or a viewer vector
+ok 8 - no candidate orientation or empty/lost payload manufactures walking or a viewer vector
+  ---
+  duration_ms: 51.926216
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 405.086944
