@@ -1,0 +1,37 @@
+{
+  "JVM_or_SDK_or_Android_executed": false,
+  "actual_checked_whole_s": 0.3533038920140825,
+  "actual_control_exit": 0,
+  "address_space_cap_bytes": 134217728,
+  "affinity": [
+    2
+  ],
+  "authored_methods": 5,
+  "control_output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.034s\n\nOK\n",
+  "events_after": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "events_before": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "pid": 478992,
+  "schema": "walkthu-model-directory-runner-pure-controls/v1",
+  "source_post_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5",
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/runner_controls.py": "1e6f1f0889cdbef76740156575376f9fe713beee658e0558b9860b22096cf176"
+  },
+  "source_pre_post_held": true,
+  "source_pre_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5",
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/runner_controls.py": "1e6f1f0889cdbef76740156575376f9fe713beee658e0558b9860b22096cf176"
+  },
+  "status": "passed",
+  "subprocesses_started": 0,
+  "whole_cap_s": 20
+}

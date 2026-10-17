@@ -1,0 +1,22 @@
+{
+  "actual_Bash_time_p_s": 0.62,
+  "actual_checked_whole_s": 0.3533038920140825,
+  "actual_tool_exit": 0,
+  "actual_tool_reported_wall_s": 0.517960031,
+  "control_process_pid": 478992,
+  "post_control_pid_absent": true,
+  "prior_shell_failure_preserved": "first-shell-failure.json",
+  "process_scope": "Authored controls started no subprocess; no dedicated process group was requested, so no independent owned-group claim.",
+  "receipt_sha256": "f049227a99d44e1e0f1e2817a26811c56d6edcd6ff83d78dc8d0a0c7974ebcaa",
+  "resources_after": {
+    "anon_shmem_kernel_bytes": 11122950144,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 539439104,
+    "workspace_free_bytes": 1073733632
+  },
+  "schema": "walkthu-model-directory-runner-controls-external-observation/v1",
+  "source_pre_post_held": true,
+  "tool_chunk": "251016"
+}

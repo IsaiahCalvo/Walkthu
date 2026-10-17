@@ -1,0 +1,1 @@
+{"actual_tool_exit": 127, "reason": "Environment assignments before shell time keyword attempted unavailable external time; no Python/control started.", "prior_tool_chunk": "0cbf55"}
