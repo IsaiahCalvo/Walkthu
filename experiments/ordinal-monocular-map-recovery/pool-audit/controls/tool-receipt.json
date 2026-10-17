@@ -1,0 +1,12 @@
+{
+  "session_id": 12421,
+  "completion_chunk": "11e10c",
+  "tool_exit_code": 0,
+  "whole_bash_time_p_seconds": {
+    "real": 1.46,
+    "user": 0.44,
+    "sys": 1.01
+  },
+  "actual_controls": 5,
+  "real_image_or_geometry_execution": false
+}
