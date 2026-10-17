@@ -81,7 +81,7 @@ export function PageLinkPicker({ pages, links, current, side, onClose, onConnect
             disabled={!assessment.allowed} aria-label={`Page ${page.sheetNumber}, ${page.title}. ${assessment.allowed ? "Available" : assessment.reason}`}
             aria-describedby={`${detailsId}-connections ${detailsId}-edge${pendingFloor ? ` ${detailsId}-floor` : ""}${conflicts.has(page.key) ? ` ${detailsId}-conflict` : ""}`}
             onClick={() => { setSelected(page.key); setReviewing(false); }}>
-            <span className="plf-thumb">{renderPreview(page, true)}</span><span className="plf-candidate-copy"><strong>Page {page.sheetNumber}</strong><small>{page.physicalFloorLabel ?? "Level unassigned"}</small>
+            <span className="plf-thumb">{renderPreview(page, true)}</span><span className="plf-candidate-copy"><strong>Page {page.sheetNumber}</strong><small>{page.title}</small><small>{page.physicalFloorLabel ?? "Level unassigned"}</small>
               <small id={`${detailsId}-connections`}>{connectionCaption(pages, links, page.key)}</small>
               <small id={`${detailsId}-edge`} className={reciprocal ? "plf-warning" : undefined}>{assessment.allowed ?
                 reciprocal ? `${EDGE[OPPOSITE_SIDE[side]]} edge occupied` : `${EDGE[OPPOSITE_SIDE[side]]} edge free` : blockedCaption(assessment.reason)}</small>
