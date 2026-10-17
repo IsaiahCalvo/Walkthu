@@ -1,0 +1,15 @@
+{
+  "source_commit": "d88556e8",
+  "plan_sha256": "ec034015dffa70ea4d17edc870823686284ccfd7e60be3df02eb05932781eaba",
+  "session_id": 39421,
+  "completion_chunk": "0cd233",
+  "tool_exit_code": 0,
+  "whole_bash_time_p_seconds": {
+    "real": 46.39,
+    "user": 41.84,
+    "sys": 6.13
+  },
+  "proof_sha256": "31a5963f370bf354b173ecc8217b7cfb547426c4bdf88932112f4b66b1ad1a9e",
+  "outer_wrapper_identity": "UNKNOWN-not-recorded",
+  "meaning": "execution and provenance passed; availability negative"
+}
