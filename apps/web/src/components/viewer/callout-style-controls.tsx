@@ -2,7 +2,10 @@
 import { useState, type ReactNode } from "react";
 import type { AnnotationTextFormat } from "@/lib/annotation-text";
 import type { StrokeToolStyle } from "./stroke-layer/stroke-style-store";
-import { SurveyColorControl } from "./survey/survey-color-control";
+import {
+  type SurveyColorChangeMeta,
+  SurveyColorControl,
+} from "./survey/survey-color-control";
 import AnnotationDropdown from "./survey/components/AnnotationDropdown";
 import AnnotationSizeControl from "./survey/components/AnnotationSizeControl";
 import { buildArrowheadRenderSpec } from "./survey/utils/calloutArrowhead";
@@ -34,13 +37,16 @@ export function CalloutStyleControls({
   lineStyleControl,
 }: {
   style: StrokeToolStyle;
-  onChange: (patch: Partial<StrokeToolStyle>) => void;
+  onChange: (
+    patch: Partial<StrokeToolStyle>,
+    meta?: SurveyColorChangeMeta,
+  ) => void;
   lineStyleControl: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const format = style.textFormat ?? {},
-    update = (patch: AnnotationTextFormat) =>
-      onChange({ textFormat: { ...format, ...patch } });
+    update = (patch: AnnotationTextFormat, meta?: SurveyColorChangeMeta) =>
+      onChange({ textFormat: { ...format, ...patch } }, meta);
   const head = format.arrowheadStyle ?? "solidTriangle";
   const choices: readonly string[] = ARROWHEAD_MENU_ORDER.includes(head)
     ? ARROWHEAD_MENU_ORDER
@@ -56,8 +62,8 @@ export function CalloutStyleControls({
         color={format.borderColor ?? style.color}
         opacity={format.borderOpacity ?? style.opacity}
         allowTransparent
-        onChange={(borderColor, borderOpacity) =>
-          update({ borderColor, borderOpacity })
+        onChange={(borderColor, borderOpacity, meta) =>
+          update({ borderColor, borderOpacity }, meta)
         }
       />
       <SurveyColorControl
@@ -69,8 +75,8 @@ export function CalloutStyleControls({
             : (format.fillOpacity ?? 1)
         }
         allowTransparent
-        onChange={(fillColor, fillOpacity) =>
-          update({ fillColor, fillOpacity })
+        onChange={(fillColor, fillOpacity, meta) =>
+          update({ fillColor, fillOpacity }, meta)
         }
       />
       <AnnotationSizeControl

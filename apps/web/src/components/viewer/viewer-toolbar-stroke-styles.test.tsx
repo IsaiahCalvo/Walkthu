@@ -47,6 +47,23 @@ describe("viewer saved-stroke style controls", () => {
     remove();
   });
 
+  it("forwards color drags as previews followed by one committed change",()=>{
+    const listener=vi.fn(),remove=addWalkthroughEventListener("walkthrough.stroke.style.requested",({detail})=>listener(detail));
+    try {
+      render(<ViewerActiveStateProvider value={{walkthroughId:"walk-a",isActive:true}}><ViewerToolbar activeTool="select" onToolChange={()=>{}}/></ViewerActiveStateProvider>);
+      act(()=>dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed",{walkthroughId:"walk-a",selection:{kind:"pen",color:"#000000",widthPx:2,opacity:1}}));
+      fireEvent.click(screen.getByRole("button",{name:"Color"}));
+      const slider=screen.getByRole("slider",{name:"Opacity"});
+      vi.spyOn(slider,"getBoundingClientRect").mockReturnValue({left:0,right:100,top:0,bottom:16,width:100,height:16,x:0,y:0,toJSON:()=>({})});
+      fireEvent(slider,new MouseEvent("pointerdown",{clientX:25,clientY:8,bubbles:true}));
+      expect(listener.mock.calls.every(([detail])=>detail.preview===true)).toBe(true);
+      expect(listener).toHaveBeenCalled();
+      fireEvent(slider,new MouseEvent("pointerup",{clientX:25,clientY:8,bubbles:true}));
+      expect(listener.mock.calls.filter(([detail])=>!detail.preview)).toHaveLength(1);
+      expect(listener.mock.calls.at(-1)?.[0].patch.opacity).toBeLessThan(1);
+    } finally {remove();}
+  });
+
   it("shows no controls without selection and uses selected highlighter state", () => {
     const { rerender } = render(
       <ViewerActiveStateProvider

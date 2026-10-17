@@ -23,7 +23,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import {onPageHistory,usePageHistoryPending} from "../page-history-bridge";
+import {onPageHistory,usePageHistoryPending,registerPageAnnotationGate} from "../page-history-bridge";
 import { useAnnotationEditingCommands } from "./use-annotation-editing-commands";
 import { rankedAnnotations } from "./annotation-clipboard";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
@@ -157,6 +157,7 @@ export function StrokeLayer({
   const strokeStyles = useStrokeStyles();
   const pageHistoryPending = usePageHistoryPending(walkthroughId);
   const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(null);
+  const [stylePreview,setStylePreview] = useState<{annotationId:string;stroke:AnnotationStroke}|null>(null);
 
   // [draw:canvas:hydrate] — log once on first render with the total stroke
   // count so the Ctrl+Shift+L dump shows what came from the server.
@@ -197,7 +198,15 @@ export function StrokeLayer({
     lazyLoad: !isReadonly,
   });
 
+  const displayedByPage = useMemo(()=>{
+    if(!stylePreview || !selectedAnnotationIds.has(stylePreview.annotationId))return effectiveByPage;
+    const page = Object.keys(effectiveByPage).find(key=>effectiveByPage[key]?.some(a=>a.id===stylePreview.annotationId));
+    if(!page)return effectiveByPage;
+    return {...effectiveByPage,[page]:effectiveByPage[page]!.map(annotation=>annotation.id===stylePreview.annotationId?{...annotation,stroke:stylePreview.stroke}:annotation)};
+  },[effectiveByPage,stylePreview,selectedAnnotationIds]);
+
   const mutationGate = useAnnotationMutationGate();
+  useEffect(()=>ownsActiveViewer ? registerPageAnnotationGate(walkthroughId,mutationGate) : undefined,[ownsActiveViewer,walkthroughId,mutationGate]);
   const discardMutationRetryRef = useRef<() => void>(() => {});
   const discardMutationRetryBeforeReplay = useCallback(
     () => discardMutationRetryRef.current(),
@@ -389,11 +398,14 @@ export function StrokeLayer({
         const textFormat = validTextFormat(patch.textFormat) ? patch.textFormat : annotation.stroke.text?.format;
         if (annotation.stroke.text) (annotation.stroke.text.kind === "callout" ? getStrokeStyleStore().setCalloutStyle : getStrokeStyleStore().setTextStyle)({ color, opacity, widthPx: patch.widthPx === undefined ? annotation.stroke.text.fontSizePx : Math.max(6, widthPx), textFormat: textFormat ?? {}, lineStyle });
         if (editingAnnotationId === annotationId) return;
-        void handleStrokeUpdated(annotation, {
+        const nextStroke:AnnotationStroke = {
           ...annotation.stroke, color, opacity, lineStyle,
           widthPx: annotation.stroke.text ? annotation.stroke.widthPx : widthPx,
           ...(annotation.stroke.text ? { text: { ...annotation.stroke.text, fontSizePx: patch.widthPx === undefined ? annotation.stroke.text.fontSizePx : Math.max(6, widthPx), format: textFormat } } : {}),
-        });
+        };
+        if(detail.preview){setStylePreview({annotationId,stroke:nextStroke});return;}
+        setStylePreview(null);
+        void handleStrokeUpdated(annotation,nextStroke);
       },
     );
   }, [
@@ -412,7 +424,7 @@ export function StrokeLayer({
         ? (selectedAnnotationIds.values().next().value as string | undefined)
         : undefined;
     const annotation = annotationId
-      ? Object.values(effectiveByPage)
+      ? Object.values(displayedByPage)
           .flat()
           .find((candidate) => candidate.id === annotationId)
       : undefined;
@@ -432,7 +444,7 @@ export function StrokeLayer({
             }
           : null,
     });
-  }, [effectiveByPage, editingAnnotationId, strokeStyles, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
+  }, [displayedByPage, editingAnnotationId, strokeStyles, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
 
   const {
     liveStroke,
@@ -497,7 +509,7 @@ export function StrokeLayer({
             highlighterStyle={strokeStyles.highlighter}
             textStyle={strokeStyles.text}
             calloutStyle={strokeStyles.callout}
-            annotations={effectiveByPage[pageKey] ?? []}
+            annotations={displayedByPage[pageKey] ?? []}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null

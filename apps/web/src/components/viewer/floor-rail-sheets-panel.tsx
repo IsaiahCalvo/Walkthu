@@ -120,6 +120,7 @@ export function SheetsPanel({
   onThumbnailVisible,
   onJump,
   onOrderChange,
+  onPageAction,
   pending = false,
   error,
 }: {
@@ -129,6 +130,7 @@ export function SheetsPanel({
   onThumbnailVisible: (entry: SheetEntry) => void;
   onJump: (floorId: string, pageIndex: number) => void;
   onOrderChange?: (keys: string[]) => Promise<boolean>;
+  onPageAction?: (action:string,keys:string[]) => Promise<boolean>;
   pending?: boolean;
   error?: string | null;
 }) {
@@ -186,7 +188,8 @@ export function SheetsPanel({
     const current = menu;
     setMenu(null);
     current.opener.focus({ preventScroll: true });
-    if (action === "cut") setClipboard(current.keys);
+    if (action === "delete" && onPageAction) void onPageAction(action,current.keys).then(saved=>{if(saved)setPicked([]);});
+    else if (action === "cut") setClipboard(current.keys);
     else if (action === "pasteAbove" || action === "pasteBelow") {
       void move(
         clipboard,
@@ -400,6 +403,7 @@ export function SheetsPanel({
       {menu && !disabled ? (
         <SheetPageMenu
           menu={menu}
+          canDelete={Boolean(onPageAction)}
           pageKeys={keys}
           clipboard={clipboard.filter((key) => keys.includes(key))}
           onPick={pickMenuAction}

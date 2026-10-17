@@ -547,8 +547,8 @@ function StrokeStyleFlyout({ activeWalkthroughId, ownsActiveViewer, selectedStyl
   return <div data-testid="stroke-style-panel">
     <AnnotationToolDock activeTool={selectedStyle.tool ?? selectedStyle.kind} placement="command-bar"
       styleOverride={{ ...selectedStyle, opacity: selectedStyle.opacity ?? 1 }}
-      onStyleChange={patch => {
-        if (ownsActiveViewer && activeWalkthroughId) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeWalkthroughId, patch });
+      onStyleChange={(patch,meta) => {
+        if (ownsActiveViewer && activeWalkthroughId) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeWalkthroughId, patch, ...(meta?.phase === "preview" ? {preview:true} : {}) });
       }} />
   </div>;
 }

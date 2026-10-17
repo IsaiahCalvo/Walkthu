@@ -2,7 +2,11 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useViewerPageOrder } from "./use-viewer-page-order";
-import { onPageHistory, replayPageHistory } from "./page-history-bridge";
+import {
+  onPageHistory,
+  replayPageHistory,
+  registerPageAnnotationGate,
+} from "./page-history-bridge";
 import type { SavePageOrderResult } from "@/app/actions/page-order-actions";
 
 const save = vi.hoisted(() => vi.fn());
@@ -110,6 +114,50 @@ describe("viewer page order persistence", () => {
       expect(record).toHaveBeenCalledTimes(1);
       expect(result.current.order).toEqual([page(0), page(1)]);
     } finally {
+      unsubscribe();
+    }
+  });
+
+  it("waits for annotation writes so page changes cannot lose their shared undo entry", async () => {
+    let locked = true;
+    const gate = {
+      isBusy: () => locked,
+      tryAcquire: () => {
+        if (locked) return false;
+        locked = true;
+        return true;
+      },
+      release: () => {
+        locked = false;
+      },
+    };
+    const unregister = registerPageAnnotationGate("gated", gate),
+      record = vi.fn(),
+      unsubscribe = onPageHistory(() => record(locked));
+    try {
+      const { result } = renderHook(() =>
+        useViewerPageOrder({
+          walkthroughId: "gated",
+          initialOrder: [page(0), page(1)],
+          canEdit: true,
+        }),
+      );
+      await act(async () => {
+        expect(await result.current.saveOrder([page(1), page(0)])).toBe(false);
+      });
+      expect(save).not.toHaveBeenCalled();
+      gate.release();
+      save.mockResolvedValueOnce({
+        ok: true,
+        order: [page(1), page(0)],
+        revision: 1,
+      });
+      await act(async () => {
+        expect(await result.current.saveOrder([page(1), page(0)])).toBe(true);
+      });
+      expect(record).toHaveBeenCalledExactlyOnceWith(false);
+    } finally {
+      unregister();
       unsubscribe();
     }
   });

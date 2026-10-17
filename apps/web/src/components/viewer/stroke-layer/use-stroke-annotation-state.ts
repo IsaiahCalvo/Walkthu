@@ -6,6 +6,7 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import {usePageOrderDisplay} from "../page-order-display";
 import { useViewerActiveState } from "../viewer-active-state";
 import {
   annotationIdsForAvailableEvent,
@@ -24,6 +25,7 @@ export function useStrokeAnnotationState(
 ) {
   const { walkthroughId, lazyLoad = false } = options;
   const activeViewer = useViewerActiveState();
+  const visiblePages = usePageOrderDisplay();
   const ownsActiveViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [loadedAnnotationsByPage, setLoadedAnnotationsByPage] =
@@ -257,9 +259,9 @@ export function useStrokeAnnotationState(
     if (!walkthroughId || !ownsActiveViewer) return;
     dispatchWalkthroughEvent("walkthrough.annotations.available.changed", {
       walkthroughId,
-      annotationIds: annotationIdsForAvailableEvent(effectiveByPage),
+      annotationIds: annotationIdsForAvailableEvent(visiblePages ? Object.fromEntries(Object.entries(effectiveByPage).filter(([key])=>visiblePages.has(key))) : effectiveByPage),
     });
-  }, [effectiveByPage, ownsActiveViewer, walkthroughId]);
+  }, [effectiveByPage, visiblePages, ownsActiveViewer, walkthroughId]);
 
   return {
     effectiveByPage,

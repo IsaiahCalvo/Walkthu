@@ -22,7 +22,7 @@ Status: **in progress; not a complete Survey port**. Reference: `/workspace/Surv
 
 | Priority | Surface | Reference and required work |
 | --- | --- | --- |
-| P1 | Remaining page operations | Reordering, cut/paste and move controls are implemented in the page-order pass. Copy/duplicate, blank insertion, delete, rotation, mirror and reset still require the corresponding persisted content/transformation operations, including node content and imported annotation handling. Survey's menu rows for these operations remain omitted until the operations work. |
+| P1 | Remaining page operations | Reordering, cut/paste and move controls are implemented in the page-order pass. Copy/duplicate, blank insertion, rotation, mirror and reset still require the corresponding persisted content/transformation operations, including node content and imported annotation handling. Survey's menu rows for these operations remain omitted until the operations work. |
 | P2 | Remaining text interaction audit | Font family, bold/italic/underline/strike and alignment are implemented. Compare character-selection formatting, keyboard editing and notes-rich-editor behavior against Survey before certifying the complete text workflow. |
 
 ## Implemented and checked; awaiting release
@@ -81,3 +81,11 @@ A rendered check also found that the zoom-out limit reconstructed document heigh
 Focused component coverage also verifies that disabling an inactive viewer releases its shuttle, clears the global drag cursor and prevents a stale drag from resuming. Desktop browser checks caught an active pan flick with a shuttle and confirmed that pen-mode shuttle dragging makes no annotation mutation request. No browser page errors occurred. These checks use the same local PDF/action fixtures as the page-order pass.
 
 The final `VITEST_MAX_WORKERS=3 npm run verify:lint` gate passed: 82 shared, 1,848 web and 172 mobile tests (2,102 total), lint, all typechecks, the production build and client-bundle audit. A truncated generated Next dev validator was removed before the successful rerun; no application type errors remain. Production deployment `dpl_G9xENyA3tybDecSTr4ZA4oz2K2fm` is READY at commit `d7ed0a696f37f7e81273c9c6dd5c0cc48e8bf83c`; `walkthru.tools` resolves to that exact commit. The homepage and shared editor/scrollbar CSS pass HTTP checks. No error/fatal runtime logs were recorded for this deployment in the checked ten-minute window. The live text-box SVG returns HTTP 200 and matches the checked-in asset; the static Survey icon call audit found no missing renderer names or mask files.
+
+## Page deletion and color-drag pass (unreleased)
+
+Page deletion now persists a hidden source reference instead of renumbering or destroying customer content. The same saved layout drives rail visibility, canvas visibility and PDF output; undo restores the original page with its existing nodes and annotations. The UI and RPC keep at least one visible reference. Later reorders retain hidden references. Select All excludes hidden-page marks/nodes, and a confirmed deletion clears node/stroke/imported selections and open node popups. Page saves share the annotation mutation gate so a concurrent annotation write cannot discard a page undo entry. The new migration `20261017225400_survey_page_delete_restore.sql` is pending.
+
+Color pickers now preserve Survey's preview/commit phases: selected marks preview during a drag, and release writes one mutation/undo step. Transparent/partial-opacity swatches show a checkerboard. Desktop browser checks confirm zero writes while dragging, one write on release and one undo to restore the prior opacity. Page checks on desktop/phone cover delete, undo, redo, reorder-after-delete and restoring the same two node overlays. PostgreSQL/read-back tests cover deletion/restore revisions, malformed hidden fields, the last-page rule and exported visible page identities.
+
+`VITEST_MAX_WORKERS=2 npm run verify:lint` passed for this pass: 82 shared, 1,868 web and 172 mobile tests, lint, all typechecks, production build and bundle audit. These changes have not been deployed; the Supabase login remains pending.

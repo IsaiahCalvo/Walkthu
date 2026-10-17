@@ -17,6 +17,7 @@ type Props = {
   walkthroughId: string;
   sheetEntries?: SheetEntry[];
   onPageOrderChange?: (keys: string[]) => Promise<boolean>;
+  onPageAction?: (action:string, keys:string[]) => Promise<boolean>;
   pageOrderPending?: boolean;
   pageOrderError?: string | null;
   floors: FloorRecord[];
@@ -49,6 +50,7 @@ export function FloorRail({
   walkthroughId,
   sheetEntries,
   onPageOrderChange,
+  onPageAction,
   pageOrderPending,
   pageOrderError,
   floors,
@@ -101,6 +103,7 @@ export function FloorRail({
               onThumbnailVisible={handleThumbnailVisible}
               onJump={onJump}
               onOrderChange={onPageOrderChange}
+              onPageAction={onPageAction}
               pending={pageOrderPending}
               error={pageOrderError}
             />

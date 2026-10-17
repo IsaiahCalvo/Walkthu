@@ -3,6 +3,16 @@ import { PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { bakeAnnotationsIntoPdf } from "./bake-annotations";
 
 describe("reordered PDF export", () => {
+  it("omits deleted pages and restores the original source pages on undo",async()=>{
+    const source=await PDFDocument.create();for(const width of [300,400,500])source.addPage([width,500]);
+    const bytes=await source.save();
+    const output=await bakeAnnotationsIntoPdf(bytes,{}, {pageOrder:[2,0,1],pageLayout:[{pageIndex:0},{pageIndex:1,hidden:true},{pageIndex:2}]}) as Uint8Array;
+    expect((await PDFDocument.load(output)).getPages().map(page=>page.getWidth())).toEqual([500,300]);
+    const restored=await bakeAnnotationsIntoPdf(bytes,{}, {pageOrder:[0,1,2],pageLayout:[{pageIndex:0},{pageIndex:1},{pageIndex:2}]}) as Uint8Array;
+    expect((await PDFDocument.load(restored)).getPages().map(page=>page.getWidth())).toEqual([300,400,500]);
+    await expect(bakeAnnotationsIntoPdf(bytes,{}, {pageLayout:[0,1,2].map(pageIndex=>({pageIndex,hidden:true}))})).rejects.toThrow("no visible pages");
+  });
+
   it("moves page objects with their forms, links and saved annotations", async () => {
     const source = await PDFDocument.create();
     const pages = [0, 1, 2].map((index) =>

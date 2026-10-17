@@ -15,6 +15,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   dispatchWalkthroughSignal,
+  dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
@@ -209,7 +210,25 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
       return entry?.assetId ? [{ floorId: entry.floorId, assetId: entry.assetId, pageIndex: entry.pageIndex }] : [];
     });
     if (order.length !== keys.length) return false;
-    return pageOrder.saveOrder(order);
+    return pageOrder.saveOrder([...order,...pageOrder.order.filter(page=>page.hidden)]);
+  };
+
+  const handlePageAction = async (action:string, keys:string[]) => {
+    if(action!=="delete" || !pageCountsReady || pageOrder.pending)return false;
+    const selected = new Set(keys);
+    const visible = sheetEntries.filter(entry=>!selected.has(entry.key));
+    if(!visible.length || visible.length===sheetEntries.length)return false;
+    const order = sheetEntries.flatMap(entry=>entry.assetId?[{floorId:entry.floorId,assetId:entry.assetId,pageIndex:entry.pageIndex,...(selected.has(entry.key)?{hidden:true as const}: {})}]:[]);
+    if(order.length!==sheetEntries.length)return false;
+    const saved = await pageOrder.saveOrder([...order,...pageOrder.order.filter(page=>page.hidden)]);
+    if(saved){
+      dispatchWalkthroughEvent("walkthrough.annotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
+      dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
+      pinLayerDispatchRef.current?.({type:"PIN_DESELECTED"});
+      pinLayerDispatchRef.current?.({type:"POPUPS_ALL_CLOSED"});
+      if(activePageKey && selected.has(activePageKey)) handleJump(visible[0]!.floorId,visible[0]!.pageIndex);
+    }
+    return saved;
   };
 
   usePersistViewerSession({
@@ -345,6 +364,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               walkthroughId={initialData.id}
               sheetEntries={sheetEntries}
               onPageOrderChange={mode === "edit" && isActive && pageCountsReady ? handlePageOrderChange : undefined}
+              onPageAction={mode === "edit" && isActive && pageCountsReady ? handlePageAction : undefined}
               pageOrderPending={pageOrder.pending}
               pageOrderError={pageOrder.error}
               floors={initialData.floors}

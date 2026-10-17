@@ -17,7 +17,7 @@ import {
   PdfExportTimeoutError,
 } from "@/lib/pdf-export/errors";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
-import { floorPageOrder } from "@/lib/page-order";
+import { floorPageOrder, floorPageLayout } from "@/lib/page-order";
 import { usePageOrderForExport } from "./page-order-display";
 import { useViewerActiveState } from "./viewer-active-state";
 
@@ -84,10 +84,11 @@ export function usePdfExport({
     [activeFloorId, floors, title],
   );
   const pageOrder = useMemo(() => target ? floorPageOrder(pageOrderState.order, target.floorId, target.assetId) : [], [pageOrderState.order, target]);
+  const pageLayout = useMemo(() => target ? floorPageLayout(pageOrderState.order,target.floorId,target.assetId) : [],[pageOrderState.order,target]);
   const ownsTarget =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId && !pageOrderState.pending;
   const scopeKey = ownsTarget && target
-    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}${pageOrder.length ? `:${pageOrder.join(",")}` : ""}`
+    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}${pageOrder.length ? `:${pageOrder.join(",")}` : ""}${pageLayout.length?`:${JSON.stringify(pageLayout)}`:""}`
     : null;
   const visibleState =
     state.scopeKey === scopeKey
@@ -156,6 +157,7 @@ export function usePdfExport({
           importedEdits,
           fileName: target.fileName,
           ...(pageOrder.length ? { pageOrder } : {}),
+          ...(pageLayout.length ? {pageLayout} : {}),
           signal,
         });
       });
@@ -185,7 +187,7 @@ export function usePdfExport({
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [ownsTarget, pageOrder, scopeKey, target, walkthroughId]);
+  }, [ownsTarget, pageOrder, pageLayout, scopeKey, target, walkthroughId]);
 
   return {
     status: visibleState.status,

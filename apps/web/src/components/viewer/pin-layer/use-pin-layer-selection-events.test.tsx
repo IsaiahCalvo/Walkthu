@@ -17,6 +17,7 @@ import {
   type WalkthroughBrowserEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
+import {PageOrderDisplayProvider} from "../page-order-display";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationState } from "../stroke-layer/use-stroke-annotation-state";
 import type { PinLayerAction } from "./pin-state";
@@ -32,6 +33,14 @@ afterEach(() => {
 });
 
 describe("active viewer annotation events", () => {
+  it("keeps deleted-page content available for restore while excluding it from Select All",()=>{
+    vi.spyOn(console,"log").mockImplementation(()=>{});
+    render(<PageOrderDisplayProvider keys={["floor-1:1"]} enabled order={[{floorId:"floor-1",assetId:"asset",pageIndex:0,hidden:true},{floorId:"floor-1",assetId:"asset",pageIndex:1}]} pending={false}><StrokeViewerHarness walkthroughId="walk-a" isActive/><SelectionViewerHarness walkthroughId="walk-a" isActive/></PageOrderDisplayProvider>);
+    act(()=>window.dispatchEvent(new KeyboardEvent("keydown",{key:"a",ctrlKey:true})));
+    expect(screen.getByTestId("walk-a-hotkey").textContent).toBe("|");
+    expect(screen.getByTestId("walk-a-available").textContent).toBe("stroke-shared");
+  });
+
   it("ignores annotation events that have no detail payload", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     render(

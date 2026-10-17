@@ -1,3 +1,4 @@
+import type { ExportPageLayout } from "./bake-annotations";
 import type { BakeResult } from "./bake-annotations";
 import { bakePdfInWorker } from "./bake-in-worker";
 import {
@@ -12,6 +13,7 @@ import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapsho
 export type ExportPdfRequest = {
   sourceUrl: string;
   pageOrder?: readonly number[];
+  pageLayout?: readonly ExportPageLayout[];
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   fileName: string;
@@ -42,6 +44,7 @@ export type BakePdfLike = (
   signal?: AbortSignal,
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
   pageOrder?: readonly number[],
+  pageLayout?: readonly ExportPageLayout[],
 ) => Promise<BakeResult>;
 
 const bakePdfInDefaultWorker: BakePdfLike = (
@@ -50,6 +53,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   signal,
   importedEdits,
   pageOrder,
+  pageLayout,
 ) =>
   bakePdfInWorker(
     sourceBytes,
@@ -58,6 +62,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
     undefined,
     importedEdits,
     pageOrder,
+    pageLayout,
   );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
@@ -69,7 +74,9 @@ export function exportFileName(base: string): string {
   return `${safe || "annotated"}.pdf`;
 }
 
-function contentLength(response: { headers?: { get(name: string): string | null } }): number | null {
+function contentLength(response: {
+  headers?: { get(name: string): string | null };
+}): number | null {
   const raw = response.headers?.get("content-length");
   if (!raw) return null;
   const parsed = Number(raw);
@@ -103,7 +110,9 @@ async function readSourceBytes(
       if (!value) continue;
       total += value.byteLength;
       if (total > PDF_EXPORT_LIMITS.maxSourceBytes) {
-        throw new PdfExportError("The source PDF is too large to export safely.");
+        throw new PdfExportError(
+          "The source PDF is too large to export safely.",
+        );
       }
       chunks.push(value);
     }
@@ -129,17 +138,24 @@ export async function buildAnnotatedPdfBlob(
   bakePdf: BakePdfLike = bakePdfInDefaultWorker,
 ): Promise<ExportPdfResult> {
   throwIfPdfExportAborted(request.signal);
-  const response = await fetchImpl(request.sourceUrl, { signal: request.signal });
+  const response = await fetchImpl(request.sourceUrl, {
+    signal: request.signal,
+  });
   if (request.signal?.aborted) {
     await response.body?.cancel().catch(() => {});
     throwIfPdfExportAborted(request.signal);
   }
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
-    throw new PdfExportError(`Could not load the source PDF (status ${response.status}).`);
+    throw new PdfExportError(
+      `Could not load the source PDF (status ${response.status}).`,
+    );
   }
   const declaredBytes = contentLength(response);
-  if (declaredBytes !== null && declaredBytes > PDF_EXPORT_LIMITS.maxSourceBytes) {
+  if (
+    declaredBytes !== null &&
+    declaredBytes > PDF_EXPORT_LIMITS.maxSourceBytes
+  ) {
     await response.body?.cancel().catch(() => {});
     throw new PdfExportError("The source PDF is too large to export safely.");
   }
@@ -148,12 +164,20 @@ export async function buildAnnotatedPdfBlob(
 
   // The worker receives and detaches this local buffer. Canonical Storage bytes
   // are only read through the proxy and are never uploaded or mutated.
+  const layoutArgs: [
+    pageOrder?: readonly number[],
+    pageLayout?: readonly ExportPageLayout[],
+  ] = request.pageLayout?.length
+    ? [request.pageOrder, request.pageLayout]
+    : request.pageOrder?.length
+      ? [request.pageOrder]
+      : [];
   const baked = await bakePdf(
     sourceBytes,
     request.annotationsByPage,
     request.signal,
     request.importedEdits,
-    ...(request.pageOrder?.length ? [request.pageOrder] : []),
+    ...layoutArgs,
   );
   throwIfPdfExportAborted(request.signal);
   const blobBytes =
@@ -172,8 +196,12 @@ export async function buildAnnotatedPdfBlob(
   };
 }
 
-export function triggerBrowserDownload(blob: Blob, fileName: string): () => void {
-  if (typeof document === "undefined" || typeof URL === "undefined") return () => {};
+export function triggerBrowserDownload(
+  blob: Blob,
+  fileName: string,
+): () => void {
+  if (typeof document === "undefined" || typeof URL === "undefined")
+    return () => {};
   const objectUrl = URL.createObjectURL(blob);
   let revoked = false;
   const revoke = () => {

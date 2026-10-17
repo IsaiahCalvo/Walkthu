@@ -393,6 +393,7 @@ function BaseScalePage({
         position: "relative",
         overflow: "hidden",
         order: pagePositions?.get(pageKey),
+        display: pagePositions && !pagePositions.has(pageKey) ? "none" : undefined,
         transform: pagePositions ? undefined : pageColumnAlignment.transform,
         transformOrigin: "top left",
       }}

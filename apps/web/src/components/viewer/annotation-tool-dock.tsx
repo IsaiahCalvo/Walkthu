@@ -9,7 +9,7 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
-import { SurveyColorControl } from "./survey/survey-color-control";
+import { type SurveyColorChangeMeta, SurveyColorControl } from "./survey/survey-color-control";
 import AnnotationDropdown from "./survey/components/AnnotationDropdown";
 import AnnotationSizeControl, { ANNOTATION_SIZE_PRESETS } from "./survey/components/AnnotationSizeControl";
 import { SurveyIcon } from "./survey/SurveyIcon";
@@ -22,7 +22,7 @@ type AnnotationToolDockProps = {
   activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId;
   placement?: "floating" | "command-bar";
   styleOverride?: StrokeToolStyle;
-  onStyleChange?: (patch: Partial<StrokeToolStyle>) => void;
+  onStyleChange?: (patch: Partial<StrokeToolStyle>, meta?:SurveyColorChangeMeta) => void;
 };
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72];
@@ -68,12 +68,12 @@ export function AnnotationToolDock({ activeTool, placement = "floating", styleOv
   if (kind === "text") return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={`${rootClass.replace("min-w-max", "min-w-0").replace("items-center", "items-stretch")} flex-col`}>
     {activeTool === "callout" ? <CalloutStyleControls style={style} onChange={change} lineStyleControl={<StyleControl value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle})}/>}/> : null}
     <div className="flex items-center justify-center gap-2">
-      <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color,opacity)=>change({color,opacity})} above={placement!=="command-bar"}/>
+      <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color,opacity,meta)=>change({color,opacity},meta)} above={placement!=="command-bar"}/>
       <AnnotationTextControls format={style.textFormat} onChange={textFormat=>change({textFormat})} callout={activeTool==="callout"} fontSizeControl={<FontSizeControl value={style.widthPx} onChange={widthPx=>change({widthPx})}/>}/>
     </div>
   </div>;
   return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={rootClass}>
-    <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity) => change({ color, opacity })} above={placement !== "command-bar"} />
+    <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity, meta) => change({ color, opacity },meta)} above={placement !== "command-bar"} />
     <AnnotationSizeControl value={style.widthPx} label="Width" min={1} max={200} decimals={1}
         onValueCommit={size => change({ widthPx: Number(size) })} variant="pill" unit="pt" width="var(--chrome-field-w)"
         preview={<span style={{ display: "block", width: 12, height: 0, borderTop: `${Math.max(1, Math.min(6, Math.round(style.widthPx)))}px solid currentColor`, borderRadius: 1 }} />} />

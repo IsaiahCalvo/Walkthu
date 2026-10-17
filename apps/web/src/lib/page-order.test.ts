@@ -24,6 +24,15 @@ describe("page display order", () => {
     );
   });
 
+  it("hides a deleted page without losing its source identity, and restores it when the saved layout is undone",()=>{
+    const pages=[0,1,2].map(pageIndex=>({floorId,assetId,pageIndex}));
+    const hidden=[pages[2],{...pages[0],hidden:true as const},pages[1]];
+    expect(parsePageOrder(hidden)).toEqual(hidden);
+    expect(orderPages(pages,hidden).map(page=>page.pageIndex)).toEqual([2,1]);
+    expect(orderPages(pages,[])).toEqual(pages);
+    expect(parsePageOrder([{...pages[0],hidden:false},pages[1]])).toBeNull();
+  });
+
   it("moves a multi-page selection as an ordered block in either direction", () => {
     expect(
       movePageKeys(["a", "b", "c", "d", "e"], ["d", "b"], "e", "after"),

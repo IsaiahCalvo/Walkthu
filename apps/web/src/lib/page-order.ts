@@ -2,6 +2,7 @@ export type PageOrderReference = {
   floorId: string;
   assetId: string;
   pageIndex: number;
+  hidden?: true;
 };
 
 export const MAX_ORDERED_PAGES = 2_000;
@@ -15,8 +16,11 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
     const keys = Object.keys(item);
     if (
-      keys.length !== 3 ||
-      !keys.every((key) => ["floorId", "assetId", "pageIndex"].includes(key))
+      (keys.length !== 3 && keys.length !== 4) ||
+      !keys.every((key) =>
+        ["floorId", "assetId", "pageIndex", "hidden"].includes(key),
+      ) ||
+      (keys.includes("hidden") && item.hidden !== true)
     )
       return null;
     if (
@@ -36,9 +40,10 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       floorId: item.floorId.toLowerCase(),
       assetId: item.assetId.toLowerCase(),
       pageIndex: item.pageIndex,
+      ...(item.hidden ? { hidden: true as const } : {}),
     });
   }
-  return result;
+  return result.length && result.every((page) => page.hidden) ? null : result;
 }
 
 export function orderPages<
@@ -50,6 +55,7 @@ export function orderPages<
       index,
     ]),
   );
+  const hidden = new Set(order.filter(page=>page.hidden).map(page=>`${page.floorId}:${page.assetId}:${page.pageIndex}`));
   return pages
     .map((page, index) => ({
       page,
@@ -59,6 +65,7 @@ export function orderPages<
         Infinity,
     }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .filter(({page})=>!hidden.has(`${page.floorId}:${page.assetId}:${page.pageIndex}`))
     .map(({ page }) => page);
 }
 
@@ -108,4 +115,17 @@ export function completePageIndices(
   for (let index = 0; index < pageCount; index += 1)
     if (!seen.has(index)) result.push(index);
   return result;
+}
+
+export function floorPageLayout(
+  order: readonly PageOrderReference[],
+  floorId: string,
+  assetId: string,
+): Array<Pick<PageOrderReference, "pageIndex" | "hidden">> {
+  return order
+    .filter((page) => page.floorId === floorId && page.assetId === assetId)
+    .map(({ pageIndex, hidden }) => ({
+      pageIndex,
+      ...(hidden ? { hidden } : {}),
+    }));
 }

@@ -38,7 +38,10 @@ export type BakeAudit = {
   bySubtype: Record<string, number>;
 };
 
+export type ExportPageLayout = {pageIndex:number;hidden?:true};
+
 export type BakeOptions = {
+  pageLayout?: readonly ExportPageLayout[];
   pageOrder?: readonly number[];
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   /** Return { bytes, audit } instead of just bytes. */
@@ -287,9 +290,16 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
-  if (options.pageOrder?.length) {
-    const order = completePageIndices(pageCount, options.pageOrder);
-    if (order.some((sourceIndex, displayIndex) => sourceIndex !== displayIndex)) {
+  if (options.pageOrder?.length || options.pageLayout?.length) {
+    const excluded = new Set<number>();
+    const seen = new Set<number>();
+    for(const page of options.pageLayout ?? []) {
+      if(!Number.isInteger(page.pageIndex) || page.pageIndex<0 || page.pageIndex>=pageCount || seen.has(page.pageIndex) || Object.keys(page).some(key=>key!=="pageIndex"&&key!=="hidden") || (page.hidden!==undefined&&page.hidden!==true)) throw new PdfExportError("Invalid saved page layout.");
+      seen.add(page.pageIndex);if(page.hidden)excluded.add(page.pageIndex);
+    }
+    const order = completePageIndices(pageCount, options.pageOrder ?? []).filter(index=>!excluded.has(index));
+    if(!order.length)throw new PdfExportError("This floor has no visible pages to export.");
+    if (order.length !== pageCount || order.some((sourceIndex, displayIndex) => sourceIndex !== displayIndex)) {
       const originalPages = pdfDoc.getPages();
       for (let index = pageCount - 1; index >= 0; index -= 1) pdfDoc.removePage(index);
       // Reuse page objects: native destinations, widgets and annotation page refs

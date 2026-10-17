@@ -1,6 +1,23 @@
 "use client";
 import { useCallback, useSyncExternalStore } from "react";
 import type { PageOrderReference } from "@/lib/page-order";
+import type { AnnotationMutationGate } from "./stroke-layer/use-annotation-mutation-gate";
+
+const annotationGates = new Map<string, AnnotationMutationGate>();
+export function registerPageAnnotationGate(
+  walkthroughId: string,
+  gate: AnnotationMutationGate,
+) {
+  annotationGates.set(walkthroughId, gate);
+  return () => {
+    if (annotationGates.get(walkthroughId) === gate)
+      annotationGates.delete(walkthroughId);
+  };
+}
+export function pageAnnotationGate(walkthroughId: string) {
+  return annotationGates.get(walkthroughId);
+}
+
 type Change = {
   walkthroughId: string;
   before: PageOrderReference[];

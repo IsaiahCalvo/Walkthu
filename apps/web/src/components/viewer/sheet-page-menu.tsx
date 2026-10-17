@@ -19,11 +19,13 @@ export function SheetPageMenu({
   pageKeys,
   clipboard,
   onPick,
+  canDelete = false,
   onClose,
 }: {
   menu: SheetPageMenuState;
   pageKeys: string[];
   clipboard: string[];
+  canDelete?: boolean;
   onPick: (action: string) => void;
   onClose: () => void;
 }) {
@@ -122,7 +124,7 @@ export function SheetPageMenu({
               rotate: false,
               mirror: false,
               reset: false,
-              delete: false,
+              delete: canDelete,
             },
             compact: Boolean(mobile),
           })}

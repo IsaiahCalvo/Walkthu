@@ -66,6 +66,16 @@ describe("SheetsPanel", () => {
     await waitFor(() => expect(onOrderChange).toHaveBeenCalledWith(["floor-1:1", "floor-1:2", "floor-1:0"]));
   });
 
+  it("deletes the selected page through the host and protects the last visible page",async()=>{
+    const onPageAction=vi.fn().mockResolvedValue(true),onOrderChange=vi.fn().mockResolvedValue(true);
+    const entries=[0,1].map(pageIndex=>sheet({key:`floor-1:${pageIndex}`,floorId:"floor-1",pageIndex,sheetNumber:pageIndex+1}));
+    const {rerender}=render(<SheetsPanel entries={entries} activePageKey={null} thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={vi.fn()} onOrderChange={onOrderChange} onPageAction={onPageAction}/>);
+    fireEvent.click(screen.getByRole("button",{name:"Page 2 actions"}));fireEvent.click(screen.getByRole("menuitem",{name:"Delete"}));
+    await waitFor(()=>expect(onPageAction).toHaveBeenCalledWith("delete",["floor-1:1"]));
+    rerender(<SheetsPanel entries={[entries[0]]} activePageKey={null} thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={vi.fn()} onOrderChange={onOrderChange} onPageAction={onPageAction}/>);
+    fireEvent.click(screen.getByRole("button",{name:"Page 1 actions"}));expect(screen.getByRole("menuitem",{name:"Delete"}).hasAttribute("disabled")).toBe(true);
+  });
+
   it("keeps page actions unavailable in readonly mode while preserving navigation", () => {
     const onJump = vi.fn();
     render(<SheetsPanel entries={[sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })]} activePageKey={null} thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={onJump} />);

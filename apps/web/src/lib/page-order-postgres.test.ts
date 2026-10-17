@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -64,6 +64,9 @@ async function database(actor = OWNER) {
     insert into private.access values ('${EDITOR}', '${WALKTHROUGH}', true), ('${READER}', '${WALKTHROUGH}', false);
   `);
   await db.exec(migration);
+  const root=fileURLToPath(new URL("../../../..",import.meta.url)),name=readdirSync(join(root,"supabase/migrations")).find(name=>name.endsWith("_survey_page_delete_restore.sql"));
+  if(!name)throw new Error("Missing page deletion migration");
+  await db.exec(readFileSync(join(root,"supabase/migrations",name),"utf8"));
   await db.exec(
     `set role authenticated; select set_config('request.jwt.claim.sub', '${actor}', false);`,
   );
@@ -104,6 +107,13 @@ describe("persisted page order", () => {
       [WALKTHROUGH],
     );
     expect(rows.rows[0].page_order).toEqual(order);
+  });
+
+  it("saves page deletion and restoration with revisions and rejects a fully hidden document",async()=>{
+    const db=await database(),hidden=[page(0),{...page(1),hidden:true}];
+    expect(await save(db,hidden)).toMatchObject({status:"saved",revision:1,order:hidden});
+    expect(await save(db,[page(0),page(1)],1)).toMatchObject({status:"saved",revision:2});
+    for(const invalid of [[{...page(0),hidden:true}],[{...page(0),hidden:false},page(1)],[{...page(0),hidden:"true"},page(1)]]) await expect(save(db,invalid,2)).rejects.toMatchObject({code:"22023"});
   });
 
   it("uses existing write access for editors and rejects read-only or unrelated actors", async () => {

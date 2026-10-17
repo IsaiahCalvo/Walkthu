@@ -1,3 +1,4 @@
+import type { ExportPageLayout } from "./bake-annotations";
 import type { BakeAudit, BakeResult } from "./bake-annotations";
 import { abortedPdfExportError, PdfExportError } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
@@ -93,6 +94,7 @@ export function bakePdfInWorker(
   createWorker: PdfBakeWorkerFactory = createPdfBakeWorker,
   importedEdits: readonly ConfirmedImportedPdfAnnotationEdit[] = [],
   pageOrder?: readonly number[],
+  pageLayout?: readonly ExportPageLayout[],
 ): Promise<BakeResult> {
   if (signal?.aborted) return Promise.reject(abortedPdfExportError());
 
@@ -150,7 +152,7 @@ export function bakePdfInWorker(
         : sourceBytes.slice();
     try {
       worker.postMessage(
-        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, ...(pageOrder?.length ? { pageOrder } : {}) },
+        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, ...(pageOrder?.length ? { pageOrder } : {}), ...(pageLayout?.length ? {pageLayout} : {}) },
         [transferable.buffer],
       );
     } catch {

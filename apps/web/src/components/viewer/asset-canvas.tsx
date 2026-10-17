@@ -109,7 +109,7 @@ export function AssetCanvas({
           <div
             data-page-key={`${floorId}:0`}
             className="relative inline-block overflow-hidden"
-            style={{ position: "relative", overflow: "hidden", order: pagePositions?.get(`${floorId}:0`) }}
+            style={{ position: "relative", overflow: "hidden", order: pagePositions?.get(`${floorId}:0`), display: pagePositions && !pagePositions.has(`${floorId}:0`) ? "none" : undefined }}
           >
             <ImageRenderer
               signedUrl={asset.signedUrl}

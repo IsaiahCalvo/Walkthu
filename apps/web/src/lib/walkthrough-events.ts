@@ -118,6 +118,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
+    preview?: boolean;
     patch: { color?: string; widthPx?: number; opacity?: number; lineStyle?: "solid" | "dashed" | "dotted"; textFormat?: import("./annotation-text").AnnotationTextFormat };
   };
   "walkthrough.stroke.selectionStyle.changed": {

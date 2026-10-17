@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   publishPageHistory,
+  pageAnnotationGate,
   registerPageHistory,
   setPageHistoryPending,
 } from "./page-history-bridge";
@@ -87,6 +88,18 @@ export function useViewerPageOrder({
       )
         return false;
       if (JSON.stringify(order) === JSON.stringify(previous.order)) return true;
+      const gate = recordHistory
+        ? pageAnnotationGate(walkthroughId)
+        : undefined;
+      if (gate && !gate.tryAcquire()) {
+        const next = {
+          ...previous,
+          error: "Wait for the current change to finish, then try again.",
+        };
+        stateRef.current = next;
+        setState(next);
+        return false;
+      }
       inFlight.current = true;
       setPageHistoryPending(walkthroughId, true);
       const requestGeneration = generation.current;
@@ -115,6 +128,7 @@ export function useViewerPageOrder({
           stateRef.current = next;
           setState(next);
         }
+        gate?.release();
         if (result.ok && recordHistory)
           publishPageHistory({
             walkthroughId,
@@ -135,6 +149,7 @@ export function useViewerPageOrder({
         }
         return false;
       } finally {
+        gate?.release();
         if (generation.current === requestGeneration) {
           inFlight.current = false;
           setPageHistoryPending(walkthroughId, false);
