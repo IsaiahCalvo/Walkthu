@@ -1,0 +1,36 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+ ❯ src/features/capture/OriginalFlowIndoorSession.test.ts (17 tests | 1 failed) 1786ms
+     × generic StrictMode pre-acquisition cleanup cannot latch an abandoned source owner 119ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/OriginalFlowIndoorSession.test.ts > explicit original Flow camera session with actual native controller/emitter > generic StrictMode pre-acquisition cleanup cannot latch an abandoned source owner
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/features/capture/OriginalFlowIndoorSession.test.ts:42:110
+     40|   render(React.createElement(React.StrictMode,null,React.createElement…
+     41|   await open();await send();await waitFor(()=>expect(host.frameAck).to…
+     42|   expect(host.admit).toHaveBeenCalledOnce();expect(host.frame).toHaveB…
+       |                                                                                                              ^
+     43|   expect(screen.getByTestId("native-camera")).toBeTruthy();
+     44|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 85 passed (86)
+   Start at  03:23:34
+   Duration  14.09s (transform 2.76s, setup 0ms, import 4.22s, tests 3.93s, environment 4.58s)
+

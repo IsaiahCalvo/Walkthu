@@ -1,0 +1,20 @@
+{
+  "schema": "root-owned-camera-focused-execution-v3",
+  "plan": "/tmp/walkthu-native-realtime-budget-external/owned-camera-focused-5e83bdee-3edc-4038-822e-de817be814aa.json",
+  "planSha256": "6e773f24440a6444b15051bbb8c340cf9d2e9255f48997492f8da61da1c27883",
+  "startedUtc": "2026-10-17T03:23:30Z",
+  "baselineConservativeBytes": 10848096256,
+  "forecastBytes": 12190273536,
+  "otherActiveNumericJobs": [],
+  "stages": [
+    {
+      "stage": "mobile-tests",
+      "actualToolChildExitCode": 1,
+      "observedWallSeconds": 19.805838956002844,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-5e83bdee-3edc-4038-822e-de817be814aa",
+      "planSha256": "83c7ac3826865437a67873c8ffd5481e569752095827385b2479b52301450d80",
+      "receiptSha256": "19512a346c60a618440d6d7402a471b478d7b0e7aa4c1fe3ae43b1cb45f45aa1"
+    }
+  ],
+  "status": "failed"
+}

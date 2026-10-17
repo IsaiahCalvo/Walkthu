@@ -1,0 +1,31 @@
+{
+  "status": "failed-at-first-test-stage",
+  "testsPassed": 85,
+  "testsFailed": 1,
+  "elapsedSeconds": 19.616,
+  "sourceBeforeAfterHeld": true,
+  "ownedRemaining": [],
+  "failure": "new generic StrictMode test forbids every close, but observed one; call phase not recorded by this fixture",
+  "laterStages": "types/lint/derivation unexecuted",
+  "diagnosisScope": "source ordering identifies an unconditional abandoned-owner cleanup before acquisition; next test must measure phase and zero later-close delta, not infer timing from this old log",
+  "inventory": [
+    {
+      "path": "/tmp/walkthu-root-owned-camera-focused-actual-v3.json",
+      "bytes": 884,
+      "sha256": "8d63e4bb370459fda740e89af593182513e790832680c793fa9b5b996b53b108",
+      "savedAs": "outer.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-5e83bdee-3edc-4038-822e-de817be814aa/receipt.json",
+      "bytes": 1649,
+      "sha256": "19512a346c60a618440d6d7402a471b478d7b0e7aa4c1fe3ae43b1cb45f45aa1",
+      "savedAs": "receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-5e83bdee-3edc-4038-822e-de817be814aa/stdout.log",
+      "bytes": 1490,
+      "sha256": "d46d019e5ebf186c38519c725aafdf6fff7a4ce2005e7fc1eb359ed7240357c3",
+      "savedAs": "stdout.log"
+    }
+  ]
+}
