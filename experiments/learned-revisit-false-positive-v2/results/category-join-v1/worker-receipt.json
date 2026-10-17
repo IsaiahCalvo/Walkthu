@@ -1,0 +1,1 @@
+{"child_exit": 0, "decision_seal_verified_before_category_open": true, "new_classifier_or_guard_execution": false, "new_reference_trajectory_read": false, "plan_sha256": "fca0786d33587db185f17b51309f47239e1a60895e952ae34fe54f3de1144628", "queries": 1374, "source_unchanged": true, "status": "passed", "wall_lower_bound_before_publication_s": 0.12982288500643335}

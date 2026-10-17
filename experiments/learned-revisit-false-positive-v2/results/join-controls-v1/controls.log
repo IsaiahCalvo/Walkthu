@@ -1,0 +1,11 @@
+test_delay_uses_later_end_and_missing_time_stays_unknown (test_join.SealedCategoryJoinControls.test_delay_uses_later_end_and_missing_time_stays_unknown) ... ok
+test_every_query_and_original_identity_must_join (test_join.SealedCategoryJoinControls.test_every_query_and_original_identity_must_join) ... ok
+test_false_confirmation_remains_explicit_not_certified (test_join.SealedCategoryJoinControls.test_false_confirmation_remains_explicit_not_certified) ... ok
+test_labels_cannot_rewrite_original_clique_or_status (test_join.SealedCategoryJoinControls.test_labels_cannot_rewrite_original_clique_or_status) ... ok
+test_negative_boolean_cannot_supply_source_clock (test_join.SealedCategoryJoinControls.test_negative_boolean_cannot_supply_source_clock) ... ok
+test_projection_does_not_rerun_or_mutate_rule (test_join.SealedCategoryJoinControls.test_projection_does_not_rerun_or_mutate_rule) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

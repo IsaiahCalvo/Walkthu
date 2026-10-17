@@ -1,0 +1,38 @@
+{
+  "actual_cached_category_or_sensor_input_read": false,
+  "actual_child_exit": 0,
+  "actual_child_pid": 450961,
+  "actual_child_start_ticks": "18566918",
+  "affinity": [
+    1
+  ],
+  "after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 545947648,
+    "workspace_free_bytes": 1178644480
+  },
+  "before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 545947648,
+    "workspace_free_bytes": 1178648576
+  },
+  "direct_child_reaped": true,
+  "log_sha256": "c2c87d6f25420537272e6143f71acf1e37ce4c023eafdacc7c5934ddd25f9859",
+  "methods": 6,
+  "plan_sha256": "fca0786d33587db185f17b51309f47239e1a60895e952ae34fe54f3de1144628",
+  "process_group_absent": true,
+  "schema": "walkthu-delayed-revisit-join-authored-controls/v2",
+  "source_post": {
+    "offline_join.py": "13394ff3cd47fddb3139bb18c3887d128e81e1c5970aa8549870e6bfe86dc741",
+    "test_join.py": "33523b8ba15a453779f11bb2ce78112b4a249c54b1bc7e67c3238bfd646f0d41"
+  },
+  "source_pre": {
+    "offline_join.py": "13394ff3cd47fddb3139bb18c3887d128e81e1c5970aa8549870e6bfe86dc741",
+    "test_join.py": "33523b8ba15a453779f11bb2ce78112b4a249c54b1bc7e67c3238bfd646f0d41"
+  },
+  "source_unchanged": true,
+  "status": "passed",
+  "whole_observation_s": 0.4416737039864529
+}

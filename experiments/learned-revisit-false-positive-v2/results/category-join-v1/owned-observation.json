@@ -1,0 +1,60 @@
+{
+  "actual_child_exit": 0,
+  "actual_child_pid": 451068,
+  "actual_child_start_ticks": "18568900",
+  "actual_new_seal_and_owned_tool_verified_before_cached_category_open": true,
+  "affinity": [
+    1
+  ],
+  "after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 545947648,
+    "workspace_free_bytes": 1176408064
+  },
+  "before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 545947648,
+    "workspace_free_bytes": 1176428544
+  },
+  "cached_reference_categories_read": true,
+  "classifier_guard_DTW_or_sensor_execution": false,
+  "direct_child_reaped": true,
+  "files": {
+    "aggregate.json": {
+      "bytes": 1496,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-category-join-v1/aggregate.json",
+      "sha256": "52cfb56e96c679031cdc319aa0797eea9e701a66b38cd3a9607f11fd5670247f"
+    },
+    "receipt.json": {
+      "bytes": 363,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-category-join-v1/receipt.json",
+      "sha256": "ce8013415ecd98e83b3b10e3ce66543fab1ce8f87d990e2310404c5402f40aa5"
+    }
+  },
+  "input_hashes_post": {
+    "new_decisions": "768859fd9a895291fbbb319412940fd4cc5eea0d694e4672636f8f7711afb6c6",
+    "new_observation": "9c263299b8b280a098e29d6f71e5b591abd9e4177824744aad198742f4d94dd6",
+    "new_seal": "9ce2c5142e6500a380658e6bc6253180fac14ff0702db523ef2054c444dc2812",
+    "new_tool": "d8a1954708695bdde4448f4534be3bef052b332b40fd1a7a540afcf728d4fbad",
+    "old_categories": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a",
+    "old_predictions": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+  },
+  "log_sha256": "aa60e77d6bcf0fcd536d53f93b06d1fba4d9d94d2503737be0a9187f1bb07518",
+  "new_reference_trajectory_read": false,
+  "observation_whole_s": 0.3894388960034121,
+  "plan_sha256": "fca0786d33587db185f17b51309f47239e1a60895e952ae34fe54f3de1144628",
+  "process_group_absent": true,
+  "schema": "walkthu-delayed-revisit-category-join-tool-observation/v2",
+  "source_post": {
+    "offline_join.py": "13394ff3cd47fddb3139bb18c3887d128e81e1c5970aa8549870e6bfe86dc741",
+    "test_join.py": "33523b8ba15a453779f11bb2ce78112b4a249c54b1bc7e67c3238bfd646f0d41"
+  },
+  "source_pre": {
+    "offline_join.py": "13394ff3cd47fddb3139bb18c3887d128e81e1c5970aa8549870e6bfe86dc741",
+    "test_join.py": "33523b8ba15a453779f11bb2ce78112b4a249c54b1bc7e67c3238bfd646f0d41"
+  },
+  "source_unchanged": true,
+  "status": "passed"
+}
