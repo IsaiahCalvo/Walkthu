@@ -1,0 +1,1729 @@
+{
+  "schema": "high-detail-longer20Hz-sealed-post/v1",
+  "status": "completed-software-only-prospective-readiness",
+  "GTRead": false,
+  "estimatorExecution": false,
+  "physicalAccuracy": null,
+  "sourceToHostMapping": null,
+  "idealAuthoredFixesNotUsabilityQualification": true,
+  "originalFixedScheduleOutputsUnchanged": true,
+  "cases": {
+    "source20Hz-prefix101": {
+      "count": 101,
+      "fixedSchedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "queries": 101,
+          "fixedSyntheticTaps": [
+            {
+              "index": 0,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 50,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "awaiting-provider": 34,
+            "awaiting-registration": 67
+          },
+          "reasonCounts": {
+            "no-fresh-qualified-provider-pose": 34,
+            "two-current-location-fixes-and-floor-continuity-required": 67
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 16,
+            "needs-separated-fix": 51
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 50,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "queries": 101,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 100,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 1,
+            "awaiting-registration": 67
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 1,
+            "two-current-location-fixes-and-floor-continuity-required": 67
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 66,
+            "needs-separated-fix": 1
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 0,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "queries": 101,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [
+            150
+          ],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 1,
+            "awaiting-registration": 67
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 1,
+            "two-current-location-fixes-and-floor-continuity-required": 67
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 67
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 0,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "queries": 101,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [
+            200
+          ],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 1,
+            "awaiting-registration": 67
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 1,
+            "two-current-location-fixes-and-floor-continuity-required": 67
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 67
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 0,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        }
+      ],
+      "readiness": [
+        {
+          "variant": "normal",
+          "summary": {
+            "queries": 101,
+            "minimumChordM": 0.5,
+            "variant": "normal",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 67
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 67
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 67
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 67
+            },
+            "eligibleQueries": 67,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 100,
+                "eligibleQueries": 67,
+                "firstFixIndex": 34,
+                "secondFixIndex": null
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "missing-second",
+          "summary": {
+            "queries": 101,
+            "minimumChordM": 0.5,
+            "variant": "missing-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 67
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 67
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 67
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 67
+            },
+            "eligibleQueries": 67,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 100,
+                "eligibleQueries": 67,
+                "firstFixIndex": 34,
+                "secondFixIndex": null
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "late-second",
+          "summary": {
+            "queries": 101,
+            "minimumChordM": 0.5,
+            "variant": "late-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 67
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 67
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 67
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 67
+            },
+            "eligibleQueries": 67,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 100,
+                "eligibleQueries": 67,
+                "firstFixIndex": 34,
+                "secondFixIndex": null
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "same-page-second",
+          "summary": {
+            "queries": 101,
+            "minimumChordM": 0.5,
+            "variant": "same-page-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 67
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 67
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 67
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 67
+            },
+            "eligibleQueries": 67,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 100,
+                "eligibleQueries": 67,
+                "firstFixIndex": 34,
+                "secondFixIndex": null
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "wrong-second",
+          "summary": {
+            "queries": 101,
+            "minimumChordM": 0.5,
+            "variant": "wrong-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 67
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 67
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 67
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 67
+            },
+            "eligibleQueries": 67,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 100,
+                "eligibleQueries": 67,
+                "firstFixIndex": 34,
+                "secondFixIndex": null
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        }
+      ],
+      "availability": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 100,
+            "queries": 67,
+            "sourceDurationNs": "3300124543",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.02747229341108523
+          }
+        ],
+        "feasibleIntervals": 0,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "candidateCount": 67,
+      "allOutputsBoundToIndependentCreation": true
+    },
+    "source20Hz-prefix201": {
+      "count": 201,
+      "fixedSchedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "queries": 201,
+          "fixedSyntheticTaps": [
+            {
+              "index": 0,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 50,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "awaiting-provider": 34,
+            "awaiting-registration": 167
+          },
+          "reasonCounts": {
+            "no-fresh-qualified-provider-pose": 34,
+            "two-current-location-fixes-and-floor-continuity-required": 167
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 16,
+            "needs-separated-fix": 151
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 150,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "queries": 201,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 100,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 1,
+            "awaiting-registration": 167
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 1,
+            "two-current-location-fixes-and-floor-continuity-required": 167
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 66,
+            "needs-separated-fix": 101
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 100,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "queries": 201,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 150,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 1,
+            "awaiting-registration": 167
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 1,
+            "two-current-location-fixes-and-floor-continuity-required": 167
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 116,
+            "needs-separated-fix": 51
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 50,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "queries": 201,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 200,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 1,
+            "awaiting-registration": 167
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 1,
+            "two-current-location-fixes-and-floor-continuity-required": 167
+          },
+          "progressCounts": {
+            "source-unavailable": 34,
+            "needs-first-fix": 166,
+            "needs-separated-fix": 1
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 0,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        }
+      ],
+      "readiness": [
+        {
+          "variant": "normal",
+          "summary": {
+            "queries": 201,
+            "minimumChordM": 0.5,
+            "variant": "normal",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 167
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 167
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 108,
+              "estimated": 59
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 108,
+              "registered": 59
+            },
+            "eligibleQueries": 167,
+            "estimatedQueries": 59,
+            "longestConsecutiveEstimates": 59,
+            "firstEstimate": 142,
+            "lastEstimate": 200,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 200,
+                "eligibleQueries": 167,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "registered"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "missing-second",
+          "summary": {
+            "queries": 201,
+            "minimumChordM": 0.5,
+            "variant": "missing-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 167
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 167
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 167
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 167
+            },
+            "eligibleQueries": 167,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 200,
+                "eligibleQueries": 167,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "late-second",
+          "summary": {
+            "queries": 201,
+            "minimumChordM": 0.5,
+            "variant": "late-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 167
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 167
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 166,
+              "awaiting-provider": 1
+            },
+            "progress": {
+              "source-unavailable": 35,
+              "needs-separated-fix": 108,
+              "needs-first-fix": 58
+            },
+            "eligibleQueries": 167,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 200,
+                "eligibleQueries": 167,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "source-unavailable"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "same-page-second",
+          "summary": {
+            "queries": 201,
+            "minimumChordM": 0.5,
+            "variant": "same-page-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 167
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 167
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 167
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 167
+            },
+            "eligibleQueries": 167,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 200,
+                "eligibleQueries": 167,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "wrong-second",
+          "summary": {
+            "queries": 201,
+            "minimumChordM": 0.5,
+            "variant": "wrong-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 167
+            },
+            "sourceQualifications": {
+              "none": 34,
+              "initial": 167
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 108,
+              "estimated": 59
+            },
+            "progress": {
+              "source-unavailable": 34,
+              "needs-separated-fix": 108,
+              "registered": 59
+            },
+            "eligibleQueries": 167,
+            "estimatedQueries": 59,
+            "longestConsecutiveEstimates": 59,
+            "firstEstimate": 142,
+            "lastEstimate": 200,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 200,
+                "eligibleQueries": 167,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "registered"
+              }
+            ],
+            "lossEvents": 0,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        }
+      ],
+      "availability": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 200,
+            "queries": 167,
+            "sourceDurationNs": "8301163210",
+            "separationAvailable": true,
+            "firstSeparationIndex": 141,
+            "maximumProviderChordM": 1.9908350295568071
+          }
+        ],
+        "feasibleIntervals": 1,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "candidateCount": 167,
+      "allOutputsBoundToIndependentCreation": true
+    },
+    "source20Hz-nominal601": {
+      "count": 601,
+      "fixedSchedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "queries": 601,
+          "fixedSyntheticTaps": [
+            {
+              "index": 0,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 50,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "awaiting-provider": 327,
+            "awaiting-registration": 274
+          },
+          "reasonCounts": {
+            "no-fresh-qualified-provider-pose": 327,
+            "two-current-location-fixes-and-floor-continuity-required": 274
+          },
+          "progressCounts": {
+            "source-unavailable": 327,
+            "needs-first-fix": 16,
+            "needs-separated-fix": 258
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 550,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "queries": 601,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 100,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 294,
+            "awaiting-registration": 274
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 294,
+            "two-current-location-fixes-and-floor-continuity-required": 274
+          },
+          "progressCounts": {
+            "source-unavailable": 327,
+            "needs-first-fix": 66,
+            "needs-separated-fix": 208
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 500,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "queries": 601,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 150,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 294,
+            "awaiting-registration": 274
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 294,
+            "two-current-location-fixes-and-floor-continuity-required": 274
+          },
+          "progressCounts": {
+            "source-unavailable": 327,
+            "needs-first-fix": 116,
+            "needs-separated-fix": 158
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 450,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "queries": 601,
+          "fixedSyntheticTaps": [
+            {
+              "index": 33,
+              "tapNumber": 1,
+              "eligibleCurrentSource": false,
+              "progressBefore": "source-unavailable",
+              "progressAfter": "source-unavailable",
+              "registeredAfter": false
+            },
+            {
+              "index": 200,
+              "tapNumber": 2,
+              "eligibleCurrentSource": true,
+              "progressBefore": "needs-first-fix",
+              "progressAfter": "needs-separated-fix",
+              "registeredAfter": false
+            }
+          ],
+          "scheduledTapsOutsideDenominator": [],
+          "stateCounts": {
+            "no-fix": 33,
+            "awaiting-provider": 294,
+            "awaiting-registration": 274
+          },
+          "reasonCounts": {
+            "no-location-fix": 33,
+            "no-fresh-qualified-provider-pose": 294,
+            "two-current-location-fixes-and-floor-continuity-required": 274
+          },
+          "progressCounts": {
+            "source-unavailable": 327,
+            "needs-first-fix": 166,
+            "needs-separated-fix": 108
+          },
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "longestConsecutiveEstimatedQueries": 0,
+          "longestConsecutiveEstimatedSourceSpanNs": "0",
+          "firstEstimated": null,
+          "lastEstimated": null,
+          "preSecondFixEstimated": 0,
+          "postSecondFixQueries": 400,
+          "postSecondFixEstimated": 0,
+          "uncertaintyAlwaysUnknown": true,
+          "conditionalUpOnly": true,
+          "accuracy": null,
+          "nativeQualified": false,
+          "acquisitionFreshness": null,
+          "walkingHeading": null
+        }
+      ],
+      "readiness": [
+        {
+          "variant": "normal",
+          "summary": {
+            "queries": 601,
+            "minimumChordM": 0.5,
+            "variant": "normal",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 274,
+              "lost": 293
+            },
+            "sourceQualifications": {
+              "none": 327,
+              "initial": 274
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 108,
+              "estimated": 166,
+              "awaiting-provider": 293
+            },
+            "progress": {
+              "source-unavailable": 327,
+              "needs-separated-fix": 108,
+              "registered": 166
+            },
+            "eligibleQueries": 274,
+            "estimatedQueries": 166,
+            "longestConsecutiveEstimates": 166,
+            "firstEstimate": 142,
+            "lastEstimate": 307,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 307,
+                "eligibleQueries": 274,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "registered"
+              }
+            ],
+            "lossEvents": 1,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "missing-second",
+          "summary": {
+            "queries": 601,
+            "minimumChordM": 0.5,
+            "variant": "missing-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 274,
+              "lost": 293
+            },
+            "sourceQualifications": {
+              "none": 327,
+              "initial": 274
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 274,
+              "awaiting-provider": 293
+            },
+            "progress": {
+              "source-unavailable": 327,
+              "needs-separated-fix": 274
+            },
+            "eligibleQueries": 274,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 307,
+                "eligibleQueries": 274,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 1,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 1,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "late-second",
+          "summary": {
+            "queries": 601,
+            "minimumChordM": 0.5,
+            "variant": "late-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 274,
+              "lost": 293
+            },
+            "sourceQualifications": {
+              "none": 327,
+              "initial": 274
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 273,
+              "awaiting-provider": 294
+            },
+            "progress": {
+              "source-unavailable": 328,
+              "needs-separated-fix": 108,
+              "needs-first-fix": 165
+            },
+            "eligibleQueries": 274,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 307,
+                "eligibleQueries": 274,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "source-unavailable"
+              }
+            ],
+            "lossEvents": 1,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "same-page-second",
+          "summary": {
+            "queries": 601,
+            "minimumChordM": 0.5,
+            "variant": "same-page-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 274,
+              "lost": 293
+            },
+            "sourceQualifications": {
+              "none": 327,
+              "initial": 274
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 274,
+              "awaiting-provider": 293
+            },
+            "progress": {
+              "source-unavailable": 327,
+              "needs-separated-fix": 274
+            },
+            "eligibleQueries": 274,
+            "estimatedQueries": 0,
+            "longestConsecutiveEstimates": 0,
+            "firstEstimate": null,
+            "lastEstimate": null,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 307,
+                "eligibleQueries": 274,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              }
+            ],
+            "lossEvents": 1,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        },
+        {
+          "variant": "wrong-second",
+          "summary": {
+            "queries": 601,
+            "minimumChordM": 0.5,
+            "variant": "wrong-second",
+            "sourceStates": {
+              "waiting": 34,
+              "conditional": 274,
+              "lost": 293
+            },
+            "sourceQualifications": {
+              "none": 327,
+              "initial": 274
+            },
+            "states": {
+              "no-fix": 34,
+              "awaiting-registration": 108,
+              "estimated": 166,
+              "awaiting-provider": 293
+            },
+            "progress": {
+              "source-unavailable": 327,
+              "needs-separated-fix": 108,
+              "registered": 166
+            },
+            "eligibleQueries": 274,
+            "estimatedQueries": 166,
+            "longestConsecutiveEstimates": 166,
+            "firstEstimate": 142,
+            "lastEstimate": 307,
+            "episodes": [
+              {
+                "episode": 1,
+                "first": 34,
+                "last": 307,
+                "eligibleQueries": 274,
+                "firstFixIndex": 34,
+                "secondFixIndex": 142
+              }
+            ],
+            "explicitAuthoredTapCount": 2,
+            "fixes": [
+              {
+                "episode": 1,
+                "index": 34,
+                "number": 1,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "needs-separated-fix"
+              },
+              {
+                "episode": 1,
+                "index": 142,
+                "number": 2,
+                "executed": true,
+                "reason": "current-explicit-authored-tap",
+                "progress": "registered"
+              }
+            ],
+            "lossEvents": 1,
+            "sourceChanges": 0,
+            "uncertaintyAlwaysUnknown": true,
+            "physicalAccuracy": null,
+            "physicalSameWorldRecoveryQualification": null,
+            "sourceToHostMapping": null,
+            "GTRead": false,
+            "automaticPhysicalFixes": false,
+            "sourceIndexTimingIsOnlyLogicalQuerySchedule": true
+          }
+        }
+      ],
+      "availability": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 307,
+            "queries": 274,
+            "sourceDurationNs": "13650740105",
+            "separationAvailable": true,
+            "firstSeparationIndex": 141,
+            "maximumProviderChordM": 2.2496605060750996
+          }
+        ],
+        "feasibleIntervals": 1,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "candidateCount": 274,
+      "allOutputsBoundToIndependentCreation": true
+    }
+  },
+  "prefixes": {
+    "source20Hz-nominal601-source20Hz-prefix101": {
+      "sourceInputsExact": 101,
+      "readinessRecordsExact": 505,
+      "fixedScheduleRecordsExact": 404
+    },
+    "source20Hz-nominal601-source20Hz-prefix201": {
+      "sourceInputsExact": 201,
+      "readinessRecordsExact": 1005,
+      "fixedScheduleRecordsExact": 804
+    },
+    "source20Hz-prefix201-source20Hz-prefix101": {
+      "sourceInputsExact": 101,
+      "readinessRecordsExact": 505,
+      "fixedScheduleRecordsExact": 404
+    }
+  },
+  "counts": {
+    "decodedSourceRecords": 903,
+    "fixedScheduleEngineQueries": 3612,
+    "readinessEngineQueries": 4515,
+    "readinessPrefixRecordComparisons": 2015
+  }
+}

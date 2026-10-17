@@ -1,0 +1,139 @@
+{
+  "schema": "longer20Hz-sealed-state-transition-projection/v1",
+  "scope": "separate descriptive saved-field projection after frozen post-stage; not model/evaluator or threshold alteration",
+  "input": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-nominal601/raw.jsonl",
+    "bytes": 63344603,
+    "sha256": "1ed692ae2d80ece73569435a627e21e758eb909610c4e8b6dd54f971e42d7f06"
+  },
+  "records": 601,
+  "states": {
+    "waiting": 34,
+    "conditional": 274,
+    "lost": 293
+  },
+  "reasons": {
+    "optimizer-warmup": 4,
+    "awaiting-continuous-existing-landmarks": 24,
+    "optimizer-not-converged": 295,
+    "qualifying-current-graph-lineage": 4,
+    "experimental-current-source-candidate": 274
+  },
+  "stateTransitions": [
+    {
+      "index": 0,
+      "sourceNs": "1520530308199447626",
+      "state": "waiting",
+      "reason": "optimizer-warmup"
+    },
+    {
+      "index": 34,
+      "sourceNs": "1520530309899605890",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate"
+    },
+    {
+      "index": 308,
+      "sourceNs": "1520530323600347995",
+      "state": "lost",
+      "reason": "optimizer-not-converged"
+    }
+  ],
+  "candidateWindowSourceDurationNs": "13650740105",
+  "idealMapWindowSourceDurationNs": "8250710912",
+  "noMapInitialQueries": 142,
+  "lostSuffixQueries": 293,
+  "lostSuffixFirstIndex": 308,
+  "lostSuffixLastIndex": 600,
+  "sourceClockGapLastEligibleToFirstLostNs": "50002000",
+  "firstFatalProviderReason": "optimizer-not-converged",
+  "noPoseVectorPixelGTFieldsInspectedOrOutput": true,
+  "noEstimatorExecution": true,
+  "seconds": 1.2689244079811033,
+  "selectedDescriptiveReportBoundaryFields": {
+    "0": {
+      "sourceIndex": 0,
+      "sourceNs": "1520530308199447626",
+      "availableNs": "1520530308201966469",
+      "actualConsumedNs": "1520530308201966469",
+      "state": "waiting",
+      "reason": "optimizer-warmup",
+      "candidatePresent": false
+    },
+    "34": {
+      "sourceIndex": 34,
+      "sourceNs": "1520530309899605890",
+      "availableNs": "1520530309902390469",
+      "actualConsumedNs": "1520530309902390469",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "candidatePresent": true
+    },
+    "100": {
+      "sourceIndex": 100,
+      "sourceNs": "1520530313199730433",
+      "availableNs": "1520530313202920469",
+      "actualConsumedNs": "1520530313202920469",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "candidatePresent": true
+    },
+    "141": {
+      "sourceIndex": 141,
+      "sourceNs": "1520530315249821381",
+      "availableNs": "1520530315254466469",
+      "actualConsumedNs": "1520530315254466469",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "candidatePresent": true
+    },
+    "142": {
+      "sourceIndex": 142,
+      "sourceNs": "1520530315299635083",
+      "availableNs": "1520530315304626469",
+      "actualConsumedNs": "1520530315304626469",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "candidatePresent": true
+    },
+    "200": {
+      "sourceIndex": 200,
+      "sourceNs": "1520530318200769100",
+      "availableNs": "1520530318203869469",
+      "actualConsumedNs": "1520530318203869469",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "candidatePresent": true
+    },
+    "307": {
+      "sourceIndex": 307,
+      "sourceNs": "1520530323550345995",
+      "availableNs": "1520530323550905469",
+      "actualConsumedNs": "1520530323550905469",
+      "state": "conditional",
+      "reason": "experimental-current-source-candidate",
+      "candidatePresent": true
+    },
+    "308": {
+      "sourceIndex": 308,
+      "sourceNs": "1520530323600347995",
+      "availableNs": "1520530323601064469",
+      "actualConsumedNs": "1520530323601064469",
+      "state": "lost",
+      "reason": "optimizer-not-converged",
+      "candidatePresent": false
+    },
+    "600": {
+      "sourceIndex": 600,
+      "sourceNs": "1520530338200470451",
+      "availableNs": "1520530338202514469",
+      "actualConsumedNs": "1520530338202514469",
+      "state": "lost",
+      "reason": "optimizer-not-converged",
+      "candidatePresent": false
+    }
+  },
+  "posthocDescriptiveOnly": true,
+  "reasonCountsAreLatchedProviderReasonsNotRawSolverOutcomeCounts": true,
+  "firstLostReasonDoesNotProveNumericalInvalidityOrHardwareFailure": true
+}

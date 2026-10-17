@@ -1,0 +1,831 @@
+{
+  "schema": "longer20Hz-actual-sealed-readiness-post/v1",
+  "status": "COMPLETED-SOFTWARE-POST-ONLY",
+  "wholeSeconds": 18.592761920997873,
+  "childSeconds": 13.096975863008993,
+  "childExitCode": 0,
+  "outerShellSecondsRounded": 18.91,
+  "terminalMonotonicLowerBoundFromStdout": 18.593862518988317,
+  "counts": {
+    "decodedSourceRecords": 903,
+    "fixedScheduleEngineQueries": 3612,
+    "readinessEngineQueries": 4515,
+    "readinessPrefixRecordComparisons": 2015
+  },
+  "fixedPrefixRecords": 1612,
+  "rawCausalRowsRepeated": 705,
+  "cases": {
+    "source20Hz-prefix101": {
+      "queries": 101,
+      "candidateQueries": 67,
+      "fixedSchedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": [
+            150
+          ]
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": [
+            200
+          ]
+        }
+      ],
+      "readiness": [
+        {
+          "variant": "normal",
+          "eligibleQueries": 67,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 67
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 100,
+              "eligibleQueries": 67,
+              "firstFixIndex": 34,
+              "secondFixIndex": null
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "missing-second",
+          "eligibleQueries": 67,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 67
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 100,
+              "eligibleQueries": 67,
+              "firstFixIndex": 34,
+              "secondFixIndex": null
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "late-second",
+          "eligibleQueries": 67,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 67
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 100,
+              "eligibleQueries": 67,
+              "firstFixIndex": 34,
+              "secondFixIndex": null
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "same-page-second",
+          "eligibleQueries": 67,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 67
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 100,
+              "eligibleQueries": 67,
+              "firstFixIndex": 34,
+              "secondFixIndex": null
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "wrong-second",
+          "eligibleQueries": 67,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 67
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 100,
+              "eligibleQueries": 67,
+              "firstFixIndex": 34,
+              "secondFixIndex": null
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        }
+      ],
+      "availability": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 100,
+            "queries": 67,
+            "sourceDurationNs": "3300124543",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.02747229341108523
+          }
+        ],
+        "feasibleIntervals": 0,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      }
+    },
+    "source20Hz-prefix201": {
+      "queries": 201,
+      "candidateQueries": 167,
+      "fixedSchedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        }
+      ],
+      "readiness": [
+        {
+          "variant": "normal",
+          "eligibleQueries": 167,
+          "estimatedQueries": 59,
+          "firstEstimate": 142,
+          "lastEstimate": 200,
+          "longestConsecutiveEstimates": 59,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 108,
+            "estimated": 59
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 200,
+              "eligibleQueries": 167,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "registered"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "missing-second",
+          "eligibleQueries": 167,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 167
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 200,
+              "eligibleQueries": 167,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "late-second",
+          "eligibleQueries": 167,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 166,
+            "awaiting-provider": 1
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 200,
+              "eligibleQueries": 167,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "source-unavailable"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "same-page-second",
+          "eligibleQueries": 167,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 167
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 200,
+              "eligibleQueries": 167,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "wrong-second",
+          "eligibleQueries": 167,
+          "estimatedQueries": 59,
+          "firstEstimate": 142,
+          "lastEstimate": 200,
+          "longestConsecutiveEstimates": 59,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 108,
+            "estimated": 59
+          },
+          "lossEvents": 0,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 200,
+              "eligibleQueries": 167,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "registered"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        }
+      ],
+      "availability": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 200,
+            "queries": 167,
+            "sourceDurationNs": "8301163210",
+            "separationAvailable": true,
+            "firstSeparationIndex": 141,
+            "maximumProviderChordM": 1.9908350295568071
+          }
+        ],
+        "feasibleIntervals": 1,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      }
+    },
+    "source20Hz-nominal601": {
+      "queries": 601,
+      "candidateQueries": 274,
+      "fixedSchedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "outsideDenominator": []
+        }
+      ],
+      "readiness": [
+        {
+          "variant": "normal",
+          "eligibleQueries": 274,
+          "estimatedQueries": 166,
+          "firstEstimate": 142,
+          "lastEstimate": 307,
+          "longestConsecutiveEstimates": 166,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 108,
+            "estimated": 166,
+            "awaiting-provider": 293
+          },
+          "lossEvents": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 307,
+              "eligibleQueries": 274,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "registered"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "missing-second",
+          "eligibleQueries": 274,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 274,
+            "awaiting-provider": 293
+          },
+          "lossEvents": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 307,
+              "eligibleQueries": 274,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "late-second",
+          "eligibleQueries": 274,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 273,
+            "awaiting-provider": 294
+          },
+          "lossEvents": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 307,
+              "eligibleQueries": 274,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "source-unavailable"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "same-page-second",
+          "eligibleQueries": 274,
+          "estimatedQueries": 0,
+          "firstEstimate": null,
+          "lastEstimate": null,
+          "longestConsecutiveEstimates": 0,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 274,
+            "awaiting-provider": 293
+          },
+          "lossEvents": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 307,
+              "eligibleQueries": 274,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        },
+        {
+          "variant": "wrong-second",
+          "eligibleQueries": 274,
+          "estimatedQueries": 166,
+          "firstEstimate": 142,
+          "lastEstimate": 307,
+          "longestConsecutiveEstimates": 166,
+          "states": {
+            "no-fix": 34,
+            "awaiting-registration": 108,
+            "estimated": 166,
+            "awaiting-provider": 293
+          },
+          "lossEvents": 1,
+          "episodes": [
+            {
+              "episode": 1,
+              "first": 34,
+              "last": 307,
+              "eligibleQueries": 274,
+              "firstFixIndex": 34,
+              "secondFixIndex": 142
+            }
+          ],
+          "fixes": [
+            {
+              "episode": 1,
+              "index": 34,
+              "number": 1,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "needs-separated-fix"
+            },
+            {
+              "episode": 1,
+              "index": 142,
+              "number": 2,
+              "executed": true,
+              "reason": "current-explicit-authored-tap",
+              "progress": "registered"
+            }
+          ],
+          "uncertaintyAlwaysUnknown": true
+        }
+      ],
+      "availability": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 307,
+            "queries": 274,
+            "sourceDurationNs": "13650740105",
+            "separationAvailable": true,
+            "firstSeparationIndex": 141,
+            "maximumProviderChordM": 2.2496605060750996
+          }
+        ],
+        "feasibleIntervals": 1,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      }
+    }
+  },
+  "nominalFirstProviderLoss": {
+    "index": 308,
+    "reason": "optimizer-not-converged",
+    "stateCounts": {
+      "waiting": 34,
+      "conditional": 274,
+      "lost": 293
+    },
+    "lostTailQueries": 293,
+    "lostTailRange": [
+      308,
+      600
+    ],
+    "lastEligibleToFirstLostSourceClockGapNs": "50002000",
+    "latchedProviderReasonNotAllRawSolverOutcomes": true
+  },
+  "nominalIdealOrWrongMapWindow": {
+    "estimates": 166,
+    "queryRange": [
+      142,
+      307
+    ],
+    "sourceDurationNs": "8250710912",
+    "unmappedInitialQueries": 142,
+    "unmappedLostTailQueries": 293,
+    "wrongSecondSameCountDoesNotImplyCorrectness": true
+  },
+  "all12FixedOutputsRemainZero": true,
+  "missingStaleCoincidentSecondAllZero": true,
+  "sourcePreGuard": true,
+  "sourcePostGuard": true,
+  "noNewOOM": true,
+  "wait4": {
+    "maxRssLinuxKiB": 273892,
+    "userSeconds": 9.69703,
+    "systemSeconds": 2.9766909999999998,
+    "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+  },
+  "resourceWatch": {
+    "samples": 25,
+    "peakAccountedBytes": 10983153664,
+    "failure": null,
+    "threadCpuSeconds": 0.07714831999999999
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "currentOwnedGroupAbsent": true,
+  "noNewEstimatorWasmGT": true,
+  "noUIOrPhoneOrPhysicalAccuracyClaim": true,
+  "historicalFailuresAndOldFixedOutputsUnchanged": true,
+  "noReentryOrAutoRecovery": true,
+  "separateDescriptiveProjection": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-post-45dbf658-816b-437a-a15b-a77ba77dba79/state-transition-projection.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-post-45dbf658-816b-437a-a15b-a77ba77dba79/state-transition-projection.json",
+    "bytes": 4556,
+    "sha256": "99a4134df3e70e8b1683f75812d20ef100dd9eb78a0a5cc9b907c245c0e5bbb9"
+  }
+}

@@ -1,0 +1,1 @@
+{"status":"completed-software-only-prospective-readiness","decodedSourceRecords":903,"fixedScheduleEngineQueries":3612,"readinessEngineQueries":4515,"readinessPrefixRecordComparisons":2015}
