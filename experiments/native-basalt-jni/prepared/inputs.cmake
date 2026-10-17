@@ -1,0 +1,6 @@
+set(WB_REPO_ROOT "/workspace/scratch/indoor-runtime")
+set(WB_CACHE "/workspace/scratch/basalt-runtime-external")
+set(WB_CONT "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1")
+set(WB_FRONT_PORT "/workspace/scratch/basalt-browser-frontend-external")
+set(WB_WASM_PORT "/workspace/scratch/basalt-vio-wasm-external/port")
+set(WB_INCREMENTAL_PORT "/workspace/scratch/basalt-vio-incremental-external/port")

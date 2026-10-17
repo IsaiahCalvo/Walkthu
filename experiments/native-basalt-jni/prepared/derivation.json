@@ -1,0 +1,67 @@
+{
+  "schema": "walkthu-native-jni-glue-derivation/v1",
+  "ports": [
+    {
+      "source": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c",
+      "target": "backend.cpp",
+      "target_sha256": "29bdf9e5dbcd7ac14e8a8f342362b5d0e4265cf4d0398463c9fb036f1dc8ff87",
+      "changes": [
+        {
+          "from": "#include \"generic_context.h\"",
+          "to": "#include \"native_context_adapter.h\""
+        },
+        {
+          "from": "loadCalibration(\"/run/calibration.json\", mode == \"mono\")",
+          "to": "loadCalibration(wb::models()->calibrationPath(), mode == \"mono\")"
+        },
+        {
+          "from": "config.load(\"/run/config.json\");",
+          "to": "config.load(wb::models()->configPath());"
+        },
+        {
+          "from": "value[\"generic_context\"] = current->genericContext;",
+          "to": "value[\"native_context\"] = current->genericContext;"
+        },
+        {
+          "from": "{\"generic_context\",current->genericContext}",
+          "to": "{\"native_context\",current->genericContext}"
+        }
+      ],
+      "append": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/backend_batch.inc",
+      "append_sha256": "aa41f72f6363e1f88728f37fc318a9c5b86b9cfb5ee6ef2964e092ba61071ac2",
+      "equations_byte_preserved": true,
+      "diff": "--- /tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp\n+++ backend.cpp\n@@ -5,7 +5,7 @@\n #include \"residual_integration.h\"\n // BEGIN WALKTHU CONTINUITY ADDITION\n #include \"continuity_collector.h\"\n-#include \"generic_context.h\"\n+#include \"native_context_adapter.h\"\n // END WALKTHU CONTINUITY ADDITION\n \n \n@@ -235,7 +235,7 @@\n         current->genericContext.at(\"config_sha256\").get<std::string>(),\n         current->scope.at(\"frame_epoch\").get<std::string>()+\":\"+std::to_string(current->handle),\n         current->genericContext.at(\"image_processing_identity\").get<std::string>()});\n-  value[\"generic_context\"] = current->genericContext;\n+  value[\"native_context\"] = current->genericContext;\n \n // BEGIN WALKTHU CONTINUITY ADDITION\n   value[\"solver_continuity\"] = walkthu_continuity::collector().seal(\n@@ -283,7 +283,7 @@\n     #ifdef WALKTHU_NATIVE_HARNESS\n     session->calibration = loadCalibration(walkthu_native_calibration, mode == \"mono\");\n #else\n-    session->calibration = loadCalibration(\"/run/calibration.json\", mode == \"mono\");\n+    session->calibration = loadCalibration(wb::models()->calibrationPath(), mode == \"mono\");\n #endif\n     require(session->calibration.intrinsics.size() == (mode == \"mono\" ? 1 : 2) &&\n       session->calibration.T_i_c.size() == session->calibration.intrinsics.size() &&\n@@ -304,7 +304,7 @@\n #ifdef WALKTHU_NATIVE_HARNESS\n     config.load(walkthu_native_config);\n #else\n-    config.load(\"/run/config.json\");\n+    config.load(wb::models()->configPath());\n #endif\n     config.vio_debug = false; config.vio_extended_logging = false; config.vio_enforce_realtime = false;\n     session->outputs.set_capacity(16); session->handle = nextHandle++;\n@@ -327,7 +327,7 @@\n     require(continuity_registration.is_object() && continuity_registration.at(\"complete\")==true, \"continuity-creation-binding-failed\");\n // END WALKTHU CONTINUITY ADDITION\n \n-    return reply(\"created\", 0, Json{{\"handle\", current->handle}, {\"continuity_registration\",continuity_registration}, {\"generic_context\",current->genericContext}});\n+    return reply(\"created\", 0, Json{{\"handle\", current->handle}, {\"continuity_registration\",continuity_registration}, {\"native_context\",current->genericContext}});\n   }\n   scope(command);\n   if (action == \"destroy\") {\n"
+    },
+    {
+      "source": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13",
+      "target": "frontend.cpp",
+      "target_sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e",
+      "changes": [
+        {
+          "from": "#include \"common.h\"",
+          "to": "#include \"common.h\"\n#include \"model_store.hpp\""
+        },
+        {
+          "from": "loadCalibration(\"/run/calibration.json\",true)",
+          "to": "loadCalibration(wb::models()->calibrationPath(),true)"
+        },
+        {
+          "from": "config.load(\"/run/config.json\");",
+          "to": "config.load(wb::models()->configPath());"
+        },
+        {
+          "from": "walkthu-basalt-wasi-frontend-v1",
+          "to": "walkthu-basalt-native-frontend-v1"
+        }
+      ],
+      "append": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/frontend_batch.inc",
+      "append_sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f",
+      "equations_byte_preserved": true,
+      "diff": "--- /workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp\n+++ frontend.cpp\n@@ -1,6 +1,7 @@\n // MIT bounded ABI wrapper. Original Basalt BSD3 SE2/normalized-patch equations\n // and extracted scalar FAST are compiled unchanged from separately pinned files.\n #include \"common.h\"\n+#include \"model_store.hpp\"\n #include <basalt/optical_flow/frame_to_frame_optical_flow.h>\n #include <tbb/global_control.h>\n #include <array>\n@@ -39,11 +40,11 @@\n  auto header=Json::parse(reinterpret_cast<const char*>(p),reinterpret_cast<const char*>(p)+n);require(header.is_object(),\"command-object\");auto action=text(header.at(\"action\"));Json result;\n  if(action==\"create\"){\n   require(!created&&header.size()==1,\"fresh-module-world-required\");created=true;\n-  auto calib=loadCalibration(\"/run/calibration.json\",true);width=calib.resolution[0].x();height=calib.resolution[0].y();require(width>=64&&width<=320&&height>=64&&height<=240&&width*height<=pixels.size(),\"bounded-declared-calibration-resolution\");\n-  basalt::VioConfig config;config.load(\"/run/config.json\");\n+  auto calib=loadCalibration(wb::models()->calibrationPath(),true);width=calib.resolution[0].x();height=calib.resolution[0].y();require(width>=64&&width<=320&&height>=64&&height<=240&&width*height<=pixels.size(),\"bounded-declared-calibration-resolution\");\n+  basalt::VioConfig config;config.load(wb::models()->configPath());\n   require(config.optical_flow_type==\"frame_to_frame\"&&config.optical_flow_pattern==51&&config.optical_flow_detection_grid_size==40&&config.optical_flow_levels==3&&config.optical_flow_skip_frames==1&&config.optical_flow_max_iterations==5&&config.optical_flow_max_recovered_dist2==.04f&&config.optical_flow_epipolar_error==.005f,\"original-frontend-configuration\");\n   output.set_capacity(1);flow=std::make_shared<Flow>(config,calib);flow->output_queue=&output;\n-  result={{\"status\",\"ready\"},{\"protocol\",\"walkthu-basalt-wasi-frontend-v1\"},{\"resolution\",{width,height}},{\"id_zero_preserved\",true},{\"native_acquisition_qualified\",false}};\n+  result={{\"status\",\"ready\"},{\"protocol\",\"walkthu-basalt-native-frontend-v1\"},{\"resolution\",{width,height}},{\"id_zero_preserved\",true},{\"native_acquisition_qualified\",false}};\n  }else{\n   require(created&&!closed&&bool(flow),\"fresh-module-reset-required\");\n   if(action==\"finish\"){require(header.size()==1,\"finish-cardinality\");flow.reset();closed=true;result={{\"status\",\"finished\"},{\"frames\",frames}};}\n"
+    }
+  ],
+  "math_modified": false,
+  "compiled": false
+}
