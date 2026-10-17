@@ -36,10 +36,23 @@ describe("explicit original Flow camera session with actual native controller/em
  it("does not mount Worker or camera until opt-in, and never requests camera before Start",async()=>{render(view());expect(screen.queryByTestId("real-worker-port-seam")).toBeNull();expect(host.permission).not.toHaveBeenCalled();fireEvent.click(screen.getByRole("checkbox"));expect(await screen.findByRole("button",{name:"Start camera"})).toBeTruthy();expect(host.permission).not.toHaveBeenCalled();expect(screen.queryByTestId("native-camera")).toBeNull();});
  it("StrictMode effect replay preserves the replacement session and actual frame ACK",async()=>{const events=vi.fn();render(React.createElement(React.StrictMode,null,view(events)));await open();await send();await waitFor(()=>expect(host.frameAck).toHaveBeenCalledOnce());expect(events.mock.calls.some(call=>call[0].kind==="provider-pose"&&call[0].pose.tracking!=="lost")).toBe(true);expect(screen.getByTestId("native-camera")).toBeTruthy();});
  it("generic StrictMode pre-acquisition cleanup cannot latch an abandoned source owner",async()=>{
-  host.emit=false;
-  render(React.createElement(React.StrictMode,null,React.createElement(OriginalFlowIndoorSession,{variant:"generic321a",ownerScope:"generic-strict-owned",onEvent:vi.fn(),onClose:vi.fn()})));
-  await open();await send();await waitFor(()=>expect(host.frameAck).toHaveBeenCalledOnce());
-  expect(host.admit).toHaveBeenCalledOnce();expect(host.frame).toHaveBeenCalledOnce();expect(host.close).not.toHaveBeenCalled();
+  const {authoredSoftwareContext}=await import("../../../../../experiments/basalt-generic-native-worker/software-context-fixture.mjs");
+  const {SOFTWARE_ARTIFACT}=await import("../../../../../experiments/basalt-generic-native-worker/software-artifact.mjs");
+  const events=vi.fn(),closes:{phase:string;permissions:number;admissions:number;frames:number}[]=[];let phase="before-opt-in";
+  host.close.mockImplementation(async()=>{closes.push({phase,permissions:host.permission.mock.calls.length,admissions:host.admit.mock.calls.length,frames:host.frame.mock.calls.length});return{disposed:true,nativeQualified:false};});
+  host.frame.mockImplementationOnce(async(f:NativeCaptureFrame)=>{const p=candidate(f),c={...p.c,artifactSha256:SOFTWARE_ARTIFACT.moduleSha256},context=authoredSoftwareContext({scope:{source_clock:c.sourceClock,clock_epoch:c.clockEpoch,frame_epoch:c.frameEpoch}});
+   host.options?.onCandidate?.(c,{...p.s,genericSoftwareContext:context} as unknown as OriginalFlowSourceEvidence);return{state:"observed",featureCount:512,reason:"authored-current-strictmode-frame"};});
+  render(React.createElement(React.StrictMode,null,React.createElement(OriginalFlowIndoorSession,{variant:"generic321a",ownerScope:"generic-strict-owned",onEvent:events,onClose:vi.fn()})));
+  phase="mounting-before-acquisition";fireEvent.click(screen.getByRole("checkbox"));const start=await screen.findByRole("button",{name:"Start camera"});
+  expect(closes).toEqual([{phase:"mounting-before-acquisition",permissions:0,admissions:0,frames:0}]);
+  const abandonedCloseCount=host.close.mock.calls.length;
+  phase="acquiring-current-owner";fireEvent.click(start);await screen.findByTestId("native-camera");
+  phase="processing-current-owner";await send();await waitFor(()=>expect(host.frameAck).toHaveBeenCalledOnce());
+  expect(host.permission).toHaveBeenCalledOnce();expect(host.admit).toHaveBeenCalledOnce();expect(host.frame).toHaveBeenCalledOnce();
+  expect(host.close).toHaveBeenCalledTimes(abandonedCloseCount);
+  const current=events.mock.calls.filter(call=>call[0].kind==="provider-pose"&&call[0].pose.tracking!=="lost");
+  expect(current).toHaveLength(1);expect(current[0][1].sourceInput.captureId).toBe(frame().token);
+  expect(events.mock.calls.at(-1)?.[0].pose.tracking).not.toBe("lost");
   expect(screen.getByTestId("native-camera")).toBeTruthy();
  });
  it("keeps missing new assets unavailable without opening the native camera or old backend",()=>{host.available=false;render(view());fireEvent.click(screen.getByRole("checkbox"));expect(screen.getByText("Experimental camera tracking unavailable in this build.")).toBeTruthy();expect(screen.queryByRole("button",{name:"Start camera"})).toBeNull();expect(host.permission).not.toHaveBeenCalled();});
