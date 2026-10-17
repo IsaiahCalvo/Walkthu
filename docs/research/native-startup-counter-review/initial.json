@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-native-startup-counter-initial-source-review/v1",
+  "status": "initial-source-contract-review-awaiting-implementation-freeze",
+  "original_source_commit": "c93d3731a84f6495077c5c743a1c86f9b35021df",
+  "selected_files": {
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": {
+      "git_blob": "d71045d1168987042fffa394d7cfcdf7ec6d1b4f",
+      "sha256": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967",
+      "bytes": 40149
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "git_blob": "b1cdc67f2abc5d62a9c2c582920276c9754cd59f",
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4",
+      "bytes": 11348
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "git_blob": "ef57334cf0aaa35152598ad8b102c3859929e0fc",
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850",
+      "bytes": 54616
+    },
+    "experiments/basalt-generic-native-worker/controller.mjs": {
+      "git_blob": "65cf7664ec2ecbb2ee0df9780c937cc700a182c5",
+      "sha256": "3542772b9947536cc232a72e7fbd0c332964b0d1acc5c4af376368027e4ea354",
+      "bytes": 11441
+    },
+    "experiments/basalt-generic-native-worker/input.mjs": {
+      "git_blob": "8a02bfa006170036baf55fad6887b4113f5444ca",
+      "sha256": "0be8d8092ab320eb17638ba2d6b821c79d0fb38876c1ef36d3b2863d9ee7c532",
+      "bytes": 7377
+    },
+    "experiments/basalt-generic-native-worker/imu.mjs": {
+      "git_blob": "1f2036c35ded459f82cd596991cf00c2505951d2",
+      "sha256": "9f7539afd42e4585dca9b68b2caa0f118d87ddbdafc12070b3d013ce800f90c0",
+      "bytes": 7543
+    },
+    "experiments/basalt-generic-native-worker/pipeline.mjs": {
+      "git_blob": "0bf43c5bc01249402b30038f4f5ddb3c92c798b5",
+      "sha256": "b55fab7edef80e1f69dc2fb076625d7537c19e15aacb4bd740ca98b9b22046f1",
+      "bytes": 12202
+    }
+  },
+  "producer_findings": [
+    "Sensor callbacks for all selected kinds share session.worker; global observation ordinal also covers camera/auxiliary metadata and need not be consecutive for IMU",
+    "Failed imuAck.claim increments its dropped counter, adds the entire current imuBatch length to imuDropped, clears the batch and returns before publishing",
+    "Subsequent published payload copies immutable samples and the then-current exact counters; this cannot prove absence of later asynchronous drops before observation",
+    "increment/addCount saturate at Long.MAX_VALUE; a nonzero baseline must reject saturation to prevent invisible later loss"
+  ],
+  "required_contract": [
+    "Nonzero baseline only from latest explicit valid RN startup-unadmitted witness in the same full owned profile/session/registration",
+    "First retained batch fully validated independently and both counters exactly equal that witness; no packet/counter/raw timestamp rewrite",
+    "Invalid/unknown/rollback/scope-mismatched startup evidence must make witness unknown, not preserve a stale prior good witness",
+    "Input, RN mirror and Worker agree on immutable witness before any backend frame; one-way startup lifetime with no postadmission replacement",
+    "All later counter changes/rollbacks/unknowns, source scope changes, internal >20ms gaps and malformed samples reject; global ordinals strictly increase without consecutive assumption",
+    "Witness provenance is RN-observed software admission, never native-losslessness or physical attestation"
+  ],
+  "concrete_findings": [
+    {
+      "id": "saturated-startup-baseline",
+      "source": "CaptureContracts.kt increment/addCount",
+      "counterexample": "At9223372036854775807 a later native drop leaves the value unchanged; equality alone cannot detect it",
+      "owner_notified": true,
+      "fix_status": "Mono acknowledged and implementing saturation rejection"
+    }
+  ],
+  "limits": [
+    "No implementation ACK until frozen delta reviewed",
+    "No tests/imports/runtime/trace coordinates/GT read",
+    "No app/native/runtime source edited by reviewer"
+  ]
+}
