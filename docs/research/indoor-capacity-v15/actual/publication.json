@@ -1,0 +1,32 @@
+{
+  "actual_root_receipt_sha256": "c213611e62369b5dd7cdd5e078e3ad6a79836bf0e27afb6faa4576b1f79fd04d",
+  "artifacts": [
+    {
+      "bytes": 3362,
+      "path": "docs/research/indoor-capacity-v15/actual/README.md",
+      "sha256": "6be0e91b6712734e0f31863d7cb621493518e8506172b9f392fcde464d8d8225"
+    },
+    {
+      "bytes": 58672,
+      "path": "docs/research/indoor-capacity-v15/actual/receipt-copy.json",
+      "sha256": "c213611e62369b5dd7cdd5e078e3ad6a79836bf0e27afb6faa4576b1f79fd04d"
+    },
+    {
+      "bytes": 2049,
+      "path": "docs/research/indoor-capacity-v15/actual/reconciliation.json",
+      "sha256": "cbd5a60821c191f0f27784fd6419ab24175f70c495f74f1a27b7f155f9206cb6"
+    },
+    {
+      "bytes": 684,
+      "path": "docs/research/indoor-capacity-v15/actual/resource-observations.json",
+      "sha256": "5b9b443ef27a362f5fd4f562b1edede05095f0d3aaddefe025672b2f9aaccabe"
+    },
+    {
+      "bytes": 1528,
+      "path": "docs/research/indoor-capacity-v15/actual/terminal-observation.json",
+      "sha256": "c175de89e018deb7d6e6cdc794e7858a52e203619adaa0372baadda7c7c37cf9"
+    }
+  ],
+  "excludes_self": true,
+  "schema": "walkthu-capacity-v15-actual-supplemental-publication-v1"
+}

@@ -1,0 +1,46 @@
+{
+  "CPU_affinity": [
+    3
+  ],
+  "GNU_timeout_monitor_cap_s": 240,
+  "GNU_timeout_monitor_signal": "INT",
+  "actual_tool_exit": 0,
+  "exact_whole_outer_elapsed_s_not_retained": null,
+  "executor_elapsed_s": 10.397226785018574,
+  "executor_elapsed_s_scope": "after repeated initial fresh admission through removal/postchecks, excludes initial preflight and own final receipt/exit completion",
+  "fallback_kill_delay_s": 10,
+  "origin": "JSON terminal captured from exec/write_stdin transcript; reserialized without semantic changes",
+  "session_id": 36233,
+  "terminal": {
+    "entries": [
+      {
+        "actual_exit": 0,
+        "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+        "status": "removed-normally-ref-retained"
+      },
+      {
+        "actual_exit": 0,
+        "path": "/workspace/scratch/indoor-overlay-diagnosis",
+        "status": "removed-normally-ref-retained"
+      },
+      {
+        "actual_exit": 0,
+        "path": "/workspace/scratch/indoor-solver-health-score",
+        "status": "removed-normally-ref-retained"
+      }
+    ],
+    "final_owned": [],
+    "receipt": "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-v15/three-normal-retirement-actual.json",
+    "sha256": "c213611e62369b5dd7cdd5e078e3ad6a79836bf0e27afb6faa4576b1f79fd04d",
+    "spaces_after": {
+      "/tmp": 564224000,
+      "/workspace": 928731136
+    },
+    "spaces_before": {
+      "/tmp": 564224000,
+      "/workspace": 328253440
+    },
+    "status": "completed"
+  },
+  "timeout_fired": false
+}

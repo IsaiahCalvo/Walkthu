@@ -1,0 +1,28 @@
+{
+  "OS_reservation_claimed": false,
+  "latency_or_isolated_reclaim_claimed": false,
+  "observation_kind": "point samples, not continuous watch or measured peak",
+  "oom_delta": 0,
+  "oom_kill_delta": 0,
+  "postterminal": {
+    "anon_shmem_kernel_bytes": 11187249152,
+    "oom": 0,
+    "oom_kill": 0,
+    "spaces": {
+      "/tmp": 564191232,
+      "/workspace": 928260096
+    }
+  },
+  "prelaunch": {
+    "anon_shmem_kernel_bytes": 10909577216,
+    "declared_metadata_forecast_bytes": 268435456,
+    "forecast_total_bytes": 11178012672,
+    "guard_bytes": 16106127360,
+    "oom": 0,
+    "oom_kill": 0,
+    "spaces": {
+      "/tmp": 564224000,
+      "/workspace": 328269824
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "actual_receipt_sha256": "c213611e62369b5dd7cdd5e078e3ad6a79836bf0e27afb6faa4576b1f79fd04d",
+  "aliases_equal_before_after": true,
+  "approved_only_exact_three": true,
+  "entries": [
+    {
+      "absent": true,
+      "actual_ref_head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "expected_head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "git_worktree_registry_absent": true,
+      "normal_git_exit": 0,
+      "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+      "retained_ref": "refs/heads/research/go-camera-clock-contract",
+      "tree_object_retained": true
+    },
+    {
+      "absent": true,
+      "actual_ref_head": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+      "expected_head": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+      "git_worktree_registry_absent": true,
+      "normal_git_exit": 0,
+      "path": "/workspace/scratch/indoor-overlay-diagnosis",
+      "retained_ref": "refs/heads/docs/overlay-failure-diagnosis",
+      "tree_object_retained": true
+    },
+    {
+      "absent": true,
+      "actual_ref_head": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+      "expected_head": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+      "git_worktree_registry_absent": true,
+      "normal_git_exit": 0,
+      "path": "/workspace/scratch/indoor-solver-health-score",
+      "retained_ref": "refs/heads/experiments/basalt-solver-health-score",
+      "tree_object_retained": true
+    }
+  ],
+  "initial_candidate_duplicate_hash_checks": 1696,
+  "known_unreadable_UID0_scopes_not_proven_clear": [
+    221,
+    274
+  ],
+  "no_further_removals_authorized_or_planned": true,
+  "observed_overlay_delta_bytes": 600477696,
+  "observed_tmp_delta_bytes": 0,
+  "owned_after_final_reap": [],
+  "protected_aliases_count": 88,
+  "protected_root_original_hash_count": 685,
+  "protected_root_posthash_equal": true,
+  "published_root_approval_commit": "e2f20137",
+  "schema": "walkthu-capacity-v15-actual-reconciliation-v1",
+  "shared_writers_prevent_exact_isolated_attribution": true,
+  "verified_subreaper_before_git": true
+}
