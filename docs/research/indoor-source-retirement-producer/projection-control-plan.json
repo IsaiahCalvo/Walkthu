@@ -21,8 +21,8 @@
       "sha256": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756"
     },
     "test_projection.py": {
-      "bytes": 6034,
-      "sha256": "ac7be2cba53a88cfd215a35b3643a960779cbaa48ab36d7e2b7ae15fb5e6b32a"
+      "bytes": 6070,
+      "sha256": "65fe921884f4ebc7dc24209dd498f2fffb093cc07654e8f620b6ce7f933c5a1b"
     }
   },
   "status": "UNRELEASED-source-only-six-fixtures-not-executed"

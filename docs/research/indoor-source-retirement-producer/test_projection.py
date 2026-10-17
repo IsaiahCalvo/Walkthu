@@ -17,7 +17,7 @@ class Controls(unittest.TestCase):
         m = manifest or self.manifest; sha = p.digest(json.dumps(m,sort_keys=True,separators=(',',':')).encode())
         return p.project(m, sha, self.base/'stage', 1, guard, hook)
     def test_exact_restore_preserves_index_ref_adjacent_ignored_and_alias(self):
-        exclude=self.root/'.git/info/exclude';exclude.write_text('node_modules/\ndeps\n')
+        exclude=self.root/'.git/info/exclude';exclude.parent.mkdir(exist_ok=True);exclude.write_text('node_modules/\ndeps\n')
         ignored = self.root/'node_modules'; ignored.mkdir(); sentinel=ignored/'sentinel.bin'; sentinel.write_bytes(b'protected\x00bytes')
         target = self.base/'external'; target.mkdir(); other=target/'keep';other.write_bytes(b'outside');alias=self.root/'deps';alias.symlink_to(target, target_is_directory=True)
         before = {str(x):p.stamp(x.lstat()) for x in (ignored,sentinel,target,other,alias,exclude)}; state=p.git_state(self.root); content=self.file.read_bytes()
