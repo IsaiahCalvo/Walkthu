@@ -1,0 +1,10 @@
+{
+  "provenance": "Agent serialization of actual exec session53690 final stdout and actual tool exit, not runner-produced or byte-exact stdout",
+  "actual_exit_code": 1,
+  "receipt_sha256": "c3f3f8a74bbc858a221e7ff52b8ed9ce361d6ed5a84794818805b005eb5788d8",
+  "terminal_status": "failed",
+  "terminal_post_publication_s_lower_bound": 30.780200106994016,
+  "terminal_cumulative_post_publication_s_lower_bound": 30.78020167199429,
+  "shell_outer_wall_s_rounded": 30.889,
+  "conservative_charged_wall_s": 30.89
+}
