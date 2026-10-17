@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-ordinary-worktree-retirement-actual/v1",
+  "status": "completed",
+  "method": "ordinary git worktree remove only; no force, branch deletion, data/cache removal or alias relocation",
+  "coordination": "Mono, JS, Activity, Dense and Tracking confirmed no current/planned references; root reviewed retained integration and exact refs",
+  "infrastructure_reference_limit": "Unreadable UID0 infrastructure references remain unknown; no global no-FD claim. No active agent uses these completed trees.",
+  "before_overlay_free": 138641408,
+  "trees": [
+    {
+      "path": "/workspace/scratch/viewer-session-hydration",
+      "head": "3d8ed91182b53d61dc47372e9c699c4f833c8415",
+      "branch": "refs/heads/fix/viewer-session-hydration",
+      "exit": 0,
+      "wall_s": 0.3440843069984112,
+      "stdout": "",
+      "stderr": "",
+      "branch_ref_preserved": true,
+      "worktree_path_absent": true
+    },
+    {
+      "path": "/workspace/scratch/page-link-accessible-descriptions",
+      "head": "8d0185e3510615598e737298a4469bf20090dee9",
+      "branch": "refs/heads/feature/page-link-accessible-descriptions",
+      "exit": 0,
+      "wall_s": 0.1990615609975066,
+      "stdout": "",
+      "stderr": "",
+      "branch_ref_preserved": true,
+      "worktree_path_absent": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-device-api",
+      "head": "70199545b4947bd8fbeebef6223e6e4fa3acce68",
+      "branch": "refs/heads/research/device-api-contract",
+      "exit": 0,
+      "wall_s": 0.15638410500832833,
+      "stdout": "",
+      "stderr": "",
+      "branch_ref_preserved": true,
+      "worktree_path_absent": true
+    }
+  ],
+  "after_overlay_free": 216969216,
+  "observed_free_delta": 78327808
+}
