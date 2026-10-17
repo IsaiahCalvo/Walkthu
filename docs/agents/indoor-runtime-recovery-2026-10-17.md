@@ -42,6 +42,13 @@ claim that replenishment alone fixes it or resurrect retired feature IDs.
 
 ## Recovery boundary
 
+**Recovered afterward:** the new runtime preserved the old workspace and Git
+objects. Root integrated the pending detailed results and pushed69f345d7;
+no raw source data was published. See the newer continuation checkpoint for
+subsequent implementations and actual checks. The transition facts below remain
+historical and do not describe an ongoing loss of the workspace.
+
+
 The selected cloud runtime entered pending/offline state before these new local
 commits were pushed. Last verified old remote head was25d923d9; local integrated
 head wasba12f2fa, with the replay and mobile detailed evidence included locally.

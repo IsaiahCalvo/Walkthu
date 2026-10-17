@@ -13,7 +13,66 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 08:55 UTC
+## Current execution checkpoint — 2026-10-17 21:55 UTC
+
+Goal ACTIVE/UNFINISHED. The managed runtime restarted; all old workspace Git
+objects and private external evidence were recovered. Pending mobile/replay
+commits were integrated and pushed through69f345d7, not lost. The newer recovery
+checkpoint is [here](indoor-runtime-recovery-2026-10-17.md); it records the earlier
+transition and must be read with this newer checkpoint. No hourly reminder,
+owner walk or protected source/cache/artifact deletion occurred. New runtime has
+~9GiB free on /tmp but only~570MiB workspace; fresh isolated checks now use /tmp,
+with current resource admission rather than stale old-memory assumptions.
+
+Actual streaming320 SAME905 completed:601 nominal +fresh301+empty1/frozen2,
+Bash114.78s/tool0, all1067 pins held. Exact old185 and fresh301 causal equality.
+Nominal one provisional seed at198 (anchor193,38landmarks), then sticky loss
+from199; ZERO tracked positions. Proof3ebf0bf9 (original6a665523). Actual FIRST201
+frontend diagnostic now reproduces every baseline DTO/pixel header exactly,
+Bash11.56s/tool0/all554 pins held, proofe8672b10 (originalf60911ad). Exact199
+cause: previous39, forwardAccepted39, retained18, ratio18/39<.5; the unchanged
+frontend clears continuity before PnP, while map still38. Backward-status versus
+border/error contribution remains UNKNOWN. No guessed clock or current pose.
+
+New opt-in future-only ContinuousVisualFeatureTracker is integrated966593c4;
+7 authored controls pass2.47s, current outputs/thresholds/initial seed unchanged.
+New same-start real comparison is being prepared; no public-data improvement
+claim yet. Descriptor mutual matcher9f5fc4da has19 actual Node controls passing,
+including ties,0/0, reverse ambiguity and permutation; it produces candidates
+only, not relocalized pose. Licensed extractor work is separate and unqualified.
+
+Mobile consumer925a146b uses one real live tracker/plan owner. An independent
+last-lookup mutation finding produced genuine RED48/49, then identical49/49
+GREEN16.36s after removing an unvalidated callback; exact sources/evidence are
+in docs/research/indoor-live-gauge-evidence/. Source/producer/physical unknowns
+remain explicit. No actual capture mount, real transport or phone qualification
+is claimed. Root camera handoff69f345d7 qualifies40 actual pipeline/lifecycle
+controls1.58s: source attaches before reads, internal failure withdraws before
+tracker/GL teardown, rejected async cleanup is consumed. Original8 evidence and
+later audit fixes remain distinct. No React/native-camera execution claim.
+
+Compatibility fix and complete mock reasons are integrated; actual focused15,
+lint and full mobile types passed120.29s on isolated source. Full app verification
+is still required. A new isolated complete verify:lint preparation is active on
+source925a146b; it preserves actual package/dependency versions and main outputs.
+
+Actual-viewer browser setup is advancing in separate /tmp checkouts. Failed
+attempts are preserved: v3 owner import omitted __file__ before launch; v4 omitted
+mobile witness source and reached an explicit V8 cap; v5 rendered the real host
+but webpack's eval-hoisted pdfjs exports crashed before interactions. No browser
+assertions passed in these attempts. The confirmed webpack-only wrapper issue
+is being addressed by the app's actual default Turbopack with complete local
+copied dependencies, not by replacing PDF/app code or weakening assertions.
+Fresh plan/GO and actual real-viewer outcomes remain required. Fonts may download
+freely through the normal proxy; no billed service or customer content.
+
+Next: real same-start continuous-frontend comparison, actual Turbopack viewer
+interaction checks, full app gate, then owner-bound actual capture/viewer gauge
+integration and carry/recovery qualification. User fixes/pages/annotations stay
+separate from physical state; camera gauge is not metres/up/walking heading.
+Stable phone lab, QR, inbox and production remain unchanged.
+
+## Previous execution checkpoint — 2026-10-17 08:55 UTC
 
 Goal ACTIVE/UNFINISHED. Real streaming320 SAME185 ACTUALLY completed/tool0/full
 Bash33.71s/outer34.680653s, all515 sources held, known outer/group/inner ownership
