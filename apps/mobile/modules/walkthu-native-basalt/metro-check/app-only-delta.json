@@ -1,0 +1,571 @@
+{
+  "base_plan_sha256": "cfc935fe7e1076eda1d84058f0082c21dc5b3bb30ab0a4f14761e671c6fda6f3",
+  "new_plan_sha256": "38505ddf66266d02a5991867671f67ef02d0e0036c3738a0dd925b187ac88793",
+  "operations": [
+    {
+      "op": "add",
+      "path": [
+        "base_plan_sha256"
+      ],
+      "value": "cfc935fe7e1076eda1d84058f0082c21dc5b3bb30ab0a4f14761e671c6fda6f3"
+    },
+    {
+      "op": "add",
+      "path": [
+        "commands_scope"
+      ],
+      "value": "Only still-unexecuted current module ES2022,54-file production lint,actual production Metro and full mobile types; no authored control rerun or native/model/GT execution."
+    },
+    {
+      "op": "add",
+      "path": [
+        "completion_observed_git_head"
+      ],
+      "value": "38cbddfaf3c2a7067468aa1363537ab110771ba5"
+    },
+    {
+      "op": "add",
+      "path": [
+        "completion_scope"
+      ],
+      "value": "Unchanged production app/native source and unchanged declared heap/resource caps. Separately declared300s ordinary fullmobile verification cap; no TS source fix claimed. Original100s failure remains failed. No app900RPC/5sinit/quality/queue/default change."
+    },
+    {
+      "op": "add",
+      "path": [
+        "failure_policy"
+      ],
+      "value": "Normal nonzero/ordinary per-child cap failures remain failed but independent verification continues only after actual child exit/reap, fresh group/owner absence, full source re-verification and resource guards. Any source/resource/lifecycle/whole error aborts. Any failed child makes overall FAILED. Supervisor controls must pass before actual app checks."
+    },
+    {
+      "op": "add",
+      "path": [
+        "prior_failed_full_mobile_cap_s"
+      ],
+      "value": 100
+    },
+    {
+      "op": "add",
+      "path": [
+        "prior_failed_outer_duration_s"
+      ],
+      "value": 209.02739048897638
+    },
+    {
+      "op": "add",
+      "path": [
+        "supervisor_qualification"
+      ],
+      "value": {
+        "cases": [
+          {
+            "actual_exit_codes": [
+              3,
+              0
+            ],
+            "control": "normal-failure",
+            "expected_supervisor_status": "failed",
+            "receipt": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/receipt.json",
+            "receipt_sha256": "a46442ee80d1e63f2170a9c6363e96c20af04ab18146135d0f683b622d4ddec4",
+            "source_final_held": true
+          },
+          {
+            "actual_exit_codes": [
+              -15,
+              0
+            ],
+            "actual_supervisor_exit": 1,
+            "control": "timeout",
+            "group_absence": {
+              "451470": true,
+              "451471": true
+            },
+            "phases": 2,
+            "receipt": "/workspace/scratch/native-basalt-current-app-closure-external/df8d2fbc-5e8e-4af1-a269-24734046a9b7/receipt.json",
+            "receipt_sha256": "8bcfd89d9814a0afad0f1dc3e244b196d86e0686050018bec038b6b35f208003",
+            "remaining_owned": [],
+            "source_final_held": true,
+            "status": "passed"
+          },
+          {
+            "actual_exit_codes": [
+              3
+            ],
+            "actual_supervisor_exit": 1,
+            "control": "source-fatal",
+            "group_absence": {
+              "451473": true
+            },
+            "phases": 1,
+            "receipt": "/workspace/scratch/native-basalt-current-app-closure-external/9332ea2f-672f-4ab2-9a2c-f0e5aa1e2593/receipt.json",
+            "receipt_sha256": "1937dd229e3f97d8be77df676945688cdcd1d44d02d6ffbf9af5cb563eb5c860",
+            "remaining_owned": [],
+            "source_final_held": false,
+            "status": "passed"
+          }
+        ],
+        "remaining_control_stage_actual_exit_code": 0,
+        "remaining_control_stage_outer_elapsed_s": 36.723888691019965,
+        "scope": "Three distinct actual process controls, not repeated; different explicit orchestration budgets preserved. App/type/lint/Metro remain unexecuted. Original209.027s and113.968s attempts remain FAILED.",
+        "source_sha256": "6fa5484a42528293794567a3e8046d0d9d84ecdc5e9e081cc744d75c9b16ec41"
+      }
+    },
+    {
+      "old": [
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=1024",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+          ],
+          "cap_s": 100,
+          "label": "actual-ROOT-full-mobile-types"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+          ],
+          "cap_s": 80,
+          "label": "actual-ROOT-current-module-es2022"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+            "{OUT}"
+          ],
+          "cap_s": 90,
+          "label": "actual-ROOT-scoped-production-lint"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=512",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "{OUT}"
+          ],
+          "cap_s": 240,
+          "label": "actual-ROOT-android-selector-metro"
+        }
+      ],
+      "op": "replace",
+      "path": [
+        "commands"
+      ],
+      "value": [
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+          ],
+          "cap_s": 80,
+          "label": "actual-ROOT-current-module-es2022"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+            "{OUT}"
+          ],
+          "cap_s": 90,
+          "label": "actual-ROOT-scoped-production-lint"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=512",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "{OUT}"
+          ],
+          "cap_s": 240,
+          "label": "actual-ROOT-android-selector-metro"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=1024",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+          ],
+          "cap_s": 300,
+          "label": "actual-ROOT-full-mobile-types"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": [
+        "counts",
+        "reused_actual_supervisor_cases"
+      ],
+      "value": 3
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-remaining-controls.py"
+      ],
+      "value": {
+        "bytes": 3650,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-remaining-controls.py",
+        "sha256": "a00f4edf9470365d4ede69afd49791bcc702a1a63d82ab28117328dfc1f89dfc"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py"
+      ],
+      "value": {
+        "bytes": 12046,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py",
+        "sha256": "6fa5484a42528293794567a3e8046d0d9d84ecdc5e9e081cc744d75c9b16ec41"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-controls.py"
+      ],
+      "value": {
+        "bytes": 3494,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-controls.py",
+        "sha256": "86e100b41d7dbe0a769f2d0d52acdde2bef7a76fd9d54e21fc4e5d4b319821ad"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-derivation.json"
+      ],
+      "value": {
+        "bytes": 5478,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-derivation.json",
+        "sha256": "3c23d6f51aff45b50b10e11c5bcc2f763ede6268bc3d441eea826b60a6c37c46"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/derive-completion.py"
+      ],
+      "value": {
+        "bytes": 1981,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/derive-completion.py",
+        "sha256": "ae163e307fdeac836fc0675d6957c2f9fa9393cb567681b428abe49f4db1c301"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-app-only.py"
+      ],
+      "value": {
+        "bytes": 6808,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-app-only.py",
+        "sha256": "59130499c09b58b4e07708cf80fa2b53dc259942bfb08cf0aab6ff9a3cce5199"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-completion.py"
+      ],
+      "value": {
+        "bytes": 6090,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-completion.py",
+        "sha256": "2241ac2724e69993959f2b96d4d7502f73270b561e995a186038f9e01cd38225"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-remaining-controls.py"
+      ],
+      "value": {
+        "bytes": 3742,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-remaining-controls.py",
+        "sha256": "6c4ca1f56db7633d9a9e73c9a0459c8107974a7e297b5c70dc4576b3e959777d"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/remaining-controls-derivation.json"
+      ],
+      "value": {
+        "bytes": 1507,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/remaining-controls-derivation.json",
+        "sha256": "6d48a41cf1581df433d3685fee6af6065c2987f95ec477365c99820f42edc29d"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/remaining-controls-plan.json"
+      ],
+      "value": {
+        "bytes": 6375,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/remaining-controls-plan.json",
+        "sha256": "cb3c5b156cccaefc805875973a9b2e2b5530c3b73312df51cfb7963697503298"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/source-plan.json"
+      ],
+      "value": {
+        "bytes": 9029565,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/source-plan.json",
+        "sha256": "cfc935fe7e1076eda1d84058f0082c21dc5b3bb30ab0a4f14761e671c6fda6f3"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-owner-callers/535adcde-5565-4981-91bd-9cf469771405/caller-result.json"
+      ],
+      "value": {
+        "bytes": 418,
+        "realpath": "/tmp/walkthu-native-basalt-owner-callers/535adcde-5565-4981-91bd-9cf469771405/caller-result.json",
+        "sha256": "b0f8260efabb707816e42287e042d3927f3fd38a90013a878ddcb979d044ed7b"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-owner-callers/535adcde-5565-4981-91bd-9cf469771405/outer.time"
+      ],
+      "value": {
+        "bytes": 33,
+        "realpath": "/tmp/walkthu-native-basalt-owner-callers/535adcde-5565-4981-91bd-9cf469771405/outer.time",
+        "sha256": "ada5d504984bd8d6dc691e275332423c5dd768e200af88ac5cc58c93b60541b8"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-owner-callers/c60f0ee2-2b0c-4764-bea7-f7ade5d12d48/caller-result.json"
+      ],
+      "value": {
+        "bytes": 417,
+        "realpath": "/tmp/walkthu-native-basalt-owner-callers/c60f0ee2-2b0c-4764-bea7-f7ade5d12d48/caller-result.json",
+        "sha256": "0fa7c26b1b1aa17534d6f4e44d9539191f74c9306c2b0dac76d4835410a41eeb"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-owner-callers/c60f0ee2-2b0c-4764-bea7-f7ade5d12d48/outer.time"
+      ],
+      "value": {
+        "bytes": 32,
+        "realpath": "/tmp/walkthu-native-basalt-owner-callers/c60f0ee2-2b0c-4764-bea7-f7ade5d12d48/outer.time",
+        "sha256": "94760ec651fa3f18797609cea94d353ddf6875ec075c1d45d02a2a6bd425be9f"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 422,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/post-write-observation.json",
+        "sha256": "8d9cad3ccb4644417a6c4cddca61b57d6f815319b6b7a2d152f19ce30a7b8312"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/receipt.json"
+      ],
+      "value": {
+        "bytes": 2922,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/receipt.json",
+        "sha256": "a46442ee80d1e63f2170a9c6363e96c20af04ab18146135d0f683b622d4ddec4"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/81d1d6ce-c064-4aec-a729-291c8c4bf492/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 400,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/81d1d6ce-c064-4aec-a729-291c8c4bf492/post-write-observation.json",
+        "sha256": "c02a0ccc386b54fac49f7415f35219d616a4763c1eb847304f3e7733e77fd79e"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/81d1d6ce-c064-4aec-a729-291c8c4bf492/receipt.json"
+      ],
+      "value": {
+        "bytes": 1959,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/81d1d6ce-c064-4aec-a729-291c8c4bf492/receipt.json",
+        "sha256": "cee4ccbe2af660f093ffb796ff5c31a83f6420c84830f9d9447a2e9913ad1a09"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/85796cff-6014-4f41-b051-cbb15b999506/actual-remaining-supervisor-controls2.stdout"
+      ],
+      "value": {
+        "bytes": 1095,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/85796cff-6014-4f41-b051-cbb15b999506/actual-remaining-supervisor-controls2.stdout",
+        "sha256": "45095bfd49e7af59a9ae247c12fb01c8939cb9714db391532d4ce8c3ad956408"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/85796cff-6014-4f41-b051-cbb15b999506/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 400,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/85796cff-6014-4f41-b051-cbb15b999506/post-write-observation.json",
+        "sha256": "c00109e256994c3068ee7b589a5f67daa9703e0c428a180eea6fdc6f676a1120"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/85796cff-6014-4f41-b051-cbb15b999506/receipt.json"
+      ],
+      "value": {
+        "bytes": 1985,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/85796cff-6014-4f41-b051-cbb15b999506/receipt.json",
+        "sha256": "d2a33d8080a265be714f318e18b1f6dc4d6e1cf84d65f5ad869fe8fd3770ac71"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/9332ea2f-672f-4ab2-9a2c-f0e5aa1e2593/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 399,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/9332ea2f-672f-4ab2-9a2c-f0e5aa1e2593/post-write-observation.json",
+        "sha256": "b70863905f5b9cbc66550c7494e24e4bdb65311e11e9af5554aa23c38546e0be"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/9332ea2f-672f-4ab2-9a2c-f0e5aa1e2593/receipt.json"
+      ],
+      "value": {
+        "bytes": 2271,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/9332ea2f-672f-4ab2-9a2c-f0e5aa1e2593/receipt.json",
+        "sha256": "1937dd229e3f97d8be77df676945688cdcd1d44d02d6ffbf9af5cb563eb5c860"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/df8d2fbc-5e8e-4af1-a269-24734046a9b7/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 422,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/df8d2fbc-5e8e-4af1-a269-24734046a9b7/post-write-observation.json",
+        "sha256": "58f99b4a9a7617a8fd025e032b386fd010926009cc22b6a994f219bd95ab0f82"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/df8d2fbc-5e8e-4af1-a269-24734046a9b7/receipt.json"
+      ],
+      "value": {
+        "bytes": 2929,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/df8d2fbc-5e8e-4af1-a269-24734046a9b7/receipt.json",
+        "sha256": "8bcfd89d9814a0afad0f1dc3e244b196d86e0686050018bec038b6b35f208003"
+      }
+    },
+    {
+      "old": "Bash time -p; timeout --signal=TERM --kill-after=5s 595s",
+      "op": "replace",
+      "path": [
+        "outer"
+      ],
+      "value": "Bash time -p; timeout --signal=TERM --kill-after=5s 995s"
+    },
+    {
+      "old": "native-basalt-actual-current-app-closure-receipt/v3",
+      "op": "replace",
+      "path": [
+        "receipt_schema"
+      ],
+      "value": "native-basalt-qualified-current-app-completion-receipt/v1"
+    },
+    {
+      "old": "native-basalt-actual-current-app-closure-plan/v3",
+      "op": "replace",
+      "path": [
+        "schema"
+      ],
+      "value": "native-basalt-qualified-current-app-completion-plan/v1"
+    },
+    {
+      "old": 600,
+      "op": "replace",
+      "path": [
+        "whole_cap_s"
+      ],
+      "value": 1000
+    },
+    {
+      "old": 570,
+      "op": "replace",
+      "path": [
+        "work_cap_s"
+      ],
+      "value": 970
+    }
+  ],
+  "schema": "native-basalt-closure-plan-exact-json-delta/v1"
+}
