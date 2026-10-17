@@ -89,7 +89,12 @@ function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;on
       processAuxiliary(batch){const target=bind();if(!target.retired&&target.mounted&&state.current===target)target.auxiliary?.processAuxiliary(batch);},
       reset(){if(owner)void retire("original-flow-camera-stopped",false,owner);},
     }:undefined;
-    return{processor,sourceScope(scope:NativeAuxiliarySourceScope){const target=bind();if(target.mounted&&!target.retired&&state.current===target)target.auxiliary?.scope(scope);},diagnostics(value:IndoorCaptureDiagnostics){
+    return{processor,sourceScope(scope:NativeAuxiliarySourceScope){
+      // An unadmitted effect cleanup has no acquired source to bind. Inactive
+      // scope still withdraws an existing owner, without latching a replayed one.
+      const target=scope.active?bind():owner;
+      if(target?.mounted&&!target.retired&&state.current===target)target.auxiliary?.scope(scope);
+    },diagnostics(value:IndoorCaptureDiagnostics){
       const target=value.active||value.phase==="permission"?bind():owner??state.current;
       if(target.mounted&&!target.retired&&state.current===target)publishDiagnostics(target.workerStatus.capture(value));
     }};
