@@ -1,0 +1,131 @@
+{
+  "actual_module_executed": false,
+  "files": {
+    "experiments/ordinal-monocular-streaming-bootstrap/README.md": {
+      "bytes": 4966,
+      "sha256": "e02440de2edf5e75340fe2421196c5a1dadb611c25ece5af487efa931cc144fe"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs": {
+      "bytes": 11694,
+      "sha256": "59bab501dbd3c077cc4fafd659427fcd4e10fd6fa15234f7d194661031fab1e6"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/controls-plan.json": {
+      "bytes": 1021,
+      "sha256": "05be4eba3388cfc873e82bac91160922ad6f313a5a07b4daf1f0b4a17e4ef214"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs": {
+      "bytes": 710,
+      "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "bytes": 8789,
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/owner-port.json": {
+      "bytes": 4806,
+      "sha256": "6fa670216c081d12567d6b61da603a515a4a9e6e018d26d00c3d4820f3537abd"
+    },
+    "experiments/ordinal-monocular-vo-v2/README.md": {
+      "bytes": 1634,
+      "sha256": "9af561a8e5c3f6649f31b04b92bba2f1d6136d817528e081fdbf34eb125ac3e2"
+    },
+    "experiments/ordinal-monocular-vo-v2/derivation.json": {
+      "bytes": 6969,
+      "sha256": "1485562b50ccd5ce5fe3b80e34ace7eb5b36ea65a0012f7b53b14f8f06a9c9d0"
+    },
+    "experiments/ordinal-monocular-vo-v2/initializer.mjs": {
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "experiments/ordinal-monocular-vo-v2/initializer.test.mjs": {
+      "bytes": 5986,
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    "experiments/ordinal-monocular-vo-v2/linalg.mjs": {
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "experiments/ordinal-monocular-vo-v2/linalg.test.mjs": {
+      "bytes": 1613,
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    },
+    "experiments/ordinal-monocular-vo/LICENSE": {
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "experiments/ordinal-monocular-vo/README.md": {
+      "bytes": 8725,
+      "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b"
+    },
+    "experiments/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "experiments/ordinal-monocular-vo/contract.test.mjs": {
+      "bytes": 5138,
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    "experiments/ordinal-monocular-vo/controls-plan.json": {
+      "bytes": 1362,
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    "experiments/ordinal-monocular-vo/fixtures.mjs": {
+      "bytes": 2507,
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    "experiments/ordinal-monocular-vo/initializer.mjs": {
+      "bytes": 14781,
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    "experiments/ordinal-monocular-vo/initializer.test.mjs": {
+      "bytes": 5964,
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    "experiments/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "experiments/ordinal-monocular-vo/vendor/.gitattributes": {
+      "bytes": 123,
+      "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
+    },
+    "experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-vo/vendor/derivation.json": {
+      "bytes": 891,
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "experiments/ordinal-streaming-lineage/LICENSE": {
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "experiments/ordinal-streaming-lineage/README.md": {
+      "bytes": 3628,
+      "sha256": "8ca81e00ffc5564dac247ef1f357c88347e1363d306444a1b7c7a1e8442f5187"
+    },
+    "experiments/ordinal-streaming-lineage/lineage.mjs": {
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "experiments/ordinal-streaming-lineage/lineage.test.mjs": {
+      "bytes": 7555,
+      "sha256": "f0970ed019448c4d813ce70812e228e391fbd424b95ee2b2d65855bbf1d80475"
+    },
+    "experiments/ordinal-streaming-lineage/source-plan.json": {
+      "bytes": 2505,
+      "sha256": "776193b2db8c5a2e6d24b8e71be5d26439b798c4dd0ef430c2bdfa975f63bb36"
+    }
+  },
+  "schema": "walkthu-streaming-ordinal-bootstrap-source-pins/v1",
+  "scope": "full owned/imported modules, authored fixtures/controls/license/provenance; not tool or runtime proof"
+}

@@ -1,0 +1,31 @@
+{
+  "CPU": 1,
+  "actual_numerical_or_phone_runtime_qualified": false,
+  "actual_tests_executed": 0,
+  "bootstrap_tests": 27,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/ordinal-streaming-lineage/lineage.test.mjs",
+    "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs"
+  ],
+  "execution_cap_s": 50,
+  "expected_tests": 53,
+  "file_cap_bytes": 8388608,
+  "lineage_tests": 26,
+  "old_sources_changed": false,
+  "output_cap_bytes": 16777216,
+  "own_RSS_coverage": "UNKNOWN;forecast-not-quota",
+  "own_growth_forecast_bytes": 268435456,
+  "owned_runner_and_tools": null,
+  "released": false,
+  "root_fresh_joint_release": null,
+  "schema": "walkthu-streaming-ordinal-bootstrap-authored-plan/v1",
+  "source_reserve_bytes": 134217728,
+  "tmp_reserve_bytes": 536870912,
+  "whole_cap_s": 60,
+  "workspace_admission_bytes": 402653184
+}

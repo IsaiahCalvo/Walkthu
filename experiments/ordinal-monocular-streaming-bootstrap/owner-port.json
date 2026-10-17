@@ -59,6 +59,14 @@
     }
   ],
   "new_semantics": "explicit stronger monotonic-mint subset; not original arbitrary-ID behavior",
+  "port_sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
+  "reversal_byte_exact": true,
   "schema": "walkthu-streaming-owner-source-port/v1",
-  "source": "../ordinal-monocular-vo/contract.mjs"
+  "source": "../ordinal-monocular-vo/contract.mjs",
+  "source_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+  "utility_source_commits": [
+    "a0cb56f9",
+    "8c766800"
+  ],
+  "utility_source_sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
 }
