@@ -1,0 +1,29 @@
+{
+  "schema": "native-basalt-remaining-supervisor-controls-derivation/v1",
+  "original_sha256": "86e100b41d7dbe0a769f2d0d52acdde2bef7a76fd9d54e21fc4e5d4b319821ad",
+  "derived_sha256": "a00f4edf9470365d4ede69afd49791bcc702a1a63d82ab28117328dfc1f89dfc",
+  "edits": [
+    {
+      "old": "for name,program,cap in [('normal-failure', 'raise SystemExit(3)',5),('timeout', 'import time;time.sleep(5)',.1),('source-fatal',None,5)]:",
+      "new": "for name,program,cap in [case for case in [('normal-failure', 'raise SystemExit(3)',5),('timeout', 'import time;time.sleep(5)',.1),('source-fatal',None,5)]if case[0]in ('timeout','source-fatal')]:"
+    },
+    {
+      "old": "'whole_cap_s':20,'work_cap_s':15",
+      "new": "'whole_cap_s':45,'work_cap_s':40"
+    },
+    {
+      "old": "timeout=25",
+      "new": "timeout=50"
+    },
+    {
+      "old": "'native_or_js_execution':False",
+      "new": "'native_or_js_execution':False,'case_selection':'literal timeout/source-fatal only; original normal-failure case not reexecuted'"
+    },
+    {
+      "old": "'2550136832'",
+      "new": "'3221225472'"
+    }
+  ],
+  "reverse_exact": true,
+  "scope": "Literal case filter omits already-qualified normal case. Only orchestration whole/work/subprocess bounds change; actual authored .1-second timeout and5-second program limits, exit/cleanup/source assertions and completion-run.py body remain unchanged. Future concurrent reserve is explicitly3GiB for Mono2.75GiB+root128MiB+safety128MiB; this is not a hard reservation."
+}

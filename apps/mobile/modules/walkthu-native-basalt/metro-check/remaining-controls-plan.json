@@ -1,0 +1,110 @@
+{
+  "case_bounds": {
+    "authored_normal_program_cap_s": 5,
+    "authored_timeout_program_cap_s": 0.1,
+    "outer_subprocess_s": 50,
+    "whole_s": 45,
+    "work_s": 40
+  },
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-remaining-controls.py"
+      ],
+      "cap_s": 100,
+      "label": "actual-remaining-supervisor-controls2"
+    }
+  ],
+  "counts": {
+    "JS_native_model_executions": 0,
+    "new_actual_process_controls": 2,
+    "reused_normal_failure_case": 1
+  },
+  "cpu": 2,
+  "inputs": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-remaining-controls.py": {
+      "bytes": 3650,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-remaining-controls.py",
+      "sha256": "a00f4edf9470365d4ede69afd49791bcc702a1a63d82ab28117328dfc1f89dfc"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py": {
+      "bytes": 12046,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py",
+      "sha256": "6fa5484a42528293794567a3e8046d0d9d84ecdc5e9e081cc744d75c9b16ec41"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-controls.py": {
+      "bytes": 3494,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-controls.py",
+      "sha256": "86e100b41d7dbe0a769f2d0d52acdde2bef7a76fd9d54e21fc4e5d4b319821ad"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-derivation.json": {
+      "bytes": 5478,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-derivation.json",
+      "sha256": "3c23d6f51aff45b50b10e11c5bcc2f763ede6268bc3d441eea826b60a6c37c46"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-remaining-controls.py": {
+      "bytes": 3742,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-remaining-controls.py",
+      "sha256": "6c4ca1f56db7633d9a9e73c9a0459c8107974a7e297b5c70dc4576b3e959777d"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/remaining-controls-derivation.json": {
+      "bytes": 1507,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/remaining-controls-derivation.json",
+      "sha256": "6d48a41cf1581df433d3685fee6af6065c2987f95ec477365c99820f42edc29d"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/run.py": {
+      "bytes": 10003,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/run.py",
+      "sha256": "abf93aa94904a7ae680cdda3865e2f5bf0f51e6cdbb3e7e8aae0f6c02dc9e17a"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/verification.py": {
+      "bytes": 541,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/verification.py",
+      "sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9"
+    },
+    "/usr/bin/timeout": {
+      "bytes": 47984,
+      "realpath": "/usr/bin/timeout",
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
+    },
+    "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/post-write-observation.json": {
+      "bytes": 422,
+      "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/post-write-observation.json",
+      "sha256": "8d9cad3ccb4644417a6c4cddca61b57d6f815319b6b7a2d152f19ce30a7b8312"
+    },
+    "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/receipt.json": {
+      "bytes": 2922,
+      "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/receipt.json",
+      "sha256": "a46442ee80d1e63f2170a9c6363e96c20af04ab18146135d0f683b622d4ddec4"
+    },
+    "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/post-write-observation.json": {
+      "bytes": 400,
+      "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/post-write-observation.json",
+      "sha256": "01222858c9417939eb45f9e1ebdb136a7629c9156eeb871b268423f377808caa"
+    },
+    "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/receipt.json": {
+      "bytes": 2547,
+      "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/receipt.json",
+      "sha256": "b9dc674a3e10b350837af8c9f8102fcd174a681350c53fbae58e8bbc3680dfb1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  },
+  "module_root": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt",
+  "outer": "Bash time -p; GNU105TERM+5KILL includes source/resource/publication/actualexit",
+  "output_cap_bytes": 16777216,
+  "owned_rss_bytes": 268435456,
+  "physical_estimate_bytes": 268435456,
+  "proposed_minor_reserve_bytes": 3221225472,
+  "receipt_schema": "native-basalt-remaining-supervisor-controls-receipt/v1",
+  "schema": "native-basalt-remaining-supervisor-controls-plan/v1",
+  "scope": "Only authored timeout cleanup/continuation and fatal synthetic source-mutation abort. No first-case repetition, app checks, JS/JNI/ELF/model/data/GT. Original30-second aggregate and209-second app-closure failures remain failed.",
+  "status": "source-frozen-execution-held",
+  "whole_cap_s": 110,
+  "work_cap_s": 100
+}
