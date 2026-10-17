@@ -1,0 +1,56 @@
+{
+  "schema": "accepted-budget-sealed-replay-publication/v1",
+  "status": "failed-before-comparison-aggregate",
+  "actualToolExitCode": 1,
+  "checkedAfterTerminalPublicationSeconds": 9.202548650995595,
+  "uuid": "6f4ea7e71ca34d5b99fde3f3197f1451",
+  "planSha256": "bb9938ac347d8daa33de819aba1622b08499f5e4d5b47b14e315129ca2321cc5",
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "4763f8a470d92f8c87eef7755e1dc860f1f40cf018aefc8dc67849e529e040ef",
+    "terminal_sha256": "45b60e8c879499a22a5d8cc415e7d85024f73ed6cdfa4c829e84d160714c58ea"
+  },
+  "firstFailure": "original geometry never changes strict candidate: null-prototype copied DTO versus plain JSON DTO deepStrictEqual",
+  "firstCandidateSourceIndex": 35,
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "oom": 0,
+  "GTRead": false,
+  "estimatorOrWASMExecuted": false,
+  "aggregatePublished": false,
+  "completedPolicyDecisionCount": null,
+  "completedEngineQueryCount": null,
+  "plannedSavedRows": 610,
+  "plannedPolicies": 3,
+  "plannedCases": 8,
+  "plannedFixedSchedules": 4,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    "bundle-sealed-replay.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sealed610-post-only-policy-engine.txt": {
+      "bytes": 755,
+      "sha256": "a1fc96b2b4ef335c859f824ca314ce253299a1f9b29c74543e82cd3139a54329"
+    },
+    "receipt.json": {
+      "bytes": 8296,
+      "sha256": "4763f8a470d92f8c87eef7755e1dc860f1f40cf018aefc8dc67849e529e040ef"
+    },
+    "executed-plan.json": {
+      "bytes": 20800,
+      "sha256": "bb9938ac347d8daa33de819aba1622b08499f5e4d5b47b14e315129ca2321cc5"
+    },
+    "terminal.json": {
+      "bytes": 813,
+      "sha256": "45b60e8c879499a22a5d8cc415e7d85024f73ed6cdfa4c829e84d160714c58ea"
+    }
+  },
+  "limits": [
+    "No completed comparison or availability claimed.",
+    "Exact data-value comparison will be separately frozen; no current assertion or source changed during attempt."
+  ]
+}

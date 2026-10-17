@@ -1,0 +1,20 @@
+AssertionError [ERR_ASSERTION]: original geometry never changes strict candidate
++ actual - expected
+
++ [Object: null prototype] {
+- {
+    artifactSha256: '321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',
+    captureId: 'room1-cam0-35',
+    clockEpoch: 'room1-author-export-1',
+    consecutiveSupportedEmissions: 3,
+    consumedImuNs: '1520530309952549469',
+
+    at decodeCase (/tmp/walkthu-accepted-budget-replay/6f4ea7e71ca34d5b99fde3f3197f1451/replay.cjs:2452:56)
+    at async main (/tmp/walkthu-accepted-budget-replay/6f4ea7e71ca34d5b99fde3f3197f1451/replay.cjs:2489:15) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Object: null prototype],
+  expected: [Object],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
