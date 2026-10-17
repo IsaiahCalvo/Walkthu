@@ -192,3 +192,17 @@ test('a reentrant UI action withdraws before it can consume its just-issued conf
   assert.equal(events.at(-1).kind,'withdrawn');assert.equal(consumer.snapshot().closed,true);
   assert.equal(events.filter(e=>e.actionResult?.actionStatus==='fix-captured').length,0);
 });
+test('a same-identity owner mutation in its lookup cannot authorize a current UI event',()=>{
+  let f,lookups=0,mutated=false;const publications=[];
+  f=fixture({getCurrentOwner(){
+    // The old publication guard's trailing ninth lookup was never copied again.
+    if(++lookups===9){mutated=true;f.owner.navigationNonce='mutated-during-owner-lookup';}
+    return f.owner;
+  },onChange:event=>{publications.push({event,currentNonce:f.owner.navigationNonce});}});
+  f.consumer.attachPipeline(f.pipeline);assert.equal(mutated,true);
+  // A status before the mutation is legitimate; authority after it is not.
+  assert.deepEqual(publications.filter(p=>p.event.kind!=='withdrawn').map(p=>p.currentNonce),
+    publications.filter(p=>p.event.kind!=='withdrawn').map(()=>'authored-nav'));
+  assert.equal(f.consumer.snapshot().closed,true);
+  assert.equal(publications.at(-1).event.kind,'withdrawn');
+});

@@ -196,3 +196,42 @@ Its content was not independently hashed before the run. Do not describe the
 30-file guard as a complete package-resolution freeze. Include this package
 file in the next combined producer/capture/consumer qualification. This limit
 does not change the observed 48 test outcomes or confer app/runtime qualification.
+
+## Owner-reader source audit: genuine 48/49 RED
+
+Root source review identified an additional callback after the final owner copy:
+`held()` copied the final owner and then invoked `getCurrentOwner()` once more
+for identity alone. That trailing callback could mutate fields on the same owner
+pointer, allowing a current event to publish before the post-publication guard
+withdrew it. A new behavioral control mutates the owner during this lookup and
+asserts that no non-withdrawn publication observes the changed owner. Legitimate
+publications before mutation remain allowed; the control does not require a
+particular post-fix number of lookups or prohibit valid prior status.
+
+The unchanged consumer with this added control ACTUALLY failed: 49 tests ran,
+48 passed and precisely the new owner-reader control failed, with no skips or
+cancellations. Tool exit 1 (session 2714, terminal output 182280); full Bash
+`time -p` was 10.21 seconds and observer elapsed 10.108774497 seconds. The failure
+recorded a non-withdrawn event whose owner had already changed. Previous 48-pass
+source and artifacts remain preserved and are not current-source qualification.
+
+All 31 source/runtime/package pins held before and after execution, including the
+nearest pipeline package omitted by the older 30-file manifest. The owned group
+4218 and all four recorded PID/start epochs were absent at the observer's final
+check. Peak sampled group RSS was 89,722,880 bytes; peak shared usage was
+1,053,831,168 bytes; all three OOM deltas were zero. Bounds and source of the
+best-effort observer remain as stated above; there is no global atomic-security
+claim for arbitrary caller-controlled Proxy callbacks.
+
+| RED artifact | SHA-256 |
+| --- | --- |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-red/plan.json` | `13001b613b759a3190bc2e76dd1fc15c57af82aded90091fbb2884e42bc58791` |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-red/run.py` | `19b6606bde575b94ed8af22d2e2256e2e18ac8b5fc8082a6e469e1f01c0c1506` |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-red/summary.json` | `62023a94afced384a6582cf8d61c0f03f8ad15a61f39a59b16d83f2a2cc0b84d` |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-red/node-output.txt` | `0436843b37548ab86cde7e3c5d3f921ee120902f895ad2d612e61dd153c5a4b7` |
+
+New control input SHA-256: `fc7ee230aa51e6938d1748e46cecde99a6c63feb5dcf2ad5b545c76987bd62a6`.
+The production fix must finish with the last owner lookup followed by its data
+copy/validation, with no additional owner-reader callback afterward. The external
+pointer recheck after pipeline descriptor inspection must remain. A fresh exact
+freeze and the identical 49 controls are required before qualification.
