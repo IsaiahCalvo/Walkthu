@@ -1,6 +1,6 @@
 import type { NativeCaptureFrame } from "./indoor-capture-controller";
 
-export type OwnedCameraScope = Pick<NativeCaptureFrame, "sessionEpoch" | "frameId" | "frameEpoch" | "outputProfile" | "outputWidth" | "outputHeight" | "outputRowStride" | "rotationDegreesToUpright" | "sourceDimensions" | "cropRect" | "sourceRowStride" | "sourcePixelStride" | "pixelTransform">;
+export type OwnedCameraScope = Pick<NativeCaptureFrame, "sessionEpoch" | "frameId" | "frameEpoch" | "outputProfile" | "outputWidth" | "outputHeight" | "outputRowStride" | "sourceDimensions" | "cropRect" | "sourceRowStride" | "sourcePixelStride" | "pixelTransform">;
 export type OwnedCameraContext = Readonly<{ owner: object; profileKey: string; sequence: number }>;
 export type OwnedCameraSnapshot = Readonly<{
   phase: "active" | "retired"; reason: string;

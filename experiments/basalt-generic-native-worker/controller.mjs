@@ -31,13 +31,17 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
   })();void closing.catch(()=>{});return closing;
  }
  function fail(){withdraw('native-flow-source-or-runtime-failed',true);void close().catch(()=>{});}
- function inspect(frame){
+ function inspectModel(frame){
   const current=deriveProfile(frame);const reconstructed=createNativeProfile(current.cameraPrior,current.declaration,current.files['config.json']);
   if(JSON.stringify(current)!==JSON.stringify(reconstructed))throw Error('native-flow-profile-reconstruction');
   if(current.resolution[0]>320||current.resolution[1]>240)throw Error('native-flow-resolution-cap');
   if(profile&&(['protocol','sessionEpoch','worldEpoch','cameraRestartKey'].some(k=>current[k]!==profile[k])||JSON.stringify(current.declaration)!==JSON.stringify(profile.declaration)||JSON.stringify(current.files)!==JSON.stringify(profile.files)))throw Error('native-flow-profile-change');
   const validator=input??createOriginalFlowInputAdapter({profile:current,deriveProfile});
   try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}
+  return current;
+ }
+ function inspect(frame){
+  const current=inspectModel(frame);
   const source=ns(frame.sourceClock.value),receipt=ns(frame.receiptClock.value);
   if(lastFrame!==null&&(source<=lastFrame||backendAdmitted&&source-lastFrame>250000000n)||lastReceipt!==null&&receipt<lastReceipt)throw Error('native-flow-frame-clock-gap-or-order');
   lastFrame=source;lastReceipt=receipt;return current;
@@ -91,6 +95,15 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
   }catch(error){fail();throw error;}
  }
  return Object.freeze({snapshot,close,reset:()=>close(),
+  // Current-model validation for EVERY copied arrival. It does not advance the
+  // selected-frame clocks, create an engine, drain IMU, or submit any ABI input.
+  admitOwnedCameraFrame(frame){
+   if(retired)throw Error('native-flow-fresh-source-required');
+   try{
+    const current=inspectModel(frame);
+    return JSON.stringify([current.protocol,current.sessionEpoch,current.worldEpoch,current.cameraRestartKey,current.declaration,current.files]);
+   }catch(error){if(profile){fail();throw error;}return null;}
+  },
   processImu(batch){
    if(retired)throw Error('native-flow-fresh-source-required');
    if(!Array.isArray(batch?.samples)||batch.samples.length<1||batch.samples.length>32){fail();throw Error('native-flow-batch-cap');}

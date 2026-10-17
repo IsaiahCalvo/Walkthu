@@ -25,6 +25,7 @@ function imuEvent(index = 1, session = epoch) {
     ] };
 }
 const deferred = <T>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; };
+const flushMailbox = async () => { for (let index = 0; index < 30; index++) await Promise.resolve(); };
 async function running(processor?: IndoorCaptureProcessor) {
   const acknowledgements = { acknowledgeFrame: vi.fn(async () => true), acknowledgeImu: vi.fn(async () => true) };
   const controller = new IndoorCaptureController({ available: true, requestPermission: async () => ({ granted: true }), processor });
@@ -33,6 +34,74 @@ async function running(processor?: IndoorCaptureProcessor) {
   controller.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "warming" });
   return { controller, ticket, acknowledgements };
 }
+async function runningOwned(processFrame: IndoorCaptureProcessor["processFrame"], admitFrame: (frame: NativeCaptureFrame) => string | null = () => "authored-current-full-model") {
+  const reset = vi.fn(), dispose = vi.fn(async () => {}), admission = vi.fn(admitFrame), journal = vi.fn();
+  const acknowledgements = { acknowledgeFrame: vi.fn(async () => true), acknowledgeImu: vi.fn(async () => true) };
+  const processor: IndoorCaptureProcessor = { processFrame, reset, cameraOwnership: { protocol: "walkthu-owned-latest-camera/v1", admitFrame: admission, dispose } };
+  const controller = new IndoorCaptureController({ available: true, requestPermission: async () => ({ granted: true }), processor, frameScheduling: "owned-latest", onOwnedCameraFrame: journal });
+  controller.setMounted(true); await controller.start(); const ticket = controller.snapshot().generation;
+  controller.setTransport(ticket, acknowledgements); controller.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "warming" });
+  return { controller, ticket, acknowledgements, reset, dispose, admission, journal };
+}
+describe("explicit owned-latest native frame adapter", () => {
+  it("requires the source-owned current-model admission port instead of silently falling back", () => {
+    expect(() => new IndoorCaptureController({ available: true, requestPermission: async () => ({ granted: true }), frameScheduling: "owned-latest", processor: { processFrame: () => ({ state: "unknown", featureCount: 0, reason: "authored" }), reset() {} } })).toThrow("Owned camera admission unavailable");
+  });
+  it("ACKs copied publication once per arrival while exact selected1/3 remain paired and completion stays separate", async () => {
+    const first = deferred<{ state: "observed"; featureCount: number; reason: string }>(), selected: NativeCaptureFrame[] = [];
+    const h = await runningOwned(packet => { selected.push(packet); return selected.length === 1 ? first.promise : { state: "observed", featureCount: 17, reason: "authored-complete" }; });
+    await h.controller.receiveFrame(h.ticket, event(1, epoch, texture())); await flushMailbox();
+    await h.controller.receiveFrame(h.ticket, event(2, epoch, texture(1))); await flushMailbox();
+    await h.controller.receiveFrame(h.ticket, event(3, epoch, texture(2))); await flushMailbox();
+    expect(h.acknowledgements.acknowledgeFrame.mock.calls.map(call => call[0])).toEqual([token("frame-transport", 1), token("frame-transport", 2), token("frame-transport", 3)]);
+    expect(h.admission).toHaveBeenCalledTimes(3); expect(h.journal).toHaveBeenCalledTimes(3); expect(selected).toHaveLength(1);
+    expect(h.controller.snapshot()).toMatchObject({ active: true, framesReceived: 3, framesProcessed: 0, frameAckSuccesses: 3, frameMailbox: { copied: 3, replaced: 1, retainedFrames: 2, processingFulfilled: 0, backendConsumedWatermark: null } });
+    first.resolve({ state: "observed", featureCount: 11, reason: "authored-first" }); await flushMailbox();
+    expect(selected.map(packet => packet.token)).toEqual([token("frame-transport", 1), token("frame-transport", 3)]);
+    expect(selected.map(packet => packet.sourceClock.value)).toEqual([event(1).sourceClock.value, event(3).sourceClock.value]);
+    expect(h.controller.snapshot()).toMatchObject({ framesProcessed: 2, framesSkipped: 1, frameAckSuccesses: 3, featureCount: 17 }); h.controller.stop();
+  });
+  it("rejects a per-arrival current model change BEFORE pending replacement or ACK and suppresses the old result", async () => {
+    const first = deferred<{ state: "observed"; featureCount: number; reason: string }>();
+    const h = await runningOwned(() => first.promise, packet => packet.token.endsWith("-3") ? "changed-owned-model" : "authored-current-model");
+    await h.controller.receiveFrame(h.ticket, event(1, epoch, texture())); await flushMailbox();
+    await h.controller.receiveFrame(h.ticket, event(2, epoch, texture())); await flushMailbox();
+    await h.controller.receiveFrame(h.ticket, event(3, epoch, texture()));
+    expect(h.controller.snapshot()).toMatchObject({ phase: "failed", active: false, framesProcessed: 0, frameAckSuccesses: 2, frameMailbox: { replaced: 0, phase: "retired" } });
+    expect(h.reset).toHaveBeenCalledOnce(); expect(h.dispose).toHaveBeenCalledOnce(); first.resolve({ state: "observed", featureCount: 99, reason: "stale-complete" }); await flushMailbox();
+    expect(h.controller.snapshot()).toMatchObject({ framesProcessed: 0, featureCount: 0, frameMailbox: { processingFulfilled: 1, lateResultsSuppressed: 1 } });
+  });
+  it("a rejected native ACK immediately resets the active processor and never ACKs or processes a replacement afterward", async () => {
+    const first = deferred<{ state: "observed"; featureCount: number; reason: string }>();
+    const h = await runningOwned(() => first.promise); await h.controller.receiveFrame(h.ticket, event(1, epoch, texture())); await flushMailbox();
+    h.acknowledgements.acknowledgeFrame.mockResolvedValueOnce(false);
+    await h.controller.receiveFrame(h.ticket, event(2, epoch, texture())); await flushMailbox();
+    expect(h.reset).toHaveBeenCalledOnce(); expect(h.dispose).toHaveBeenCalledOnce(); expect(h.controller.snapshot()).toMatchObject({ active: false, phase: "failed", frameAckSuccesses: 1, transportAckFailures: 1 });
+    first.resolve({ state: "observed", featureCount: 55, reason: "late" }); await flushMailbox(); await h.controller.receiveFrame(h.ticket, event(3, epoch, texture()));
+    expect(h.acknowledgements.acknowledgeFrame).toHaveBeenCalledTimes(2); expect(h.controller.snapshot().framesProcessed).toBe(0);
+  });
+  it("startup model-unknown retains the old unadmitted processing/ACK path until a valid model exists", async () => {
+    const first = deferred<{ state: "unknown"; featureCount: number; reason: string }>(), h = await runningOwned(() => first.promise, () => null);
+    const received = h.controller.receiveFrame(h.ticket, event(1, epoch, texture())); await flushMailbox();
+    expect(h.controller.snapshot().frameMailbox).toBeUndefined(); expect(h.acknowledgements.acknowledgeFrame).not.toHaveBeenCalled();
+    first.resolve({ state: "unknown", featureCount: 0, reason: "current-model-unavailable" }); await received;
+    expect(h.controller.snapshot()).toMatchObject({ framesProcessed: 1, frameAckSuccesses: 1, active: true }); h.controller.stop();
+  });
+  it("validates source rollback on every arrival even while the active processing promise is held", async () => {
+    const first = deferred<{ state: "observed"; featureCount: number; reason: string }>(), h = await runningOwned(() => first.promise);
+    await h.controller.receiveFrame(h.ticket, event(2, epoch, texture())); await flushMailbox();
+    await h.controller.receiveFrame(h.ticket, event(1, epoch, texture()));
+    expect(h.controller.snapshot()).toMatchObject({ active: false, phase: "failed", reason: "nonincreasing-frame-clock", framesProcessed: 0 });
+    expect(h.acknowledgements.acknowledgeFrame).toHaveBeenCalledOnce(); first.resolve({ state: "observed", featureCount: 1, reason: "late" }); await flushMailbox();
+  });
+  it("transport replacement synchronously retires its pending packet instead of acknowledging on a new handle", async () => {
+    const first = deferred<{ state: "unknown"; featureCount: number; reason: string }>(), h = await runningOwned(() => first.promise);
+    await h.controller.receiveFrame(h.ticket, event(1, epoch, texture())); await flushMailbox();
+    const replacement = { acknowledgeFrame: vi.fn(async () => true), acknowledgeImu: vi.fn(async () => true) }; h.controller.setTransport(h.ticket, replacement);
+    expect(h.controller.snapshot()).toMatchObject({ active: false, phase: "failed", reason: "owned-camera-transport-replaced" }); expect(h.reset).toHaveBeenCalledOnce();
+    first.resolve({ state: "unknown", featureCount: 0, reason: "late" }); await flushMailbox(); expect(replacement.acknowledgeFrame).not.toHaveBeenCalled();
+  });
+});
 describe("per-channel native ACK completion", () => {
   it("counts IMU fulfillment without inventing a pending frame ACK", async () => {
     const pending = deferred<boolean>(); const { controller: c, ticket, acknowledgements: ack } = await running();

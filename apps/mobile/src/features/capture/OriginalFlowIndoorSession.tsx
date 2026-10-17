@@ -80,6 +80,10 @@ function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;on
     const bind=()=>{owner??=state.current;return owner;};
     const processor:IndoorCaptureProcessor|undefined=runtime.processor?{
       processingCapabilities:{protocol:"walkthu-original-flow-native-runtime/v1",maxFeatureCount:512},
+      ...(props.variant==="generic321a"?{cameraOwnership:{protocol:"walkthu-owned-latest-camera/v1" as const,
+        admitFrame(frame:NativeCaptureFrame){const target=bind();if(target.retired||!target.mounted||state.current!==target)throw Error("original-flow-source-retired");return generic.processor!.admitOwnedCameraFrame(frame);},
+        async dispose(){const target=bind();if(await retire("original-flow-owned-camera-retired",false,target)!==true)throw Error("original-flow-dispose-unconfirmed");},
+      }}:{}),
       async processFrame(frame){const target=bind();if(target.retired||!target.mounted||state.current!==target)throw Error("original-flow-source-retired");target.frame=frame;try{return await runtime.processor!.processFrame(frame);}finally{if(target.frame===frame)target.frame=null;}},
       processImu(batch){const target=bind();if(target.retired||!target.mounted||state.current!==target)throw Error("original-flow-source-retired");return runtime.processor!.processImu?.(batch);},
       processAuxiliary(batch){const target=bind();if(!target.retired&&target.mounted&&state.current===target)target.auxiliary?.processAuxiliary(batch);},
@@ -89,10 +93,10 @@ function OriginalFlowRun(props:OriginalFlowIndoorSessionProps&{active:boolean;on
       const target=value.active||value.phase==="permission"?bind():owner??state.current;
       if(target.mounted&&!target.retired&&state.current===target)publishDiagnostics(target.workerStatus.capture(value));
     }};
-  },[runtime.processor,retire,publishDiagnostics]);
+  },[runtime.processor,generic.processor,props.variant,retire,publishDiagnostics]);
   return <View style={styles.root}>{runtime.host}
     <Text style={styles.status}>{(runtime.availability?.status==="unavailable"||runtime.availability?.status==="failed")?"Experimental camera tracking unavailable in this build.":status}</Text>
-    {runtime.processor&&!stopping?<IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" processor={capture.processor} onDiagnostics={capture.diagnostics} onSourceScope={capture.sourceScope} onClose={()=>{void retire("original-flow-source-closed",true);}}/>:
+    {runtime.processor&&!stopping?<IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling={props.variant==="generic321a"?"owned-latest":"completion-ack"} processor={capture.processor} onDiagnostics={capture.diagnostics} onSourceScope={capture.sourceScope} onClose={()=>{void retire("original-flow-source-closed",true);}}/>:
       <Pressable accessibilityRole="button" onPress={()=>{void retire("original-flow-source-closed",true);}}><Text style={styles.text}>Close</Text></Pressable>}
   </View>;
 }

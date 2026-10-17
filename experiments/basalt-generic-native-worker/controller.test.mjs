@@ -34,6 +34,33 @@ test('unknown model cannot initialize a Worker or substitute source calibration'
  const s=setup();const c=createOriginalFlowNativeController({factory:s.factory,deriveProfile:()=>{throw Error('unknown-K');}});
  assert.equal((await c.processFrame(s.at(0))).state,'unknown');assert.equal(s.creates,0);assert.equal(c.snapshot().phase,'waiting-model');await c.close();
 });
+test('owned-arrival admission reconstructs current model without creating an engine or advancing selected clocks',async()=>{
+ const s=setup(),before=s.controller.snapshot(),key=s.controller.admitOwnedCameraFrame(s.at(20));
+ assert.equal(typeof key,'string');assert.equal(s.controller.admitOwnedCameraFrame(s.at(30)),key);
+ assert.deepEqual(s.controller.snapshot(),before);assert.equal(s.creates,0);assert.equal(s.calls,0);
+ // If arrival inspection had advanced selected clocks, this earlier first actual
+ // selected frame would incorrectly look like a replay.
+ await s.controller.processFrame(s.at(10));await flush();assert.equal(s.controller.snapshot().phase,'ready');await s.controller.close();
+});
+test('unknown-model arrival admission is explicit null and preserves startup unknown without borrowed calibration',async()=>{
+ const s=setup(),c=createOriginalFlowNativeController({factory:s.factory,deriveProfile:()=>{throw Error('unknown-current-model');}}),before=c.snapshot();
+ assert.equal(c.admitOwnedCameraFrame(s.at(0)),null);assert.deepEqual(c.snapshot(),before);assert.equal(s.creates,0);await c.close();
+});
+test('every pending arrival checks full model bytes even without a changed restart key',async()=>{
+ for(const kind of ['config','camera-K']){
+  const s=setup();await s.ready();const original=s.profile,p=prior();if(kind==='camera-K')p.calibration.camera.intrinsics.fx+=1;
+  const changed=createNativeProfile(p,declaration(),kind==='config'?'{"changed_config":true}':'{}');
+  assert.equal(changed.cameraRestartKey,original.cameraRestartKey);s.changeProfile(changed);
+  assert.throws(()=>s.controller.admitOwnedCameraFrame(s.at(10)),/profile-change/);assert.equal(s.controller.snapshot().phase,'retiring');assert.equal(s.candidates.at(-1).c,null);
+  await s.controller.close();assert.equal(s.calls,0);assert.equal(s.creates,1);
+ }
+});
+test('owned-arrival admission validates current image scope/clock/raster metadata without submitting a frame',async()=>{
+ for(const mutate of [f=>f.metadataQualification.scope.opticalEpoch='foreign',f=>f.sourceClock.timestampSource='unknown',f=>f.outputWidth=80]){
+  const s=setup();await s.ready();const incoming=s.at(10);mutate(incoming);assert.throws(()=>s.controller.admitOwnedCameraFrame(incoming));
+  assert.equal(s.calls,0);assert.equal(s.candidates.at(-1).c,null);await s.controller.close();
+ }
+});
 for(const change of [f=>f.sourceClock.timestampSource='unknown',f=>f.sourceClock.value=Number(f.sourceClock.value),f=>f.metadataQualification.raw=null,f=>f.metadataQualification.scope.opticalEpoch='foreign'])test('unknown/raw malformed capture provenance stays unadmitted',async()=>{const s=setup();const f=s.at(0);change(f);assert.equal((await s.controller.processFrame(f)).state,'unknown');assert.equal(s.creates,0);await s.controller.close();});
 test('actual startup source remains explicitly unadmitted without hidden raw buffering',async()=>{
  const g=deferred(),s=setup({createGate:g});await s.controller.processFrame(s.at(0));s.controller.processImu(initial());await s.controller.processFrame(s.at(1));

@@ -1,7 +1,7 @@
 const NS = /^(0|[1-9][0-9]{0,18})$/;
 const MAX_NS = 9223372036854775807n;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const GEOMETRY = ["sessionEpoch", "frameId", "frameEpoch", "outputProfile", "outputWidth", "outputHeight", "outputRowStride", "rotationDegreesToUpright", "sourceDimensions", "cropRect", "sourceRowStride", "sourcePixelStride", "pixelTransform"];
+const GEOMETRY = ["sessionEpoch", "frameId", "frameEpoch", "outputProfile", "outputWidth", "outputHeight", "outputRowStride", "sourceDimensions", "cropRect", "sourceRowStride", "sourcePixelStride", "pixelTransform"];
 
 function fail(reason) { throw new Error(reason); }
 function ns(value) { return typeof value === "string" && NS.test(value) && BigInt(value) <= MAX_NS; }
@@ -41,6 +41,7 @@ function equal(a, b) {
 function ownFrame(frame, scope) {
   const packet = copy(frame);
   for (const key of GEOMETRY) if (!equal(packet[key], scope[key])) fail("owned-camera-scope");
+  if (![0, 90, 180, 270].includes(packet.rotationDegreesToUpright)) fail("owned-camera-rotation-hint");
   const source = packet.sourceClock, receipt = packet.receiptClock;
   const prefix = `${scope.sessionEpoch}:frame-transport:callback-`;
   if (!label(packet.token, 512) || !packet.token.startsWith(prefix) || !/^[1-9][0-9]{0,18}$/.test(packet.token.slice(prefix.length)) ||
@@ -73,10 +74,17 @@ function ownFrame(frame, scope) {
 /** Publication ownership only. This module never acknowledges backend consumption. */
 export function createOwnedCameraMailbox(options) {
   const { owner, profileKey, isCurrent, acknowledgeFrame, processFrame, onOwned, onCompleted, onRetire, dispose } = options;
-  if (!owner || typeof owner !== "object" || !label(profileKey) ||
+  if (!owner || typeof owner !== "object" || !label(profileKey, 262144) ||
     [isCurrent, acknowledgeFrame, processFrame, onOwned, onCompleted, onRetire, dispose].some(value => typeof value !== "function")) fail("owned-camera-options");
-  const scope = copy(options.scope);
-  for (const key of GEOMETRY) if (!(key in scope)) fail("owned-camera-scope");
+  const selectedScope = Object.create(null);
+  for (const key of GEOMETRY) {
+    const descriptor = Object.getOwnPropertyDescriptor(options.scope, key);
+    if (!descriptor || !("value" in descriptor)) fail("owned-camera-scope");
+    selectedScope[key] = descriptor.value;
+  }
+  // Structural typing permits a full packet at this API. Retain geometry only,
+  // never that first packet's image/metadata as a hidden third retained frame.
+  const scope = copy(selectedScope);
   if (!label(scope.sessionEpoch, 256) || !label(scope.frameId, 256) || !ns(scope.frameEpoch) ||
     !["diagnostic-160x120", "tracking-320x240"].includes(scope.outputProfile)) fail("owned-camera-scope");
   let phase = "active", reason = "owned-camera-ready", pending = null, active = null, ackFlight = null, offering = false;

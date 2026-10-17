@@ -25,13 +25,18 @@ export type IndoorCaptureDiagnostics = Readonly<{
   framesAccepted: number; imuBatchesAccepted: number; imuSamplesAccepted: number; auxiliaryBatchesAccepted: number;
   transportAckSuccesses: number; transportAckFailures: number;
   frameAckSuccesses: number; imuAckSuccesses: number; auxiliaryAckSuccesses: number;
+  frameOwnership?: Readonly<{ counterScope: "current-mailbox-lifetime"; phase: "active" | "retired";
+    copied: number; replaced: number; discardedOnRetire: number; ownershipAcksFulfilled: number;
+    processingCallbacksFulfilled: number; lateResultsSuppressed: number; backendConsumedWatermark: null }>;
 }>;
 
 /** Mount exclusively with media capture. No native view/permission is started by rendering. */
-export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics, onSourceScope, outputProfile = DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE }: {
+export function IndoorCaptureSession({ processor, onClose, presentation = "diagnostics", onDiagnostics, onSourceScope, outputProfile = DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, frameScheduling = "completion-ack" }: {
   processor?: IndoorCaptureProcessor; onClose(): void; presentation?: "diagnostics" | "source-only";
   /** Opt-in budget only. Callers must separately qualify a tracking model before selecting it. */
   outputProfile?: NativeCaptureOutputProfile;
+  /** Explicit publication ownership policy; the baseline keeps completion-time ACK. */
+  frameScheduling?: "completion-ack" | "owned-latest";
   onDiagnostics?(summary: IndoorCaptureDiagnostics): void;
   /** Checked native status owner only; never inferred from the first auxiliary batch. */
   onSourceScope?(scope: NativeAuxiliarySourceScope): void;
@@ -49,7 +54,7 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
   const controller = useMemo(() => {
     const controllerId = sourceScopeId;
     const next: IndoorCaptureController = new IndoorCaptureController({ available: NativeView !== null,
-      requestPermission: () => Camera.requestCameraPermissionsAsync(), processor, outputProfile,
+      requestPermission: () => Camera.requestCameraPermissionsAsync(), processor, outputProfile, frameScheduling,
       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
       onChange: snapshot => {
         const report = snapshot.nativeDiagnostics.status;
@@ -59,16 +64,22 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
         setRendered({ owner: next, snapshot });
       } });
     return next;
-  }, [processor, NativeView, outputProfile, sourceScopeId]);
+  }, [processor, NativeView, outputProfile, frameScheduling, sourceScopeId]);
   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
   const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({
     counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,
     framesAccepted: snapshot.framesReceived, imuBatchesAccepted: snapshot.imuBatchesReceived, imuSamplesAccepted: snapshot.imuSamplesReceived,
     auxiliaryBatchesAccepted: snapshot.auxiliaryBatchesReceived, transportAckSuccesses: snapshot.transportAcks, transportAckFailures: snapshot.transportAckFailures,
     frameAckSuccesses: snapshot.frameAckSuccesses, imuAckSuccesses: snapshot.imuAckSuccesses, auxiliaryAckSuccesses: snapshot.auxiliaryAckSuccesses,
+    ...(snapshot.frameMailbox ? { frameOwnership: Object.freeze({ counterScope: "current-mailbox-lifetime" as const, phase: snapshot.frameMailbox.phase,
+      copied: snapshot.frameMailbox.copied, replaced: snapshot.frameMailbox.replaced, discardedOnRetire: snapshot.frameMailbox.discardedOnRetire,
+      ownershipAcksFulfilled: snapshot.frameMailbox.ownershipAcksFulfilled, processingCallbacksFulfilled: snapshot.frameMailbox.processingFulfilled,
+      lateResultsSuppressed: snapshot.frameMailbox.lateResultsSuppressed, backendConsumedWatermark: null }) } : {}),
   }), [snapshot.generation, snapshot.phase, snapshot.active, snapshot.framesReceived, snapshot.imuBatchesReceived, snapshot.imuSamplesReceived,
     snapshot.auxiliaryBatchesReceived, snapshot.transportAcks, snapshot.transportAckFailures,
-    snapshot.frameAckSuccesses, snapshot.imuAckSuccesses, snapshot.auxiliaryAckSuccesses]);
+    snapshot.frameAckSuccesses, snapshot.imuAckSuccesses, snapshot.auxiliaryAckSuccesses, snapshot.frameMailbox?.phase,
+    snapshot.frameMailbox?.copied, snapshot.frameMailbox?.replaced, snapshot.frameMailbox?.discardedOnRetire,
+    snapshot.frameMailbox?.ownershipAcksFulfilled, snapshot.frameMailbox?.processingFulfilled, snapshot.frameMailbox?.lateResultsSuppressed]);
   useEffect(() => {
     try { diagnosticsCallback.current?.(summary); } catch { /* Presentation failure cannot change native ACK or camera ownership. */ }
   }, [summary]);

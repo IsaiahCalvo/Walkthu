@@ -59,6 +59,26 @@ test("owns immutable packet and canonical pixels before publication ACK, without
   ack.resolve(true); await turn(); assert.equal(h.completed[0].packet, copied); await h.mailbox.close();
 });
 
+test("constructor retains stable geometry only and never reads an extra first-image field", async () => {
+  let reads = 0; const supplied = { ...scope };
+  Object.defineProperty(supplied, "pixelsBase64", { enumerable: true, get() { reads++; throw Error("must-not-retain-first-image"); } });
+  const h = harness({ scope: supplied }); assert.equal(reads, 0); assert.equal(h.offer(frame(1)).accepted, true);
+  await turn(); assert.equal(reads, 0); await h.mailbox.close();
+});
+
+test("full private current-model key may exceed the16384 native restart key without truncation", async () => {
+  const owner = {}, key = "authored-full-private-model:" + "x".repeat(32768), h = harness({ owner, profileKey: key });
+  assert.equal(h.mailbox.offer(owner, key, frame(1)).accepted, true); await turn();
+  assert.equal(h.mailbox.offer(owner, key + "changed", frame(2)).accepted, false); await h.mailbox.close();
+});
+
+test("unapplied valid orientation hints remain raw per-frame metadata rather than a fabricated raster change", async () => {
+  const h = harness(); h.offer(frame(1)); await turn(); const next = frame(2); next.rotationDegreesToUpright = 90;
+  assert.equal(h.offer(next).accepted, true); await turn(); assert.equal(h.completed.at(-1).packet.rotationDegreesToUpright, 90);
+  const invalid = frame(3); invalid.rotationDegreesToUpright = 45;
+  assert.equal(h.offer(invalid).accepted, false); assert.equal(h.mailbox.snapshot().reason, "owned-camera-rotation-hint"); await h.mailbox.close();
+});
+
 test("at most two images retained through50 genuine owned offers; all overwritten packets were journaled beforeACK", async () => {
   const first = deferred(), selected = []; const h = harness({ processFrame: packet => { selected.push(packet); return selected.length === 1 ? first.promise : {}; } });
   for (let slot = 1; slot <= 50; slot++) {

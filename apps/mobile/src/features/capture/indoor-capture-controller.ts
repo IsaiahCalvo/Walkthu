@@ -1,4 +1,5 @@
 import { captureProcessingFeatureCap, type CaptureProcessingCapabilities } from "./capture-processing-cap";
+import { createOwnedCameraMailbox, type OwnedCameraMailbox, type OwnedCameraSnapshot } from "./owned-camera-mailbox.mjs";
 import { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, NATIVE_CAPTURE_OUTPUT_PROFILES, isNativeCaptureOutputProfile, type NativeCaptureOutputProfile } from "../../../modules/walkthu-indoor-capture/capture-output-profile";
 import { VisualFeatureTracker } from "../../../../../experiments/visual-features/tracker.js";
 import { FeatureObservationAdapter, type FeatureObservationResult } from "../../../../../experiments/visual-features/feature-observations.js";
@@ -144,6 +145,9 @@ export type IndoorCaptureProcessor = {
   processFrame(frame: NativeCaptureFrame): FrameProcessing | Promise<FrameProcessing>;
   processImu?(batch: NativeImuBatch): void | Promise<void>;
   processAuxiliary?(batch: NativeAuxiliaryBatch): void | Promise<void>;
+  /** Optional source-owned full current model check; null means startup is still unadmitted. */
+  readonly cameraOwnership?: Readonly<{ protocol: "walkthu-owned-latest-camera/v1";
+    admitFrame(frame: NativeCaptureFrame): string | null; dispose(): void | Promise<void> }>;
   reset(): void;
 };
 export type CaptureTransport = { acknowledgeFrame(token: string): Promise<boolean>; acknowledgeImu(token: string): Promise<boolean>;
@@ -162,6 +166,8 @@ export type IndoorCaptureSnapshot = Readonly<{
   cameraHandoffHistory: NativeDiagnostic<"native-participant" | "unbrokered-history-recorded">;
   backendConsumedWatermark: null; cameraCalibration: null; cameraImuExtrinsics: null;
   metricPose: null; walkingHeadingRad: null;
+  /** Present only for the explicit owned-latest option; these are publication/callback counters, not backend consumption. */
+  frameMailbox?: OwnedCameraSnapshot;
 }>;
 function clock(value: unknown, epoch: string): RawClock | null {
   if (!object(value) || !id(value.id) || value.epoch !== epoch || !ns(value.value) || value.unit !== "ns" || !id(value.semantics)) return null;
@@ -268,6 +274,8 @@ export class IndoorCaptureController {
   private transport: CaptureTransport | null = null;
   private pendingStart: { generation: number; cancel(): void } | null = null;
   private frameBusy: { ticket: number } | null = null;
+  private frameMailbox: { value: OwnedCameraMailbox; owner: object; profileKey: string } | null = null;
+  private stopping = false;
   private imuBusy: { ticket: number } | null = null;
   private auxiliaryBusy: { ticket: number } | null = null;
   private clockBusy: { ticket: number; handle: CaptureTransport } | null = null;
@@ -292,21 +300,27 @@ export class IndoorCaptureController {
     backendConsumedWatermark: null, cameraCalibration: null, cameraImuExtrinsics: null, metricPose: null, walkingHeadingRad: null };
   constructor(private readonly options: { available: boolean | (() => boolean); requestPermission(): Promise<{ granted: boolean }>; processor?: IndoorCaptureProcessor;
     onChange?(snapshot: IndoorCaptureSnapshot): void; nowSessionMs?(): number; outputProfile?: NativeCaptureOutputProfile;
+    frameScheduling?: "completion-ack" | "owned-latest";
+    /** Optional synchronous owned-frame journal; not native/backend or disk-durability evidence. */
+    onOwnedCameraFrame?(frame: NativeCaptureFrame, sequence: number): void;
     /** Synchronous native history/capability admission immediately before mounting the view. */
     beforeNativeCameraMount?(): "native-participant" | "unbrokered-history-recorded" | "unavailable" }) {
     this.featureLimit = captureProcessingFeatureCap(options.processor?.processingCapabilities);
     this.outputProfile = options.outputProfile ?? DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE;
     if (!isNativeCaptureOutputProfile(this.outputProfile)) throw new RangeError("Capture output profile invalid");
+    if (options.frameScheduling !== undefined && !["completion-ack", "owned-latest"].includes(options.frameScheduling)) throw new RangeError("Camera scheduling invalid");
+    if (options.frameScheduling === "owned-latest" && options.processor?.cameraOwnership?.protocol !== "walkthu-owned-latest-camera/v1") throw new RangeError("Owned camera admission unavailable");
     if (nextHostClockEpoch === Number.MAX_SAFE_INTEGER) throw new RangeError("Host clock epoch exhausted");
     this.hostClockEpoch = `capture-controller-host:${++nextHostClockEpoch}`;
   }
-  snapshot(): IndoorCaptureSnapshot { return { ...this.state }; }
+  snapshot(): IndoorCaptureSnapshot { return { ...this.state, ...(this.frameMailbox ? { frameMailbox: this.frameMailbox.value.snapshot() } : {}) }; }
   private update(patch: Partial<IndoorCaptureSnapshot>) { this.state = { ...this.state, ...patch }; if (this.mounted) this.options.onChange?.(this.snapshot()); }
   private owns(ticket: number) { return this.mounted && this.appActive && this.state.active && this.state.generation === ticket; }
   setMounted(value: boolean) { this.mounted = value; if (!value) this.stop("unmounted"); }
   setAppActive(value: boolean) { this.appActive = value; if (!value) this.stop("app-backgrounded"); }
   setTransport(ticket: number, value: CaptureTransport | null) {
     if (ticket === this.state.generation) {
+      if (this.frameMailbox && this.transport !== value) { this.stop("owned-camera-transport-replaced"); this.update({ phase: "failed" }); return; }
       if (this.transport !== value) { this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false; this.update({ nativeClockRead: null }); }
       this.transport = value; if (value && this.nativeEpoch) void this.readNativeClock(ticket);
     }
@@ -398,7 +412,7 @@ export class IndoorCaptureController {
         return false;
       }
       if (!this.mounted || !this.appActive || this.pendingStart?.generation !== ticket || this.state.generation !== ticket) return false;
-      this.nativeEpoch = null; this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
+      this.nativeEpoch = null; this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null; this.frameMailbox = null;
       this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
       this.update({ phase: "starting", reason: "native-session-pending", active: true, pixelsEnabled: this.options.processor !== undefined,
         cameraHandoffHistory: history === "unavailable" ? Object.freeze({ state: "unknown", value: null, reason: "native-handoff-capability-unavailable" }) :
@@ -411,14 +425,19 @@ export class IndoorCaptureController {
     return Promise.race([attempt, canceled]);
   }
   stop(reason = "explicit-stop") {
+    if (this.stopping) return;
+    this.stopping = true;
+    try {
     this.pendingStart?.cancel(); this.pendingStart = null; this.transport = null; this.nativeEpoch = null;
     this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
     this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
     // In-flight local JS work cannot be preempted. Its eventual completion cannot touch a later owner.
+    this.frameMailbox?.value.stop(reason);
     try { this.options.processor?.reset(); } catch { reason = "processor-reset-failed"; }
     this.update({ active: false, pixelsEnabled: false, phase: "idle", reason, featureState: "unknown", featureCount: 0, nativeDiagnostics: emptyDiagnostics(), nativeClockRead: null, frameMetadata: null,
       cameraHandoffHistory: Object.freeze({ state: "unknown", value: null, reason: "capture-retired-release-unproven" }),
       generation: this.state.generation < Number.MAX_SAFE_INTEGER ? this.state.generation + 1 : Number.MAX_SAFE_INTEGER });
+    } finally { this.stopping = false; }
   }
   status(ticket: number, value: unknown) {
     if (!this.owns(ticket)) return;
@@ -445,16 +464,62 @@ export class IndoorCaptureController {
     }
   }
   private async ack(ticket: number, handle: CaptureTransport, kind: "frame" | "imu" | "auxiliary", token: string) {
-    if (!this.owns(ticket) || this.transport !== handle) return;
+    if (!this.owns(ticket) || this.transport !== handle) return false;
     try {
       if (kind === "auxiliary" && !handle.acknowledgeAuxiliary) throw new Error("auxiliary-ack-unavailable");
       const okay = await (kind === "frame" ? handle.acknowledgeFrame(token) : kind === "imu" ? handle.acknowledgeImu(token) : handle.acknowledgeAuxiliary!(token));
-      if (!this.owns(ticket) || this.transport !== handle) return;
+      if (!this.owns(ticket) || this.transport !== handle) return false;
       if (okay !== true) throw new Error("ack-rejected");
       const channel = kind === "frame" ? { frameAckSuccesses: count(this.state.frameAckSuccesses) } :
         kind === "imu" ? { imuAckSuccesses: count(this.state.imuAckSuccesses) } : { auxiliaryAckSuccesses: count(this.state.auxiliaryAckSuccesses) };
       this.update({ transportAcks: count(this.state.transportAcks), ...channel });
-    } catch { if (this.owns(ticket) && this.transport === handle) { this.stop("transport-ack-failed"); this.update({ phase: "failed", transportAckFailures: count(this.state.transportAckFailures) }); } }
+      return true;
+    } catch { if (this.owns(ticket) && this.transport === handle) { this.stop("transport-ack-failed"); this.update({ phase: "failed", transportAckFailures: count(this.state.transportAckFailures) }); } return false; }
+  }
+  private offerOwnedCameraFrame(ticket: number, handle: CaptureTransport, packet: NativeCaptureFrame): boolean {
+    if (this.options.frameScheduling !== "owned-latest") return false;
+    const processor = this.options.processor!, admission = processor.cameraOwnership!;
+    try {
+      // Reconstruct/check the full current model for EVERY incoming image, even
+      // one that will replace an unprocessed pending image. This has no ABI effect.
+      const profileKey = admission.admitFrame(packet);
+      if (profileKey === null) {
+        if (this.frameMailbox) throw new Error("owned-camera-model-became-unavailable");
+        return false; // Preserve the existing startup/model-unknown path.
+      }
+      if (!this.owns(ticket) || this.transport !== handle) throw new Error("owned-camera-stale-admission");
+      if (!this.frameMailbox) {
+        const owner = Object.freeze({}), epoch = packet.sessionEpoch;
+        type SelectedResult = { kind: "cadence-skipped" } | { kind: "processor-fulfilled"; result: FrameProcessing };
+        const value = createOwnedCameraMailbox<SelectedResult>({ owner, profileKey, scope: packet,
+          isCurrent: () => this.owns(ticket) && this.transport === handle && this.nativeEpoch === epoch,
+          acknowledgeFrame: token => this.ack(ticket, handle, "frame", token),
+          onOwned: (owned, sequence) => { this.options.onOwnedCameraFrame?.(owned, sequence); },
+          processFrame: async selected => {
+            const receipt = BigInt(selected.receiptClock.value);
+            if (this.processedReceiptNs !== null && receipt - this.processedReceiptNs < MIN_FRAME_PERIOD_NS) return { kind: "cadence-skipped" };
+            this.processedReceiptNs = receipt;
+            return { kind: "processor-fulfilled", result: await processor.processFrame(selected) };
+          },
+          onCompleted: (_selected, completion) => {
+            if (completion.kind === "cadence-skipped") { this.update({ framesSkipped: count(this.state.framesSkipped) }); return; }
+            const result = completion.result;
+            if (!["unknown", "seeded", "observed"].includes(result.state) || !integer(result.featureCount, 0, this.featureLimit) || !id(result.reason)) throw new Error("processor-contract");
+            this.update({ framesProcessed: count(this.state.framesProcessed), featureState: result.state, featureCount: result.featureCount });
+          },
+          onRetire: why => { if (!this.stopping && this.owns(ticket)) { this.stop(why); this.update({ phase: "failed" }); } },
+          dispose: () => admission.dispose(),
+        });
+        this.frameMailbox = { value, owner, profileKey };
+      }
+      const mailbox = this.frameMailbox, prior = mailbox.value.snapshot().replaced;
+      mailbox.value.offer(mailbox.owner, profileKey, packet);
+      const replaced = mailbox.value.snapshot().replaced - prior;
+      if (this.owns(ticket)) this.update({ framesSkipped: count(this.state.framesSkipped, replaced) });
+    } catch {
+      if (this.owns(ticket)) { this.stop("owned-camera-admission-failed"); this.update({ phase: "failed" }); }
+    }
+    return true;
   }
   async receiveFrame(ticket: number, raw: unknown): Promise<void> {
     if (!this.owns(ticket)) return;
@@ -479,6 +544,7 @@ export class IndoorCaptureController {
     this.frameNs = stamp; this.frameReceiptNs = receipt;
     this.update({ framesReceived: count(this.state.framesReceived), frameMetadata: metadataQualification, nativeDiagnostics: Object.freeze({ ...this.state.nativeDiagnostics,
       frame: scopedDiagnostic(ticket, packet.sessionEpoch, packet.token, true, packet.nativeDiagnostics) }) });
+    if (this.offerOwnedCameraFrame(ticket, handle, packet)) return;
     if (this.frameBusy) {
       if (this.frameBusy.ticket === ticket) { this.stop("frame-backpressure-violation"); this.update({ phase: "failed" }); }
       else { this.update({ framesSkipped: count(this.state.framesSkipped) }); await this.ack(ticket, handle, "frame", packet.token); }
