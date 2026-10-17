@@ -1,0 +1,32 @@
+{
+  "schema": "owned-worker-workspace-supervisor-self-source-review/v1",
+  "status": "source-only-no-concrete-blocker-found-new-tests-and-browser-unrun",
+  "sourceCommit": "350a6a56",
+  "derivedSupervisorSha256": "e50be734d94f46ca6c2d1b87e5b24ffbab58a904e9944f95a463525587441481",
+  "exactInverseToOriginal": true,
+  "pythonAstParsedWithoutImportingTargetModules": true,
+  "originalImportResolutionRetained": [
+    "endpoint-observer/affinity.py delegates multicore/affinity.py",
+    "budget/process_limits.py",
+    "original run_trace.py cleanup and resource_watch.py"
+  ],
+  "independentGuards": [
+    "ResourceWatch(output-filesystem)512MiB floor unchanged",
+    "workspace128MiB floor unchanged",
+    "tmp512MiB independently checked per sample and after cleanup",
+    "workspace preflight512+64+128=704MiB",
+    "64MiB artifacts and128MiB owned temp separately sampled including post cleanup",
+    "15GiB conservative/OOM/source/endpoint-affinity/time/owned-cleanup unchanged"
+  ],
+  "tempOwnership": "fresh exact workspace child owned-temp,0700,TMPDIR passed only to owned child environment; no managed launcher modification or old cache movement",
+  "failurePropagation": "new filesystem errors set failed in except/finally; cleanup/source/affinity/group/wholecap failures cannot become passed",
+  "limits": [
+    "No actual imports/controls/browser executed during source review",
+    "sampled file accounting is not a quota or complete historical high-water",
+    "normal deleted-temp-file races counted; other I/O errors fatal",
+    "TMPDIR inheritance requested by owned Popen; managed launcher compliance not yet observed, tmp floor remains independent"
+  ],
+  "poolControlPlanSha256": "8dc610a77a3ff083d04de803f7cd35ba4713a514649ecc678359296da71a3694",
+  "expectedPureControls": 2,
+  "outputFreshAtReview": true
+}
