@@ -19,7 +19,7 @@ def identity(pid):
  except (FileNotFoundError,ProcessLookupError,PermissionError):return None
 def resources():
  root=pathlib.Path('/sys/fs/cgroup');stats=dict(line.split()for line in(root/'memory.stat').read_text().splitlines());events=dict(line.split()for line in(root/'memory.events').read_text().splitlines())
- return {'memory_current':int((root/'memory.current').read_text()),'conservative_current':int(stats['anon'])+int(stats['file'])+int(stats['kernel']), 'memory_max':int((root/'memory.max').read_text()),'tmp_free':os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize,**{k:int(events[k])for k in ['oom','oom_kill','oom_group_kill']}}
+ return {'memory_current':int((root/'memory.current').read_text()),'conservative_current':int(stats['anon'])+int(stats['file'])+int(stats['kernel']), 'memory_max':int((root/'memory.max').read_text()),'admission_ceiling':min(int((root/'memory.max').read_text()),15*1024**3),'tmp_free':os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize,**{k:int(events[k])for k in ['oom','oom_kill','oom_group_kill']}}
 def guard(plan):
  for row in plan['pins']:
   p=pathlib.Path(row['path'])
@@ -44,7 +44,7 @@ def main():
   guard(plan);pre=True
   r=resources();limits=plan['limits']
   if r['tmp_free']<limits['tmp_reserve_bytes']+limits['output_cap_bytes']:raise RuntimeError('tmp-admission')
-  if r['conservative_current']+limits['own_forecast_bytes']+limits['other_growth_bytes']+limits['memory_floor_bytes']>r['memory_max']:raise RuntimeError('memory-admission')
+  if r['conservative_current']+limits['own_forecast_bytes']+limits['other_growth_bytes']+limits['memory_floor_bytes']>r['admission_ceiling']:raise RuntimeError('memory-admission')
   write(out/'launch.json',{'command':[plan['node'],'--max-old-space-size=192',str(HERE/'driver201.mjs'),str(planpath),expected,str(out)],'resources':r})
   argv=[plan['node'],'--max-old-space-size=192',str(HERE/'driver201.mjs'),str(planpath),expected,str(out)]
   with (out/'stdout').open('xb')as stdout,(out/'stderr').open('xb')as stderr:
@@ -54,10 +54,10 @@ def main():
     now=time.monotonic();gap=max(gap,now-last);last=now;rows=tree(child.pid)
     for row in rows:known[(row['pid'],row['start'])]=row
     record['known']=list(known.values())
-    rss=sum(row['rss']for row in rows);peak=max(peak,rss);resource=resources()
+    rss=sum(row['rss']for row in rows)+(identity(os.getpid())or{'rss':0})['rss'];peak=max(peak,rss);resource=resources()
     record['samples'].append({'since_entry_s':now-START,'owned_rss':rss,**resource})
     if rss>limits['own_forecast_bytes']:raise RuntimeError('owned-RSS-cap')
-    if resource['conservative_current']+limits['memory_floor_bytes']>resource['memory_max']:raise RuntimeError('shared-memory-floor')
+    if resource['conservative_current']+limits['memory_floor_bytes']>resource['admission_ceiling']:raise RuntimeError('shared-memory-floor')
     if resource['tmp_free']<limits['tmp_reserve_bytes']:raise RuntimeError('tmp-reserve')
     if sum(p.stat().st_size for p in out.iterdir()if p.is_file())>limits['output_cap_bytes']:raise RuntimeError('output-cap')
     if child.poll()is not None:break

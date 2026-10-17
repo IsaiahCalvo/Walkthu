@@ -2896,10 +2896,10 @@
       "sha256": "772f9dcb89e2bd7a9ff60964ecd63a5ca7fa87f1b69b25aa5a824afa41b19edf"
     },
     {
-      "bytes": 6826,
+      "bytes": 6955,
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-frontend-diagnostics/run.py",
       "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-frontend-diagnostics/run.py",
-      "sha256": "848fd5eac006f51060e8f48674f7bf6c5a3ee3902e7bde02260bd6ce167a4845"
+      "sha256": "8b49093f74627d6c2b8f9feef225916eb945fea07c7afe22258a1892e20cdfe4"
     },
     {
       "bytes": 3622,
