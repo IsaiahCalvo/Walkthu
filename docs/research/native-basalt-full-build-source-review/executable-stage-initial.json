@@ -1,0 +1,115 @@
+{
+  "protocol": "walkthu-native-basalt-GNU-supervisor-independent-source-review/v1",
+  "status": "dependency-only-source-ack-future-build-case-findings",
+  "source_commit": "1c28f64f48f5bedab1e44cdcf0f93f2ef6bdb158",
+  "parent_plan_sha256": "bb4e23b80a73932cae721df6cc1ebfaca43d495a2fabeb2720f484338fe9008c",
+  "dependency_plan_sha256": "aadf472c92c223e1a3757f6e6c665436b345b1d0d65754d0d2ef097d1dd2d12d",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-jni/full-build/supervise.py",
+      "sha256": "30fbcc6a7f758ae132964c55695b3b5dcbb9df05534632151c0886f552484080",
+      "git_blob": "cb4549aafccad5c5f802be8aa835354035013a62"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/stage_plans.py",
+      "sha256": "9c4fb1d439417f2b5c9d6b57305668d16bc7ae4f10981b49d2ed23c0b3021236",
+      "git_blob": "254ad6c78f0076ea5b3b093a6441e3dcc17259b9"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/prepare_case.py",
+      "sha256": "f4137f6bcb05bced2caadc6aba1a91a630409c2c73f5ccbc0898c6ed0568bab0",
+      "git_blob": "244a6e5c3089680dbd3e74a069966920eb640c56"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/validate_case.py",
+      "sha256": "a90d86e6179aa7f53ad3ea8b422e42562cf0c34c3ce764da6ac7e63705c18d17",
+      "git_blob": "870518774e9f0007fb55bb7496d86f849ceb4cba"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/protocol_controls.py",
+      "sha256": "90c2d29888da9754b386c61ba273d1d6f52419260d30ce92443001478ba8b4e0",
+      "git_blob": "b5b792db0acbbba90c01a7b92cc9fb8d5e0b089c"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/CMakeLists.txt",
+      "sha256": "99c0a8edfe6da2a11489875aa30fd486ee60559a690765500844b5eaf9792ac5",
+      "git_blob": "cb8957ee0529f810f603e42a264dc1f72d9a6aba"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/host_consumer.cpp",
+      "sha256": "a87716b6a7462c33f010c2717b46e31b295047c7ffd7969252a51a387bc02a72",
+      "git_blob": "95da9c34f905cd6ac0ce82bcd9af3cf6ceb43c8e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/inspect_elf.py",
+      "sha256": "20f5fee7da86b60463ac38cc81fb53d06faa1b771f6537abd94bee15c59b0aa8",
+      "git_blob": "d48b3b3fd09bad7bb8e661dffaff8fb005936872"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/README.md",
+      "sha256": "f02f9dcff0f867bad1995ab6b6feed8c5c9d6080755cfcc393d5c7e815d29029",
+      "git_blob": "4c20f157b092b9d4d14aa3bc039b88681f633ecd"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/plan.py",
+      "sha256": "732005cd3e06ce193fb983ba62df8047819b5ede47f50a809ab83b9a0fe4e95f",
+      "git_blob": "947689cba42a84f973c51f06112511cf26198900"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/plan.json",
+      "sha256": "bb4e23b80a73932cae721df6cc1ebfaca43d495a2fabeb2720f484338fe9008c",
+      "git_blob": "39ca71f0c4e72cde9cc3f6a7d0531e6192975f22"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/dependency-plan.json",
+      "sha256": "aadf472c92c223e1a3757f6e6c665436b345b1d0d65754d0d2ef097d1dd2d12d",
+      "git_blob": "6b1dd822581c51fe4e80ecd6e0da68a29cb47752"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/host-build-plan.json",
+      "sha256": "eae5583b522a3b1ffa9e3993b023504ebc778faf5ba06a7d0670da623dc42db4",
+      "git_blob": "0cb4f6df83bf1274ceb2391ef1616dec5cf8b5f5"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/case-preparation-plan.json",
+      "sha256": "ccd6fe858d5adb1bff2d9a73d98e48db26d9f430e45cbde95cda16d01132b4de",
+      "git_blob": "a51f4557d39939c98f9cca1f75570604bb7cbc67"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/case-run-plan.json",
+      "sha256": "5f9e6c0a4d324e0c79120304224a31e0b182dfe91ace69cbeb671ab986878c7a",
+      "git_blob": "4be3a2ae26682bbf1d6e3452116ace2f4320c915"
+    }
+  ],
+  "dependency_stage": {
+    "remaining_concrete_source_blockers": [],
+    "commands": "13 authored metadata-only correlation controls, then22 exact GNU -M preprocessing invocations; no CMake/objects/JNI/linker/model/estimator execution.",
+    "bounds": "180 whole/160 work, serial CPU0,512MiB additional forecast and384MiB per-child AS; neither forecast nor AS is measured RSS. Exact external root release/admission and fresh combined growth forecast remain required.",
+    "closure": "Unknown observed GNU system headers restricted to declared roots are explicitly discovery-only candidates requiring separate expensive-build admission. Sources/tools and measured closure are rechecked; no automatic build.",
+    "admission": "Success requires matching terminal stdout receipt SHA AND actual supervisor exit0 in addition to passed receipt and absent groups/children. Post-stdout guard may fail and return1 after a passed line."
+  },
+  "future_stage_findings": [
+    {
+      "priority": "blocking-before-full-build-success",
+      "source": "supervise.py:149",
+      "finding": "No actual compiler depfile collection/reconciliation after real compilation. Link LOAD checks do not prove actual consumed compile-header closure, as parent plan/README require.",
+      "required_fix": "Retain all22 actual compiler depfiles and reconcile paths/body hashes against separately admitted source/preprocessor closure before full-build success."
+    },
+    {
+      "priority": "blocking-before-case-validation-claim",
+      "source": "validate_case.py:18",
+      "finding": "Expected source/frame/clock scope comes from native_context itself, not independently frozen declaration; consistent foreign context across creation and emissions can pass. Processing/profile fields also are not compared independently.",
+      "required_fix": "Compare actual context against independently hash-verified case declaration fields; add consistently foreign-context regression."
+    },
+    {
+      "priority": "blocking-before-case-continuity-claim",
+      "source": "validate_case.py:34",
+      "finding": "Continuity check requires complete+registration equality only. It does not correlate target/frame_sequence to current frame or last_frame_sequence to final count.",
+      "required_fix": "Require exact per-emission continuity target and sequence and final retirement sequence; retain sticky unknown/failure with authored stale/mismatched controls."
+    }
+  ],
+  "scope_limits": [
+    "Source-only review. AST test-method count is authored source, not an executed result. No project module import, control/compiler/CMake/SDK/tool/kernel execution, image decoding, IMU/vector/GT parsing, or large candidate/tool body rehash.",
+    "Parent source recipes16c9 ACK and historical actual TLS smoke are separate, neither extends to a full GNU/Android artifact. No physical, geometric, clock-mapping, eligibility or Android-runtime qualification follows."
+  ]
+}
