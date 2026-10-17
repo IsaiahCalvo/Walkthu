@@ -1,0 +1,174 @@
+{
+  "schema": "walkthu-startup-admission-cache-independent-source-review-v1",
+  "status": "source-ack-only",
+  "created_utc": "2026-10-17T01:22:46Z",
+  "source_commit": "e31ae72b9051526d2ec5ad8ee10a9630a870cf1c",
+  "previous_proof_commit": "748d6ccc",
+  "processing_manifest_sha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "processing_sources": [
+    {
+      "bytes": 12806,
+      "path": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02"
+    },
+    {
+      "bytes": 2216,
+      "path": "experiments/native-worker-vio/frame.mjs",
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "bytes": 13016,
+      "path": "experiments/go-webview-vio-bridge/bridge.cjs",
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    {
+      "bytes": 11348,
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4"
+    },
+    {
+      "bytes": 7934,
+      "path": "experiments/basalt-generic-native-worker/imu.mjs",
+      "sha256": "9fd84ecd125143553b04dbe99fc2b7083bb700c38236f7544e88117ed3de03b8"
+    },
+    {
+      "bytes": 13223,
+      "path": "experiments/basalt-native-quality/native.ts",
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    {
+      "bytes": 23810,
+      "path": "experiments/basalt-native-quality/model-quality.ts",
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "bytes": 17836,
+      "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "bytes": 10254,
+      "path": "experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+    },
+    {
+      "bytes": 7827,
+      "path": "experiments/basalt-generic-native-worker/input.mjs",
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "bytes": 12331,
+      "path": "experiments/basalt-generic-native-worker/controller.mjs",
+      "sha256": "271438c7b8d3896dc09d806c9c34ad1254cb00caf91fd822e00cc964d8dab2d6"
+    }
+  ],
+  "additional_frozen_sources": [
+    {
+      "path": "experiments/basalt-generic-native-worker/imu-admission-cache.test.mjs",
+      "bytes": 5905,
+      "sha256": "d6a9d28a40ec71fdaf107aa59ec0572ce38ed5fc20e0949cab6a8801bead194f"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/STARTUP-IMU-ADMISSION.md",
+      "bytes": 7294,
+      "sha256": "d91fec1451a334fb5add5cca8c4f7bb8266e5d7a2aa1d8114794d59edda68dad"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/software-artifact.mjs",
+      "bytes": 866,
+      "sha256": "0a61bd817f6e135cfddabb531a2f590f08b69e6d6bc05461fadccd5ec174646e"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/source-derivation.json",
+      "bytes": 26500,
+      "sha256": "328c9e9ea48fc2bf2d3b253ee03c3fdd07726421c5d2b0d97037974e4e483c27"
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/startup-admission-edits.json",
+      "bytes": 10135,
+      "sha256": "2ff97983fb6bc6d7d7a5834eb7f629458796cfbcefa44cbc3be3f272994ed686"
+    }
+  ],
+  "unchanged_compared_with_previous_proof": [
+    "experiments/basalt-generic-native-worker/input.mjs",
+    "experiments/basalt-generic-native-worker/imu.mjs",
+    "experiments/basalt-generic-native-worker/pipeline.mjs",
+    "experiments/basalt-generic-native-worker/software-context.mjs"
+  ],
+  "checks": [
+    {
+      "topic": "first-current-owner and full private binding",
+      "result": "Actual controller binds independently owned softwareContext into input and mirror only after actual factory create; Worker binds from its own actual create. The helper retains full serialized current profile and owned runtimeOwner. Initial baseline copyData recursively owns/freezes once; no compact projection replaces this private equality.",
+      "references": [
+        "controller.mjs:60",
+        "pipeline.mjs:29",
+        "imu-loss-admission.mjs:7",
+        "imu-loss-admission.mjs:56",
+        "imu-loss-admission.mjs:59"
+      ]
+    },
+    {
+      "topic": "private prepared transaction",
+      "result": "Each preview creates a new frozen empty null-prototype token and frozen inspected tail. Only exact current private token can commit. A foreign/equivalent-looking object or duplicate token retires the helper. Tail is detached primitive counter/clock/order data, so caller sample mutation cannot rewrite the prepared state.",
+      "references": [
+        "imu-loss-admission.mjs:47",
+        "imu-loss-admission.mjs:49",
+        "imu-loss-admission.mjs:59"
+      ]
+    },
+    {
+      "topic": "sticky failure and no rebase",
+      "result": "Failure clears the pending transaction and closes helper. A second preview cannot replace an outstanding tail; startup witness/owner mutation during a pending transaction fails. close clears it; null witness import is now one-shot. Later commit never accepts a replacement baseline.",
+      "references": [
+        "imu-loss-admission.mjs:8",
+        "imu-loss-admission.mjs:28",
+        "imu-loss-admission.mjs:36",
+        "imu-loss-admission.mjs:49",
+        "imu-loss-admission.mjs:59"
+      ]
+    },
+    {
+      "topic": "independent layer equality",
+      "result": "Per-controller comparator first rejects shared same-object baselines, requires frozen separately owned helper outputs, and compares their complete content. Subsequent calls require exact two cached identities; any failure retires comparator. Actual helper outputs are recursively immutable via copyData, not merely shallow caller-frozen objects.",
+      "references": [
+        "imu-loss-admission.mjs:74",
+        "controller.mjs:16",
+        "controller.mjs:79",
+        "controller.mjs:98",
+        "experiments/native-worker-vio/data.mjs:13"
+      ]
+    },
+    {
+      "topic": "raw admission and Worker comparison",
+      "result": "inspect/validateAdvance and input/IMU/pipeline/software-context source are byte-unchanged. Every batch still validates raw counters, saturation, scope, registrations, values/units, strict ordinal/source/receipt ordering and retained 20ms gap limits. Worker independently imports startup history once and returns compact evidence checked on every frame; no cached equality replaces that boundary.",
+      "references": [
+        "imu-loss-admission.mjs:9",
+        "imu-loss-admission.mjs:23",
+        "imu-loss-admission.mjs:50",
+        "controller.mjs:79",
+        "pipeline.mjs:36"
+      ]
+    },
+    {
+      "topic": "projection and qualification",
+      "result": "Compact viewer projector is byte-unchanged. No full model/profile duplication reintroduced into it, no raw counter rewritten, no source clock/physical accuracy/native acquisition authority added. Historical e085/88 runtime failures remain separate.",
+      "references": [
+        "imu-loss-admission.mjs:64"
+      ]
+    }
+  ],
+  "blockers": [],
+  "execution": {
+    "reviewer_tests": false,
+    "reviewer_imports": false,
+    "reviewer_assets_materialized": false,
+    "reviewer_module_or_browser_runtime": false,
+    "reviewer_rawdata_reads": false,
+    "owner_authored_controls": "12 new authored methods read as source only; execution result not evaluated by this review"
+  },
+  "limits": [
+    "This ACK binds source identities and control flow only, not throughput, runtime timing, actual native acquisition losslessness, tracking correctness or asset promotion.",
+    "Local helper/comparator APIs are internal software guards; actual controller/create/profile ownership paths supply their independently owned inputs.",
+    "Original failed producer/runtime evidence is not relabeled by this optimization."
+  ]
+}
