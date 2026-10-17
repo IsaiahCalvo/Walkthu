@@ -13,7 +13,72 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17, before current full app gate
+## Current execution checkpoint — 2026-10-17 08:45 UTC
+
+Goal ACTIVE/UNFINISHED. Full v18 verify:lint ACTUALLY FAILED, tool1/full Bash
+1561.62s, after lint/shared675/web2343 PASS. Default mobile573/575 PASS with2
+failures in native-basalt-witness-owned-port.test.ts: inactive scope and absent
+processor eagerly call currentOwner in the compatibility adapter. No tests are
+being weakened; an isolated production compatibility fix is in progress. Later
+bundle/type/build stages did NOT execute. Exact failed proof3c95247b, summary
+0e423ab1ad07ba4cdfde745ab234f8f69514f94ff29547d74b14d0968b41c6e5.
+Core source held, all3 original generated-output bindings restored/verified,
+310 known PID epochs/3 groups absent, OOM3zero. Best-effort watch maxgap24.605s
+is explicit; no continuous monitoring claim. Main source/output leases released;
+normal integration resumed. A fresh full gate is required after the actual fix.
+
+Public same185 frontend-only320 comparison ACTUALLY PASS (nominal121/fresh61/
+empty1/frozen2), all410 pins held/tool0/full Bash45.33s. Nominal first read0
+features;120 observed reads46–50 features, ALL above unchanged24 geometry
+minimum. Original160 result remains0/121 poses and16–19 features; no retuning
+or favourable start. This320 stage executed PNG decode/remap/tracker/port only,
+NOT bootstrap/PnP. Proofcd84b208. The separately bound streaming320 backend12
+controls ACTUALLY PASS, tool0/full Bash14.80s,136 pins held/owned groups absent/
+OOM3zero. Four public model/provenance literals alone change; all14 numerical
+runtime modules reverse to the actual28 source. Independent source audit57cc0b4f
+ACK; raw rows and source clocks unchanged. Proof8ddc8f78. Real streaming185
+image→bootstrap→PnP→map replay is the immediate next admitted experiment; its
+runtime plan is being frozen, not yet run. No image pose availability claim.
+
+Actual streaming map handoff28 is integrated with proof756452a7: all48 initial
+landmarks can be replaced by32 new later-view-verified points; false matches are
+rejected before insertion. Current-camera→plan owner37 ACTUALLY PASS, tool0/full
+Bash11.14s (8 actual internal bootstrap/PnP/fix-owner +29 unchanged registration).
+Proof9a70795e; tool/identity2dfcab8adae10f9fac2a43e069ab6a011fc44594a4a91627ce51f668808ae71f.
+Only the latest locally issued ticket can confirm a current internally solved
+camera centre; no caller pose or initial-before-pose fix is attached to a future
+seed. Separate explicit physical-level changes/loss/reset/close withdraw mapping;
+browsing has no physical-state API. Three same-page confirmations define only a
+conditional empirical plane, with future-only projection; metres/up/heading and
+hardware/calibration stay unknown. Earlier29 whole resource failure remains in
+ccf4e7a0 despite all29 actual Node tests passing. An independent hostile-error
+finding was fixed with withdrawal before best-effort close and actually tested.
+
+Owned live-feature adapter16 +real producer29 ACTUALLY PASS45, tool0/full Bash
+18.69s, source48 pins and actual28/runtime14 joins held, all5 known epochs and2
+groups absent/OOM3zero. Proof0e015c8c/manifest060de264e33c87b7e1c9e1c2e916dd143c7c0c29ad1e595573b42fff886f4f58.
+Real pipeline construction scope4843c827 is now exposed before reads, including
+actual epoch/image/pixel identity. Optional processing identity is explicitly
+caller-declared, never runtime-attested; absent/invalid remains null. No App
+mount/default/QR/export change. Existing metric/up provider protocol cannot
+honestly carry this camera gauge; compose the owned feature port with the plan
+session and a separate gauge consumer after real-image availability qualifies.
+
+Actual viewer page links are already integrated. New current-browser plan
+66e53454 targets real intermediate animation, rail interruption,28px disc/44px
+outer hit and Done focus restoration using the existing actual-viewer authored
+PDF/image fixture. An isolated executable harness is being prepared; browser
+execution needs a separate finite resource/output lease. No customer assets.
+
+Held capacity-v20 investigation/repair71e77809/b8f77c1b is SOURCE ONLY: original
+failure was owner SIGINT; exact postcheck location/Git refusals remain unknown.
+Six pure repair controls unrun; all10 source worktrees HELD, no scan/reclamation.
+Original raw/cache/SDK/AVD/artifacts unchanged. Next: real streaming320 replay,
+compatibility fix+targeted checks+fresh full verify, then actual browser viewer
+QA and honest local composition. Stable lab/QR/inbox unchanged. No new owner
+walk/payment/survey/AI/customer upload/production merge/hourly reminder.
+
+## Previous execution checkpoint — before current full app gate
 
 Goal ACTIVE/UNFINISHED. Actual fixed185 public-image execution completed,
 tool0/external31.304647s/Bash31.29, all454 pins held/owned groups absent/OOM3zero.
