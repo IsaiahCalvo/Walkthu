@@ -1,0 +1,166 @@
+{
+  "schema": "walkthu-current-browser-tmp-attempt-observation/v1",
+  "status": "FAILED-rendered-PDF-in-webpack-dev",
+  "source_head": "f212006c",
+  "plan_sha256": "9f8bf5c07716569aba4eb6264d02e8abf61dfebd99a692d8e4f9a908071bf6f2",
+  "actual_tool_exit": 1,
+  "actual_tool_chunk": "32029e",
+  "whole_Bash_time_s": 153.466,
+  "Bash_time_precision_s": 0.001,
+  "worker_receipt": {
+    "app_base": "e7902678af877e7c83a096fc5c713d1c98c7d29e",
+    "browser_passed_cases": 0,
+    "browser_results": null,
+    "browser_transport_decision": "Browser skill is listed but associated Browser js/CUA tools are not exposed; no tabs, pairing or reachability probed. Owner-authorized cloud Playwright targets isolated authored fixture on127.0.0.1:3067.",
+    "child_exit": 1,
+    "chromium_after": {
+      "bytes": 185257184,
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+    },
+    "chromium_before": {
+      "bytes": 185257184,
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+    },
+    "cleanup": {
+      "initial": [
+        {
+          "group": 4268,
+          "pid": 4268,
+          "ppid": 4240,
+          "start": "46632",
+          "state": "S"
+        },
+        {
+          "group": 4268,
+          "pid": 4287,
+          "ppid": 4268,
+          "start": "46731",
+          "state": "S"
+        }
+      ],
+      "remaining": []
+    },
+    "commands": [
+      {
+        "actual_exit": 0,
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/tmp/walkthu-page-link-delivery-v5/node_modules/next/dist/bin/next",
+          "dev",
+          "--webpack",
+          "--port",
+          "3067",
+          "--hostname",
+          "127.0.0.1"
+        ],
+        "identity": {
+          "group": 4268,
+          "pid": 4268,
+          "start_ticks": "46632"
+        },
+        "kind": "next-server",
+        "readiness_observed_s": 81.30919884399992
+      },
+      {
+        "actual_exit": 1,
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/tmp/walkthu-page-link-delivery-v5/docs/research/page-link-current-browser/harness-v3-tmp/scenario.cjs",
+          "/tmp/walkthu-page-link-delivery-external/attempt-35ca6090-9894-4f11-b84d-27d02ccb536b/worker/browser"
+        ],
+        "cap_s": 210.0,
+        "identity": {
+          "group": 4667,
+          "pid": 4667,
+          "start_ticks": "54763"
+        },
+        "kind": "browser-scenario",
+        "observed_wall_s": 67.7199236460001
+      }
+    ],
+    "elapsed_s": 152.709556293,
+    "failure": "ValueError: browser scenario failed",
+    "fonts": "genuine Next dev fallback on blocked font request; no font/application/CSS substitution",
+    "limits": {
+      "browser_binary_expected_sha_before_runtime": null,
+      "no_customer_assets": true,
+      "no_native_or_physical_qualification": true,
+      "no_uploads": true
+    },
+    "network_guard": "harness preloaded in Next/driver and inherited normal workers; Node net/tls/DNS, not OS/native-addon sandbox",
+    "remaining_owned": [],
+    "schema": "walkthu-current-page-link-browser-worker/v1",
+    "server_network_refusals": {
+      "bytes": 673,
+      "path": "/tmp/walkthu-page-link-delivery-external/attempt-35ca6090-9894-4f11-b84d-27d02ccb536b/worker/server-network-refusals.jsonl",
+      "realpath": "/tmp/walkthu-page-link-delivery-external/attempt-35ca6090-9894-4f11-b84d-27d02ccb536b/worker/server-network-refusals.jsonl",
+      "sha256": "334e54727d424d9c1b6c6d5100f0320b43834c4bdee9a5b49ad52bca0fdd8ed0"
+    },
+    "source_head": "f212006cea4a30849496325c14c9cdd632260513",
+    "source_unchanged": true,
+    "status": "failed"
+  },
+  "worker_receipt_sha256": "c7d414923b247fcf76327789e08e44564a51a0993a65d7eaead78ce32a1fd3cc",
+  "owner_receipt_sha256": "cbfc5f094674383439e9c1a2f4b86e0e99c06db244fe85f0f05edd734eb41f67",
+  "browser_result_sha256": "b4c402506af237c9e94cf9e4f164b830d73a31f8146553c7fb2787615d104538",
+  "browser_case_states": [
+    [
+      "desktop-content-600x900",
+      "failed"
+    ]
+  ],
+  "browser_page_errors": [
+    [
+      "Object.defineProperty called on non-object"
+    ]
+  ],
+  "browser_blocked_requests": [
+    [
+      {
+        "method": "POST",
+        "origin": "http://127.0.0.1:3067",
+        "path": "/__nextjs_original-stack-frames"
+      }
+    ]
+  ],
+  "browser_contexts_closed": [
+    true
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-content-600x900-failed.png",
+      "bytes": 87661,
+      "sha256": "3bf006b6da61a5ba37859e94e8dd10a95c3235685159faaa19512ffb9eca836b"
+    }
+  ],
+  "observer_scope": "owner best-effort .5s watch; Bash invocation-to-exit independent; no OS/network reservation",
+  "sample_count": 302,
+  "peak_conservative_memory_bytes": 3213180928,
+  "peak_forecast_bytes": 9655631872,
+  "min_tmp_free_bytes": 8673701888,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "outer_epochs": [
+    {
+      "pid": 4239,
+      "start_ticks": "46421",
+      "group": 4236,
+      "same_epoch_still_present": false
+    }
+  ],
+  "finding": "pdfjs5.4.296 own var __webpack_exports__ in webpack dev eval scope is hoisted ahead of injected __webpack_require__.r(__webpack_exports__); runtime Object.defineProperty called on non-object; screenshot shows genuine framework overlay",
+  "next_executable_correction": "Use actual default Turbopack with fresh same-byte dependencies inside unchanged turbopack root; root authorized separate 1.5GiB copied cache and normal free official font fetch with proxy+CA, new plan GO required",
+  "limits": [
+    "No Link interactions/animation/hit/focus assertion exercised",
+    "Portrait unrun",
+    "No native/physical qualification",
+    "Original failed output/.next/dependency farms preserved, not reused"
+  ]
+}
