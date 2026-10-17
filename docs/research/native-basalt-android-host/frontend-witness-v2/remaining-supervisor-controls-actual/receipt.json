@@ -1,0 +1,69 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "451454": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11099090944,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1175728128,
+      "tmp_free": 545935360
+    },
+    "wall_s": 34.33825542600243
+  },
+  "final_resources": {
+    "conservative_bytes": 11099090944,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1175748608,
+    "tmp_free": 545935360
+  },
+  "group_absence": {
+    "451454": true
+  },
+  "id": "85796cff-6014-4f41-b051-cbb15b999506",
+  "initial_resources": {
+    "conservative_bytes": 11067129856,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1175830528,
+    "tmp_free": 545935360
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 73453568,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-remaining-controls.py"
+      ],
+      "exit_code": 0,
+      "group": 451454,
+      "label": "actual-remaining-supervisor-controls2",
+      "status": "passed",
+      "system_s": 8.938584,
+      "user_s": 9.884585,
+      "wait4_maxrss_kib": 46220,
+      "wall_s": 28.74538721999852
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-remaining-supervisor-controls-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11147177984,
+  "source_final_held": true,
+  "source_plan_sha256": "cb3c5b156cccaefc805875973a9b2e2b5530c3b73312df51cfb7963697503298",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "wall_s_lower_bound": 34.33825542600243
+}

@@ -1,0 +1,78 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "command_failures": [
+    {
+      "child_cap_exceeded": false,
+      "exit_code": 3,
+      "label": "authored-failure"
+    }
+  ],
+  "error": "input-guard:source-fatal.txt",
+  "final_before_publication": {
+    "group_absence": {
+      "451473": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11121156096,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1175740416,
+      "tmp_free": 545935360
+    },
+    "wall_s": 7.771962430007989
+  },
+  "final_error": "input-guard:source-fatal.txt",
+  "final_resources": {
+    "conservative_bytes": 11117932544,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1175740416,
+    "tmp_free": 545935360
+  },
+  "group_absence": {
+    "451473": true
+  },
+  "id": "9332ea2f-672f-4ab2-9a2c-f0e5aa1e2593",
+  "initial_resources": {
+    "conservative_bytes": 11115204608,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1175756800,
+    "tmp_free": 545935360
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 16400384,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-c",
+        "from pathlib import Path;Path('/workspace/scratch/native-basalt-current-app-closure-external/native-basalt-closure-controls-g2ki_iye/source-fatal.txt').write_text(\"mutated-authored-fixture\");raise SystemExit(3)"
+      ],
+      "exit_code": 3,
+      "group": 451473,
+      "group_absent_after_exit": true,
+      "label": "authored-failure",
+      "status": "failed",
+      "system_s": 0.026674,
+      "user_s": 0.052039999999999996,
+      "wait4_maxrss_kib": 43776,
+      "wall_s": 1.1670634410111234
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-android-host-api-check/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11117932544,
+  "source_plan_sha256": "c5f6c890359736278a8ab76a0b1ebe0187fdb7810353cbdd551c0eb1780c2622",
+  "status": "failed",
+  "wall_s_lower_bound": 7.771962430007989
+}
