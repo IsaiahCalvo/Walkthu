@@ -109,9 +109,7 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
     @Volatile var geometryEpoch = 0L
     val frameAck = AckWindow("$key:frame-transport")
     val imuAck = AckWindow("$key:imu")
-    val imuBatch = ArrayList<Map<String, Any?>>(32)
-    var lastImuDispatch = 0L
-    var imuDropped = 0L
+    val imuBatch = RetainedImuBatch<Map<String, Any?>>(imuAck)
     var physicalCamera: String? = null
     @Volatile var timestampSource = "unknown"
     var physicalCameraSeen = false
@@ -583,22 +581,21 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
           }
           return
         }
-        // Original accelerometer/gyro channel, units, clocks, batch/ACK limits remain independent.
-        if (session.imuBatch.size >= 32) { session.imuDropped = increment(session.imuDropped); return }
-        session.imuBatch.add(mapOf("kind" to kind, "timestampNs" to event.timestamp.toString(),
+        // Keep the existing bounded buffer while the previous publication awaits ACK.
+        session.imuBatch.offer(mapOf("kind" to kind, "timestampNs" to event.timestamp.toString(),
           "receiptElapsedRealtimeNs" to receipt.toString(), "values" to values,
           "unit" to if (kind == "accelerometer") "m/s2" else "rad/s", "gravityIncluded" to if (kind == "accelerometer") true else null,
           "accuracyRaw" to event.accuracy, "coordinateFrame" to "android-sensor-device", "axisTransform" to null,
           "registrationId" to slot.id, "registrationEpoch" to session.sensorRegistrationEpoch, "observationOrdinal" to ordinal))
-        if (session.imuBatch.size < 16 && receipt - session.lastImuDispatch < 25000000L) return
-        val token = session.imuAck.claim()
-        if (token == null) { session.imuDropped = addCount(session.imuDropped, session.imuBatch.size); session.imuBatch.clear(); return }
-        val batch = session.imuBatch.toList()
-        session.imuBatch.clear()
-        session.lastImuDispatch = receipt
+        // Drain even after overflow: a full buffer must recover after a real ACK,
+        // while its incremented loss counter still withdraws downstream eligibility.
+        val delivery = session.imuBatch.takeReady(receipt) ?: return
+        val token = delivery.token
+        val batch = delivery.samples
         val payload = mapOf("protocol" to "walkthu-android-capture-v1", "kind" to "imu-candidates", "token" to token,
           "sessionEpoch" to session.key, "sourceClockId" to "android-elapsed-realtime", "sourceClockUnit" to "ns", "samples" to batch,
-          "requestedPeriodUs" to 5000, "observedCadence" to null, "droppedSamples" to session.imuDropped.toString(),
+          "requestedPeriodUs" to 5000, "observedCadence" to null, "droppedSamples" to session.imuBatch.droppedSamples.toString(),
+          "imuTransportPolicy" to RetainedImuBatch.POLICY, "pendingImuCapacity" to RetainedImuBatch.CAPACITY,
           "droppedBatchesForUnacknowledgedImu" to session.imuAck.dropped.toString(), "cameraImuClockMapping" to null,
           "cameraImuExtrinsics" to null, "metricPose" to null, "walkingHeadingRad" to null, "acquisitionQualification" to "unknown")
         main.execute { if (live(session) && session.imuAck.owns(token)) onImu(payload) }

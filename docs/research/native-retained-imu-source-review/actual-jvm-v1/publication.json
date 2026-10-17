@@ -1,0 +1,37 @@
+{
+  "schema": "retained-imu32-publication/v1",
+  "sourcePlanSha256": "99eb597994bf14ad0996a1417f28508c1a0793e93de7e9de805de667ca7b58de",
+  "actualToolSession": 77862,
+  "actualToolExit": 0,
+  "elapsedSeconds": 58.091829891025554,
+  "oldContractAssertions": 81,
+  "newProductionBufferAssertions": 128,
+  "sourceBeforeAfter": true,
+  "ownedGroupsAbsent": true,
+  "androidApiCompile": "unexecuted-for-this-source",
+  "physicalSensorExecution": false,
+  "steadyReplay": "pending-new-transport-replay",
+  "completeDynamicLibraryClosure": "unknown",
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 28749,
+      "sha256": "5bfb63a7d92961c453daea7271a88bf5a58e2dcea80db8e68bd32ab87af7ce77"
+    },
+    {
+      "path": "compile-production-helpers.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "old-contract-regression.log",
+      "bytes": 107,
+      "sha256": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d"
+    },
+    {
+      "path": "retained-imu-controls.log",
+      "bytes": 61,
+      "sha256": "bf21da360257ba98342c9bfdf3af74a1c3f35358b6b89a03d8bea872a521ec67"
+    }
+  ]
+}

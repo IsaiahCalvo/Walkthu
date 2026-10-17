@@ -1,0 +1,1213 @@
+{
+  "status": "passed",
+  "phases": [
+    {
+      "name": "compile-production-helpers",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx384m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/workspace/scratch/retained-imu32-jvm-47408b5a-879c-4b02-8200-f139c9fc11b4/classes",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/RetainedImuBatchControls.kt"
+      ],
+      "pgid": 418466,
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": ""
+    },
+    {
+      "name": "old-contract-regression",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/workspace/scratch/retained-imu32-jvm-47408b5a-879c-4b02-8200-f139c9fc11b4/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.CaptureContractsControlsKt"
+      ],
+      "pgid": 418696,
+      "exitCode": 0,
+      "logSha256": "1966e3d78e5825819dc3ebd8541474529fd001b73bf6c4b02a1ef532ae44767d",
+      "stdout": "{\"evidence\":\"authored-platform-independent-JVM-controls\",\"checks\":81,\"failed\":0,\"cameraApiExecuted\":false}\n"
+    },
+    {
+      "name": "retained-imu-controls",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "/workspace/scratch/retained-imu32-jvm-47408b5a-879c-4b02-8200-f139c9fc11b4/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.RetainedImuBatchControlsKt"
+      ],
+      "pgid": 418709,
+      "exitCode": 0,
+      "logSha256": "bf21da360257ba98342c9bfdf3af74a1c3f35358b6b89a03d8bea872a521ec67",
+      "stdout": "128 production retained-IMU assertions passed; authored only\n"
+    }
+  ],
+  "resources": [
+    {
+      "conservativeBytes": 10856448000,
+      "memoryCurrent": 13916774400,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585977856,
+      "workspaceFree": 412643328
+    },
+    {
+      "conservativeBytes": 10858467328,
+      "memoryCurrent": 13920923648,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585977856,
+      "workspaceFree": 412643328
+    },
+    {
+      "conservativeBytes": 10858467328,
+      "memoryCurrent": 13920923648,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585977856,
+      "workspaceFree": 412643328
+    },
+    {
+      "conservativeBytes": 10858434560,
+      "memoryCurrent": 13920960512,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585977856,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10887241728,
+      "memoryCurrent": 13949747200,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585945088,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10898628608,
+      "memoryCurrent": 13956059136,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10914324480,
+      "memoryCurrent": 13971787776,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10932178944,
+      "memoryCurrent": 13986783232,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10951753728,
+      "memoryCurrent": 14006435840,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10962157568,
+      "memoryCurrent": 13999460352,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 10976387072,
+      "memoryCurrent": 14013878272,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11003625472,
+      "memoryCurrent": 14040309760,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11024506880,
+      "memoryCurrent": 14061359104,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11028783104,
+      "memoryCurrent": 14065209344,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11034066944,
+      "memoryCurrent": 14072008704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11053527040,
+      "memoryCurrent": 14091321344,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11103481856,
+      "memoryCurrent": 14141636608,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11080286208,
+      "memoryCurrent": 14120173568,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11141701632,
+      "memoryCurrent": 14182006784,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11194814464,
+      "memoryCurrent": 14235205632,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585928704,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11058876416,
+      "memoryCurrent": 14099546112,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412639232
+    },
+    {
+      "conservativeBytes": 11058208768,
+      "memoryCurrent": 14099025920,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11058995200,
+      "memoryCurrent": 14099812352,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11061747712,
+      "memoryCurrent": 14102925312,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11064426496,
+      "memoryCurrent": 14105743360,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11065147392,
+      "memoryCurrent": 14106267648,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11065147392,
+      "memoryCurrent": 14106267648,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11067285504,
+      "memoryCurrent": 14108364800,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11071582208,
+      "memoryCurrent": 14112489472,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11077169152,
+      "memoryCurrent": 14117904384,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11074129920,
+      "memoryCurrent": 14115368960,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11082178560,
+      "memoryCurrent": 14123368448,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11080454144,
+      "memoryCurrent": 14121799680,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11080523776,
+      "memoryCurrent": 14122323968,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11084308480,
+      "memoryCurrent": 14125281280,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11090628608,
+      "memoryCurrent": 14131392512,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11091750912,
+      "memoryCurrent": 14132981760,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412442624
+    },
+    {
+      "conservativeBytes": 11095089152,
+      "memoryCurrent": 14136406016,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412315648
+    },
+    {
+      "conservativeBytes": 11095080960,
+      "memoryCurrent": 14136561664,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412315648
+    },
+    {
+      "conservativeBytes": 11100495872,
+      "memoryCurrent": 14142767104,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410959872
+    },
+    {
+      "conservativeBytes": 11100512256,
+      "memoryCurrent": 14141911040,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412274688
+    },
+    {
+      "conservativeBytes": 11101782016,
+      "memoryCurrent": 14143549440,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 412082176
+    },
+    {
+      "conservativeBytes": 11095228416,
+      "memoryCurrent": 14138335232,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11095228416,
+      "memoryCurrent": 14138335232,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11095314432,
+      "memoryCurrent": 14138335232,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11096035328,
+      "memoryCurrent": 14139121664,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11096035328,
+      "memoryCurrent": 14141702144,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11096485888,
+      "memoryCurrent": 14139809792,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11092049920,
+      "memoryCurrent": 14135357440,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11093585920,
+      "memoryCurrent": 14136668160,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11094720512,
+      "memoryCurrent": 14137978880,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11096211456,
+      "memoryCurrent": 14139289600,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11097833472,
+      "memoryCurrent": 14141124608,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11098705920,
+      "memoryCurrent": 14141911040,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11100528640,
+      "memoryCurrent": 14143746048,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11101913088,
+      "memoryCurrent": 14144995328,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11103494144,
+      "memoryCurrent": 14146564096,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11104759808,
+      "memoryCurrent": 14147612672,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410636288
+    },
+    {
+      "conservativeBytes": 11106463744,
+      "memoryCurrent": 14149447680,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410632192
+    },
+    {
+      "conservativeBytes": 11108155392,
+      "memoryCurrent": 14151200768,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11108147200,
+      "memoryCurrent": 14151200768,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11108147200,
+      "memoryCurrent": 14151200768,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11109298176,
+      "memoryCurrent": 14152511488,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11110735872,
+      "memoryCurrent": 14153822208,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11122311168,
+      "memoryCurrent": 14165356544,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11130253312,
+      "memoryCurrent": 14173220864,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11131527168,
+      "memoryCurrent": 14174531584,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11133714432,
+      "memoryCurrent": 14176628736,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11135197184,
+      "memoryCurrent": 14178201600,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11135680512,
+      "memoryCurrent": 14178373632,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11136536576,
+      "memoryCurrent": 14179422208,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11138379776,
+      "memoryCurrent": 14180995072,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11139653632,
+      "memoryCurrent": 14182305792,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11143188480,
+      "memoryCurrent": 14185975808,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11147423744,
+      "memoryCurrent": 14190579712,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11149602816,
+      "memoryCurrent": 14192676864,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11151810560,
+      "memoryCurrent": 14194774016,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11155324928,
+      "memoryCurrent": 14198439936,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11156635648,
+      "memoryCurrent": 14200012800,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11174715392,
+      "memoryCurrent": 14217834496,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11178618880,
+      "memoryCurrent": 14221504512,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11180367872,
+      "memoryCurrent": 14223339520,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11183955968,
+      "memoryCurrent": 14227009536,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11186933760,
+      "memoryCurrent": 14229893120,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11188936704,
+      "memoryCurrent": 14231990272,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11190411264,
+      "memoryCurrent": 14233300992,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11195187200,
+      "memoryCurrent": 14238277632,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11195187200,
+      "memoryCurrent": 14238539776,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11197243392,
+      "memoryCurrent": 14240391168,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11199188992,
+      "memoryCurrent": 14242750464,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11201232896,
+      "memoryCurrent": 14244847616,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11203280896,
+      "memoryCurrent": 14246940672,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11204345856,
+      "memoryCurrent": 14247989248,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11204911104,
+      "memoryCurrent": 14248513536,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11206483968,
+      "memoryCurrent": 14249918464,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410624000
+    },
+    {
+      "conservativeBytes": 11211792384,
+      "memoryCurrent": 14254825472,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410611712
+    },
+    {
+      "conservativeBytes": 11212120064,
+      "memoryCurrent": 14255349760,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585924608,
+      "workspaceFree": 410476544
+    },
+    {
+      "conservativeBytes": 10858786816,
+      "memoryCurrent": 13902467072,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585973760,
+      "workspaceFree": 410447872
+    },
+    {
+      "conservativeBytes": 10859094016,
+      "memoryCurrent": 13902548992,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585973760,
+      "workspaceFree": 410423296
+    },
+    {
+      "conservativeBytes": 10858831872,
+      "memoryCurrent": 13902213120,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585973760,
+      "workspaceFree": 410419200
+    },
+    {
+      "conservativeBytes": 10859057152,
+      "memoryCurrent": 13902614528,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585973760,
+      "workspaceFree": 410419200
+    },
+    {
+      "conservativeBytes": 10884988928,
+      "memoryCurrent": 13929398272,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585973760,
+      "workspaceFree": 410415104
+    },
+    {
+      "conservativeBytes": 10884988928,
+      "memoryCurrent": 13929398272,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmpFree": 585973760,
+      "workspaceFree": 410415104
+    }
+  ],
+  "androidExecuted": false,
+  "sensorExecuted": false,
+  "estimatorExecuted": false,
+  "planSha256": "99eb597994bf14ad0996a1417f28508c1a0793e93de7e9de805de667ca7b58de",
+  "inputsBefore": true,
+  "elapsedSeconds": 58.091829891025554,
+  "inputsAfter": true,
+  "ownedGroups": [
+    {
+      "pgid": 418466,
+      "absent": true
+    },
+    {
+      "pgid": 418696,
+      "absent": true
+    },
+    {
+      "pgid": 418709,
+      "absent": true
+    }
+  ]
+}

@@ -89,6 +89,8 @@ internal class AckWindow(private val epoch: String) {
     sequence += 1
     return "$epoch:callback-$sequence".also { pending = it }
   }
+  /** A deferred flush retains its samples; it has not dropped a batch. */
+  @Synchronized fun claimIfAvailable(): String? = if (pending != null) null else claim()
   @Synchronized fun acknowledge(token: String): Boolean {
     if (pending != token) return false
     pending = null

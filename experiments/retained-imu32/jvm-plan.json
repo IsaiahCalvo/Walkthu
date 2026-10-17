@@ -1,0 +1,165 @@
+{
+  "schema": "retained-imu32-jvm-plan/v1",
+  "cpu": [
+    1
+  ],
+  "wholeSeconds": 120,
+  "workSeconds": 100,
+  "ownedReservationBytes": 1073741824,
+  "otherFutureBytes": 1342177280,
+  "futureMeaning": "postanalysis768MiB +root256MiB+safety256MiB; no other compiler/replay/Metro",
+  "knownRuntimeInputsOnly": true,
+  "completeDynamicLibraryClosure": "unknown",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11512,
+      "sha256": "7330c52c323055b1701029d034298045a7eed3db22771eb24b20f5d883f1a7b7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "bytes": 1257,
+      "sha256": "56d18ef2b0b91fa93aaa9e9ae8ded74fd9430d20f92410c520c847337f211ac2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40027,
+      "sha256": "ebebd25223c2663feddda1332038a09f3797be7b2e95eb4ce8648464f0beff37"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+      "bytes": 7777,
+      "sha256": "ba7eebd7f144b1b07606c6a77eb476e364e8c8dc0bbf9627f4ae2b26ea6f3c1e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/RetainedImuBatchControls.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/RetainedImuBatchControls.kt",
+      "bytes": 3624,
+      "sha256": "d85ecf9f5fdc17551c15062a5275b1f74c46f64778afc0dc24fe1959f7b6633c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/retained-imu32/run-jvm.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/retained-imu32/run-jvm.py",
+      "bytes": 5368,
+      "sha256": "1915f0aa4f500040ef8d7b69116b74dfee2080c04b7e36d4582572db6c2ce0bf"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+      "bytes": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar",
+      "bytes": 56909275,
+      "sha256": "c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar",
+      "bytes": 345429,
+      "sha256": "d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar",
+      "bytes": 3038560,
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar",
+      "bytes": 43365,
+      "sha256": "ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+      "bytes": 1724057,
+      "sha256": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "bytes": 1548360,
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "bytes": 572985,
+      "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "bytes": 14384,
+      "sha256": "6698f6f10143ed8463b06062281c727152d2e0ae2a3569b1716fbb2c6cedf0ba"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/release",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/release",
+      "bytes": 1212,
+      "sha256": "36b8804939e4f135ac0f7a291fa7b4e8d99fd18dd08d05c9b869463c670cdd37"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+      "bytes": 27033592,
+      "sha256": "56a71b907446b53ea9ab0f1599d3c22298f150ac2f9530acc62d5e7fc003e564"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/lib/modules",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/lib/modules",
+      "bytes": 140853890,
+      "sha256": "f82ec56fbf7c7b69da09a04d4fb103c74c44e6443c8a1b2744e59c5539e7f781"
+    }
+  ],
+  "commands": [
+    {
+      "name": "compile-production-helpers",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx384m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "{output}/classes",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/controls/RetainedImuBatchControls.kt"
+      ]
+    },
+    {
+      "name": "old-contract-regression",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "{output}/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.CaptureContractsControlsKt"
+      ]
+    },
+    {
+      "name": "retained-imu-controls",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx128m",
+        "-cp",
+        "{output}/classes:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthuindoorcapture.RetainedImuBatchControlsKt"
+      ]
+    }
+  ]
+}
