@@ -1,0 +1,97 @@
+{
+  "schema": "walkthu-public-streaming320-independent-source-review/v1",
+  "status": "SOURCE-ACK-no-concrete-blocker",
+  "requested_source_commit": "e56808f2",
+  "pins": {
+    "driver.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/driver.mjs",
+      "bytes": 6846,
+      "sha256": "9a9829eec483000da2f574ef4e8ae703a84b225e8ab356959c70614dd06b1730"
+    },
+    "adapter.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/adapter.mjs",
+      "bytes": 3686,
+      "sha256": "86b097a3a0ebca17047e034b9fa7bf4ea56495de831a2d0475b155239c31775e"
+    },
+    "normalize.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/normalize.mjs",
+      "bytes": 874,
+      "sha256": "81dd09dde368f2b6b02bc00fb5ed01a130197886b7b142c36922b62affbfbbd5"
+    },
+    "backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8807,
+      "sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173"
+    },
+    "backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "backend/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 11800,
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    "backend/ordinal-streaming-lineage/lineage.mjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "derivation.json": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/derivation.json",
+      "bytes": 22227,
+      "sha256": "e32a477a3e57f10e1b11ab5be1696fd9b7ed264ae8932e351f2a48a752de11af"
+    },
+    "README.md": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/README.md",
+      "bytes": 3951,
+      "sha256": "50bac1aa69908765f871e53dcc188696d8f42a1679b9135b6e5887c4d45c5616"
+    },
+    "prerequisites/streaming28/plan.json": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/prerequisites/streaming28/plan.json",
+      "bytes": 20048,
+      "sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b"
+    },
+    "../resolution320/producer.py": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/producer.py",
+      "bytes": 3842,
+      "sha256": "6ea42f4f46d499825e9c6c963f03ae83246b56f3f00cc8b5e60d42ce1f152745"
+    },
+    "../resolution320/local-feature-port.cjs": {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs",
+      "bytes": 6039,
+      "sha256": "8e62bf3efd5d43484718816410d65296ad07af40852d8a47017f623818907292"
+    }
+  },
+  "static_byte_review": {
+    "derivation_files_reversed": 30,
+    "runtime_relative_import_closure": 14,
+    "actual28_plan_sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b",
+    "only_backend_literal_edits": 4,
+    "backend_delta": "Frame owner model protocol, intrinsics provenance, distortion label and matching rejection reason only; numerical/math/threshold and relative namespace import bytes exact.",
+    "method": "Read source/derivation and already frozen plan metadata; reverse exact string deltas and hash bytes. No derive/test function, module or numerical body executed."
+  },
+  "findings": [
+    "Each current producer envelope must match held source index/ns and selected image hash; driver checks current raster digest, K, dimensions, transform, processing and calibration before downstream use.",
+    "Adapter independently joins source/header and local-port current epoch/read/receipt/protocol; requestSequence is readOrdinal+1 and skippedReadAttempts0 for the fixed contiguous source cohort. Provided raw ns is never reinterpreted as ordinal capture time.",
+    "Explicit monotonic-mint contract is required. Derived full chronological frame owner independently validates source/model/receipt/IDs before committing the same bounded lineage ledger. ID0 remains supported; a disappeared ID cannot be resurrected.",
+    "Fresh nominal/prefix/empty/frozen worlds instantiate independent tracker, observation adapter, local port, public binding and genuine streaming consumer. Internal bootstrap starts on actual first request, can roll preauthority, and cannot reseed after map loss.",
+    "Current K/model declaration is provided-DS-derived virtual pinhole with physical axes unknown. Old generic/developer model and fake physical-axis labels do not become camera calibration authority.",
+    "Comparison-only scopeKey normalization requires exact independently held serialized [epoch,owner,image,processing,transform,model] identity; only three fresh-world owner labels are replaced. Foreign scopes throw; source/model/transform/processing remain exact. Raw rows/hashes are not rewritten.",
+    "Current-request IDs, seed IDs and nested source labels normalize by exact epoch/prefix only. Numerical state, feature identities/order/coordinates, original raw source ns and all quality/loss fields remain in prefix equality.",
+    "Frozen input uses original first-image bytes but scheduled source ordinal/ns metadata remain independently identified; it does not become fresh native camera evidence. Empty/frozen unknown states are retained, not fake confirmations.",
+    "Producer ACK is after actual frontend/consumer result and complete fsynced row. It acknowledges durable software processing, never phone acquisition or backend physical consumption.",
+    "No new replenishment, threshold/model-fit, favourable source skip, ID recycling, plane, scale, floor or walking-direction input is introduced."
+  ],
+  "evidence_limits": [
+    "Source-only: no JS/Python module imports, numerical/test execution, image/pixel/sensor/reference/GT body reads or raw trace parsing.",
+    "Separate binding12 actual execution was not run or observed by this reviewer and is not claimed here.",
+    "Actual28 identity/cleanup limitations remain those of its frozen proof; this audit does not invent a missing independently observed outer identity.",
+    "Worker is not a process supervisor. Constructor/pre-try and other unexpected failures still require the separately owned external supervisor to clean descendants; driver success alone is not whole proof.",
+    "Full actual185 denominators, runtime source/tool guards, phase/output limits and owned/adopted cleanup remain future separately leased evidence.",
+    "No actual camera/native clock mapping, phone calibration/hardware/freshness, metric scale/position, physical up, walking heading, steady tracking or same-world recovery qualification follows."
+  ],
+  "root_JS_or_runtime_files_edited": false,
+  "reviewer_controls_executed": false
+}
