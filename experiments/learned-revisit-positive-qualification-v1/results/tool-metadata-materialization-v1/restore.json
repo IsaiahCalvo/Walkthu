@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-exact1105-metadata-normalGit-materialization/v1",
+  "status": "passed",
+  "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/learned-revisit-false-positive-v2/results/metadata-v1/tool-observation.json",
+  "Git_worktree": "/workspace/scratch/indoor-native-gnu-raw-adapter",
+  "HEAD_before": "07bc2f440d89713232481341e7f8b57477802b27",
+  "HEAD_after": "07bc2f440d89713232481341e7f8b57477802b27",
+  "index_stage_unchanged": "100644 815683a656e9c1bb70c48ae36a95a29e5ca43639 0\texperiments/learned-revisit-false-positive-v2/results/metadata-v1/tool-observation.json",
+  "Git_blob_oid": "815683a656e9c1bb70c48ae36a95a29e5ca43639",
+  "bytes": 1105,
+  "sha256": "d8a1954708695bdde4448f4534be3bef052b332b40fd1a7a540afcf728d4fbad",
+  "method": [
+    "git",
+    "restore",
+    "--ignore-skip-worktree-bits",
+    "--worktree",
+    "--",
+    "experiments/learned-revisit-false-positive-v2/results/metadata-v1/tool-observation.json"
+  ],
+  "target_was_absent": true,
+  "status_path_clean_before_after": true,
+  "source_plan_11fe_unchanged": true,
+  "other5inputs_or_reference_bodies_read": false,
+  "source_math_or_branch_move": false,
+  "alias_free": true
+}
