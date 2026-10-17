@@ -30,11 +30,12 @@ describe("GlobalWorkspaceRail", () => {
     );
 
     expect(screen.getByText("Panel body")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /expand workspace|collapse workspace/i })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Media" }));
     expect(onSelectTab).toHaveBeenCalledWith("media");
 
-    fireEvent.click(screen.getByRole("button", { name: "Collapse workspace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Notes" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -59,7 +60,7 @@ describe("GlobalWorkspaceRail", () => {
     expect(onSelectTab).toHaveBeenCalledWith("audio");
   });
 
-  it("passes the current rail state into injected controls", () => {
+  it("keeps injected controls slim while the panel opens", () => {
     const { rerender } = render(
       <GlobalWorkspaceRail
         open
@@ -71,7 +72,7 @@ describe("GlobalWorkspaceRail", () => {
         <div>Panel body</div>
       </GlobalWorkspaceRail>,
     );
-    expect(screen.getByText("open controls")).toBeTruthy();
+    expect(screen.getByText("closed controls")).toBeTruthy();
 
     rerender(
       <GlobalWorkspaceRail

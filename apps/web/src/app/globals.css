@@ -73,7 +73,8 @@
   --surface-hover-strong: #343a47;
 }
 
-.viewer-editorial {
+.viewer-editorial,
+.survey-controls {
   --bg-canvas: #1c1c1e;
   --bg-canvas-deep: #131315;
   --bg-chrome: #131315;

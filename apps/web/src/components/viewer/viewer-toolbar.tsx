@@ -147,7 +147,7 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
     "survey-select": "select", "survey-pan": "pan", "record-node": "record-node",
     "survey-pen": "pen", "survey-highlighter": "highlighter", "survey-eraser-ccw": "eraser",
     "shape-line": "line", "shape-arrow": "arrow", "shape-rect": "rect", "shape-ellipse": "ellipse",
-    "survey-text": "text", "survey-callout": "callout",
+    "survey-text": "textBox", "survey-callout": "callout",
   };
   if (icon === "record-node") return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>;
   return <SurveyIcon name={names[icon]} size={20} />;

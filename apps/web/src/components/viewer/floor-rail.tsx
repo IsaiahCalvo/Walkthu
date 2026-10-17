@@ -31,9 +31,7 @@ type RailTabId = "sheets" | "search" | "bookmarks";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_ACCENT = "var(--accent)";
-const RAIL_TEXT = "var(--text-primary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
@@ -74,101 +72,52 @@ export function FloorRail({
     <aside
       data-testid="floor-rail"
       data-open={!isCollapsed}
-      // relative z-50 so the rail paints OVER the pin popup (popup is z-10
+      // Keep the rail above pin popups (popup is z-10
       // and lives in the sibling `[data-popup-portal]` container; the popup
       // is intentionally allowed to extend leftward into rail territory and
       // be visually covered).
-      className="relative z-50 flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
+      className="absolute inset-y-0 left-0 z-50 flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
       style={{
         width: isCollapsed ? "48px" : "272px",
         fontFamily: FONT_FAMILY,
       }}
     >
-      <div className="flex justify-end border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
-        <button
-          type="button"
-          onClick={() => {
-            setHoveredTabId(null);
-            setIsCollapsed((current) => !current);
-          }}
-          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          <RailIcon
-            name={isCollapsed ? "chevronRight" : "chevronLeft"}
-            size={isCollapsed ? 20 : 16}
-            color={RAIL_TEXT_MUTED}
-          />
-        </button>
-      </div>
-
       {!isCollapsed ? (
-        <>
-          <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
-                  style={{
-                    background: "transparent",
-                    borderBottomColor: "transparent",
-                    color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                  onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-                  }}
-                  onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "transparent";
-                  }}
-                >
-                  <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+        <div className="absolute inset-y-0 left-12 right-0 flex min-h-0 flex-col overflow-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)]">
+          <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+            <SheetsPanel
+              entries={entries}
+              activePageKey={activePageKey}
+              thumbnails={thumbnails}
+              onThumbnailVisible={handleThumbnailVisible}
+              onJump={onJump}
+            />
           </div>
-
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-chrome)]">
-            <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <SheetsPanel
-                entries={entries}
-                activePageKey={activePageKey}
-                thumbnails={thumbnails}
-                onThumbnailVisible={handleThumbnailVisible}
-                onJump={onJump}
-              />
-            </div>
-            <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <SearchPanel
-                entries={entries}
-                searchResults={searchResults}
-                activeSearchResultId={activeSearchResultId}
-                onSearchResultsChange={onSearchResultsChange}
-                onActiveSearchResultChange={onActiveSearchResultChange}
-                onJumpToSearchResult={onJumpToSearchResult}
-                pdfCache={caches.pdf}
-                pageTextCache={caches.pageText}
-              />
-            </div>
-            <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <BookmarksPanel
-                key={walkthroughId}
-                walkthroughId={walkthroughId}
-                entries={entries}
-                activePageKey={activePageKey}
-                onJump={onJump}
-              />
-            </div>
+          <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+            <SearchPanel
+              entries={entries}
+              searchResults={searchResults}
+              activeSearchResultId={activeSearchResultId}
+              onSearchResultsChange={onSearchResultsChange}
+              onActiveSearchResultChange={onActiveSearchResultChange}
+              onJumpToSearchResult={onJumpToSearchResult}
+              pdfCache={caches.pdf}
+              pageTextCache={caches.pageText}
+            />
           </div>
-        </>
-      ) : (
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
+          <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+            <BookmarksPanel
+              key={walkthroughId}
+              walkthroughId={walkthroughId}
+              entries={entries}
+              activePageKey={activePageKey}
+              onJump={onJump}
+            />
+          </div>
+        </div>
+      ) : null}
+      <div className="absolute inset-y-0 left-0 flex w-12 flex-col bg-[var(--bg-chrome)]">
+        <div className="relative flex flex-col gap-1 p-2">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -182,11 +131,12 @@ export function FloorRail({
                 type="button"
                 onClick={() => {
                   setHoveredTabId(null);
-                  setIsCollapsed(false);
+                  setIsCollapsed(!isCollapsed && isActive);
                   setActiveTab(tab.id);
                 }}
                 className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                 aria-label={tab.label}
+                aria-expanded={!isCollapsed && isActive}
               >
                 <RailIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
               </button>
@@ -199,12 +149,12 @@ export function FloorRail({
             );
           })}
         </div>
-      )}
-      {footerAction ? (
-        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
-          {footerAction}
-        </div>
-      ) : null}
+        {footerAction ? (
+          <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
+            {footerAction}
+          </div>
+        ) : null}
+      </div>
     </aside>
   );
 }

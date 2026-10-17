@@ -382,7 +382,7 @@ describe("Walkthrough viewer smoke", () => {
       "Smoke Test Walkthrough",
     );
     expect(screen.getByTestId("viewer-viewport")).toHaveClass(
-      "right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))]",
+      "right-12",
     );
     expect(
       document.getElementById("viewer-notes-rail-root-walkthrough-smoke"),

@@ -2,12 +2,14 @@
 
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
 } from "react";
+import DismissBarrier from "./survey/components/DismissBarrier";
+import { SurveyIcon } from "./survey/SurveyIcon";
+import "./survey/survey-dropdown-controls.css";
 import { FitIcon } from "./zoom-control-primitives";
 import {
   FIT_OPTIONS,
@@ -45,19 +47,6 @@ export function ZoomFitMenu({
     "fit-height": onFitHeight,
   };
 
-  useEffect(() => {
-    if (!fitOpen) return;
-
-    function onPointerDown(event: PointerEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        setFitOpen(false);
-      }
-    }
-
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => window.removeEventListener("pointerdown", onPointerDown);
-  }, [fitOpen]);
-
   const updateRailMenuStyle = useCallback(() => {
     const buttonRect = fitButtonRef.current?.getBoundingClientRect();
     if (!buttonRect) return;
@@ -73,12 +62,13 @@ export function ZoomFitMenu({
   return (
     <div
       ref={menuRef}
-      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
+      className={`survey-controls relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
     >
       {fitOpen ? (
         <div
           data-testid="fit-menu"
-          className="absolute z-[200] rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+          role="menu" aria-label="Fit modes"
+          className="absolute z-[6500] min-w-[140px] rounded-[var(--radius-md)] border border-[var(--border-1)] bg-[var(--surface-2)] p-0.5 shadow-[var(--shadow-popover)]"
           style={
             activeMenuStyle ??
             (railOpen
@@ -96,6 +86,7 @@ export function ZoomFitMenu({
                 })
           }
         >
+          <DismissBarrier insideRefs={[menuRef]} onDismiss={() => setFitOpen(false)} menu />
           {FIT_OPTIONS.map((option) => (
             <button
               key={option.id}
@@ -105,10 +96,11 @@ export function ZoomFitMenu({
                 setFitOpen(false);
               }}
               data-active={zoomMode === option.id}
-              className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
+              role="menuitemradio" aria-checked={zoomMode === option.id}
+              className="flex min-h-7 w-full items-center justify-between gap-2 rounded px-[9px] py-1 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
             >
-              <FitIcon mode={option.id} />
               <span>{option.label}</span>
+              {zoomMode === option.id ? <SurveyIcon name="check" size={14} /> : null}
             </button>
           ))}
         </div>
@@ -123,6 +115,7 @@ export function ZoomFitMenu({
           setFitOpen((open) => !open);
         }}
         aria-label="Fit options"
+        aria-haspopup="menu"
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
         className={`h-8 rounded-[2px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
@@ -133,28 +126,8 @@ export function ZoomFitMenu({
             <span>{getFitLabel(zoomMode)}</span>
           </>
         ) : null}
-        <svg
-          viewBox="0 0 12 12"
-          aria-hidden="true"
-          className={
-            railOpen
-              ? "h-3 w-3"
-              : "absolute left-0.5 top-1/2 h-3 w-3 -translate-y-1/2"
-          }
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.8"
-        >
-          {!railOpen ? (
-            <path d="M7.5 2.5 4 6l3.5 3.5" />
-          ) : fitOpen ? (
-            <path d="M2.5 4.5 6 8 9.5 4.5" />
-          ) : (
-            <path d="M2.5 7.5 6 4 9.5 7.5" />
-          )}
-        </svg>
+        <SurveyIcon name={railOpen ? "chevronDown" : "chevronLeft"} size={10}
+          style={railOpen ? undefined : { position: "absolute", left: 2, top: 0, bottom: 0, margin: "auto 0" }} />
         {!railOpen ? (
           <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
             <FitIcon mode={selectedFitMode} />

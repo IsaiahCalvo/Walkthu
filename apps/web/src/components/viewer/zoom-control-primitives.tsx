@@ -1,38 +1,8 @@
+import { SurveyIcon } from "./survey/SurveyIcon";
 import type { FitMode } from "./zoom-controls-model";
 
 export function FitIcon({ mode }: { mode: FitMode }) {
-  const stroke = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    strokeWidth: 1.7,
-  };
-
-  if (mode === "fit-width") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-        <rect x="4" y="5" width="16" height="14" rx="1.5" {...stroke} />
-        <path d="M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3" {...stroke} />
-      </svg>
-    );
-  }
-
-  if (mode === "fit-height") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-        <rect x="5" y="4" width="14" height="16" rx="1.5" {...stroke} />
-        <path d="M12 7v10M12 7l-3 3M12 7l3 3M12 17l-3-3M12 17l3-3" {...stroke} />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-      <rect x="6" y="3" width="12" height="18" rx="1.5" {...stroke} />
-      <path d="M9 7h6M9 11h6M9 15h4" {...stroke} />
-    </svg>
-  );
+  return <SurveyIcon name={mode === "fit-width" ? "fitWidth" : mode === "fit-height" ? "fitHeight" : "fitPage"} size={14} />;
 }
 
 export function PageChevron({ direction }: { direction: "back" | "forward" }) {

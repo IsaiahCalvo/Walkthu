@@ -1,0 +1,93 @@
+/* Setting pill geometry copied from Survey/src/styles.css. */
+.chrome-pill {
+  width: var(--chrome-pill-w, var(--chrome-field-w));
+  min-width: var(--chrome-pill-w, var(--chrome-field-w));
+  height: var(--chrome-field-h);
+  padding: 0 var(--chrome-field-pad-x) 0 var(--chrome-field-pad-l);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--chrome-gap);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border: 0;
+  border-radius: var(--chrome-field-radius);
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+/* Hover is a SURFACE STEP, never a gold wash (owner ruling 2026-09-17).
+   UX 2026-09-22: it was painted with --border-strong — a BORDER colour used as
+   a fill, which is why an idle pill under the pointer looked brighter than a
+   selected one. Hover is --hover; an OPEN pill is showing its menu, which is a
+   selected state, so it takes --surface-3 like every other selected thing. */
+@media (hover: hover) {
+  .chrome-pill:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.chrome-pill:active {
+  background: var(--pressed);
+}
+
+.chrome-pill[data-state='open'] {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+.chrome-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.chrome-pill:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.chrome-pill__preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.chrome-pill__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.chrome-pill__chevron {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  line-height: 0;
+}
+
+
+.survey-controls {
+ --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ --chrome-gap: 6px;
+ --chrome-field-h: 20px; --chrome-field-radius: 10px;
+ --chrome-field-w: 72px; --chrome-field-w-style: 92px; --chrome-field-w-fontsize: 62px;
+ --chrome-field-pad-x: 6px; --chrome-field-pad-l: 8px; --chrome-field-trigger-w: 20px;
+ --chrome-menu-pad: 5px; --chrome-menu-row-h: 26px; --chrome-menu-sample-w: 24px; --chrome-menu-w: 126px;
+ --hover: var(--surface-hover); --pressed: var(--surface-hover-strong);
+ --text-disabled: var(--text-muted); --focus: var(--accent);
+ --radius-md: 8px; --shadow-popover: 0 8px 24px rgba(0,0,0,.35);
+}
+
+/* Keep Survey's pill metrics when hosted inside the viewer's font reset. */
+.viewer-editorial .survey-controls,
+.viewer-editorial .survey-controls * {
+  font-family: var(--font-ui) !important;
+  letter-spacing: -0.01em !important;
+}

@@ -305,6 +305,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           />
 
           <div
+            ref={setSubRowPortalTarget}
+            data-testid="viewer-tool-subrow-slot"
+            className="relative z-[100] shrink-0 empty:hidden"
+          />
+
+          <div
             data-popup-portal
             className="relative flex flex-1 min-h-0 overflow-hidden"
           >
@@ -333,20 +339,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
-              <div
-                ref={setSubRowPortalTarget}
-                data-testid="viewer-tool-subrow-slot"
-                className="relative z-[70] mr-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] shrink-0 empty:hidden transition-[margin-right] duration-200 ease-out"
-              />
-
+            <div className="relative ml-12 flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
               <div className="relative min-h-0 flex-1">
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
                   data-viewer-tool={activeTool}
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
+                  className={`absolute inset-y-0 left-0 right-12 overflow-hidden ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"

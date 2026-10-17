@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useState } from "react";
 import {
   ERASER_MAX_RADIUS_PX,
   ERASER_MIN_RADIUS_PX,
   getStrokeStyleStore,
   useStrokeStyles,
-  type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
 import { SurveyColorControl } from "./survey/survey-color-control";
+import AnnotationDropdown from "./survey/components/AnnotationDropdown";
+import AnnotationSizeControl, { ANNOTATION_SIZE_PRESETS } from "./survey/components/AnnotationSizeControl";
+import { SurveyIcon } from "./survey/SurveyIcon";
+import "./survey/survey-dropdown-controls.css";
 import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
@@ -17,230 +20,52 @@ type AnnotationToolDockProps = {
   placement?: "floating" | "command-bar";
 };
 
-const WIDTHS = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 32, 50] as const;
+const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72];
+const LINE_STYLES = ["solid", "dashed", "dotted"] as const;
+const lineSample = (style: typeof LINE_STYLES[number], size = 24) => <SurveyIcon name={`lineSample${style[0].toUpperCase()}${style.slice(1)}`} size={size} />;
 
-function useDismiss(
-  open: boolean,
-  ref: RefObject<HTMLDivElement | null>,
-  close: () => void,
-) {
-  useEffect(() => {
-    if (!open) return;
-    const pointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close();
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("pointerdown", pointer);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", pointer);
-      document.removeEventListener("keydown", key);
-    };
-  }, [close, open, ref]);
-}
-
-function Popover({
-  children,
-  placement,
-  className = "",
-}: {
-  children: ReactNode;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`absolute left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#303744] bg-[#10131a] shadow-[0_14px_34px_rgba(0,0,0,0.65)] ${
-        placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-function ColorControl({
-  style,
-  onChange,
-  placement,
-}: {
-  style: StrokeToolStyle;
-  onChange: (patch: Partial<StrokeToolStyle>) => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
-}) {
-  return <SurveyColorControl color={style.color} opacity={style.opacity}
-    onChange={(color, opacity) => onChange({ color, opacity })} above={placement !== "command-bar"} />;
-}
-
-function WidthControl({
-  value,
-  onChange,
-  placement,
-  label = "Width",
-}: {
-  value: number;
-  onChange: (value: number) => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
-  label?: string;
-}) {
+function FontSizeControl({ value, onChange }: { value: number; onChange: (size: number) => void }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-  const commit = (raw: string) => {
-    const next = Number(raw);
-    if (Number.isFinite(next)) onChange(Math.min(200, Math.max(1, next)));
-  };
-  return (
-    <div ref={ref} className="relative flex h-8 items-center rounded-sm bg-[#2a3140]">
-      <input
-        type="number"
-        min={1}
-        max={200}
-        value={value}
-        aria-label={label}
-        onChange={(event) => commit(event.target.value)}
-        className="h-8 w-12 appearance-none bg-transparent pl-2 text-center text-xs font-semibold tabular-nums text-white outline-none [&::-webkit-inner-spin-button]:appearance-none"
-      />
-      <button
-        type="button"
-        aria-label={`${label} presets`}
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="flex h-8 w-8 items-center justify-center border-l border-[#3a4252] text-[#aeb6c3] hover:bg-[#343c4c]"
-      >
-        ⌄
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-[126px] p-1.5">
-          <div className="border-b border-[#303744] px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[.08em] text-[#aeb6c3]">{label}</div>
-          <div role="listbox" aria-label={`${label} presets`} className="max-h-[410px] overflow-y-auto py-1">
-            {WIDTHS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                role="option"
-                aria-label={String(preset)}
-                aria-selected={value === preset}
-                onClick={() => {
-                  onChange(preset);
-                  setOpen(false);
-                }}
-                className="grid min-h-[34px] w-full grid-cols-[68px_1fr] items-center gap-2 rounded px-2 text-xs font-semibold text-[#d6dbe3] hover:bg-[#252b35] aria-selected:bg-[#2b313a] aria-selected:text-white"
-              >
-                <span className="flex h-5 items-center">
-                  <span
-                    className="block w-16 rounded-full bg-current"
-                    style={{ height: Math.min(20, Math.max(1, preset / 2)) }}
-                  />
-                </span>
-                <span className="text-right tabular-nums">{preset}</span>
-              </button>
-            ))}
-          </div>
-        </Popover>
-      ) : null}
-    </div>
-  );
+  const sizes = FONT_SIZES.includes(value) ? FONT_SIZES : [value, ...FONT_SIZES];
+  return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Font size" value={value}
+    options={sizes.map(size => ({ value: size, label: `${size} pt` }))}
+    onSelect={size => onChange(Number(size))} width="var(--chrome-field-w-fontsize)"
+    contentWidth="var(--chrome-field-w-fontsize)" dataMarker="data-font-size-menu" preserveFocus />;
 }
 
-function StyleControl({
-  value,
-  onChange,
-  placement,
-}: {
-  value: "solid" | "dashed" | "dotted";
-  onChange: (value: "solid" | "dashed" | "dotted") => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
-}) {
+function StyleControl({ value, onChange }: { value: typeof LINE_STYLES[number]; onChange: (value: typeof LINE_STYLES[number]) => void }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-  const label = value[0]!.toUpperCase() + value.slice(1);
-  return (
-    <div ref={ref} className="relative flex">
-      <button
-        type="button"
-        aria-label="Style"
-        aria-expanded={open}
-        onClick={() => setOpen((next) => !next)}
-        className="flex h-8 min-w-[76px] items-center justify-between gap-2 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
-      >
-        <span>{label}</span><span className="text-[#8d96a6]">⌄</span>
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-32 p-1">
-          {(["solid", "dashed", "dotted"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="menuitemradio"
-              aria-checked={value === option}
-              onClick={() => {
-                onChange(option);
-                setOpen(false);
-              }}
-              className="flex h-8 w-full items-center justify-between rounded px-2 text-xs capitalize text-[#d6dbe3] hover:bg-[#252b35]"
-            >
-              {option}
-              <span
-                className="w-8 border-t-2 border-current"
-                style={{ borderTopStyle: option }}
-              />
-            </button>
-          ))}
-        </Popover>
-      ) : null}
-    </div>
-  );
+  return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Style" value={value}
+    options={LINE_STYLES.map(style => ({ value: style, label: style[0].toUpperCase() + style.slice(1) }))}
+    onSelect={style => { if (LINE_STYLES.includes(style as typeof value)) onChange(style as typeof value); }}
+    width="var(--chrome-field-w-style)" contentWidth="var(--chrome-field-w-style)" preview={lineSample(value, 18)}
+    renderOption={option => <><span className="annotation-dropdown__sample">{lineSample(option.value as typeof value)}</span><span>{option.label}</span></>} />;
 }
 
-export function AnnotationToolDock({
-  activeTool,
-  placement = "floating",
-}: AnnotationToolDockProps) {
+export function AnnotationToolDock({ activeTool, placement = "floating" }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
-  const rootClass =
-    placement === "command-bar"
-      ? "flex min-w-max items-center gap-2"
-      : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]";
+  const rootClass = `survey-controls ${placement === "command-bar"
+    ? "flex min-w-max items-center gap-2"
+    : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}`;
 
-  if (activeTool === "eraser") {
-    const radius = Math.round(styles.eraser.radiusPx);
-    return (
-      <div data-testid="annotation-tool-dock" className={rootClass}>
-        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[#2a3140] aria-pressed:text-white">Partial</button>
-        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[#2a3140] aria-pressed:text-white">Whole</button>
-        <span className="h-5 w-px bg-[var(--border-1)]" />
-        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="h-1 w-20 cursor-pointer accent-[#d3a83f]" />
-        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="h-8 w-12 rounded-sm bg-[#2a3140] text-center text-xs text-white outline-none" />
-      </div>
-    );
-  }
+  if (activeTool === "eraser") return <div data-testid="annotation-tool-dock" className={rootClass}>
+    <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-5 rounded px-2 text-[11px] text-[var(--text-secondary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:text-[var(--accent)]">Partial</button>
+    <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-5 rounded px-2 text-[11px] text-[var(--text-secondary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:text-[var(--accent)]">Whole</button>
+    <AnnotationSizeControl value={styles.eraser.radiusPx} label="Eraser size" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX}
+      presets={ANNOTATION_SIZE_PRESETS.eraser} onValueCommit={size => store.setEraserSettings({ radiusPx: Number(size) })}
+      variant="pill" unit="pt" width="var(--chrome-field-w)" preview={<span className="h-2 w-2 rounded-full bg-current" />} />
+  </div>;
 
-  const kind =
-    activeTool === "highlighter"
-      ? "highlighter"
-      : activeTool === "text" || activeTool === "callout"
-        ? "text"
-        : "pen";
+  const kind = activeTool === "highlighter" ? "highlighter" : activeTool === "text" || activeTool === "callout" ? "text" : "pen";
   const style = styles[kind];
-  const change = (patch: Partial<StrokeToolStyle>) =>
-    kind === "pen"
-      ? store.setPenStyle(patch)
-      : kind === "highlighter"
-        ? store.setHighlighterStyle(patch)
-        : store.setTextStyle(patch);
-
-  return (
-    <div data-testid="annotation-tool-dock" className={rootClass}>
-      <ColorControl style={style} onChange={change} placement={placement} />
-      <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
-      {isShapeTool(activeTool) ? (
-        <StyleControl value={style.lineStyle ?? "solid"} onChange={(lineStyle) => change({ lineStyle })} placement={placement} />
-      ) : null}
-    </div>
-  );
+  const change = kind === "highlighter" ? store.setHighlighterStyle : kind === "text" ? store.setTextStyle : store.setPenStyle;
+  return <div data-testid="annotation-tool-dock" className={rootClass}>
+    <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity) => change({ color, opacity })} above={placement !== "command-bar"} />
+    {kind === "text" ? <FontSizeControl value={style.widthPx} onChange={widthPx => change({ widthPx })} />
+      : <AnnotationSizeControl value={style.widthPx} label="Width" min={1} max={200} decimals={1}
+        onValueCommit={size => change({ widthPx: Number(size) })} variant="pill" unit="pt" width="var(--chrome-field-w)"
+        preview={<span style={{ display: "block", width: 12, height: 0, borderTop: `${Math.max(1, Math.min(6, Math.round(style.widthPx)))}px solid currentColor`, borderRadius: 1 }} />} />}
+    {isShapeTool(activeTool) ? <StyleControl value={style.lineStyle ?? "solid"} onChange={lineStyle => change({ lineStyle })} /> : null}
+  </div>;
 }

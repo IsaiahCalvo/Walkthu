@@ -40,7 +40,7 @@ function PortaledToolbarHarness() {
 afterEach(cleanup);
 
 describe("ViewerToolbar Survey layout", () => {
-  it("ports the sub tool row into the rail-bounded viewer slot", () => {
+  it("ports the sub tool row into the full-width viewer slot", () => {
     render(<PortaledToolbarHarness />);
     const slot = screen.getByTestId("subrow-slot");
     const subRow = screen.getByTestId("viewer-tool-subrow");
@@ -166,6 +166,7 @@ describe("ViewerToolbar Survey layout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Text tools" }));
     const textRow = screen.getByTestId("viewer-tool-subrow");
+    expect(within(textRow).getByRole("button", { name: "Text tool" }).querySelector("span[aria-hidden='true']")?.getAttribute("style")).toContain("/survey-icons/text-box-selection.svg");
     expect(
       within(textRow).getByRole("button", { name: "Text tool" }),
     ).toBeTruthy();

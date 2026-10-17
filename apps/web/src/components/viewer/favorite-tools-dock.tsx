@@ -729,10 +729,10 @@ export function FavoriteToolsDock({
     drag?.sourcePlacement !== "bottom";
   const shellClass =
     state.placement === "left"
-      ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
+      ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[100] flex items-center"
       : state.placement === "right"
-        ? "pointer-events-none absolute bottom-3 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
-        : "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
+        ? "pointer-events-none absolute bottom-3 right-14 top-3 z-[100] flex items-center"
+        : "pointer-events-none absolute bottom-0 left-0 right-12 z-[100] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)]";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -790,7 +790,7 @@ export function FavoriteToolsDock({
       dragGeometryRef.current = {
         root: rootBounds,
         origin,
-        rightInset: getRightRailInset(shellRef.current?.parentElement),
+        rightInset: 48,
       };
       dockRef.current.style.transformOrigin = "center";
     }
@@ -1466,21 +1466,6 @@ function getDropAnimationDuration(from: DOMRect, to: DOMRect) {
   );
 }
 
-function getRightRailInset(root: Element | null | undefined) {
-  if (!root) return 48;
-  const styles = window.getComputedStyle(root);
-  const notesWidth = Number.parseFloat(
-    styles.getPropertyValue("--notes-rail-width"),
-  );
-  const sidebarWidth = Number.parseFloat(
-    styles.getPropertyValue("--pin-sidebar-width"),
-  );
-  return Math.max(
-    Number.isFinite(notesWidth) ? notesWidth : 48,
-    Number.isFinite(sidebarWidth) ? sidebarWidth : 0,
-  );
-}
-
 function FavoriteDockDropZones({
   active,
   visible,
@@ -1492,7 +1477,7 @@ function FavoriteDockDropZones({
     <div
       data-testid="favorite-tools-drop-zones"
       data-visible={visible ? "true" : "false"}
-      className={`pointer-events-none absolute inset-0 z-[74] bg-black/40 transition-opacity motion-reduce:transition-none ${
+      className={`pointer-events-none absolute inset-0 z-[99] bg-black/40 transition-opacity motion-reduce:transition-none ${
         visible
           ? "opacity-100 duration-200 ease-out"
           : "opacity-0 duration-[240ms] ease-in-out"
@@ -1506,12 +1491,12 @@ function FavoriteDockDropZones({
       />
       <DropZone
         placement="right"
-        className="right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 h-72 w-10 -translate-y-1/2"
+        className="right-14 top-1/2 h-72 w-10 -translate-y-1/2"
         active={active === "right"}
       />
       <DropZone
         placement="bottom"
-        className="bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] h-[49px]"
+        className="bottom-0 left-0 right-12 h-[49px]"
         active={active === "bottom"}
       />
     </div>

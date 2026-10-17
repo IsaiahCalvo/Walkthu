@@ -33,6 +33,7 @@
     "@embedpdf/plugin-viewport": "^2.14.2",
     "@embedpdf/plugin-zoom": "^2.14.2",
     "@floating-ui/react": "^0.27.19",
+    "@radix-ui/react-popover": "1.1.23",
     "@stripe/react-stripe-js": "^6.3.0",
     "@stripe/stripe-js": "^9.4.0",
     "@supabase/ssr": "^0.10.2",

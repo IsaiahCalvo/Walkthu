@@ -1,0 +1,195 @@
+/* Ported from Survey/src/components/AnnotationDropdown.css */
+.annotation-dropdown {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  font-family: var(--font-ui);
+}
+
+/* PASS 7 (boards 8-15): every trigger this component renders IS a setting pill
+   — the shared .chrome-pill in styles.css owns its box (20px tall, 10px radius,
+   surface-3, preview + value + chevron) and the caller passes the pill's own
+   width token. What stays here is only what belongs to a DROPDOWN rather than
+   to a pill. */
+.annotation-dropdown__trigger-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-overflow: ellipsis;
+}
+
+.annotation-dropdown__popover {
+  /* PASS 7: a menu is as wide as the field it opens from. The caller passes its
+     field's own width token; the menu never comes out NARROWER than that, and it
+     only ever grows when a row's own text would not otherwise fit (the Width
+     list reaches "50 pt"). */
+  min-width: var(--annotation-dropdown-width, var(--chrome-menu-w, 126px));
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 24px));
+  /* Board 15: equal 5px padding on all four sides. */
+  padding: var(--chrome-menu-pad, 5px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--text-2);
+  /* UX 2026-09-17 (revision-2 palette, owner approved): every popover in the
+     app paints the SAME surface. This one used to be --surface-0, darker than
+     the bar it opens from, while the Select menu beside it used a different
+     grey again. A menu is a card on a panel: --surface-2, with the strong edge
+     so it separates from whatever is behind it. */
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  /* The one popup corner and shadow (tokens.css --radius-md / --shadow-popover). */
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-ui);
+  z-index: 6500;
+  /* UX 2026-09-16: 140ms fade + 5px slide, the app-wide popover motion
+     (styles.css surveySurfaceIn). Reference = Drawboard's 100ms fade-and-grow
+     on open. Was 120ms with a 2px slide, which barely registered. */
+  animation: annotation-dropdown-in 140ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.annotation-dropdown__options,
+.annotation-dropdown__body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.annotation-dropdown__options > button,
+.annotation-dropdown__option {
+  width: 100%;
+  /* PASS 7 (board 15): one 26px menu row across every dropdown in the chrome.
+     The literal below is declared FIRST and kept on purpose:
+     tests/annotationDropdownUniformity.test.mjs reads this file as text and
+     guards `min-height: 26px`. The token declaration after it wins in the
+     cascade, so the shared --chrome-menu-row-h is what actually drives the
+     row and the two can never drift apart. */
+  min-height: 26px;
+  min-height: var(--chrome-menu-row-h, 26px);
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-sizing: border-box;
+  /* ONE TYPE SCALE (2026-09-22): a chrome label is 11px/600. This row was
+     11.5px/500, a size and a weight that exist nowhere else in the app. */
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Board 15: a row that leads with a drawing gives it a fixed 24px column, so the
+   words line up under each other whatever the sample is. */
+.annotation-dropdown__sample {
+  width: var(--chrome-menu-sample-w, 24px);
+  min-width: var(--chrome-menu-sample-w, 24px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.annotation-dropdown__options > button:focus-visible,
+.annotation-dropdown__option:focus-visible {
+  color: var(--text-1);
+  background: var(--hover);
+  outline: 0;
+}
+
+@media (hover: hover) {
+  .annotation-dropdown__options > button:hover,
+  .annotation-dropdown__option:hover {
+    color: var(--text-1);
+    background: var(--hover);
+    outline: 0;
+  }
+}
+
+/* PASS 7 (board 15, owner ruling): the CURRENT row is gold text and nothing
+   else — no tick, no fill, no gold edge. The pill above already shows the
+   current value, so the row only has to agree with it. */
+.annotation-dropdown__options > button.is-active,
+.annotation-dropdown__option.is-active {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .annotation-dropdown__options > button.is-active:hover,
+  .annotation-dropdown__option.is-active:hover {
+    background: var(--hover);
+  }
+}
+
+@keyframes annotation-dropdown-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annotation-dropdown__popover { animation: none; }
+}
+
+/* w42 (2026-09-26): the desktop tool bar's More (⋯) card. Same surface, radius
+   and padding as every setting menu; each row is a setting's name on the left
+   and the very same control on the right. The name is the muted chrome label
+   (11px/600, --text-3) the bar already uses for "Start" and "Bump". */
+.toolbar-overflow-menu {
+  min-width: 0;
+  max-width: min(320px, calc(100vw - 24px));
+  gap: 2px;
+}
+
+.toolbar-overflow-menu__row {
+  min-height: var(--chrome-menu-row-h, 26px);
+  padding: 0 1px 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.toolbar-overflow-menu__label {
+  color: var(--text-3);
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.toolbar-overflow-menu__control {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* A setting pill collapsed to its drawing alone (w42, stage 3 of the narrow
+   bar): the word goes, the preview and chevron stay, and the pill hugs them.
+   Its accessible name and tooltip still say what it is. */
+.chrome-pill.chrome-pill--compact {
+  width: auto;
+  min-width: 0;
+}
+
+.chrome-pill.chrome-pill--compact .annotation-dropdown__trigger-content {
+  display: none;
+}
+
+/* Owner Test 41 (2026-10-04): the text bar's font pill, shortened in a narrow
+   row — a name that no longer fits ends in "..." rather than being cut. */
+.text-row-font--short .chrome-pill__label {
+  text-overflow: ellipsis;
+}

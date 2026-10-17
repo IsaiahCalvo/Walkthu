@@ -22,8 +22,8 @@ describe("AnnotationToolDock", () => {
     fireEvent.click(screen.getByRole("button", { name: "#FF0000" }));
     expect(store.getState().pen.color).toBe("#FF0000");
 
-    fireEvent.click(screen.getByRole("button", { name: "Width presets" }));
-    fireEvent.click(screen.getByRole("option", { name: "6" }));
+    fireEvent.click(screen.getByRole("button", { name: "Width: 2 pt" }));
+    fireEvent.click(screen.getByRole("option", { name: "6 pt" }));
     expect(store.getState().pen.widthPx).toBe(6);
 
     fireEvent.click(screen.getByRole("button", { name: "Color" }));
@@ -43,10 +43,9 @@ describe("AnnotationToolDock", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Whole erase" }));
     expect(store.getState().eraser.mode).toBe("entire");
-    fireEvent.input(screen.getByRole("slider", { name: "Eraser size" }), {
-      target: { value: "28" },
-    });
-    expect(store.getState().eraser.radiusPx).toBe(28);
+    fireEvent.click(screen.getByRole("button", { name: "Eraser size: 12 pt" }));
+    fireEvent.click(screen.getByRole("option", { name: "24 pt" }));
+    expect(store.getState().eraser.radiusPx).toBe(24);
   });
 
   it("uses pen settings for shapes", () => {

@@ -1,0 +1,235 @@
+/* Ported from Survey/src/components/AnnotationSizeControl.css */
+/* UX 2026-09-16 (desktop sizing pass): the Width control and the line-style
+   dropdown are ONE size — same width, height, horizontal inset, radius and
+   font — because they sit side by side and the owner could see they differed
+   (69px vs 72px wide). Both take --chrome-field-w / --chrome-field-h from
+   styles.css; change the token, not this rule. Reference for the 24px chip
+   height = Drawboard PDF's in-row value chips. The fallbacks keep this sheet
+   standalone if it is ever loaded without the token block. */
+.annotation-size-control {
+  width: var(--chrome-field-w, 76px);
+  height: var(--chrome-field-h, 24px);
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  overflow: hidden;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+}
+
+.annotation-size-control:focus-within {
+  /* A field in focus takes the calm grey edge, like every other text
+     field (owner 2026-09-23: no gold on a text field). */
+  border-color: var(--text-3);
+}
+
+.annotation-size-control > input {
+  /* Fills whatever the shared chip width leaves after the preset trigger
+     and the control's 1px border on each side. */
+  width: calc(var(--chrome-field-w, 76px) - var(--chrome-field-trigger-w, 24px) - 2px);
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 22px;
+  padding: 0 var(--chrome-field-pad-x, 6px);
+  box-sizing: border-box;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: 600 12px/22px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.annotation-size-control__trigger {
+  width: var(--chrome-field-trigger-w, 24px);
+  min-width: var(--chrome-field-trigger-w, 24px);
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  background: rgba(0, 0, 0, 0.12);
+  border: 0;
+  border-left: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.annotation-size-control__trigger[data-state='open'] {
+  color: var(--text-2);
+  background: var(--hover);
+}
+
+@media (hover: hover) {
+  .annotation-size-control__trigger:hover {
+    color: var(--text-2);
+    background: var(--hover);
+  }
+}
+
+/* PASS 7 (boards 8-15): the pill presentation. The box itself is the shared
+   .chrome-pill in styles.css; this wrapper only has to stop being a bordered
+   field, so the pill inside it is the whole control. */
+.annotation-size-control--pill {
+  width: auto;
+  height: auto;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.annotation-size-control__popover {
+  /* PASS 7 (board 15): a menu is as wide as the field it opens from — the pill
+     passes its own width token in as --chrome-menu-field-w. It never comes out
+     narrower than that, and only grows when a row's own text ("50 pt") would not
+     otherwise fit. Callers with no pill width keep the shared --chrome-menu-w.
+     The literal 126px that used to sit above this line was there only to satisfy
+     a text assertion in tests/annotationSizeControlList.test.mjs; that test
+     reads the token now. */
+  min-width: var(--chrome-menu-field-w, var(--chrome-menu-w, 126px));
+  width: max-content;
+  max-height: min(520px, calc(100vh - 24px));
+  padding: var(--chrome-menu-pad, 5px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--text-2);
+  /* UX 2026-09-17 (revision-2 palette, owner approved): every popover in the
+     app paints the SAME surface. This one used to be --surface-0, darker than
+     the bar it opens from, while the Select menu beside it used a different
+     grey again. A menu is a card on a panel: --surface-2, with the strong edge
+     so it separates from whatever is behind it. */
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  /* The one popup corner and shadow (tokens.css --radius-md / --shadow-popover). */
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-ui);
+  z-index: 6500;
+  /* UX 2026-09-16: 140ms fade + 5px slide, the app-wide popover motion
+     (styles.css surveySurfaceIn). Reference = Drawboard's 100ms fade-and-grow
+     on open. Was 120ms with a 2px slide, which barely registered. */
+  animation: annotation-size-popover-in 140ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.annotation-size-control__presets {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.annotation-size-control__presets button {
+  width: 100%;
+  /* PASS 7 (board 15): the one 26px menu row every chrome dropdown uses, with
+     the sample column ahead of the words. */
+  min-height: var(--chrome-menu-row-h, 26px);
+  display: grid;
+  grid-template-columns: var(--chrome-menu-sample-w, 24px) 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: 500 11.5px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  text-align: left;
+}
+
+.annotation-size-control__presets button:focus-visible {
+  color: var(--text-1);
+  background: var(--hover);
+  outline: 0;
+}
+
+@media (hover: hover) {
+  .annotation-size-control__presets button:hover {
+    color: var(--text-1);
+    background: var(--hover);
+    outline: 0;
+  }
+}
+
+/* PASS 7 (board 15, owner ruling): the current row is gold text and nothing
+   else — no tick, no fill, no gold edge. */
+.annotation-size-control__presets button.is-active {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .annotation-size-control__presets button.is-active:hover {
+    background: var(--hover);
+  }
+}
+
+.annotation-size-control__preset-preview {
+  width: var(--chrome-menu-sample-w, 24px);
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.annotation-size-control__preset-stroke {
+  width: var(--chrome-menu-sample-w, 24px);
+  height: var(--annotation-size-preview);
+  max-height: 18px;
+  display: block;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.annotation-size-control__preset-value {
+  color: inherit;
+}
+
+.annotation-size-control input:disabled,
+.annotation-size-control__trigger:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+@keyframes annotation-size-popover-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annotation-size-control__popover { animation: none; }
+}
+
+/* The phone's own sizes. The pill variant is excluded: it is the desktop
+   chrome's control and its box comes from .chrome-pill, so a narrow WINDOW on
+   the desktop must not grow it. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .annotation-size-control:not(.annotation-size-control--pill) {
+    height: 30px;
+    background: var(--surface-3);
+  }
+
+  .annotation-size-control > input {
+    height: 28px;
+    line-height: 28px;
+  }
+
+  .annotation-size-control__trigger {
+    height: 28px;
+  }
+
+  .annotation-size-control__popover {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+  }
+}
