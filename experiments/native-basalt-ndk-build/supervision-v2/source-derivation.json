@@ -1,0 +1,37 @@
+{
+  "protocol": "walkthu-NDK-future-supervisor-source-derivation/v1",
+  "status": "source-only-UNRUN",
+  "frozen_original_runner": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/run.py",
+    "sha256": "0f134a1df01436687acfad6bcf04b3489644c5d066bbf02b1205ea858095914b"
+  },
+  "future_preview_sha256": "6c874485a54828dba3bd25f704cfdce8262210207db0ddf4de56e18936e3c1a6",
+  "changes": [
+    "Replace process-group/direct-child scan with transitive PPID closure plus monotonic PID/start identity ledger across process groups.",
+    "Remove stale process-group broadcast kill; retain existing per-PID start-tick checked signals."
+  ],
+  "unchanged": [
+    "Original685c runner, plan and actual receipts untouched.",
+    "Existing resource/time/source guards, subreaper and waitpid cleanup logic remain byte exact outside patch."
+  ],
+  "verification": "AST parsed14 authored tests plus helper and generated preview; no tests/imports/process ownership scan executed.",
+  "limits": [
+    "Sampling cannot prove arbitrary transient processes between polls; shared cgroup guard remains necessary.",
+    "Capacity4096 or missing root identity fails closed; successful future admission requires fresh plan pinning helper and patched runner.",
+    "Not retroactive evidence of original compiler RSS enforcement."
+  ],
+  "files": {
+    "ownership.py": {
+      "bytes": 2103,
+      "sha256": "1274c4d7b58b4a82a779c44f0b9050f3164f8062bf60749605a87076de8fa925"
+    },
+    "test_ownership.py": {
+      "bytes": 3236,
+      "sha256": "a3828362825409e6849242b3087be48d6e1028c968ad111fd1123d87135d3cce"
+    },
+    "runner.patch": {
+      "bytes": 1234,
+      "sha256": "e7ed141070e420d06455a9299eda6930767b0856db0cb5ce6abb1ea0b5970255"
+    }
+  }
+}

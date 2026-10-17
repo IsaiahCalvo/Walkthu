@@ -1,0 +1,30 @@
+--- exclusive/run.py
++++ supervision-v2/future-run.py
+@@ -61,14 +61,10 @@
+  if owned_rss>4*1024**3:raise RuntimeError('sampled-summed-owned-RSS-over4GiB')
+  if work and time.monotonic()-START>1740:raise TimeoutError('shared-work-cap1740')
+  return m
++from ownership import ProcOwnership
++process_ownership=ProcOwnership()
+ def members():
+- rows=[]
+- for p in Path('/proc').iterdir():
+-  if not p.name.isdecimal():continue
+-  try:s=(p/'stat').read_text().rsplit(') ',1)[1].split();pid=int(p.name);ppid=int(s[1]);pg=int(s[2])
+-  except(OSError,ValueError,IndexError):continue
+-  if pg in groups or ppid==os.getpid():rows.append({'pid':pid,'ppid':ppid,'pgid':pg,'state':s[0],'start_ticks':int(s[19])})
+- return rows
++ return process_ownership.snapshot()
+ def send(row,sig):
+  try:
+   s=(Path('/proc')/str(row['pid'])/'stat').read_text().rsplit(') ',1)[1].split()
+@@ -121,9 +117,6 @@
+  for sig in [signal.SIGTERM,signal.SIGINT]:signal.signal(sig,signal.SIG_IGN)
+  at=time.monotonic();r['original_residue']=members()
+  for row in members():send(row,signal.SIGTERM)
+- for pg in groups:
+-  try:os.killpg(pg,signal.SIGTERM)
+-  except ProcessLookupError:pass
+  while time.monotonic()-at<18:
+   try:
+    while os.waitpid(-1,os.WNOHANG)[0]:pass

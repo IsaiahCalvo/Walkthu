@@ -1,0 +1,51 @@
+{
+  "protocol": "walkthu-NDK-ownership-controls-source-plan/v1",
+  "status": "UNRUN-requires-fresh-resource-lease",
+  "scope": "14 authored process-graph/parser controls only; no real compiler, estimator, ELF load, model or data",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "cpu": 1,
+  "whole_s": 45,
+  "work_s": 30,
+  "cleanup_s": 5,
+  "post_s": 10,
+  "own_forecast_bytes": 268435456,
+  "root_metadata_forecast_bytes": 134217728,
+  "fresh_admission": {
+    "conservative_memory_ceiling_bytes": 16106127360,
+    "oom_and_oom_kill": 0,
+    "tmp_reserve_bytes": 536870912,
+    "workspace_reserve_bytes": 134217728
+  },
+  "test_argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_ownership.py"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2",
+  "mandatory": [
+    "Fresh source/python/resource checks before test imports.",
+    "Actual exit0, all14 methods, matching receipt/terminal and owned descendants absent.",
+    "No claim of retrospective original685c compiler RSS coverage."
+  ],
+  "pins": {
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/ownership.py": {
+      "bytes": 2103,
+      "sha256": "1274c4d7b58b4a82a779c44f0b9050f3164f8062bf60749605a87076de8fa925"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/test_ownership.py": {
+      "bytes": 3236,
+      "sha256": "a3828362825409e6849242b3087be48d6e1028c968ad111fd1123d87135d3cce"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/runner.patch": {
+      "bytes": 1234,
+      "sha256": "e7ed141070e420d06455a9299eda6930767b0856db0cb5ce6abb1ea0b5970255"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/source-derivation.json": {
+      "bytes": 1789,
+      "sha256": "07eea5296c892be205eefc5c6d43ae876961c4da02cb9425dfc06dd4611307fc"
+    }
+  }
+}
