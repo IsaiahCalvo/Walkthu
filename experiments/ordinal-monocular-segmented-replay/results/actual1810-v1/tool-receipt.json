@@ -1,0 +1,24 @@
+{
+  "schema": "walkthu-segmented1810-tool-receipt/v1",
+  "source_commit": "38290412",
+  "session_id": 15098,
+  "completion_chunk": "12c76a",
+  "tool_exit": 0,
+  "full_bash_seconds": 26.017,
+  "post_tool_caller_epoch_observation": [
+    {
+      "pid": 24107,
+      "start_ticks": 366751,
+      "comm": "bash",
+      "exact_epoch_absent": true
+    },
+    {
+      "pid": 24104,
+      "start_ticks": 366746,
+      "comm": "timeout",
+      "exact_epoch_absent": true
+    }
+  ],
+  "persistent_codex_host_not_claimed_stopped": true,
+  "global_goal": "ACTIVE-UNFINISHED"
+}
