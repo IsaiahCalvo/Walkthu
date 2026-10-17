@@ -13,7 +13,62 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 08:08 UTC
+## Current execution checkpoint — 2026-10-17, before current full app gate
+
+Goal ACTIVE/UNFINISHED. Actual fixed185 public-image execution completed,
+tool0/external31.304647s/Bash31.29, all454 pins held/owned groups absent/OOM3zero.
+All121 nominal+61 fresh prefix+empty1/frozen2 inputs delivered, all4 producers
+exit0, causal61-prefix exact, no poses from either negative. The geometry
+availability result is NEGATIVE:0/121 nominal poses,0 seeds/landmarks/PnP calls.
+Nominal16 waiting then105 retired/bootstrap-frame-budget; old core consumed17
+requests through ordinal16. Later input delivery is not later core consumption.
+Proof8faf6610. Prior admission SyntaxError fae53d47 remains0/185 unexecuted;
+correction197f17d8 added mandatory actual5 syntax controls before replay.
+Inherited generic receipt runtime_executed:false describes its native-API
+constant; actual JS/PNG decode/feature/port/bootstrap execution is established
+separately, not hidden or promoted to physical tracking.
+
+Saved-row-only audit3c6f1d2f verifies all185 hashes. Nominal feature counts:
+0 once,16 on114 frames,18 on3,19 on3; local port seeded1/observed120. No frame
+reaches the unchanged24-match geometry threshold, so longer bootstrap lifetime
+alone CANNOT fix this cohort. First16 were not all featureless. Actual decode
+required uint16(512,512) and quantized floor(/256) before remap; saved min/max
+are UNKNOWN. Canonical frontend does not replenish successful tracks. New
+versioned320x240 same-FOV/pixel-centre-correct frontend-only comparison is being
+prepared on the SAME185 inputs, original result untouched. Existing licensed
+replenishing frontends are being source-audited for genuine tested reuse.
+
+Streaming lineage+bootstrap53 ACTUALLY PASSED, full Bash15.43/tool0. Proof4fbe7f4d;
+26 unchanged lineage+27 bootstrap controls, all3 genuine proposal positives,
+source held/all known PID epochs/groups absent/OOM3zero. Inner15.232666 is an
+explicit postpublication lower bound, not full invocation. New streaming tracker
+0e8d991e integrates internal seed consumption, old-map-only PnP before map
+maintenance, staged pruning, two-known-pose birth and strictly later independent
+pose check. Inserted points cannot authorize birth/check poses; loss is sticky,
+no automatic reseed. Map/pending80, session4096 bounded; metric/up/heading/native/
+calibration stay unknown. Independent source/fixture reviews ACK, but its9 tests
+and third-view helper's19 tests remain UNRUN. Combined28 plan is being frozen in
+an isolated checkout. Source review is NOT numerical or real-image qualification.
+
+Full verify:lint is next on the integrated main checkout after final freeze.
+New v18 artifact10 controls ACTUALLY PASS Bash2.07/tool0; proof27c60430. They
+preserve old.next, real shared/dist and web buildinfo, retain failed output and
+route temporary/cache writes to workspace. Full gate itself is still UNRUN at
+this commit. During actual gate, MAIN HEAD/source/output leases must stay fixed;
+continue source work only in isolated worktrees (root streaming tracker checkout
+/workspace/scratch/indoor-streaming-tracker). Exact future plan/output/actual
+status goes in Linear before any main-root mutation. Whole gate forecast3GiB
+plus external768MiB for bounded disjoint work must fit15GiB conservative cap.
+No concurrent code may read/write the leased generated outputs.
+
+Next: current full app verification; combined28 actual map-maintenance controls;
+fixed185 resolution/frontend comparison, then genuinely qualified streaming
+rebind; admitted native input/build/runtime lane. Main Goal is not complete:
+real portable pose availability is0/121 here and phone/plan accuracy unqualified.
+All earlier failures and private data remain preserved. Stable lab/QR/inbox
+unchanged; no owner walk, paid service/build, production merge or hourly reminder.
+
+## Previous execution checkpoint — 2026-10-17 08:08 UTC
 
 Goal ACTIVE/UNFINISHED. Independent fixed-map PnP/OpenCV11-scene comparison
 ACTUALLY PASSED660 pairs, tool0/external23.713799s/Bash23.63. Six portable
