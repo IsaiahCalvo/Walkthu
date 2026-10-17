@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-ordinal-fixed-map-tracking-controls-plan/v1",
+  "released": false,
+  "status": "UNRELEASED-no-numerical-module-execution",
+  "expected_controls": 27,
+  "actual_controls_executed": 0,
+  "actual_recorded_inputs_read": 0,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/ordinal-monocular-tracking/tracking.test.mjs"
+  ],
+  "CPU": 1,
+  "whole_cap_s": 120,
+  "execution_cap_s": 100,
+  "own_forecast_bytes": 268435456,
+  "forecast_is_not_RSS_quota": true,
+  "shared_conservative_cap_bytes": 16106127360,
+  "file_cap_bytes": 8388608,
+  "output_cap_bytes": 16777216,
+  "workspace_admission_bytes": 402653184,
+  "source_reserve_bytes": 134217728,
+  "tmp_reserve_bytes": 536870912,
+  "prerequisites": {
+    "bootstrap42_actual_tool_observation": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json",
+      "sha256": "ac8f6ba09ec23cb10594c50847028647957666250ec6af4201ff4844762337bc"
+    },
+    "independent_actual_OpenCV_bootstrap_comparison": null,
+    "root_fresh_execution_lease": null,
+    "owned_runner_and_full_source_tool_pins": null
+  },
+  "required_before_any_numerical_import": [
+    "bind actual successful42 worker/owner/tool/source/positive methods and process absence",
+    "bind actual independent fixed-case OpenCV comparison without reference tuning",
+    "bind exact source/license/Node/Python/owner input bodies and aliases",
+    "fresh joint other-work memory forecast/OOM/disk admission",
+    "owned output/TMPDIR/cache, cleared inherited Node flags, bounded owner cleanup/publication",
+    "independent actual tool exit/whole/receipt+terminal/source postguards and final owned groups absence"
+  ],
+  "map_extension": false,
+  "phone_or_Go_or_default_mount": false,
+  "metric_up_heading_native_qualification": false
+}

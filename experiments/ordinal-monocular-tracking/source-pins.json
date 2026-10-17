@@ -1,0 +1,155 @@
+{
+  "schema": "walkthu-ordinal-fixed-map-source-freeze/v1",
+  "status": "source-only-unrun",
+  "new_source_files": [
+    {
+      "path": "experiments/ordinal-monocular-tracking/LICENSE",
+      "bytes": 283,
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/README.md",
+      "bytes": 6277,
+      "sha256": "e5172538f080e8ade4d3340b2069010810378bc4f910aae9a72ff0cf91ce4226"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/controls-plan.json",
+      "bytes": 1976,
+      "sha256": "f11223004e50bb97d51af24c232a670b9e4223251adccdf856d8c2d13ca865bb"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/fixtures.mjs",
+      "bytes": 1585,
+      "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/linalg12.mjs",
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/pnp.mjs",
+      "bytes": 11020,
+      "sha256": "6702421a7f59313f8ba244f5d503b49cd8a6669358983d93f1c12ee07e1348e1"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/tracker.mjs",
+      "bytes": 6210,
+      "sha256": "f89e52c5c2742b9d8f6b32cc0c21dde20c4a89200038a0474cddd8c93d4d7672"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking/tracking.test.mjs",
+      "bytes": 8957,
+      "sha256": "6f0f4299f4f8e35726ae26257e65e12ebf65a0d6b72e96d2cd92eec7ee97c2a3"
+    }
+  ],
+  "new_source_bytes": 37993,
+  "imported_source_license_pins": [
+    {
+      "path": "experiments/ordinal-monocular-vo/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/README.md",
+      "bytes": 8725,
+      "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/contract.test.mjs",
+      "bytes": 5138,
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/controls-plan.json",
+      "bytes": 1362,
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/fixtures.mjs",
+      "bytes": 2507,
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/initializer.mjs",
+      "bytes": 14781,
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "bytes": 5964,
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/source-pins.json",
+      "bytes": 3229,
+      "sha256": "42a8f06208b240efa0f4ae55f1c7ede515c5f35aea786dd55d686ac7b0d9202a"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/.gitattributes",
+      "bytes": 123,
+      "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/derivation.json",
+      "bytes": 891,
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/README.md",
+      "bytes": 1634,
+      "sha256": "9af561a8e5c3f6649f31b04b92bba2f1d6136d817528e081fdbf34eb125ac3e2"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/derivation.json",
+      "bytes": 6969,
+      "sha256": "1485562b50ccd5ce5fe3b80e34ace7eb5b36ea65a0012f7b53b14f8f06a9c9d0"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "bytes": 5986,
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "bytes": 1613,
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    }
+  ],
+  "bootstrap_versions": "oldc388unchanged;newca89thinadapterused",
+  "actual_PnP_or_tracking_tests": 0,
+  "actual_recorded_data_camera_reference_compiler_app_mount": false,
+  "max_landmarks": 80,
+  "fixed_map_only": true,
+  "planned_authored_methods": 27
+}
