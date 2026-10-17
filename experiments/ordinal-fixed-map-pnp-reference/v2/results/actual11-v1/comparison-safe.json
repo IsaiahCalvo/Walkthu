@@ -1,0 +1,1275 @@
+{
+  "case_count": 11,
+  "cases": [
+    {
+      "OpenCV": {
+        "RANSACInliers": 60,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": true,
+              "fullInputDenominator": 60,
+              "maxRotationElementError": 2.1371793224034263e-15,
+              "maxTranslationElementErrorUnitBaselineGauge": 1.4872825193634753e-13,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 60,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 7.851442572825341e-12,
+                "medianPx": 1.9579696424777437e-12
+              },
+              "rotationErrorDeg": 0.0,
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic",
+              "translationErrorUnitBaselineGauge": 1.4971056785783828e-13
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 5.157905506205758e-17,
+          "maxTranslationElementErrorUnitBaselineGauge": 4.718447854656915e-16,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 1.2710574864626038e-13,
+            "medianPx": 3.430803818635432e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 5.812540412712249e-16
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "originalCleanAnalyticBoundsPass": true,
+        "refineConverged": null,
+        "refineInputCount": 60,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": true,
+      "id": "current-step2-clean",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": true,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.29736716499247173,
+            "cells": 9
+          },
+          "initialInliers": 60,
+          "inlierImageSpread": {
+            "area": 0.29736716499247173,
+            "cells": 9
+          },
+          "inlierWorldShapeRatio": 0.353232179259311,
+          "inliers": 60,
+          "matches": 60,
+          "medianReprojectionPx": 5.684341886080802e-14,
+          "projectiveSignHypothesesScored": 238,
+          "ransacTrials": 128,
+          "refinement": {
+            "acceptedSteps": 0,
+            "converged": true,
+            "cost": 2.6334070282449904e-25,
+            "iterations": 0
+          },
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 4.787836793695988e-16,
+          "maxTranslationElementErrorUnitBaselineGauge": 1.4363510381087963e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 2.3437142008433856e-13,
+            "medianPx": 5.684341886080802e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 1.6580617295853493e-15
+        },
+        "inlierDenominator": 60,
+        "inliers": 60,
+        "originalCleanAnalyticBoundsPass": true,
+        "reason": "conditional-fixed-map-camera-pnp"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 60,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": true,
+              "fullInputDenominator": 60,
+              "maxRotationElementError": 1.4502288259166107e-15,
+              "maxTranslationElementErrorUnitBaselineGauge": 5.2888249335580895e-14,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 60,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 3.35050849869881e-12,
+                "medianPx": 9.961739406106164e-13
+              },
+              "rotationErrorDeg": 0.0,
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic",
+              "translationErrorUnitBaselineGauge": 5.3011670803231214e-14
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 5.342948306008566e-16,
+          "maxTranslationElementErrorUnitBaselineGauge": 4.871103520542874e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 3.595093471822542e-13,
+            "medianPx": 8.757123254338779e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 6.740395250231098e-15
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": 60,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": true,
+      "id": "current-step5-clean",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": true,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.29735746669389,
+            "cells": 9
+          },
+          "initialInliers": 60,
+          "inlierImageSpread": {
+            "area": 0.29735746669389,
+            "cells": 9
+          },
+          "inlierWorldShapeRatio": 0.353232179259311,
+          "inliers": 60,
+          "matches": 60,
+          "medianReprojectionPx": 5.684341886080802e-14,
+          "projectiveSignHypothesesScored": 238,
+          "ransacTrials": 128,
+          "refinement": {
+            "acceptedSteps": 0,
+            "converged": true,
+            "cost": 5.694944646971528e-25,
+            "iterations": 0
+          },
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 1.0021793586736327e-15,
+          "maxTranslationElementErrorUnitBaselineGauge": 3.5388358909926865e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 3.595093471822542e-13,
+            "medianPx": 6.01981465919691e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 3.654926926152275e-15
+        },
+        "inlierDenominator": 60,
+        "inliers": 60,
+        "reason": "conditional-fixed-map-camera-pnp"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 60,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": true,
+              "fullInputDenominator": 60,
+              "maxRotationElementError": 0.0,
+              "maxTranslationElementErrorUnitBaselineGauge": 9.85878045867139e-14,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 60,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 4.266144976449344e-12,
+                "medianPx": 1.254585387913905e-12
+              },
+              "rotationErrorDeg": 0.0,
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic",
+              "translationErrorUnitBaselineGauge": 9.887609678211752e-14
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 0.0,
+          "maxTranslationElementErrorUnitBaselineGauge": 1.504998757144572e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 1.2710574864626038e-13,
+            "medianPx": 2.842170943040401e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 1.554225613263712e-15
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": 60,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": true,
+      "id": "existing-map-static-step0",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": true,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.304046630859375,
+            "cells": 10
+          },
+          "initialInliers": 60,
+          "inlierImageSpread": {
+            "area": 0.304046630859375,
+            "cells": 10
+          },
+          "inlierWorldShapeRatio": 0.353232179259311,
+          "inliers": 60,
+          "matches": 60,
+          "medianReprojectionPx": 6.355287432313019e-14,
+          "projectiveSignHypothesesScored": 238,
+          "ransacTrials": 128,
+          "refinement": {
+            "acceptedSteps": 0,
+            "converged": true,
+            "cost": 4.604423331594002e-25,
+            "iterations": 0
+          },
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 5.268672577009798e-16,
+          "maxTranslationElementErrorUnitBaselineGauge": 4.533017248688919e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 2.654806748448295e-13,
+            "medianPx": 6.355287432313019e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 4.551941933348875e-15
+        },
+        "inlierDenominator": 60,
+        "inliers": 60,
+        "reason": "conditional-fixed-map-camera-pnp"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 60,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": true,
+              "fullInputDenominator": 60,
+              "maxRotationElementError": 1.7486012637846216e-15,
+              "maxTranslationElementErrorUnitBaselineGauge": 2.398081733190338e-14,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 60,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 2.6758703588574962e-12,
+                "medianPx": 1.8716264623899088e-12
+              },
+              "rotationErrorDeg": 0.0,
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic",
+              "translationErrorUnitBaselineGauge": 2.6717684765600788e-14
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 2.635774224902787e-16,
+          "maxTranslationElementErrorUnitBaselineGauge": 3.915270885279654e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 2.3437142008433856e-13,
+            "medianPx": 6.355287432313019e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 4.9674875212201984e-15
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": 60,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": true,
+      "id": "existing-map-rotate-in-place",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": true,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.3001636008520982,
+            "cells": 9
+          },
+          "initialInliers": 60,
+          "inlierImageSpread": {
+            "area": 0.3001636008520982,
+            "cells": 9
+          },
+          "inlierWorldShapeRatio": 0.353232179259311,
+          "inliers": 60,
+          "matches": 60,
+          "medianReprojectionPx": 5.684341886080802e-14,
+          "projectiveSignHypothesesScored": 238,
+          "ransacTrials": 128,
+          "refinement": {
+            "acceptedSteps": 0,
+            "converged": true,
+            "cost": 3.2796418818020433e-25,
+            "iterations": 0
+          },
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 1.3533921771752568e-15,
+          "maxTranslationElementErrorUnitBaselineGauge": 2.0556473190325164e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 2.5421149729252077e-13,
+            "medianPx": 5.684341886080802e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 2.5241180357291043e-15
+        },
+        "inlierDenominator": 60,
+        "inliers": 60,
+        "reason": "conditional-fixed-map-camera-pnp"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 48,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": true,
+              "fullInputDenominator": 60,
+              "maxRotationElementError": 0.2052980687685146,
+              "maxTranslationElementErrorUnitBaselineGauge": 1.8524273799320246,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 375.5985149762158,
+                "medianPx": 42.880650309752
+              },
+              "rotationErrorDeg": 12.76720664327728,
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic",
+              "translationErrorUnitBaselineGauge": 2.6551387780825837
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 1.51591628196788e-16,
+          "maxTranslationElementErrorUnitBaselineGauge": 1.797173521111972e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 48,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 269.68940648595037,
+            "medianPx": 5.684341886080802e-14
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 2.2127348239494154e-15
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": 48,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": true,
+      "id": "current-step2-exact12-mismatches",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": true,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.29736716499247173,
+            "cells": 9
+          },
+          "initialInliers": 48,
+          "inlierImageSpread": {
+            "area": 0.23547614051548266,
+            "cells": 6
+          },
+          "inlierWorldShapeRatio": 0.2379696585839043,
+          "inliers": 48,
+          "matches": 60,
+          "medianReprojectionPx": 1.1718571004216928e-13,
+          "projectiveSignHypothesesScored": 62,
+          "ransacTrials": 128,
+          "refinement": {
+            "acceptedSteps": 0,
+            "converged": true,
+            "cost": 1.1123317416850773e-24,
+            "iterations": 0
+          },
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 8.656714336875235e-16,
+          "maxTranslationElementErrorUnitBaselineGauge": 8.31279489688086e-15,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 48,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 269.6894064859506,
+            "medianPx": 1.2710574864626038e-13
+          },
+          "rotationErrorDeg": 0.0,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 8.957176762268086e-15
+        },
+        "inlierDenominator": 60,
+        "inliers": 48,
+        "reason": "conditional-fixed-map-camera-pnp"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 60,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": true,
+              "fullInputDenominator": 60,
+              "maxRotationElementError": 0.00012521837493926157,
+              "maxTranslationElementErrorUnitBaselineGauge": 0.0010170234998820582,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 60,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 0.21826449460612649,
+                "medianPx": 0.11558427288759394
+              },
+              "rotationErrorDeg": 0.007605988097906825,
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic",
+              "translationErrorUnitBaselineGauge": 0.0011279849207107033
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 0.0001525901280184292,
+          "maxTranslationElementErrorUnitBaselineGauge": 0.001237187109549627,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 0.21707769729462817,
+            "medianPx": 0.12029865880373922
+          },
+          "rotationErrorDeg": 0.009457875179982403,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 0.0013299921583655925
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": 60,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": true,
+      "id": "current-step2-fixed015px-noise",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": true,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.2976751471803033,
+            "cells": 9
+          },
+          "initialInliers": 60,
+          "inlierImageSpread": {
+            "area": 0.2976751471803033,
+            "cells": 9
+          },
+          "inlierWorldShapeRatio": 0.353232179259311,
+          "inliers": 60,
+          "matches": 60,
+          "medianReprojectionPx": 0.12029864896180309,
+          "projectiveSignHypothesesScored": 238,
+          "ransacTrials": 128,
+          "refinement": {
+            "acceptedSteps": 3,
+            "converged": true,
+            "cost": 1.2019402381545479,
+            "iterations": 3
+          },
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "diagnostics": {
+          "analyticPoseAuthority": true,
+          "fullInputDenominator": 60,
+          "maxRotationElementError": 0.0001525898607730372,
+          "maxTranslationElementErrorUnitBaselineGauge": 0.0012371804223332075,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 0.21707764330779222,
+            "medianPx": 0.12029864896180309
+          },
+          "rotationErrorDeg": 0.009456626159307601,
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic",
+          "translationErrorUnitBaselineGauge": 0.0013299817379451551
+        },
+        "inlierDenominator": 60,
+        "inliers": 60,
+        "reason": "conditional-fixed-map-camera-pnp"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 7,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 2,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 60.156283051098725,
+                "medianPx": 16.18353465756339
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 0
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 2,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 60.15576427453072,
+                "medianPx": 16.18640628764361
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 1
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": false,
+          "fullInputDenominator": 60,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 7,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 101.48197470641745,
+            "medianPx": 14.661057377658967
+          },
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic"
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": true,
+        "refineConverged": null,
+        "refineInputCount": 7,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": false,
+      "id": "planar-world-original-test",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": false,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "matches": 60,
+          "worldShapePreflight": {
+            "abstain": true,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "numerically-rank-deficient-map",
+            "trace": 275.48223350253807
+          },
+          "worldShapeRatio": 0
+        },
+        "actualException": false,
+        "inlierDenominator": 60,
+        "inliers": 0,
+        "reason": "pnp-planar-or-collinear-map"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 0,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 29,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10744.80494857679,
+                "medianPx": 124.59671185396991
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 0
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10744.804948578269,
+                "medianPx": 124.59671185396948
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 1
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10743.875045285868,
+                "medianPx": 124.59663858229176
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 2
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 29,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10743.875045287868,
+                "medianPx": 124.59663858229159
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 3
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10743.137733724001,
+                "medianPx": 124.5966887149946
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 4
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 29,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10743.137733726482,
+                "medianPx": 124.59668871499368
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 5
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10744.844885019214,
+                "medianPx": 124.59677416823251
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 6
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10744.844901771918,
+                "medianPx": 124.59677418811859
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 7
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 29,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10743.82147703567,
+                "medianPx": 124.59671875520836
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 8
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 29,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10743.09366093451,
+                "medianPx": 124.5966609503167
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 9
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10742.971307450225,
+                "medianPx": 124.59667110272444
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 10
+          },
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 10742.971307360453,
+                "medianPx": 124.59667110483052
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 11
+          }
+        ],
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": true,
+        "refineConverged": null,
+        "refineInputCount": null,
+        "status": "no-RANSAC-pose-returned"
+      },
+      "analyticPoseAvailable": false,
+      "id": "collinear-world-original-test",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": false,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "matches": 60,
+          "worldShapePreflight": {
+            "abstain": true,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "numerically-rank-deficient-map",
+            "trace": 179.95000000000005
+          },
+          "worldShapeRatio": 0
+        },
+        "actualException": false,
+        "inlierDenominator": 60,
+        "inliers": 0,
+        "reason": "pnp-planar-or-collinear-map"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 60,
+        "alternatives": [],
+        "diagnostics": {
+          "analyticPoseAuthority": false,
+          "fullInputDenominator": 60,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 60,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 5.995566172523748e-13,
+            "medianPx": 3.639754730461873e-13
+          },
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic"
+        },
+        "genericStatus": "unknown-unsupported-or-degenerate",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": null,
+        "refineConverged": null,
+        "refineInputCount": 60,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": false,
+      "id": "collapsed-image-original-test",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": false,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0,
+            "cells": 1
+          },
+          "matches": 60,
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "inlierDenominator": 60,
+        "inliers": 0,
+        "reason": "pnp-insufficient-image-spread"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 0,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 30,
+              "positiveDepthReprojection2pxAllInputs": 0,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 18804.95367430046,
+                "medianPx": 505.1633481482863
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 0
+          }
+        ],
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": null,
+        "status": "no-RANSAC-pose-returned"
+      },
+      "analyticPoseAvailable": false,
+      "id": "unrelated-all60-original-test",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": false,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.729052734375,
+            "cells": 11
+          },
+          "initialInliers": 0,
+          "matches": 60,
+          "projectiveSignHypothesesScored": 0,
+          "ransacTrials": 128,
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "inlierDenominator": 60,
+        "inliers": 0,
+        "reason": "pnp-insufficient-ransac-support"
+      }
+    },
+    {
+      "OpenCV": {
+        "RANSACInliers": 20,
+        "alternatives": [
+          {
+            "diagnostics": {
+              "analyticPoseAuthority": false,
+              "fullInputDenominator": 60,
+              "metresError": null,
+              "positiveDepthAllInputs": 60,
+              "positiveDepthReprojection2pxAllInputs": 17,
+              "reprojectionAllFinite": {
+                "count": 60,
+                "maxPx": 15.032685428831131,
+                "medianPx": 4.287799412908475
+              },
+              "rotationFit": false,
+              "scaleFit": false,
+              "status": "authored-fixed-map-gauge-diagnostic"
+            },
+            "index": 0
+          }
+        ],
+        "diagnostics": {
+          "analyticPoseAuthority": false,
+          "fullInputDenominator": 60,
+          "metresError": null,
+          "positiveDepthAllInputs": 60,
+          "positiveDepthReprojection2pxAllInputs": 19,
+          "reprojectionAllFinite": {
+            "count": 60,
+            "maxPx": 15.288530034092055,
+            "medianPx": 4.260659657095371
+          },
+          "rotationFit": false,
+          "scaleFit": false,
+          "status": "authored-fixed-map-gauge-diagnostic"
+        },
+        "genericStatus": "returned-SQPNP-full-cohort-alternatives",
+        "globalUniquenessQualified": false,
+        "inlierDenominator": 60,
+        "multipleReportedPoseAmbiguity": false,
+        "refineConverged": null,
+        "refineInputCount": 20,
+        "status": "finite-reference-pose-returned-not-VO-qualified"
+      },
+      "analyticPoseAvailable": false,
+      "id": "behind-camera-original-test",
+      "inputPairs": 60,
+      "portable": {
+        "accepted": false,
+        "actualChecks": {
+          "allCohortScored": 60,
+          "fullImageSpread": {
+            "area": 0.02896785736083985,
+            "cells": 2
+          },
+          "matches": 60,
+          "worldShapePreflight": {
+            "abstain": false,
+            "exactRankQualified": false,
+            "normalizedDeterminant": 0.028513874778672912,
+            "normalizedDeterminantFloor": 1.4210854715202004e-14,
+            "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+            "reason": "requires-unchanged-SVD-shape-gate",
+            "trace": 402.60377664974624
+          },
+          "worldShapeRatio": 0.353232179259311
+        },
+        "actualException": false,
+        "inlierDenominator": 60,
+        "inliers": 0,
+        "reason": "pnp-insufficient-image-spread"
+      }
+    }
+  ],
+  "comparison_plan_sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc",
+  "input_pair_count": 660,
+  "limits": [
+    "authored fixed3Dmap, not live acquired bootstrap-map authority",
+    "OpenCV RANSAC+LM and SQPNP are distinct from sixpointDLT+SE3",
+    "SQPNP full-cohort alternatives do not prove global pose uniqueness",
+    "OpenCV LM returns no independent convergence certificate",
+    "corrupted-map/behind-camera test fixtures have no unrelated view(step2) analytic truth",
+    "gauge translation error is not metres",
+    "single-case processing does not establish chronological tracker ownership or steady performance"
+  ],
+  "metricOrPhysicalQualified": false,
+  "no_scale_rotation_fit_or_retune": true,
+  "portable_algorithm": "walkthu-ordinal-fixed-map-six-point-pnp/v2-rank-preflight",
+  "predictions_sealed_before_analytic_truth": true,
+  "required_abstention_violations": 0,
+  "required_clean_analytic_regressions": 0,
+  "required_positive_regressions": 0,
+  "required_reference_positive_unavailable": 0,
+  "schema": "walkthu-sixpoint-DLT-SE3-vs-OpenCV-EPNP-LM-authored-reference/v1",
+  "status": "completed-diagnostics",
+  "steadyTrackingQualified": false,
+  "unexpected_portable_exceptions": 0
+}

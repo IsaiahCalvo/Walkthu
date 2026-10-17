@@ -1,0 +1,115 @@
+{
+  "Bash_reserved_time_p": "real 23.63\nuser 10.15\nsys 6.17\n",
+  "OOM3": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "actual_tool_exit": 0,
+  "admission_sha256": "c791853047bd4c3ff5f1c929254d086c8e4b54620c9ac423ee2aaf479ff1c9bb",
+  "all_five_required_regression_counters_zero": true,
+  "case_count": 11,
+  "comparison_plan_sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc",
+  "files": {
+    "actual-tool-observation.json": {
+      "bytes": 2846,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/actual-tool-observation.json",
+      "sha256": "2f2d7eb6043c1c29f6cdec1576905ddd9c0b49e13a5bf7ba8132111f37b51664"
+    },
+    "authored-truth.json": {
+      "bytes": 2507,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/authored-truth.json",
+      "sha256": "05aa40165a2df83b286d752ff46c6b2c24de1a2551473229cd0096f1216d8042"
+    },
+    "comparison.json": {
+      "bytes": 30025,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/comparison.json",
+      "sha256": "a4a8d6e67e01be144661d18f278120c3ccf0b136e7d2cf50a705f559a1b1885b"
+    },
+    "input-seal.json": {
+      "bytes": 516,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/input-seal.json",
+      "sha256": "08397924ba059a6d57395c200fa123e1ae165adcc057ef17ec433ce0c5a8e722"
+    },
+    "inputs.json": {
+      "bytes": 77905,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/inputs.json",
+      "sha256": "434503c40b05a16f4583c683784405d19cabc6dcfe868687d6755a8fbb8e16c0"
+    },
+    "opencv-results.json": {
+      "bytes": 17087,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/opencv-results.json",
+      "sha256": "4118c477940f66e5b78e15646bc6fbdaaffd6001f1f6f07c60b0dfa586b7c68a"
+    },
+    "opencv-seal.json": {
+      "bytes": 331,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/opencv-seal.json",
+      "sha256": "1ee62da8e47d77cb7747b900e41bc802babf0f55ad9493f70d1081401b50b083"
+    },
+    "owner/receipt.json": {
+      "bytes": 9151,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/owner/receipt.json",
+      "sha256": "9aa077d49e3c8870c5294d8496bf1634e47e95966eb07567500076aa6760b437"
+    },
+    "portable-results.json": {
+      "bytes": 10848,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/portable-results.json",
+      "sha256": "c2fe2bc6e484520b86fbb95b31ef935c7535d17d89ecd11021ade5873e098c52"
+    },
+    "portable-seal.json": {
+      "bytes": 198,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/portable-seal.json",
+      "sha256": "bec1fd870fc91fa629b7861760f1ab4e00e85e3c27b3581af11889df9051ce70"
+    },
+    "worker.json": {
+      "bytes": 2942,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/worker.json",
+      "sha256": "a69618ccad15dc52f1c18ae57e1a3d46e83325db55eec835edb831f391a326b6"
+    }
+  },
+  "final_owned": [],
+  "input_pair_count": 660,
+  "known_outer_identity_and_group_absent": true,
+  "metric_or_physical_qualified": false,
+  "monotonic_whole_s": 23.71379925700603,
+  "portable_abstained": 5,
+  "portable_accepted": 6,
+  "raw_arrays_external_only": true,
+  "schema": "walkthu-PnP-reference11-safe-summary/v1",
+  "scope_limit": "Only one outer identity was captured live; actual inner/adopted cleanup is the v4 owned supervisor observation, not an independent all-process survey. CPU1 shared tiny metadata controls; no timing-performance claim.",
+  "source_commit": "d1bb2fc7",
+  "source_unchanged": true,
+  "stages": [
+    {
+      "actual_exit": 0,
+      "cap_s": 10,
+      "name": "seal-inputs",
+      "status": "passed",
+      "wall_s": 0.46791749898693524
+    },
+    {
+      "actual_exit": 0,
+      "cap_s": 35,
+      "name": "portable",
+      "status": "passed",
+      "wall_s": 1.9683568789914716
+    },
+    {
+      "actual_exit": 0,
+      "cap_s": 40,
+      "name": "opencv",
+      "status": "passed",
+      "wall_s": 1.347537732013734
+    },
+    {
+      "actual_exit": 0,
+      "cap_s": 15,
+      "name": "score",
+      "status": "passed",
+      "wall_s": 0.4225389319763053
+    }
+  ],
+  "status": "passed",
+  "steady_tracking_qualified": false,
+  "worker_wall_s": 7.914416987012373
+}

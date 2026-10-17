@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-PnP-reference11-external-tool-observation/v1",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "125",
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/run.py",
+    "--execute",
+    "--plan-sha256",
+    "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc",
+    "--controls-admission",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/prerequisites.json",
+    "--controls-admission-sha256",
+    "c791853047bd4c3ff5f1c929254d086c8e4b54620c9ac423ee2aaf479ff1c9bb",
+    "--other-growth-bytes",
+    "805306368",
+    "--reserve-basis",
+    "Dense-metadata-controls512MiB; joint-source256MiB; own1280MiB; total2048MiB",
+    "--output",
+    "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35"
+  ],
+  "output": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35",
+  "actual_tool_exit": 0,
+  "monotonic_whole_s": 23.71379925700603,
+  "Bash_reserved_time_p": "real 23.63\nuser 10.15\nsys 6.17\n",
+  "stdout": "{\"actual_inner_exit\": 0, \"error\": null, \"final_owned\": [], \"job_cleanup\": {\"initial\": [], \"remaining\": []}, \"phase_observations\": {\"publication\": {\"actual_child_exit\": 0, \"completion_observed_s_from_start\": 12.9810240920051, \"deadline_s_from_start\": 17.853188503999263, \"within_declared_phase\": true}, \"work\": {\"actual_child_exit\": 0, \"completion_observed_s_from_start\": 10.724557601002743, \"deadline_s_from_start\": 105.0, \"within_declared_phase\": true}}, \"postpublication_wall_s_lower_bound\": 14.5846529249975, \"publication\": {\"inner_receipt_verified\": true, \"job_passed\": true, \"receipt\": \"/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/owner/receipt.json\", \"sha256\": \"9aa077d49e3c8870c5294d8496bf1634e47e95966eb07567500076aa6760b437\"}, \"publication_cleanup\": {\"initial\": [], \"remaining\": []}, \"publisher_exit\": 0, \"receipt_terminal_and_actual_exit_all_required\": true, \"status\": \"passed\", \"whole_cap_s\": 120}\n",
+  "known_live_owned_identities": [
+    {
+      "pid": 485846,
+      "ppid": 485845,
+      "group": 485846,
+      "start_ticks": 19454390
+    }
+  ],
+  "known_identity_post_absence": {
+    "485846": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    }
+  },
+  "actual_group_post_absence": {
+    "485846": true
+  },
+  "final3OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "plan_sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc"
+}

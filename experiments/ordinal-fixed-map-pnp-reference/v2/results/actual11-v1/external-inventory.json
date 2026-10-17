@@ -1,0 +1,57 @@
+{
+  "actual-tool-observation.json": {
+    "bytes": 2846,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/actual-tool-observation.json",
+    "sha256": "2f2d7eb6043c1c29f6cdec1576905ddd9c0b49e13a5bf7ba8132111f37b51664"
+  },
+  "authored-truth.json": {
+    "bytes": 2507,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/authored-truth.json",
+    "sha256": "05aa40165a2df83b286d752ff46c6b2c24de1a2551473229cd0096f1216d8042"
+  },
+  "comparison.json": {
+    "bytes": 30025,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/comparison.json",
+    "sha256": "a4a8d6e67e01be144661d18f278120c3ccf0b136e7d2cf50a705f559a1b1885b"
+  },
+  "input-seal.json": {
+    "bytes": 516,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/input-seal.json",
+    "sha256": "08397924ba059a6d57395c200fa123e1ae165adcc057ef17ec433ce0c5a8e722"
+  },
+  "inputs.json": {
+    "bytes": 77905,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/inputs.json",
+    "sha256": "434503c40b05a16f4583c683784405d19cabc6dcfe868687d6755a8fbb8e16c0"
+  },
+  "opencv-results.json": {
+    "bytes": 17087,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/opencv-results.json",
+    "sha256": "4118c477940f66e5b78e15646bc6fbdaaffd6001f1f6f07c60b0dfa586b7c68a"
+  },
+  "opencv-seal.json": {
+    "bytes": 331,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/opencv-seal.json",
+    "sha256": "1ee62da8e47d77cb7747b900e41bc802babf0f55ad9493f70d1081401b50b083"
+  },
+  "owner/receipt.json": {
+    "bytes": 9151,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/owner/receipt.json",
+    "sha256": "9aa077d49e3c8870c5294d8496bf1634e47e95966eb07567500076aa6760b437"
+  },
+  "portable-results.json": {
+    "bytes": 10848,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/portable-results.json",
+    "sha256": "c2fe2bc6e484520b86fbb95b31ef935c7535d17d89ecd11021ade5873e098c52"
+  },
+  "portable-seal.json": {
+    "bytes": 198,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/portable-seal.json",
+    "sha256": "bec1fd870fc91fa629b7861760f1ab4e00e85e3c27b3581af11889df9051ce70"
+  },
+  "worker.json": {
+    "bytes": 2942,
+    "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/worker.json",
+    "sha256": "a69618ccad15dc52f1c18ae57e1a3d46e83325db55eec835edb831f391a326b6"
+  }
+}
