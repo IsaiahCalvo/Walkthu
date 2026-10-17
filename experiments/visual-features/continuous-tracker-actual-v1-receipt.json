@@ -1,0 +1,50 @@
+{
+  "schema": "continuous-feature-authored-controls-v1",
+  "planSha256": "4900518d718f2630073c836b9921afd9f38fade491484d3fa85c968f37c17ba5",
+  "sourcePreHeld": true,
+  "outerPythonPid": 2066,
+  "outerPythonStartTicks": 20585,
+  "ownRssBoundBytes": 268435456,
+  "otherReservationBytes": 6442450944,
+  "memoryCurrentBeforeBytes": 572821504,
+  "outputBoundBytes": 262144,
+  "maximumSampleGapSeconds": 0.10541198699999654,
+  "peakObservedGroupRssBytes": 240631808,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "reason": null,
+  "nodePid": 2070,
+  "nodeStartTicks": 20608,
+  "nodeExitCode": 0,
+  "sourcePostHeld": true,
+  "knownEpochs": [
+    {
+      "pid": 2070,
+      "startTicks": 20608
+    },
+    {
+      "pid": 2078,
+      "startTicks": 20615
+    }
+  ],
+  "knownEpochsRemaining": [],
+  "remainingGroup": [],
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "elapsedSeconds": 2.408864663000003,
+  "tapSha256": "77aa7fd7aaa09528230bfb2e6ee9b18a8829a87987e5a6da09317f1bbde6ba79",
+  "tapBytes": 905,
+  "success": true
+}

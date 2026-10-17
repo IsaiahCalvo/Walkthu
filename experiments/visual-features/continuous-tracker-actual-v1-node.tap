@@ -1,0 +1,15 @@
+✔ quota is derived from unchanged30support/.5ratio and leaves initial seeds byte-compatible (124.010447ms)
+✔ 31 actual carried points survive new-region occlusion under60quota while naive80 loses ratio (513.722151ms)
+✔ new points emit only after real later flow with fresh IDs; old coordinates stay exact (62.020707ms)
+✔ full pools keep80 initial points; empty, frozen, gap and rollback retain original unknown/reset semantics (145.919457ms)
+✔ copied helper is exact existing licensed source; runtime imports stay inside existing Metro root (1.071871ms)
+✔ production-compatible local class matches the existing qualified quota implementation over20 authored reads (788.910107ms)
+✔ rotation is pixel evidence only and reset cannot resurrect retired feature IDs (129.267194ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1910.599284

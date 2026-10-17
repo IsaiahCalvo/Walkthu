@@ -1,0 +1,18 @@
+{
+  "schema": "continuous-feature-authored-postcheck-v1",
+  "externalBashExitCode": 0,
+  "externalBashRealSecondsDisplay": 2.47,
+  "externalBashTimerPrecisionSeconds": 0.01,
+  "outerPythonOriginal": {
+    "pid": 2066,
+    "startTicks": 20585
+  },
+  "outerPythonEpochPresent": false,
+  "externalBashPidEpoch": "unknown-not-captured",
+  "originalToolChunk": "39d905",
+  "nodeTapChunk": "61fa4a",
+  "rssObservationScope": "Node process group only; Python supervisor RSS not included in historical peak or enforcement",
+  "realPublicInputsDecoded": 0,
+  "phoneAccuracy": "unknown",
+  "fullAppGate": "not-run-by-this-lane"
+}
