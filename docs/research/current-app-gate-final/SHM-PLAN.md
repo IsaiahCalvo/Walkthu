@@ -44,12 +44,14 @@ Phased conservative resource admission is explicit:
   staged copies a second time or lower the runtime envelope.
 - Free `/dev/shm` before copy must cover page-rounded source/dependency bodies,
   128MiB metadata,512MiB production output forecast and512MiB live floor.
-- During preparation/run, enforce global15GiB, all three OOM counters zero,
+- During preparation/run, require actual conservative usage +128MiB other
+  +1GiB inside reserve below15GiB, with all three OOM counters zero,
   `/tmp`512MiB, workspace128MiB and `/dev/shm`512MiB floors. No old artifacts or
   caches are deleted to pass a floor. Guest forensic retention may still cause a
   genuine fresh admission failure; no future success is inferred.
 
-Preparation work cap175s with external whole180s; capture actual `time -p` and
+Preparation complete work/publication cap175s, checked again after streamed
+manifests and receipt publication, with external whole180s; capture actual `time -p` and
 exit. Python RSS is sampled, with short Git-process/transient limits explicit.
 The actual full caller uses one Vitest worker, Node22.23.3/2048MiB heaps, sampled
 3GiB process ownership, CPU1–4, unchanged inner3600s and complete3740s cap. Hash

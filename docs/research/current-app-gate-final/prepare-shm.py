@@ -22,7 +22,7 @@ def git(path,*args):return subprocess.check_output(['git',*args],cwd=path,text=T
 def observe(stage):
  s=dict(x.split()for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines());e=dict(x.split()for x in Path('/sys/fs/cgroup/memory.events').read_text().splitlines());own=int(Path('/proc/self/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
  r={'elapsedSeconds':time.monotonic()-START,'stage':stage,'conservative':sum(int(s[k])for k in ['anon','shmem','kernel']),'ownPythonRssBytes':own,'oom':{k:int(e[k])for k in ['oom','oom_kill','oom_group_kill']},'free':{d:os.statvfs(d).f_bavail*os.statvfs(d).f_frsize for d in ['/tmp','/workspace','/dev/shm']}};samples.append(r)
- assert r['conservative']<15*G and own<5*G and not any(r['oom'].values())and r['free']['/tmp']>=512*M and r['free']['/workspace']>=128*M and r['free']['/dev/shm']>=512*M
+ assert r['conservative']+128*M+G<15*G and own<5*G and not any(r['oom'].values())and r['free']['/tmp']>=512*M and r['free']['/workspace']>=128*M and r['free']['/dev/shm']>=512*M
  assert r['elapsedSeconds']<175,'preparation175s work cap'
  return r
 
@@ -89,5 +89,10 @@ with(out/'source-materialization.json').open('w')as stream:
  stream.write('[\n')
  for i,row in enumerate(sources):stream.write((','if i else'')+json.dumps(row,separators=(',',':'))+'\n')
  stream.write(']\n')
+try:observe('post-streamed-manifests');assert time.monotonic()-START<175,'complete preparation175s cap'
+except BaseException as e:failure=failure or'post-manifest:'+repr(e)
 receipt={'schema':'walkthu-current-shm-copy/v1','status':'passed'if failure is None else'failed','failure':failure,'sourceHead':a.head,'sourceBodies':len(sources),'sourceBytes':sum(x['bytes']for x in sources),'installedRegularBodies':len(copies),'installedBytes':sum(x['bytes']for x in copies),'dependencyManifestSha256':sha(out/'dependencies.json'),'sourceManifestSha256':sha(out/'source-materialization.json'),'originalInstalledManifestSha256':sha(a.dependencies),'aliases':len(aliases),'samples':samples,'elapsedSeconds':time.monotonic()-START,'bounds':{'preCopyWholeFutureBytes':5*G,'afterCopyRuntimeFutureBytes':3*G,'otherFutureBytes':128*M,'insideMarginBytes':G},'limits':['All regular source/dependency bodies copied to independent inode identities on existing /dev/shm; no mount/config/install/hardlink.','Preparation copies all tracked source to avoid default-test fixture/import closure omissions. Git metadata/index is owned separately.','Python RSS/global observations are sampled; short Git subprocess RSS and unsampled transients remain unknown.','Every source original stat+body is held across preparation; pre-existing/browser bytes, alias paths, cache and outputs are untouched.','This is materialization only, never an application verification result.']}
-(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps({k:v for k,v in receipt.items()if k not in ['samples','limits']}),flush=True);raise SystemExit(0 if failure is None else 1)
+(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+if failure is None and time.monotonic()-START>=175:
+ failure='complete preparation175s cap after receipt publication';receipt.update(status='failed',failure=failure,elapsedSeconds=time.monotonic()-START);(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps({k:v for k,v in receipt.items()if k not in ['samples','limits']}),flush=True);raise SystemExit(0 if failure is None else 1)

@@ -50,7 +50,7 @@ def sample(stage):
        'own_rss':sum(v['rss']for v in owned().values())+table()[os.getpid()]['rss']}
     samples.append(r)
     assert len(samples)<=4000 and not any(r['oom'].values())
-    assert r['conservative']<15*1024**3
+    assert r['conservative']+p['other_future_bytes']+p['inside_margin_bytes']<15*1024**3
     assert r['own_rss']<p['own_future_bytes']
     assert r['free']['/tmp']>=512*M and r['free']['/workspace']>=128*M and r['free']['/dev/shm']>=512*M
     return r
