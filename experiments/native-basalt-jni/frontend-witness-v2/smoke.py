@@ -1,5 +1,5 @@
 """MIT. <=180s authored contracts and actual NDK object compilation, never a backend run."""
-import argparse,hashlib,json,os,resource,shlex,signal,subprocess,sys,time,types
+import argparse,hashlib,json,os,resource,shlex,signal,stat,subprocess,sys,time,types
 from pathlib import Path
 START=time.monotonic();HERE=Path(__file__).resolve().parent
 def sha(p):
@@ -11,11 +11,17 @@ def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--plan-sha256',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--admission',type=Path,required=True);p.add_argument('--admission-sha256',required=True);a=p.parse_args()
  out=a.output.absolute();base=Path('/workspace/scratch/native-basalt-jni-external')
  if out.parent!=base or out.exists()or any(q.is_symlink()for q in [base,*base.parents]):raise ValueError('fresh-owned-output')
- out.mkdir(parents=True);r={'schema':'walkthu-native-jni-contract-smoke/v1','status':'pending','phases':[], 'backend_executed':False,'Android_executed':False,'native_qualified':False,'whole_cap_s':180,'memory':[]};child=None;groups=[];helper=None;baseline=None;plan=None
- def save():r['elapsed_s_lower_bound']=time.monotonic()-START;(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
+ out.mkdir(parents=True);r={'schema':'walkthu-native-jni-contract-smoke/v1','status':'pending','phases':[], 'backend_executed':False,'Android_executed':False,'native_qualified':False,'whole_cap_s':180,'memory':[]};child=None;groups=[];helper=None;baseline=None;plan=None;charged=0.0
+ def save():r['elapsed_s_lower_bound']=time.monotonic()-START;r['prior_charged_wall_s']=charged;r['cumulative_elapsed_s_lower_bound']=charged+r['elapsed_s_lower_bound'];(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
  def bound(work=True):
-  if time.monotonic()-START>=(170 if work else 180):raise TimeoutError('work-or-whole-bound')
-  if sum(x.stat().st_size for x in out.rglob('*')if x.is_file())>32*1024**2:raise RuntimeError('output-cap32MiB')
+  if charged+time.monotonic()-START>=(170 if work else 180):raise TimeoutError('work-or-whole-bound')
+  total=0
+  for q in out.rglob('*'):
+   try:state=q.lstat()
+   except FileNotFoundError:continue # compiler-owned temporary already removed
+   if stat.S_ISLNK(state.st_mode):raise RuntimeError('owned-output-symlink')
+   if stat.S_ISREG(state.st_mode):total+=state.st_size
+  if total>64*1024**2:raise RuntimeError('output-cap64MiB')
   if os.statvfs(out).f_bavail*os.statvfs(out).f_frsize<128*1024**2:raise RuntimeError('overlay-reserve128MiB')
   if os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize<512*1024**2:raise RuntimeError('tmp-reserve512MiB')
   cg=Path('/sys/fs/cgroup');s=dict((k,int(v))for k,v in map(str.split,(cg/'memory.stat').read_text().splitlines()));events=dict((k,int(v))for k,v in map(str.split,(cg/'memory.events').read_text().splitlines()))
@@ -37,12 +43,18 @@ def main():
   signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
   body=(HERE/'smoke-plan.json').read_bytes()
   if hashlib.sha256(body).hexdigest()!=a.plan_sha256:raise ValueError('reviewed-plan-required')
-  plan=json.loads(body)
+  plan=json.loads(body);charged=plan['prior_charged_wall_s']
+  if charged!=19.960:raise ValueError('exact-failed-invocation-charge')
+  prior=plan['prior_failed_attempt'];pb=Path(prior['path']).read_bytes()
+  if hashlib.sha256(pb).hexdigest()!=prior['sha256']:raise ValueError('exact-failed-receipt')
+  previous=json.loads(pb)
+  if previous['status']!='failed'or previous['source_pre_guard']is not True or previous['source_post_guard']is not True or previous['final_cleanup']['remaining_owned_children']or any(g['absent']is not True for g in previous['final_groups']):raise ValueError('original-failure-and-cleanup-required')
   ab=a.admission.read_bytes()
   if hashlib.sha256(ab).hexdigest()!=a.admission_sha256:raise ValueError('actual-root-admission-bytes')
   admission=json.loads(ab)
   if admission.get('released')is not True or admission.get('source_plan_sha256')!=a.plan_sha256:raise ValueError('exact-root-v2-contract-release')
   if str(Path(sys.executable).resolve())!=plan['python']or plan['whole_cap_s']!=180:raise ValueError('exact-interpreter-and-bound')
+  (out/'tmp').mkdir(mode=0o700)
   os.sched_setaffinity(0,{0});r['actual_affinity']=sorted(os.sched_getaffinity(0));identities(plan);baseline=bound();r['source_pre_guard']=True
   if type(admission.get('other_future_growth_bytes'))is not int or admission['other_future_growth_bytes']<0 or baseline['conservative_bytes']+512*1024**2+admission['other_future_growth_bytes']>=15*1024**3:raise RuntimeError('contract-512MiB-forecast-does-not-fit')
   # The proven reaper is read and authenticated before its Python code executes.
@@ -54,12 +66,13 @@ def main():
    bound();row={'name':job['name'],'status':'started','cap_s':job['cap_s']};r['phases'].append(row);save();at=time.monotonic()
    argv=[s.replace('@OUT@',str(out))for s in job['argv']];row['argv']=argv
    def limits():
-    resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(8*1024**2,8*1024**2));resource.setrlimit(resource.RLIMIT_AS,(2*1024**3,2*1024**3))
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(32*1024**2,32*1024**2));resource.setrlimit(resource.RLIMIT_AS,(2*1024**3,2*1024**3))
+   env={k:v for k,v in os.environ.items()if k not in ['CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','LD_PRELOAD','JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','NODE_OPTIONS','NODE_PATH']};env['TMPDIR']=str(out/'tmp')
    with (out/(job['name']+'.log')).open('xb')as log:
-    child=subprocess.Popen(argv,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={k:v for k,v in os.environ.items()if k not in ['CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','LD_PRELOAD','JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','NODE_OPTIONS','NODE_PATH']})
+    child=subprocess.Popen(argv,cwd=HERE,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env=env)
     groups.append(child.pid);row['pid']=child.pid
     try:
-     deadline=at+min(job['cap_s'],max(.1,170-(time.monotonic()-START)))
+     deadline=at+min(job['cap_s'],max(.1,170-charged-(time.monotonic()-START)))
      while child.poll()is None:
       bound()
       if time.monotonic()>=deadline:raise TimeoutError('command-cap:'+job['name'])
@@ -75,7 +88,8 @@ def main():
      except BaseException as e:row['cleanup']={'remaining_owned_children':None,'error':type(e).__name__};row['status']='failed'
      row['group']=group_state(child.pid);child=None
      row['wall_s']=time.monotonic()-at;row['log_sha256']=sha(out/(job['name']+'.log'));save()
-   if row['exit_code']!=0 or row['wall_s']>job['cap_s']or row['cleanup']['remaining_owned_children']is None or row['cleanup']['remaining_owned_children']or row['group']['absent']is not True:raise RuntimeError('actual-command-failed:'+job['name'])
+   if row['exit_code']!=0 or row['wall_s']>job['cap_s']or row['cleanup']['remaining_owned_children']is None or row['cleanup']['remaining_owned_children']or row['group']['absent']is not True:
+    row['status']='failed';save();raise RuntimeError('actual-command-failed:'+job['name'])
    row['status']='passed'
   # Reconcile actual consumed contract headers, not only declared candidates.
   actual={}
@@ -112,7 +126,7 @@ def main():
   except BaseException as e:r['final_cleanup']={'remaining_owned_children':None,'error':type(e).__name__};r['status']='failed'
   r['final_groups']=[group_state(pg)for pg in groups]
   if any(row['absent']is not True for row in r['final_groups']):r['status']='failed'
-  if r['final_cleanup']['remaining_owned_children']is None or r['final_cleanup']['remaining_owned_children']or time.monotonic()-START>=180:r['status']='failed'
+  if r['final_cleanup']['remaining_owned_children']is None or r['final_cleanup']['remaining_owned_children']or charged+time.monotonic()-START>=180:r['status']='failed'
   if plan is not None and r.get('source_pre_guard'):
    try:identities(plan);r['source_post_guard']=True
    except BaseException as e:r['source_post_guard']=False;r['source_post_error']={'type':type(e).__name__,'reason':str(e)[:400]};r['status']='failed'
@@ -124,9 +138,9 @@ def main():
   save()
  try:post=bound(work=False)
  except BaseException as e:r['status']='failed';r['post_publication_error']=type(e).__name__;save();post=None
- terminal={'status':r['status'],'receipt_sha256':sha(out/'receipt.json'),'post_publication_s_lower_bound':time.monotonic()-START,'after_receipt_resource_sample':post,'within_cap':time.monotonic()-START<180,'tracking':False,'admission':'receipt pass plus matching terminal plus actual exit0 required'}
+ terminal={'status':r['status'],'receipt_sha256':sha(out/'receipt.json'),'post_publication_s_lower_bound':time.monotonic()-START,'cumulative_post_publication_s_lower_bound':charged+time.monotonic()-START,'after_receipt_resource_sample':post,'within_cap':charged+time.monotonic()-START<180,'tracking':False,'admission':'receipt pass plus matching terminal plus actual exit0 required'}
  print(json.dumps(terminal),flush=True)
  try:bound(work=False)
  except BaseException:return 1
- return 0 if terminal['within_cap']and r['status']=='passed-authored-contracts-and-NDK-objects-not-tracking'and time.monotonic()-START<180 else 1
+ return 0 if terminal['within_cap']and r['status']=='passed-authored-contracts-and-NDK-objects-not-tracking'and charged+time.monotonic()-START<180 else 1
 if __name__=='__main__':raise SystemExit(main())

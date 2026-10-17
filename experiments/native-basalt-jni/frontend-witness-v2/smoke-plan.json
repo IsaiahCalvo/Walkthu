@@ -25267,13 +25267,13 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/THIRD-PARTY-NOTICES.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/freeze.py": {
-      "bytes": 6009,
-      "sha256": "331ce95f7278a63c3f22bb2cd36d8e978e4d04cb3fdab7f879a26d718977340a",
+      "bytes": 6623,
+      "sha256": "2968734fc6b9f4d4848086067b1c037dca4e4bbcf0d9133b460df210572a8afc",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/freeze.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke.py": {
-      "bytes": 10532,
-      "sha256": "2a5677b705f3da8ffb4f9ee14117bede816689b7b79466a62e0528858cbb3e83",
+      "bytes": 11699,
+      "sha256": "5d8661f18a01e7f685079cfc1cf9a4231a41472d757c808ba3e6d6908aefa697",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/historical-unexecuted-source-1ca.json": {
@@ -25322,8 +25322,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/crypto-js-sha256.d.ts"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/README.md": {
-      "bytes": 4370,
-      "sha256": "3871354e7fe155d56fab262b3c424ff4e6e5f07c1d5619f285974da4145a1408",
+      "bytes": 4954,
+      "sha256": "3569a59e66afe145b76ec9fd2d675866f36964fe7b688dc97d23aff36f001b5c",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk_syntax.cpp": {
@@ -25393,8 +25393,13 @@
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json": {
       "bytes": 15587,
-      "sha256": "b367791d4de33b0b5f3daab67787ce8c09c3bc6f4e15f494fbd2d859f4b0d910",
+      "sha256": "e40b182d0aeb9088f3c73a0b905739b30456d7fbdbc1f6df56b6f66f503381ea",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json"
+    },
+    "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/receipt.json": {
+      "bytes": 13403,
+      "sha256": "4ccfed3f0e9d41590bf3019529963f13f0a5a5c69997950bd4b70af1e24ca8fc",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/receipt.json"
     },
     "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++": {
       "bytes": 205,
@@ -27203,7 +27208,18 @@
   "cpu": 0,
   "forecast_additional_bytes": 536870912,
   "forecast_is_not_quota": true,
-  "output_cap_bytes": 33554432,
+  "output_cap_bytes": 67108864,
+  "compiler_file_cap_bytes": 33554432,
+  "owned_TMPDIR": true,
+  "prior_charged_wall_s": 19.96,
+  "prior_failed_attempt": {
+    "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/receipt.json",
+    "sha256": "4ccfed3f0e9d41590bf3019529963f13f0a5a5c69997950bd4b70af1e24ca8fc"
+  },
+  "duplicate_non_numerical_jobs": [
+    "prepare-v2-sources",
+    "java-declarations"
+  ],
   "no_android_or_estimator_execution": true,
   "full_backend_build_authorized": false,
   "cached_header_and_tool_body_hashes_refreshed_during_this_freeze": false,
