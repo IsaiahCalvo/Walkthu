@@ -1,0 +1,21 @@
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/mobile/src/features/capture/NativeTrackingProvider.test.ts [ apps/mobile/src/features/capture/NativeTrackingProvider.test.ts ]
+Error: Failed to resolve import "../../../../../experiments/original-flow-native-runtime/pins.mjs" from "apps/mobile/src/features/capture/original-flow-asset-capability.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /tmp/walkthu-native-basalt-async/apps/mobile/src/features/capture/original-flow-asset-capability.ts:3:24
+  1  |  import { ARTIFACTS } from "../../../../../experiments/original-flow-native-runtime/pins.mjs";
+     |                             ^
+  2  |  export function hasOriginalFlowAssetCapability(value) {
+  3  |  	return value.status === "available" && value.assetsVerified === true && value.runtimeProtocol === "walkthu-original-...
+ ❯ TransformPluginContext._formatLog ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29960:39
+ ❯ TransformPluginContext.error ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29957:14
+ ❯ normalizeUrl ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:26993:18
+ ❯ ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:27056:30
+ ❯ TransformPluginContext.transform ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:27024:4
+ ❯ EnvironmentPluginContainer.transform ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:29745:14
+ ❯ loadAndTransform ../../workspace/scratch/indoor-runtime/node_modules/vite/dist/node/chunks/node.js:19729:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

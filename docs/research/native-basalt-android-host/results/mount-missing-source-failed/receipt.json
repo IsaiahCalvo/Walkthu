@@ -1,0 +1,72 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "command-failed:actual-selector-and-capability21",
+  "final_before_publication": {
+    "group_absence": {
+      "426958": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11131334656,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 338137088,
+      "tmp_free": 565522432
+    },
+    "wall_s": 23.181983649992617
+  },
+  "final_resources": {
+    "conservative_bytes": 10981003264,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 338137088,
+    "tmp_free": 565522432
+  },
+  "group_absence": {
+    "426958": true
+  },
+  "id": "aa90685c-b207-46da-ab05-c2dea1db1a81",
+  "initial_resources": {
+    "conservative_bytes": 10938888192,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 340099072,
+    "tmp_free": 565538816
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 391196672,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/vitest.mount.config.ts"
+      ],
+      "exit_code": 1,
+      "group": 426958,
+      "label": "actual-selector-and-capability21",
+      "status": "failed",
+      "system_s": 2.532892,
+      "user_s": 7.543786,
+      "wait4_maxrss_kib": 187208,
+      "wall_s": 14.2669990209979
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-selector-mount-source-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11542044672,
+  "source_final_held": true,
+  "source_plan_sha256": "94ea3b72a2bd67da7d1e233ea926a192a6b9b0ccddb8457817bd65a6c026e418",
+  "status": "failed",
+  "wall_s_lower_bound": 23.181983649992617
+}

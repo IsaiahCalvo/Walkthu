@@ -1,0 +1,13 @@
+{
+  "actual_exit_code": 1,
+  "capability_controls_passed": 7,
+  "failure": "Sparse checkout omitted original-flow-native-runtime/pins.mjs imported by existing helper; no product assertion failed.",
+  "outer_wall_s": 24.94,
+  "remaining_owned": [],
+  "selector_controls_executed": 0,
+  "selector_controls_planned": 14,
+  "service_runtime": false,
+  "source_final_held": true,
+  "status": "failed",
+  "types_executed": 0
+}
