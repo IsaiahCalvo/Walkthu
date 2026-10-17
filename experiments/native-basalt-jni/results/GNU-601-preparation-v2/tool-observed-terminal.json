@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-tool-observed-terminal/v1",
+  "provenance": "Serialized actual session72611 stdout and final exit observation; not runner-created file or byte-exact stream",
+  "tool_session_id": 72611,
+  "actual_tool_exit_code": 0,
+  "actual_terminal": {
+    "status": "passed-public-case-preparation-only",
+    "receipt_sha256": "89ef9a9bb8544d3abd37843280864f37eab50c50661de99eec53e785d522abad",
+    "post_publication_s_lower_bound": 29.825313615001505,
+    "cumulative_post_publication_s_lower_bound": 45.97531482198974,
+    "actual_exit_required": true,
+    "native_qualified": false
+  },
+  "time_p_real_s": 29.98,
+  "time_p_user_s": 15.56,
+  "time_p_sys_s": 13.11,
+  "new_conservative_charge_s": 29.99,
+  "cumulative_conservative_charge_s": 46.14
+}

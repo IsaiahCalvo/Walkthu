@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-noncircular-safe-publication/v1",
+  "self_excluded": true,
+  "leaves": {
+    "README.md": {
+      "bytes": 521,
+      "sha256": "de2c6399c5d710d808beb8ca3a4fba2a190cb5ca77521361a0558770554a7b21"
+    },
+    "summary.json": {
+      "bytes": 1637,
+      "sha256": "fd42955633aa8b47f448e951f2d3f2bf9213bdb5ed4818efc52a16752ab3c8d7"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 761,
+      "sha256": "1d096a787d5c074cb5d83de9d119984d9805d75441aa35cc2ad2cb969c9f943a"
+    }
+  }
+}

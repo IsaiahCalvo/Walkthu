@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-safe-GNU-601-preparation/v1",
+  "status": "passed-public-case-preparation-only",
+  "source_commit_at_launch": "7d655945",
+  "corrected_source_commit": "66bc6457",
+  "plan_sha256": "6a601e2b5a3484a06d3f5e01e6734798d830f05b3e50616e114a98d60729f45c",
+  "external_receipt_sha256": "89ef9a9bb8544d3abd37843280864f37eab50c50661de99eec53e785d522abad",
+  "external_case": {
+    "bytes": 1528415,
+    "sha256": "a653a7ecf00fc10411ae3a254d25dbcb4793b9bab9cc48980b5811c974920736"
+  },
+  "fixed_frames": 601,
+  "width": 320,
+  "height": 240,
+  "configuration_maximum_index": 15,
+  "actual_child_exit_code": 0,
+  "actual_child_wall_s": 13.849930488999235,
+  "actual_outer_tool_exit_code": 0,
+  "original_failed_charge_s": 16.15,
+  "new_conservative_whole_charge_s": 29.99,
+  "cumulative_conservative_charge_s": 46.14,
+  "cumulative_whole_cap_s": 180,
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "final_groups": [
+    {
+      "pgid": 414575,
+      "absent": true
+    }
+  ],
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "shared_conservative_peak_bytes": 11165392896,
+  "OOM_or_OOMkill_increase": false,
+  "estimator_executed": false,
+  "ground_truth_read": false,
+  "target_metrics_selected": false,
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "Android_executed": false,
+  "raw_case_and_logs_published": false,
+  "dynamic_decoder_loaded_dependency_completeness": "unknown; declared candidates pinned before and after"
+}
