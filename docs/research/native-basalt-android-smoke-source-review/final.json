@@ -1,0 +1,187 @@
+{
+  "schema": "walkthu-minimal-Android-native-smoke-independent-source-review/v1",
+  "status": "SOURCE-ACK-AFTER-TWO-CORRECTIONS",
+  "utc": "2026-10-17T04:14:02.959474+00:00",
+  "smoke_source_commit": "aac1c4f2a254aec0842658591e36462c78635a2e",
+  "main_corrections_commit": "f31465d23acd9fbb62c6c0c2a7b5c81e18acfa2d",
+  "final_delta": "aac1c4f2 only makes observer handle range literals explicitly Long; both frozen snapshots source-reviewed",
+  "production_root_head_at_review": "f916e47d90dcbe6337ea0f188aebb383f96270b2",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-android-smoke/build.py",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+      "bytes": 17989,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/prepare.py",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+      "bytes": 10165,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/CloudSmoke.kt",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "e3febcb3158070df5b8857f3a16bfcaec92e1c67542f3fb62c6eb02035a66e2c",
+      "bytes": 7566,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/ContinuityChecks.kt",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "ad49935257bc2b2a45eedb0883e31501ea62cd30aa4fbf82f60cf29deb19f6ff",
+      "bytes": 9378,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/AndroidManifest.xml",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "5b1eb1c1d7fb5aa7cacd9adfdfc96ca9954b8bd0ba071d9d1199f6b5850db822",
+      "bytes": 709,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/native_smoke.py",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+      "bytes": 3425,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/prepare_runtime_overlay.py",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+      "bytes": 4912,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/test_controls.py",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963",
+      "bytes": 3103,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/README.md",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "d7355abe0116416e20f219bb1fb9e2f0b679fc3534b284b89d4885b89f65563a",
+      "bytes": 10437,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "experiments/native-basalt-android-smoke/PUBLIC-CASE-NOTICE.md",
+      "source_worktree": "/workspace/scratch/native-basalt-android-smoke",
+      "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202",
+      "bytes": 1360,
+      "frozen_Git_equal": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "eca91817eb432d2ab10af74be492a2acf690ccfa452c0e7eedcce4859424c94f",
+      "bytes": 11140,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "4fb120e9e63d312bc4ad537d640290c6a79cea7b4f77b887bb6076886451ac2e",
+      "bytes": 6726,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "79141153ea110f67672a1a5920656679f487263886196b95af8d12ff900cf026",
+      "bytes": 5785,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e",
+      "bytes": 4965,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "f10ea749fc7d5cb31e03c43d1e8adaa6d3ca19a7227e273dbdc63bd5df78783b",
+      "bytes": 3593,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10",
+      "bytes": 2342,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749",
+      "bytes": 584,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "85b37eda386968e878581e1460cbbf88b0606796ef33c2481cfd3eb5eca1e7fc",
+      "bytes": 1577,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a",
+      "bytes": 1090,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f",
+      "bytes": 423,
+      "scope": "current production dependency read; no API/runtime claim"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+      "source_worktree": "/workspace/scratch/indoor-runtime",
+      "sha256": "1ba247ea8e2a3a9fc464926d82a7948917a58e03d72d1df920e11e8dea131144",
+      "bytes": 2141,
+      "scope": "current production dependency read; no API/runtime claim"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "initial_gap": "Smoke checked complete flags/registration/target/sequence but omitted independent initialization/world counts and current engine/observer-owner joins. A regression could report complete yet repeated initialization/world changes.",
+      "correction": "Same ContinuityChecks reader now requires fresh init1/world0/sequence0; all8 current emissions and final retirement init1/world1 with stable generation, handle/restart/model, registered observer/reprojection owner, source scope, target/consumed/sequence joins. Strict Int/Long and raw String checks reject coercible numeric/string fields. Actual source collector serializer was read and required fields exist.",
+      "controls": "23 authored malformed mutations plus positive source-shaped fixtures, planned in instrumentation before connection; UNRUN by reviewer."
+    },
+    {
+      "initial_gap": "Builder separately opened metadata for hashing and parsing, and final verification did not bind exact used plan/admission bytes.",
+      "correction": "Single read per plan/admission supplies both SHA check and JSON parse. Exact used bytes are rechecked during verify and again in finalization. No phase/assertion timeout or resource cap changed by this correction."
+    }
+  ],
+  "remaining_concrete_blockers": [],
+  "assessments": [
+    "18 Binder operations are exactly create+8submit+8pump+close. NativeCalls.create itself invokes native create followed by NativeBatch.creation, giving19 original CABI calls. No missing creation-copy operation is inferred.",
+    "The source keeps the unchanged production client/Service/NativeCalls/NativeWire/JNI facade. Non-exported same-UID dedicated Service and serial actor are retained; JNI is not loaded in the instrumentation/main process. Models, actual extracted ELF hash, current native PID, exact source scopes and private registration still come from the real production path.",
+    "Each of8 submits must return waiting-IMU and its pump must emit the expected exact target/capture/consumed values with finite revision0 state, exact original native model context, native source scope and monotone actual host emission/receipt ordering. These are public fixture/native software checks, not physical camera acquisition or clock alignment.",
+    "NativeCalls checks raw created process_id equals the actual Service PID; the client HELLO validates Service PID/startticks. Close requires real native destroyed/drained retirement, Binder death and production client old-process absence plus disposed/canReplace. Independent Os.kill(pid,0) remains a separately recorded three-way observation, never a substitute for or upgrade of disposal proof.",
+    "Failure catches poison the real client, emit only failure stage/class and return canceled. Native/transport details stay private in the app journal. The collector requires actual instrumentation code-1, exact18/8 denominators, artifact/case/journal hash binding and qualification=false.",
+    "Build uses genuine cached JDK/Kotlin/Android/D8/aapt2/signature tools, actual current production source and typed NativeBatch Java, exact new x86_64 library+runtime, selected public8 source asset and redistribution notices. New exact Kotlin/native/dataset notice ZIP member checks do not constitute full legal certification.",
+    "Builder uses a fresh owned output, source/tool/artifact pre/post verification, finite phase/work/whole limits, sampled shared memory/OOM/disk/owned RSS and scoped subreaper/group cleanup. Actual outer exit/time is mandatory; persisted timings remain lower bounds.",
+    "The runtime overlay preserves existing guest isolation, SDK/package/install-success/source/cleanup/quarantine safeguards. It removes only camera grant/UI launch/PID/logcat operations for this no-Activity instrumentation package. Exact released overlay/APK/SDK/guest binding remains a separate future prerequisite."
+  ],
+  "execution_limits": [
+    "No AST/parser tests, compiler/SDK/Gradle/D8/signer/loader/guest/adb/JNI/Service execution by this review. No raw frame/IMU/pose/GT/case data or large SDK/tool/library hashes read.",
+    "Root historical5AST/parser9 proof applies only its recorded source; changed Python/new helper need their separate fresh checks. No control or build success is inferred.",
+    "No RN Module/owner-v2 port, whole app, frontend-witness ABI2, camera acquisition, carry/geometry/rank/floor/heading/metric accuracy or on-device qualification is established.",
+    "The preceding NDK artifact own-RSS coverage remains explicitly unknown in its separate proof; this source review does not repair or upgrade that evidence.",
+    "No source edits to the Android lane/root were performed; only this disjoint review artifact is authored."
+  ]
+}
