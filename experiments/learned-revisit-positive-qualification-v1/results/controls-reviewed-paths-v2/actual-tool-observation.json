@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-root-leased-revisit22-tool-observation/v1",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "35",
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/controls_owner.py",
+    "--execute",
+    "--plan-sha256",
+    "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+    "--minor-reservation-mib",
+    "1408",
+    "--output",
+    "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078"
+  ],
+  "output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078",
+  "actual_tool_exit": 0,
+  "actual_wall_s": 0.5880987829877995,
+  "group_absent": true,
+  "stdout": "{\"status\": \"passed\", \"receipt_sha256\": \"6f3dbb0b6693da70b470ab4ff0ae6556fc0dcd17a36f55d14116a2cf29bbb920\", \"elapsed_s\": 0.4808694240055047, \"actual_exit0_required\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "plan_sha256": "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+  "source_held": true,
+  "control_count": 22,
+  "cached_data_or_reference_bodies_read": false,
+  "actual_numerical_public_replay": false,
+  "childfree_control_body": true,
+  "minor_reservation_bytes": 1476395008,
+  "forecast_bytes": 12267896832,
+  "tests_run": 22,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "final_owned_children": [],
+  "samples": [
+    {
+      "elapsed_s": 0.008257398003479466,
+      "conservative_bytes": 10657284096,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 539643904,
+      "workspace_free": 1141096448
+    },
+    {
+      "elapsed_s": 0.3706072080240119,
+      "conservative_bytes": 10662928384,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 539643904,
+      "workspace_free": 1141084160
+    }
+  ],
+  "monitor_best_effort": true,
+  "elapsed_before_receipt_s": 0.4722770210064482
+}

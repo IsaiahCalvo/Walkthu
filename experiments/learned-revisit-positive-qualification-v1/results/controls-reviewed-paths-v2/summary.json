@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-revisit-positive-authored22-actual-proof/v1",
+  "status": "passed",
+  "source_commit": "dab94cf0",
+  "plan_sha256": "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+  "actual_tool_exit": 0,
+  "actual_wall_s": 0.5880987829877995,
+  "owner_elapsed_s": 0.4808694240055047,
+  "tests": 22,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "source_held": true,
+  "owned_children": [],
+  "outer_PG_absent": true,
+  "CPU1_released": true,
+  "OOM0": true,
+  "reference_or_cached_data_bodies_read": false,
+  "public_positive_qualification": false,
+  "comparison_numerical_execution": false,
+  "forecast_bytes": 12267896832,
+  "original_failed_plan_retained": "61ec0a4b5e56cae9aafca6f674c4cf04ac34b9b858773bf5f3556a44af3961aa",
+  "external_output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078",
+  "files": {
+    "controls.txt": {
+      "bytes": 3805,
+      "sha256": "09d553e7ba14896c81c003045deaa95f0dd2caad0c779f1d24de0dce54dd59ef"
+    },
+    "actual-tool-observation.json": {
+      "bytes": 1141,
+      "sha256": "69890e381bf06d93a749f779cee8d44ee980f47438df4dd58d17ce211d7e65e3"
+    },
+    "receipt.json": {
+      "bytes": 1055,
+      "sha256": "6f3dbb0b6693da70b470ab4ff0ae6556fc0dcd17a36f55d14116a2cf29bbb920"
+    }
+  }
+}
