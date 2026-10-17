@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-page-link-browser-held-launch/v1",
+  "status": "held-pending-root-GO",
+  "cwd": "/workspace/scratch/page-link-current-browser",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "entry": "/workspace/scratch/page-link-current-browser/docs/research/page-link-current-browser/harness/run.py",
+  "plan": "/workspace/scratch/page-link-current-browser/docs/research/page-link-current-browser/harness/execution-plan-v2.json",
+  "plan_sha256": "3b219736eb7b72e915293ff647c9f0a296ebd2575f5f680a819a0b849216a11b",
+  "external_root": "/workspace/scratch/page-link-current-browser-external/attempt-5289184c-5171-4187-8fdb-ac2fa5fa9616",
+  "cpu": 3,
+  "budgets_s": [
+    360,
+    30,
+    20,
+    10
+  ],
+  "own_growth_bytes": 4294967296,
+  "other_growth_bytes": "REQUIRED_ROOT_FRESH_GRANT",
+  "reserve_basis": "REQUIRED_ROOT_FRESH_GRANT",
+  "workspace_admission_free_bytes": 704643072,
+  "tmp_free_floor_bytes": 536870912,
+  "browser_transport_decision": "Browser skill targets user-local extension; required Browser js tool not exposed in1367 callable metadata; no tabs or pairing/reachability probed; parent-authorized cloud Playwright targets isolated workspace loopback.",
+  "source_mutations": false,
+  "browser_server_runtime_started": false
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-page-link-browser-transport-decision/v1",
+  "status": "source-and-callable-metadata-decision-no-browser-actions",
+  "target": {
+    "source_checkout": "/workspace/scratch/page-link-current-browser",
+    "route": "http://127.0.0.1:3067/dev/indoor-page-links/host",
+    "cloud_loopback": true
+  },
+  "skill_availability": "browser:control-browser is listed and was read; not classified absent",
+  "skill_source": "skill://plugin_connector_1p_51c1ba70f47481919149861084681943/control-browser/SKILL.md",
+  "skill_evidence": [
+    "Read tabs in Chat mode or control the user's connected local browser in Work mode through the ChatGPT browser extension",
+    "const browser = await agent.browsers.get(\"extension\");",
+    "Code runs inside the extension; do not assume files created by other ChatGPT tools exist on the browser's device.",
+    "If the tool, connection, account, or device selection is unavailable or ambiguous, report that limitation."
+  ],
+  "frontend_skill_source": "skill://plugins~Plugin_d0e159446ee48191b94ce1960780cc3c/frontend-testing-debugging/SKILL.md",
+  "frontend_fallback_rule": "Only switch from a failed Browser invocation to regular Playwright if the user already allowed fallback or the task explicitly permits non-Browser validation.",
+  "callable_tool_discovery": {
+    "metadata_entries_inspected": 1367,
+    "associated_Browser_js_tool_exposed": false,
+    "setupBrowserRuntime_tool_exposed": false,
+    "Browser_tab_read_tools_exposed": false,
+    "general_deferred_tool_search_exposed": false,
+    "queries": "names browser/tool_search/search_tools; descriptions setupBrowserRuntime/connected local browser/extension tabs; no private resource calls"
+  },
+  "actual_browser_invocation": false,
+  "tabs_read": 0,
+  "navigation_requests": 0,
+  "browser_connection_or_pairing": "unknown-not-probed",
+  "cloud_loopback_reachability_from_extension": "unknown-not-probed; no documented cloud-target selector or localhost forwarding in skill; user-local localhost is not evidence of workspace localhost",
+  "concrete_blocker": "Required associated Browser control tool is not exposed, so its documented runtime cannot be bootstrapped in this context.",
+  "selection": "existing cloud Playwright/Chromium runtime in the same workspace as the isolated Next server",
+  "authorization": "Parent explicitly requests authored Playwright QA of selected cloud-local actual viewer and allows this fallback without user intervention; no local browser session is required.",
+  "claim_limits": [
+    "No failed pairing/navigation is invented.",
+    "No claim that Browser plugin is absent.",
+    "No proof that every possible user-local network route is unreachable.",
+    "No server/browser/Playwright/Node runtime has been executed by this decision."
+  ],
+  "frozen_execution_plan_sha256": "3b219736eb7b72e915293ff647c9f0a296ebd2575f5f680a819a0b849216a11b",
+  "selected_harness_code_pins_checked": 6,
+  "runtime_still_requires": "root fresh GO plus conservative memory/disk/OOM/source guards; transport decision is not a resource lease",
+  "receipt_argument": "Browser skill targets user-local extension; required Browser js tool not exposed in1367 callable metadata; no tabs or pairing/reachability probed; parent-authorized cloud Playwright targets isolated workspace loopback."
+}
