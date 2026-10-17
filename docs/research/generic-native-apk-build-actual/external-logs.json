@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/public-config.log",
+    "bytes": 1809,
+    "sha256": "8eafb13fceb583d497bee4275f08b0c94498a717e685e9192b23fc68c7030361",
+    "copied_to_git": false
+  },
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/inspect.log",
+    "bytes": 142,
+    "sha256": "1180f318e9bbcd3cf3ac0c417fce0d7ee36b73812acc02f5b11bc487f98cb844",
+    "copied_to_git": false
+  },
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/prebuild.log",
+    "bytes": 305,
+    "sha256": "efe313c1887022d6db9e4b1bbe5e70c1bbd675c45514d3d805442c556b95d062",
+    "copied_to_git": false
+  },
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/build.log",
+    "bytes": 138,
+    "sha256": "4621a2d3747b9662d10e22282f9fb1eefa8be61d587ed0cd815fb7c3de9787b3",
+    "copied_to_git": false
+  },
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/autolinking.log",
+    "bytes": 10277,
+    "sha256": "60873d687b3990fe11ab1eb6ad8e45b740b3f10f7ba397969306a987d660492b",
+    "copied_to_git": false
+  },
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/sdk-fingerprint.log",
+    "bytes": 35704,
+    "sha256": "2454178602f11140ff5c5025cf8b482643c19780bae476dbbd061eb6c12a3325",
+    "copied_to_git": false
+  },
+  {
+    "path": "/workspace/scratch/android-local-apk-delivery/builds/d9da1db1-c602-4459-a81d-73d6f50fe291/gradle.log",
+    "bytes": 1593140,
+    "sha256": "d2e72384ea0a0aa5bbabd0388c7980771f8f84178214cc1505b2e2d5ad205e1b",
+    "copied_to_git": false
+  }
+]

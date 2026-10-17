@@ -1,0 +1,52 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1943,
+      "sha256": "81b5e59508c38eda0dfce4937e8dde3fb2a51b949db4dc11897e7c0b0124c90b"
+    },
+    {
+      "path": "external-logs.json",
+      "bytes": 1835,
+      "sha256": "6f61a4718ece32fc78739cab49e9aff25127fc199b3bcad26165ba3d695f2eb2"
+    },
+    {
+      "path": "inner-build-receipt.json",
+      "bytes": 85753,
+      "sha256": "692b8971c937f1fbf24d92a96a641d94ea405f42954393ec95575617101e4954"
+    },
+    {
+      "path": "inspection.json",
+      "bytes": 20172,
+      "sha256": "f65a0d54a0654aa5ad34e16eb14b760020b1b2a2cb3fe68beb9d73158b015b4d"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 6530,
+      "sha256": "bd29cb7b99314923119721b5a52d59b7437cc8e521d3279c55e254f0fdb7dd28"
+    },
+    {
+      "path": "released-plan.json",
+      "bytes": 103642,
+      "sha256": "183db25f410e0eab4694a83d082342ad4f8003d9a87441b2aa4f3c30fdda3aae"
+    },
+    {
+      "path": "resource-samples.jsonl",
+      "bytes": 248565,
+      "sha256": "688a8430ea1f31f923c9cdf9904c81d7e32f840d5bc9b346734969d89eacb969"
+    },
+    {
+      "path": "terminal-provenance.json",
+      "bytes": 381,
+      "sha256": "ce4f8ac4c9bf9ba28802a797c48bc29b595beae4a81c45348a4f56447148016f"
+    },
+    {
+      "path": "tool-observed-terminal.json",
+      "bytes": 638,
+      "sha256": "385e8fe5df1922f1631f30a2082cd7e2f7aa40f81aea8d1817f59554688de291"
+    }
+  ],
+  "apk_not_in_git": true,
+  "raw_traces_or_coordinates_in_git": false,
+  "status": "passed-build-inspection-not-guest"
+}

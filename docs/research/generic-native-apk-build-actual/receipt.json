@@ -1,0 +1,197 @@
+{
+  "schema": "walkthu-generic-native-apk-result/v1",
+  "status": "passed-build-and-inspection-not-guest",
+  "plan_sha256": "183db25f410e0eab4694a83d082342ad4f8003d9a87441b2aa4f3c30fdda3aae",
+  "phases": {
+    "prebuild": [
+      {
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-native-apk/node_modules/expo/bin/cli",
+          "prebuild",
+          "--platform",
+          "android",
+          "--no-install"
+        ],
+        "state": "finished",
+        "pgid": 374085,
+        "cleanup": {
+          "original": [],
+          "remaining": [],
+          "elapsed_s": 0.16590709899901412
+        },
+        "exit": 0,
+        "wall_s": 2.7987077529833186,
+        "log_sha256": "efe313c1887022d6db9e4b1bbe5e70c1bbd675c45514d3d805442c556b95d062"
+      },
+      {
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-native-apk/node_modules/expo/bin/cli",
+          "config",
+          "--type",
+          "public",
+          "--json"
+        ],
+        "state": "finished",
+        "pgid": 374143,
+        "cleanup": {
+          "original": [],
+          "remaining": [],
+          "elapsed_s": 0.18258738997974433
+        },
+        "exit": 0,
+        "wall_s": 0.7390384129830636,
+        "log_sha256": "8eafb13fceb583d497bee4275f08b0c94498a717e685e9192b23fc68c7030361"
+      },
+      {
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js",
+          "resolve",
+          "--platform",
+          "android",
+          "--json"
+        ],
+        "state": "finished",
+        "pgid": 374150,
+        "cleanup": {
+          "original": [],
+          "remaining": [],
+          "elapsed_s": 0.17333022199454717
+        },
+        "exit": 0,
+        "wall_s": 1.534023229003651,
+        "log_sha256": "60873d687b3990fe11ab1eb6ad8e45b740b3f10f7ba397969306a987d660492b"
+      }
+    ],
+    "build": [
+      {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+          "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+          "assembleRelease",
+          "--abi",
+          "x86_64",
+          "--self-test",
+          "--jvm-heap-mib",
+          "1536",
+          "--jvm-metaspace-mib",
+          "768",
+          "--cap-seconds",
+          "900"
+        ],
+        "state": "finished",
+        "pgid": 374179,
+        "cleanup": {
+          "original": [],
+          "remaining": [],
+          "elapsed_s": 0.2781774160102941
+        },
+        "exit": 0,
+        "wall_s": 449.5123475139844,
+        "log_sha256": "4621a2d3747b9662d10e22282f9fb1eefa8be61d587ed0cd815fb7c3de9787b3"
+      }
+    ],
+    "inspect": [
+      {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+          "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+          "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/outputs/apk/release/app-release.apk",
+          "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/inspection.json",
+          "--abi",
+          "x86_64",
+          "--require-self-test",
+          "--require-original-flow",
+          "--require-generic-flow"
+        ],
+        "state": "finished",
+        "pgid": 376353,
+        "cleanup": {
+          "original": [],
+          "remaining": [],
+          "elapsed_s": 0.5921213699912187
+        },
+        "exit": 0,
+        "wall_s": 3.530182834016159,
+        "log_sha256": "1180f318e9bbcd3cf3ac0c417fce0d7ee36b73812acc02f5b11bc487f98cb844"
+      }
+    ],
+    "sdk_fingerprint": [
+      {
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js",
+          "android",
+          "/workspace/scratch/indoor-native-apk/apps/mobile",
+          "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/sdk-fingerprint",
+          "only-fingerprint",
+          "/workspace/scratch/indoor-native-apk/apps/mobile/index.js"
+        ],
+        "state": "finished",
+        "pgid": 376382,
+        "cleanup": {
+          "original": [],
+          "remaining": [],
+          "elapsed_s": 0.20385643001645803
+        },
+        "exit": 0,
+        "wall_s": 12.845935370976804,
+        "log_sha256": "2454178602f11140ff5c5025cf8b482643c19780bae476dbbd061eb6c12a3325"
+      }
+    ]
+  },
+  "guest_execution": false,
+  "native_qualified": false,
+  "out": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593",
+  "elapsed_s_lower_bound": 478.14970620098757,
+  "build_receipt": {
+    "path": "/workspace/scratch/android-local-apk-delivery/builds/d9da1db1-c602-4459-a81d-73d6f50fe291/receipt.json",
+    "sha256": "692b8971c937f1fbf24d92a96a641d94ea405f42954393ec95575617101e4954"
+  },
+  "immutable_apk": {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk",
+    "sha256": "41ee745902d2d35be042714bc0618a05da66c232d5563ab2de680912186a5178",
+    "bytes": 58695471
+  },
+  "fresh_sdk_fingerprint": "f61096cb12f90d1274847e640c783d0c68c01671",
+  "cleanup": {
+    "original": [],
+    "remaining": [],
+    "elapsed_s": 0.24660375897656195
+  },
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 921,
+    "max_gap_s": 3.7688680540013593,
+    "peak_conservative_bytes": 12896223232,
+    "peak_memory_current_bytes": 16686047232,
+    "min_tmp_free_bytes": 969830400,
+    "min_overlay_free_bytes": 157204480,
+    "last": {
+      "anon": 52035584,
+      "shmem": 8496230400,
+      "kernel": 1901252608,
+      "memory_current": 14297305088,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 969895936,
+      "overlay_free": 157204480,
+      "conservative": 10449518592,
+      "ordinal": 921,
+      "monotonic_s": 165805.546467464,
+      "stage": "after-first-final-receipt"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  }
+}
