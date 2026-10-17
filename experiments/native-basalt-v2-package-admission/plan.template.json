@@ -1,0 +1,174 @@
+{
+  "abi": "x86_64",
+  "consumer_sources": {
+    "android/build.gradle": {
+      "bytes": 1691,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/build.gradle",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/build.gradle",
+      "sha256": "c471214c87c89ddfc460b6f81aef830d263f8bf64873b697da1d6619c7e15d35"
+    },
+    "android/src/main/AndroidManifest.xml": {
+      "bytes": 562,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
+      "sha256": "93aba18cccbcd9b1a42c3517b08f34760f1837ec39dd16f73efd1df03b5dfcc4"
+    },
+    "expo-module.config.json": {
+      "bytes": 181,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/expo-module.config.json",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/expo-module.config.json",
+      "sha256": "9fd306802a01e60b58a2168ba2e0c2c6a2d44220ade29d814bdff363f32f8452"
+    },
+    "witness-v2/build.ts": {
+      "bytes": 727,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+      "sha256": "f956080ba7b2398624307d8caee04c554a58963cd9f1139d57076280e1ac5542"
+    },
+    "witness-v2/context.ts": {
+      "bytes": 9845,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/context.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/context.ts",
+      "sha256": "53a99f61961d4b3e51790db38d8548d4f7bc7503b36abd9d94a014df9d3e2ff2"
+    },
+    "witness-v2/protocol.ts": {
+      "bytes": 838,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/protocol.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/protocol.ts",
+      "sha256": "5a2f451f66045acfe112e2e8e19d400045efb88c1832dd1fbfa2fe35cbdd6f24"
+    },
+    "witness-v2/useNativeWitnessV2Source.tsx": {
+      "bytes": 5221,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/useNativeWitnessV2Source.tsx",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/useNativeWitnessV2Source.tsx",
+      "sha256": "34c74f79c300dbb97b053fe0249347e52e11a3f39c702b05d3ff1f16e5273012"
+    }
+  },
+  "future_resource_scope": {
+    "authored_refusal_controls": 14,
+    "children_or_SDK_or_native_execution": false,
+    "controls_AS_bytes": 67108864,
+    "controls_whole_s": 30,
+    "metadata_staging_AS_bytes": 268435456,
+    "metadata_staging_outer_s": 120,
+    "metadata_staging_worker_s": 90,
+    "staged_binary_bytes_max": 33554432
+  },
+  "inputs": {
+    "artifact": null,
+    "calibration": null,
+    "config": null,
+    "declaration": null,
+    "facade": null,
+    "frontend_source": null,
+    "ndk_owner": null,
+    "ndk_publication": null,
+    "ndk_summary": null,
+    "ndk_tool": null,
+    "ndk_worker": null,
+    "processing_source": null,
+    "runtime": null
+  },
+  "level1": null,
+  "level1_publication": null,
+  "level1_publisher_sources": null,
+  "level1_publisher_tool": null,
+  "level2": null,
+  "level2_publication": null,
+  "level2_publisher_sources": null,
+  "level2_publisher_tool": null,
+  "preserved_libraries": null,
+  "production_registry_unchanged": true,
+  "production_sources": {
+    "ExtractedElfV2.kt": {
+      "bytes": 4063,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElfV2.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElfV2.kt",
+      "sha256": "c6f063d370aa45c3e4888b61bc86ffbd744a128bb60d22895239ab46f0547ed0"
+    },
+    "LifecycleExit.kt": {
+      "bytes": 1577,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+      "sha256": "85b37eda386968e878581e1460cbbf88b0606796ef33c2481cfd3eb5eca1e7fc"
+    },
+    "NativeBasaltClientV2.kt": {
+      "bytes": 11345,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt",
+      "sha256": "7bac45991e2e6a93423b6b47c77fbefde21695035d10e903ead9170b56f16499"
+    },
+    "NativeBasaltServiceV2.kt": {
+      "bytes": 6893,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt",
+      "sha256": "9d2cf8cd9c2187eb3b528a93efa7e62c3785633bb699cf368a540beb68b34891"
+    },
+    "NativeBatchV2.java": {
+      "bytes": 1139,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java",
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b"
+    },
+    "NativeCallsV2.kt": {
+      "bytes": 6621,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCallsV2.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCallsV2.kt",
+      "sha256": "6b9d537b908e439ab88475cc4f36ed6cf611c330b7f8c68bf1d1064f9c3fda52"
+    },
+    "NativeV2Contract.kt": {
+      "bytes": 1081,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeV2Contract.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeV2Contract.kt",
+      "sha256": "d10e080a834c9b468615d34eac40c32d641c471bc4e9d69ae919bcf924dd731c"
+    },
+    "NativeWire.kt": {
+      "bytes": 4965,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e"
+    },
+    "NativeWireV2.kt": {
+      "bytes": 4967,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt",
+      "sha256": "a8367c2c9b5c37b736872527ce9497c063b92bda3de5afe0191c6501019a213d"
+    },
+    "OperationDeadline.kt": {
+      "bytes": 584,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749"
+    },
+    "OwnerGate.kt": {
+      "bytes": 2342,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10"
+    },
+    "ProcessEvidence.kt": {
+      "bytes": 1090,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a"
+    },
+    "ProcessStat.kt": {
+      "bytes": 423,
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f"
+    }
+  },
+  "release": false,
+  "schema": "walkthu-native-v2-package-admission-plan/v1",
+  "status": "UNRELEASED-genuine-Android-proofs-absent",
+  "tested_android_api": null,
+  "tested_case_sha256": null,
+  "tool_sources": {
+    "CONTRACT.md": "556a90c0b70765116d817a91d9ff6c9d12a76d15639be7b0146928bb8cda2400",
+    "admission.py": "8ef8ce4dfb80aa18c3a146067852e8805d89f7b92c0489630a6e9b0489f0c5d5",
+    "level1.py": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356",
+    "level2.py": "8b6ed4ce30c8092415eccc31fe97d3b98e0f9cece2711c1eff61d3fb57aec544",
+    "test_admission.py": "7486cf016865f4493fa60b71024a33cfd0ac53b77fe63469f2c9428c83594c35"
+  }
+}

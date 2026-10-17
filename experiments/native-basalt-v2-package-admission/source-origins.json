@@ -1,0 +1,11 @@
+{
+  "controls_executed": false,
+  "current_shipped_selector": "apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+  "level1_copied_from": "experiments/native-basalt-v2-service-smoke/level1.py",
+  "level1_sha256": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356",
+  "level1_source_commit": "1fe95bac979811c3086fe437c24508f2cd63f2a2",
+  "runtime_proof_created": false,
+  "schema": "walkthu-native-v2-admission-source-origins/v1",
+  "source_only": true,
+  "template_sha256": "09e400484de483aa59432ff33087b3dcccc6332e6844d2b3c65dcf0c98755acc"
+}
