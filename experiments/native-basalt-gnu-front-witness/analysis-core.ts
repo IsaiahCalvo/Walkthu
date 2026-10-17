@@ -84,7 +84,10 @@ export async function analyzeRecords(records:AsyncIterable<unknown>,input:Input)
    need((await iterator.next()).done,'no-extra-or-unaccounted-protocol-record');
   }
   need(raw.count()===limit&&evaluated+retiredRows===limit,'all-current-raw-and-policy-denominators');
-  return {decisions,samples,summary:{schema:'walkthu-GNU-v2-frontend-sealed-AND/v1',frames:limit,rawCurrentProofVerified:raw.count(),independentPrebackendWitnesses:limit,
+  const scope={source_clock:raw.context.source_clock,clock_epoch:raw.context.clock_epoch,frame_epoch:raw.context.frame_epoch,
+   artifact_sha256:raw.context.artifact_sha256,calibration_sha256:raw.context.calibration_sha256,config_sha256:raw.context.config_sha256,
+   processing_sha256:raw.context.processing_implementation_sha256};
+  return {decisions,samples,scope:frozenCopy(scope),summary:{schema:'walkthu-GNU-v2-frontend-sealed-AND/v1',frames:limit,rawCurrentProofVerified:raw.count(),independentPrebackendWitnesses:limit,
     policyEvaluated:evaluated,policyRetiredRows:retiredRows,policyRetired:retired,retireIndex,candidates,
     strictStates,modelStates,nativeFullRetirementVerified:nativeClosed,policyFullRetirementVerified:policyClosed,
     retiredPolicyFullCloseSkipped:retired&&nativeClosed,sourceOrderedOfflineReplay:true,sourcePacedTimingQualified:false,
