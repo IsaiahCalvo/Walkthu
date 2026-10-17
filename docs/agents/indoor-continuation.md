@@ -13,7 +13,50 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 06:36 UTC
+## Current execution checkpoint — 2026-10-17 06:58 UTC
+
+Goal ACTIVE/UNFINISHED. The same frozen private-tmpfs Android attempt has now
+ACTUALLY BOOTED in1454.942880s within its original1800s boot bound. API/ABI and
+package inventory commands completed; APK installation is in progress under the
+original900s install budget. Native calls, journal/strict-AND, L1 publication and
+production Service L2 remain unproved. No extra ADB clients or runtime retries.
+The parent caller cannot enumerate `/proc/PID/task/PID/children` on this host;
+its descendant ledger is observed-only. Source-produced outer/inner/registered
+leader identity/group checks and inner native-ps fallback remain independent
+cleanup checks. Do not promote this into continuous all-descendant supervision.
+The frozen shared-memory metric is anon+shmem+kernel, not memory.current (which
+also includes reclaimable filesystem cache); latest observed15,060,660,224B is
+below15GiB16,106,127,360B, OOM0. Exclusive heavy execution remains held by this
+actual guest; all other lanes are source-only.
+
+Source7b1d6a7c fixes a concrete unsupported-device hang: when both actual capture
+and ARCore modules are absent, unrelated asset inspections cannot defer the
+unsupported result forever. Two new regression cases remain UNRUN; independent
+source review ACKs the request/retirement and default auxiliary fixture joins.
+Heading experiment24ece758 is ready with18 authored controls but UNRUN; run its
+exact abe6a56a plan before merging the pending factory capture integration, which
+can otherwise change inherited shared-source pins. The source diagnostic holds
+distance/scale equal while comparing camera axis with actual VIO travel; it does
+not supply pedestrian heading.
+
+Source investigationa1d91106 establishes a real iPhone/stock-Go gap: stock Basalt
+VO has no monocular two-view bootstrap, and the current Go collector saves only
+summaries. Its unknown capture clock cannot satisfy the old source-time policy.
+Disjoint lanes are implementing a separately versioned portable eight-point
+initializer/ordinal contract and a volatile local feature port (no app mount,
+publication, upload or default change yet). A learned-revisit audit is adding
+moving ordered-curve positives alongside compact co-location, over all1374
+queries and all causally eligible catalog windows, before any cached reference
+read. These implementations and their tests are not tracking qualification.
+
+Next: actual guest terminal and independent L1 publication if genuine, then
+Service L2/package/current APK; separately heading controls/replay before factory
+merge, combined current-app/Kotlin checks, fresh whole verify:lint v18, and ARM64.
+Keep advancing the portable iPhone path when the native lane is blocked. No
+owner walk, payment, customer upload, production merge or new hourly reminder;
+stable lab/QR/inbox unchanged.
+
+## Previous execution checkpoint — 2026-10-17 06:36 UTC
 
 Goal ACTIVE/UNFINISHED. Actual current app Metro PASSED224.605s under the
 unchanged240s cap:1163 modules,6,093,414B bundle, SHA256
