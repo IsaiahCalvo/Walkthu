@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "--max-old-space-size=768",
+    "node_modules/expo/bin/cli",
+    "export",
+    "--platform",
+    "ios",
+    "--no-bytecode",
+    "--max-workers",
+    "1",
+    "--output-dir",
+    "/tmp/walkthu-gauge-worker-export-final/ios"
+  ],
+  "elapsedSeconds": 70.73214617300027,
+  "exitCode": 0,
+  "sourceCount": 13046,
+  "dependencyEntryCount": 22861,
+  "webviewEntryCount": 121,
+  "sourceAndDependenciesHeld": true,
+  "combinedSampledPeakBytes": 503336960,
+  "limitBytes": 1073741824,
+  "maximumSampleGapSeconds": 0.4009414970000762,
+  "violation": null,
+  "ownedGroupId": 27395,
+  "remainingGroupPids": [],
+  "oomBefore": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "oomAfter": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "inputsSha256": "6ee0e788cd12fcb460f42a5ca6b0638d375bc999cfbc3fd337694a0ab05b041a",
+  "logSha256": "5ebdb0604e8e9fcbf5c7012592c7c3e5e3484e829bf93a1137ca9a1d04fc2a7b",
+  "artifacts": {
+    "ios/metadata.json": {
+      "bytes": 141,
+      "sha256": "7511dfa0f7719ef05e7f632f4bb3aaee1bf0bb63313f50544a262fb9198b2ad6"
+    },
+    "ios/_expo/static/js/ios/index-78298837d89feb10fc35020d87e70dce.js": {
+      "bytes": 1217849,
+      "sha256": "8e418f6783ab3a05fb75306a3b464d806b6e074e1f0550b584e8f7f750b29f6f"
+    }
+  },
+  "limits": "Actual offline iOS JavaScript Metro export only; no native launch, physical sensors or path accuracy. RSS sampled, not continuous. Protected SDK57 and exactWebView13.16.1 package bytes held; generated cache confined to own TMPDIR/EXPO_HOME/cache."
+}

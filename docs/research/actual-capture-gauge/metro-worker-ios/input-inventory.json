@@ -1,0 +1,7 @@
+{
+  "originalBytes": 5670185,
+  "originalSha256": "6ee0e788cd12fcb460f42a5ca6b0638d375bc999cfbc3fd337694a0ab05b041a",
+  "gzipBytes": 1760243,
+  "gzipSha256": "c1470d22b7d88737d2a412e4fb6b465543e3fda91269038d19126115089fc34f",
+  "scope": "Git tracked source files at d6f0efd6 plus exact external SDK57 and verifiedWebView13.16.1. Hashes/file names only; no captured traces."
+}
