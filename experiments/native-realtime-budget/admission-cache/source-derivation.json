@@ -1,0 +1,12 @@
+{
+  "schema": "admission-cache-next-freeze/v1",
+  "originalPath": "experiments/native-realtime-budget/startup-v2/freeze.py",
+  "originalSha256": "e0d594bddd6395ca8fc3fce7a9d4a441fcdf85ffac3cfd79a5e51577c72e0e1a",
+  "derivedSha256": "c212c9256c5a8919753816d8dd7f58d98ccc28df3a04021ef1679733519f5d28",
+  "onlyDelta": "explicit expected processing implementation e085 to0591",
+  "before": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff",
+  "after": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "wholeOriginalReversal": true,
+  "runtimeCasesAndBudgetsChanged": false,
+  "newAssetsOrRuntimeExecuted": false
+}
