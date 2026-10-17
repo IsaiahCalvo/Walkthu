@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-native-basalt-full-recipe-closure-amendment-review-v1",
+  "status": "source-ack-recipe-only-not-execution-admission",
+  "created_utc": "2026-10-17T02:07:44Z",
+  "source_commit": "16c9ff0f9866801c3c84b071ca9ddc587d7eba81",
+  "plan_sha256": "56abb1dca74f8d8822fdec13486539a72be2551515fc886f868e5eb5c8634f20",
+  "prior_recipe_review": "42e0c214 / 5100e29c",
+  "owned_source_count": 31,
+  "changed_owned_sources": [
+    "experiments/native-basalt-jni/full-build/plan.py"
+  ],
+  "candidate_closure_before": 4359,
+  "candidate_closure_after": 5010,
+  "candidate_leaves_added": 651,
+  "old_candidate_pins_changed": [],
+  "old_candidate_pins_removed": [],
+  "unchanged": [
+    "commands",
+    "budgets/resource forecasts",
+    "14 mathematical TUs",
+    "CMake targets",
+    "consumer",
+    "ELF inspector",
+    "separate platform identities and no old archive reuse",
+    "released:false and execution_ready:false"
+  ],
+  "finding": "No new source blocker. Candidate union now includes selected NDK compiler-rt builtins/unwind/extras and GNU C++ headers/CRT/GCC/runtime/resolved library targets; this closes predictable inventory gaps without changing what is executed. It remains an admissible-candidate union, not actual preprocessing/link/loader evidence.",
+  "blockers": [],
+  "execution": {
+    "reviewer_compiler_CMake_javac_or_tests": false,
+    "reviewer_backend_or_fixture": false,
+    "SDK_tool_header_or_library_body_rehash": false,
+    "metadata_and_owned_Git_source_only": true
+  },
+  "limits": [
+    "Historical first recipe ACK remains exact5100/5574; this additive ACK binds only16c9/56ab metadata amendment.",
+    "All prior mandatory actual executable supervisor/resource/preprocessor/link/ELF/concrete case/cleanup requirements remain; no build or consumer execution admission is provided."
+  ]
+}
