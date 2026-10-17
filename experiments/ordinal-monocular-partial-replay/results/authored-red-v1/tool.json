@@ -1,0 +1,11 @@
+{
+  "tool": "c5a367",
+  "actual_exit": 1,
+  "full_bash_s": 3.81,
+  "tests": 11,
+  "pass": 4,
+  "fail": 7,
+  "meaningful_failure": "Unrelated authored noise produces partial candidates; no geometry was executed. Other6failures are unbound c alias in new helper. Source first gate audit must be recorded separately after alias fix.",
+  "receipt_sha256": "28d3cca442d65480d1545bf018015e5f71021be56ac37215fed3166379df2540",
+  "no_public_images": true
+}
