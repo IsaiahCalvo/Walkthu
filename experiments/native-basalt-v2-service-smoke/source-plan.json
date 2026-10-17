@@ -1,0 +1,114 @@
+{
+  "schema": "walkthu-production-V2-Service-smoke-source/v1",
+  "status": "source-only-unexecuted",
+  "root_reference_commit": "38cbddfaf3c2a7067468aa1363537ab110771ba5",
+  "pins": {
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/AndroidManifest.xml": {
+      "bytes": 714,
+      "sha256": "55f5dde95be815fe8312d383b0fca5eade7a4a602d83f515e82992e95a8d43e4"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/PUBLIC-CASE-NOTICE.md": {
+      "bytes": 1360,
+      "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/README.md": {
+      "bytes": 4455,
+      "sha256": "7bdeeb7954b31d3756e206df822209dccd0b0103fb2690504eceffbbd9595801"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/ServiceV2Smoke.kt": {
+      "bytes": 11392,
+      "sha256": "8b40bcce2458dd1cde08f26beaa1f244617856d25dbbc5e2efb633444db59843"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/V2-SOURCE-NOTICE.md": {
+      "bytes": 1454,
+      "sha256": "c118e32b81337e736a77590517960d7e333e6b13d531bed247bc9babddb64865"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/build.py": {
+      "bytes": 21934,
+      "sha256": "4701b8ce3520716c56b88942a5dc1649f4010e42fac9f213d19701501f281b76"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/builder-derivation.json": {
+      "bytes": 4161,
+      "sha256": "3ca4b3dad6a557e221d53963401687b61622f5f319ffe1951b76dc17d66a214f"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/level1.py": {
+      "bytes": 5617,
+      "sha256": "6270194904233fd26466a461ddda5833950df1093f20076a28cdc23d95da3d20"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/prepare.py": {
+      "bytes": 4618,
+      "sha256": "045bc12c213f25781880c7bdef69eac3af9bea527369348831d458b653977a20"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/test_level1.py": {
+      "bytes": 1214,
+      "sha256": "58844e780b71ee8090cb0d38a1d68e1b58baf96e3710226ec40e129631685cb8"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt": {
+      "bytes": 11345,
+      "sha256": "7bac45991e2e6a93423b6b47c77fbefde21695035d10e903ead9170b56f16499"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt": {
+      "bytes": 6893,
+      "sha256": "9d2cf8cd9c2187eb3b528a93efa7e62c3785633bb699cf368a540beb68b34891"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCallsV2.kt": {
+      "bytes": 6621,
+      "sha256": "6b9d537b908e439ab88475cc4f36ed6cf611c330b7f8c68bf1d1064f9c3fda52"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt": {
+      "bytes": 4967,
+      "sha256": "a8367c2c9b5c37b736872527ce9497c063b92bda3de5afe0191c6501019a213d"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElfV2.kt": {
+      "bytes": 4063,
+      "sha256": "c6f063d370aa45c3e4888b61bc86ffbd744a128bb60d22895239ab46f0547ed0"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeV2Contract.kt": {
+      "bytes": 1081,
+      "sha256": "d10e080a834c9b468615d34eac40c32d641c471bc4e9d69ae919bcf924dd731c"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt": {
+      "bytes": 584,
+      "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt": {
+      "bytes": 2342,
+      "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt": {
+      "bytes": 1090,
+      "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt": {
+      "bytes": 423,
+      "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt": {
+      "bytes": 1577,
+      "sha256": "85b37eda386968e878581e1460cbbf88b0606796ef33c2481cfd3eb5eca1e7fc"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt": {
+      "bytes": 4965,
+      "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java": {
+      "bytes": 1139,
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/V2WitnessChecks.kt": {
+      "bytes": 8855,
+      "sha256": "1379aa326280d95745a626fc28d5ec544ef9a3c89dfe77404a5773fc3a8d18c3"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/ContinuityChecks.kt": {
+      "bytes": 9378,
+      "sha256": "ad49935257bc2b2a45eedb0883e31501ea62cd30aa4fbf82f60cf29deb19f6ff"
+    }
+  },
+  "ownership": "ONLY NEW experiments/native-basalt-v2-service-smoke/**",
+  "runtime_proof_interface": "prospective-not-yet-final-publisher-schema",
+  "genuine_Android_Level1_exists": false,
+  "Level1_proof_sha256": null,
+  "build_plan": null,
+  "compiler_tests_SDK_runtime_executed": false,
+  "production_files_modified": false
+}

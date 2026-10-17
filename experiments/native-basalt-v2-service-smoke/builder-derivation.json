@@ -1,0 +1,61 @@
+{
+  "schema": "walkthu-V2-Service-builder-derivation/v1",
+  "base_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/build_dual.py",
+  "base_sha256": "b3783a1db329db78f95455c3c529d270115ac785e22a01cc2cc587b1c726e591",
+  "derived_sha256": "4701b8ce3520716c56b88942a5dc1649f4010e42fac9f213d19701501f281b76",
+  "edits": [
+    {
+      "original": "import zipfile\n",
+      "replacement": "import zipfile\nfrom level1 import admit\n"
+    },
+    {
+      "original": "    out = pathlib.Path(plan[\"output_root\"])",
+      "replacement": "    assert plan[\"schema\"] == \"walkthu-production-V2-Service-smoke-build/v1\"\n    assert admission[\"Level1_proof_sha256\"] == plan[\"level1_proof_sha256\"]\n    assert admission[\"production_Service_Level2_only\"] is True\n    assert admit(plan[\"level1_binding\"], plan[\"level1_expected\"]) == plan[\"level1_proof_sha256\"]\n    out = pathlib.Path(plan[\"output_root\"])"
+    },
+    {
+      "original": "    assert admission[\"standalone_first_load_only\"] is True",
+      "replacement": "    assert admission[\"standalone_first_load_only\"] is False"
+    },
+    {
+      "original": "        constants = out / \"BuildConfig.java\"",
+      "replacement": "        shutil.copyfile(plan[\"level1_binding\"][\"proof\"][\"path\"], out / \"assets/level1-proof.json\")\n        constants = out / \"BuildConfig.java\""
+    },
+    {
+      "original": "                \"SMOKE_V2_LIBRARY_SHA256\": plan[\"v2_library\"][\"sha256\"],",
+      "replacement": "                \"NATIVE_BASALT_V2_ARM64_SHA256\": \"\",\n                \"NATIVE_BASALT_V2_X86_64_SHA256\": plan[\"v2_library\"][\"sha256\"],\n                \"NATIVE_BASALT_V2_SOURCE_RECEIPT_SHA256\": plan[\"v2_receipt\"][\"sha256\"],\n                \"NATIVE_BASALT_V2_RUNTIME_PROOF_SHA256\": plan[\"level1_proof_sha256\"],\n                \"SMOKE_V2_LIBRARY_SHA256\": plan[\"v2_library\"][\"sha256\"],"
+    },
+    {
+      "original": "assert \"package: name='org.walkthu.basalt.dualsmoke'\" in badging",
+      "replacement": "assert \"package: name='org.walkthu.basalt.v2servicesmoke'\" in badging"
+    },
+    {
+      "original": "manifest.count(\"E: instrumentation\") == 2",
+      "replacement": "manifest.count(\"E: instrumentation\") == 1"
+    },
+    {
+      "original": "[\"expo.modules.walkthunativebasalt.CloudSmoke\", \"expo.modules.walkthunativebasalt.DirectV2Smoke\", \"expo.modules.walkthunativebasalt.NativeBasaltService\"]",
+      "replacement": "[\"expo.modules.walkthunativebasalt.ServiceV2Smoke\", \"expo.modules.walkthunativebasalt.NativeBasaltServiceV2\"]"
+    },
+    {
+      "original": "        with zipfile.ZipFile(out / \"smoke.apk\") as archive:",
+      "replacement": "        assert \":walkthu_vio_witness_v2\" in manifest, \"actual-private-V2-process\"\n        with zipfile.ZipFile(out / \"smoke.apk\") as archive:\n            assert hashlib.sha256(archive.read(\"assets/level1-proof.json\")).hexdigest() == plan[\"level1_proof_sha256\"], \"packaged-genuine-Level1-proof\""
+    },
+    {
+      "original": "'package': 'org.walkthu.basalt.dualsmoke', 'separate_instrumentations': ['CloudSmoke', 'DirectV2Smoke'],",
+      "replacement": "'package': 'org.walkthu.basalt.v2servicesmoke', 'separate_instrumentations': ['ServiceV2Smoke'],\n                'Level1_proof_sha256': plan['level1_proof_sha256'],\n                'production_Service_Level2_executed': False,"
+    },
+    {
+      "original": "        verify(final=True)\n        receipt.update(status=\"passed-build-only\"",
+      "replacement": "        verify(final=True)\n        assert admit(plan[\"level1_binding\"], plan[\"level1_expected\"]) == plan[\"level1_proof_sha256\"]\n        receipt.update(status=\"passed-build-only\""
+    },
+    {
+      "original": "\"--output\", str(out / \"dex\"), str(classes), plan[\"stdlib\"]], 70)",
+      "replacement": "\"--output\", str(out / \"dex\"), str(classes), plan[\"stdlib\"]], 150)"
+    }
+  ],
+  "docstring_replacement": [
+    "Build a NEW combined ABI1 Service + standalone JNIv2 smoke APK",
+    "Build a NEW production V2 Service-only smoke APK"
+  ],
+  "compiler_or_runtime_executed": false
+}
