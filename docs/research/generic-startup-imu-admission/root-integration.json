@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-root-startup-integration-identity-check/v1",
+  "source_commit": "e5451e81302f2dac78036e560bb60c8c631e7d2c",
+  "method": "Python standard-library SHA256 over the exact processing manifest and every listed source; then SHA256 and byte length of every body in the independently materialized asset manifest.",
+  "processing_sha256": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff",
+  "exact_source_files": 11,
+  "asset_manifest_sha256": "88c228a08729f04bee0d18554b45fc26812d607d32bf97839bbd2755b58dd27c",
+  "asset_body_files": 9,
+  "asset_body_bytes": 9205502,
+  "all_assertions_passed": true,
+  "tool_exit_code": 0,
+  "runtime_executed_by_this_check": false,
+  "production_gradle_pin_update_pending_at_check": true,
+  "physical_accuracy": null,
+  "apk_qualified_by_this_check": false
+}
