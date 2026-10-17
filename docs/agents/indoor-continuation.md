@@ -13,57 +13,68 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 06:18 UTC
+## Current execution checkpoint — 2026-10-17 06:26 UTC
 
-Goal ACTIVE/UNFINISHED. Actual current app Metro now PASSED224.605s under the
+Goal ACTIVE/UNFINISHED. Actual current app Metro PASSED224.605s under the
 unchanged240s cap:1163 modules,6,093,414B bundle, SHA256
 53ad254db5804d4721a1948423882046b068db37a90ed4af9ff235fc30a64d7f.
-Instrumented graph completed222.940s and runBuild returned223.113s. Previous
-silent timeout remains preserved; active cold graph work is observed in this
-attempt, without claiming a general timeout cause or widening native deadlines.
-The same actual gate FAILED557.645360s/tool1 solely one React lint error. All13
-new controls passed (8 magnetic/pressure forwarding,5 phase journal), actual
-current module types and full mobile types passed; source pre/post/final held,
-all6 process groups absent, OOM0. Immutable proof: frontend-witness-v2/
-auxiliary-phase-attempt-1. Product fix054c528d uses the existing guarded bind()
-helper for current source scope, retaining stale-owner suppression; its focused
-checks are next. No mandatory Metro repeat is needed after this narrow fix.
+All13 new controls passed (8 magnetic/pressure forwarding,5 phase journal),
+current module and full mobile types passed. Same gate FAILED557.645s/tool1 solely
+React lint. Exact proof: frontend-witness-v2/auxiliary-phase-attempt-1. A narrow
+bind() routing attempt054c528d also ACTUALLY FAILED lint and final tmp reserve;
+8 controls passed but final source checks are UNKNOWN, not held. Preserve
+bind-completion-attempt-1. Correct source50a13d8d/923b71a4 now owns event-only
+acquisition in a pure non-React port;11 controls/module types/lint56 remain UNRUN.
+No Metro repeat or deadline increase is justified by that narrow source change.
 
-Native dual guest remains genuinely FAILED before boot/install/tests for the
-emulator's filesystem free-space check. New-only clone cleanup ACTUALLY
-PASSED8.746859s/tool0; original failure receipt/logs and old SDK/cache/AVD/raw
-sources remain protected. The late namespace append is exactly checked against
-the old hash prefix and one expected terminal JSON line, not rehashed away.
-Source research4a0a5826/b6b472d0 shows published AOSP's independent2GiB filesystem
-floor and absent-userdata API35 minimum6GiB /1.2x creation requirement. Installed
-build source equivalence remains unknown; official troubleshooting says5GB.
-No snapshot/read-only exemption or valid fresh512MiB plan was established.
+Actual-viewer pickerffb6ccbb now visibly renders supplied sheet titles alongside
+page numbers and existing links, so title search is usable before thumbnails.
+One actual selection/confirmation test PASSED12.30s (case1.79s); lint interrupted
+when its NEW private Node compile cache crossed the tmp512MiB reserve. Both
+owned groups stopped/OOM0; no full-viewer or lint pass claim. Its exact private
+attempt was independently copied/verified/rehashed to workspace and the verified
+new duplicates normally retired:2349 files retained; tmp returned to539,279,360B.
+All historical caches/raw data untouched. Source and both HOLDs plus final archive
+proof are in docs/research/page-link-picker-titles. Future TMPDIR/compile caches
+must be workspace-owned; only about2MiB tmp headroom remains.
 
-Next native source lane creates a NEW private tmpfs warm clone with1792MiB RAM,
-actual filesystem capacity sufficient for the documented floor, original source
-bytes and explicit growth/memory guards, plus a full workspace failed-forensic
-reserve. This is not yet executed. Four inactive duplicate source checkouts
-have a metadata proposal for about130MiB, specifically to cover the small
-forensic-reserve gap; no retirement or actual capacity gain is yet claimed.
-All current lane owners report no scoped dependencies; exact executable body,
-ref, clean-tree, alias and owned-process guards must precede normal no-force
-retirement, retaining original refs and protected root copies. No raw/cache/
-SDK/AVD deletion or free-space spoof is authorized.
+Native original dual guest genuinely FAILED before boot/install/tests for the
+emulator filesystem free-space check; NEW-only clone cleanup ACTUALLY passed.
+New source6ebfa8d2/d2a38060 uses a real6GiB private tmpfs warm copy,1792MiB guest
+RAM, unchanged1792MiB overhead, copy+256MiB sampled growth, .5s memory/OOM guards
+and full workspace forensic retention. Published AOSP2GiB vs official5GB startup
+floor remains distinguished from unknown exact installed source equivalence.
+No guard bypass or absent-userdata512MiB fiction. Independent review caught and
+fixed a real initial512/perchunk128MiB copier reserve mismatch; old copier stays
+unchanged. New bind5ea71704 updates both initial/postcopy forecasts and requires
+independently supplied expected plan SHA. No new guest execution yet.
 
-Factory camera source investigationcd883ed0 identified a real producer/join gap:
-pose fields already exist, but exact single-camera characteristics/output identity
-is not published to the qualifier. A separately versioned component helper and
-capture integration are proceeding in an isolated lane; logical cameras, IMU
-origin/translation, physical up and timing remain unknown without their joins.
-Profile20/model26771ae7 is unchanged. Actual-viewer page links are implemented;
-a disjoint lane is checking the next concrete usability defect.
+Source capacity v19 ACTUALLY PASSED21.170247s/240/tool0: exactly four inactive
+clean duplicate source worktrees normally retired after full body/ref/root-copy/
+alias/readable-process checks. All original refs/protected root bodies held,
+owned[]/57 groups absent/OOM0; global unreadable infrastructure remains UNKNOWN.
+Measured workspace gain137,850,880B; free1,162,227,712B, tmp unchanged. Exact root
+approval2f52fc43, receipt1f9c38bc8e887cabc5d04ad3b202d5f0bb0a9340d5a93f295badb1bd94c7cc26.
+No raw/cache/SDK/AVD/artifact/alias deletion. Native rebind/actual admission now
+has priority over Next outputs or another12MiB app source inventory, since full
+forensic reserve1,129,943,040B leaves limited workspace margin.
 
-Finish narrow app checks, then run the fresh whole npm verify:lint v18 gate
-with exclusive Next output ownership. Continue native storage remediation →
-genuine L1 → production Service L2 → exact package admission/current APK.
-A genuine ARM64 full-source crossbuild remains ready but unexecuted. Two-position
-registration actual22.82s and limits below remain current. No owner walk/payment/
-customer upload/production merge/reminder; stable phone lab/QR/inbox unchanged.
+Factory-rotation componentf64ac8f6 has34 authored controls ACTUALLY PASS. Focused
+tsc aborted at128MiB V8 heap with no TS diagnostic; overall tool1/sourceheld/
+OOM0/owned groups absent. Do not call it a types pass. Full project types remain
+needed. Producer/controller/qualifier integration proceeds isolated; current
+model20 and its defaults/body remain unchanged. Physical up, translation to the
+selected IMU, synchronization and estimator admission stay unknown/false. A
+second isolated product lane fixes chooser options falsely offered on iOS/stock
+ExpoGo and emits request-scoped unsupported without changing manual position.
+
+Next: exact NEW RAM bind/source review/fresh exclusive admission → actual dual
+Android guest → genuine L1 → production Service L2 → package/current APK. Then
+combined app checks and fresh whole npm verify:lint v18 with exclusive Next output
+ownership. Genuine ARM64 full-source crossbuild remains ready but unexecuted.
+Two-position registration actual22.82s and its limits below remain current.
+No owner walk/payment/customer upload/production merge/reminder; stable phone lab,
+QR and inbox unchanged.
 
 ## Previous execution checkpoint — 2026-10-17 06:03 UTC
 
