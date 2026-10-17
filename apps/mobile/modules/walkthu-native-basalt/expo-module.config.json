@@ -1,1 +1,1 @@
-{"platforms":["android"],"android":{"modules":["expo.modules.walkthunativebasalt.WalkthuNativeBasaltModule"]}}
+{"platforms":["android"],"android":{"modules":["expo.modules.walkthunativebasalt.WalkthuNativeBasaltModule","expo.modules.walkthunativebasalt.WalkthuNativeBasaltWitnessV2Module"]}}

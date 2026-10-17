@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-native-v2-android-api-runner-port/v1",
+  "original": "/workspace/scratch/indoor-native-basalt-v2-bridge/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+  "original_sha256": "83450073775d935d2b09c1d56f66dab5c363ed985db6b5cf703f79f6854e0dc9",
+  "derived_sha256": "e5018f9922e6ebb42c128569c29ef9dbd56a45b5cfb0ef64a99b7d99cbe29c73",
+  "changes": [
+    "Owned output directory on workspace",
+    "BuildConfig fixture field list declared by V2 plan, includes old+new fields",
+    "Optional reviewed generated header path names NativeBatchV2"
+  ],
+  "verification_helper_byte_copy_sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9",
+  "limits": "No resource/clock/deadline/cleanup/publication changes; independent actual tool exit/wall and post-wrapper observation required"
+}

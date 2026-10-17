@@ -3,5 +3,7 @@
     <!-- Dedicated same-UID process, never an exported binder or camera provider. -->
     <service android:name="expo.modules.walkthunativebasalt.NativeBasaltService"
       android:exported="false" android:process=":walkthu_vio" android:stopWithTask="true" />
+    <service android:name="expo.modules.walkthunativebasalt.NativeBasaltServiceV2"
+      android:exported="false" android:process=":walkthu_vio_witness_v2" android:stopWithTask="true" />
   </application>
 </manifest>

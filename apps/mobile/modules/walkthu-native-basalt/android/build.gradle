@@ -20,6 +20,12 @@ android {
     buildConfigField 'String', 'NATIVE_BASALT_ARM64_SHA256', pin('walkthuNativeBasaltArm64Sha256')
     buildConfigField 'String', 'NATIVE_BASALT_X86_64_SHA256', pin('walkthuNativeBasaltX8664Sha256')
     buildConfigField 'String', 'NATIVE_BASALT_SOURCE_RECEIPT_SHA256', pin('walkthuNativeBasaltSourceReceiptSha256')
+    // Separate CABI2 capability. Empty runtime proof keeps this variant unavailable
+    // even when a statically inspected library has been packaged.
+    buildConfigField 'String', 'NATIVE_BASALT_V2_ARM64_SHA256', pin('walkthuNativeBasaltV2Arm64Sha256')
+    buildConfigField 'String', 'NATIVE_BASALT_V2_X86_64_SHA256', pin('walkthuNativeBasaltV2X8664Sha256')
+    buildConfigField 'String', 'NATIVE_BASALT_V2_SOURCE_RECEIPT_SHA256', pin('walkthuNativeBasaltV2SourceReceiptSha256')
+    buildConfigField 'String', 'NATIVE_BASALT_V2_RUNTIME_PROOF_SHA256', pin('walkthuNativeBasaltV2RuntimeProofSha256')
   }
   if (libs) sourceSets.main.jniLibs.srcDir(file(libs))
 }

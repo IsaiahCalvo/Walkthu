@@ -1,0 +1,160 @@
+{
+  "schema": "walkthu-native-v2-android-baseline-port/v1",
+  "ports": {
+    "NativeWireV2.kt": {
+      "original": "NativeWire.kt",
+      "original_sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e",
+      "derived_sha256": "a8367c2c9b5c37b736872527ce9497c063b92bda3de5afe0191c6501019a213d",
+      "replacements": [
+        {
+          "original": "NativeWire",
+          "derived": "NativeWireV2"
+        },
+        {
+          "original": "walkthu-native-basalt-service/v1",
+          "derived": "walkthu-native-basalt-service/v2"
+        }
+      ]
+    },
+    "NativeCallsV2.kt": {
+      "original": "NativeCalls.kt",
+      "original_sha256": "79141153ea110f67672a1a5920656679f487263886196b95af8d12ff900cf026",
+      "derived_sha256": "b32002223acdd5337d2d72791e8c3edf16c2304def9c879f92781caf2f5176ff",
+      "replacements": [
+        {
+          "original": "NativeCalls",
+          "derived": "NativeCallsV2"
+        },
+        {
+          "original": "NativeReplyFailure",
+          "derived": "NativeReplyFailureV2"
+        },
+        {
+          "original": "NativeWire",
+          "derived": "NativeWireV2"
+        },
+        {
+          "original": "ExtractedElf",
+          "derived": "ExtractedElfV2"
+        },
+        {
+          "original": "NativeBatch",
+          "derived": "NativeBatchV2"
+        },
+        {
+          "original": "walkthu-native-basalt-models",
+          "derived": "walkthu-native-basalt-models-v2"
+        }
+      ]
+    },
+    "ExtractedElfV2.kt": {
+      "original": "ExtractedElf.kt",
+      "original_sha256": "f10ea749fc7d5cb31e03c43d1e8adaa6d3ca19a7227e273dbdc63bd5df78783b",
+      "derived_sha256": "f600f9904b358093193c7f872f9d3018d5f18938123f59b02670165e73aa9b4a",
+      "replacements": [
+        {
+          "original": "ExtractedElf",
+          "derived": "ExtractedElfV2"
+        },
+        {
+          "original": "NATIVE_BASALT_SOURCE_RECEIPT_SHA256",
+          "derived": "NATIVE_BASALT_V2_SOURCE_RECEIPT_SHA256"
+        },
+        {
+          "original": "libwalkthu_basalt_jni.so",
+          "derived": "libwalkthu_basalt_batch_v2.so"
+        },
+        {
+          "original": "NATIVE_BASALT_ARM64_SHA256",
+          "derived": "NATIVE_BASALT_V2_ARM64_SHA256"
+        },
+        {
+          "original": "NATIVE_BASALT_X86_64_SHA256",
+          "derived": "NATIVE_BASALT_V2_X86_64_SHA256"
+        }
+      ]
+    },
+    "NativeBasaltServiceV2.kt": {
+      "original": "NativeBasaltService.kt",
+      "original_sha256": "4fb120e9e63d312bc4ad537d640290c6a79cea7b4f77b887bb6076886451ac2e",
+      "derived_sha256": "ce2f48423c2465f45bc54cb974e9f6c5a7f990044a7183ac165bcfdbc04e968c",
+      "replacements": [
+        {
+          "original": "NativeBasaltService",
+          "derived": "NativeBasaltServiceV2"
+        },
+        {
+          "original": "NativeCalls",
+          "derived": "NativeCallsV2"
+        },
+        {
+          "original": "NativeReplyFailure",
+          "derived": "NativeReplyFailureV2"
+        },
+        {
+          "original": "NativeWire",
+          "derived": "NativeWireV2"
+        },
+        {
+          "original": "walkthu-vio-native-actor",
+          "derived": "walkthu-vio-witness-v2-native-actor"
+        },
+        {
+          "original": ":walkthu_vio",
+          "derived": ":walkthu_vio_witness_v2"
+        }
+      ]
+    },
+    "NativeBasaltClientV2.kt": {
+      "original": "NativeBasaltClient.kt",
+      "original_sha256": "eca91817eb432d2ab10af74be492a2acf690ccfa452c0e7eedcce4859424c94f",
+      "derived_sha256": "ab468d6e6c9d976a7f763d4cdfd9eafef0ac2dbb47719fbb9928d15baea084f2",
+      "replacements": [
+        {
+          "original": "NativeBasaltClient",
+          "derived": "NativeBasaltClientV2"
+        },
+        {
+          "original": "NativeBasaltService",
+          "derived": "NativeBasaltServiceV2"
+        },
+        {
+          "original": "NativeWire",
+          "derived": "NativeWireV2"
+        },
+        {
+          "original": "walkthu-vio-pipe-client",
+          "derived": "walkthu-vio-witness-v2-pipe-client"
+        }
+      ]
+    },
+    "WalkthuNativeBasaltWitnessV2Module.kt": {
+      "original": "WalkthuNativeBasaltModule.kt",
+      "original_sha256": "0152d1303bc50ed2812539e08e713f67cdea2a2b3c65cea3db25bae815b8fad9",
+      "derived_sha256": "ab42c165f1389a8507b7d51579fda83cef6ce8ae4f64cbb3f8c07e637f030998",
+      "replacements": [
+        {
+          "original": "WalkthuNativeBasaltModule",
+          "derived": "WalkthuNativeBasaltWitnessV2Module"
+        },
+        {
+          "original": "NativeBasaltClient",
+          "derived": "NativeBasaltClientV2"
+        },
+        {
+          "original": "ExtractedElf",
+          "derived": "ExtractedElfV2"
+        },
+        {
+          "original": "NativeWire",
+          "derived": "NativeWireV2"
+        },
+        {
+          "original": "Name(\"WalkthuNativeBasalt\")",
+          "derived": "Name(\"WalkthuNativeBasaltWitnessV2\")"
+        }
+      ]
+    }
+  },
+  "scope": "Mechanical initial port only; semantic v2 delta recorded separately"
+}
