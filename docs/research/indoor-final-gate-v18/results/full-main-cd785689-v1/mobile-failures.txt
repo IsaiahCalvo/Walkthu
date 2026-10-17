@@ -1,0 +1,57 @@
+ FAIL  src/features/capture/native-basalt-witness-owned-port.test.ts > auxiliary port construction and inactive setup never acquire an owner
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/features/capture/native-basalt-witness-owned-port.test.ts:11:27
+      9|  expect(currentOwner).not.toHaveBeenCalled();expect(source.processFram…
+     10|  port.sourceScope({controllerId:"authored",generation:0,nativeSessionE…
+     11|  expect(currentOwner).not.toHaveBeenCalled();expect(retire).not.toHave…
+       |                           ^
+     12| });
+     13| it("auxiliary absent processor cannot bind even an active source scope…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/features/capture/native-basalt-witness-owned-port.test.ts > auxiliary absent processor cannot bind even an active source scope
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/features/capture/native-basalt-witness-owned-port.test.ts:16:66
+     14|  const currentOwner=vi.fn(()=>null),retire=vi.fn(),port=createWitnessC…
+     15|  port.sourceScope({controllerId:"authored",generation:1,nativeSessionE…
+     16|  expect(port.processor).toBeUndefined();expect(currentOwner).not.toHav…
+       |                                                                  ^
+     17| });
+     18| it("auxiliary port preserves frame IMU and exact retired-owner reset",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 44 passed (45)
+      Tests  2 failed | 573 passed (575)
+   Start at  08:41:06
+   Duration  102.72s (transform 11.69s, setup 0ms, import 24.98s, tests 23.55s, environment 33.89s)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /workspace/scratch/indoor-runtime/apps/mobile
+npm error workspace @walkthrough/mobile@0.1.0
+npm error location /workspace/scratch/indoor-runtime/apps/mobile
+npm error command failed
+npm error command sh -c vitest run

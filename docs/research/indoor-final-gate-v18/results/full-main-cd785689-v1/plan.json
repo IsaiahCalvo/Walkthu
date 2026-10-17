@@ -1,0 +1,133 @@
+{
+  "schema": "walkthu-final-gate-resource-plan-v12",
+  "release": true,
+  "label": "full-v18-main-cd785689",
+  "root": "/workspace/scratch/indoor-runtime",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "workers": 1,
+  "node_options": "--max-old-space-size=2048",
+  "phase_caps_s": {
+    "preflight": 30,
+    "execution": 3600,
+    "cleanup": 20,
+    "postcheck": 30
+  },
+  "outer_cap_s": 3740,
+  "resource_period_s": 0.5,
+  "resource_samples_capacity": 8000,
+  "projected_extra_bytes": 3221225472,
+  "source_commit": "cd7856890ac2510ad2b36cc5f2c511db14cf5b48",
+  "source_trees": {
+    "apps": "3753b3a220e90986f5d06e94daf0763c450bf3b8",
+    "packages": "e49cd6de1ce1aae1f178c1af2cef18bcbd6ab4b7",
+    "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "a731be588b0a64a5f0eeddc829f82d13167551c2",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "77aa9cd3ac0c058f1f7eeac79d1ff46970b6d4cb",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+    "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+    "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+    "experiments/basalt-generic-native-worker": "7504e0fcf49504da8009d9179b22bdbab2470b3e",
+    "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+  },
+  "tools": {
+    "wrapper": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/run.py",
+      "sha256": "2ec7d00244a9b35e2e1263b512c757855ab2be0615f5ddb8653010c3a73ecc75"
+    },
+    "monitor": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/resource_watch.py",
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+    },
+    "binding": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/next_binding.py",
+      "sha256": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d"
+    },
+    "dist_binding": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/shared_dist_binding.py",
+      "sha256": "30139283d6ff631a7c5793d6faf950b5f40211b222c427b82708c1f4289aa205"
+    },
+    "supervisor": {
+      "path": "/workspace/scratch/indoor-runtime/scripts/check-application-gate.py",
+      "sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21"
+    },
+    "node": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+      "version": "v22.23.3"
+    },
+    "npm": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/npm",
+      "sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+    },
+    "python": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "git": {
+      "path": "/usr/local/bin/git",
+      "sha256": "9dae295c1a4ffae4ee772e6205fcf22b26e1bfeeb5ee98f278b5139bda7ca22f"
+    }
+  },
+  "output_directory": "/workspace/scratch/walkthu-final-gate-v18-35508204-d19f-45c7-988d-7aed6e28644c",
+  "output_readers_released": true,
+  "next_binding": {
+    "link_identity": {
+      "dev": 27,
+      "ino": 537994,
+      "mode": 41471,
+      "mtime_ns": 1792187466525749471,
+      "link_text": "/tmp/walkthu-root-app-next-preserved-20261016"
+    },
+    "target": "/tmp/walkthu-root-app-next-preserved-20261016",
+    "target_inventory": {
+      "root_identity": {
+        "dev": 34,
+        "ino": 153775,
+        "mode": 16832,
+        "mtime_ns": 1792179173844399970
+      },
+      "entries": 958,
+      "logical_bytes": 58830990,
+      "allocated_bytes": 61136896,
+      "inventory_sha256": "005e7b3cb37c4f61d8c96f8beb191cce6ac6ab1378a6e31959b4f2b75ac57cd7"
+    }
+  },
+  "shared_dist_binding": {
+    "root_identity": {
+      "dev": 27,
+      "ino": 561152,
+      "mode": 16832,
+      "mtime_ns": 1792121861598896630
+    },
+    "entries": 125,
+    "logical_bytes": 637768,
+    "allocated_bytes": 950272,
+    "inventory_sha256": "00029e7d32f0a0f632e5bfa6315063f3f9a6ebf1f29a427d3ef196654cae58b7"
+  },
+  "build_info_binding": {
+    "identity": {
+      "dev": 27,
+      "ino": 562806,
+      "mode": 33152,
+      "mtime_ns": 1792203151215013905
+    },
+    "bytes": 535565,
+    "sha256": "bafa221fff8de5333de640915db275c748a7f8eb3bf0983988b96f314034330a"
+  },
+  "output_limits": {
+    "tmp_floor_bytes": 536870912,
+    "workspace_floor_bytes": 134217728,
+    "workspace_prospective_admission_bytes": 419430400,
+    "sampled_not_disk_quota": true
+  },
+  "variant": "v18-workspace-output-temp-default-Next-and-shared-dist-cutover/v2"
+}

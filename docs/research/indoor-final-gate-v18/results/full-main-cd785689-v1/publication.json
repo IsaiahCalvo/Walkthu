@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-safe-failed-gate-publication/v1",
+  "files": {
+    "application-receipt.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/full-main-cd785689-v1/application-receipt.json",
+      "bytes": 4619,
+      "sha256": "66ca9a4c402ab9c41125a17a5d16e8e7a81a4d3df4c98d2e57cb5f83dd15135a"
+    },
+    "mobile-failures.txt": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/full-main-cd785689-v1/mobile-failures.txt",
+      "bytes": 2222,
+      "sha256": "27350f07dfb485da5f33f8144c137faae3314c357d63ced9b6fa7ac7c4e22be5"
+    },
+    "plan.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/full-main-cd785689-v1/plan.json",
+      "bytes": 5213,
+      "sha256": "4e93f41b15d8e785dde1aeea2f874ba7d6f0b12a3f5443642a82494c5858ef4a"
+    },
+    "summary.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/full-main-cd785689-v1/summary.json",
+      "bytes": 6361,
+      "sha256": "0e423ab1ad07ba4cdfde745ab234f8f69514f94ff29547d74b14d0968b41c6e5"
+    },
+    "wrapper-receipt.json": {
+      "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/full-main-cd785689-v1/wrapper-receipt.json",
+      "bytes": 15565,
+      "sha256": "25dc4a4622a57afb7de08d7eaee10041b8df245b8282963f87d4df215d490f1f"
+    }
+  }
+}

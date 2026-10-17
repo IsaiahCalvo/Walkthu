@@ -1,0 +1,164 @@
+{
+  "schema": "walkthu-final-app-gate-safe-publication/v1",
+  "status": "FAILED-ACTUAL-MOBILE-ASSERTIONS-NO-RETRY",
+  "checked_root_commit": "cd7856890ac2510ad2b36cc5f2c511db14cf5b48",
+  "actual_command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "Node_heap_MiB": 2048,
+  "workers": 1,
+  "plan": {
+    "path": "/workspace/scratch/walkthu-full-gate-v18-main-cd785689-plan.json",
+    "bytes": 5213,
+    "sha256": "4e93f41b15d8e785dde1aeea2f874ba7d6f0b12a3f5443642a82494c5858ef4a"
+  },
+  "wrapper_receipt": {
+    "path": "/workspace/scratch/walkthu-final-gate-v18-35508204-d19f-45c7-988d-7aed6e28644c/receipt.json",
+    "bytes": 15565,
+    "sha256": "25dc4a4622a57afb7de08d7eaee10041b8df245b8282963f87d4df215d490f1f"
+  },
+  "core_receipt": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/full-v18-main-cd785689.json",
+    "bytes": 4619,
+    "sha256": "66ca9a4c402ab9c41125a17a5d16e8e7a81a4d3df4c98d2e57cb5f83dd15135a"
+  },
+  "full_log_retained_external": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-integration/full-v18-main-cd785689.log",
+    "bytes": 3829,
+    "sha256": "0d0a56316d91e1049d81b603ba0ac318b77eefd741a70f96ffeda55281b3d1a9"
+  },
+  "independent_terminal_retained_external": {
+    "path": "/workspace/scratch/walkthu-full-gate-v18-observer-f178b1c7a43b439db84c109caa2162f5/terminal.json",
+    "bytes": 579151,
+    "sha256": "ff52fdbbaf1b697f632ad7feb5dcd2b728e575282198ad8c9b35c271db98aa91"
+  },
+  "independent_observer_source": {
+    "path": "/workspace/scratch/walkthu-full-gate-v18-observer-f178b1c7a43b439db84c109caa2162f5/observe.py",
+    "bytes": 6767,
+    "sha256": "ef1458c04fce6c604791efbb6ade6e9832f6baf55d4f4af5985d1e7831363446"
+  },
+  "actual_external_tool_exit": 1,
+  "actual_complete_Bash_wall_s": 1561.62,
+  "actual_complete_Bash_timing": "real 1561.62\nuser 1818.86\nsys 520.44",
+  "caller_postpublication_checked_lower_bound_s": 1561.5302504790016,
+  "caller_timing_scope": "Caller module entry through terminal write and resource/stdout checks; complete actual Bash/tool separately cover return.",
+  "source_pre_post_held": true,
+  "completed_stages": {
+    "full_lint": "passed",
+    "shared": {
+      "files_passed": 30,
+      "tests_passed": 675,
+      "duration_s": 29.22
+    },
+    "web": {
+      "files_passed": 303,
+      "tests_passed": 2343,
+      "duration_s": 1275.64
+    },
+    "default_mobile": {
+      "files_passed": 44,
+      "files_failed": 1,
+      "tests_passed": 573,
+      "tests_failed": 2,
+      "duration_s": 102.72
+    }
+  },
+  "not_reached": [
+    "test:bundle-audit",
+    "full typecheck",
+    "shared build",
+    "Next production build",
+    "client bundle audit"
+  ],
+  "failure_assertions": [
+    {
+      "file": "apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts",
+      "line": 11,
+      "case": "auxiliary port construction and inactive setup never acquire an owner",
+      "assertion": "currentOwner expected0 calls, received1 after inactive sourceScope"
+    },
+    {
+      "file": "apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts",
+      "line": 16,
+      "case": "auxiliary absent processor cannot bind even an active source scope",
+      "assertion": "currentOwner expected0 calls, received1 despite processorundefined"
+    }
+  ],
+  "all_original_artifacts_verified_and_restored": {
+    "next_finalization": {
+      "state": "failed-output-retained-original-restored",
+      "failed_output": "/workspace/scratch/walkthu-final-gate-v18-35508204-d19f-45c7-988d-7aed6e28644c/next-binding/failed-attempt.next",
+      "restored_alias": "/workspace/scratch/indoor-runtime/apps/web/.next",
+      "preserved_target_verified": true
+    },
+    "shared_dist_finalization": {
+      "state": "failed-output-retained-original-restored",
+      "failed_output": "/workspace/scratch/walkthu-final-gate-v18-35508204-d19f-45c7-988d-7aed6e28644c/shared-dist-binding/failed-attempt.dist",
+      "restored_directory": "/workspace/scratch/indoor-runtime/packages/shared/dist",
+      "preserved_target_verified": true
+    },
+    "build_info_finalization": {
+      "state": "failed-output-retained-original-restored",
+      "failed_output": "/workspace/scratch/walkthu-final-gate-v18-35508204-d19f-45c7-988d-7aed6e28644c/build-info-binding/failed-attempt.tsbuildinfo",
+      "restored_file": "/workspace/scratch/indoor-runtime/apps/web/tsconfig.tsbuildinfo",
+      "preserved_target_verified": true
+    }
+  },
+  "owned_cleanup": {
+    "core_cleanup_complete": true,
+    "outer_remaining": {},
+    "known_PID_start_epochs": 310,
+    "all_known_PID_epochs_absent": true,
+    "known_groups": {
+      "491177": true,
+      "491138": true,
+      "491092": true
+    }
+  },
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 2885,
+    "max_gap_s": 24.60491743401508,
+    "peak_conservative_bytes": 12481593344,
+    "peak_memory_current_bytes": 15520792576,
+    "min_tmp_free_bytes": 538030080,
+    "min_overlay_free_bytes": 874364928,
+    "last": {
+      "anon": 141324288,
+      "shmem": 8928096256,
+      "kernel": 1868853248,
+      "memory_current": 13973528576,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "overlay_free": 899657728,
+      "conservative": 10938273792,
+      "ordinal": 2885,
+      "monotonic_s": 197180.961032019,
+      "stage": "after-first-outer-receipt"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  },
+  "parent_reservation_timeline": [
+    "Initial app3GiB+other768MiB admitted fresh; actual15GiB/OOM0/disk guards unchanged.",
+    "Parent later separately admitted other1024MiB for source320 frontend768+source256, then serial256/512 controls; frozen initialcaller field remains historical."
+  ],
+  "limits": [
+    "Full gate FAILED, not a successful verify:lint or remaining-stage proof.",
+    "Sampling best-effort: recorded maximum gap24.604917s; no continuous-memory/RSS-peak claim.",
+    "Observer CPU metadata356.51CPU-s at1275.5s showed material monitoring overhead; no current source/deadline change or performance normalization applied.",
+    "No automatic retry; failed outputs and originals retained.",
+    "No native/hardware/physical positioning qualification inferred."
+  ]
+}
