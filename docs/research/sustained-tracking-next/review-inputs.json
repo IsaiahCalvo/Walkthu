@@ -104,6 +104,41 @@
       "path": "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
       "bytes": 12847,
       "sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/iteration-translation-score.md",
+      "bytes": 4365,
+      "sha256": "ad5a0aeff336d18090dbf33ff09e8ccc88ed8d0356da34672cb3f083a60481ca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/go-camera-clock-contract.md",
+      "bytes": 11118,
+      "sha256": "f1aa271ba1e4f646d81b8088887c0f1bd1cf8b641d92dbaf25c174ec31deda3f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/factory.mjs",
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7827,
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-artifact.mjs",
+      "bytes": 866,
+      "sha256": "b3a00023049164408a6e18922e31fa0a3ea98e33c2b369b0e3828db81d82e93c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/worker-source-v3/pipeline.mjs",
+      "bytes": 8449,
+      "sha256": "9f101306df41f94f85a4e34136e57ba08273b931a70dac3a027230706b63d48b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/worker-source-v3/runtime.mjs",
+      "bytes": 4434,
+      "sha256": "2a56f0c5b89b300afd3fa3af009e2eb6765680f896f0dba8a2d416a21f426fc8"
     }
   ],
   "primary_resources": [
@@ -124,5 +159,25 @@
     "No quantified blur diagnosis",
     "No native/WASI numerical parity pass",
     "No metric/physical camera or clock qualification"
+  ],
+  "available_full_vio_assets_post_review": [
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-packet-materialize-v1/assets/apk-assets/walkthu-generic-flow-assets/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "executedByThisCrossAblation": false
+    },
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-packet-materialize-v1/assets/apk-assets/walkthu-generic-flow-assets/backend.wasm",
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+      "executedByThisCrossAblation": false
+    },
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-packet-materialize-v1/assets/apk-assets/walkthu-generic-flow-assets/backend-host.js",
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+      "executedByThisCrossAblation": false
+    }
   ]
 }

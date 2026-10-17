@@ -1,0 +1,1613 @@
+{
+  "error": null,
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7809810432,
+    "memory_current": 7810871296,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4118454272,
+    "workspace_free": 542957568
+  },
+  "group_absence": {
+    "25970": true
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7831797760,
+    "memory_current": 7832662016,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4124389376,
+    "workspace_free": 543006720
+  },
+  "known": [
+    {
+      "pgid": 25970,
+      "pid": 25970,
+      "ppid": 25969,
+      "rss": 0,
+      "start": "389006"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 3221225472,
+    "output_cap_bytes": 25165824,
+    "own_forecast_bytes": 1073741824,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 180,
+    "work_seconds": 160,
+    "workspace_reserve_bytes": 268435456
+  },
+  "max_sample_gap_s": 0.2527027169999201,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282",
+  "outer_chain": [
+    {
+      "pgid": 25968,
+      "pid": 25968,
+      "ppid": 25967,
+      "rss": 655360,
+      "start": "388968"
+    },
+    {
+      "pgid": 25967,
+      "pid": 25967,
+      "ppid": 25964,
+      "rss": 1703936,
+      "start": "388967"
+    },
+    {
+      "pgid": 25964,
+      "pid": 25964,
+      "ppid": 462,
+      "rss": 11141120,
+      "start": "388957"
+    }
+  ],
+  "owned_peak_rss": 146903040,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/low12/driver.mjs",
+        "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/low12/plan-cross.json",
+        "01b86ce39a9dd719c503d7e5b57652c13180fa89232d7fb61e1a8208917305a8",
+        "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282"
+      ],
+      "elapsed_s": 4.61131739800021,
+      "exit": 0
+    }
+  ],
+  "plan_sha256": "01b86ce39a9dd719c503d7e5b57652c13180fa89232d7fb61e1a8208917305a8",
+  "remaining_owned": [],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7832748032,
+      "memory_current": 7833706496,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 53633024,
+      "since_entry_s": 0.3180298570000559,
+      "tmp_free": 4124385280,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7860842496,
+      "memory_current": 7861686272,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 103165952,
+      "since_entry_s": 0.5289272949999031,
+      "tmp_free": 4124180480,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7868149760,
+      "memory_current": 7869026304,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 109981696,
+      "since_entry_s": 0.7434449739998854,
+      "tmp_free": 4123807744,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7870013440,
+      "memory_current": 7870795776,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 112005120,
+      "since_entry_s": 0.9961476909998055,
+      "tmp_free": 4123680768,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7869149184,
+      "memory_current": 7869960192,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 110678016,
+      "since_entry_s": 1.2141887899997528,
+      "tmp_free": 4123512832,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7877869568,
+      "memory_current": 7878746112,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119218176,
+      "since_entry_s": 1.4311578929996358,
+      "tmp_free": 4123377664,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7883227136,
+      "memory_current": 7884197888,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 124362752,
+      "since_entry_s": 1.6407929160000094,
+      "tmp_free": 4123262976,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7887855616,
+      "memory_current": 7889203200,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 122220544,
+      "since_entry_s": 1.8642517379998935,
+      "tmp_free": 4122419200,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7890505728,
+      "memory_current": 7891755008,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 121905152,
+      "since_entry_s": 2.1018670659996133,
+      "tmp_free": 4122193920,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7882747904,
+      "memory_current": 7883898880,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 123240448,
+      "since_entry_s": 2.321234473000004,
+      "tmp_free": 4122005504,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7882096640,
+      "memory_current": 7883395072,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 122617856,
+      "since_entry_s": 2.545508692999647,
+      "tmp_free": 4121927680,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7900102656,
+      "memory_current": 7901085696,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 139812864,
+      "since_entry_s": 2.7586562739998044,
+      "tmp_free": 4121890816,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7900905472,
+      "memory_current": 7902113792,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 140644352,
+      "since_entry_s": 2.9807135729997754,
+      "tmp_free": 4121825280,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7902154752,
+      "memory_current": 7903240192,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 142602240,
+      "since_entry_s": 3.1899298729999828,
+      "tmp_free": 4121780224,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7900897280,
+      "memory_current": 7902167040,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 141094912,
+      "since_entry_s": 3.399217407999913,
+      "tmp_free": 4121694208,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7903797248,
+      "memory_current": 7904784384,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 143847424,
+      "since_entry_s": 3.6264708889998474,
+      "tmp_free": 4121600000,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7908356096,
+      "memory_current": 7909466112,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 146903040,
+      "since_entry_s": 3.8435509239998282,
+      "tmp_free": 4120137728,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7907770368,
+      "memory_current": 7909015552,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 145805312,
+      "since_entry_s": 4.06270946099994,
+      "tmp_free": 4119654400,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7908069376,
+      "memory_current": 7909273600,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 145936384,
+      "since_entry_s": 4.276264200999776,
+      "tmp_free": 4119470080,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7908175872,
+      "memory_current": 7909232640,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 145920000,
+      "since_entry_s": 4.489212355999825,
+      "tmp_free": 4119293952,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7838633984,
+      "memory_current": 7839735808,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 25333760,
+      "since_entry_s": 4.700397806999717,
+      "tmp_free": 4118458368,
+      "workspace_free": 543006720
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7836319744,
+      "memory_current": 7837507584,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 25333760,
+      "since_entry_s": 4.911345067999719,
+      "tmp_free": 4118458368,
+      "workspace_free": 543006720
+    }
+  ],
+  "schema": "walkthu-basalt-ordinal-low12-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 25968,
+    "pid": 25969,
+    "ppid": 25968,
+    "rss": 11665408,
+    "start": "388968"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": true,
+  "source_runtime_s": 5.628430421999838,
+  "status": "passed",
+  "summary": {
+    "cases": [
+      {
+        "belowCanonicalPoses": 12,
+        "case": "nominal",
+        "counters": {
+          "acceptedRequests": 147,
+          "actualPnPCalls": 15,
+          "insertedLandmarks": 6,
+          "landmarks": 22,
+          "pendingLandmarks": 0,
+          "phase": "lost",
+          "prunedAbsentLandmarks": 8,
+          "reason": "pnp-insufficient-image-spread",
+          "receivedCalls": 201,
+          "successfulPnPFrames": 14
+        },
+        "firstPose": 132,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "lost": 55,
+          "provisional-seed": 1,
+          "tracking": 14,
+          "waiting": 131
+        },
+        "poses": 14,
+        "reasons": {
+          "conditional-streaming-camera-map": 14,
+          "essential-support-insufficient": 5,
+          "homography-dominant": 43,
+          "owned-seed-awaiting-new-current-PnP": 1,
+          "pnp-insufficient-image-spread": 55,
+          "rotation-explains-motion": 75,
+          "waiting-for-common-chronological-anchor": 1,
+          "waiting-for-current-features": 7
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": null,
+            "features": 0,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 22,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-current-features",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 22,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "waiting-for-current-features",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 36,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 130,
+            "reason": "essential-support-insufficient",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 33,
+            "mapMaintenance": null,
+            "phase": "provisional-seed",
+            "poseAvailable": false,
+            "readOrdinal": 131,
+            "reason": "owned-seed-awaiting-new-current-PnP",
+            "support": null
+          },
+          {
+            "checks": {
+              "allCohortScored": 24,
+              "fullImageSpread": {
+                "area": 0.4092516832342259,
+                "cells": 7
+              },
+              "initialInliers": 24,
+              "inlierImageSpread": {
+                "area": 0.4092516832342259,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.02843312951776435,
+              "inliers": 24,
+              "matches": 24,
+              "medianReprojectionPx": 0.143542466691561,
+              "projectiveSignHypothesesScored": 242,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 3,
+                "converged": true,
+                "cost": 0.9830042906838269,
+                "iterations": 3
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.0037923177368592237,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 366.54685449077823
+              },
+              "worldShapeRatio": 0.02843312951776435
+            },
+            "counts": {
+              "currentFeatures": 33,
+              "mappedMatches": 24,
+              "prePoseLandmarkDenominator": 24,
+              "unmappedFeatures": 9
+            },
+            "features": 33,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {},
+              "checkedPending": 0,
+              "createdPending": 0,
+              "duplicateWorldCandidates": 0,
+              "inserted": 0,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 132,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": false,
+              "effectiveReadOrdinal": 132,
+              "finalInliers": 24,
+              "matches": 24,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.38564452536610855,
+                "cells": 7
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.38564452536610855,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.026263304224358543,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.18542934681812143,
+              "projectiveSignHypothesesScored": 234,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 3,
+                "converged": true,
+                "cost": 1.1987329102859519,
+                "iterations": 3
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.0034254366272967315,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 338.4482933804301
+              },
+              "worldShapeRatio": 0.026263304224358543
+            },
+            "counts": {
+              "currentFeatures": 33,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 24,
+              "unmappedFeatures": 10
+            },
+            "features": 33,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 5
+              },
+              "checkedPending": 0,
+              "createdPending": 3,
+              "duplicateWorldCandidates": 0,
+              "inserted": 0,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 133,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 133,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.3937742278427322,
+                "cells": 7
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.3937742278427322,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.026263304224358543,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.23318958421495373,
+              "projectiveSignHypothesesScored": 222,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 3,
+                "converged": true,
+                "cost": 2.1335070068051283,
+                "iterations": 3
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.0034254366272967315,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 338.4482933804301
+              },
+              "worldShapeRatio": 0.026263304224358543
+            },
+            "counts": {
+              "currentFeatures": 35,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 23,
+              "unmappedFeatures": 12
+            },
+            "features": 35,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 6
+              },
+              "checkedPending": 3,
+              "createdPending": 1,
+              "duplicateWorldCandidates": 0,
+              "inserted": 3,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 134,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 134,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.3509599681359327,
+                "cells": 6
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.3509599681359327,
+                "cells": 6
+              },
+              "inlierWorldShapeRatio": 0.026235827451187268,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.2622428253968589,
+              "projectiveSignHypothesesScored": 206,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 3,
+                "converged": true,
+                "cost": 2.0091966996041477,
+                "iterations": 3
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.003682971478354706,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 285.1670802001837
+              },
+              "worldShapeRatio": 0.026235827451187268
+            },
+            "counts": {
+              "currentFeatures": 31,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 26,
+              "unmappedFeatures": 8
+            },
+            "features": 31,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 6
+              },
+              "checkedPending": 1,
+              "createdPending": 1,
+              "duplicateWorldCandidates": 0,
+              "inserted": 1,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 135,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 135,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.3562335866372496,
+                "cells": 6
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.3562335866372496,
+                "cells": 6
+              },
+              "inlierWorldShapeRatio": 0.029098804092054925,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.2891665168968177,
+              "projectiveSignHypothesesScored": 216,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 4,
+                "converged": true,
+                "cost": 2.6438822051571624,
+                "iterations": 4
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.00407057862771782,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 276.77740351771286
+              },
+              "worldShapeRatio": 0.029098804092054925
+            },
+            "counts": {
+              "currentFeatures": 33,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 24,
+              "unmappedFeatures": 10
+            },
+            "features": 33,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 5
+              },
+              "checkedPending": 1,
+              "createdPending": 0,
+              "duplicateWorldCandidates": 0,
+              "inserted": 1,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 136,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 136,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 24,
+              "fullImageSpread": {
+                "area": 0.43385705181758016,
+                "cells": 7
+              },
+              "initialInliers": 24,
+              "inlierImageSpread": {
+                "area": 0.43385705181758016,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.04063986966116858,
+              "inliers": 24,
+              "matches": 24,
+              "medianReprojectionPx": 0.3523014197527089,
+              "projectiveSignHypothesesScored": 196,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 4,
+                "converged": true,
+                "cost": 4.113774978820314,
+                "iterations": 4
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.005557726254186298,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 297.33175113424267
+              },
+              "worldShapeRatio": 0.04063986966116858
+            },
+            "counts": {
+              "currentFeatures": 32,
+              "mappedMatches": 24,
+              "prePoseLandmarkDenominator": 24,
+              "unmappedFeatures": 8
+            },
+            "features": 32,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 7
+              },
+              "checkedPending": 0,
+              "createdPending": 1,
+              "duplicateWorldCandidates": 0,
+              "inserted": 0,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 137,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": false,
+              "effectiveReadOrdinal": 137,
+              "finalInliers": 24,
+              "matches": 24,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.3949857686392155,
+                "cells": 7
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.3949857686392155,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.04852199654897259,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.3514051864559503,
+              "projectiveSignHypothesesScored": 190,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 4,
+                "converged": true,
+                "cost": 4.587104691680004,
+                "iterations": 4
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.006440494522562856,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 259.96818679992657
+              },
+              "worldShapeRatio": 0.04852199654897259
+            },
+            "counts": {
+              "currentFeatures": 33,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 24,
+              "unmappedFeatures": 10
+            },
+            "features": 33,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 5
+              },
+              "checkedPending": 1,
+              "createdPending": 0,
+              "duplicateWorldCandidates": 0,
+              "inserted": 1,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 138,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 138,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.31434599095399335,
+                "cells": 7
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.31434599095399335,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.054077999926578246,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.3894391844319468,
+              "projectiveSignHypothesesScored": 196,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 4,
+                "converged": true,
+                "cost": 5.819627740951531,
+                "iterations": 4
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.007146365412074002,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 248.25878211454733
+              },
+              "worldShapeRatio": 0.054077999926578246
+            },
+            "counts": {
+              "currentFeatures": 32,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 24,
+              "unmappedFeatures": 9
+            },
+            "features": 32,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 6
+              },
+              "checkedPending": 0,
+              "createdPending": 0,
+              "duplicateWorldCandidates": 0,
+              "inserted": 0,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 139,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 139,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 23,
+              "fullImageSpread": {
+                "area": 0.31865868963035154,
+                "cells": 7
+              },
+              "initialInliers": 23,
+              "inlierImageSpread": {
+                "area": 0.31865868963035154,
+                "cells": 7
+              },
+              "inlierWorldShapeRatio": 0.054077999926578246,
+              "inliers": 23,
+              "matches": 23,
+              "medianReprojectionPx": 0.45562884276069765,
+              "projectiveSignHypothesesScored": 192,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 4,
+                "converged": true,
+                "cost": 6.544489138921683,
+                "iterations": 4
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.007146365412074002,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 248.25878211454733
+              },
+              "worldShapeRatio": 0.054077999926578246
+            },
+            "counts": {
+              "currentFeatures": 35,
+              "mappedMatches": 23,
+              "prePoseLandmarkDenominator": 23,
+              "unmappedFeatures": 12
+            },
+            "features": 35,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 7
+              },
+              "checkedPending": 0,
+              "createdPending": 0,
+              "duplicateWorldCandidates": 0,
+              "inserted": 0,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 140,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 140,
+              "finalInliers": 23,
+              "matches": 23,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": {
+              "allCohortScored": 22,
+              "fullImageSpread": {
+                "area": 0.31250062615952856,
+                "cells": 6
+              },
+              "initialInliers": 22,
+              "inlierImageSpread": {
+                "area": 0.31250062615952856,
+                "cells": 6
+              },
+              "inlierWorldShapeRatio": 0.04300474948928041,
+              "inliers": 22,
+              "matches": 22,
+              "medianReprojectionPx": 0.39382824786412873,
+              "projectiveSignHypothesesScored": 184,
+              "ransacTrials": 128,
+              "refinement": {
+                "acceptedSteps": 4,
+                "converged": true,
+                "cost": 4.128414165853372,
+                "iterations": 4
+              },
+              "worldShapePreflight": {
+                "abstain": false,
+                "exactRankQualified": false,
+                "normalizedDeterminant": 0.005838484690748106,
+                "normalizedDeterminantFloor": 1.4210854715202004e-14,
+                "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+                "reason": "requires-unchanged-SVD-shape-gate",
+                "trace": 239.63652543801572
+              },
+              "worldShapeRatio": 0.04300474948928041
+            },
+            "counts": {
+              "currentFeatures": 40,
+              "mappedMatches": 22,
+              "prePoseLandmarkDenominator": 22,
+              "unmappedFeatures": 18
+            },
+            "features": 40,
+            "mapMaintenance": {
+              "automaticReseed": false,
+              "birthRejections": {
+                "insufficient-forward-parallax": 17
+              },
+              "checkedPending": 0,
+              "createdPending": 0,
+              "duplicateWorldCandidates": 0,
+              "inserted": 0,
+              "insertionAfterCurrentPnP": true,
+              "rejected": {},
+              "unknown": {}
+            },
+            "phase": "tracking",
+            "poseAvailable": true,
+            "readOrdinal": 145,
+            "reason": "conditional-streaming-camera-map",
+            "support": {
+              "accepted": true,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 145,
+              "finalInliers": 22,
+              "matches": 22,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 35,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 150,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 32,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 155,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 44,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 160,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 63,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 165,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 62,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 170,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 54,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 175,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 49,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 180,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 49,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 185,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 44,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 190,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 45,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 195,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 45,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 196,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 47,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 197,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 45,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 198,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 44,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 199,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 46,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 200,
+            "reason": "pnp-insufficient-image-spread",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 146,
+              "finalInliers": null,
+              "matches": 20,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          }
+        ],
+        "sourceInputParity": 201,
+        "transactions": 201,
+        "unaffectedCanonicalPrefix": 133
+      },
+      {
+        "belowCanonicalPoses": 0,
+        "case": "prefix",
+        "counters": {
+          "acceptedRequests": 101,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "rotation-explains-motion",
+          "receivedCalls": 101,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 101,
+        "phases": {
+          "waiting": 101
+        },
+        "poses": 0,
+        "reasons": {
+          "homography-dominant": 29,
+          "rotation-explains-motion": 64,
+          "waiting-for-common-chronological-anchor": 1,
+          "waiting-for-current-features": 7
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": null,
+            "features": 0,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 22,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-current-features",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 22,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "waiting-for-current-features",
+            "support": null
+          }
+        ],
+        "sourceInputParity": 101,
+        "transactions": 101,
+        "unaffectedCanonicalPrefix": 0
+      },
+      {
+        "belowCanonicalPoses": 0,
+        "case": "empty",
+        "counters": {
+          "acceptedRequests": 1,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 1,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 1
+        },
+        "poses": 0,
+        "reasons": {
+          "waiting-for-current-features": 1
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": null,
+            "features": 0,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "support": null
+          }
+        ],
+        "sourceInputParity": 1,
+        "transactions": 1,
+        "unaffectedCanonicalPrefix": 0
+      },
+      {
+        "belowCanonicalPoses": 0,
+        "case": "frozen",
+        "counters": {
+          "acceptedRequests": 2,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 2,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 2
+        },
+        "poses": 0,
+        "reasons": {
+          "waiting-for-current-features": 2
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": null,
+            "features": 0,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "support": null
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 0,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-current-features",
+            "support": null
+          }
+        ],
+        "sourceInputParity": 2,
+        "transactions": 2,
+        "unaffectedCanonicalPrefix": 0
+      }
+    ],
+    "coherentWrongAssociationsKnownToPass": true,
+    "experimentalSupport12": true,
+    "frontendExecuted": false,
+    "geometryExecuted": true,
+    "imageDecodeExecuted": false,
+    "journalBytes": 5870966,
+    "nativeOrPhysicalQualified": false,
+    "newNumericalChanges": false,
+    "schema": "walkthu-SE2-existing12-sealed305-result/v1",
+    "status": "worker-complete-not-whole-proof",
+    "transactions": 305
+  }
+}
