@@ -1,0 +1,334 @@
+{
+  "protocol": "walkthu-solver-retirement-source-review/v1",
+  "status": "source-only-complete",
+  "scope": "selected cached primary/compiled source bytes and actual build metadata; no data rows or numerical execution",
+  "primaryUpstreamCommit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "primaryUrl": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/vi_estimator/sqrt_keypoint_vio.cpp",
+  "actualBuildReceipt": {
+    "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/receipt.json",
+    "bytes": 1697253,
+    "sha256": "adbceeecc30771b2dfcd6f3abe7eaf5378596daa61e8a26637adf9f1104617f9",
+    "passed": true,
+    "artifact_from_receipt_not_rehashed": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/generic/reactor.wasm",
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+    },
+    "remaining_owned_from_original_receipt": []
+  },
+  "actualEstimatorReuse": {
+    "object_from_receipt_not_rehashed": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/wasm-estimator.o",
+      "bytes": 401724,
+      "sha256": "8ad7a2d458a5817857a38583f3cadaf209983340370a9ee6a1c460abb3bcc6e0",
+      "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-build-bc34f2b5-9526-4de3-91be-ff35967d7a92/wasm-estimator.o"
+    },
+    "compilerFlagsSelected": [
+      "-O1",
+      "-DNDEBUG",
+      "-DBASALT_INSTANTIATIONS_DOUBLE",
+      "-DEIGEN_DONT_PARALLELIZE",
+      "-fignore-exceptions"
+    ],
+    "compiled_estimator_and_header_current_sha_match_reused_object_compiled_input_map": true
+  },
+  "files": [
+    {
+      "role": "upstream_optimizer",
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vio.cpp",
+      "bytes": 49655,
+      "sha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+      "anchors": {
+        "lambda_vee(2)": [
+          71
+        ],
+        "lambda = Scalar(config.vio_lm_lambda_initial)": [
+          1062
+        ],
+        "bool terminated = false": [
+          1091
+        ],
+        "while (iter < max_num_iter": [
+          1211
+        ],
+        "Still invalid inc": [
+          1230
+        ],
+        "backup();": [
+          1236
+        ],
+        "f_diff = error_total - after_error_total": [
+          1300
+        ],
+        "step_is_valid = l_diff > 0": [
+          1320
+        ],
+        "step_is_successful = step_is_valid && relative_decrease > 0": [
+          1321
+        ],
+        "lambda_vee = initial_vee": [
+          1355
+        ],
+        "step_norminf < Scalar(1e-4)": [
+          1361
+        ],
+        "restore();": [
+          1388
+        ],
+        "if (lambda > max_lambda)": [
+          1392
+        ],
+        "marginalize(num_points_connected, lost_landmaks);": [
+          1434
+        ],
+        "out_state_queue->push(data);": [
+          492
+        ]
+      },
+      "in_actual_build_receipt_source_maps": false,
+      "source_before_and_after_sha256": null,
+      "current_matches_receipt_when_listed": null
+    },
+    {
+      "role": "actual_compiled_estimator",
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+      "bytes": 66770,
+      "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+      "anchors": {
+        "lambda = Scalar(config.vio_lm_lambda_initial)": [
+          1338
+        ],
+        "walkthu_trial_snapshot": [
+          1518,
+          1520,
+          1625,
+          1684,
+          1685
+        ],
+        "walkthu_restored_snapshot": [
+          1681,
+          1684,
+          1685
+        ],
+        "walkthu_basalt_support_optimizer_finish_v1": [
+          1704,
+          1705
+        ],
+        "Solver did not converge and reached maximum damping lambda": [
+          1694
+        ],
+        "marginalize(num_points_connected, lost_landmaks);": [
+          1738
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "actual_generic_wrapper",
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "bytes": 22041,
+      "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c",
+      "anchors": {
+        "using Estimator =": [
+          31
+        ],
+        "const auto status = current->estimator->pumpOneTarget": [
+          198
+        ],
+        "state->T_w_i.translation()": [
+          226
+        ],
+        "collector().seal": [
+          241
+        ],
+        "config.vio_debug = false": [
+          309
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "compiled_support_collector",
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/collector.h",
+      "bytes": 12618,
+      "sha256": "879ab0f12b1d58d6a5f01dfd7653e96f852890cb6deec2fc99eda2f5d2b82b05",
+      "anchors": {
+        "void linearization": [
+          124
+        ],
+        "linearization_error": [
+          142
+        ],
+        "void finish": [
+          144
+        ],
+        "source_reason": [
+          162
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "879ab0f12b1d58d6a5f01dfd7653e96f852890cb6deec2fc99eda2f5d2b82b05",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "compiled_continuity_collector",
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/continuity_collector.h",
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30",
+      "anchors": {
+        "nlohmann::json seal": [
+          89
+        ],
+        "state_equality_scope": [
+          144
+        ],
+        "full_frame_rollback": [
+          145
+        ],
+        "provider_recovery_authorized": [
+          40,
+          146
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "compiled_snapshot",
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/snapshot.h",
+      "bytes": 3493,
+      "sha256": "03a2be717486fa26fe49fc944a6bb0a8392739395ef51e574b97d6419b753db3",
+      "anchors": {
+        "struct Snapshot": [
+          13
+        ],
+        "Snapshot capture": [
+          44
+        ],
+        "isLinearized": [
+          51,
+          59
+        ],
+        "getStateLin": [
+          52
+        ],
+        "lm.obs": [
+          71,
+          72,
+          73
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "03a2be717486fa26fe49fc944a6bb0a8392739395ef51e574b97d6419b753db3",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "primary_abs_qr",
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_abs_qr.cpp",
+      "bytes": 22975,
+      "sha256": "0998b9d9cad3971af8003374cd343d4b96af7b4014f9ddc23e488bf160434a7e",
+      "anchors": {
+        "bool* numerically_valid": [
+          186
+        ],
+        "if (numerically_valid) *numerically_valid = reduction_res.second": [
+          253
+        ],
+        "imu_block->linearizeImu": [
+          257
+        ],
+        "computeMargPriorError": [
+          263
+        ],
+        "get_dense_H_b": [
+          537
+        ]
+      },
+      "in_actual_build_receipt_source_maps": false,
+      "source_before_and_after_sha256": null,
+      "current_matches_receipt_when_listed": null
+    },
+    {
+      "role": "primary_backup_restore",
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/ba_base.h",
+      "bytes": 6215,
+      "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2",
+      "anchors": {
+        "inline void backup()": [
+          130
+        ],
+        "inline void restore()": [
+          136
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "actual_compiled_estimator_header",
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/include/basalt/vi_estimator/sqrt_keypoint_vio.h",
+      "bytes": 9170,
+      "sha256": "bd23bb4096433615ef08b977a7fbbf782e22f3f035e2edeec7be100e3e915728",
+      "anchors": {
+        "initial_vee": [
+          257
+        ],
+        "Scalar lambda, min_lambda, max_lambda, lambda_vee": [
+          258
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "bd23bb4096433615ef08b977a7fbbf782e22f3f035e2edeec7be100e3e915728",
+      "current_matches_receipt_when_listed": true
+    },
+    {
+      "role": "actual_config15_algorithm_file",
+      "path": "/tmp/walkthu-basalt-original-native-raster-480-external/run-2b837f74-72bd-4c91-b989-f3a844b4e9b7/tracking240-nominal/provided-config.json",
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "anchors": {
+        "config.vio_linearization_type": [
+          11
+        ],
+        "config.vio_max_iterations": [
+          24
+        ],
+        "config.vio_lm_lambda_initial": [
+          27
+        ],
+        "config.vio_lm_lambda_min": [
+          28
+        ],
+        "config.vio_lm_lambda_max": [
+          29
+        ]
+      },
+      "in_actual_build_receipt_source_maps": true,
+      "source_before_and_after_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "current_matches_receipt_when_listed": true
+    }
+  ],
+  "historicalSourceNotesRead": [
+    "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/protocol.md",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/debug-artifact-protocol.md",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-solver-health/source-evidence.json"
+  ],
+  "ownerCoordination": "monocular_odometry confirms no existing raw trial-scalar/LDLT/retained-objective implementation beyond historical rounded EVAL debug; no competing estimator edit queued in its lane",
+  "execution": {
+    "source_byte_hashes_and_json_metadata_only": true,
+    "tests": false,
+    "saved_rows": false,
+    "GT": false,
+    "estimator": false,
+    "WASM": false,
+    "compilation": false,
+    "policy_or_default_changed": false,
+    "processes_launched_for_numeric_or_build": 0
+  }
+}

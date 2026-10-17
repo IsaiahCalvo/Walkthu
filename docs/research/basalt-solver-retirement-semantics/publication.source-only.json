@@ -1,0 +1,32 @@
+{
+  "protocol": "walkthu-solver-retirement-source-publication/v1",
+  "status": "source-only-complete",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 9478,
+      "sha256": "68cd429c69dcc6cd6afc72fa830679a921599ce31acf49f43a7bb9e8ba0240c6"
+    },
+    {
+      "path": "source-evidence.json",
+      "bytes": 11215,
+      "sha256": "067db64010f909b24d2799455aa57fe7c58ad84c3a06978af485e381ae2bbe26"
+    },
+    {
+      "path": "next-implementation.json",
+      "bytes": 5549,
+      "sha256": "3fd26053a3171c2af3b8ea39bcbf6751d2fa867d38c697a71a9f89efcf8fb17a"
+    }
+  ],
+  "validation": [
+    "10 selected cached source byte/anchor inspections",
+    "8 selected files match actual build receipt before/after maps",
+    "reused estimator and header match actual object compiled-input map",
+    "own JSON syntax checked",
+    "git diff --check clean"
+  ],
+  "tests_or_numeric_execution": false,
+  "source_or_policy_edits_outside_this_new_docs_folder": false,
+  "own_active_numeric_or_build_processes": 0,
+  "limits": "Not a fresh whole compiled closure audit, artifact body hash, dataset review, runtime or hardware validation."
+}
