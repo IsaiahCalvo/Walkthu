@@ -1,0 +1,2 @@
+{"started": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99", "plan": "373145ff6f9f03d79b601af8edb88fe8e5879c26d3d451e528022c77cfe72f1d"}
+{"status": "passed", "output": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99", "wholeSeconds": 8.85048504898441, "remainingOwned": []}

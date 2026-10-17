@@ -1,0 +1,62 @@
+{
+  "schema": "high-detail-prospective-readiness-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/actual-results.md",
+      "bytes": 4055,
+      "sha256": "ae2ccb9e0bcf1fab03e1d8d11dd3e70d57454564927340764c87c57c56d8a096"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/actual-stdout.txt",
+      "bytes": 101,
+      "sha256": "fe35d740aa353fcd28c36cdda6cfa79398d59ff5b5b0017666524a3a0ea755a4"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/aggregate.json",
+      "bytes": 77023,
+      "sha256": "7ba641ebb0f88a7b436ee400104bf84d69aeec54eb757a163793b1a27a86bc4f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/compact-comparison.json",
+      "bytes": 24739,
+      "sha256": "9efe028d5c71558d48919b592dc3a07b0d345f4505fb62286a5a3b6785ab91fe"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/controls-stdout.txt",
+      "bytes": 5148,
+      "sha256": "d853915d0af70ca70bcc830ce13e8fb8ad48e7d6805989789aaf0f70ad953fcb"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/external-inventory.json",
+      "bytes": 2613,
+      "sha256": "e02b46a8f3cdb5fea9901979e729e96b90a5ad0d11b4f48c05a81f713355cd37"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/outer-stdout.txt",
+      "bytes": 373,
+      "sha256": "f58a98ac40e0d6eae52d78340f40c89d4dcfb5334727e0e545f6f028c6f4deb0"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/outer-time.txt",
+      "bytes": 29,
+      "sha256": "5e584512fd55647226a45d1d468d5eacec093b4723cad3dcf19dd34302790adb"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/completed/receipt.json",
+      "bytes": 7297,
+      "sha256": "f52147898ef7fb62bd5e69114f63ae038a7c782fba3ae94257bd90efc7e44317"
+    }
+  ],
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/plan.json",
+    "bytes": 30574,
+    "sha256": "373145ff6f9f03d79b601af8edb88fe8e5879c26d3d451e528022c77cfe72f1d"
+  },
+  "originalInitialPreflightFailure": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/publication.json",
+    "bytes": 1970,
+    "sha256": "1ac374452df8748cab22098ba6547ce88a7350006905873dc03a8053f4d0c870"
+  },
+  "noEstimatorGTOrAppChanges": true,
+  "cpu2Released": true
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "high-detail-readiness-external-inventory/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/actual-readiness.txt",
+      "bytes": 101,
+      "sha256": "fe35d740aa353fcd28c36cdda6cfa79398d59ff5b5b0017666524a3a0ea755a4"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/aggregate.json",
+      "bytes": 77023,
+      "sha256": "7ba641ebb0f88a7b436ee400104bf84d69aeec54eb757a163793b1a27a86bc4f"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/bundle-controls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/bundle-evaluator.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/controls-meta.json",
+      "bytes": 6858,
+      "sha256": "6dabf5f186c561a48dd5d0577914ab1ac63e3eb518a25a5dd28781f74cfe500f"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/controls.cjs",
+      "bytes": 59025,
+      "sha256": "adf2dd54e2d1be14735557290d87246e2f1cf4a5f9a3854df5d7b57299381b9d"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/controls.txt",
+      "bytes": 5148,
+      "sha256": "d853915d0af70ca70bcc830ce13e8fb8ad48e7d6805989789aaf0f70ad953fcb"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/evaluator-meta.json",
+      "bytes": 5241,
+      "sha256": "75c11f3106c8151448d289e8dc94060d646c79713ae866562cac98c9d78ef82b"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/evaluator.cjs",
+      "bytes": 66110,
+      "sha256": "ca5dbf4b6d00406d9949cfc9d74536e26984822070842a97155e53f1383af37d"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/readiness-0f9abd35-ace0-4801-9e8c-c48eacb69a99/receipt.json",
+      "bytes": 7297,
+      "sha256": "f52147898ef7fb62bd5e69114f63ae038a7c782fba3ae94257bd90efc7e44317"
+    }
+  ],
+  "inputPinsAlreadyFrozenInPlan": true,
+  "rawPosesNotCopied": true
+}

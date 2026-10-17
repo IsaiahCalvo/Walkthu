@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: startup waiting creates no fabricated first tie
+ok 1 - startup waiting creates no fabricated first tie
+  ---
+  duration_ms: 8.399757
+  type: 'test'
+  ...
+# Subtest: prepose entrance fix cannot replace two current ready fixes
+ok 2 - prepose entrance fix cannot replace two current ready fixes
+  ---
+  duration_ms: 1.727038
+  type: 'test'
+  ...
+# Subtest: exact half metre chord qualifies with actual current explicit tap
+ok 3 - exact half metre chord qualifies with actual current explicit tap
+  ---
+  duration_ms: 1.50961
+  type: 'test'
+  ...
+# Subtest: prospective one metre policy has independent tap burden
+ok 4 - prospective one metre policy has independent tap burden
+  ---
+  duration_ms: 4.505719
+  type: 'test'
+  ...
+# Subtest: stationary or phone yaw absent translation cannot invent separated fix
+ok 5 - stationary or phone yaw absent translation cannot invent separated fix
+  ---
+  duration_ms: 0.589266
+  type: 'test'
+  ...
+# Subtest: eligible loss erases registration and requires TWO new taps
+ok 6 - eligible loss erases registration and requires TWO new taps
+  ---
+  duration_ms: 2.906848
+  type: 'test'
+  ...
+# Subtest: reentry keeps actual epoch and still cannot borrow old ties
+ok 7 - reentry keeps actual epoch and still cannot borrow old ties
+  ---
+  duration_ms: 0.990204
+  type: 'test'
+  ...
+# Subtest: actual owner change loses old registration even without waiting row
+ok 8 - actual owner change loses old registration even without waiting row
+  ---
+  duration_ms: 1.108146
+  type: 'test'
+  ...
+# Subtest: missing second fix cannot create map estimate
+ok 9 - missing second fix cannot create map estimate
+  ---
+  duration_ms: 1.581509
+  type: 'test'
+  ...
+# Subtest: late second fix uses stale source and cannot retroregister
+ok 10 - late second fix uses stale source and cannot retroregister
+  ---
+  duration_ms: 1.147522
+  type: 'test'
+  ...
+# Subtest: erroneous coincident page fix fails existing ten pixel separation
+ok 11 - erroneous coincident page fix fails existing ten pixel separation
+  ---
+  duration_ms: 0.870357
+  type: 'test'
+  ...
+# Subtest: plausible wrong second fix may fit two ties; uncertainty stays UNKNOWN
+ok 12 - plausible wrong second fix may fit two ties; uncertainty stays UNKNOWN
+  ---
+  duration_ms: 0.604987
+  type: 'test'
+  ...
+# Subtest: browsing another page does not create fixes or change registration
+ok 13 - browsing another page does not create fixes or change registration
+  ---
+  duration_ms: 3.581553
+  type: 'test'
+  ...
+# Subtest: physical level label cannot invent movement
+ok 14 - physical level label cannot invent movement
+  ---
+  duration_ms: 0.442255
+  type: 'test'
+  ...
+# Subtest: fresh prefix records equal complete-run prefix without future tap selection
+ok 15 - fresh prefix records equal complete-run prefix without future tap selection
+  ---
+  duration_ms: 1.437137
+  type: 'test'
+  ...
+# Subtest: unknown source clock order cannot be manufactured
+ok 16 - unknown source clock order cannot be manufactured
+  ---
+  duration_ms: 1.380095
+  type: 'test'
+  ...
+# Subtest: future or empty pose cannot be borrowed for eligibility
+ok 17 - future or empty pose cannot be borrowed for eligibility
+  ---
+  duration_ms: 0.773616
+  type: 'test'
+  ...
+# Subtest: under-threshold interval reports missing second tap and all rows
+ok 18 - under-threshold interval reports missing second tap and all rows
+  ---
+  duration_ms: 0.442598
+  type: 'test'
+  ...
+# Subtest: unchanged PRECALL pixel evidence enters the actual adapter
+ok 19 - unchanged PRECALL pixel evidence enters the actual adapter
+  ---
+  duration_ms: 1.843348
+  type: 'test'
+  ...
+# Subtest: changed incoming pixel fails actual PRECALL/raw source equality
+ok 20 - changed incoming pixel fails actual PRECALL/raw source equality
+  ---
+  duration_ms: 0.759485
+  type: 'test'
+  ...
+# Subtest: changed incoming feature ID also fails actual source equality
+ok 21 - changed incoming feature ID also fails actual source equality
+  ---
+  duration_ms: 0.74472
+  type: 'test'
+  ...
+# Subtest: trusted context requires independently retained actual creation
+ok 22 - trusted context requires independently retained actual creation
+  ---
+  duration_ms: 0.755797
+  type: 'test'
+  ...
+# Subtest: new output cannot substitute a different config/model admission
+ok 23 - new output cannot substitute a different config/model admission
+  ---
+  duration_ms: 1.382212
+  type: 'test'
+  ...
+# Subtest: diagnostic-owned registration must exactly match separate creation witness
+ok 24 - diagnostic-owned registration must exactly match separate creation witness
+  ---
+  duration_ms: 2.087515
+  type: 'test'
+  ...
+# Subtest: readiness wrapper refuses any recovery after first eligibility loss
+ok 25 - readiness wrapper refuses any recovery after first eligibility loss
+  ---
+  duration_ms: 0.627455
+  type: 'test'
+  ...
+# Subtest: no missing owner token can be borrowed from a diagnostic packet
+ok 26 - no missing owner token can be borrowed from a diagnostic packet
+  ---
+  duration_ms: 0.632303
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.475715

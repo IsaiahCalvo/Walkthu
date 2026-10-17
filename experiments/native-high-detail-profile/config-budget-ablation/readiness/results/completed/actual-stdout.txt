@@ -1,0 +1,1 @@
+{"status":"completed-ideal-user-readiness-software-only","decoded":1208,"queries":6040,"pairs":2020}
