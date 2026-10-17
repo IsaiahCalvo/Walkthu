@@ -1,0 +1,14 @@
+test_additions_reverse_to_every_original_byte (test_source.SourceControls.test_additions_reverse_to_every_original_byte) ... ok
+test_canonical_source_never_written_by_generator (test_source.SourceControls.test_canonical_source_never_written_by_generator) ... ok
+test_duplicate_original_anchor_refused (test_source.SourceControls.test_duplicate_original_anchor_refused) ... ok
+test_exact_source_pin (test_source.SourceControls.test_exact_source_pin) ... ok
+test_missing_original_anchor_refused (test_source.SourceControls.test_missing_original_anchor_refused) ... ok
+test_no_added_cost_gradient_or_rank_computation (test_source.SourceControls.test_no_added_cost_gradient_or_rank_computation) ... ok
+test_original_termination_and_restore_order_remains (test_source.SourceControls.test_original_termination_and_restore_order_remains) ... ok
+test_phase_brackets_exact_call (test_source.SourceControls.test_phase_brackets_exact_call) ... ok
+test_status_from_actual_factor_and_solve (test_source.SourceControls.test_status_from_actual_factor_and_solve) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.013s
+
+OK

@@ -1,0 +1,10 @@
+test_bridge.cc: In function ‘int main(int, char**)’:
+test_bridge.cc:11:52: warning: ‘oldOwner’ may be used uninitialized [-Wmaybe-uninitialized]
+   11 |  int oldOwner,newOwner;auto old=binding(&oldOwner,1),current=binding(&newOwner,2);
+      |                                                    ^
+test_bridge.cc:8:16: note: by argument 1 of type ‘const void*’ to ‘walkthu_retirement::Binding binding(const void*, uint64_t)’ declared here
+    8 | static Binding binding(const void* owner,uint64_t generation){return {owner,generation,1,1,1,7,std::string(64,'a'),std::string(64,'b'),std::string(64,'c'),std::string(64,'d'),std::string(64,'e'),"authored-processing-v1","authored-clock","clock-one","frame-one"};}
+      |                ^~~~~~~
+test_bridge.cc:11:6: note: ‘oldOwner’ declared here
+   11 |  int oldOwner,newOwner;auto old=binding(&oldOwner,1),current=binding(&newOwner,2);
+      |      ^~~~~~~~

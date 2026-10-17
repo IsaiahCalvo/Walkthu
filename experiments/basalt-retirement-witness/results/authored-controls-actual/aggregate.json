@@ -1,0 +1,39 @@
+{
+  "protocol": "walkthu-retirement-witness-authored-controls-result/v1",
+  "status": "passed-authored-controls-only",
+  "actual_exec_tool_exit_code": 0,
+  "checked_postterminal_seconds": 32.26917112301453,
+  "whole_tool_exit_wall_seconds": null,
+  "whole_bound_seconds": 240,
+  "all_commands": 13,
+  "passed_commands": 13,
+  "python_source_methods": 9,
+  "cpp_check_assertions": {
+    "collector": 38,
+    "serializer": 7,
+    "bridge": [
+      13,
+      2,
+      2
+    ],
+    "journal": [
+      6,
+      4,
+      4
+    ]
+  },
+  "compiler_invocations": 4,
+  "controls_include": "309 chronological authored frames, retained9/2/7 fatal class and persistent drain ledger; no measured kernel data",
+  "source_and_tools_unchanged": true,
+  "max_sampled_owned_rss_bytes": 365494272,
+  "final_owned": [],
+  "OOM0": true,
+  "receipt_sha256": "2c5473195fd748031d1c41b264e82c3967f205b794092684d8bba0b23cdfe310",
+  "terminal_sha256": "c908cf90424921d25a703ed6fe4e929ee5c9200b9a80ae208a526170679e2dfd",
+  "outer_stdout_matching_terminal_hash_observed": true,
+  "CPU0_released": true,
+  "kernel_estimator_WASM_GT_data_execution": false,
+  "physical_or_tracking_qualification": null,
+  "current_app_JNI_canonical_sources_changed": false,
+  "compiler_binary_outputs": "external only; Git contains hashes/receipts and authored stdout, not executable bodies"
+}
