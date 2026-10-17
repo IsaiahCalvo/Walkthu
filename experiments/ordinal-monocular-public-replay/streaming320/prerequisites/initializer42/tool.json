@@ -1,0 +1,65 @@
+{
+  "schema": "walkthu-ordinal-controls-actual-tool-observation/v1",
+  "provenance": "agent-serialized actual exec_command session60666 stdout/exit and Bash reserved time; not worker-selfreported exit",
+  "actual_tool_exit": 0,
+  "actual_bash_wall_s": 36.06,
+  "outer_result": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 24.963950664998265,
+        "deadline_s_from_start": 28.38135905499803,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 17.22128099598922,
+        "deadline_s_from_start": 50.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 35.597625736991176,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json",
+      "sha256": "f11c41fceeb5f38d5f404b5c7e5ad37fdc7991948ecb30e544e00dbaef915886"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 60
+  },
+  "post_UTC": "2026-10-17T07:22:29.699202+00:00",
+  "OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "conservative_memory": 10812461056,
+  "tmp_free": 539643904,
+  "workspace_free": 1115574272,
+  "live_owner_identity": {
+    "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json",
+    "bytes": 544,
+    "sha256": "579cf599b01203e848cbd704dce568c73c4fceab6b175a3b5cdcd398a0222f89"
+  },
+  "known_live_identity_post_absence": {
+    "476439": true,
+    "476441": true,
+    "476443": true
+  },
+  "own_RSS_coverage": "UNKNOWN;256MiBforecastnotquota",
+  "CPU1_contention": "root full app gate active; no isolated latency claim"
+}

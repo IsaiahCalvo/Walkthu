@@ -1,0 +1,72 @@
+{
+  "actual_source_executed": false,
+  "deltas": [
+    {
+      "new": "import {createMonotonicFeatureLineage} from '../ordinal-streaming-lineage/lineage.mjs';\nexport const STREAMING_OWNER_PROTOCOL='walkthu-streaming-monotonic-ordinal-owner/v1';\nexport const FRAME_PROTOCOL",
+      "old": "export const FRAME_PROTOCOL"
+    },
+    {
+      "new": "export function createStreamingFrameOwner(options)",
+      "old": "export function createOrdinalFrameOwner(options)"
+    },
+    {
+      "new": "['epoch', 'ownerEpoch', 'imageFrameId', 'processingImplementationSha256', 'pixelTransformId', 'model', 'featureLineageContract']);\n  if(o.featureLineageContract!=='monotonic-mint/v1')throw Error('explicit-monotonic-mint-contract-required');",
+      "old": "['epoch', 'ownerEpoch', 'imageFrameId', 'processingImplementationSha256', 'pixelTransformId', 'model']);"
+    },
+    {
+      "new": "const scopeKey=JSON.stringify([epoch,ownerEpoch,imageFrameId,o.processingImplementationSha256,pixelTransformId,modelKey]);\n  const lineage=createMonotonicFeatureLineage({scopeKey,maxAlive:80,maxFrames:4096,maxId:2147483647,contract:o.featureLineageContract});\n  let last = null, sequence = 0, lastReceipt = null, retired = false, reason = null;",
+      "old": "let last = null, sequence = 0, lastReceipt = null, retired = false, reason = null, lastIds = new Set(), retiredIds = new Set();"
+    },
+    {
+      "new": "      try {\n        if(sequence>=4096)throw Error('streaming-owner-frame-budget');\n        const f = owned(value",
+      "old": "      try {\n        const f = owned(value"
+    },
+    {
+      "new": "        // Full source/model/clock/feature data was validated before the atomic mint commit.\n        const mint=lineage.accept({scopeKey,sequence:next,ids:features.map(p=>p.id)});\n        if(mint.status!=='accepted')throw Error('streaming-feature-lineage:'+mint.reason);",
+      "old": "        if (features.some(p => retiredIds.has(p.id))) throw Error('retired-feature-id-reused');\n        const nextRetired = new Set(retiredIds);\n        for (const id of lastIds) if (!ids.has(id)) nextRetired.add(id);\n        if (nextRetired.size > 1280) throw Error('feature-lifetime-cap');\n        lastIds = ids; retiredIds = nextRetired;"
+    },
+    {
+      "new": "retired = true; reason = error instanceof Error ? error.message.slice(0,200) : 'unreadable-frame'; lineage.fail(reason); throw error;",
+      "old": "retired = true; reason = error instanceof Error ? error.message : 'unreadable-frame'; throw error;"
+    },
+    {
+      "new": "close(why = 'explicit-close') { retired = true; reason = text(why); lineage.close(); },",
+      "old": "close(why = 'explicit-close') { retired = true; reason = text(why); },"
+    },
+    {
+      "new": "ownerProtocol:STREAMING_OWNER_PROTOCOL, featureLineageContract:o.featureLineageContract, featureLineage:lineage.snapshot(),",
+      "old": "retiredFeatureCount: retiredIds.size,"
+    },
+    {
+      "new": "let last = null, sequence = 0, lastReceipt = null, retired = false, reason = null, accepting=false;",
+      "old": "let last = null, sequence = 0, lastReceipt = null, retired = false, reason = null;"
+    },
+    {
+      "new": "if (retired) throw Error('ordinal-owner-retired:' + reason);\n      if(accepting){retired=true;reason='streaming-owner-reentrant';lineage.fail(reason);throw Error(reason);}\n      accepting=true;\n      try {",
+      "old": "if (retired) throw Error('ordinal-owner-retired:' + reason);\n      try {"
+    },
+    {
+      "new": "if(retired)throw Error('ordinal-owner-retired:'+reason);\n        const mint=lineage.accept({scopeKey,sequence:next,ids:features.map(p=>p.id)});",
+      "old": "const mint=lineage.accept({scopeKey,sequence:next,ids:features.map(p=>p.id)});"
+    },
+    {
+      "new": "if(!retired){retired = true; reason = error instanceof Error ? error.message.slice(0,200) : 'unreadable-frame'; lineage.fail(reason);}\n        throw error;",
+      "old": "retired = true; reason = error instanceof Error ? error.message.slice(0,200) : 'unreadable-frame'; lineage.fail(reason); throw error;"
+    },
+    {
+      "new": "        throw error;\n      }finally{accepting=false;}\n    },",
+      "old": "        throw error;\n      }\n    },"
+    }
+  ],
+  "new_semantics": "explicit stronger monotonic-mint subset; not original arbitrary-ID behavior",
+  "port_sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
+  "reversal_byte_exact": true,
+  "schema": "walkthu-streaming-owner-source-port/v1",
+  "source": "../ordinal-monocular-vo/contract.mjs",
+  "source_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+  "utility_source_commits": [
+    "a0cb56f9",
+    "8c766800"
+  ],
+  "utility_source_sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+}

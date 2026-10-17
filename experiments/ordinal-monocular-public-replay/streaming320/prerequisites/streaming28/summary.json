@@ -1,0 +1,104 @@
+{
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "actual_counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 28,
+    "skipped": 0,
+    "tests": 28,
+    "todo": 0
+  },
+  "actual_full_Bash_invocation_wall_s": 8.01,
+  "actual_test_outcome": "all9tracker+19thirdview sourcefalsifiers passed; frame4birth/frame5check/frame6new-only and contradictory-thirdview assertions allheld",
+  "actual_tool_exit": 0,
+  "automatic_retry": false,
+  "camera_dataset_reference_compiler_native_Basalt_app_mount": false,
+  "clock_and_observation_scopes": {
+    "full_invocation_evidence": "Bash reserved time-p real with independently returned exec_command exit0",
+    "full_invocation_seconds": 8.01,
+    "inner_postpublication_lower_bound_seconds": 7.965250765992096,
+    "inner_scope": "run.py START after importtime, before otherimports; v4sample afterpublicationcleanup/finalresourceguard/ownedinventory, before callerterminalJSONserialization/write/return/Pythonexit",
+    "known_Node_identity": "verifiedworker actualPopen/proc capture PID491606/start19572807; caller didnotobserveitlive; postidentityabsent",
+    "known_job_group": "491605 postabsent by caller self-observing /proc scan",
+    "no_rerun_to_fill_observation": true,
+    "not_a_full_monotonic_invocation_measurement": true,
+    "outer_wrapper_identity": "UNKNOWN-not-retained; attempted PIDcapture occurred after full8.01s invocationcompleted",
+    "schema": "walkthu-streaming-map28-clock-and-observation-scope/v1",
+    "v4_scope": "actualscopedjob/publicationcleanup and final_owned[]; actualtool0 observed separately",
+    "worker_scope": "monotonic before logopen/Popen through wait and logcontext close; not pure solver or realcamera throughput",
+    "worker_test_command_seconds": 4.205032997997478
+  },
+  "evidence": {
+    "caller-post.json": {
+      "bytes": 833,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/caller-post.json",
+      "sha256": "8e0986507bd1a102adc033efbabfc6d7ff03c497c719ae47d6de4977f2772e56"
+    },
+    "controls.tap": {
+      "bytes": 6046,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/controls.tap",
+      "sha256": "135157be04590e10bdc9a48f2fd15236b2253e7dccbf7509559dd8d94298c99b"
+    },
+    "receipt.json": {
+      "bytes": 7845,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/owner/receipt.json",
+      "sha256": "1b5711c94e546ad6a3b4e54e1b9db14967d3ce6138af276e5ae63c70801ecad4"
+    },
+    "streaming-map-third-view-controls-v1-caller-known-identities.json": {
+      "bytes": 328,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1-caller-known-identities.json",
+      "sha256": "f875cb31fe10deb87c0afd6f683d153ae5cbd8ffdd31e6432954847591f6a999"
+    },
+    "streaming-map-third-view-controls-v1-caller-preflight.json": {
+      "bytes": 596,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1-caller-preflight.json",
+      "sha256": "78012a15609f7b6f40e35b6a6f1b4dfb3a42b6c15260be5deb0098940f08e2e8"
+    },
+    "timing-and-observation-scope.json": {
+      "bytes": 1198,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/timing-and-observation-scope.json",
+      "sha256": "e1f6e43fc1871990403582829c3658dc9f59041e7ce5f7ca4b8721a4fa0fc706"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 2727,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/tool-observed-terminal.json",
+      "sha256": "7e08cda2ded2ce21b95fb6e1c602602b4e9e38b20911cd5c97ff19ef5de8df88"
+    },
+    "worker.json": {
+      "bytes": 870,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/worker.json",
+      "sha256": "8907ace55a1592c1068392a15c4d8d7324292ec988c56d72e79ad3cf51ead45a"
+    }
+  },
+  "final_v4_owned": [],
+  "fixture_audit_commit": "c399733a",
+  "known_Node_identity_absent": true,
+  "known_groups_remaining": [],
+  "outer_postpublication_lower_bound_s": 7.965250765992096,
+  "outer_wrapper_identity_independently_verified_absent": null,
+  "own_RSS_coverage": "UNKNOWN;512MiBforecastnotquota",
+  "plan_sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b",
+  "public_replay_or_phone_or_metric_floor_up_heading_or_steady_tracking_qualified": false,
+  "required_named_methods": {
+    "birth and check chronology cannot reuse either birth observation": true,
+    "real bootstrap and PnP replace every original landmark only after a third view": true,
+    "root-issued birth geometry gains only later-view geometry support": true,
+    "two-view false matches cannot enter the map when the later view contradicts them": true
+  },
+  "runner_source_commit": "b268bb55",
+  "sampled_peak_shared_forecast_bytes": 15797047296,
+  "schema": "walkthu-streaming-map-third-view-controls-completed/v1",
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "status": "PASSED28-authored-only",
+  "third_view_source_commit": "d78a42e5",
+  "third_view_tests": 19,
+  "tracker_source_commit": "19831868",
+  "tracker_tests": 9,
+  "worker_test_command_wall_s": 4.205032997997478
+}

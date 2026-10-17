@@ -1,0 +1,15 @@
+{
+  "exact_extracted_predicate_block_sha256": "b31d45cdbf76e161198221a794cb6fd252f9023d50df951f5052a28f4dee4113",
+  "extracted_conditions_unchanged": true,
+  "new_source_join_scope": "eight exact original geometry/core/vendor files only; no streaming or third-view reference claim",
+  "only_extracted_block_edit": {
+    "after": "ref=document(ref_pin)",
+    "before": "ref=document(a['independent_fixed_map_pnp_11_reference'])",
+    "count": 1
+  },
+  "original_end_marker": " # Join every original core/covariance/vendor body",
+  "original_source": "../v2/runtime/commands.py",
+  "original_source_sha256": "825d0b6f326a4352ce42795e8c247f9c35ef927eea23a21c88f7148d01e6d4e8",
+  "original_start_marker": " # Genuine Mono completed-proof format;",
+  "schema": "ordinal-independent11-evidence-predicate-port/v1"
+}
