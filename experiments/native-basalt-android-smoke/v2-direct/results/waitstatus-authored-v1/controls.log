@@ -1,0 +1,6 @@
+test_subreaper_never_loses_real_child_wait_status (reaped_controls.Controls.test_subreaper_never_loses_real_child_wait_status) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK

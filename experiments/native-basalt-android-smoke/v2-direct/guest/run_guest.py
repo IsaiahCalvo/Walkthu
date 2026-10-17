@@ -72,6 +72,13 @@ def terminal_pass(result):
             and result.get('source_pre_post_held') is True and result.get('plan_pre_post_held') is True)
 
 
+def observe_reaped_child(child,pid,status):
+    if child is not None and pid==child.pid:
+        child.returncode=os.waitstatus_to_exitcode(status)
+        return child.returncode
+    return None
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan',required=True); parser.add_argument('--expected-plan-sha256',required=True)
@@ -110,9 +117,12 @@ def main():
                     except ProcessLookupError: pass
             end=time.monotonic()+3
             while time.monotonic()<end:
-                try: pid,_=os.waitpid(-1,os.WNOHANG)
+                try: pid,status=os.waitpid(-1,os.WNOHANG)
                 except ChildProcessError: break
-                if not pid: time.sleep(.05)
+                if pid:
+                    observed_exit=observe_reaped_child(child,pid,status)
+                    if observed_exit is not None: result.setdefault('caller_child_waitpid_observations',[]).append({'pid':pid,'raw_wait_status':status,'exit':observed_exit})
+                else: time.sleep(.05)
     def interrupted(*_): raise RuntimeError('caller-interrupted-preserve-new-disks')
     for sig in (signal.SIGTERM,signal.SIGINT): signal.signal(sig,interrupted)
     try:

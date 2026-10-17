@@ -1,0 +1,19 @@
+{
+  "AST_files": 2,
+  "AS_bytes": 268435456,
+  "CPU": 0,
+  "actual_pid": 457489,
+  "actual_process_or_signal_or_guest": false,
+  "authored_control_methods": 1,
+  "elapsed_s": 0.0351838479982689,
+  "prior_suites_repeated": false,
+  "remaining_owned": [],
+  "schema": "walkthu-dual-caller-waitstatus-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "reaped_controls.py": "2fa035e2e1871b7e767ed1b14499b6ad4c8a1c8ceb3721c1b22c13ea51168862",
+    "run_guest.py": "ada86156d9db19c5a4b18da1545c8a15c23a9d7a481e8ab042232d88a30f2730"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 20
+}
