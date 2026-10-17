@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-independent-GNU601-runtime-source-review/v1",
+  "status": "SOURCE_ACK_FUTURE_RAW_RUNTIME_ONLY",
+  "reviewed_commit": "7f49870a00079116a891825c8bd982520a048789",
+  "runtime_plan_sha256": "714730991d95692b115693ff0e85a2e539256a53171160f30be47f04d7fc1cf1",
+  "resolved_finding": "Original b4b wait(timeout220) did not reject a delayed successful observation. New helper records launch/return/actual exit and rejects observed elapsed>=220 before fsync/parser. Two authored late/boundary controls remain UNRUN by reviewer.",
+  "checks": [
+    "Captured exact qualified v4 owner is authenticated before exec and parametrized only for CPU3/AS/output bootstrap.300whole=260work+20cleanup+15publication+5tail;220 actual consumer phase.",
+    "Actual build source/prepost receipts/tool exit/ELF identity plus current1025+ source/header/link/object pins must be verified in worker before/after. Current freeze metadata is not actual fresh byte admission.",
+    "Actual sealed601 case/model/derivation/gray files are verified before and after native child. Consumer hashes files too, owns0700 model parent and records actual PID/exit.",
+    "Worker counts exact1205 successful ABI actions/1207 protocol rows and complete footer but explicitly does not treat counts as per-frame proof. Protocol and diagnostic hashes are saved externally after postguards.",
+    "Separate independent all601 cursor must still validate creation/model/current frontend/raw target/consumption/retirement/footer/EOF against actual runtime terminal/cleanup/file seals. No policy/scorer/GT is invoked here.",
+    "Fresh192MiB output+128reserve+32margin, tmp512/source128, shared15GiB/1.5GiB own-growth+explicit other-growth forecasts;2GiB virtual is not physical quota. Owned subreaper cleanup and actual tool terminal/exit/wall mandatory."
+  ],
+  "limits": [
+    "No controls, tool/header/object/input body hashes, compiler, native child, protocol/vector/pose/GT reads by reviewer.",
+    "Source ACK does not certify actual build reuse/input/runtime completion, geometry/provider AND, paced timing, Android, carry/heading or physical accuracy.",
+    "Sampled shared watchdog and future caller post-terminal observations do not certify unobserved instantaneous resource peaks."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-gnu-front-witness/runtime-v1/run.py": {
+      "bytes": 11086,
+      "sha256": "70d0663707bc1e7ba69c80a3dd68ad3e6bb33178671d797dca30fc56e5303f18"
+    },
+    "experiments/native-basalt-gnu-front-witness/runtime-v1/freeze.py": {
+      "bytes": 3370,
+      "sha256": "871e98f622700099558b7ad5a64124647025f2b7aa85a012a1d6058a780666b7"
+    },
+    "experiments/native-basalt-gnu-front-witness/runtime-v1/test_observation.py": {
+      "bytes": 495,
+      "sha256": "d92103edf048e7496e17ce1aa14b8f7ebf5a4250ae210b9b9d33cb3739b2d301"
+    },
+    "experiments/native-basalt-gnu-front-witness/runtime-v1/README.md": {
+      "bytes": 2885,
+      "sha256": "b03347fdfb05981900a93440a5349ee2dd8cffe95822636e0187856ed9fc0215"
+    },
+    "experiments/native-basalt-gnu-front-witness/runtime-v1/plan-v2.json": {
+      "bytes": 314698,
+      "sha256": "714730991d95692b115693ff0e85a2e539256a53171160f30be47f04d7fc1cf1"
+    }
+  }
+}
