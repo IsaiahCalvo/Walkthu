@@ -1,0 +1,90 @@
+{
+  "CPU3_released_before_publication": true,
+  "actual601_cached_image_SHA_preflight_held": true,
+  "actual_outer_monotonic_s": 0.8336477340199053,
+  "actual_source_cause": "Reused generic owner run.py output_cap requires output_cap_bytes <=16MiB; frozen research plan declares64MiB. Failure occurs before generic verify/phase execution and before its try/finally publication block.",
+  "actual_terminal_chunk": "65bb99",
+  "actual_tool_exit": 1,
+  "actual_tool_session": 42740,
+  "all1043_pin_preflight_held": true,
+  "automatic_retry": false,
+  "bash_real_s": 0.18,
+  "caller_result": {
+    "bytes": 1139,
+    "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-runtime-callers/829fc62f-a0b4-4233-97e9-07dbd68b7353/caller-result.json",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-runtime-callers/829fc62f-a0b4-4233-97e9-07dbd68b7353/caller-result.json",
+    "sha256": "75ca23b74a9e676df397cfac1c138d135d098b1b91abbde315f75c4fc18a75f3"
+  },
+  "case_tails": [
+    {
+      "executed": 0,
+      "name": "empty",
+      "planned": 1,
+      "unexecuted": 1
+    },
+    {
+      "executed": 0,
+      "name": "frozen",
+      "planned": 2,
+      "unexecuted": 2
+    },
+    {
+      "executed": 0,
+      "name": "prefix",
+      "planned": 301,
+      "unexecuted": 301
+    },
+    {
+      "executed": 0,
+      "name": "nominal",
+      "planned": 601,
+      "unexecuted": 601
+    }
+  ],
+  "failure": "invalid-plan-output-cap",
+  "fresh_preflight_after_hashes": {
+    "OOM3": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "conservative_bytes": 11383529472,
+    "forecast_bytes": 14336319488,
+    "minor_reserve_bytes": 1879048192,
+    "physical_estimate_bytes": 1073741824,
+    "tmp_free_bytes": 538030080,
+    "workspace_free_bytes": 659263488
+  },
+  "generic_generated_empty_output_directory_identity": null,
+  "generic_post_final_source_or_resource_guard_completed": false,
+  "generic_receipt_published": false,
+  "known_outer_identity_and_group_absent": true,
+  "known_outer_pid": 503665,
+  "known_outer_start_ticks": "19804118",
+  "native_ABI_retirement_scope": "no native ABI invocation in this JS research experiment",
+  "native_ABI_retirement_witness": null,
+  "outer_group": 503665,
+  "phase_child_groups": [],
+  "phase_commands_executed": 0,
+  "pid_reused": false,
+  "provided_images_decoded": 0,
+  "saved_complete_observer_rehashed_and_AST_parsed_immediately_before_execution": true,
+  "saved_complete_observer_sha256": "5208db9cc37de0f73eedf6b29331c70f2baf75df785e73b47875f92f3761f84c",
+  "schema": "provided-streaming320-long601-failed-output-admission/v1",
+  "source_commit": "ea375042",
+  "source_line": 53,
+  "source_plan_sha256": "fee619491dd61d859040ec8764606d07cdcd1a73b3c6a95ace657bb268f8cec8",
+  "source_post_final_verification_status": "UNKNOWN: generic source guard never entered; initial exact1043 SHA checks held",
+  "source_root_runner_path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+  "status": "failed",
+  "stderr": {
+    "bytes": 956,
+    "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-runtime-callers/829fc62f-a0b4-4233-97e9-07dbd68b7353/stderr",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-runtime-callers/829fc62f-a0b4-4233-97e9-07dbd68b7353/stderr",
+    "sha256": "a9a174e2e96615f32da09dc2682e21c280d292af770c60c8bf28631c8d7b4ff0"
+  },
+  "tracker_geometry_or_GT_executed": false,
+  "transactions_executed": 0,
+  "transactions_planned": 905,
+  "transactions_unexecuted_unknown": 905
+}

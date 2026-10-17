@@ -1,0 +1,19 @@
+{
+  "actual_inner_command_exit": 1,
+  "actual_outer_monotonic_s": 0.8336477340199053,
+  "actual_tool_exit_required_externally": true,
+  "caller": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-runtime-callers/829fc62f-a0b4-4233-97e9-07dbd68b7353",
+  "command": "time -p timeout --signal=TERM --kill-after=5s 355s /workspace/scratch/rgbd-odometry-venv/bin/python -B /workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/owner.py --plan /workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/plan.json --expected-plan-sha256 fee619491dd61d859040ec8764606d07cdcd1a73b3c6a95ace657bb268f8cec8 --minor-reserve-bytes 1879048192",
+  "final_observation_includes_first_result_write_and_stdout": true,
+  "original_outer_identity_absent": true,
+  "outer_group_absent": true,
+  "outer_group_members_after_wait": [],
+  "outer_identity": {
+    "group": 503665,
+    "pid": 503665,
+    "start_ticks": "19804118",
+    "state": "R"
+  },
+  "pid_reused": false,
+  "whole_limit_s": 360
+}
