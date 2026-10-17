@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "86fc35619d491b235e43881070faaa68b9912bbdafd170c23d4689c737ce3148",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/native-worker-host/owned-worker-packet.test.mjs",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/native-worker-host/runtime-context.test.mjs"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 920178688,
+  "pid": 429944,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 3.819603198004188,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11211317248,
+    "peak_memory_current_bytes": 14212202496,
+    "minimum_disk_free_bytes": 563040256,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 384458752,
+      "shmem": 8903073792,
+      "kernel": 1923784704,
+      "memory_current": 14212202496,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 563040256,
+      "conservative_bytes": 11211317248,
+      "stage": "running",
+      "monotonic_s": 181222.052665713,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

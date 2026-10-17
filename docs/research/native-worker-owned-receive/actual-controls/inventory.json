@@ -1,0 +1,18 @@
+{
+  "plan.json": {
+    "bytes": 8650,
+    "sha256": "86fc35619d491b235e43881070faaa68b9912bbdafd170c23d4689c737ce3148"
+  },
+  "receipt.json": {
+    "bytes": 1600,
+    "sha256": "48d843dcd04bb5dca09ed9afcbb74b4e1c04bfe87c00e60235d75cdeca0c7a77"
+  },
+  "stdout.log": {
+    "bytes": 4173,
+    "sha256": "412270e22fba760ee4d06b801954c22dceeeb6b8653de0013a30973e6fb5ad57"
+  },
+  "summary.json": {
+    "bytes": 2436,
+    "sha256": "37076049937b737dfc80bbce6729baeec8a6e81d80705dd250a0b94aa93206ba"
+  }
+}

@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: complete authored packet has byte-equivalent validation without a second container tree; original sender remains independently mutable
+ok 1 - complete authored packet has byte-equivalent validation without a second container tree; original sender remains independently mutable
+  ---
+  duration_ms: 17.525797
+  type: 'test'
+  ...
+# Subtest: shared aliases in a received clone remain immutable and encode exactly like the copying default
+ok 2 - shared aliases in a received clone remain immutable and encode exactly like the copying default
+  ---
+  duration_ms: 0.247222
+  type: 'test'
+  ...
+# Subtest: exact UTF8 wire limit is unchanged for ASCII, astral pairs and escaped lone surrogates
+ok 3 - exact UTF8 wire limit is unchanged for ASCII, astral pairs and escaped lone surrogates
+  ---
+  duration_ms: 121.154628
+  type: 'test'
+  ...
+# Subtest: same finite/string/array/object node and depth caps reject before freezing ordinary invalid clones
+ok 4 - same finite/string/array/object node and depth caps reject before freezing ordinary invalid clones
+  ---
+  duration_ms: 62.294004
+  type: 'test'
+  ...
+# Subtest: holes/accessors/symbols/nonplain objects remain rejected; accessors never run
+ok 5 - holes/accessors/symbols/nonplain objects remain rejected; accessors never run
+  ---
+  duration_ms: 13.806352
+  type: 'test'
+  ...
+# Subtest: forged noncanonical direct-handler properties cannot evade the original JSON cap or run toJSON
+ok 6 - forged noncanonical direct-handler properties cannot evade the original JSON cap or run toJSON
+  ---
+  duration_ms: 13.438841
+  type: 'test'
+  ...
+# Subtest: reversible runtime delta leaves default boundedData source byte-exact and changes only the owned process ingress call
+ok 7 - reversible runtime delta leaves default boundedData source byte-exact and changes only the owned process ingress call
+  ---
+  duration_ms: 3.451014
+  type: 'test'
+  ...
+# Subtest: actual runtime handler passes its owned received packet identity to session and preserves unknown without consumption
+ok 8 - actual runtime handler passes its owned received packet identity to session and preserves unknown without consumption
+  ---
+  duration_ms: 10.278222
+  type: 'test'
+  ...
+# Subtest: invalid receive fails before session.process and actually disposes; stale next RPC cannot revive it
+ok 9 - invalid receive fails before session.process and actually disposes; stale next RPC cannot revive it
+  ---
+  duration_ms: 9.602507
+  type: 'test'
+  ...
+# Subtest: one outstanding asynchronous owned process retains original busy and retirement protection
+ok 10 - one outstanding asynchronous owned process retains original busy and retirement protection
+  ---
+  duration_ms: 10.919597
+  type: 'test'
+  ...
+# Subtest: actual input/frame/interpolation/consumption and Gray8 consumers preserve deeply frozen received arrays
+ok 11 - actual input/frame/interpolation/consumption and Gray8 consumers preserve deeply frozen received arrays
+  ---
+  duration_ms: 16.318966
+  type: 'test'
+  ...
+# Subtest: actual frozen-packet synchronizer preserves missing first-later source as unknown and cannot fabricate consumption
+ok 12 - actual frozen-packet synchronizer preserves missing first-later source as unknown and cannot fabricate consumption
+  ---
+  duration_ms: 12.971885
+  type: 'test'
+  ...
+# Subtest: waiting/unknown result retains actual fulfilled creation context without fake consumption
+ok 13 - waiting/unknown result retains actual fulfilled creation context without fake consumption
+  ---
+  duration_ms: 9.551293
+  type: 'test'
+  ...
+# Subtest: a provided foreign context is not overwritten or laundered by the transport
+ok 14 - a provided foreign context is not overwritten or laundered by the transport
+  ---
+  duration_ms: 3.185304
+  type: 'test'
+  ...
+# Subtest: thrown invalid source stays a failed result with actual disposal, not a synthetic completed frame
+ok 15 - thrown invalid source stays a failed result with actual disposal, not a synthetic completed frame
+  ---
+  duration_ms: 1.197319
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 859.694219
