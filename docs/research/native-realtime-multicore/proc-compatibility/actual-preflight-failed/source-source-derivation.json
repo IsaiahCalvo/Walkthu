@@ -1,0 +1,17 @@
+{
+  "schema": "multicore-supervision-derivation/v1",
+  "original_supervisor_sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462",
+  "original_plan_sha256": "0346d3e5df5cb7d2df5dc9f4e74a0da02c17a439a3118f2d9f1b1746e502c03d",
+  "deltas": [
+    "execution affinity3\u21921,3,4 only",
+    "owned live process/task affinity evidence/strict pre-post-running equality",
+    "explicit minor512MiB forecast reservation",
+    "new external output/plan identity"
+  ],
+  "unchanged": [
+    "runtime producer/controller/Worker/URLbridge bytes",
+    "processing0591 and9bodymanifest1a75",
+    "all three cases/counts/source clocks/physicalunknowns",
+    "all numerical gates and timing budgets"
+  ]
+}

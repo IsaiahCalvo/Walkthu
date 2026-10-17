@@ -1,0 +1,16 @@
+{
+  "utc": "2026-10-17T01:35:51.325371+00:00",
+  "baseline": 10603192320,
+  "own": 536870912,
+  "DenseReserve": 536870912,
+  "JSReserveConservative": 3221225472,
+  "forecast": 14898159616,
+  "limit": 16106127360,
+  "tmp": 808570880,
+  "overlay": 175038464,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "multicore-proc-compatibility-proof/v1",
+  "actualPriorPreflight": "failed-unexecuted-runtime",
+  "pureControls": 15,
+  "correctedRuntime": "held-unexecuted",
+  "correctedPlanSha256": "2305e4dc9f2fee2bfa052e53697e0a8ce6ac9684111eb42a27b647a2aff01a0d",
+  "files": [
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/admission.json",
+      "bytes": 484,
+      "sha256": "6e25293cdb51724850d57f586fef3024294a9ea6aa129721ad4ef5d65718b6d5"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/plan.json",
+      "bytes": 81353,
+      "sha256": "31fc2cf6544d08bee933a3d8c059222f88b0c313f974f8305ebd532c6396165c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/receipt.json",
+      "bytes": 1623,
+      "sha256": "bb6bb1cb1464b33c7f97b831db1cfc42e4f890c35bb30d3a770d1c7db8f75b73"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/source-README.md",
+      "bytes": 1769,
+      "sha256": "ef93ef8dde5a5089a674b735c433ce7ed9f51d85e9a3f8570badd632d14fa4e2"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/source-affinity.py",
+      "bytes": 3101,
+      "sha256": "b5ee731709a7161043e726d8e5cf1a7128fd33e7b02e66f745d8e74b724d49a3"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/source-freeze.py",
+      "bytes": 1963,
+      "sha256": "4ff07cdef046fd5624e168b07a0e6379ea6982f5421c858a128adc36d94453af"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/source-source-derivation.json",
+      "bytes": 710,
+      "sha256": "532daa0ce0706757c263486a8ea8956dfe3ce0c99b4c0deb2ae28058b30c17ad"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/source-supervise.py",
+      "bytes": 4325,
+      "sha256": "7a4aceb5bbcabdbff705ff86df77fc08634d49974ae866a2f5077c130aff07cf"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/source-test_affinity.py",
+      "bytes": 4214,
+      "sha256": "6e69c65ba6a793c7ed0e87b5ad7e5d2f89113e900fafa647945f5ac4d0281db5"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/actual-preflight-failed/terminal.json",
+      "bytes": 665,
+      "sha256": "336a39f8644ee56a30c3d01357fab25bdf8e76ba30440085e6727ce1537314c6"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/corrected-command.json",
+      "bytes": 934,
+      "sha256": "cd171dc4f39e446aa1b53a259dab22972d83970a696caab6a00e5e8422f25d2e"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/corrected-prospective-runtime-plan.json",
+      "bytes": 81354,
+      "sha256": "2305e4dc9f2fee2bfa052e53697e0a8ce6ac9684111eb42a27b647a2aff01a0d"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/corrected-pure-controls/admission.json",
+      "bytes": 331,
+      "sha256": "5bff317ee8a2ebbfea903d37b57599a6c1b66fc5a86dc6cd358553a19040f97e"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/corrected-pure-controls/plan.json",
+      "bytes": 79686,
+      "sha256": "baa66beaf3518c133da2d2208fff46fdfadbf26397dbd944fa97818759c3fa8c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/corrected-pure-controls/receipt.json",
+      "bytes": 1360,
+      "sha256": "d8e5feb1658162f65cd82993ca5cfdf1dc818134ba76e4260c79c82862abe576"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/corrected-pure-controls/stdout.txt",
+      "bytes": 114,
+      "sha256": "88c6fe7106ef29df0ebe093183b29de5d651c00ce0a07c81c1e1b576351995e4"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/proc-compatibility/results.md",
+      "bytes": 1512,
+      "sha256": "bf406479195af09d8a07ea1219c23d04ff7da00b00949bcaffa7e5ec9c489a5f"
+    }
+  ]
+}

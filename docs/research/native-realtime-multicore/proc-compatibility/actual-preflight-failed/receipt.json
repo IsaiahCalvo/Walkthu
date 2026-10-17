@@ -1,0 +1,47 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "31fc2cf6544d08bee933a3d8c059222f88b0c313f974f8305ebd532c6396165c",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/startup-v2/run.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-plan-3cc90cc5-bda9-4fe1-a64e-274e6a0e760d.json",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-3cc90cc5-bda9-4fe1-a64e-274e6a0e760d/actual"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "error_type": "AffinityError",
+  "error": "supervisor-affinity-unobserved",
+  "affinity_post_error": "supervisor-affinity-unobserved",
+  "affinity": {
+    "declared": [
+      1,
+      3,
+      4
+    ],
+    "samples": 0,
+    "task_observations": 0,
+    "owned_processes_observed": 1,
+    "observed_names": [
+      "python3"
+    ],
+    "last": null,
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only observed live owned tasks; processes ending between samples may be absent; no claim about unobserved task affinity"
+  },
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 1.2731891189760063,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 0,
+    "peak_memory_current_bytes": 0,
+    "minimum_disk_free_bytes": null,
+    "oom_baseline": null,
+    "last": null
+  },
+  "remaining_groups": []
+}

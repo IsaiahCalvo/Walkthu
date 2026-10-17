@@ -13,5 +13,11 @@
     "processing0591 and9bodymanifest1a75",
     "all three cases/counts/source clocks/physicalunknowns",
     "all numerical gates and timing budgets"
-  ]
+  ],
+  "observerCorrection": {
+    "priorActualPlan": "31fc2cf6544d08bee933a3d8c059222f88b0c313f974f8305ebd532c6396165c",
+    "actualFailure": "optional task children file absent; no Node/browser/producer launched",
+    "delta": "owned discovery from bounded /proc stat PID/PPID metadata; explicit children_file_state unsupported and traversal_method; existing source ownership/starttick guards retained",
+    "negative": "enumerated-owned task affinity unavailable/race fails; unobserved exited processes never assigned inferred affinity"
+  }
 }

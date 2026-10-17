@@ -1,0 +1,19 @@
+{
+  "status": "failed",
+  "tool_exit_code": 1,
+  "elapsed_s": 1.2731891189760063,
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "source_unchanged": true,
+  "error": "supervisor-affinity-unobserved",
+  "cause": "host omits optional task children file; helper discarded valid task affinity observation",
+  "actual_node_processes_launched": 0,
+  "actual_browser_processes_launched": 0,
+  "cases_executed": 0,
+  "planned_cases": 3,
+  "scheduled_camera_opportunities_unexecuted": 150,
+  "actual_affinity_evidence": "unavailable; no inference from intended taskset",
+  "raw_source_samples": 0,
+  "module_calls": 0,
+  "failed_multicore_source_files_preserved": 6
+}
