@@ -1,0 +1,45 @@
+{
+  "actual_child_exit": 0,
+  "actual_child_pid": 449892,
+  "actual_child_start_ticks": "18540305",
+  "actual_wall_s": 0.3561710200156085,
+  "after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 546000896,
+    "workspace_free_bytes": 1181433856
+  },
+  "authored_methods": 18,
+  "before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 546000896,
+    "workspace_free_bytes": 1181437952
+  },
+  "cpu_override_basis": "root lease avoids active APK CPU0",
+  "declared_plan_cpu": 0,
+  "direct_child_reaped": true,
+  "estimator_or_DTW_executed": false,
+  "log_sha256": "708efea67d7491955f15175904e0bcbf31f371e8ffb909ff65d94d742f73942a",
+  "plan_sha256": "df68aa2a63f88e69e6313963d80668c00e9f50cf6cfa1cc756264db0edaed183",
+  "process_group_absent": true,
+  "released_actual_affinity": [
+    1
+  ],
+  "saved_query_or_reference_inputs_read": false,
+  "schema": "walkthu-delayed-revisit-authored-control-observation/v2",
+  "source_post": {
+    "README.md": "aefdb0c1fc6c94fac7c476f100402365532e454c0c3254c4b70c6c237579bdab",
+    "evaluate_saved.py": "67551645073345659cdba4609e6d2066b78ef3cedd2e02f789706ca40b9e21b3",
+    "guard.py": "a5f37f4bcbbfe5accadbc5720d4c6678dad289cd8aca30a68f147803a106a82b",
+    "test_guard.py": "9a3fb0d17cf22e3e1b6e42d6983e127fc0b7af633337207b872f28026548110d"
+  },
+  "source_pre": {
+    "README.md": "aefdb0c1fc6c94fac7c476f100402365532e454c0c3254c4b70c6c237579bdab",
+    "evaluate_saved.py": "67551645073345659cdba4609e6d2066b78ef3cedd2e02f789706ca40b9e21b3",
+    "guard.py": "a5f37f4bcbbfe5accadbc5720d4c6678dad289cd8aca30a68f147803a106a82b",
+    "test_guard.py": "9a3fb0d17cf22e3e1b6e42d6983e127fc0b7af633337207b872f28026548110d"
+  },
+  "source_unchanged": true,
+  "status": "passed"
+}

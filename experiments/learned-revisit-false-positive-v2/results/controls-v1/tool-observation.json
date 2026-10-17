@@ -1,0 +1,17 @@
+{
+  "actual_child_pid": 449892,
+  "actual_child_start_ticks": "18540305",
+  "actual_tool_exit": 0,
+  "actual_tool_wall_s": 0.415986938,
+  "control_observation_wall_s": 0.3561710200156085,
+  "direct_child_reaped": true,
+  "evidence_origin": "Agent serializes actual exec tool result and child observation; not a runner-created tool terminal or byte-exact output stream",
+  "files": {
+    "controls.log": "708efea67d7491955f15175904e0bcbf31f371e8ffb909ff65d94d742f73942a",
+    "receipt.json": "9809167478e6c8e144e82d0bcec5c2d218ab466c3ca1f8d8530175ab1d965dad"
+  },
+  "process_group_absent": true,
+  "saved_query_reference_or_sensor_inputs_read": false,
+  "schema": "walkthu-delayed-revisit-control-tool-observation/v1",
+  "source_commit": "7413575f"
+}
