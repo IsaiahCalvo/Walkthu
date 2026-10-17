@@ -34,16 +34,16 @@
     },
     {
       "path": "experiments/ordinal-monocular-tracking/tracker.mjs",
-      "bytes": 6210,
-      "sha256": "f89e52c5c2742b9d8f6b32cc0c21dde20c4a89200038a0474cddd8c93d4d7672"
+      "bytes": 6401,
+      "sha256": "d414adc76f0e82dd5b65acc0513633f6945d4fda577828259d307a2675f64e85"
     },
     {
       "path": "experiments/ordinal-monocular-tracking/tracking.test.mjs",
-      "bytes": 8957,
-      "sha256": "6f0f4299f4f8e35726ae26257e65e12ebf65a0d6b72e96d2cd92eec7ee97c2a3"
+      "bytes": 9179,
+      "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a"
     }
   ],
-  "new_source_bytes": 37993,
+  "new_source_bytes": 38406,
   "imported_source_license_pins": [
     {
       "path": "experiments/ordinal-monocular-vo/LICENSE",
@@ -151,5 +151,6 @@
   "actual_recorded_data_camera_reference_compiler_app_mount": false,
   "max_landmarks": 80,
   "fixed_map_only": true,
-  "planned_authored_methods": 27
+  "planned_authored_methods": 27,
+  "amends_unexecuted_source_commit": "8d927d77084ec81f39ac3c08ad597a8b2129011d"
 }

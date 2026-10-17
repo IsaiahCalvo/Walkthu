@@ -18,8 +18,9 @@ export function createFixedMapOrdinalTracker(options) {
   const all=createOrdinalFrameOwner(options),bootstrap=createOrdinalMonocularInitializer(options);
   let phase='waiting',reason='waiting-for-owned-bootstrap',calls=0,accepted=0,pnpCalls=0,successfulPnP=0;
   let landmarks=null,seed=null,lastPose=null,sourceCurrent=null;
-  const base=()=>({protocol:TRACKING_POLICY.protocol,phase,reason,receivedCalls:calls,acceptedRequests:accepted,
-    consumed:all.snapshot(),sourceCurrent,seed,landmarks:landmarks?.size ?? 0,actualPnPCalls:pnpCalls,successfulPnPFrames:successfulPnP,
+  const base=(currentAccepted=false)=>({protocol:TRACKING_POLICY.protocol,phase,reason,receivedCalls:calls,acceptedRequests:accepted,
+    consumed:all.snapshot(),sourceCurrent:currentAccepted ? sourceCurrent : null,lastConsumedSource:sourceCurrent,
+    seed,landmarks:landmarks?.size ?? 0,actualPnPCalls:pnpCalls,successfulPnPFrames:successfulPnP,
     pose:null,fixedMap:true,mapExtended:false,steadyTrackingQualified:false,captureClock:null,rawCaptureTimestampNs:null,
     nativeFrameId:null,metricPose:null,positionM:null,physicalUp:null,walkingHeadingRad:null,
     metricScale:null,planeRegistration:null,calibrationQualified:false,hardwareQualified:false,nativeQualified:false});
@@ -29,16 +30,17 @@ export function createFixedMapOrdinalTracker(options) {
       if(calls>=TRACKING_POLICY.maxReceivedCalls) {retire('retired','received-call-budget');return freeze(base());}
       calls++;
       if(['lost','failed','retired'].includes(phase)) return freeze(base());
+      let currentAccepted=false;
       try {
         if(accepted>=TRACKING_POLICY.maxAcceptedFrames) {retire('retired','fixed-map-frame-budget');return freeze(base());}
-        const current=all.accept(raw);accepted++;
+        const current=all.accept(raw);accepted++;currentAccepted=true;
         sourceCurrent=freeze({epoch:current.epoch,ownerEpoch:current.ownerEpoch,requestId:current.requestId,requestSequence:current.requestSequence,
           readOrdinal:current.readOrdinal,modelKey:current.modelKey,imageFrameId:current.imageFrameId,pixelTransformId:current.pixelTransformId,
           processingImplementationSha256:current.processingImplementationSha256,rawCaptureTimestampNs:null,nativeFrameId:null});
         if(landmarks===null) {
           const result=bootstrap.accept(current);reason=result.reason;
-          if(result.phase==='failed'||result.phase==='retired') {retire(result.phase,reason);return freeze(base());}
-          if(!result.proposal) return freeze(base());
+          if(result.phase==='failed'||result.phase==='retired') {retire(result.phase,reason);return freeze(base(true));}
+          if(!result.proposal) return freeze(base(true));
           const proposal=result.proposal;
           if(proposal.modelKey!==all.modelKey || JSON.stringify(proposal.current)!==JSON.stringify(current) ||
              proposal.kind!=='arbitrary-scale-camera-two-view-seed/v1' || proposal.points.length<24 || proposal.points.length>80) throw Error('internal-owned-seed-conflict');
@@ -53,27 +55,27 @@ export function createFixedMapOrdinalTracker(options) {
             currentRequestId:proposal.current.requestId,modelKey:proposal.modelKey,landmarks:map.size,
             scale:'unit-baseline-gauge-not-metres',cameraFrame:'anchor-software-camera'});
           phase='provisional-seed';reason='seed-consumed-awaiting-new-current-PnP';
-          return freeze(base()); // A seed is not a later-frame tracking result.
+          return freeze(base(true)); // A seed is not a later-frame tracking result.
         }
         const pairs=current.features.filter(p=>landmarks.has(p.id)).map(p=>({id:p.id,world:landmarks.get(p.id),image:p.point}));
         pnpCalls++;
         const result=solveFixedMapPnP(pairs,all.model,current.readOrdinal+1);
         const counts={currentFeatures:current.features.length,mappedMatches:pairs.length,unmappedFeatures:current.features.length-pairs.length,
           fixedLandmarkDenominator:landmarks.size};
-        if(!result.accepted) {retire('lost',result.reason);return freeze({...base(),counts,checks:result.checks});}
+        if(!result.accepted) {retire('lost',result.reason);return freeze({...base(true),counts,checks:result.checks});}
         const step=rotationStep(result.currentFromAnchor.R,lastPose.R);
         if(step>TRACKING_POLICY.maximumRotationStepDegrees) {
-          retire('lost','pnp-per-read-rotation-step');return freeze({...base(),counts,checks:result.checks,rotationStepDegrees:step});
+          retire('lost','pnp-per-read-rotation-step');return freeze({...base(true),counts,checks:result.checks,rotationStepDegrees:step});
         }
         lastPose=freeze({R:[...result.currentFromAnchor.R],t:[...result.currentFromAnchor.t]});successfulPnP++;
         phase='tracking';reason=result.reason;
-        return freeze({...base(),counts,checks:result.checks,rotationStepDegrees:step,pose:{
+        return freeze({...base(true),counts,checks:result.checks,rotationStepDegrees:step,pose:{
           protocol:'walkthu-conditional-ordinal-camera-pose/v1',frame:'anchor-software-camera',
           scale:'unit-baseline-gauge-not-metres',effectiveReadOrdinal:current.readOrdinal,effectiveRequestId:current.requestId,
           currentFromAnchor:lastPose,worldFromCurrentCamera:worldFromCurrent(lastPose),conditionalGeometryOnly:true,
           captureClock:null,nativeFrameId:null,physicalUp:null,walkingHeadingRad:null,metricScale:null}});
       } catch(e) {
-        retire('failed',e instanceof Error ? e.message.slice(0,200) : 'fixed-map-unreadable-current');return freeze(base());
+        retire('failed',e instanceof Error ? e.message.slice(0,200) : 'fixed-map-unreadable-current');return freeze(base(currentAccepted));
       }
     },
     close() {retire('retired','explicit-close');},

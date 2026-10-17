@@ -57,6 +57,7 @@ test('one internal seed is consumed before the THIRD actual owned frame produces
   assert.equal(r.actualPnPCalls,1);assert.equal(r.successfulPnPFrames,1);assert.equal(r.pose.effectiveReadOrdinal,2);
   close(r.pose.currentFromAnchor.R,view(2).R,.005);close(r.pose.currentFromAnchor.t,view(2).currentFromAnchor.t,.02);
   assert.equal(r.landmarks,r.seed.landmarks);assert.equal(t.snapshot().pose,null);
+  assert.equal(t.snapshot().sourceCurrent,null);assert.equal(t.snapshot().lastConsumedSource.readOrdinal,2);
 });
 test('thirty-two chronological analytic frames retain correct current fixed-map geometry',()=>{
   const t=seeded(),n=t.snapshot().landmarks;
@@ -114,6 +115,7 @@ test('a shorter source prefix and longer run have exactly the same prefix decisi
 test('close never reemits a held pose or claims engine/process disposal',()=>{
   const t=seeded();assert.equal(t.accept(packet(t.modelKey,2)).phase,'tracking');t.close();
   assert.equal(t.snapshot().pose,null);assert.equal(t.accept(packet(t.modelKey,3)).phase,'retired');
+  assert.equal(t.snapshot().sourceCurrent,null);assert.equal(t.accept(packet(t.modelKey,4)).sourceCurrent,null);
 });
 test('every state keeps metre/up/heading/clock/native and steady-tracking authority unknown',()=>{
   const t=createFixedMapOrdinalTracker(CONFIG),states=[];for(let i=0;i<3;i++)states.push(t.accept(packet(t.modelKey,i)));
