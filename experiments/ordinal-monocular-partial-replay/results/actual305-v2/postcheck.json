@@ -1,0 +1,59 @@
+{
+  "known_current_attempt_epochs": [
+    {
+      "pid": 16909,
+      "start": "208040",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16910,
+      "start": "208118",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16917,
+      "start": "208156",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16921,
+      "start": "209124",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16952,
+      "start": "209537",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16908,
+      "start": "208040",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16907,
+      "start": "208039",
+      "current": null,
+      "original_epoch_absent": true
+    },
+    {
+      "pid": 16904,
+      "start": "208030",
+      "current": null,
+      "original_epoch_absent": true
+    }
+  ],
+  "prior_failed_attempt_original_zombie": {
+    "pid": 15644,
+    "start": "192888",
+    "pgid": 15637,
+    "state": "Z"
+  },
+  "scope": "New attempt cleanup only; original failed receipt remains nonempty regardless of later observations."
+}

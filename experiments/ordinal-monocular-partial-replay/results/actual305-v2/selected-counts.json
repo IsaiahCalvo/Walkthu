@@ -1,0 +1,515 @@
+{
+  "readCounts": [
+    {
+      "readOrdinal": 156,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 58,
+        "forwardAccepted": 58,
+        "retained": 58,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 58,
+      "continuedIDs": 56,
+      "newIDs": 2,
+      "retiredIDs": 0,
+      "phase": "waiting",
+      "reason": "insufficient-image-spread",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 157,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 58,
+        "forwardAccepted": 58,
+        "retained": 58,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 58,
+      "continuedIDs": 58,
+      "newIDs": 0,
+      "retiredIDs": 0,
+      "phase": "waiting",
+      "reason": "insufficient-image-spread",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 158,
+      "frontendState": "partial",
+      "quality": {
+        "seeded": 0,
+        "previous": 59,
+        "forwardAccepted": 55,
+        "retained": 19,
+        "retainedRatio": 0.3220338983050847
+      },
+      "currentFeatures": 19,
+      "continuedIDs": 19,
+      "newIDs": 0,
+      "retiredIDs": 39,
+      "phase": "waiting",
+      "reason": "waiting-for-current-features",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 159,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 60,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 60,
+      "continuedIDs": 19,
+      "newIDs": 41,
+      "retiredIDs": 0,
+      "phase": "waiting",
+      "reason": "waiting-for-common-chronological-anchor",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 160,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 60,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 60,
+      "continuedIDs": 60,
+      "newIDs": 0,
+      "retiredIDs": 0,
+      "phase": "waiting",
+      "reason": "rotation-explains-motion",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 169,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 60,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 60,
+      "continuedIDs": 60,
+      "newIDs": 0,
+      "retiredIDs": 0,
+      "phase": "waiting",
+      "reason": "essential-support-insufficient",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 170,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 60,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 60,
+      "continuedIDs": 60,
+      "newIDs": 0,
+      "retiredIDs": 0,
+      "phase": "waiting",
+      "reason": "essential-support-insufficient",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 0,
+      "seed": {
+        "anchorReadOrdinal": null,
+        "currentReadOrdinal": null,
+        "landmarks": null
+      }
+    },
+    {
+      "readOrdinal": 171,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 60,
+        "retainedRatio": 1
+      },
+      "currentFeatures": 60,
+      "continuedIDs": 60,
+      "newIDs": 0,
+      "retiredIDs": 0,
+      "phase": "provisional-seed",
+      "reason": "owned-seed-awaiting-new-current-PnP",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 47,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 172,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 58,
+        "retainedRatio": 0.9666666666666667
+      },
+      "currentFeatures": 58,
+      "continuedIDs": 58,
+      "newIDs": 0,
+      "retiredIDs": 2,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "poseAvailable": true,
+      "matchedMapPoints": 47,
+      "inliers": 47,
+      "medianReprojectionPx": 0.1501524861638424,
+      "mapMaintenance": {
+        "inserted": 0,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 0,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 0,
+        "birthRejections": {},
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      },
+      "landmarks": 47,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 173,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 59,
+        "retainedRatio": 0.9833333333333333
+      },
+      "currentFeatures": 59,
+      "continuedIDs": 57,
+      "newIDs": 2,
+      "retiredIDs": 1,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "poseAvailable": true,
+      "matchedMapPoints": 47,
+      "inliers": 47,
+      "medianReprojectionPx": 0.16924740959743562,
+      "mapMaintenance": {
+        "inserted": 0,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 0,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 1,
+        "birthRejections": {
+          "insufficient-forward-parallax": 9
+        },
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      },
+      "landmarks": 47,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 174,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 59,
+        "retained": 57,
+        "retainedRatio": 0.95
+      },
+      "currentFeatures": 57,
+      "continuedIDs": 56,
+      "newIDs": 1,
+      "retiredIDs": 3,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "poseAvailable": true,
+      "matchedMapPoints": 44,
+      "inliers": 44,
+      "medianReprojectionPx": 0.24248530890464615,
+      "mapMaintenance": {
+        "inserted": 1,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 1,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 0,
+        "birthRejections": {
+          "insufficient-forward-parallax": 11
+        },
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      },
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 175,
+      "frontendState": "partial",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 54,
+        "retained": 27,
+        "retainedRatio": 0.45
+      },
+      "currentFeatures": 27,
+      "continuedIDs": 24,
+      "newIDs": 3,
+      "retiredIDs": 33,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "poseAvailable": false,
+      "matchedMapPoints": 22,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 176,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 53,
+        "forwardAccepted": 49,
+        "retained": 47,
+        "retainedRatio": 0.8867924528301887
+      },
+      "currentFeatures": 47,
+      "continuedIDs": 23,
+      "newIDs": 24,
+      "retiredIDs": 4,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 197,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 59,
+        "retained": 55,
+        "retainedRatio": 0.9166666666666666
+      },
+      "currentFeatures": 55,
+      "continuedIDs": 52,
+      "newIDs": 3,
+      "retiredIDs": 1,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 198,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 58,
+        "retained": 57,
+        "retainedRatio": 0.95
+      },
+      "currentFeatures": 57,
+      "continuedIDs": 53,
+      "newIDs": 4,
+      "retiredIDs": 2,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 199,
+      "frontendState": "partial",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 58,
+        "retained": 24,
+        "retainedRatio": 0.4
+      },
+      "currentFeatures": 24,
+      "continuedIDs": 24,
+      "newIDs": 0,
+      "retiredIDs": 33,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    },
+    {
+      "readOrdinal": 200,
+      "frontendState": "tracked",
+      "quality": {
+        "seeded": 0,
+        "previous": 60,
+        "forwardAccepted": 60,
+        "retained": 58,
+        "retainedRatio": 0.9666666666666667
+      },
+      "currentFeatures": 58,
+      "continuedIDs": 24,
+      "newIDs": 34,
+      "retiredIDs": 0,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "poseAvailable": false,
+      "matchedMapPoints": null,
+      "inliers": null,
+      "medianReprojectionPx": null,
+      "mapMaintenance": null,
+      "landmarks": 45,
+      "seed": {
+        "anchorReadOrdinal": 159,
+        "currentReadOrdinal": 171,
+        "landmarks": 47
+      }
+    }
+  ],
+  "scope": "Counts and internal residuals only; no raw features, camera poses, map positions, source timestamps or GT. Internal reprojection is not physical accuracy."
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-partial305-actual-proof/v1",
+  "actual_tool_launch": "0eb2a4",
+  "actual_tool_terminal": "892975",
+  "actual_tool_exit": 0,
+  "session": 14607,
+  "full_bash_s": 16.31,
+  "observer_s": 16.367826264000087,
+  "owner_s": 16.242527991000316,
+  "plan_sha256": "f42ef5e44a296c7aab92771850d5d5566ac29d04a9abda843bf885325fe8eb92",
+  "processing_sha256": "f61d7c1be1cb0c852ee7c2123366a6e64c7cf645cf628fa97d005e64f7ac8d45",
+  "pins": 633,
+  "source_pre_post_final_held": true,
+  "all305_pixel_header_equality_except_processing": true,
+  "fresh_prefix101_full_feature_geometry_equality": true,
+  "nominal_pose_ordinals": [
+    172,
+    173,
+    174
+  ],
+  "nominal_seed": {
+    "anchorReadOrdinal": 159,
+    "currentReadOrdinal": 171,
+    "landmarks": 47
+  },
+  "lost_read": 175,
+  "lost_reason": "pnp-insufficient-map-matches",
+  "matched_map_points_at_loss": 22,
+  "features_at_loss": 27,
+  "actualPnPCalls": 4,
+  "successfulPnPFrames": 3,
+  "nominal_owner_acceptedRequests": 176,
+  "nominal_geometry_receivedCalls": 201,
+  "nominal_source_binding_transactions": 201,
+  "negative_false_poses": 0,
+  "metric_accuracy_or_phone_runtime_qualified": false,
+  "GT_used": false,
+  "source_math_gates_changed": false,
+  "scope": "Execution success and short arbitrary-gauge availability only. Three poses do not prove accuracy, drift, heading, physical floor, generality or usable tracking. After175 tracker remains sticky lost and does not accept later frames even though source binding journals them.",
+  "receipt_sha256": "7e4aba827a390571283c88ae9cad212907df30d12a461e0a7ed9bdd7e7ea1dbb"
+}
