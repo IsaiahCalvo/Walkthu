@@ -1,0 +1,13 @@
+test_actual_all23_current_sources_match_actual_API_compile_bytes (test_binding_paths.Controls.test_actual_all23_current_sources_match_actual_API_compile_bytes) ... ok
+test_changed_source_is_not_admitted_by_matching_name (test_binding_paths.Controls.test_changed_source_is_not_admitted_by_matching_name) ... ok
+test_count_and_original_metadata_must_remain_exact (test_binding_paths.Controls.test_count_and_original_metadata_must_remain_exact) ... ok
+test_current_child_alias_is_rejected (test_binding_paths.Controls.test_current_child_alias_is_rejected) ... ok
+test_foreign_source_prefix_is_rejected (test_binding_paths.Controls.test_foreign_source_prefix_is_rejected) ... ok
+test_original_new_complete_Bash_budget_control (test_binding_paths.Controls.test_original_new_complete_Bash_budget_control) ... ok
+test_parent_and_double_slash_spelling_are_rejected (test_binding_paths.Controls.test_parent_and_double_slash_spelling_are_rejected) ... ok
+test_unknown_original_alias_does_not_become_current_source_proof (test_binding_paths.Controls.test_unknown_original_alias_does_not_become_current_source_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.025s
+
+OK

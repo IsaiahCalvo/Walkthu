@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-new-tmp-forensic-source/v1",
+  "original_path": "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/quarantine_avd.py",
+  "original_sha256": "0d555aa510ca9a6d4f589fdcae109e189f853bc22ef07e58015410cd7f3c5610",
+  "derived_sha256": "285fdba18bd754dee882d7a06bd82004caf25e7cc60f1a750f1675b6a6cf8e4c",
+  "edits": [
+    {
+      "before": "def quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB):",
+      "after": "from forensic_destination import new_tmp_destination\n\ndef quarantine(source, destination, expected, deadline, allocated_cap=1024 * MIB):"
+    },
+    {
+      "before": "    source, destination = Path(source), Path(destination)",
+      "after": "    source, destination = Path(source), new_tmp_destination(destination)"
+    },
+    {
+      "before": "        if available.f_bavail * available.f_frsize < 128 * MIB:\n            raise ValueError('NEW-workspace-forensic-copy-reached128MiB-floor')",
+      "after": "        if available.f_bavail * available.f_frsize < 512 * MIB:\n            raise ValueError('NEW-tmp-forensic-copy-reached512MiB-floor')\n        workspace_space = os.statvfs('/workspace')\n        if workspace_space.f_bavail * workspace_space.f_frsize < 128 * MIB:\n            raise ValueError('workspace128MiB-floor-during-tmp-forensic-copy')"
+    },
+    {
+      "before": "estimated_copy + 128 * MIB",
+      "after": "estimated_copy + 512 * MIB"
+    },
+    {
+      "before": "'required_reserve_bytes': 128 * MIB",
+      "after": "'required_reserve_bytes': 512 * MIB"
+    },
+    {
+      "before": "    parser.add_argument('--owned-run-root', type=Path, required=True)",
+      "after": "    parser.add_argument('--owned-run-root', type=Path, required=True)\n    parser.add_argument('--forensic-destination', type=Path, required=True)"
+    },
+    {
+      "before": "root / 'avd/WalkthuCloud35.avd', root / 'quarantined-avd'",
+      "after": "root / 'avd/WalkthuCloud35.avd', args.forensic_destination"
+    }
+  ],
+  "source_inventory_sparse_copy_hashes_namespace_fence_and_allocation_limit_unchanged": true,
+  "new_destination_only": true,
+  "old_source_or_AVD_or_runtime_modified": false,
+  "SDK_disk_copy_or_guest_executed": false,
+  "future_runtime_binding_and_actual_copy_required": true
+}

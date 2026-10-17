@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-full-vio-metadata-preparation-actual/v1",
+  "stage": 2,
+  "status": "pass",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/bind-current.py",
+    "--base-plan",
+    "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/dual-plan.json",
+    "--base-plan-sha256",
+    "0db4dcff75c3c809ed4e94c11997ea77ae2dcdd867fb105c3695e71466258e8e",
+    "--API-publication-root",
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1",
+    "--API-publication-sha256",
+    "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46",
+    "--output",
+    "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/candidate-plan.json"
+  ],
+  "child_epoch": {
+    "pid": 30800,
+    "start_ticks": 436387,
+    "group": 30800
+  },
+  "child_exit": 0,
+  "child_group_absent": true,
+  "source_tool_pre_post_held": true,
+  "plan_sha256": "808b83b5e66b7d59b3041e8d9d4e5b4bf4baa293b1a3613abf1d2802b733cf41",
+  "supervisor_elapsed_seconds": 0.4055332259995339,
+  "summed_own_rss_highwater_upper_bytes": 54693888,
+  "baseline_shared_memory_bytes": 11261485056,
+  "bounds": {
+    "whole_seconds": 60,
+    "own_bytes": 268435456,
+    "other_bytes": 1073741824,
+    "shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360,
+    "cpu": [
+      2
+    ],
+    "output_bytes": 2097152
+  },
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "timed_out": false,
+  "compiler_SDK_tool_guest_native_executed": false,
+  "elapsed_scope": "After imports before receipt publication; independent complete Bash time required."
+}

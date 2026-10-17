@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-current-native-preparation-tool-receipts/v1",
+  "source_commit": "9d319cde",
+  "stages": [
+    {
+      "stage": 0,
+      "session": 94325,
+      "completion_chunk": "d8474b",
+      "tool_exit": 0,
+      "full_bash_seconds": 3.453
+    },
+    {
+      "stage": 1,
+      "session": 1624,
+      "completion_chunk": "ebdfe2",
+      "tool_exit": 0,
+      "full_bash_seconds": 1.337
+    },
+    {
+      "stage": 2,
+      "completion_chunk": "610fc3",
+      "tool_exit": 0,
+      "full_bash_seconds": 0.538
+    }
+  ],
+  "sum_observed_Bash_seconds": 5.328,
+  "one_combined_outer_timeout_executed": false,
+  "limits": "Each stage separately bounded; summed Bash durations are not a single wrapper/process wall interval.",
+  "SDK_tool_compiler_native_guest_executed": false,
+  "outputs_unreleased": true
+}

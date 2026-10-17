@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-native-android-smoke-root-admission/v1",
+  "plan_sha256": "19cdc1a65e89666d9b0313d4285d3d7c325834830d82e1fb46fb6dfdead9406c",
+  "upstream_artifact_audit_passed": false,
+  "native_library_sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+  "receipt_sha256": "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105",
+  "terminal_sha256": "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce",
+  "notices_actual_link_reconciled": false,
+  "v2_notices_actual_closure_reviewed": false,
+  "v2_library_sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+  "v2_receipt_sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c",
+  "v2_facade_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+  "standalone_first_load_only": true,
+  "cpu": 2,
+  "other_reserved_bytes": 0,
+  "status": "TEMPLATE-UNRELEASED-ROOT-REVIEW-AND-FRESH-SERIAL-RESOURCE-ADMISSION-REQUIRED"
+}
