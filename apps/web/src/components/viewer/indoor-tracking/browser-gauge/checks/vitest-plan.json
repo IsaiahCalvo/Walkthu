@@ -18,6 +18,246 @@
       "bytes": 125989464
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+      "absolute": true,
+      "sha256": "ed74ff20897a0a80f35f34100f31fdb3f544f8e5b6905d46d0ca564759ac6d1c",
+      "bytes": 3323
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/binding.ts",
+      "absolute": true,
+      "sha256": "013faab50cca41b3861513a56016fecd323b5eecc5993f77dad5fde175b31c41",
+      "bytes": 7611
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+      "absolute": true,
+      "sha256": "f956080ba7b2398624307d8caee04c554a58963cd9f1139d57076280e1ac5542",
+      "bytes": 727
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/capture.ts",
+      "absolute": true,
+      "sha256": "3c59a2ce8d54d5441bf17345b88adc9c2084e927a8ddf35f5bd0e15660f82d91",
+      "bytes": 9394
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/cleanup-fixture-completion.json",
+      "absolute": true,
+      "sha256": "a4e96031750033042883bcca45b08b41b3a13b1a87c960eb948502e158d80b04",
+      "bytes": 640
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/cleanup-plan.json",
+      "absolute": true,
+      "sha256": "b1f4c1666bad62891f8d39467b96abd42bd8be92c2cf6dffe140398975c42b1f",
+      "bytes": 913217
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/context.ts",
+      "absolute": true,
+      "sha256": "53a99f61961d4b3e51790db38d8548d4f7bc7503b36abd9d94a014df9d3e2ff2",
+      "bytes": 9845
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/crypto-js-core.d.ts",
+      "absolute": true,
+      "sha256": "b2fbf16cc1e9dc259de9b3bfbf3c0bcc5b2e9da0301ae029c9778df3b644baec",
+      "bytes": 324
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/current-frame-derivation.json",
+      "absolute": true,
+      "sha256": "b78bff22cceadcff6bb3d69a3c0ee428a2772d40f09a2a00d54a03fb4936a226",
+      "bytes": 510
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/fixtures.ts",
+      "absolute": true,
+      "sha256": "3dab87e1f2cfdb405d2b26dd2498e053d2fe5fed68f7c64854e38833ad09bead",
+      "bytes": 9511
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts",
+      "absolute": true,
+      "sha256": "9be5d69a33992f8c6e1b497233efe20fd6df29338e43a57cf2551c96a8383944",
+      "bytes": 1349
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/hook-cleanup.test.tsx",
+      "absolute": true,
+      "sha256": "6ba196e0757198aa8a5002d3044c586bbd07e7364e6b11261a078731f163b79c",
+      "bytes": 3052
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/native-session.test-fixture.tsx",
+      "absolute": true,
+      "sha256": "c9b50d34572d9624271b1c093573ea099fb5c3bd5f12fa8e3ccbabf52744120c",
+      "bytes": 3203
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/optional.ts",
+      "absolute": true,
+      "sha256": "5f6e768882f3563d09e7c64df2025682da91579cde781000fb819ad2191bd5d8",
+      "bytes": 1223
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/owned-capture-port.ts",
+      "absolute": true,
+      "sha256": "e0557f1f25056753dc38730540e806bf42a5cc5945a166350b1aa0919e155c49",
+      "bytes": 3332
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof-derivation.json",
+      "absolute": true,
+      "sha256": "174e81756fc0dd7fadec9be60451668be9fedd660a275544efba8d71bfef54ea",
+      "bytes": 4833
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
+      "absolute": true,
+      "sha256": "bfcc488f80506ca65af1da4c68fbfee94002c67872382f03d1a99427c5bf0863",
+      "bytes": 7075
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/protocol.ts",
+      "absolute": true,
+      "sha256": "5a2f451f66045acfe112e2e8e19d400045efb88c1832dd1fbfa2fe35cbdd6f24",
+      "bytes": 838
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/provider-derivation.json",
+      "absolute": true,
+      "sha256": "db799fad1623da6e3c4a2f14172c0f255043715aa1a159d0ea901f6a91a3a721",
+      "bytes": 617
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/provider.ts",
+      "absolute": true,
+      "sha256": "eb61d31a0f7f34a0386d7849a62d7b57f71fc5a20406d227a56676e1ac6c6ee4",
+      "bytes": 18904
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/quality.ts",
+      "absolute": true,
+      "sha256": "7501be740fdb447719cc6b8ee6f5b42aa45f3ed892e804fe38a0bbee5abbce14",
+      "bytes": 4710
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/session.ts",
+      "absolute": true,
+      "sha256": "5a06aa687e75b09994ed2f5b11f70fd84d1a14251e400d2025762d4f46cf03f7",
+      "bytes": 13655
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/source-plan.json",
+      "absolute": true,
+      "sha256": "4a87e7cd0772b60e19b224837611f7cb77541fd3debf26d16f1c170b5a343526",
+      "bytes": 908690
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/startup-plan.json",
+      "absolute": true,
+      "sha256": "fa02a855c8759f6da89742934552eb52386eb7ed27c738678fba299d3f5c49df",
+      "bytes": 911837
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/startup.test.ts",
+      "absolute": true,
+      "sha256": "66c455fd29f2bdf3eaa83c6bcd77e81b6b19b73a6bcb3866d70aa887b1bd168f",
+      "bytes": 3434
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json",
+      "absolute": true,
+      "sha256": "e8d851726a66af54226d10f3c05bbb1a58aacc6eafe72eaef9b81d29e9dfff88",
+      "bytes": 425
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.viewer.json",
+      "absolute": true,
+      "sha256": "a07fa7c9bd342e742016997d45923fe0d906f4d58b7a5caac2cc6c1dbb578c23",
+      "bytes": 161
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/types-plan.json",
+      "absolute": true,
+      "sha256": "8bba4d3a283318ba41d61629809d9e32146b0efbf0acb85e73b74192a015ff32",
+      "bytes": 910141
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/useNativeWitnessV2Source.tsx",
+      "absolute": true,
+      "sha256": "34c74f79c300dbb97b053fe0249347e52e11a3f39c702b05d3ff1f16e5273012",
+      "bytes": 5221
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-contract.ts",
+      "absolute": true,
+      "sha256": "052db7505498b80c4a7bd368d6ea4b535534aebeee06daac737652154ea77693",
+      "bytes": 10168
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-fixtures.ts",
+      "absolute": true,
+      "sha256": "ec01f81a33126863bdf17d1012ca10e2700d620af4c89aab1202249a04f0a318",
+      "bytes": 2786
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-source.ts",
+      "absolute": true,
+      "sha256": "8d1352f07e6f6897b0d54031fe3082355c977e8074623da1b7c61957c4a2a807",
+      "bytes": 6468
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer.test.ts",
+      "absolute": true,
+      "sha256": "0793d50526d6535ed93f99cdd6df176fcca5b7ccecce44599645dc33f9a13f18",
+      "bytes": 4669
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.cleanup.config.ts",
+      "absolute": true,
+      "sha256": "cae418f4364d8d3c32e25cc453fbd747860b626ee3af36f5570f3b1c04fa73c5",
+      "bytes": 268
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.config.ts",
+      "absolute": true,
+      "sha256": "99370cfed98b3d80fcc33d1e79e6f29b3f90e5f3e086acf5164c3b067384afdb",
+      "bytes": 320
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.startup.config.ts",
+      "absolute": true,
+      "sha256": "01427ecc37711b39e23967351463996e88b065539f0161577ca229b0029be172",
+      "bytes": 261
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.ui.config.ts",
+      "absolute": true,
+      "sha256": "17588333fb45baceddf08da88b256d24753f0e1d9fb07b9764baac50919eaf6e",
+      "bytes": 391
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/mobile/modules/walkthu-native-basalt/witness-v2/witness.test.ts",
+      "absolute": true,
+      "sha256": "c97696a2e250f88ce201c751d052fe13fdfe9e75ef97daad24f069284eeed36d",
+      "bytes": 9394
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/actions.test.ts",
+      "absolute": true,
+      "sha256": "b35ab032ab63f31c705af5a0cc67a84a6bbbd311b379d484ef6cda69cff615ab",
+      "bytes": 22383
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/actions.ts",
+      "absolute": true,
+      "sha256": "7633f6032334c1adb5ee51bf6fddc1398727da94b7070104b06904c9c553556d",
+      "bytes": 541
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/actions/account-actions-delete.test.ts",
       "absolute": true,
       "sha256": "bf55c7d92f711884e9e63930f9068780706ecfccdc3c5f47cce56576378c68aa",
@@ -160,18 +400,6 @@
       "absolute": true,
       "sha256": "7e17b8bbb5267f8ec5c32270b4e67a8b13738f33c61655986999fb5ed9fa975f",
       "bytes": 37514
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/actions.test.ts",
-      "absolute": true,
-      "sha256": "b35ab032ab63f31c705af5a0cc67a84a6bbbd311b379d484ef6cda69cff615ab",
-      "bytes": 22383
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/actions.ts",
-      "absolute": true,
-      "sha256": "7633f6032334c1adb5ee51bf6fddc1398727da94b7070104b06904c9c553556d",
-      "bytes": 541
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/api/billing/checkout/route.ts",
@@ -402,6 +630,12 @@
       "bytes": 6388
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/dev/embedpdf-tabs/asset/[assetId]/page.tsx",
+      "absolute": true,
+      "sha256": "74d7a86dad22194ef919fc8a8ce31f20ec491d7be6fff5cd0cc61c405ca383db",
+      "bytes": 1083
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/dev/embedpdf/[id]/page.tsx",
       "absolute": true,
       "sha256": "e7a509e618d999ce65503f9c827747af0ce2e3e883757541ab4a831685bf0eb2",
@@ -418,12 +652,6 @@
       "absolute": true,
       "sha256": "0b62e891b1f0ffca25ff175ef959cbdb871c893abf356d8b84681113cf94ea59",
       "bytes": 851
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/dev/embedpdf-tabs/asset/[assetId]/page.tsx",
-      "absolute": true,
-      "sha256": "74d7a86dad22194ef919fc8a8ce31f20ec491d7be6fff5cd0cc61c405ca383db",
-      "bytes": 1083
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/app/dev/indoor-page-links/host/page.tsx",
@@ -882,6 +1110,30 @@
       "bytes": 3229
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-stats.test.ts",
+      "absolute": true,
+      "sha256": "f5cb623f6e26fcc9e9392ce53662c8727355aa3599adb9974403ba31b4627220",
+      "bytes": 1500
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-stats.ts",
+      "absolute": true,
+      "sha256": "caf8281859f83e0a749b88f2e1c89913635bc95c594ee819be85d6633fa84080",
+      "bytes": 2471
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-tab-content.settings.test.tsx",
+      "absolute": true,
+      "sha256": "9ef1239ea9e253ab2a427c87858d9c2aa1bf3c150b016b38887f23119209fcea",
+      "bytes": 4083
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-tab-content.tsx",
+      "absolute": true,
+      "sha256": "e9a4e83f80d8bf23a0efdd4eda567a222f699a4f32c211c54cea68da4756dd54",
+      "bytes": 15850
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home/empty-home-hero.tsx",
       "absolute": true,
       "sha256": "cba662c9b78ca9ffbdd6812e2777d5877a629b53001ed5efe0a985b586b0e5c1",
@@ -1050,30 +1302,6 @@
       "bytes": 7395
     },
     {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-stats.test.ts",
-      "absolute": true,
-      "sha256": "f5cb623f6e26fcc9e9392ce53662c8727355aa3599adb9974403ba31b4627220",
-      "bytes": 1500
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-stats.ts",
-      "absolute": true,
-      "sha256": "caf8281859f83e0a749b88f2e1c89913635bc95c594ee819be85d6633fa84080",
-      "bytes": 2471
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-tab-content.settings.test.tsx",
-      "absolute": true,
-      "sha256": "9ef1239ea9e253ab2a427c87858d9c2aa1bf3c150b016b38887f23119209fcea",
-      "bytes": 4083
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/home-tab-content.tsx",
-      "absolute": true,
-      "sha256": "e9a4e83f80d8bf23a0efdd4eda567a222f699a4f32c211c54cea68da4756dd54",
-      "bytes": 15850
-    },
-    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/pdf-thumbnail-renderer.ts",
       "absolute": true,
       "sha256": "8328f3d25d67da059821b40448da55648efba2b42aa4a6b8989f65ac56abd45a",
@@ -1084,6 +1312,24 @@
       "absolute": true,
       "sha256": "cd031821ffdf53674e0b1f6cb944e35a75f64aa7a3d5b876610d9f0ee8ba0190",
       "bytes": 594
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates-panel-behavior.test.ts",
+      "absolute": true,
+      "sha256": "c48cf6d05ae0928c8064306372d75c49cfc3ee0cd14c1bdf13151db18587dc8f",
+      "bytes": 687
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates-panel-behavior.ts",
+      "absolute": true,
+      "sha256": "7c83fd9bb555b41f3c8031573551436a21cf7a3854fe6492c778779660be3633",
+      "bytes": 215
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates-panel.tsx",
+      "absolute": true,
+      "sha256": "1b0bf9c77a8108b697b4a069de5e0b61770b8e01002aa14552bc6382ffcbe4c7",
+      "bytes": 23216
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates/color-editor.tsx",
@@ -1228,24 +1474,6 @@
       "absolute": true,
       "sha256": "795b67a1a0d1241f665d0852c2fc0767a9351571a441993ab4277c7c1b14ef4b",
       "bytes": 6705
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates-panel-behavior.test.ts",
-      "absolute": true,
-      "sha256": "c48cf6d05ae0928c8064306372d75c49cfc3ee0cd14c1bdf13151db18587dc8f",
-      "bytes": 687
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates-panel-behavior.ts",
-      "absolute": true,
-      "sha256": "7c83fd9bb555b41f3c8031573551436a21cf7a3854fe6492c778779660be3633",
-      "bytes": 215
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/templates-panel.tsx",
-      "absolute": true,
-      "sha256": "1b0bf9c77a8108b697b4a069de5e0b61770b8e01002aa14552bc6382ffcbe4c7",
-      "bytes": 23216
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/upload/upload-banner.tsx",
@@ -1466,13 +1694,13 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/vitest-check.py",
       "absolute": true,
-      "sha256": "76260bf0590c75ab2fd44cdef57125904f79fdeb45cf1ab49545ef281b44d0de",
-      "bytes": 6460
+      "sha256": "a81df56228acdbd505414b7e030852421c8d355345355bf3a63c4e48ecb59dc7",
+      "bytes": 6688
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/vitest.config.mts",
       "absolute": true,
-      "sha256": "66fd84716e869731cb5ad548b48ed01bcbd827ddc445324179375c98445baf36",
+      "sha256": "fb276dfa2c18540c2df82777cd7501a1963ac1973b9a462c3fda8a434c0af4aa",
       "bytes": 1258
     },
     {
@@ -1548,6 +1776,18 @@
       "bytes": 11194
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "absolute": true,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "bytes": 14812
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "absolute": true,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "bytes": 4961
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
       "absolute": true,
       "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
@@ -1564,18 +1804,6 @@
       "absolute": true,
       "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
       "bytes": 43665
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
-      "absolute": true,
-      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
-      "bytes": 14812
-    },
-    {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
-      "absolute": true,
-      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
-      "bytes": 4961
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
@@ -5028,6 +5256,264 @@
       "bytes": 670
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/adapter.test.ts",
+      "absolute": true,
+      "sha256": "86ab21f0706c319767c62468f923ddfee2a72e448fdf7658450bd69e55b10b8d",
+      "bytes": 15886
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/adapter.ts",
+      "absolute": true,
+      "sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369",
+      "bytes": 18127
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/fixtures.ts",
+      "absolute": true,
+      "sha256": "2a86689ef572fb3780872320d6d82452e0b61659d780faf654c522cd4955beae",
+      "bytes": 2643
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/metro-check.cjs",
+      "absolute": true,
+      "sha256": "ecc76a82d90ba5ca0e485a1db943d2b952dfeaa613d1e410b23496e50f31b02d",
+      "bytes": 6500
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/native-types.ts",
+      "absolute": true,
+      "sha256": "389a41785a6e9fe35964d1e4b045d66c241a9c47a749d47dfc031e3d2adddf1e",
+      "bytes": 1038
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/processor-port.ts",
+      "absolute": true,
+      "sha256": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5",
+      "bytes": 2103
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/attempt-1/receipt.json",
+      "absolute": true,
+      "sha256": "b4dcf73a1a8aa4bf6eaa1669a7da79fc92e9e90e359dfdfb8f835e2f1ab4b082",
+      "bytes": 22011
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/attempt-1/vitest.json",
+      "absolute": true,
+      "sha256": "d154221ac16cd04815afe246839b593bfdc95ebbb981c7bc0af7ebe5ca7ba97a",
+      "bytes": 11274
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/attempt-2/receipt.json",
+      "absolute": true,
+      "sha256": "56dbe90687102d24e1ce50811a88eccaf7027888924fac468eefeb395c1886ee",
+      "bytes": 29913
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/attempt-2/vitest.json",
+      "absolute": true,
+      "sha256": "5646050876cc794cced4b8bf4c48b1269cdf6d3bd723d5fcaf6e50148f65ed54",
+      "bytes": 10185
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/attempt-3/receipt.json",
+      "absolute": true,
+      "sha256": "f4c003f4e5cc17daf8cee7942633392fa80a99facef2b2d0382567a3ddc36571",
+      "bytes": 30884
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/attempt-3/vitest.json",
+      "absolute": true,
+      "sha256": "3d91e42d9507f4c7189afdaf64a1d020a90dbc9b1c3f8b34504b512a12bc00da",
+      "bytes": 10180
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-1/receipt.json",
+      "absolute": true,
+      "sha256": "a8797824db67fa812e262faf2435b82c39953918c7d686e9865e8bcc85c2294c",
+      "bytes": 79336
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-1/vitest.json",
+      "absolute": true,
+      "sha256": "dbb9643ff6fa58110c53a0ad2974face684ee34f47cb76934196392bf126ddc5",
+      "bytes": 58390
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-2/receipt.json",
+      "absolute": true,
+      "sha256": "e9dfff48932230fe674a7abf6668e597e07e8ff3a5e49a7a06c4390625030196",
+      "bytes": 115089
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-2/vitest.json",
+      "absolute": true,
+      "sha256": "465c74f17c2906aef04397de28e43ed57b0f75081755d96acefba516e983d129",
+      "bytes": 60092
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-3/receipt.json",
+      "absolute": true,
+      "sha256": "b62733556694188d8c10366589e9e5530704cb1be274a9e4c4c48ca81f84d9fe",
+      "bytes": 109686
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-3/vitest.json",
+      "absolute": true,
+      "sha256": "25e324fb880e4e48ed43e103b273a1ee0ab56e4c4cab29efb09fffb8f957c926",
+      "bytes": 67623
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-4/receipt.json",
+      "absolute": true,
+      "sha256": "5b2610c07943777a9c2dc1283ad2cb37629bfe50bf6e8398dddd9587020a3bda",
+      "bytes": 79788
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-4/vitest.json",
+      "absolute": true,
+      "sha256": "294b0f88d6849702dcd661046cd45219bcfce700d075548d5a9c121f9a56d31b",
+      "bytes": 71672
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-5/receipt.json",
+      "absolute": true,
+      "sha256": "6ab238f1f94f533be58f3a4d5022f8075916a6fb9d977842762902c48e5f65fb",
+      "bytes": 87415
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-5/vitest.json",
+      "absolute": true,
+      "sha256": "f665eaeecdf232f33354dcf8e6c81d0a1b2b650e1856244c2b1831a766312c65",
+      "bytes": 70467
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-6/receipt.json",
+      "absolute": true,
+      "sha256": "04501bbc9479b2836a0c6d5cd1a1776505a3a1fc7ae38f2187ddfd814aae0cec",
+      "bytes": 102313
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/attempt-6/vitest.json",
+      "absolute": true,
+      "sha256": "b4a251331aaa2ce73f331e6abd11beabdb20b5287136ff6f683776580854ebb0",
+      "bytes": 70933
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/integration/summary.json",
+      "absolute": true,
+      "sha256": "fcd529ac288db5c1f33e862460ea580907a1bd60e3ad963ee659d3419bf81752",
+      "bytes": 3064
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-1/bundle-report.json",
+      "absolute": true,
+      "sha256": "4334063eb73cc750c00f3370164ec1a6ea29850c442924dc696654a7113b409c",
+      "bytes": 2794
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-1/config-report.json",
+      "absolute": true,
+      "sha256": "fb66af687396f4c99aabd9edba4e374b4e7c572adc7c5e783a51a067246bd23e",
+      "bytes": 2838
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-1/receipt.json",
+      "absolute": true,
+      "sha256": "66fdadbdc44f9b4df32945caeaa1c5e202e976b7759b2dc3d31f0ca55a3731ce",
+      "bytes": 61017
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-2/bundle-report.json",
+      "absolute": true,
+      "sha256": "4334063eb73cc750c00f3370164ec1a6ea29850c442924dc696654a7113b409c",
+      "bytes": 2794
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-2/config-report.json",
+      "absolute": true,
+      "sha256": "007625fe65e4b3fdf9689d967646f0d73f4f6378d5d1ceae6a923c502f3e5d2f",
+      "bytes": 2832
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-2/receipt.json",
+      "absolute": true,
+      "sha256": "9a5298cf853921fa4d38d170c742e6f206a9c17cd831bf4eb9086a3fefcab1be",
+      "bytes": 63619
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-3/bundle-report.json",
+      "absolute": true,
+      "sha256": "b89713209e1b8af5045a5e04ed3d15fa92a9edce088823dce3b90b542f0d118a",
+      "bytes": 8699
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-3/config-report.json",
+      "absolute": true,
+      "sha256": "da4d2464f74b231167e3cac7d5c7ac47df05699815d6d9c067a37804b43fdfbd",
+      "bytes": 2831
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/attempt-3/receipt.json",
+      "absolute": true,
+      "sha256": "224cfb0568682115220e4bdb1a54753f0ee654b26d71b3c2a684dc62fbd71f31",
+      "bytes": 68289
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/history/fff1e928-status.json",
+      "absolute": true,
+      "sha256": "4d91349af64dac524a77fec806683b17b6b398b254467b9fe57fafef4ddb853e",
+      "bytes": 770
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/prelaunch-wrapper-failure.json",
+      "absolute": true,
+      "sha256": "776c2cf9e57a4a2a6b17c7db6175dd21aa37f48355caaacf8e3b62dc337ffba7",
+      "bytes": 345
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/metro/summary.json",
+      "absolute": true,
+      "sha256": "82f2242c234ba64d0aaf2179d3e4518ca32e4cc07773c66b2b27de89c718db11",
+      "bytes": 1876
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/results/summary.json",
+      "absolute": true,
+      "sha256": "c9ef7b787f7727408d2fb68c82bf9f30f92bc03d40411a9bdefd28f5f9305999",
+      "bytes": 1260
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/transport.test.ts",
+      "absolute": true,
+      "sha256": "ee8038b266de432295ff102cd7090fce2097e947a3e8cd58334d685e5a86d17b",
+      "bytes": 1013
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/transport.ts",
+      "absolute": true,
+      "sha256": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35",
+      "bytes": 4225
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/tsconfig.integration.json",
+      "absolute": true,
+      "sha256": "c09fb7fb33f60777786717fcc7cad9e8fc410f9eab37c13f1b07defca7405f22",
+      "bytes": 1231
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/tsconfig.json",
+      "absolute": true,
+      "sha256": "1d6295f83e5250b17a89ad80a947727a5851e1d934215b71297291c646e7bad8",
+      "bytes": 551
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/native-auxiliary-adapter/tsconfig.web.json",
+      "absolute": true,
+      "sha256": "466848c4961afe820214935c512a5bf7edb1faabe94d51a8cf50855109d323b7",
+      "bytes": 531
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/experiments/visual-features/continuous-tracker.d.ts",
       "absolute": true,
       "sha256": "3853bed6139358753384048134b9f462598da6a395514fa5170b51dbd5af1d5e",
@@ -5539,5 +6025,7 @@
     }
   ],
   "dependencyScope": "package-lock and entry/version pins; installed node_modules transitive contents not independently attested",
-  "command": "Node --max-old-space-size=640 Vitest4 run isolated config, one fork/maxWorkers1, actual panel/capture/controller plus unchanged related native/archive controls"
+  "command": "Node --max-old-space-size=640 Vitest4 run isolated config, one fork/maxWorkers1, actual panel/capture/controller plus unchanged related native/archive controls",
+  "cachePerFileBytes": 16777216,
+  "totalCacheBytes": 67108864
 }

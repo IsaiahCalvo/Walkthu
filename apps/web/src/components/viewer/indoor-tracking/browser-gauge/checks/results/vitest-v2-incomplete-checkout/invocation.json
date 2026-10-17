@@ -1,0 +1,8 @@
+{
+  "toolSession": 92786,
+  "terminalChunk": "9ce67e",
+  "toolExit": 1,
+  "bashRealSeconds": 14.28,
+  "actualResult": "47tests passed,5 suites could not import because sparse checkout omitted native auxiliary adapter and native witness-v2 modules. No application assertion failure. Actual panel suite did not execute. Source held/OOM0/known owned group empty.",
+  "fix": "Materialize exact same-base tracked dependency directories; add their actual source bodies to guard before retry. No module mocks or app changes."
+}

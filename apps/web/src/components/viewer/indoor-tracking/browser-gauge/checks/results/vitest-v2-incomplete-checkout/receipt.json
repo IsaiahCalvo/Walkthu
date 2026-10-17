@@ -1,0 +1,82 @@
+{
+  "schema": "browser-gauge-authored-vitest-controls-v1",
+  "planSha256": "6152f16f3cc10e2430ac2225be58b2f624a72d75be8a7f1f4cf9091447523747",
+  "sourcePreHeld": true,
+  "outerPythonPid": 26768,
+  "outerPythonStartTicks": 396541,
+  "ownRssBoundBytes": 1073741824,
+  "otherReservationBytes": 3221225472,
+  "memoryCurrentBeforeBytes": 7915925504,
+  "outputBoundBytes": 262144,
+  "maximumSampleGapSeconds": 0.1476391070000318,
+  "peakObservedCombinedRssBytes": 561713152,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "reason": null,
+  "nodePid": 26769,
+  "nodeStartTicks": 396561,
+  "nodeExitCode": 1,
+  "sourcePostHeld": true,
+  "knownEpochs": [
+    {
+      "pid": 26769,
+      "startTicks": 396561
+    },
+    {
+      "pid": 26790,
+      "startTicks": 396641
+    },
+    {
+      "pid": 26798,
+      "startTicks": 396814
+    },
+    {
+      "pid": 26813,
+      "startTicks": 397120
+    },
+    {
+      "pid": 26845,
+      "startTicks": 397301
+    },
+    {
+      "pid": 26859,
+      "startTicks": 397351
+    },
+    {
+      "pid": 26893,
+      "startTicks": 397505
+    },
+    {
+      "pid": 26982,
+      "startTicks": 397540
+    },
+    {
+      "pid": 26994,
+      "startTicks": 397725
+    },
+    {
+      "pid": 27001,
+      "startTicks": 397781
+    }
+  ],
+  "knownEpochsRemaining": [],
+  "remainingGroup": [],
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "elapsedSeconds": 14.221535258999666,
+  "tapSha256": "3b1d7509079c8fb841407c0d5a2116244dbbcbcc902c6eed1129d00ba2f86bf2",
+  "tapBytes": 5728,
+  "success": false
+}

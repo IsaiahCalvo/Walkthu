@@ -1,0 +1,6 @@
+
+ RUN  v4.1.10 /tmp/walkthu-viewer-browser-gauge/apps/web
+
+ ❯ src/components/viewer/indoor-tracking/native-provider.test.ts (0 test)
+ ❯ src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx (0 test)
+ ❯ src/components/viewer/indoor-tracking/native-provider-panel.test.tsx (0 test)
