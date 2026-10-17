@@ -1,0 +1,221 @@
+{
+  "error": null,
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7849787392,
+    "memory_current": 7850508288,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4204007424,
+    "workspace_free": 547704832
+  },
+  "group_absence": {
+    "23816": true
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7847313408,
+    "memory_current": 7848628224,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4204019712,
+    "workspace_free": 547704832
+  },
+  "known": [
+    {
+      "pgid": 23816,
+      "pid": 23816,
+      "ppid": 23815,
+      "rss": 0,
+      "start": "363857"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 3221225472,
+    "output_cap_bytes": 4194304,
+    "own_forecast_bytes": 536870912,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 45,
+    "work_seconds": 35,
+    "workspace_reserve_bytes": 268435456
+  },
+  "max_sample_gap_s": 0.24561245699987921,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c",
+  "outer_chain": [
+    {
+      "pgid": 23814,
+      "pid": 23814,
+      "ppid": 23813,
+      "rss": 655360,
+      "start": "363813"
+    },
+    {
+      "pgid": 23813,
+      "pid": 23813,
+      "ppid": 23810,
+      "rss": 1703936,
+      "start": "363813"
+    },
+    {
+      "pgid": 23810,
+      "pid": 23810,
+      "ppid": 462,
+      "rss": 11272192,
+      "start": "363802"
+    }
+  ],
+  "owned_peak_rss": 106504192,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/controls.mjs",
+        "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/plan-controls.json",
+        "3fdebf14b51ae98464469a31c2883a00a42e6410e8330c3932eb9a654e417c39",
+        "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c"
+      ],
+      "elapsed_s": 0.4628058529997361,
+      "exit": 0
+    }
+  ],
+  "plan_sha256": "3fdebf14b51ae98464469a31c2883a00a42e6410e8330c3932eb9a654e417c39",
+  "remaining_owned": [],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7849787392,
+      "memory_current": 7851290624,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 49070080,
+      "since_entry_s": 0.3618438030002835,
+      "tmp_free": 4204015616,
+      "workspace_free": 547704832
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7849787392,
+      "memory_current": 7880220672,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 106504192,
+      "since_entry_s": 0.5732205240001349,
+      "tmp_free": 4204011520,
+      "workspace_free": 547704832
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7849787392,
+      "memory_current": 7850389504,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 25563136,
+      "since_entry_s": 0.8188329810000141,
+      "tmp_free": 4204007424,
+      "workspace_free": 547704832
+    }
+  ],
+  "schema": "walkthu-basalt-ordinal-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 23814,
+    "pid": 23815,
+    "ppid": 23814,
+    "rss": 11665408,
+    "start": "363813"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": true,
+  "source_runtime_s": 1.5067416640004012,
+  "status": "passed",
+  "summary": {
+    "actualModuleExecuted": true,
+    "geometryExecuted": false,
+    "policy": {
+      "correspondences": "original-normalized-patch-SE2-forward-backward",
+      "geometryFeatureCap": 80,
+      "metricScale": null,
+      "minCohortRetention": null,
+      "moduleSha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "nativeAcquisitionQualified": false,
+      "nativeNumericalParity": "failed-original-criteria",
+      "newDetections": "held-until-next-successful-flow",
+      "overflow": "unavailable-no-truncation",
+      "perTrackErrorReported": false,
+      "protocol": "walkthu-basalt-se2-to-ordinal/v1",
+      "repeatedPixels": "terminal-unknown-no-freshness-authority"
+    },
+    "publicPixelsRead": false,
+    "results": [
+      {
+        "name": "full raw object identity; ID0 and affines survive; only genuine next-flow observations",
+        "status": "passed"
+      },
+      {
+        "name": "retired raw ID cannot resurrect",
+        "status": "passed"
+      },
+      {
+        "name": "late low mint is rejected",
+        "status": "passed"
+      },
+      {
+        "name": "duplicate/nonfinite affines fail terminally",
+        "status": "passed"
+      },
+      {
+        "name": "no truncation above geometry80 cap",
+        "status": "passed"
+      },
+      {
+        "name": "repeated pixel detection does not enter actual frontend",
+        "status": "passed"
+      },
+      {
+        "name": "raw source ns/ordinal/gap reset rejected without pretending native clock",
+        "status": "passed"
+      },
+      {
+        "count": 36,
+        "measurement": "translation-and-exposure-continued"
+      },
+      {
+        "name": "real original module translation + exposure change retains24",
+        "status": "passed"
+      },
+      {
+        "count": 35,
+        "measurement": "one-degree-rotation-continued"
+      },
+      {
+        "name": "real original module in-plane rotation retains24",
+        "status": "passed"
+      },
+      {
+        "name": "real all-black raster has no detections/pose authority",
+        "status": "passed"
+      }
+    ],
+    "schema": "walkthu-basalt-SE2-controls/v1",
+    "status": "passed",
+    "tests": 10
+  }
+}

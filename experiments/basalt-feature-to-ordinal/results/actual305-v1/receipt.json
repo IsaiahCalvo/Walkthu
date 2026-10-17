@@ -1,0 +1,1572 @@
+{
+  "error": null,
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7922307072,
+    "memory_current": 7923777536,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4155080704,
+    "workspace_free": 545431552
+  },
+  "group_absence": {
+    "24096": true
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7899475968,
+    "memory_current": 7900835840,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4176179200,
+    "workspace_free": 545488896
+  },
+  "known": [
+    {
+      "pgid": 24096,
+      "pid": 24096,
+      "ppid": 24095,
+      "rss": 0,
+      "start": "366443"
+    },
+    {
+      "pgid": 24096,
+      "pid": 24103,
+      "ppid": 24096,
+      "rss": 51281920,
+      "start": "366466"
+    },
+    {
+      "pgid": 24096,
+      "pid": 24134,
+      "ppid": 24096,
+      "rss": 0,
+      "start": "367467"
+    },
+    {
+      "pgid": 24096,
+      "pid": 24135,
+      "ppid": 24096,
+      "rss": 43253760,
+      "start": "367796"
+    },
+    {
+      "pgid": 24096,
+      "pid": 24136,
+      "ppid": 24096,
+      "rss": 36757504,
+      "start": "367838"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 3221225472,
+    "output_cap_bytes": 33554432,
+    "own_forecast_bytes": 1073741824,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 180,
+    "work_seconds": 160,
+    "workspace_reserve_bytes": 268435456
+  },
+  "max_sample_gap_s": 0.4678926130000036,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-basalt-ordinal-9a82ee67-42c8-4a64-8e9c-aff35595f07f",
+  "outer_chain": [
+    {
+      "pgid": 24094,
+      "pid": 24094,
+      "ppid": 24093,
+      "rss": 655360,
+      "start": "366357"
+    },
+    {
+      "pgid": 24093,
+      "pid": 24093,
+      "ppid": 24090,
+      "rss": 1703936,
+      "start": "366357"
+    },
+    {
+      "pgid": 24090,
+      "pid": 24090,
+      "ppid": 462,
+      "rss": 11628544,
+      "start": "366349"
+    }
+  ],
+  "owned_peak_rss": 253345792,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/driver.mjs",
+        "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/plan-replay.json",
+        "c730a463500a3e709dfaf41529cce23d058f210c5c876c798fbf3595e54dae7b",
+        "/tmp/indoor-basalt-ordinal-9a82ee67-42c8-4a64-8e9c-aff35595f07f"
+      ],
+      "elapsed_s": 14.345722827999907,
+      "exit": 0
+    }
+  ],
+  "plan_sha256": "c730a463500a3e709dfaf41529cce23d058f210c5c876c798fbf3595e54dae7b",
+  "remaining_owned": [],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7901011968,
+      "memory_current": 7902400512,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 42225664,
+      "since_entry_s": 0.7862679899999421,
+      "tmp_free": 4176175104,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7930077184,
+      "memory_current": 7931420672,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 106713088,
+      "since_entry_s": 0.9942319869996936,
+      "tmp_free": 4176175104,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7943536640,
+      "memory_current": 7944884224,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 129683456,
+      "since_entry_s": 1.2054736229997616,
+      "tmp_free": 4176171008,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7960498176,
+      "memory_current": 7961767936,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 164564992,
+      "since_entry_s": 1.4161353589997816,
+      "tmp_free": 4176158720,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7979077632,
+      "memory_current": 7980331008,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 183046144,
+      "since_entry_s": 1.6331191649996981,
+      "tmp_free": 4176101376,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7968493568,
+      "memory_current": 7969677312,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 192663552,
+      "since_entry_s": 1.9032294939997882,
+      "tmp_free": 4176035840,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7968927744,
+      "memory_current": 7969972224,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 193056768,
+      "since_entry_s": 2.309121244999915,
+      "tmp_free": 4176023552,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7958630400,
+      "memory_current": 7959908352,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 197382144,
+      "since_entry_s": 2.7770138579999184,
+      "tmp_free": 4175990784,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7962664960,
+      "memory_current": 7964037120,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 201183232,
+      "since_entry_s": 3.0798322789996746,
+      "tmp_free": 4175892480,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7962972160,
+      "memory_current": 7964213248,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 201445376,
+      "since_entry_s": 3.295426622999912,
+      "tmp_free": 4175777792,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7963287552,
+      "memory_current": 7964389376,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 201707520,
+      "since_entry_s": 3.515620112999841,
+      "tmp_free": 4175679488,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7962902528,
+      "memory_current": 7964049408,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 202756096,
+      "since_entry_s": 3.730359371999839,
+      "tmp_free": 4175605760,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7976964096,
+      "memory_current": 7977738240,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 202887168,
+      "since_entry_s": 4.0552581919996555,
+      "tmp_free": 4175556608,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7996960768,
+      "memory_current": 7997870080,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 203018240,
+      "since_entry_s": 4.284454179000022,
+      "tmp_free": 4175482880,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8026087424,
+      "memory_current": 8027222016,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 203149312,
+      "since_entry_s": 4.505140772999766,
+      "tmp_free": 4175429632,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8053186560,
+      "memory_current": 8054321152,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 203411456,
+      "since_entry_s": 4.756350571999974,
+      "tmp_free": 4175220736,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7993438208,
+      "memory_current": 7994290176,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 205770752,
+      "since_entry_s": 4.968111263999617,
+      "tmp_free": 4174921728,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7999578112,
+      "memory_current": 8000950272,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 210620416,
+      "since_entry_s": 5.185030837999875,
+      "tmp_free": 4174528512,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7991635968,
+      "memory_current": 7992705024,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212586496,
+      "since_entry_s": 5.407257899999877,
+      "tmp_free": 4174000128,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7991431168,
+      "memory_current": 7992516608,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212717568,
+      "since_entry_s": 5.61863345599977,
+      "tmp_free": 4173606912,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7993843712,
+      "memory_current": 7994818560,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212848640,
+      "since_entry_s": 5.842677760999777,
+      "tmp_free": 4173086720,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7991296000,
+      "memory_current": 7992152064,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213110784,
+      "since_entry_s": 6.100585833999958,
+      "tmp_free": 4172693504,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7991201792,
+      "memory_current": 7992188928,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213110784,
+      "since_entry_s": 6.311179417999938,
+      "tmp_free": 4172480512,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7992127488,
+      "memory_current": 7993098240,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212865024,
+      "since_entry_s": 6.5217782569998235,
+      "tmp_free": 4172115968,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7993737216,
+      "memory_current": 7994601472,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212865024,
+      "since_entry_s": 6.734426420999625,
+      "tmp_free": 4171452416,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7994908672,
+      "memory_current": 7995932672,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212865024,
+      "since_entry_s": 6.965060531999825,
+      "tmp_free": 4171276288,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7991099392,
+      "memory_current": 7992016896,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212865024,
+      "since_entry_s": 7.212839827999687,
+      "tmp_free": 4171169792,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7991910400,
+      "memory_current": 7992963072,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 212996096,
+      "since_entry_s": 7.422975368999687,
+      "tmp_free": 4170969088,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7993016320,
+      "memory_current": 7993966592,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213127168,
+      "since_entry_s": 7.639895463999892,
+      "tmp_free": 4170825728,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7994646528,
+      "memory_current": 7995490304,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213782528,
+      "since_entry_s": 7.848037537999971,
+      "tmp_free": 4170682368,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7996588032,
+      "memory_current": 7997530112,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214175744,
+      "since_entry_s": 8.069465799999762,
+      "tmp_free": 4170235904,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7997190144,
+      "memory_current": 7998140416,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214306816,
+      "since_entry_s": 8.280911989999822,
+      "tmp_free": 4170117120,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7997489152,
+      "memory_current": 7998234624,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214306816,
+      "since_entry_s": 8.49561409099988,
+      "tmp_free": 4169904128,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7997857792,
+      "memory_current": 7998984192,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214306816,
+      "since_entry_s": 8.719837813999675,
+      "tmp_free": 4169793536,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7998406656,
+      "memory_current": 7999410176,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214306816,
+      "since_entry_s": 8.92811772899995,
+      "tmp_free": 4169711616,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7998754816,
+      "memory_current": 7999635456,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214306816,
+      "since_entry_s": 9.140744379999887,
+      "tmp_free": 4169588736,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7999500288,
+      "memory_current": 8000589824,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214700032,
+      "since_entry_s": 9.352663978999772,
+      "tmp_free": 4169490432,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8003571712,
+      "memory_current": 8004571136,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214831104,
+      "since_entry_s": 9.568227279999974,
+      "tmp_free": 4168957952,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8034025472,
+      "memory_current": 8034926592,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 229511168,
+      "since_entry_s": 9.782119476999924,
+      "tmp_free": 4168740864,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8038211584,
+      "memory_current": 8039018496,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232525824,
+      "since_entry_s": 9.994267761999708,
+      "tmp_free": 4168351744,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8039104512,
+      "memory_current": 8039952384,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232525824,
+      "since_entry_s": 10.213605674999599,
+      "tmp_free": 4168024064,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8039624704,
+      "memory_current": 8040525824,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232394752,
+      "since_entry_s": 10.422441959000025,
+      "tmp_free": 4167282688,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8041320448,
+      "memory_current": 8042237952,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232394752,
+      "since_entry_s": 10.637966175999736,
+      "tmp_free": 4166189056,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8041852928,
+      "memory_current": 8042909696,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232525824,
+      "since_entry_s": 10.846558547999848,
+      "tmp_free": 4165939200,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8008884224,
+      "memory_current": 8009863168,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 174039040,
+      "since_entry_s": 11.057756615000017,
+      "tmp_free": 4165808128,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8032038912,
+      "memory_current": 8033021952,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 217735168,
+      "since_entry_s": 11.266681816999608,
+      "tmp_free": 4164976640,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8043212800,
+      "memory_current": 8044425216,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 229965824,
+      "since_entry_s": 11.475061894999726,
+      "tmp_free": 4164067328,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8045445120,
+      "memory_current": 8046501888,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 231325696,
+      "since_entry_s": 11.699617600999773,
+      "tmp_free": 4163338240,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8049270784,
+      "memory_current": 8050372608,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 234340352,
+      "since_entry_s": 11.926570533999893,
+      "tmp_free": 4162539520,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8054128640,
+      "memory_current": 8055291904,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 237879296,
+      "since_entry_s": 12.135791173999678,
+      "tmp_free": 4162154496,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8061853696,
+      "memory_current": 8063078400,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 246923264,
+      "since_entry_s": 12.36160743399978,
+      "tmp_free": 4161708032,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8068718592,
+      "memory_current": 8069566464,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253214720,
+      "since_entry_s": 12.5713912049996,
+      "tmp_free": 4161232896,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8073101312,
+      "memory_current": 8073957376,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253214720,
+      "since_entry_s": 12.78280912199989,
+      "tmp_free": 4161073152,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8063967232,
+      "memory_current": 8064765952,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253214720,
+      "since_entry_s": 13.00960288899978,
+      "tmp_free": 4160528384,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8066846720,
+      "memory_current": 8067837952,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253214720,
+      "since_entry_s": 13.218315977999737,
+      "tmp_free": 4159614976,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8063934464,
+      "memory_current": 8065179648,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253083648,
+      "since_entry_s": 13.424512199999754,
+      "tmp_free": 4158541824,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8064327680,
+      "memory_current": 8065056768,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253345792,
+      "since_entry_s": 13.632142915999793,
+      "tmp_free": 4158234624,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8065036288,
+      "memory_current": 8065994752,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253345792,
+      "since_entry_s": 13.846758019999925,
+      "tmp_free": 4157620224,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8065650688,
+      "memory_current": 8066777088,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 253345792,
+      "since_entry_s": 14.058422456999779,
+      "tmp_free": 4157026304,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8039161856,
+      "memory_current": 8040267776,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 198520832,
+      "since_entry_s": 14.272342579999986,
+      "tmp_free": 4156755968,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8058191872,
+      "memory_current": 8059346944,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 241905664,
+      "since_entry_s": 14.48547190699992,
+      "tmp_free": 4156686336,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8043634688,
+      "memory_current": 8044920832,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 202715136,
+      "since_entry_s": 14.69568972099978,
+      "tmp_free": 4156624896,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 8059789312,
+      "memory_current": 8060706816,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 238530560,
+      "since_entry_s": 14.905246846999944,
+      "tmp_free": 4156440576,
+      "workspace_free": 545488896
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7918292992,
+      "memory_current": 7919120384,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 26365952,
+      "since_entry_s": 15.120213896999758,
+      "tmp_free": 4156145664,
+      "workspace_free": 545488896
+    }
+  ],
+  "schema": "walkthu-basalt-ordinal-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 24094,
+    "pid": 24095,
+    "ppid": 24094,
+    "rss": 12300288,
+    "start": "366358"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": true,
+  "source_runtime_s": 17.00886974499963,
+  "status": "passed",
+  "summary": {
+    "GTRead": false,
+    "cases": [
+      {
+        "case": "nominal",
+        "counters": {
+          "acceptedRequests": 134,
+          "actualPnPCalls": 2,
+          "insertedLandmarks": 0,
+          "landmarks": 24,
+          "pendingLandmarks": 0,
+          "phase": "lost",
+          "prunedAbsentLandmarks": 0,
+          "reason": "pnp-insufficient-map-matches",
+          "receivedCalls": 201,
+          "successfulPnPFrames": 1
+        },
+        "firstPose": 132,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "lost": 68,
+          "provisional-seed": 1,
+          "tracking": 1,
+          "waiting": 131
+        },
+        "poses": 1,
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "rawNsParity": 201,
+        "reasons": {
+          "conditional-streaming-camera-map": 1,
+          "essential-support-insufficient": 5,
+          "homography-dominant": 43,
+          "owned-seed-awaiting-new-current-PnP": 1,
+          "pnp-insufficient-map-matches": 68,
+          "rotation-explains-motion": 75,
+          "waiting-for-common-chronological-anchor": 1,
+          "waiting-for-current-features": 7
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": {
+              "continued": 0,
+              "newDetections": 26,
+              "rawCurrent": 26,
+              "rawPrevious": 0
+            },
+            "features": 0,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "raw-detections-awaiting-next-flow",
+            "state": "seeded"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 22,
+              "newDetections": 4,
+              "rawCurrent": 26,
+              "rawPrevious": 26
+            },
+            "features": 22,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 22,
+              "newDetections": 5,
+              "rawCurrent": 27,
+              "rawPrevious": 26
+            },
+            "features": 22,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 41,
+              "newDetections": 10,
+              "rawCurrent": 51,
+              "rawPrevious": 44
+            },
+            "features": 41,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 158,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 46,
+              "newDetections": 6,
+              "rawCurrent": 52,
+              "rawPrevious": 51
+            },
+            "features": 46,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 159,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 57,
+              "newDetections": 6,
+              "rawCurrent": 63,
+              "rawPrevious": 71
+            },
+            "features": 57,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 171,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 60,
+              "newDetections": 4,
+              "rawCurrent": 64,
+              "rawPrevious": 63
+            },
+            "features": 60,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 172,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 54,
+              "newDetections": 8,
+              "rawCurrent": 62,
+              "rawPrevious": 64
+            },
+            "features": 54,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 173,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 56,
+              "newDetections": 8,
+              "rawCurrent": 64,
+              "rawPrevious": 62
+            },
+            "features": 56,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 174,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 54,
+              "newDetections": 4,
+              "rawCurrent": 58,
+              "rawPrevious": 64
+            },
+            "features": 54,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 175,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 54,
+              "newDetections": 3,
+              "rawCurrent": 57,
+              "rawPrevious": 58
+            },
+            "features": 54,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 176,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 40,
+              "newDetections": 8,
+              "rawCurrent": 48,
+              "rawPrevious": 47
+            },
+            "features": 40,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 191,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 40,
+              "newDetections": 9,
+              "rawCurrent": 49,
+              "rawPrevious": 48
+            },
+            "features": 40,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 192,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 45,
+              "newDetections": 12,
+              "rawCurrent": 57,
+              "rawPrevious": 55
+            },
+            "features": 45,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 196,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 47,
+              "newDetections": 6,
+              "rawCurrent": 53,
+              "rawPrevious": 57
+            },
+            "features": 47,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 197,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 45,
+              "newDetections": 13,
+              "rawCurrent": 58,
+              "rawPrevious": 53
+            },
+            "features": 45,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 198,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 44,
+              "newDetections": 14,
+              "rawCurrent": 58,
+              "rawPrevious": 58
+            },
+            "features": 44,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 199,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 46,
+              "newDetections": 12,
+              "rawCurrent": 58,
+              "rawPrevious": 58
+            },
+            "features": 46,
+            "geometryReason": "pnp-insufficient-map-matches",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 200,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          }
+        ],
+        "sourceInputParity": 201,
+        "states": {
+          "observed": 200,
+          "seeded": 1
+        },
+        "transactions": 201
+      },
+      {
+        "case": "prefix",
+        "counters": {
+          "acceptedRequests": 101,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "rotation-explains-motion",
+          "receivedCalls": 101,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 101,
+        "phases": {
+          "waiting": 101
+        },
+        "poses": 0,
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "rawNsParity": 101,
+        "reasons": {
+          "homography-dominant": 29,
+          "rotation-explains-motion": 64,
+          "waiting-for-common-chronological-anchor": 1,
+          "waiting-for-current-features": 7
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": {
+              "continued": 0,
+              "newDetections": 26,
+              "rawCurrent": 26,
+              "rawPrevious": 0
+            },
+            "features": 0,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "raw-detections-awaiting-next-flow",
+            "state": "seeded"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 22,
+              "newDetections": 4,
+              "rawCurrent": 26,
+              "rawPrevious": 26
+            },
+            "features": 22,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          },
+          {
+            "checks": null,
+            "counts": {
+              "continued": 22,
+              "newDetections": 5,
+              "rawCurrent": 27,
+              "rawPrevious": 26
+            },
+            "features": 22,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "original-SE2-continued-correspondences",
+            "state": "observed"
+          }
+        ],
+        "sourceInputParity": 101,
+        "states": {
+          "observed": 100,
+          "seeded": 1
+        },
+        "transactions": 101
+      },
+      {
+        "case": "empty",
+        "counters": {
+          "acceptedRequests": 1,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 1,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 1
+        },
+        "poses": 0,
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "rawNsParity": 1,
+        "reasons": {
+          "waiting-for-current-features": 1
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": {
+              "continued": 0,
+              "newDetections": 0,
+              "rawCurrent": 0,
+              "rawPrevious": 0
+            },
+            "features": 0,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "no-raw-detections",
+            "state": "unknown"
+          }
+        ],
+        "sourceInputParity": 1,
+        "states": {
+          "unknown": 1
+        },
+        "transactions": 1
+      },
+      {
+        "case": "frozen",
+        "counters": {
+          "acceptedRequests": 2,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 2,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 2
+        },
+        "poses": 0,
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "rawNsParity": 2,
+        "reasons": {
+          "waiting-for-current-features": 2
+        },
+        "selected": [
+          {
+            "checks": null,
+            "counts": {
+              "continued": 0,
+              "newDetections": 26,
+              "rawCurrent": 26,
+              "rawPrevious": 0
+            },
+            "features": 0,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "raw-detections-awaiting-next-flow",
+            "state": "seeded"
+          },
+          {
+            "checks": null,
+            "counts": null,
+            "features": 0,
+            "geometryReason": "waiting-for-current-features",
+            "mapCounts": null,
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "repeated-pixels-capture-freshness-unknown",
+            "state": "unknown"
+          }
+        ],
+        "sourceInputParity": 2,
+        "states": {
+          "seeded": 1,
+          "unknown": 1
+        },
+        "transactions": 2
+      }
+    ],
+    "frontendExecuted": true,
+    "geometryExecuted": true,
+    "geometryNumericalChanges": false,
+    "journalBytes": 5685968,
+    "nativeNumericalParity": "failed-original-criteria",
+    "nativeOrPhysicalQualified": false,
+    "publicImagesDecoded": true,
+    "schema": "walkthu-basalt-SE2-ordinal305/v1",
+    "status": "worker-complete-not-whole-proof",
+    "transactions": 305
+  }
+}

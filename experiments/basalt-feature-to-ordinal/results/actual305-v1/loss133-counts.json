@@ -1,0 +1,143 @@
+{
+  "seed": {
+    "anchorReadOrdinal": 96,
+    "currentReadOrdinal": 131,
+    "landmarks": 24
+  },
+  "selected": [
+    {
+      "readOrdinal": 130,
+      "frontendCounts": {
+        "rawCurrent": 40,
+        "continued": 36,
+        "newDetections": 4,
+        "rawPrevious": 40
+      },
+      "features": 36,
+      "phase": "waiting",
+      "reason": "essential-support-insufficient",
+      "counts": null,
+      "checks": null,
+      "mapMaintenance": null
+    },
+    {
+      "readOrdinal": 131,
+      "frontendCounts": {
+        "rawCurrent": 37,
+        "continued": 33,
+        "newDetections": 4,
+        "rawPrevious": 40
+      },
+      "features": 33,
+      "phase": "provisional-seed",
+      "reason": "owned-seed-awaiting-new-current-PnP",
+      "counts": null,
+      "checks": null,
+      "mapMaintenance": null
+    },
+    {
+      "readOrdinal": 132,
+      "frontendCounts": {
+        "rawCurrent": 36,
+        "continued": 33,
+        "newDetections": 3,
+        "rawPrevious": 37
+      },
+      "features": 33,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "counts": {
+        "currentFeatures": 33,
+        "mappedMatches": 24,
+        "unmappedFeatures": 9,
+        "prePoseLandmarkDenominator": 24
+      },
+      "checks": {
+        "matches": 24,
+        "allCohortScored": 24,
+        "worldShapeRatio": 0.02843312951776435,
+        "worldShapePreflight": {
+          "trace": 366.54685449077823,
+          "normalizedDeterminantFloor": 1.4210854715202004e-14,
+          "protocol": "walkthu-normalized-covariance-rank-preflight/v1",
+          "exactRankQualified": false,
+          "normalizedDeterminant": 0.0037923177368592237,
+          "abstain": false,
+          "reason": "requires-unchanged-SVD-shape-gate"
+        },
+        "fullImageSpread": {
+          "cells": 7,
+          "area": 0.4092516832342259
+        },
+        "projectiveSignHypothesesScored": 242,
+        "ransacTrials": 128,
+        "initialInliers": 24,
+        "refinement": {
+          "converged": true,
+          "iterations": 3,
+          "acceptedSteps": 3,
+          "cost": 0.9830042906838269
+        },
+        "inliers": 24,
+        "medianReprojectionPx": 0.143542466691561,
+        "inlierImageSpread": {
+          "cells": 7,
+          "area": 0.4092516832342259
+        },
+        "inlierWorldShapeRatio": 0.02843312951776435
+      },
+      "mapMaintenance": {
+        "inserted": 0,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 0,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 0,
+        "birthRejections": {},
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      }
+    },
+    {
+      "readOrdinal": 133,
+      "frontendCounts": {
+        "rawCurrent": 37,
+        "continued": 33,
+        "newDetections": 4,
+        "rawPrevious": 36
+      },
+      "features": 33,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "counts": {
+        "currentFeatures": 33,
+        "mappedMatches": 23,
+        "unmappedFeatures": 10,
+        "prePoseLandmarkDenominator": 24
+      },
+      "checks": {
+        "matches": 23,
+        "allCohortScored": 23
+      },
+      "mapMaintenance": null
+    },
+    {
+      "readOrdinal": 175,
+      "frontendCounts": {
+        "rawCurrent": 58,
+        "continued": 54,
+        "newDetections": 4,
+        "rawPrevious": 64
+      },
+      "features": 54,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "counts": null,
+      "checks": null,
+      "mapMaintenance": null
+    }
+  ],
+  "read133SpreadRankRefinementParallax": "unknown-count-rejected-before-these-checks",
+  "new_algorithm_result": "negative-one-pose-not-sustained",
+  "next_ablation": "existing-support12-on-exact-sealed-SE2-features-only-no-new-gates"
+}

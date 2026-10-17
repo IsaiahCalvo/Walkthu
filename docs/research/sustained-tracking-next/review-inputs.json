@@ -1,0 +1,128 @@
+{
+  "schema": "walkthu-sustained-tracking-source-review/v1",
+  "scope": "source and existing safe evidence review; no estimator or image execution in this review",
+  "reviewed_root_head": "c37f0f41b6e87803e468f0e1956559aa63d097f6",
+  "upstream_basalt_head": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+  "old_tmp_module_lookup": "missing; existing APK asset independently rehashed instead",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-frontend-pipeline.md",
+      "bytes": 19943,
+      "sha256": "c225332f75ac64c239e236992f221c43705a1597af894fe59a6ec614c75d63d2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-profile.md",
+      "bytes": 4963,
+      "sha256": "5b75867e132dfb02ea647a9dc731135a7b724a6b5d4306bc39d4bf6d10160460"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-original-native-raster-480.md",
+      "bytes": 4304,
+      "sha256": "d220b067dedf11dfbf842e8a40e8d4564fce195f60f6ae4707b658da0f7fc6d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-solver-health.md",
+      "bytes": 7550,
+      "sha256": "e8f0ae4e37b2050e07d33188242aaf2b167707e8135bae87acc99c70af3d14f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/basalt-generic-native-worker-actual.md",
+      "bytes": 4162,
+      "sha256": "bca7c5f8ed8b58d83de892ea967582a324c6cda61ccc6bfd7adf2be1e86d6518"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/host.js",
+      "bytes": 83482,
+      "sha256": "5ebe113e13d0ae996d49678ddb5d5644ba3caecb29d995dd8287ba73b46c5eb1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/results/diagnostic/source-compiler-audit.json",
+      "bytes": 2338,
+      "sha256": "592be5af483c90e5bb10c326b08d49d497e7a566817e0f20a0ee8ce4bd53565d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/worker-source-v3/results/public-first/summary.json",
+      "bytes": 13140,
+      "sha256": "f031d37be59991af805722c68c9e591cc385b6c8849ccd0f9c231f7255aaf4ad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/worker/results/prebrowser/assets-manifest.json",
+      "bytes": 6593,
+      "sha256": "7922b89b94541ddc95e2d0e187a459297693fcae81398ddb1934faa258e644d3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-low-support/results/actual305-v1/completed-proof.json",
+      "bytes": 1310,
+      "sha256": "b1333097c0df0b57b38d891a13881beac3112c2680cb0e01283d75628cfcb9a6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-low-support/results/actual305-v1/selected-counts.json",
+      "bytes": 6731,
+      "sha256": "65ac02b4dadee1f4b117e19bc9d3fc7ed4a6b61626bcb18753b50dd0ff1ebe74"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-partial-replay/results/actual305-v2/map-loss-diagnosis.json",
+      "bytes": 5367,
+      "sha256": "785b8eacaf987686f6b1afeed400b6d3a52e6213e7f97e74dab28f6bfcc6f898"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-browser/THIRD-PARTY-NOTICES.md",
+      "bytes": 1539,
+      "sha256": "df3c8f013bdb03fd0c1518ad27b0841bb333191283c3a386eab80e1d1562afbf"
+    },
+    {
+      "path": "/tmp/indoor-sustained-source-review/nnls_covariance.rst",
+      "bytes": 14686,
+      "sha256": "911bd4b848466bb5756f3923dd30bc3e0c0b5fdf85ed2512cd01425620c84b44"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-packet-materialize-v1/assets/apk-assets/walkthu-generic-flow-assets/frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+      "bytes": 12950,
+      "sha256": "4dcea7e31e8e0bc8cb24e307b46345057caa924f574c81c91460ad6b3365ae5e"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/patch.h",
+      "bytes": 7121,
+      "sha256": "22c46bf3032acbd67eab9736e32bbc743dcd8a0b6e1daed3044937608ce0ebfa"
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+      "bytes": 12847,
+      "sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60"
+    }
+  ],
+  "primary_resources": [
+    {
+      "url": "https://raw.githubusercontent.com/ceres-solver/ceres-solver/2.2.0/docs/source/nnls_covariance.rst",
+      "access": "free primary source",
+      "relevance": "whitened Jacobian covariance, rank and gauge limits; no Ceres code linked/copied"
+    },
+    {
+      "url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+      "access": "cached primary source",
+      "relevance": "actual original SE2/normalized patch, forward/backward tracking and monotonic IDs"
+    }
+  ],
+  "next_executable_namespace": "experiments/basalt-feature-to-ordinal",
+  "non_findings": [
+    "No proof that read175 is unobservable",
+    "No quantified blur diagnosis",
+    "No native/WASI numerical parity pass",
+    "No metric/physical camera or clock qualification"
+  ]
+}

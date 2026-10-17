@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-basalt-SE2-controls/v1",
+  "status": "passed",
+  "tests": 10,
+  "results": [
+    {
+      "name": "full raw object identity; ID0 and affines survive; only genuine next-flow observations",
+      "status": "passed"
+    },
+    {
+      "name": "retired raw ID cannot resurrect",
+      "status": "passed"
+    },
+    {
+      "name": "late low mint is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "duplicate/nonfinite affines fail terminally",
+      "status": "passed"
+    },
+    {
+      "name": "no truncation above geometry80 cap",
+      "status": "passed"
+    },
+    {
+      "name": "repeated pixel detection does not enter actual frontend",
+      "status": "passed"
+    },
+    {
+      "name": "raw source ns/ordinal/gap reset rejected without pretending native clock",
+      "status": "passed"
+    },
+    {
+      "measurement": "translation-and-exposure-continued",
+      "count": 36
+    },
+    {
+      "name": "real original module translation + exposure change retains24",
+      "status": "passed"
+    },
+    {
+      "measurement": "one-degree-rotation-continued",
+      "count": 35
+    },
+    {
+      "name": "real original module in-plane rotation retains24",
+      "status": "passed"
+    },
+    {
+      "name": "real all-black raster has no detections/pose authority",
+      "status": "passed"
+    }
+  ],
+  "actualModuleExecuted": true,
+  "publicPixelsRead": false,
+  "geometryExecuted": false,
+  "policy": {
+    "protocol": "walkthu-basalt-se2-to-ordinal/v1",
+    "moduleSha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+    "nativeNumericalParity": "failed-original-criteria",
+    "nativeAcquisitionQualified": false,
+    "correspondences": "original-normalized-patch-SE2-forward-backward",
+    "newDetections": "held-until-next-successful-flow",
+    "geometryFeatureCap": 80,
+    "overflow": "unavailable-no-truncation",
+    "repeatedPixels": "terminal-unknown-no-freshness-authority",
+    "minCohortRetention": null,
+    "perTrackErrorReported": false,
+    "metricScale": null
+  }
+}
