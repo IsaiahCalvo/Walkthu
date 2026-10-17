@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-GNU-v2-runtime-safe-publication/v1",
+  "leaves": {
+    "inner-stdout.txt": {
+      "bytes": 208,
+      "sha256": "5687ad6b2aac41b52c2b9d167335701aba3202b8f52353761b4cb4d51a6ae46e"
+    },
+    "owner-receipt.json": {
+      "bytes": 21855,
+      "sha256": "db7243319102a583133a3ae285c993d9bba0aef5171bf31f574538c631a73b8c"
+    },
+    "worker.json": {
+      "bytes": 2364,
+      "sha256": "5086d70ad00debbad3ef35252f5721686a77993a4e32d4a297721db85608dfb1"
+    },
+    "tool-terminal.json": {
+      "bytes": 1724,
+      "sha256": "d35766a8733651d7aab08f692b918b272e3ede90c1d592fbf790b163406170de"
+    }
+  },
+  "protocol_diagnostic_or_raw_model_bodies_included": false
+}

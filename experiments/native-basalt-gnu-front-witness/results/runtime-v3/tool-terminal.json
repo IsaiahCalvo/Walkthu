@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-GNU-v2-runtime-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "tool_session": 19649,
+  "actual_bash_wall_s": 31.81,
+  "bash_user_s": 24.62,
+  "bash_sys_s": 7.31,
+  "outer_status": "passed",
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "outer_result": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 26.311077634018147,
+        "deadline_s_from_start": 41.24400978500489,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 25.412901728006545,
+        "deadline_s_from_start": 260.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 28.110734278016025,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v3/owner/receipt.json",
+      "sha256": "db7243319102a583133a3ae285c993d9bba0aef5171bf31f574538c631a73b8c"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 300
+  },
+  "plan_sha256": "c9cfae89f693c145921836f3fe1d883dfc66732da8a48c4183cca732a46c7543",
+  "source_commit": "a28e2fa5",
+  "native_runtime_is_source_ordered_not_paced": true,
+  "qualification_pending_independent601_witness_AND": true,
+  "GT_or_policy_executed": false
+}

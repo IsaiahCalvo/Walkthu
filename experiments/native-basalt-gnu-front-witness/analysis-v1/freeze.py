@@ -21,6 +21,8 @@ def main():
  if runtime['status']!='passed'or runtime['frames']!=601 or runtime['actual_consumer_exit']!=0 or not runtime['source_unchanged']or runtime['actual_consumer_pid']<=0:raise ValueError('actual-runtime-success-required')
  if outer['job_passed']is not True or outer['inner_receipt_verified']is not True or outer['job_exit']!=0 or outer['job_cleanup']['remaining']:raise ValueError('actual-owner-success-required')
  if tool['actual_tool_exit']!=0 or tool['outer_status']!='passed'or tool['final_owned']:raise ValueError('actual-tool-and-final-owned-required')
+ terminal=tool['outer_result']
+ if terminal['status']!='passed'or terminal['actual_inner_exit']!=0 or terminal['publisher_exit']!=0 or terminal['final_owned']or terminal['publication']['sha256']!=a.runtime_owner_sha256 or Path(terminal['publication']['receipt']).resolve()!=(RUNTIME/'owner/receipt.json').resolve()or not terminal['publication']['job_passed']or not terminal['publication']['inner_receipt_verified']:raise ValueError('runtime-tool-to-exact-outer-receipt-join')
  rp=json.loads((BASE/'runtime-v3/plan.json').read_bytes());old=json.loads((BASE/'adapter-controls/plan-v2.json').read_bytes());pins=dict(rp['pins'])
  for path,value in old['source_pins'].items():
   # Current CLI is a deliberate serialization-only extension after the13-pass;

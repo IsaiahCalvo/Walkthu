@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-GNU-v2-fixed601-runtime-worker/v1",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "actual_consumer_exit": 0,
+  "actual_consumer_pid": 448378,
+  "frames": 601,
+  "GTRead": false,
+  "policyExecuted": false,
+  "sourcePacedTimingQualified": false,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "derivation_metadata_schema_verified": "walkthu-native-public320-derivation/v1",
+  "input_files": 605,
+  "input_file_bytes": 47043907,
+  "input_preverified": true,
+  "input_pin_manifest_sha256": "1d94f6c5f6caecc0c45fb905f490c643d91e5530393fa400462e22070ddfdbbd",
+  "ELF": {
+    "bytes": 1959008,
+    "sha256": "9b0f02053494a56ed4d7e2b36854deaa76a2e3a37e21b58e954d3e6e5ceb6a01",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/consumer-cap-build-v2/walkthu_front_witness"
+  },
+  "input_case_sha256": "a653a7ecf00fc10411ae3a254d25dbcb4793b9bab9cc48980b5811c974920736",
+  "consumer_argv": [
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/consumer-cap-build-v2/walkthu_front_witness",
+    "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/case.json",
+    "a653a7ecf00fc10411ae3a254d25dbcb4793b9bab9cc48980b5811c974920736",
+    "/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v3/private-models"
+  ],
+  "consumer_execution": "actual-process-started",
+  "consumer_launch_monotonic_s": 185095.738937232,
+  "consumer_wait_returned": true,
+  "consumer_wait_observed_monotonic_s": 185113.703020789,
+  "consumer_observed_wall_s": 17.964083556988044,
+  "consumer_completion_within_declared_phase": true,
+  "actual_protocol_rows": 1207,
+  "actual_ABI_actions": {
+    "create": 1,
+    "creation": 1,
+    "submit": 601,
+    "pump": 601,
+    "close": 1
+  },
+  "protocol": {
+    "bytes": 42794132,
+    "sha256": "9c767196b594b0f854feac00e4f709ed9fce9140cb8ed7afa4f7a412a4d8e5d5",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v3/protocol.jsonl"
+  },
+  "diagnostics": {
+    "bytes": 2072,
+    "sha256": "c9b5b4c31f6c997a7ba40c6bb746f609f985bcf88046465d76b9ba3635c4050c",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v3/diagnostics.txt"
+  },
+  "input_postverified": true,
+  "qualification": "pending-independent-all601-witness-policy-proof-and-outer-terminal"
+}
