@@ -1,0 +1,147 @@
+{
+  "schema": "walkthu-safe-old-map-recovery905-counts/v1",
+  "execution_passed": true,
+  "availability_qualified": false,
+  "transactions": 905,
+  "all_inputs_and_pixels_exact": true,
+  "frontend_rerun": false,
+  "GT_used": false,
+  "cases": [
+    {
+      "case": "nominal",
+      "transactions": 601,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 213,
+      "phases": {
+        "original-tracking": 199,
+        "recovery-search": 402
+      },
+      "reasons": {
+        "waiting-for-current-features": 7,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 116,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "essential-support-insufficient": 3,
+        "rotation-disagreement": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 1,
+        "no-geometrically-supported-old-map-recovery": 401
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "recovery-search",
+        "reason": "no-geometrically-supported-old-map-recovery",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 1,
+        "archiveAssociations": 38,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "prefix",
+      "transactions": 301,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 94,
+      "phases": {
+        "original-tracking": 199,
+        "recovery-search": 102
+      },
+      "reasons": {
+        "waiting-for-current-features": 7,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 116,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "essential-support-insufficient": 3,
+        "rotation-disagreement": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 1,
+        "no-geometrically-supported-old-map-recovery": 101
+      },
+      "prefixEqual": 301,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "recovery-search",
+        "reason": "no-geometrically-supported-old-map-recovery",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 1,
+        "archiveAssociations": 38,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "empty",
+      "transactions": 1,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 0,
+      "phases": {
+        "original-tracking": 1
+      },
+      "reasons": {
+        "waiting-for-current-features": 1
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "original-tracking",
+        "reason": "waiting-for-current-features",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 0,
+        "archiveAssociations": 0,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "frozen",
+      "transactions": 2,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 0,
+      "phases": {
+        "original-tracking": 2
+      },
+      "reasons": {
+        "waiting-for-current-features": 2
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "original-tracking",
+        "reason": "waiting-for-current-features",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 0,
+        "archiveAssociations": 0,
+        "boundAssociations": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "files": [
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/driver.stderr",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/driver.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/driver.stdout",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/driver.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/empty.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/empty.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/empty.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/empty.recovery.jsonl",
+      "bytes": 6211,
+      "sha256": "3c7a0fe4663c87e793f58a6b790e3cf7542d2dbc0405e97786b46fed5eee8796",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/frozen.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/frozen.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/frozen.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/frozen.recovery.jsonl",
+      "bytes": 12469,
+      "sha256": "f4294e5102667714b26bfb823557ed27b5f2130a5151fba854ce243e5baaa42d",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/nominal.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/nominal.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/nominal.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/nominal.recovery.jsonl",
+      "bytes": 6030877,
+      "sha256": "f5daec39bdea860b2f035762abfc8bd0f057a7edd4741dea48d279ba4f9046e7",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/prefix.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/prefix.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/prefix.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/prefix.recovery.jsonl",
+      "bytes": 3328569,
+      "sha256": "c90ae5cfe2734a093474f125b69c90d4f6c9c9ef2ae56cbec46e25ee0e113584",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/proof.json",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/proof.json",
+      "bytes": 1915,
+      "sha256": "31a5963f370bf354b173ecc8217b7cfb547426c4bdf88932112f4b66b1ad1a9e",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real905-attempt1/summary.json",
+      "realpath": "/tmp/walkthu-old-map-real905-attempt1/summary.json",
+      "bytes": 10007,
+      "sha256": "c50ca28e4f364eea06d44dc45543b03b37ed672704565ff1deba555152878925",
+      "private_rows_or_source_values_retained_external": true
+    }
+  ]
+}
