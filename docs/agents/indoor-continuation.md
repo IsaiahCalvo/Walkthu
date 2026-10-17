@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 04:34 UTC
+## Current execution checkpoint — 2026-10-17 04:43 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
 tracking, final app gates and Android execution remain open. Continue implementation
@@ -106,10 +106,16 @@ not a current20 whole-mobile typecheck. Current Kotlin owner API attempts failed
 before qualification:19.86s fixture-local verifier import, then fixedpublication4
 PASS and javac4.273s/headerb10f before pureKotlin50s cap (total71.57s, emptycore
 output/causeUNKNOWN). Source guards/ownedgroups held. No Kotlin24/12 or realAPI2
-success inferred. New remaining source plans: core90s compile+24/12 JVM controls
-in180whole150work, then actual missing/injected API100s each in300whole280work.
-They reuse actualpub4/verification4/source5/javacclass391378c0 without reruns and
-retain both failed attempts. HELD during exclusive NDK; Metro source-only next.
+success inferred from those failed attempts. The separate remaining core stage
+ACTUALLY PASSED75.16s/tool0/session36386: Kotlin compile57.761s,24 core+12 lease
+controls,187 source identities held, three owned groups absent, OOM0 and sampled
+owned peak380,964,864B. Proof e249e7c3/rootf890bf05 records the actual result without
+rewriting either failure. Genuine missing/injected API100s each is now running
+separately under planb710d90d,300whole280work/295TERM+5KILL, CPU2/session69453.
+It reuses actualpub4/verification4/source5/javacclass391378c0 without reruns.
+No real API success, Android execution or current20 full-mobile/Metro pass is
+inferred before its terminal evidence. New additive CABI2 TypeScript source is
+disjoint from its frozen old Kotlin/Java/runner inputs.
 
 Separately branded frontend-witness-v2 copies/hash-binds real frontend affine/key
 input BEFORE backend enqueue and preserves model/frame/capture/source clocks. A
@@ -198,10 +204,38 @@ Exclusive CPU0/4GiB forecast+root256/900whole840exec820worker was admitted with
 fresh baseline10,881,966,080+4,563,402,752=15,445,368,832<15GiB; workspace894MB
 meets576MB (64output+512effective watch reserve), tmp561MB meets512. Admission
 a30bcb56; launcher/wrapperPID433317/session95381. ACTUAL tool terminal0/Bashreal
-141.87s, foreground wrapper reports passed141.421274s/owned[]/groups[]. Worker/
-ELF/static/source details and mandatory final resource/output/PID checks are being
-sealed; do not infer Android load, runtime geometry or per-compiler RSS coverage.
-Own RSS remains UNKNOWN, and original contract timeout/zombie remain retained.
+141.87s, foreground wrapper reports passed141.421274s/owned[]/groups[]. Actual
+ELF c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2/1,930,408B
+has exact eleven exports/SONAME/emulatedTLS/16KiB layout/allowed runtime/noTEXTREL.
+Receipt e218a5a5/worker ecebfa20/publication697469a7 are sealed under
+frontend-witness-v2/results/actual-selective-NDK-v2. Manual04:33:52 postcheck finds
+wrapper433317/worker433318/PG absent, owned[], OOM0, conservative10,890,088,448B,
+workspace884,842,496B/tmp561,844,224B/output9,677,891B. Same-platform nineteen core
+objects and their actual dependencies/argv held; three fresh glue .d closures and
+link/static identities passed. No Android load or v2 estimator runtime yet. Own
+RSS and uninterrupted coverage after wrapper publication remain UNKNOWN; the
+manual postcheck does not invent continuous observation. Original contract
+timeout/zombie remain retained.
+
+GNU frontend-v2 nineteen-core/three-fresh consumer+glue reuse has a current975-pin
+child-free identity pass1.128s, no compilation/runtime. Actual20 authored reuse
+metadata falsifiers PASS0.039308s; they do not hash real objects/headers or run
+an estimator. Stable original22-object order/flags has independent source review
+c17f85b3; final bounded owner and actual601 independent frontend→AND/carry adapter
+are under implementation/review. Do not infer input from backend output or reuse
+an Android ELF as GNU. Raw-proof checking all601 is distinct from one sticky
+policy prefix; no gate recreation after loss and no shorter prefix labelled a
+full601 policy completion.
+
+Guest executable source ee90685a uses six independent new-workspace disk copies;
+no real copy/SDK hash/guest run has occurred. Initial independent source review
+2312779a found missing bounded logcat retention and unproven outer-runtime group
+absence before optional new-only AVD cleanup. Those are concrete source fixes,
+not a request for owner testing. Fourteen fake-ADB/source/tiny-owned-file controls
+and small APK/proof binding are prepared, not passed. New private raw journal and
+logcat must be retained even on failure; original disks/SDK/quarantine are excluded
+from cleanup. Physical review and Android owner are correcting this while the
+separate genuine API stage runs. Goal continues; no hourly reminder was created.
 
 Next executable lanes: finish selectiveNDK actual evidence, genuine GNUv2 nineteen
 core+three glue/consumer build and public601 independent-witness/AND replay; current
