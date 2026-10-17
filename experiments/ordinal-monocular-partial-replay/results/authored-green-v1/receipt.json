@@ -1,0 +1,517 @@
+{
+  "schema": "partial-policy-authored-controls/v1",
+  "status": "passed",
+  "self": {
+    "pid": 13819,
+    "start": "173471",
+    "pgid": 13818,
+    "rss": 11010048
+  },
+  "plan_sha256": "149febaa40f70921957d60f510437f1c0eca74d6fa102e59cd7158aac2d4cc35",
+  "out": "/tmp/partial-controls-05eb7383-0156-4874-97fc-aafba53760b7",
+  "initial": {
+    "conservative": 7591555072,
+    "ceiling": 16106127360,
+    "tmp_free": 4370894848,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_post_final_held": true,
+  "exact_named_source_derivation": true,
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "/tmp/indoor-partial-policy/experiments/visual-features/partial-tracker.test.js"
+  ],
+  "exit": 0,
+  "tests": 11,
+  "pass": 11,
+  "source_post_held": true,
+  "remaining_owned": [],
+  "source_final_held": true,
+  "known": [
+    {
+      "pid": 13820,
+      "start": "173503",
+      "pgid": 13820,
+      "rss": 0
+    },
+    {
+      "pid": 13826,
+      "start": "173516",
+      "pgid": 13820,
+      "rss": 144183296
+    }
+  ],
+  "samples": [
+    {
+      "t": 0.22623812999995607,
+      "owned_rss": 40001536,
+      "conservative": 7619907584,
+      "ceiling": 16106127360,
+      "tmp_free": 4370894848,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.3412698120000641,
+      "owned_rss": 63922176,
+      "conservative": 7645949952,
+      "ceiling": 16106127360,
+      "tmp_free": 4370894848,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.4490085879999697,
+      "owned_rss": 117252096,
+      "conservative": 7655313408,
+      "ceiling": 16106127360,
+      "tmp_free": 4370890752,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.5611622650001209,
+      "owned_rss": 129466368,
+      "conservative": 7663636480,
+      "ceiling": 16106127360,
+      "tmp_free": 4370837504,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.6697110510001494,
+      "owned_rss": 143900672,
+      "conservative": 7681228800,
+      "ceiling": 16106127360,
+      "tmp_free": 4370771968,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.7804305980000663,
+      "owned_rss": 148471808,
+      "conservative": 7688683520,
+      "ceiling": 16106127360,
+      "tmp_free": 4370726912,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.8877469920000749,
+      "owned_rss": 164462592,
+      "conservative": 7705870336,
+      "ceiling": 16106127360,
+      "tmp_free": 4370522112,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.0005962830000499,
+      "owned_rss": 165445632,
+      "conservative": 7707561984,
+      "ceiling": 16106127360,
+      "tmp_free": 4370292736,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.104518687000109,
+      "owned_rss": 166346752,
+      "conservative": 7708770304,
+      "ceiling": 16106127360,
+      "tmp_free": 4370100224,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.2203315340000245,
+      "owned_rss": 170582016,
+      "conservative": 7713304576,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.3733306520000497,
+      "owned_rss": 173961216,
+      "conservative": 7717801984,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.4927914630000032,
+      "owned_rss": 181092352,
+      "conservative": 7727575040,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.6028675259999545,
+      "owned_rss": 193413120,
+      "conservative": 7742566400,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.7183967969999685,
+      "owned_rss": 199442432,
+      "conservative": 7748902912,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.873856577999959,
+      "owned_rss": 202518528,
+      "conservative": 7753986048,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.9820934280000984,
+      "owned_rss": 197738496,
+      "conservative": 7750434816,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.1044430720000946,
+      "owned_rss": 200491008,
+      "conservative": 7753797632,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.2204228320001675,
+      "owned_rss": 203001856,
+      "conservative": 7599980544,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.326602123000157,
+      "owned_rss": 205131776,
+      "conservative": 7613931520,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.4329664000001685,
+      "owned_rss": 209465344,
+      "conservative": 7631470592,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.5410646600000746,
+      "owned_rss": 208764928,
+      "conservative": 7637168128,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.6511013110000476,
+      "owned_rss": 205053952,
+      "conservative": 7648546816,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.7550921700001254,
+      "owned_rss": 208605184,
+      "conservative": 7667712000,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.8636960820001605,
+      "owned_rss": 209125376,
+      "conservative": 7699619840,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 2.9731512830001066,
+      "owned_rss": 211877888,
+      "conservative": 7719989248,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.085135646000026,
+      "owned_rss": 210939904,
+      "conservative": 7726899200,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.1892909919999965,
+      "owned_rss": 214609920,
+      "conservative": 7727644672,
+      "ceiling": 16106127360,
+      "tmp_free": 4369903616,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.297426919000145,
+      "owned_rss": 211451904,
+      "conservative": 7729664000,
+      "ceiling": 16106127360,
+      "tmp_free": 4369850368,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.4341893260000234,
+      "owned_rss": 215252992,
+      "conservative": 7734894592,
+      "ceiling": 16106127360,
+      "tmp_free": 4369797120,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.5388072200000806,
+      "owned_rss": 213233664,
+      "conservative": 7734730752,
+      "ceiling": 16106127360,
+      "tmp_free": 4369752064,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.654050393000034,
+      "owned_rss": 215592960,
+      "conservative": 7738593280,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.7684808720000547,
+      "owned_rss": 213700608,
+      "conservative": 7739994112,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.8731317149999995,
+      "owned_rss": 211595264,
+      "conservative": 7740989440,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 3.988781807000123,
+      "owned_rss": 214753280,
+      "conservative": 7747710976,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.101099860999966,
+      "owned_rss": 213757952,
+      "conservative": 7747145728,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.21240101300009,
+      "owned_rss": 215863296,
+      "conservative": 7749525504,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.322115908000114,
+      "owned_rss": 213770240,
+      "conservative": 7604764672,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.433524365000039,
+      "owned_rss": 215867392,
+      "conservative": 7615123456,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.538530052000169,
+      "owned_rss": 213090304,
+      "conservative": 7618420736,
+      "ceiling": 16106127360,
+      "tmp_free": 4369698816,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.649394869000162,
+      "owned_rss": 213098496,
+      "conservative": 7606181888,
+      "ceiling": 16106127360,
+      "tmp_free": 4369641472,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.77401938800017,
+      "owned_rss": 212987904,
+      "conservative": 7618121728,
+      "ceiling": 16106127360,
+      "tmp_free": 4369641472,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.88211435900007,
+      "owned_rss": 211877888,
+      "conservative": 7620997120,
+      "ceiling": 16106127360,
+      "tmp_free": 4369592320,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 4.989939153000023,
+      "owned_rss": 208474112,
+      "conservative": 7623901184,
+      "ceiling": 16106127360,
+      "tmp_free": 4369567744,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 5.097661915000117,
+      "owned_rss": 209678336,
+      "conservative": 7602323456,
+      "ceiling": 16106127360,
+      "tmp_free": 4369567744,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 5.205111618000046,
+      "owned_rss": 11833344,
+      "conservative": 7507021824,
+      "ceiling": 16106127360,
+      "tmp_free": 4369567744,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "owned_peak_rss": 215867392,
+  "final": {
+    "conservative": 7508791296,
+    "ceiling": 16106127360,
+    "tmp_free": 4369469440,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "elapsed_s": 5.634119263999992,
+  "error": null,
+  "resource_scope": "best-effort sampled Python+owned groups; hashing scope sampled only at boundaries; OS/stdlib DSO closure and outer-shell PID epoch unknown",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

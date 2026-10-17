@@ -1,0 +1,21 @@
+{
+  "tool": "f9bbd3",
+  "actual_exit": 0,
+  "full_bash_s": 5.74,
+  "tests": 11,
+  "pass": 11,
+  "fail": 0,
+  "receipt_sha256": "14061dbb774027721e05bc5b5825a5dd6dfe940c4ae4c95fc7816495be668b82",
+  "outer_shell_pid_epoch": null,
+  "scope": "Original shell epoch not captured; tool0/fullBash time and known inner groups are recorded. No metadata-only rerun.",
+  "no_public_images": true,
+  "noise_candidates": {
+    "previous": 80,
+    "forwardAccepted": 79,
+    "retained": 10,
+    "ratio": 0.125,
+    "geometryAccepted": false,
+    "geometryReason": "insufficient-common-features",
+    "geometryMatches": 10
+  }
+}
