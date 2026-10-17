@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-page-link-picker-titles/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  06:19:49
+   Duration  12.30s (transform 1.35s, setup 437ms, import 2.15s, tests 1.79s, environment 7.04s)
+

@@ -1,0 +1,81 @@
+{
+  "schema": "walkthu-page-link-titles-actual/v1",
+  "status": "failed",
+  "plan_sha256": "6bce605a55b873b0d3fc4b25d33c84d709bb357a9853346a8ec2f25363e1e6e2",
+  "source_commit": "d949a5e8",
+  "commands": [
+    {
+      "name": "one-authored-picker-test",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-page-link-picker-titles/apps/web/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/page-links/page-link-picker.test.tsx",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache"
+      ],
+      "cap_s": 70,
+      "exit": 1,
+      "PID": 463239,
+      "wall_s": 0.18272022999008186
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_s": 0.10034403801546432,
+      "conservative_bytes": 11407466496,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539377664,
+        "/workspace": 1050849280
+      }
+    },
+    {
+      "elapsed_s": 0.10721927302074619,
+      "conservative_bytes": 11407581184,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539377664,
+        "/workspace": 1050849280
+      }
+    },
+    {
+      "elapsed_s": 0.33285845900536515,
+      "conservative_bytes": 11411271680,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539373568,
+        "/workspace": 1050836992
+      }
+    }
+  ],
+  "source_pre_held": true,
+  "source_post_held": false,
+  "groups": [
+    463239
+  ],
+  "no_browser_no_fullviewer_no_build": true,
+  "error_class": "AssertionError",
+  "error": "command-failed",
+  "group_absence": {
+    "463239": true
+  },
+  "elapsed_before_receipt_s": 0.3328747730120085
+}

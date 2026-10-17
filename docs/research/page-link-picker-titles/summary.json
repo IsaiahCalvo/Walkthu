@@ -1,0 +1,36 @@
+{
+  "schema": "walkthu-page-link-title-result/v1",
+  "source_commit": "d949a5e8",
+  "base": "054c528d",
+  "overall_status": "failed-reserve-during-lint",
+  "actual_authored_tests": {
+    "passed": 1,
+    "failed": 0,
+    "file_duration_s": 12.3,
+    "case_duration_s": 1.79,
+    "claim": "actual PageLinkPicker component with empty thumbnail; not whole viewer/browser or product latency"
+  },
+  "lint": "interrupted; no pass claim",
+  "first_attempt": {
+    "actual_tool_exit": 1,
+    "actual_outer_s": 0.890323497,
+    "tests": 0,
+    "reason": "wrong installed Vitest path corrected before second attempt"
+  },
+  "second_attempt": {
+    "actual_terminal_tool_exit": 1,
+    "actual_whole_outer_s": null,
+    "outer_timing_reason": "tool yielded a session; exact full external wall was not separately captured",
+    "receipt_elapsed_before_publication_s": 41.616629303985974,
+    "failure": "/tmp reserve below536870912B; actual522952704B",
+    "owned_groups_absent": true,
+    "oom0": true
+  },
+  "independent_postfailure_source_metadata_check": {
+    "pins": 35,
+    "matched": true
+  },
+  "runtime_or_cache_deleted": false,
+  "source_changes": "one visible sheet-title line plus one new focused regression test",
+  "remaining_required": "scoped lint and final application gate in root resource lease"
+}

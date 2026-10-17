@@ -1,0 +1,184 @@
+{
+  "schema": "walkthu-page-link-titles-check-plan/v1",
+  "source_commit": "d949a5e8",
+  "root_base": "054c528d",
+  "whole_s": 120,
+  "heap_MiB": 256,
+  "cpu": 1,
+  "other_growth_bytes": 2684354560,
+  "known_source_pins": {
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-sheet-adapter.ts": {
+      "bytes": 931,
+      "sha256": "ce5d880a8c2364f62a712e2049fa10481069583bc40e9b46868bfadb47d9794d"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-focus-view.tsx": {
+      "bytes": 6835,
+      "sha256": "b880734f425a201c286c75d40f7376cda582bced97d5cc9b3e55e9bbbf8297ea"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/heic-page-preview.ts": {
+      "bytes": 5024,
+      "sha256": "7773c659e6c5023a1d9ac5c872072933fb21074f04dbc4c58cac89b41a83af19"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/heic-page-preview.test.ts": {
+      "bytes": 9109,
+      "sha256": "a04c3521839d5d9be0f0b4caf86c1a9a658b1edeede89dd034e529ab14f295c0"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-preview-session.ts": {
+      "bytes": 6093,
+      "sha256": "9e19a0a732c4328bbdf2e5adb62b0ca0c8331529ec8c2f150f600c74a183d550"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/use-viewer-page-links.ts": {
+      "bytes": 8370,
+      "sha256": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-local-store.ts": {
+      "bytes": 15035,
+      "sha256": "0ac1849720b52160a36c66550a274280db1102dc6da9e690210a3f42e1ce7690"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/LICENSE": {
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-focus-view.test.tsx": {
+      "bytes": 11235,
+      "sha256": "aafed3136221d636cc7a2255d5cb194cac4feffd3058062abcf9388163d8867d"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/temporary-scroll-list.test.tsx": {
+      "bytes": 6612,
+      "sha256": "e7b81151316072be7d07d587f20bc01695d8285148b93ebaaefa948f2e35dd11"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/focus-layout.ts": {
+      "bytes": 4626,
+      "sha256": "0f26d516cd8d5efbdf9ae6a3f0d6fb5045ac53c0a7a77583bc9e1a310fbc3e01"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-focus.css": {
+      "bytes": 5362,
+      "sha256": "5ffa22e3a8ba0c543cad5617da55667ebacaedeca44c03feaa2778b4c8b484e9"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/sheet-page-link-focus.tsx": {
+      "bytes": 1725,
+      "sha256": "be623bc9be732dec29a6718e34a4d32479d0732dade0a4645bed3f49c66cc19f"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-preview-session.test.ts": {
+      "bytes": 4886,
+      "sha256": "b59b24eb0807b0ec8c5eb1bd2569e750d363282910b299edf651a344ed110c0e"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/link-icon.tsx": {
+      "bytes": 1121,
+      "sha256": "0f8b25280fb4c5465483f4c696841276468a4d6fc0927051dd7e9b054f91d601"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-picker.test.tsx": {
+      "bytes": 2056,
+      "sha256": "0d9b1d9ba0c6ba25cdad9683d719bc0a584c96772c3bc9a64ab766af812f6235"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/focus-layout.test.ts": {
+      "bytes": 5937,
+      "sha256": "1afccb8f81ac1f7522495c2302014e77ddd8b2755d4c5b2d2996025add580509"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/viewer-page-links.css": {
+      "bytes": 1359,
+      "sha256": "df3ba263ebc382f3d05e7e41590c4c369359ae87abba93a101ce01253e86ea43"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/temporary-scroll-list.css": {
+      "bytes": 978,
+      "sha256": "354b5d05af045e193bd4c41ba8194c0a6e7f7354789a8bc7e28eddee4b4daf36"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/sheet-preview.tsx": {
+      "bytes": 2269,
+      "sha256": "bf64da595ce10b2abb869e6f2900f84ccf4bbb415a8c45cfe45239e6cd9869c6"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/viewer-page-link-overlay.test.tsx": {
+      "bytes": 4585,
+      "sha256": "2a60106ef5d30bf284d96b5e566a07623b2296bcb58d4a3b40059c9a4ef90826"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/lucide-icon-data.d.ts": {
+      "bytes": 325,
+      "sha256": "91d735ce53658d4a226587ff6ea018e5f0d91daf161a8296968819f00b553aa2"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-picker.tsx": {
+      "bytes": 8333,
+      "sha256": "5a8717dbafc2057de58d99ccbeb33d7ef986b370a6c73b33cb1134810aab9648"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/page-link-local-store.test.ts": {
+      "bytes": 14209,
+      "sha256": "8b5d7076ada8f896d610b2534fcdf4658c0320dbcfd97531ae3852d2a18dedc8"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/temporary-scroll-list.tsx": {
+      "bytes": 4876,
+      "sha256": "890b0eaf7d25ac7352bb43602df4f3db42c9065d7a0367df292f402a14d8a9e2"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/use-viewer-page-links.test.tsx": {
+      "bytes": 16294,
+      "sha256": "91069b9191141b0bba5098fa42ed1dbfc5ca914466c1e78e123388acd2a9423d"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx": {
+      "bytes": 4248,
+      "sha256": "8f3883f466b8c3bee32d8dc9e58e6ba4d96d9cb0abe8b2f8e688e370945128fc"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/lib/indoor-page-links.ts": {
+      "bytes": 6803,
+      "sha256": "701f9be04af0ac785dd878adf215baee1055f8e65c3da15b9ce05709fe89f946"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/components/viewer/physical-levels/link-conflicts.ts": {
+      "bytes": 1243,
+      "sha256": "325194e64e475fbd456b3753b15aef791381ffea93af623fd203fe2d2caa4b6a"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/src/test/web-storage.ts": {
+      "bytes": 901,
+      "sha256": "6ef26715481d901ea295ba536900e23b66c755cc77d849f1f7ed31e7530fec3f"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/vitest.config.ts": {
+      "bytes": 1630,
+      "sha256": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/eslint.config.mjs": {
+      "bytes": 566,
+      "sha256": "6a2c094cb4bf2ca5b67249e162eea3d2548d53d812121c8b67ed9f0367940e3e"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/package.json": {
+      "bytes": 2934,
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/apps/web/tsconfig.json": {
+      "bytes": 670,
+      "sha256": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c"
+    },
+    "/workspace/scratch/indoor-page-link-picker-titles/package-lock.json": {
+      "bytes": 687560,
+      "sha256": "817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20"
+    }
+  },
+  "pin_scope": "selected page-link leaves/configs/helper; installed dependency transitive body closure UNKNOWN",
+  "cwd": "/workspace/scratch/indoor-page-link-picker-titles/apps/web",
+  "commands": [
+    {
+      "name": "one-authored-picker-test",
+      "cap_s": 70,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-page-link-picker-titles/apps/web/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/components/viewer/page-links/page-link-picker.test.tsx",
+        "--project",
+        "unit",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache"
+      ]
+    },
+    {
+      "name": "two-file-eslint",
+      "cap_s": 30,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-page-link-picker-titles/apps/web/node_modules/eslint/bin/eslint.js",
+        "src/components/viewer/page-links/page-link-picker.test.tsx",
+        "src/components/viewer/page-links/page-link-picker.tsx"
+      ]
+    }
+  ],
+  "no_browser_no_fullviewer_no_build": true
+}
