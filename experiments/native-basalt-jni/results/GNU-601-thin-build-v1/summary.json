@@ -1,0 +1,110 @@
+{
+  "status": "passed-thin-GNU-replay-build-and-ELF-only",
+  "plan_sha256": "55daed2af265c55deeaa4f4fdb81acf6233ffb10e7be5999c4f9710cacfce2d2",
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "final_groups": [
+    {
+      "pgid": 414796,
+      "absent": true
+    },
+    {
+      "pgid": 414801,
+      "absent": true
+    },
+    {
+      "pgid": 414802,
+      "absent": true
+    },
+    {
+      "pgid": 414804,
+      "absent": true
+    },
+    {
+      "pgid": 414945,
+      "absent": true
+    },
+    {
+      "pgid": 414948,
+      "absent": true
+    }
+  ],
+  "reused_original_objects": 21,
+  "new_driver_objects": 1,
+  "math_objects_compiled": 0,
+  "authored_limit_controls": 12,
+  "estimator_executed": false,
+  "schema": "walkthu-safe-GNU-601-thin-build/v1",
+  "source_commit_at_launch": "8b841348",
+  "external_receipt_sha256": "523d877b78d833e5550466e2db9cb376a3e745d51ac0d318791573297842e2bf",
+  "actual_tool_exit_code": 0,
+  "conservative_whole_charge_s": 26.1,
+  "whole_cap_s": 180,
+  "elf": {
+    "bytes": 2001200,
+    "sha256": "bbaec91d2604fb617dec366f34e6a84d93d72b838f4557fee0586a9586603b4d"
+  },
+  "actual_driver_headers": 418,
+  "actual_link_inputs": 40,
+  "shared_conservative_peak_bytes": 11304357888,
+  "OOM_or_OOMkill_increase": false,
+  "phases": [
+    {
+      "name": "compile-limits-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 1.89888383197831,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-limits-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 1.1201874780235812,
+      "log_sha256": "be6fe4ca37bb460e74aca9e2e95978696ac567d8d5774ca9cde73968b1df819a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "new-driver-dependencies",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 0.9795262849947903,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "compile-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 12.142664486018475,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "link-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 0.837882713007275,
+      "log_sha256": "5462d4e3647d37d1da441854f180a510ac6453694ced0649762de0fec869fd21",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "inspect-replay",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 0.8698615570028778,
+      "log_sha256": "e69e03942131fe38228dfa36d603f507284a73f6418cdd604163a5e9506d9a8d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "Android_executed": false,
+  "native_qualified": false,
+  "physical_accuracy": null
+}

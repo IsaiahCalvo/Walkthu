@@ -1,0 +1,1 @@
+The genuine source-paced GNU replay driver compiled and linked against 21 exact prior GNU objects. All 12 authored timing/capacity controls and six serial jobs passed, with actual dependency and ELF checks. No estimator call or case runtime occurred; Android, physical accuracy, heading and map readiness remain unqualified. The raw inputs and future runtime remain separate.
