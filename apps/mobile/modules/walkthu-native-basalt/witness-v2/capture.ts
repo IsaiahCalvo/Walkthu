@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import type {NativeCompletion} from "../index";
 import type {IndoorCaptureProcessor,NativeCaptureFrame,NativeImuBatch,FrameProcessing} from "../../../src/features/capture/indoor-capture-controller";
 import type {NativeProfile} from "../../../../../experiments/native-worker-vio/profile.mjs";
 import {createNativePairedImu} from "../paired-imu";
@@ -12,6 +13,7 @@ export type NativeWitnessV2Evidence=Readonly<{emission:WitnessV2Emission;quality
 export type NativeWitnessV2CaptureOptions=Readonly<{port:NativeWitnessV2Port|null;admission:NativeWitnessV2Admission|null;processingImplementationSha256:string;
  deriveProfile(frame:NativeCaptureFrame):NativeProfile;allowUnmeasuredExperimentalModel:boolean;allowConfiguredGravityZUpAssumption:boolean;
  onCandidate?(candidate:NativeWitnessV2Candidate|null,evidence:NativeWitnessV2Evidence|null):void;
+ onRetirementEvidence?(value:NativeCompletion):void;
  onState?(state:Readonly<{phase:string;reason:string;completed:number;startupFramesNotAdmitted:number}>):void;nowMs?():number}>;
 const unknown=(reason:string):FrameProcessing=>Object.freeze({state:"unknown",featureCount:0,reason});
 /** Native asynchronous capture seam; no WASM software-context identity is accepted.
@@ -29,7 +31,7 @@ export function createNativeWitnessV2Capture(options:NativeWitnessV2CaptureOptio
   if(!options.port||!options.admission)throw Error("native-v2-unavailable");
   const model=prepareCurrentV2Model(frame,hash(options.processingImplementationSha256),options.deriveProfile),profile=model.profile;
   imu=createNativePairedImu(profile);phase="initializing";reason="native-v2-startup-frame-not-admitted";
-  session=createWitnessV2Session({port:options.port,admission:options.admission,model,deriveProfile:options.deriveProfile,nowMs:options.nowMs,onWithdrawal(){fail("native-v2-source-withdrawal");}});
+  session=createWitnessV2Session({port:options.port,admission:options.admission,model,deriveProfile:options.deriveProfile,nowMs:options.nowMs,onRetirementEvidence:options.onRetirementEvidence,onWithdrawal(){fail("native-v2-source-withdrawal");}});
   const exact=session;initialization=exact.ready().then(owner=>{
    if(stopped||session!==exact)throw Error("native-v2-late-capture-create");
    imu!.bindRuntimeOwner(Object.freeze({protocol:"walkthu-android-native-witness-capture/v2",source:"actual-native-service-creation",owner:owner.owner,processEpoch:owner.processEpoch,nativeContext:owner.context,artifact:owner.artifact}));
@@ -82,5 +84,5 @@ export function createNativeWitnessV2Capture(options:NativeWitnessV2CaptureOptio
   closing=(session?session.close():Promise.resolve(Object.freeze({disposed:true,nativeDestroyed:false,binderDeathObserved:false,processExitObserved:false,reason:"native-v2-no-native-attempt"}))).then(evidence=>{phase=evidence.disposed?"closed":"failed";reason=evidence.reason;notify();return evidence;});
   return closing;
  }
- return Object.freeze({protocol:"walkthu-android-native-witness-capture/v2" as const,processor,close,snapshot:()=>Object.freeze({phase,reason,completed,startupFramesNotAdmitted:startup,initializationPending:initialization!==null&&phase==="initializing"})});
+ return Object.freeze({protocol:"walkthu-android-native-witness-capture/v2" as const,processor,close,retirementEvidence:()=>session?.retirementEvidence()??null,snapshot:()=>Object.freeze({phase,reason,completed,startupFramesNotAdmitted:startup,initializationPending:initialization!==null&&phase==="initializing"})});
 }

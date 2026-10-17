@@ -35,6 +35,7 @@ export function createWitnessV2Session(options:WitnessV2Options){
  const port=options.port;let owner:NativeWitnessV2Owner|null=null,initialization:Promise<NativeWitnessV2Owner>|null=null;
  let stopped=false,closing=false,attempted=false,flight=false,nextOrdinal=0,request=1n,lastTarget:bigint|null=null,lastReceipt:bigint|null=null,lastEmission:bigint|null=null,lastConsumed:bigint|null=null,lastClock:number|null=null;
  let cancelPending:((error:Error)=>void)|null=null,closeResult:Promise<WitnessV2Close>|null=null;
+ let retirement:NativeCompletion|null=null;
  let detach:(()=>void)|null=null;
  const pendingWithdrawals:{ownerLease:string;owner:string;processEpoch:string|null}[]=[];
  const now=()=>{const value=(options.nowMs??(()=>performance.now()))();if(!Number.isFinite(value)||value<0||lastClock!==null&&value<lastClock)throw Error("native-v2-monotonic-clock-required");lastClock=value;return value;};
@@ -47,7 +48,7 @@ export function createWitnessV2Session(options:WitnessV2Options){
    const result=await Promise.race([work(),cancellation]);if(stopped||now()>=deadline)throw Error("native-v2-result-observed-late");return result;
   }finally{if(timer!==undefined)clearTimeout(timer);if(cancelPending===rejectCancel)cancelPending=null;}
  }
- const captureRetirement=(value:NativeCompletion)=>{if(value.nativeFailed||value.status==="retired"){try{options.onRetirementEvidence?.(value);}catch{}throw Error("native-v2-actual-failed-response");}};
+ const captureRetirement=(value:NativeCompletion)=>{if(value.nativeFailed||value.status==="retired"){retirement=freeze({...value});try{options.onRetirementEvidence?.(value);}catch{}throw Error("native-v2-actual-failed-response");}};
  function ready():Promise<NativeWitnessV2Owner>{
   if(initialization)return initialization;
   if(stopped||closing||attempted)return Promise.reject(Error("native-v2-no-reentry"));attempted=true;
@@ -105,5 +106,5 @@ export function createWitnessV2Session(options:WitnessV2Options){
    return Object.freeze({disposed,nativeDestroyed:destroyed,binderDeathObserved:result.binderDeathObserved,processExitObserved:result.processExitObserved,reason:disposed?"native-v2-actual-destroy-death-exit":"native-v2-retirement-evidence-incomplete"});
   }catch{retire("native-v2-close-unconfirmed");return failedClose("native-v2-close-unconfirmed");}})();return closeResult;
  }
- return Object.freeze({ready,submit,close,withdraw:()=>retire("native-v2-explicit-withdrawal"),snapshot:()=>Object.freeze({stopped,attempted,flight,nextOrdinal,requestId:request.toString()})});
+ return Object.freeze({ready,submit,close,retirementEvidence:()=>retirement,withdraw:()=>retire("native-v2-explicit-withdrawal"),snapshot:()=>Object.freeze({stopped,attempted,flight,nextOrdinal,requestId:request.toString()})});
 }
