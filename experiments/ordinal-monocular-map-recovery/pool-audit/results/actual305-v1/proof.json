@@ -1,0 +1,84 @@
+{
+  "schema": "walkthu-partial60-pool305-support-attempt/v1",
+  "status": "pass",
+  "failure": null,
+  "plan_sha256": "f7233844a379789499865e68b15e7acf1651a9c3b79c4f5be8fbd3fb7d08f701",
+  "supervisor_sha256": "4c4de4ae37667dae19577bfdc7ceca1afdf9a9cc9df7733187a3d8c88960e11d",
+  "caller_epochs_at_start": [
+    {
+      "pid": 18989,
+      "start_ticks": 243588,
+      "comm": "timeout"
+    },
+    {
+      "pid": 18922,
+      "start_ticks": 243573,
+      "comm": "bash"
+    },
+    {
+      "pid": 462,
+      "start_ticks": 2258,
+      "comm": "codex"
+    }
+  ],
+  "source_pre_post_held": true,
+  "pin_count": 683,
+  "child_pid": 18991,
+  "child_returncode": 0,
+  "known_group_pid_epochs": [
+    {
+      "pid": 18991,
+      "start_ticks": 243686,
+      "rss_bytes": 0
+    },
+    {
+      "pid": 18998,
+      "start_ticks": 243716,
+      "rss_bytes": 51531776
+    },
+    {
+      "pid": 19067,
+      "start_ticks": 245040,
+      "rss_bytes": 51228672
+    },
+    {
+      "pid": 19143,
+      "start_ticks": 245577,
+      "rss_bytes": 45387776
+    },
+    {
+      "pid": 19144,
+      "start_ticks": 245598,
+      "rss_bytes": 50741248
+    }
+  ],
+  "remaining_group": [],
+  "observed_group_absent": true,
+  "sampled_own_rss_peak_bytes": 217890816,
+  "sampled_shared_peak_bytes": 7676403712,
+  "memory_baseline_bytes": 7551778816,
+  "own_reserve_bytes": 1073741824,
+  "other_reserve_bytes": 1610612736,
+  "shared_unallocated_floor_bytes": 1073741824,
+  "conservative_admission_bytes": 11309875200,
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "largest_sample_gap_seconds": 0.16383980699993117,
+  "sampling_interval_target_seconds": 0.1,
+  "supervisor_elapsed_seconds": 21.542623109000033,
+  "work_timed_out": false,
+  "evidence_limits": [
+    "Process/RSS observations are sampled; maxima and identities can miss between samples.",
+    "No full OS/DSO/stdlib attestation; inherited exact source/tool closure retained in plan.",
+    "Outer invocation-to-exit Bash time must be recorded separately.",
+    "Raw public image/feature/pose records remain external; no GT, phone, calibration, physical position or app mount qualification."
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "walkthu-safe-partial305-pool-support/v1",
+  "inputs": {
+    "/tmp/walkthu-partial60-pool305-attempt1/nominal.recovery.jsonl": {
+      "bytes": 2758717,
+      "sha256": "a8a2694aeb2774add717d295908fa8c9d63df252b6bf4ed165ed678a721a56ea"
+    },
+    "/tmp/walkthu-partial60-pool305-attempt1/prefix.recovery.jsonl": {
+      "bytes": 1360414,
+      "sha256": "3bd2ed813968dc8c5f006fabdb88d06a7d448a4b8c67d035abdbfab52cbff063"
+    },
+    "/tmp/walkthu-partial60-pool305-attempt1/empty.recovery.jsonl": {
+      "bytes": 6727,
+      "sha256": "d0bf58cc33c6abf07001d32ea4ad58345517bb98d17306f87f9087a93dc0a2ec"
+    },
+    "/tmp/walkthu-partial60-pool305-attempt1/frozen.recovery.jsonl": {
+      "bytes": 13511,
+      "sha256": "26685013f41af34feb23089860e1f3a896b84ee77cb44b75b8f8dffc66df304a"
+    }
+  },
+  "analysis_source_sha256": "3a8b7fe661a5ae40b7b8794e5c425f75d76e3067bcd5d6b98687c815913449cf",
+  "originalThreePosesExact": true,
+  "fullInputsHeadersPixelsExact": true,
+  "fresh101Exact": true,
+  "pooledPoseImplemented": false,
+  "cases": [
+    {
+      "case": "nominal",
+      "transactions": 201,
+      "poses": 3,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0
+    },
+    {
+      "case": "prefix",
+      "transactions": 101,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "prefixEqual": 101,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0
+    },
+    {
+      "case": "empty",
+      "transactions": 1,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0
+    },
+    {
+      "case": "frozen",
+      "transactions": 2,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0
+    }
+  ],
+  "poolSupport": [
+    {
+      "case": "nominal",
+      "rows": 201,
+      "counts": {
+        "poses": 3,
+        "readsWithArchiveComparisons": 25,
+        "complementaryReads": 15,
+        "conflictingOldLandmarks": 0,
+        "conflictingCurrentIds": 2
+      },
+      "views": {
+        "2": 25
+      },
+      "individualSupport": {
+        "14": 3,
+        "17": 1,
+        "15": 1,
+        "13": 1,
+        "12": 2,
+        "9": 1,
+        "8": 2,
+        "7": 2,
+        "5": 2,
+        "6": 2,
+        "2": 3,
+        "4": 2,
+        "3": 2,
+        "0": 1
+      },
+      "deduplicatedUnionSupport": {
+        "16": 1,
+        "19": 1,
+        "18": 1,
+        "17": 1,
+        "15": 3,
+        "13": 1,
+        "11": 2,
+        "10": 1,
+        "9": 1,
+        "7": 3,
+        "8": 1,
+        "2": 3,
+        "4": 2,
+        "3": 2,
+        "0": 1,
+        "5": 1
+      },
+      "maximum": {
+        "readOrdinal": 177,
+        "union": 19,
+        "maximumIndividual": 17,
+        "individualSupport": [
+          12,
+          17
+        ]
+      },
+      "maximumRawDistinctLandmarkUnion": 19
+    },
+    {
+      "case": "prefix",
+      "rows": 101,
+      "counts": {},
+      "views": {},
+      "individualSupport": {},
+      "deduplicatedUnionSupport": {},
+      "maximum": null,
+      "maximumRawDistinctLandmarkUnion": 0
+    },
+    {
+      "case": "empty",
+      "rows": 1,
+      "counts": {},
+      "views": {},
+      "individualSupport": {},
+      "deduplicatedUnionSupport": {},
+      "maximum": null,
+      "maximumRawDistinctLandmarkUnion": 0
+    },
+    {
+      "case": "frozen",
+      "rows": 2,
+      "counts": {},
+      "views": {},
+      "individualSupport": {},
+      "deduplicatedUnionSupport": {},
+      "maximum": null,
+      "maximumRawDistinctLandmarkUnion": 0
+    }
+  ],
+  "decision": "No pooled-pose implementation: even optimistic raw union19 remains below unchanged24-match gate on this fixed source.",
+  "evidence_limits": [
+    "An optimistic union is support arithmetic, not a correctly recomputed landmark-bag ratio test or geometric qualification.",
+    "No model/frame/clock/calibration or numerical gate changes; original camera gauge remains conditional.",
+    "Current-ID conflicts are excluded, duplicate views never inflate distinct point count.",
+    "No real physical revisit false-positive probability, phone performance or position/floor/walking-heading claim."
+  ]
+}
