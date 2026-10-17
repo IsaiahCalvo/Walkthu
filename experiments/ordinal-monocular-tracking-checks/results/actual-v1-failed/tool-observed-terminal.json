@@ -1,0 +1,84 @@
+{
+  "Bash_time_p": {
+    "real": 13.86,
+    "sys": 2.38,
+    "user": 11.19
+  },
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "UTC": "2026-10-17T07:39:45.821633+00:00",
+  "actual_bash_wall_s": 13.86,
+  "actual_tool_exit": 1,
+  "conservative_bytes": 10714324992,
+  "known_groups_remaining": [],
+  "known_live_identity_postcheck": [
+    {
+      "pid": 482058,
+      "same_identity_present": false
+    },
+    {
+      "pid": 482061,
+      "same_identity_present": false
+    },
+    {
+      "pid": 482062,
+      "same_identity_present": false
+    },
+    {
+      "pid": 482063,
+      "same_identity_present": false
+    },
+    {
+      "pid": 482064,
+      "same_identity_present": false
+    }
+  ],
+  "outer_result": {
+    "actual_inner_exit": 1,
+    "error": "RuntimeError: inner actual command failed",
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 12.448491028015269,
+        "deadline_s_from_start": 20.346774171019206,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 1,
+        "completion_observed_s_from_start": 11.020492216019193,
+        "deadline_s_from_start": 100.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 13.750200972019229,
+    "publication": {
+      "inner_receipt_verified": false,
+      "job_passed": false,
+      "receipt": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1/owner/receipt.json",
+      "sha256": "617cad1e08caa1ee6d19d690da027e35917bc6405a33bd1ec75ebc36c378d208"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "failed",
+    "whole_cap_s": 120
+  },
+  "output_bytes": 61864,
+  "plan_sha256": "7789c11401b0653777b0b60c2ba5fb13cff9ba01a01ba2de6a7a3c282abd5101",
+  "proc_observed_self": true,
+  "provenance": "agent-serialized actual exec_command session41311 terminal stdout, tool exit1 and Bash reserved time; not worker self assertion or byte-exact stream",
+  "schema": "walkthu-PnP27-actual-tool-observation/v1",
+  "tmp_free": 539324416,
+  "workspace_free": 1019318272
+}

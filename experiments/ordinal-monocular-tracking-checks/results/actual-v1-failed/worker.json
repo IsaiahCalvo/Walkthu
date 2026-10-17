@@ -1,0 +1,40 @@
+{
+  "Basalt_backend_executed": false,
+  "actual_child": {
+    "group": 482063,
+    "pid": 482064,
+    "start": "19337093",
+    "state": "R"
+  },
+  "actual_test_exit": 1,
+  "actual_test_wall_s": 9.676306134992046,
+  "authored_tests": 0,
+  "camera_or_dataset_read": false,
+  "child_exit": 1,
+  "error": "actual-27-controls-nonzero-see-private-TAP",
+  "error_type": "ValueError",
+  "numerical_PnP_controls_completed": false,
+  "numerical_PnP_execution_attempted": true,
+  "observed_TAP_counts": {
+    "cancelled": 0,
+    "fail": 1,
+    "pass": 26,
+    "skipped": 0,
+    "tests": 27,
+    "todo": 0
+  },
+  "observed_worker_wall_s": 10.68458200301393,
+  "prerequisites": {
+    "actual10scene600pairs_verified": true,
+    "actual42_verified": true,
+    "independent_SAMEA_verified": true,
+    "metric_up_or_phone_authority": false,
+    "reference_or_camera_executed_here": false
+  },
+  "remaining_direct_child": null,
+  "schema": "walkthu-ordinal-fixed-map-pnp-controls-worker/v1",
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "status": "failed"
+}

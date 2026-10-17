@@ -1,0 +1,92 @@
+{
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "actual_Node_wall_s": 9.676306134992046,
+  "actual_bash_wall_s": 13.86,
+  "actual_counts": {
+    "cancelled": 0,
+    "fail": 1,
+    "pass": 26,
+    "skipped": 0,
+    "tests": 27,
+    "todo": 0
+  },
+  "actual_outer_lower_bound_s": 13.750200972019229,
+  "actual_tool_exit": 1,
+  "algorithm_commits": [
+    "8d927d77",
+    "ea12c68c"
+  ],
+  "camera_dataset_OpenCV_NumPy_Basalt_compiler_app_mount": false,
+  "evidence": {
+    "caller-post.json": {
+      "bytes": 698,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1/caller-post.json",
+      "sha256": "fbad968e18465d4f2db324c6d983bd7ea552c3b04419d4f40dd6acf156b6b107"
+    },
+    "controls.tap": {
+      "bytes": 7118,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1/controls.tap",
+      "sha256": "655df7eefbfe5fa5abdb61afa387eb0443be3e41e7cfb2ba57ac30d86d59f6a8"
+    },
+    "receipt.json": {
+      "bytes": 11858,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1/owner/receipt.json",
+      "sha256": "617cad1e08caa1ee6d19d690da027e35917bc6405a33bd1ec75ebc36c378d208"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 2356,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1/tool-observed-terminal.json",
+      "sha256": "b61cc97e34c608bfd50db8b046926e430cbcf2256346ee2c10556454de3cb88e"
+    },
+    "tracking-controls-v1-caller-live-identities.json": {
+      "bytes": 725,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1-caller-live-identities.json",
+      "sha256": "d84116f62931ec93fa77ac78da1853bad3a071097331489bd57a1284a1823e22"
+    },
+    "tracking-controls-v1-caller-preflight.json": {
+      "bytes": 587,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1-caller-preflight.json",
+      "sha256": "f41d1cda936f4749b570f3d51cd31a3eeaa60639e6f69877896fb016bb04d63f"
+    },
+    "worker.json": {
+      "bytes": 1081,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1/worker.json",
+      "sha256": "29b9bb9a21dcaa488b5502c855cfec617188d41381cf3d70ad50b971958bbc92"
+    }
+  },
+  "failed_methods": [
+    "collinear map and collapsed image support cannot authorize pose"
+  ],
+  "failure": "svd-nonorthogonal from shape() early degenerate map check; no accepted false pose",
+  "final_owned": [],
+  "four_named_positive_controls": {
+    "one internal seed is consumed before the THIRD actual owned frame produces pose": true,
+    "pure rotation is valid PnP with an existing genuine map, never bootstrap-only translation": true,
+    "six-point DLT/full-cohort/refinement recovers actual analytic camera pose": true,
+    "thirty-two chronological analytic frames retain correct current fixed-map geometry": true
+  },
+  "known_groups_remaining": [],
+  "known_live_identity_absence": true,
+  "metric_up_hardware_steady_or_public_replay_qualified": false,
+  "numeric_retry": false,
+  "own_RSS_coverage": "UNKNOWN;256MiBforecastnotquota",
+  "plan_sha256": "7789c11401b0653777b0b60c2ba5fb13cff9ba01a01ba2de6a7a3c282abd5101",
+  "prerequisites": {
+    "actual10scene600pairs_verified": true,
+    "actual42_verified": true,
+    "independent_SAMEA_verified": true,
+    "metric_up_or_phone_authority": false,
+    "reference_or_camera_executed_here": false
+  },
+  "schema": "walkthu-ordinal-fixed-map-pnp-controls-actual/v1",
+  "source_commit": "adc0163d",
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "status": "FAILED27executed26pass1fail-authored-only",
+  "worker_authored_tests_field_preserved": 0
+}
