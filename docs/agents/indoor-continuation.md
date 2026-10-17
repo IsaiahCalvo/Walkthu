@@ -13,7 +13,62 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 08:45 UTC
+## Current execution checkpoint — 2026-10-17 08:55 UTC
+
+Goal ACTIVE/UNFINISHED. Real streaming320 SAME185 ACTUALLY completed/tool0/full
+Bash33.71s/outer34.680653s, all515 sources held, known outer/group/inner ownership
+absent/OOM3zero. Proof5e639f4d (original agent9f9c1069). Every pixel-header field
+except its explicit processing hash, and every original feature ID/point/state,
+match the sealed320 frontend; all185 sources/consumed requests and fresh61
+causal prefix match. Geometry availability remains NEGATIVE: nominal121 all
+waiting,0seed/0PnP/0poses, no hidden retirement. Reasons115 rotation-explains-
+motion,4 homography-dominant,2 startup; prefix59 rotation+2 startup. All120
+observed frames still46–50 features. Empty/frozen produce0falseposes. Actual
+bootstrap call count/per-frame processing latency remain UNKNOWN, not inferred.
+A separately versioned FIRST601+fresh301+empty1/frozen2=905 extension is being
+qualified; cached601 source metadata covers30.001022825s,174,300,959B, first121
+and CSV unchanged. No favourable offset, threshold change, quota or GT. New
+count-only producer and larger research journal have exact inverse derivations;
+all numerical source stays unchanged. Source-controls7 planacb9bd57 is now
+leased, while runtime requires a genuine7 proof and a new exact freeze/GO.
+
+Live feature→one actual tracker→current fixes→future plan projection now has
+ACTUAL29 PASS (current live-owner19 +composition10), tool0/full Bash10.06s,
+all known live epochs absent/source held/OOM3zero. Proof6f3d87f6, tool/identity
+148c8bf37619f28fd3de11e754610a8fd296d6a2f89afe3cf164eaaa39186564.
+The original composition first FAILED3/10 owner-mutation cases: callbacks during
+source/fix parsing or event publication could replace the owner after a precheck.
+Real RED7pass/3fail is retained. Pre/post parse, command, tracker and publication
+checks now withdraw changed owners; identical ten tests plus19 live controls
+pass. Sourceaudit871a55a0 records the original finding. Single map ownership,
+local opaque current tickets, three-fix limits and unknown physical calibration
+remain explicit. No App/remote bridge/default/QR mount or phone accuracy claim.
+Earlier37 and45 proofs apply to their own source; no false current-source reuse.
+
+Production mobile compatibility fix7975b046 defers legacy currentOwner lookup
+until source/withdrawn/inactive-unacquired admission. Original3 test bodies,
+including both whole-gate failures, are unchanged; two new controls retain
+acquired inactive cleanup and reject hostile lookup after withdrawal. Focused15,
+two-leaf lint and full current mobile types are being prepared, still UNRUN.
+Full v18 failed proof remains preserved and later build/type/audits unexecuted;
+a fresh full app gate is required after the real fix qualifies.
+
+Real-viewer browser harness768ffb7a/transport5528a82e is ready but HELD: exact
+sourceplan3b219736, isolated Next output/dependency farms, authored PDF/image,
+intermediate animation, rail interruption, outer44px hit and Done focus tests.
+Browser control skill describes user-local extension but its required runtime
+tools are unavailable here; no tabs/pairing/reachability probe was invented.
+Explicit cloud Playwright fallback is recorded. Root syntax-only Node --check
+passed656b13; no Next/browser/module import ran. Heavy browser work must fit
+4GiB+real concurrent growth/floors and cannot share main generated-output leases.
+
+Next: genuine source7 and causal905 replay; mobile fix targeted checks then
+fresh full verify; isolated actual browser QA and a current owner-bound local
+consumer when images qualify. Physical position remains independent of browsing/
+annotations/nodes. No new owner walk/paid dependency/customer upload/production
+merge/hourly reminder. Stable lab/QR/inbox and all protected caches stay intact.
+
+## Previous execution checkpoint — 2026-10-17 08:45 UTC
 
 Goal ACTIVE/UNFINISHED. Full v18 verify:lint ACTUALLY FAILED, tool1/full Bash
 1561.62s, after lint/shared675/web2343 PASS. Default mobile573/575 PASS with2
