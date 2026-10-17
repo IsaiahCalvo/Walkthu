@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-GNU-frontend-adapter13-worker/v1",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "strict-types",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "commonjs",
+        "--moduleResolution",
+        "node",
+        "--esModuleInterop",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-core.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-cli.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-fixtures.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis.test.ts"
+      ],
+      "pid": 442466,
+      "exit_code": 0
+    },
+    {
+      "name": "bundle",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--format=cjs",
+        "--outfile=/workspace/scratch/native-basalt-gnu-front-witness-external/adapter-controls-v2/tests.cjs",
+        "--metafile=/workspace/scratch/native-basalt-gnu-front-witness-external/adapter-controls-v2/tests.meta.json"
+      ],
+      "pid": 442545,
+      "exit_code": 0
+    },
+    {
+      "name": "node13",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "--test",
+        "--test-concurrency=1",
+        "/workspace/scratch/native-basalt-gnu-front-witness-external/adapter-controls-v2/tests.cjs"
+      ],
+      "pid": 442549,
+      "exit_code": 0
+    }
+  ],
+  "public_or_GT_or_estimator_reads": false,
+  "actual_bundle_inputs": 19,
+  "actual_Node_tests": 13
+}

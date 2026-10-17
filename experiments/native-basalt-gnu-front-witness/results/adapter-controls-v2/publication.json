@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-GNU-adapter13-safe-publication/v1",
+  "leaves": {
+    "node13.txt": {
+      "bytes": 2816,
+      "sha256": "f874d556d196d6160bab1c90d417dfa1544a7e7147266ed6708c1047d3d10287"
+    },
+    "bundle.txt": {
+      "bytes": 98,
+      "sha256": "9c27c35c462562e4ef4d13ecfc0150a7558f86f2b623ec7bee4e8783e944c89e"
+    },
+    "inner.log": {
+      "bytes": 217,
+      "sha256": "71d8408ce4ae5d8d5947f21d335fab91939270a2a365d443e27d4ecf7baa9bfc"
+    },
+    "tests.meta.json": {
+      "bytes": 14050,
+      "sha256": "a84332c51db72c5cbe841ed90b2f5fe5ef47680059343fdd99f412184ce025ca"
+    },
+    "strict-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt.json": {
+      "bytes": 37396,
+      "sha256": "3b48a38dcfbc9c3546efcdab9d4af3950b93866fc85c2520c5b30107cd9aeb86"
+    },
+    "worker.json": {
+      "bytes": 2494,
+      "sha256": "d217d73537acb2a26e5dcc6127eb64cc9e8b8b1a548e61382751623a6fb9e060"
+    },
+    "tool-terminal.json": {
+      "bytes": 754,
+      "sha256": "17de6235916995dc935045c1c0214c1a7f43a98e5b3057846a224381adab73fe"
+    }
+  },
+  "raw_data_included": false
+}

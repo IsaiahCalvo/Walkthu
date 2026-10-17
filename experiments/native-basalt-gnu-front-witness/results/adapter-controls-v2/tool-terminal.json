@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-GNU-adapter13-actual-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "session_id": 49692,
+  "actual_bash_wall_s": 49.45,
+  "bash_user_s": 43.69,
+  "bash_sys_s": 10.1,
+  "outer_status": "passed",
+  "postpublication_wall_s_lower_bound": 48.87222502200166,
+  "whole_cap_s": 90,
+  "final_owned": [],
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "source_commit": "977ad1d1",
+  "plan_sha256": "6e0ac4e1445f4fad1d0c0a676a547f2e17b0ac5074606d4538b5ccbab1919bae",
+  "tests": 13,
+  "strict_types_exit": 0,
+  "public_case_GT_or_estimator_reads": false,
+  "earlier_prelaunch_failure_preserved": true
+}

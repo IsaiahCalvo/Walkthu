@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: all601 raw witnesses remain checked after permanently retired gate prefix
+ok 1 - all601 raw witnesses remain checked after permanently retired gate prefix
+  ---
+  duration_ms: 7467.345116
+  type: 'test'
+  ...
+# Subtest: saved prefix consumer agrees without another estimator or false native close
+ok 2 - saved prefix consumer agrees without another estimator or false native close
+  ---
+  duration_ms: 6721.961051
+  type: 'test'
+  ...
+# Subtest: independent actual process mismatch rejects before first frame
+ok 3 - independent actual process mismatch rejects before first frame
+  ---
+  duration_ms: 133.097322
+  type: 'test'
+  ...
+# Subtest: independent actual executable mismatch rejects before first frame
+ok 4 - independent actual executable mismatch rejects before first frame
+  ---
+  duration_ms: 174.368771
+  type: 'test'
+  ...
+# Subtest: first later input is not manufactured from returned consumption
+ok 5 - first later input is not manufactured from returned consumption
+  ---
+  duration_ms: 135.322382
+  type: 'test'
+  ...
+# Subtest: changed submitted packed-gray identity cannot be accepted
+ok 6 - changed submitted packed-gray identity cannot be accepted
+  ---
+  duration_ms: 136.571718
+  type: 'test'
+  ...
+# Subtest: pump must retain exact submit bytes despite equivalent decoded keys
+ok 7 - pump must retain exact submit bytes despite equivalent decoded keys
+  ---
+  duration_ms: 166.343689
+  type: 'test'
+  ...
+# Subtest: later retired-policy row still rejects a foreign current source epoch
+ok 8 - later retired-policy row still rejects a foreign current source epoch
+  ---
+  duration_ms: 343.722068
+  type: 'test'
+  ...
+# Subtest: later retired-policy row still rejects broken native receipt ordering
+ok 9 - later retired-policy row still rejects broken native receipt ordering
+  ---
+  duration_ms: 218.749366
+  type: 'test'
+  ...
+# Subtest: complete raw601 requires actual final native retirement
+ok 10 - complete raw601 requires actual final native retirement
+  ---
+  duration_ms: 4664.900859
+  type: 'test'
+  ...
+# Subtest: unknown raw finite state is never converted to a carry pose after policy loss
+ok 11 - unknown raw finite state is never converted to a carry pose after policy loss
+  ---
+  duration_ms: 258.072097
+  type: 'test'
+  ...
+# Subtest: old ABI1 pump cannot borrow new witness or claim qualification
+ok 12 - old ABI1 pump cannot borrow new witness or claim qualification
+  ---
+  duration_ms: 134.555701
+  type: 'test'
+  ...
+# Subtest: decision callback cannot revive a retired row or inject carry coordinates
+ok 13 - decision callback cannot revive a retired row or inject carry coordinates
+  ---
+  duration_ms: 238.898313
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21026.670677
