@@ -134,6 +134,26 @@ test('descriptor archive stays bounded at two keyframes and eighty associations 
     assert.ok(row.archiveKeyframes<=2);assert.ok(row.archiveAssociations<=160);
   }
 });
+test('two actual eighty-point checkpoints retain all160 mapped descriptor associations', () => {
+  const old=[],fresh=[];
+  for(let row=0;row<6;row++)for(let col=0;col<10;col++) {
+    if(col===4||col===5)continue;
+    old.push({id:row*10+col,X:[(col-4.5)*.45,(row-2.5)*.45,4+((col*7+row*3)%11)*.32]});
+  }
+  for(let row=0;row<4;row++)for(let col=0;col<8;col++)
+    fresh.push({id:100+row*8+col,X:[(col-3.5)*.55+.03,(row-1.5)*.7+.02,4.13+((col*7+row*3)%11)*.32]});
+  const owner=createStreamingCameraRecoveryOwner(STREAM_CONFIG),R=scene().R;
+  let final;
+  for(let i=0;i<6;i++) {
+    const pts=i<2?old:[...old,...fresh], t=i===0?[0,0,0]:[.7-(i-1)*.3,.04,.03],rotation=i===0?I:R;
+    const f=pts.map(({id,X})=>{const q=[0,1,2].map(j=>rotation.slice(j*3,j*3+3).reduce((v,x,k)=>v+x*X[k],t[j]));
+      return {id,point:[400*q[0]/q[2]+320,410*q[1]/q[2]+240]};});
+    final=owner.accept(packet(owner.modelKey,f,i+1),image(f));
+    assert.notEqual(final.originalTrackerPhase,'lost',final.reason);
+  }
+  assert.equal(final.originalTrackerPhase,'tracking');
+  assert.equal(final.archiveKeyframes,2);assert.equal(final.archiveAssociations,160);
+});
 test('no caller seed, world points or map setter is exposed', () => {
   const owner=createStreamingCameraRecoveryOwner(STREAM_CONFIG);
   assert.deepEqual(Object.keys(owner).sort(),['accept','close','model','modelKey','snapshot']);

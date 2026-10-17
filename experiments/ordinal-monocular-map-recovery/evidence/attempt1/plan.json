@@ -53,8 +53,8 @@
       "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
     },
     "experiments/ordinal-monocular-map-recovery/owner.test.mjs": {
-      "bytes": 9332,
-      "sha256": "7b64f66add0ef7ffafd3029ef8b5cf6012ab378b051a80f6c7dd11b8295985b5"
+      "bytes": 10470,
+      "sha256": "7066ed97a97e6ef758ab69c6f440debe2971a170ac4ad0903678385f625c69f4"
     },
     "experiments/ordinal-monocular-map-recovery/tracker-original.sha256": {
       "bytes": 65,
