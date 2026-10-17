@@ -1,0 +1,115 @@
+{
+  "schema": "walkthu-v2-selective-NDK-root-wrapper-plan/v1",
+  "released": false,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py",
+    "--plan",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
+    "--plan-sha256",
+    "ee01ef095730f37066b8ee9ed265177ce3f6ff09d5825898688a6ab640daf701",
+    "--output",
+    "/tmp/walkthu-frontend-v2-ndk-reuse-v1/build"
+  ],
+  "cwd": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1",
+  "inputs": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py",
+      "bytes": 2705,
+      "sha256": "7994d7f218969ece9067acf5bea6128b5f7658ca8ce557887ab9d6c6e16a91b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py",
+      "bytes": 11922,
+      "sha256": "18823ad63b1cab88906ee802d31dcf72c6e21257c50f3a7d331ad79f50ed165b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py",
+      "bytes": 11426,
+      "sha256": "2b2a537bdcad6459a5208925d2ae0490ecd9fc9ed689964ca515ce3eec1f6f23"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/inspect.py",
+      "bytes": 5562,
+      "sha256": "b4582e798112eccc124df7d646fc413aadfdbe1f8327f5b82840214e1cc5543b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
+      "bytes": 185061,
+      "sha256": "ee01ef095730f37066b8ee9ed265177ce3f6ff09d5825898688a6ab640daf701"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+      "bytes": 3694,
+      "sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/process_limits.py",
+      "bytes": 353,
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/supervision-v2/ownership.py",
+      "bytes": 2103,
+      "sha256": "1274c4d7b58b4a82a779c44f0b9050f3164f8062bf60749605a87076de8fa925"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/contract-v2/pending-receipt.json",
+      "bytes": 31934,
+      "sha256": "d78a442a920a5e5d95028eba3ddd5e190baa8701f9a9f089435a9535bd2805c5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/contract-v2/summary.json",
+      "bytes": 1971,
+      "sha256": "4ff7644889578482850c25d322620f936dded4b51ebb876c9b7dad418c9dc5dd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/metadata-completion-v1/stage-receipt.json",
+      "bytes": 11897,
+      "sha256": "6a39b8db8729ffa1aebc5a388d5e693dce3ef9b4da60ecdc156ce3335b1d304c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/metadata-completion-v1/outer-receipt.json",
+      "bytes": 1551,
+      "sha256": "8360171c53cf8a89a79a7da40ab49a6e50abd06e433b137ddf8ae2362e236f59"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/metadata-completion-v1/summary.json",
+      "bytes": 3317,
+      "sha256": "1cbf5dc81fa8a6f2c66648aedd2cd5f3dc0a187eab370abaa441302d0acd8b0e"
+    }
+  ],
+  "whole_s": 900,
+  "execution_s": 840,
+  "file_cap_bytes": 16777216,
+  "output_cap_bytes": 67108864,
+  "additional_reservation_bytes": 4563402752,
+  "own4096MiB_forecast_not_RSS_quota": true,
+  "root256MiB_allowance": true,
+  "output": "/tmp/walkthu-frontend-v2-ndk-reuse-v1",
+  "stage_plan_sha256": "ee01ef095730f37066b8ee9ed265177ce3f6ff09d5825898688a6ab640daf701",
+  "source_only": true,
+  "owned_CPU": 0,
+  "preimport_verified_launcher_required": true,
+  "helper_absence_paths": [
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/process_limits.py",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/process_limits.py",
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/resource_watch.py"
+  ]
+}
