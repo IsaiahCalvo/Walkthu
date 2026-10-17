@@ -1,0 +1,9 @@
+# Actual streaming320 binding12
+
+The exact new12 controls passed with zero skips, actual tool0/session72077, outer15.724244418s/Bash14.80s. All136 input pins held pre/post/final, all three inner groups and known outer PID/start identity were absent, owned[] and all three OOM counters zero. The complete saved observer was hashed and AST-parsed immediately before execution. CPU3 was released before publication.
+
+Eight public input cases plus four source/mint/empty lifecycle/causal-prefix cases executed. All26 backend files reverse to immutable originals, with only four permitted streaming-model admission literals changed; every14 runtime source hash joins actual28. The explicit monotonic owner preserves ID0 and forbids disappeared-ID reuse. The real streaming backend consumed authored empty1/frozen2 and empty121/fresh61 inputs with no seed/pose/PnP call, and exact independent full-scope-only normalization rejected foreign scope. Raw serialization was not rewritten.
+
+Existing actual42/SAME-A/ten-scene/34/independent11/53/28/18/current320185 evidence was checked, not numerically rerun. The original reference predicates and eight core-body joins are retained. Actual28 outer-wrapper identity and RSS coverage remain UNKNOWN as published. No provided image, feature tracker, NumPy/OpenCV, GT, positive two-view/PnP solve, camera, native or app ran in this stage. Module imports and real empty-backend lifecycle did execute; the inherited native-only runtime_executed:false is not a claim that no JS ran.
+
+The earlier512MiB/Node128 control plan remains historical UNRUN; this actual pass used its separately frozen256MiB/Node64 resource contract and strict RSS abort. It provides no physical/phone/metric/up/walking or general steady-tracking qualification. A new actual provided-image185 streaming trial remains held for a separate frozen runtime plan and root lease. Original160 negative and current320 frontend-only trials remain immutable.

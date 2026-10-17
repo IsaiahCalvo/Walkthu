@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 12,
+    "skipped": 0,
+    "tests": 12,
+    "todo": 0
+  },
+  "old_numerical_controls_or_independent_reference_rerun": false,
+  "public_images_GT_or_positive_pose_solver_executed": false,
+  "real_empty_streaming_lifecycle_and_prefix_executed": true,
+  "schema": "provided-public320-streaming-binding12-counts/v1"
+}
