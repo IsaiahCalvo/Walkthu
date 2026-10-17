@@ -1,0 +1,718 @@
+{
+  "error": null,
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7403118592,
+    "memory_current": 7420944384,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4368019456,
+    "workspace_free": 575275008
+  },
+  "group_absence": {
+    "11207": true
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7476342784,
+    "memory_current": 7488679936,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4372754432,
+    "workspace_free": 575275008
+  },
+  "known": [
+    {
+      "pgid": 11207,
+      "pid": 11207,
+      "ppid": 11192,
+      "rss": 0,
+      "start": "141095"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 4294967296,
+    "output_cap_bytes": 25165824,
+    "own_forecast_bytes": 805306368,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 120,
+    "work_seconds": 100,
+    "workspace_reserve_bytes": 134217728
+  },
+  "max_sample_gap_s": 0.22602514200002588,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf",
+  "outer_chain": [
+    {
+      "pgid": 11191,
+      "pid": 11191,
+      "ppid": 11190,
+      "rss": 655360,
+      "start": "141009"
+    },
+    {
+      "pgid": 11190,
+      "pid": 11190,
+      "ppid": 11187,
+      "rss": 1703936,
+      "start": "141008"
+    },
+    {
+      "pgid": 11187,
+      "pid": 11187,
+      "ppid": 462,
+      "rss": 11866112,
+      "start": "140996"
+    }
+  ],
+  "owned_peak_rss": 119812096,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/geometry-driver.mjs",
+        "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/geometry-plan.json",
+        "aafed2df593eaa99b102b40103d844dbe2533a60226b0c51a2ff60223ca0b187",
+        "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf"
+      ],
+      "elapsed_s": 4.874873625999953,
+      "exit": 0
+    }
+  ],
+  "plan_sha256": "aafed2df593eaa99b102b40103d844dbe2533a60226b0c51a2ff60223ca0b187",
+  "remaining_owned": [],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7372783616,
+      "memory_current": 7385448448,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 29319168,
+      "since_entry_s": 0.8048118250001153,
+      "tmp_free": 4372725760,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7385874432,
+      "memory_current": 7400919040,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 95780864,
+      "since_entry_s": 1.0104922440000337,
+      "tmp_free": 4372676608,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7401000960,
+      "memory_current": 7416086528,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 104456192,
+      "since_entry_s": 1.2234338870000556,
+      "tmp_free": 4372418560,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7394893824,
+      "memory_current": 7409983488,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 106110976,
+      "since_entry_s": 1.4494590290000815,
+      "tmp_free": 4372070400,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7394725888,
+      "memory_current": 7409803264,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 107212800,
+      "since_entry_s": 1.6580171000000519,
+      "tmp_free": 4371603456,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7389859840,
+      "memory_current": 7404855296,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 107073536,
+      "since_entry_s": 1.876847855000051,
+      "tmp_free": 4371046400,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7412887552,
+      "memory_current": 7428018176,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 110940160,
+      "since_entry_s": 2.0819989300000543,
+      "tmp_free": 4370862080,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7397376000,
+      "memory_current": 7412674560,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 112906240,
+      "since_entry_s": 2.29347435700015,
+      "tmp_free": 4370833408,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7411355648,
+      "memory_current": 7426514944,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 113205248,
+      "since_entry_s": 2.5075166320000335,
+      "tmp_free": 4370800640,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7429529600,
+      "memory_current": 7444652032,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 113598464,
+      "since_entry_s": 2.7174815320001926,
+      "tmp_free": 4370755584,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7455916032,
+      "memory_current": 7470792704,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 113860608,
+      "since_entry_s": 2.9285696839999673,
+      "tmp_free": 4370726912,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7495536640,
+      "memory_current": 7510630400,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 113860608,
+      "since_entry_s": 3.1396866360000786,
+      "tmp_free": 4370677760,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7517450240,
+      "memory_current": 7532371968,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 113991680,
+      "since_entry_s": 3.350568689000056,
+      "tmp_free": 4370419712,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7524462592,
+      "memory_current": 7539535872,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 114778112,
+      "since_entry_s": 3.5604464049999933,
+      "tmp_free": 4370190336,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7401005056,
+      "memory_current": 7416352768,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 115449856,
+      "since_entry_s": 3.7830718870000055,
+      "tmp_free": 4370149376,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7401984000,
+      "memory_current": 7417405440,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 116903936,
+      "since_entry_s": 3.9933982360000755,
+      "tmp_free": 4370075648,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7416836096,
+      "memory_current": 7432019968,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118874112,
+      "since_entry_s": 4.2063692790000005,
+      "tmp_free": 4370059264,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7415013376,
+      "memory_current": 7432040448,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119025664,
+      "since_entry_s": 4.4117274420000285,
+      "tmp_free": 4370006016,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7410356224,
+      "memory_current": 7427743744,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118980608,
+      "since_entry_s": 4.619225766,
+      "tmp_free": 4369981440,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7404060672,
+      "memory_current": 7421292544,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119336960,
+      "since_entry_s": 4.840660010000192,
+      "tmp_free": 4369694720,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7435603968,
+      "memory_current": 7452934144,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119812096,
+      "since_entry_s": 5.050066252000079,
+      "tmp_free": 4369637376,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7441920000,
+      "memory_current": 7466356736,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118423552,
+      "since_entry_s": 5.2557822300000225,
+      "tmp_free": 4369428480,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7441920000,
+      "memory_current": 7508238336,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 116846592,
+      "since_entry_s": 5.466412213000012,
+      "tmp_free": 4368777216,
+      "workspace_free": 575275008
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7478329344,
+      "memory_current": 7495462912,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 26529792,
+      "since_entry_s": 5.6761909399999695,
+      "tmp_free": 4368035840,
+      "workspace_free": 575275008
+    }
+  ],
+  "schema": "walkthu-continuous305-geometry-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 11191,
+    "pid": 11192,
+    "ppid": 11191,
+    "rss": 12414976,
+    "start": "141009"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": true,
+  "source_runtime_s": 7.081947020000143,
+  "status": "passed",
+  "summary": {
+    "cases": [
+      {
+        "bindingTransactions": 201,
+        "case": "nominal",
+        "counters": {
+          "acceptedRequests": 200,
+          "actualPnPCalls": 1,
+          "insertedLandmarks": 0,
+          "landmarks": 38,
+          "pendingLandmarks": 0,
+          "phase": "lost",
+          "prunedAbsentLandmarks": 0,
+          "reason": "pnp-insufficient-map-matches",
+          "receivedCalls": 201,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "lost": 2,
+          "provisional-seed": 1,
+          "waiting": 198
+        },
+        "poses": 0,
+        "reasons": {
+          "essential-support-insufficient": 3,
+          "homography-dominant": 29,
+          "insufficient-image-spread": 39,
+          "owned-seed-awaiting-new-current-PnP": 1,
+          "pnp-insufficient-map-matches": 2,
+          "rotation-disagreement": 1,
+          "rotation-explains-motion": 115,
+          "waiting-for-common-chronological-anchor": 4,
+          "waiting-for-current-features": 7
+        },
+        "selected": [
+          {
+            "featureCount": 0,
+            "frontendReason": "source-context-seeded",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded"
+          },
+          {
+            "featureCount": 50,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-common-chronological-anchor",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 55,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "rotation-explains-motion",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 58,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 156,
+            "reason": "insufficient-image-spread",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 58,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 157,
+            "reason": "insufficient-image-spread",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 0,
+            "frontendReason": "insufficient-consistent-tracks",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 158,
+            "reason": "waiting-for-current-features",
+            "sourceState": "unknown"
+          },
+          {
+            "featureCount": 0,
+            "frontendReason": "features-reseeded",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 159,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded"
+          },
+          {
+            "featureCount": 72,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 160,
+            "reason": "waiting-for-common-chronological-anchor",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 55,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 197,
+            "reason": "homography-dominant",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 56,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "provisional-seed",
+            "poseAvailable": false,
+            "readOrdinal": 198,
+            "reason": "owned-seed-awaiting-new-current-PnP",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 0,
+            "frontendReason": "insufficient-consistent-tracks",
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 199,
+            "reason": "pnp-insufficient-map-matches",
+            "sourceState": "unknown"
+          },
+          {
+            "featureCount": 0,
+            "frontendReason": "features-reseeded",
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 200,
+            "reason": "pnp-insufficient-map-matches",
+            "sourceState": "seeded"
+          }
+        ],
+        "transactions": 201
+      },
+      {
+        "bindingTransactions": 101,
+        "case": "prefix",
+        "counters": {
+          "acceptedRequests": 101,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "rotation-explains-motion",
+          "receivedCalls": 101,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 101,
+        "phases": {
+          "waiting": 101
+        },
+        "poses": 0,
+        "reasons": {
+          "rotation-explains-motion": 99,
+          "waiting-for-common-chronological-anchor": 1,
+          "waiting-for-current-features": 1
+        },
+        "selected": [
+          {
+            "featureCount": 0,
+            "frontendReason": "source-context-seeded",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded"
+          },
+          {
+            "featureCount": 50,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-common-chronological-anchor",
+            "sourceState": "observed"
+          },
+          {
+            "featureCount": 55,
+            "frontendReason": "pixel-correspondences-only",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "rotation-explains-motion",
+            "sourceState": "observed"
+          }
+        ],
+        "transactions": 101
+      },
+      {
+        "bindingTransactions": 1,
+        "case": "empty",
+        "counters": {
+          "acceptedRequests": 1,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 1,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 1
+        },
+        "poses": 0,
+        "reasons": {
+          "waiting-for-current-features": 1
+        },
+        "selected": [
+          {
+            "featureCount": 0,
+            "frontendReason": "insufficient-seed-features",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "unknown"
+          }
+        ],
+        "transactions": 1
+      },
+      {
+        "bindingTransactions": 2,
+        "case": "frozen",
+        "counters": {
+          "acceptedRequests": 2,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 2,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 2
+        },
+        "poses": 0,
+        "reasons": {
+          "waiting-for-current-features": 2
+        },
+        "selected": [
+          {
+            "featureCount": 0,
+            "frontendReason": "source-context-seeded",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded"
+          },
+          {
+            "featureCount": 0,
+            "frontendReason": "repeated-pixels-capture-freshness-unknown",
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-current-features",
+            "sourceState": "unknown"
+          }
+        ],
+        "transactions": 2
+      }
+    ],
+    "geometryExecuted": true,
+    "imageDecodeExecuted": false,
+    "journalBytes": 4547454,
+    "schema": "walkthu-continuous305-sealed-geometry-result/v1",
+    "status": "worker-complete-not-whole-proof",
+    "transactions": 305
+  }
+}

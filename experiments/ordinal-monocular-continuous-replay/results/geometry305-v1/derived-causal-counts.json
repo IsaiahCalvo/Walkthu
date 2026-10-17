@@ -1,0 +1,65 @@
+{
+  "schema": "continuous305-safe-geometry-derived/v1",
+  "cases": [
+    {
+      "case": "nominal",
+      "rows": 201,
+      "geometryCurrentSourceCount": 200,
+      "firstSeed": {
+        "readOrdinal": 198,
+        "anchorReadOrdinal": 193,
+        "landmarks": 38
+      },
+      "firstPoseReadOrdinal": null,
+      "firstLost": {
+        "readOrdinal": 199,
+        "reason": "pnp-insufficient-map-matches",
+        "counts": {
+          "currentFeatures": 0,
+          "mappedMatches": 0,
+          "unmappedFeatures": 0,
+          "prePoseLandmarkDenominator": 38
+        },
+        "actualPnPCalls": 1
+      },
+      "journalSha256": "ea1258ab2b1e7dec33844cd12ac6353d070075b259e10b6d40857b88a3f9222f",
+      "journalBytes": 2997284
+    },
+    {
+      "case": "prefix",
+      "rows": 101,
+      "geometryCurrentSourceCount": 101,
+      "firstSeed": null,
+      "firstPoseReadOrdinal": null,
+      "firstLost": null,
+      "journalSha256": "aae4857a9221332eeefca2abbc0830bee884b977d1b0f405ab6fc41ca480df70",
+      "journalBytes": 1525514
+    },
+    {
+      "case": "empty",
+      "rows": 1,
+      "geometryCurrentSourceCount": 1,
+      "firstSeed": null,
+      "firstPoseReadOrdinal": null,
+      "firstLost": null,
+      "journalSha256": "1c640d9ad905ac056007166357d6d32920603bbae767c4a3af59e607367db1af",
+      "journalBytes": 8206
+    },
+    {
+      "case": "frozen",
+      "rows": 2,
+      "geometryCurrentSourceCount": 2,
+      "firstSeed": null,
+      "firstPoseReadOrdinal": null,
+      "firstLost": null,
+      "journalSha256": "d2bef20d6a8853f4b88fa2ee52033349d4fbcdfefa5c976dae28f9465292c159",
+      "journalBytes": 16450
+    }
+  ],
+  "geometryRows": 305,
+  "noneOfSeedPoseOrPointCoordinatesEmitted": true,
+  "automaticReseed": false,
+  "metricScaleUpAndWalkingHeading": "unknown",
+  "authoritativeDTOsConsumedByBinding": 305,
+  "note": "After sticky loss, later binding input is still consumed but actual tracker refuses further current acceptance. No recovery or trajectory accuracy claim."
+}

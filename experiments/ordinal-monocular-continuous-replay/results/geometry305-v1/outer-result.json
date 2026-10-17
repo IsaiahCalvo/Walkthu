@@ -1,0 +1,16 @@
+{
+  "schema": "continuous305-geometry-outer-observer/v1",
+  "outer_bash": {
+    "pid": 11190,
+    "start": "141008",
+    "pgid": 11190
+  },
+  "outer_bash_epoch_remaining": false,
+  "exit_code": 0,
+  "elapsed_s": 7.190226596999992,
+  "stdout_bytes": 236,
+  "stderr_bytes": 29,
+  "plan_sha256": "aafed2df593eaa99b102b40103d844dbe2533a60226b0c51a2ff60223ca0b187",
+  "stdout_sha256": "a1d694194574f1198054a341c2b2b48d63c7c2220871e950f8a24a3ecd593e3d",
+  "stderr_sha256": "73d03bb27d646f36da51d5e04843b40500109c58c03d18980cd79156a883a7be"
+}

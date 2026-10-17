@@ -1,0 +1,41 @@
+{
+  "schema": "continuous305-actual-geometry-tool-postcheck/v1",
+  "actualToolChunk": "7c9430",
+  "actualToolExitCode": 0,
+  "externalBashRealSecondsDisplay": 7.15,
+  "externalBashTimerPrecisionSeconds": 0.01,
+  "outerObserverElapsedSeconds": 7.190226596999992,
+  "knownEpochs": [
+    {
+      "pid": 11187,
+      "start": "140996"
+    },
+    {
+      "pid": 11190,
+      "start": "141008"
+    },
+    {
+      "pid": 11191,
+      "start": "141009"
+    },
+    {
+      "pid": 11192,
+      "start": "141009"
+    },
+    {
+      "pid": 11207,
+      "start": "141095"
+    }
+  ],
+  "knownEpochsRemaining": [],
+  "sourcePrePostFinalHeld": true,
+  "oomDeltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "geometryExecuted": true,
+  "imageDecodeExecuted": false,
+  "phoneTimingOrAccuracy": "unknown-not-measured",
+  "resourceObservationScope": "Sampled combined observer+Bash+timeout+controller+Node RSS; no continuous capture claim."
+}

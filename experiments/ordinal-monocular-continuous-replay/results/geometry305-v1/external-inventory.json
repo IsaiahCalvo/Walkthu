@@ -1,0 +1,97 @@
+{
+  "files": [
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/empty.geometry.jsonl",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/empty.geometry.jsonl",
+      "bytes": 8206,
+      "sha256": "1c640d9ad905ac056007166357d6d32920603bbae767c4a3af59e607367db1af",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/frozen.geometry.jsonl",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/frozen.geometry.jsonl",
+      "bytes": 16450,
+      "sha256": "d2bef20d6a8853f4b88fa2ee52033349d4fbcdfefa5c976dae28f9465292c159",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/launch.json",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/launch.json",
+      "bytes": 805,
+      "sha256": "a4c4785065a7696c423ada2395ec4f694445700b5f96137e3855303be62817f4",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/nominal.geometry.jsonl",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/nominal.geometry.jsonl",
+      "bytes": 2997284,
+      "sha256": "ea1258ab2b1e7dec33844cd12ac6353d070075b259e10b6d40857b88a3f9222f",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/prefix.geometry.jsonl",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/prefix.geometry.jsonl",
+      "bytes": 1525514,
+      "sha256": "aae4857a9221332eeefca2abbc0830bee884b977d1b0f405ab6fc41ca480df70",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/receipt.json",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/receipt.json",
+      "bytes": 20862,
+      "sha256": "6f53f774c388e7cea7e1bd941866654f6c4f2c6c8c2a5199814a92f335fbc914",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/stderr",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/stdout",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/summary.json",
+      "realpath": "/tmp/indoor-continuous305-geometry-a209b354-6960-42e3-84bb-b5970399a5cf/summary.json",
+      "bytes": 5660,
+      "sha256": "1b14b720d884be4d5fc0733095aaac4ff5fe795b9785d5798fe6549e4b37053e",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/launch.json",
+      "realpath": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/launch.json",
+      "bytes": 853,
+      "sha256": "3bc989727e4f9b1dd67bd08663ac7beaa441dd8ea56ffbbed1e77a1cb04e9842",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/result.json",
+      "realpath": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/result.json",
+      "bytes": 536,
+      "sha256": "67ed3564050512aa06bc512e0fc7bf9423c96ba4f3138ba4f22eb43d9fa2e4a9",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/stderr",
+      "realpath": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/stderr",
+      "bytes": 29,
+      "sha256": "73d03bb27d646f36da51d5e04843b40500109c58c03d18980cd79156a883a7be",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/stdout",
+      "realpath": "/tmp/indoor-continuous305-geometry-caller-e2cc5354-b954-42ba-b0a6-9f559ba30fc0/stdout",
+      "bytes": 236,
+      "sha256": "a1d694194574f1198054a341c2b2b48d63c7c2220871e950f8a24a3ecd593e3d",
+      "raw_coordinates": false
+    }
+  ],
+  "none_deleted": true,
+  "original305_frontend905_and201_unchanged": true
+}
