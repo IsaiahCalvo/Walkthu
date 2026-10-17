@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-position-fix-additive-publication/v1",
+  "leaves": [
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/source-selection-counts.json",
+      "bytes": 625,
+      "sha256": "1b6cd914dbcc8504f1eacce18c4c7ceeb13efbad35e2d4e22a1f7711da102d6d"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/RESULT-DETAILS.md",
+      "bytes": 1691,
+      "sha256": "37633f646a59043a3880a2f3a4d3a4df01acebe48d3ffac60e3b4b9406f963ec"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/publication.json",
+      "bytes": 2090,
+      "sha256": "a8e49bb0d7a396d3ec588fadc47e9601370890c38ecada57b68ee2fefabab57c"
+    }
+  ]
+}

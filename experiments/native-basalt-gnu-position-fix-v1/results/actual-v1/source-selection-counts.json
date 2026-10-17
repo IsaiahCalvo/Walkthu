@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-position-only-selection-counters/v1",
+  "queriesPerPath": 601,
+  "sourceOrdinalsZeroBased": true,
+  "selections": [
+    {
+      "chordM": 0.5,
+      "firstSourceOrdinal": 33,
+      "secondSourceOrdinal": 173,
+      "selectionComplete": true,
+      "selectedBeforeReference": true
+    },
+    {
+      "chordM": 1,
+      "firstSourceOrdinal": 33,
+      "secondSourceOrdinal": 188,
+      "selectionComplete": true,
+      "selectedBeforeReference": true
+    }
+  ],
+  "sourceSelectionSealSha256": "dcbb9295944de5e6d4ecb9d6db39fe64ca2c81cb9bff5a6cb836662f56c1ad94",
+  "referenceCoordinatesPublished": false
+}
