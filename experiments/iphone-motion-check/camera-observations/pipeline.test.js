@@ -144,8 +144,11 @@ test('unmount invalidates late permission callbacks and never invokes a recorder
   pending.resolve({ granted: true }); await enabling; assert.equal(states.length, count); assert.equal(gate.state.enabled, false);
   const entry = readFileSync(path.join(__dirname, 'CameraObservationPanel.js'), 'utf8');
   assert.ok(!entry.includes("from 'expo-camera'") && !entry.includes("from 'expo-gl'"));
-  assert.match(entry, /require\('\.\/NativeCameraObservationPanel'\)/);
-  const source = entry + readFileSync(path.join(__dirname, 'NativeCameraObservationPanel.js'), 'utf8');
+  assert.match(entry, /require\('\.\/NativeCameraGaugePanel'\)/);
+  const wrapper = readFileSync(path.join(__dirname, 'NativeCameraGaugePanel.js'), 'utf8');
+  assert.match(wrapper, /import \{ NativeCameraObservationPanel \} from '\.\/NativeCameraObservationPanel'/);
+  assert.ok(!wrapper.includes("from 'expo-camera'") && !wrapper.includes("from 'expo-gl'"));
+  const source = entry + wrapper + readFileSync(path.join(__dirname, 'NativeCameraObservationPanel.js'), 'utf8');
   assert.ok(!source.includes("control('pause')") && !source.includes('pauseAsync') && !source.includes('recordAsync') && !source.includes('takePictureAsync'));
 });
 test('retained native callbacks from a stopped old session cannot disable a newly enabled session', async () => {

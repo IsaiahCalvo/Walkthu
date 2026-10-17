@@ -56,3 +56,12 @@ Expo Go launch or physical tracking execution is claimed by these Node controls.
 The existing160px frontend previously failed public-data pose availability; this
 mount does not alter or solve that limitation. A different frontend needs its own
 declared source and evidence before replacing this canonical camera profile.
+
+Pre-export regression:77/77 actual PASS, tool0/full Bash3.42s,
+supervisor3.371166323s. All77 source hashes held; sampled combined117,698,560B
+below512MiB. This runs the existing recorder, controls, upload and credential
+unit controls plus local-feature port, source lease, actual-pixel mocked-GL pipeline
+and the10 new consumer mount controls serially. The existing lazy-import assertion
+now follows entry→gauge wrapper→original native panel, retaining assertions that
+neither lazy entry nor wrapper directly initializes native camera/GL modules and
+that this path does not call recording, audio-pause or still-picture APIs.
