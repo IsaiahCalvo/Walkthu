@@ -1,0 +1,324 @@
+{
+  "schema": "walkthu-jsfeat-replenishment-portable-reuse-source-review/v1",
+  "status": "SOURCE-INVESTIGATION-complete-no-runtime-qualification",
+  "best_reuse_candidate": {
+    "export": "QuotaReplenishingFeatureTracker",
+    "file": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/tracker.mjs",
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "constructor_only_opt_in": true,
+    "why": "Genuine implemented deterministic future-only topup; actual authored dilution counterexample distinguishes it from naive80. Original canonical remains unchanged.",
+    "preserved_semantics": [
+      "Call original accept first; return EXACT current result and quality",
+      "Only state tracked may top up; never seeded/unknown",
+      "Every survivor retained in exact order/coordinates",
+      "Initial pool may remain80; successful future target60 never shrinks survivors",
+      "Current FAST20/border12/spacing8/score-descending-y-x ranking and fresh cache discipline",
+      "Current additions are not observations; later real forward/backward LK<=1px/.5ratio/min8 must validate them",
+      "Unchanged adapter mints fresh monotonically increasing IDs only on future actual tracks"
+    ]
+  },
+  "actual_evidence_reviewed_as_saved_metadata": [
+    {
+      "experiment": "legacy80 authored",
+      "node_pass": 8,
+      "python_pass": 7,
+      "receipt": "experiments/jsfeat-replenishment/results/authored-checks.json",
+      "scope": "includes actual authored121 frozen pipe; no current execution"
+    },
+    {
+      "experiment": "legacy80 completed known320x2401201+121+121",
+      "saved_run_id": "9d410b0344ab46489bfd12bb8b7190cb",
+      "nominal_observed_packets": 1148,
+      "nominal_max_current_ids": 80,
+      "nominal_support_count": 156,
+      "last_support_ordinal": 157,
+      "first_sticky_loss": 158,
+      "all_subsequent_lost": true,
+      "negatives_candidates": 0,
+      "limit": "Old count/native wrapper and known development source; not current portable initializer or phone qualification"
+    },
+    {
+      "experiment": "quota focused",
+      "actual_tests": 4,
+      "wall_s": 13.599559077993035,
+      "source_held": true,
+      "exit": 0,
+      "receipt_sha256": "5a3200f0ce4999e1f255fe526ca65cda38cefc8d9a85b31c12020b8d7e3c1a95",
+      "claim": "Actual31 carried FB points survive new-region occlusion at future60 while prior80 fails original.5 ratio; survivingIDs exact"
+    },
+    {
+      "experiment": "combined long-source controls",
+      "actual_tests": 18,
+      "wall_s": 20.228221272991505,
+      "legacy8_plus_quota4_plus_new6": true,
+      "no_public_or_backend_execution": true
+    },
+    {
+      "experiment": "long three-method601/301",
+      "status": "FAILED",
+      "wall_s": 573.6858807679964,
+      "cases_attempted": 12,
+      "cases_completed": 4,
+      "cases_timeout": 8,
+      "complete_records": 1873,
+      "planned_records": 2715,
+      "missing_records": 842,
+      "nominal_processed": {
+        "baseline": 581,
+        "legacy80": 236,
+        "quota60": 401
+      },
+      "nominal_candidates": {
+        "baseline": 106,
+        "legacy80": 39,
+        "quota60": 109
+      },
+      "first_sticky_loss": {
+        "baseline": 140,
+        "legacy80": 73,
+        "quota60": 143
+      },
+      "reason_all": "optimizer-not-converged",
+      "limit": "Unequal missing tails; official prefix comparison unexecuted; quota frozen and legacy negatives unknown on timeouts"
+    },
+    {
+      "experiment": "complete iteration-factor continuation",
+      "status": "completion-PASS-not-tracking-PASS",
+      "cases": 16,
+      "transactions": 1220,
+      "wall_s": 399.677418,
+      "nominal201_candidates": {
+        "baseline8": 106,
+        "baseline16": 125,
+        "quota8": 109,
+        "quota16": 125
+      },
+      "quota16_first_loss": 158,
+      "quota16_retained": 27,
+      "quota16_previous_pool": 60,
+      "quota16_ratio": 0.45,
+      "cause": "Original FB ratio below.5; no current observations; baseline16 also loses158; no recovery"
+    },
+    {
+      "experiment": "native120square envelope",
+      "cases": 8,
+      "transactions": 910,
+      "candidates_baseline_and_quota": 0,
+      "quota_first_loss": 68,
+      "cause": "31 current but28 persistent; counts cannot establish mature map"
+    },
+    {
+      "experiment": "native120/240square iteration continuation",
+      "cases": 16,
+      "transactions": 1220,
+      "nominal201_candidates": {
+        "120x8": 0,
+        "120x16": 0,
+        "240x8": 3,
+        "240x16": 11
+      },
+      "first_loss": {
+        "120x8": 68,
+        "120x16": 68,
+        "240x8": 68,
+        "240x16": 74
+      },
+      "cause_240x16": "maximum-damping with strong support, not sustained walk"
+    }
+  ],
+  "current_portable_compatibility": {
+    "featureProtocol": "visual-feature-frontend-v1 -> visual-feature-observations-v1 -> walkthu-go-local-feature-read/v1 -> walkthu-go-monocular-ordinal/v1",
+    "source_inspection": "Subclass has same canonical result, so existing exact adapter/local-port result shape is compatible in principle. No assembled opt-in execution was performed.",
+    "IDs": "Exact coordinate lineage adapter keeps persistent IDs and mints new safe-integer IDs; reset retires active IDs without resetting allocator. Local port independently enforces alive-or-new-greater-than-highwater. Existing ordinal owner31-bit bound still applies; default4096x80 minted budget fits, customfirstID may fail it.",
+    "unknown_and_empty": "Seed/unknown emits no features; alive lineage retires; adding corners cannot become current observations or rescue lost map.",
+    "dimensions": "Current local-port is hardcoded160x120 and16KiB, currentpublic adapter/model too. A320 or other profile requires independently reviewed explicit variant/K/scope/pixel/budget changes, not a silent constructor swap across widths.",
+    "clock": "Source ns stays separate from authored receipt-only clocks. Preserve readOrdinal/requestSequence/receipt joins, null capture/native fields; never synthesize a native ID to bypass repeated-pixel guard.",
+    "timing": "New FAST+width*height keypoint allocation/sort on successful spare-capacity frames adds real cost; old offline timing does not qualify currentbrowser900ms/250ms gates.",
+    "portable_threshold": "Quota60 was declared from original30/.5 support gate. Portable24 minimum is distinct; do not retrospectively fit target48 or assert count alone is geometry.",
+    "density_limit": "Initial seeding unchanged. If initial16\u201319 points remain the only separated FAST corners, topup may add none. It cannot bootstrap before enough real shared later tracks exist."
+  },
+  "failure_and_false_frozen_findings": {
+    "known_false_frozen_proven": false,
+    "scope": "No false-frozen defect established by the reviewed sources/proof metadata. This is not a global claim.",
+    "actual_guard": "Canonical compares exact owned gray bytes when nativeFrameId null. Equal transformed pixels means freshness unknown, not proven hardware freeze. Repeated test clears previous; later reseeding never supplies correspondences for an unchanged frozen stream.",
+    "reported_frozen_evidence": "Legacy authored121 and completed public121 negatives produced zero observations/candidates. New complete envelope/resolution negatives seed then reject second frame with no ABI reentry. Long quota frozen timeout is UNKNOWN.",
+    "ID_and_clock_failures": "No actual ID or clock integrity failure identified in saved quota controls/complete continuations. Explicit tests preserve newID deferral, no recycling after gap, rollback/context reset/receipt-gap unknown. New pipeline must rerun relevant seams, not borrow fullqualification.",
+    "known_whole_failures": "Retain long-run disk preflight failure and8 per-case timeouts; budget exhaustion8/16 and later FB/persistent/maxdamping failures remain separate."
+  },
+  "needed_binding_before_portable_use": [
+    "Keep current canonical320 same-FOV ablation separate and immutable",
+    "New explicitly versioned quota60 experiment binds these exact source/helper/canonical/vendor/license bytes and current port/model/processing closure",
+    "Preserve raw feature DTO, currentworld/owner/source clocks and frozen/empty retirement; no fabricated observations or seed/pose injection",
+    "Rerun authored real topup/deferred freshID/monotonic empty-reset/unchangedoutput plus actual chosen-dimension port/bytecap controls under fresh lease",
+    "Freeze same provided pixel profile/photometry/K and schedule before any public replay; historical area320 and nearest120/240 evidence cannot be pixel-equated to current rectified pinhole/INTER_LINEAR pipeline",
+    "Count every opportunity/observed/seed/unknown/shared cohort and actual independent seed/PnP/thirdview insert; count increase alone is insufficient",
+    "Only a newly sealed bounded runtime can establish current cost/availability. No source/default/app/threshold/physical promotion from this audit"
+  ],
+  "license": "Original wrappers MIT; pinned JSfeat MIT and retained OpenCV LK notice/license must travel with derivative. No new dependency needed.",
+  "authority_limits": [
+    "No numerical/kernel/test execution in this investigation",
+    "No pixels/sensor/GT/dataset bodies reread; only source and already saved proof/aggregate metadata",
+    "Historical saved receipts are not fresh independent observations of process cleanup",
+    "No edits to JS current ablation namespace, app, frontend defaults or policy"
+  ],
+  "pins": {
+    "experiments/jsfeat-replenishment/tracker.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/tracker.mjs",
+      "bytes": 1745,
+      "sha256": "06efa027895ba5ff1a2d0745c954a4455ac864864f200592317529f080a62dcb"
+    },
+    "experiments/jsfeat-replenishment/frontend.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/frontend.mjs",
+      "bytes": 6545,
+      "sha256": "3f9211ae0e94eb017c61452a2b7e694331dd4716530bea3426ed06646596a090"
+    },
+    "experiments/jsfeat-replenishment/LICENSE": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "experiments/jsfeat-replenishment/protocol.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/protocol.md",
+      "bytes": 3548,
+      "sha256": "61b47bfdc03cb345a2a9d0072ffe3d4a55e5d3676e2effa9022938a91e69f5a1"
+    },
+    "experiments/jsfeat-replenishment/results/authored-checks.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/results/authored-checks.json",
+      "bytes": 636,
+      "sha256": "4f6a902998b9ed8612ff09e95e6a66fdabdbb5d8983e1d5dc0bdfdcac34e655b"
+    },
+    "experiments/jsfeat-replenishment/results/replay.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/results/replay.json",
+      "bytes": 20079,
+      "sha256": "fb840365724665befc60ee5c66b492d73b7afd86696dddf4f99e868515da72dc"
+    },
+    "experiments/jsfeat-replenishment/results/metadata-summary.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/results/metadata-summary.json",
+      "bytes": 2929,
+      "sha256": "efb404f4322874a92673f5ec0a386f0fea45086bd3ef84477dd1d528270942f0"
+    },
+    "experiments/jsfeat-replenishment/results/final-verification.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment/results/final-verification.json",
+      "bytes": 3502,
+      "sha256": "d42ebc6f1bef677b0c1dbbe88cc1d1ce88c6694cd31012f26bdc885102eda565"
+    },
+    "experiments/jsfeat-replenishment-quota/tracker.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/tracker.mjs",
+      "bytes": 1598,
+      "sha256": "1fd6b3bccf1d4c56e8a38ca9dbe061fdabf774067883203b0ff78df110f6494e"
+    },
+    "experiments/jsfeat-replenishment-quota/tracker.test.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/tracker.test.mjs",
+      "bytes": 7512,
+      "sha256": "c91a1734e71405c2f454411459fd62ef4b262f019586bf0c1bd3417c02f79ba5"
+    },
+    "experiments/jsfeat-replenishment-quota/LICENSE": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    "experiments/jsfeat-replenishment-quota/results/focused/receipt.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/results/focused/receipt.json",
+      "bytes": 6285,
+      "sha256": "5a3200f0ce4999e1f255fe526ca65cda38cefc8d9a85b31c12020b8d7e3c1a95"
+    },
+    "experiments/jsfeat-replenishment-quota/results/long-focused/aggregate.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/results/long-focused/aggregate.json",
+      "bytes": 524,
+      "sha256": "222a8a1ba5349c638035798d5a14027cc07ee4faafd0ed03ced1e9b517cd4346"
+    },
+    "experiments/jsfeat-replenishment-quota/results/long-actual/aggregate.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/results/long-actual/aggregate.json",
+      "bytes": 983,
+      "sha256": "70465ba32e777afd29af0b6c7e852edd639ef41535dc6a2a9003daaca5ee94f3"
+    },
+    "experiments/jsfeat-replenishment-quota/results/long-actual/receipt.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/results/long-actual/receipt.json",
+      "bytes": 46141,
+      "sha256": "7ab275e081a956c3ac2d0b645fb31ca6d1c3463d8f981e711af9785695a63911"
+    },
+    "experiments/jsfeat-replenishment-quota/long-actual-results.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-replenishment-quota/long-actual-results.md",
+      "bytes": 5160,
+      "sha256": "6db70b469688afbd8bcccd91f4a4a081e197f50709181825c61b886098542554"
+    },
+    "experiments/basalt-iteration-budget/results.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-iteration-budget/results.md",
+      "bytes": 6486,
+      "sha256": "ea0a0db749641f3308278bf4aa018dbeb476b17757b3f466286cb3b4617b1da9"
+    },
+    "experiments/native-capture-envelope/results/public-first/report.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-capture-envelope/results/public-first/report.md",
+      "bytes": 6294,
+      "sha256": "3050c2c70ef5ebc0d928a479d90017944aed573509f22999ca2458ef6504d1cd"
+    },
+    "experiments/native-tracking-resolution/results/public-first/report.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-tracking-resolution/results/public-first/report.md",
+      "bytes": 7949,
+      "sha256": "31fa95881181542045aac920b670505987b62e0ee8abaaef2b8228edd9c6eefc"
+    },
+    "experiments/visual-features/tracker.js": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "experiments/visual-features/feature-observations.js": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "experiments/visual-features/LICENSE": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "bytes": 1772,
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    "experiments/ordinal-monocular-public-replay/v2/adapter.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/v2/adapter.mjs",
+      "bytes": 3585,
+      "sha256": "808de9fbe779933d2b189ea17e7ba0d63f7a40d6dbc7db4f5e27991aada4c80e"
+    },
+    "experiments/ordinal-monocular-public-replay/v2/driver.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/v2/driver.mjs",
+      "bytes": 6888,
+      "sha256": "3c7164c866e0c96e2bd99e55f9e22970cecb0c741d3b6ed8e349d24efc2d1141"
+    },
+    "experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/feature-count-notes.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/feature-count-notes.md",
+      "bytes": 1335,
+      "sha256": "18f532b3130c4db101b3a08454eece6e7f00f5704659113c22054dae5b0c6706"
+    },
+    "experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/README.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/README.md",
+      "bytes": 1797,
+      "sha256": "88a793d51d19d2e637b90b9d9fad59a0948524f42ae9f5b4b655f24510329918"
+    },
+    "currentGoLocalPort": {
+      "path": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "bytes": 6018,
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    }
+  }
+}
