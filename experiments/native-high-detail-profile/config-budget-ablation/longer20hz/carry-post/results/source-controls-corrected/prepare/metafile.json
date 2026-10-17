@@ -1,0 +1,742 @@
+{
+  "inputs": {
+    "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "bytes": 17836,
+      "imports": [],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts": {
+      "bytes": 18786,
+      "imports": [],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts": {
+      "bytes": 8994,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts": {
+      "bytes": 4012,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+          "kind": "import-statement",
+          "original": "../proof"
+        },
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+          "kind": "import-statement",
+          "original": "../proof"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/provider.ts": {
+      "bytes": 19356,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/model-quality.ts": {
+      "bytes": 23795,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/policy.ts": {
+      "bytes": 6718,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+          "kind": "import-statement",
+          "original": "../strict-provider"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/provider.ts",
+          "kind": "import-statement",
+          "original": "./provider"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/model-quality.ts",
+          "kind": "import-statement",
+          "original": "./model-quality"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-native-quality/model-quality.ts": {
+      "bytes": 23810,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/registration.ts": {
+      "bytes": 5347,
+      "imports": [],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine.ts": {
+      "bytes": 29154,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/registration.ts",
+          "kind": "import-statement",
+          "original": "./registration"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability.ts": {
+      "bytes": 12497,
+      "imports": [
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine.ts",
+          "kind": "import-statement",
+          "original": "../engine/engine"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+          "kind": "import-statement",
+          "original": "../strict-provider"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/provider.ts": {
+      "bytes": 19258,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/model-quality.ts": {
+      "bytes": 23789,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/policy.ts": {
+      "bytes": 6652,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+          "kind": "import-statement",
+          "original": "./strict-provider"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/provider.ts",
+          "kind": "import-statement",
+          "original": "./provider"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/model-quality.ts",
+          "kind": "import-statement",
+          "original": "./model-quality"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        }
+      ],
+      "format": "esm"
+    },
+    "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts": {
+      "bytes": 5347,
+      "imports": [],
+      "format": "esm"
+    },
+    "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts": {
+      "bytes": 29154,
+      "imports": [
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+          "kind": "import-statement",
+          "original": "./registration"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts": {
+      "bytes": 6829,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/admission.ts": {
+      "bytes": 3188,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.ts": {
+      "bytes": 1234,
+      "imports": [
+        {
+          "path": "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/policy.ts",
+          "kind": "import-statement",
+          "original": "../policy"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts": {
+      "bytes": 12899,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/policy.ts",
+          "kind": "import-statement",
+          "original": "../policy"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+          "kind": "import-statement",
+          "original": "../proof"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-native-quality/model-quality.ts",
+          "kind": "import-statement",
+          "original": "../../../basalt-native-quality/model-quality"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability.ts",
+          "kind": "import-statement",
+          "original": "../usability"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/policy.ts",
+          "kind": "import-statement",
+          "original": "../../policy"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts",
+          "kind": "import-statement",
+          "original": "../readiness/evaluator"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/admission.ts",
+          "kind": "import-statement",
+          "original": "../readiness/admission"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.ts",
+          "kind": "import-statement",
+          "original": "./adapter"
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/strict-admission.ts": {
+      "bytes": 3188,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "../v2-post/binding.ts": {
+      "bytes": 2590,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../v2-post/strict-admission.ts",
+          "kind": "import-statement",
+          "original": "./strict-admission"
+        }
+      ],
+      "format": "esm"
+    },
+    "../../profile.mjs": {
+      "bytes": 1960,
+      "imports": [],
+      "format": "esm"
+    },
+    "../v2-post/raw-prefix.mjs": {
+      "bytes": 2241,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../profile.mjs",
+          "kind": "import-statement",
+          "original": "../../profile.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "fixed.ts": {
+      "bytes": 13081,
+      "imports": [
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider"
+        }
+      ],
+      "format": "esm"
+    },
+    "readiness.ts": {
+      "bytes": 6959,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine"
+        }
+      ],
+      "format": "esm"
+    },
+    "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/translation-direction.ts": {
+      "bytes": 11403,
+      "imports": [],
+      "format": "esm"
+    },
+    "movement-estimate.ts": {
+      "bytes": 2302,
+      "imports": [],
+      "format": "esm"
+    },
+    "observer.ts": {
+      "bytes": 8660,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/translation-direction.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/translation-direction"
+        },
+        {
+          "path": "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine"
+        },
+        {
+          "path": "movement-estimate.ts",
+          "kind": "import-statement",
+          "original": "./movement-estimate"
+        }
+      ],
+      "format": "esm"
+    },
+    "adapter.ts": {
+      "bytes": 2279,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator"
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof"
+        },
+        {
+          "path": "fixed.ts",
+          "kind": "import-statement",
+          "original": "./fixed"
+        },
+        {
+          "path": "readiness.ts",
+          "kind": "import-statement",
+          "original": "./readiness"
+        },
+        {
+          "path": "observer.ts",
+          "kind": "import-statement",
+          "original": "./observer"
+        }
+      ],
+      "format": "esm"
+    },
+    "replay.ts": {
+      "bytes": 5032,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/replay"
+        },
+        {
+          "path": "../v2-post/binding.ts",
+          "kind": "import-statement",
+          "original": "../v2-post/binding"
+        },
+        {
+          "path": "../v2-post/raw-prefix.mjs",
+          "kind": "import-statement",
+          "original": "../v2-post/raw-prefix.mjs"
+        },
+        {
+          "path": "adapter.ts",
+          "kind": "import-statement",
+          "original": "./adapter"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../../../../../../walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs": {
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:util",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "replay.ts",
+      "inputs": {
+        "replay.ts": {
+          "bytesInOutput": 5248
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts": {
+          "bytesInOutput": 14053
+        },
+        "../v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+          "bytesInOutput": 17323
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts": {
+          "bytesInOutput": 15580
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts": {
+          "bytesInOutput": 8079
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts": {
+          "bytesInOutput": 3020
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/provider.ts": {
+          "bytesInOutput": 16082
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/model-quality.ts": {
+          "bytesInOutput": 20137
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/policy.ts": {
+          "bytesInOutput": 5716
+        },
+        "../v2-post/snapshot/experiments/basalt-native-quality/model-quality.ts": {
+          "bytesInOutput": 20134
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability.ts": {
+          "bytesInOutput": 10547
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/registration.ts": {
+          "bytesInOutput": 4357
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine.ts": {
+          "bytesInOutput": 26441
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/provider.ts": {
+          "bytesInOutput": 15983
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/model-quality.ts": {
+          "bytesInOutput": 20157
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/policy.ts": {
+          "bytesInOutput": 5646
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts": {
+          "bytesInOutput": 6832
+        },
+        "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts": {
+          "bytesInOutput": 4385
+        },
+        "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts": {
+          "bytesInOutput": 26517
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/admission.ts": {
+          "bytesInOutput": 325
+        },
+        "../v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.ts": {
+          "bytesInOutput": 847
+        },
+        "../v2-post/binding.ts": {
+          "bytesInOutput": 2304
+        },
+        "../v2-post/strict-admission.ts": {
+          "bytesInOutput": 2464
+        },
+        "../v2-post/raw-prefix.mjs": {
+          "bytesInOutput": 2130
+        },
+        "../../profile.mjs": {
+          "bytesInOutput": 395
+        },
+        "adapter.ts": {
+          "bytesInOutput": 1614
+        },
+        "fixed.ts": {
+          "bytesInOutput": 4774
+        },
+        "readiness.ts": {
+          "bytesInOutput": 6969
+        },
+        "observer.ts": {
+          "bytesInOutput": 7365
+        },
+        "../../../../../../../workspace/scratch/indoor-runtime/packages/shared/src/indoor/translation-direction.ts": {
+          "bytesInOutput": 8746
+        },
+        "movement-estimate.ts": {
+          "bytesInOutput": 1777
+        }
+      },
+      "bytes": 289509
+    }
+  }
+}

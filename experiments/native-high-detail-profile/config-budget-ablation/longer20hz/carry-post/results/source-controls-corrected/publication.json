@@ -1,0 +1,351 @@
+{
+  "schema": "carry-post-corrected-source-controls-publication/v1",
+  "status": "PASSED-SOURCE-ONLY-NUMERICAL-HELD",
+  "sourceCommit": "348149c0",
+  "sourcePlanSha256": "56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0",
+  "authoredControls": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "ES2017ObserverViewer": "passed",
+  "ES2022ControlsReplay": "passed",
+  "controlsInnerSeconds": 32.027398559992434,
+  "controlsOuter": {
+    "action": "controls",
+    "exitCode": 0,
+    "outerSeconds": 32.262829251005314,
+    "outerGroup": 402954,
+    "outerGroupAbsent": true,
+    "wait4MaxRssLinuxKiB": 232760,
+    "maxRssNotAggregate": true,
+    "stageOutput": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e"
+  },
+  "prepareInnerSeconds": 2.4839855039899703,
+  "prepareOuter": {
+    "action": "prepare",
+    "exitCode": 0,
+    "outerSeconds": 2.6422362020239234,
+    "outerGroup": 403232,
+    "outerGroupAbsent": true,
+    "wait4MaxRssLinuxKiB": 22348,
+    "maxRssNotAggregate": true,
+    "stageOutput": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c"
+  },
+  "analysisBundleExternalOnly": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs",
+    "bytes": 289509,
+    "sha256": "5e98407457ac83c02d16d72d0930c1dd3ba348c29f2b0083829d9f989a3a081b"
+  },
+  "analysisAdmission": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/analysis-admission.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/analysis-admission.json",
+    "bytes": 8194,
+    "sha256": "66551f028546c0c459119a41f088577c11ab0c9f548ff13030f33d6be60c6a77"
+  },
+  "all307SourceMetadataToolPinsHeld": true,
+  "OOM0": true,
+  "freshPostOnlyGroupProof": [
+    {
+      "pg": 402960,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 402963,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 402970,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 403165,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 402954,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 403236,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 403232,
+      "absent": true,
+      "error": null
+    }
+  ],
+  "freshPostOnlyGroupProofMonotonic": 175002.580124118,
+  "remainingOwned": [],
+  "CPU0Released": true,
+  "numericalCarryQueriesAndPrefixes": "UNRUN-32616queries14508prefix-no-outcome-claim",
+  "noPublicRowsOrGTWasmEstimatorRead": true,
+  "priorWholeStageFailurePreserved": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-first/publication.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-first/publication.json",
+    "bytes": 11553,
+    "sha256": "5597c569e8909475040806f27eef8ecb147751f2ae525d263400a1056d9f92ce"
+  },
+  "byteIdenticalCopies": [
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/receipt.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/receipt.json",
+        "bytes": 14881,
+        "sha256": "bec5c88647010459a5842ca8b219ba80eef4df250c47f85101233de57057401d"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/receipt.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/receipt.json",
+        "bytes": 14881,
+        "sha256": "bec5c88647010459a5842ca8b219ba80eef4df250c47f85101233de57057401d"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/authored-controls.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/authored-controls.txt",
+        "bytes": 2142,
+        "sha256": "ac2a6c5438968aae63fad87b3fe61dda865058077b0d94996f0e037415202fda"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/authored-controls.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/authored-controls.txt",
+        "bytes": 2142,
+        "sha256": "ac2a6c5438968aae63fad87b3fe61dda865058077b0d94996f0e037415202fda"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/bundle-controls.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/bundle-controls.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/bundle-controls.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/bundle-controls.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/node-replay-types.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/node-replay-types.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/node-replay-types.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/node-replay-types.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/observer-viewer-ES2017-types.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/observer-viewer-ES2017-types.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/observer-viewer-ES2017-types.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/observer-viewer-ES2017-types.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stderr-time.txt",
+        "bytes": 31,
+        "sha256": "98d6f03a444697df4ed33ae1acd98e4c25b84b1fe2c37045ce018e09203774bf"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/outer-stderr-time.txt",
+        "bytes": 31,
+        "sha256": "98d6f03a444697df4ed33ae1acd98e4c25b84b1fe2c37045ce018e09203774bf"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stdout.txt",
+        "bytes": 297,
+        "sha256": "e4c141a6eb5a877e872076c514d46321095b268392f8153a245aacddaa10901e"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/outer-stdout.txt",
+        "bytes": 297,
+        "sha256": "e4c141a6eb5a877e872076c514d46321095b268392f8153a245aacddaa10901e"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/launch.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/launch.json",
+        "bytes": 364,
+        "sha256": "10f3a74d50da7e0e226070b9b7c6f466a1bf15933b238b1eefeceefeb9f601a9"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/launch.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/launch.json",
+        "bytes": 364,
+        "sha256": "10f3a74d50da7e0e226070b9b7c6f466a1bf15933b238b1eefeceefeb9f601a9"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-terminal.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-terminal.json",
+        "bytes": 325,
+        "sha256": "30b358e4b0e7ab077db44fe550a3b2a5fcb5fc95e6a883a196b405bd513789a2"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/outer-terminal.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/controls/outer-terminal.json",
+        "bytes": 325,
+        "sha256": "30b358e4b0e7ab077db44fe550a3b2a5fcb5fc95e6a883a196b405bd513789a2"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/receipt.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/receipt.json",
+        "bytes": 9563,
+        "sha256": "b142c992728660192f3fb2f9111633b65abdfefae955e2234851fd3e39c9317e"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/receipt.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/receipt.json",
+        "bytes": 9563,
+        "sha256": "b142c992728660192f3fb2f9111633b65abdfefae955e2234851fd3e39c9317e"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/bundle-analysis-source.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/bundle-analysis-source.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/bundle-analysis-source.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/bundle-analysis-source.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stderr-time.txt",
+        "bytes": 29,
+        "sha256": "998f11c11d63bc732c8c68d5a8c3b39aa7ff9ec07b3dc5246c41132e62eeb146"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/outer-stderr-time.txt",
+        "bytes": 29,
+        "sha256": "998f11c11d63bc732c8c68d5a8c3b39aa7ff9ec07b3dc5246c41132e62eeb146"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stdout.txt",
+        "bytes": 296,
+        "sha256": "9a3b0556dd20d4b5e7e7eacb54c892bff555f1023fdb7dd25abafa5d9c060af0"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/outer-stdout.txt",
+        "bytes": 296,
+        "sha256": "9a3b0556dd20d4b5e7e7eacb54c892bff555f1023fdb7dd25abafa5d9c060af0"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/launch.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/launch.json",
+        "bytes": 362,
+        "sha256": "dd09b7693fa2a381b0f776b12a74138cd55cc1b79435323d2588b318b06eb755"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/launch.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/launch.json",
+        "bytes": 362,
+        "sha256": "dd09b7693fa2a381b0f776b12a74138cd55cc1b79435323d2588b318b06eb755"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-terminal.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-terminal.json",
+        "bytes": 322,
+        "sha256": "1cdb5fa197b27057edc1c597135ad1a41dc89e8b8439b8b761d845a3c871dd25"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/outer-terminal.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/outer-terminal.json",
+        "bytes": 322,
+        "sha256": "1cdb5fa197b27057edc1c597135ad1a41dc89e8b8439b8b761d845a3c871dd25"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/metafile.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/metafile.json",
+        "bytes": 24170,
+        "sha256": "6d897a4eb02c3dea89a5f6ca48c94d1616446c0a9b897b58553ab7335357f314"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/metafile.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/prepare/metafile.json",
+        "bytes": 24170,
+        "sha256": "6d897a4eb02c3dea89a5f6ca48c94d1616446c0a9b897b58553ab7335357f314"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/intent.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/intent.json",
+        "bytes": 350,
+        "sha256": "359d21a7a0cf1510c43eb07929705fc49d40a52ecfe40b4b360f996025b25ee0"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/intent.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/intent.json",
+        "bytes": 350,
+        "sha256": "359d21a7a0cf1510c43eb07929705fc49d40a52ecfe40b4b360f996025b25ee0"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/sequence.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/sequence.json",
+        "bytes": 786,
+        "sha256": "ddbca18be0b1578aa2cabfaa507865f5c089f703423b507823e93e6f91c8204a"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/sequence.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-corrected/sequence.json",
+        "bytes": 786,
+        "sha256": "ddbca18be0b1578aa2cabfaa507865f5c089f703423b507823e93e6f91c8204a"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "pg": 403232,
+  "command": "time -p /usr/bin/timeout --signal=TERM --kill-after=5s 55s python -B experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py prepare --plan-sha256 56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0 --cpu 0 --minor-reserve-bytes 536870912",
+  "monotonicStart": 174959.492958036
+}

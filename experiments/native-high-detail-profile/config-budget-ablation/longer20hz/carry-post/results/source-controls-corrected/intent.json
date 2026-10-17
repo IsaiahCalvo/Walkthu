@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "348149c0",
+  "sourcePlanSha256": "56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0",
+  "cpu": 0,
+  "minorReserveBytes": 536870912,
+  "expectedControls": 8,
+  "sequence": [
+    "controls",
+    "prepare-only-if-whole-controls-passed"
+  ],
+  "previousPlan7aFailedNotRerun": true,
+  "numerical": "HELD-no-raw-read"
+}

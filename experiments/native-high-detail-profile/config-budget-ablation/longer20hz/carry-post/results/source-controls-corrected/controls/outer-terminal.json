@@ -1,0 +1,10 @@
+{
+  "action": "controls",
+  "exitCode": 0,
+  "outerSeconds": 32.262829251005314,
+  "outerGroup": 402954,
+  "outerGroupAbsent": true,
+  "wait4MaxRssLinuxKiB": 232760,
+  "maxRssNotAggregate": true,
+  "stageOutput": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e"
+}

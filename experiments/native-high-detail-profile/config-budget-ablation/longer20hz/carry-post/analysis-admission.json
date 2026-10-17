@@ -1,0 +1,122 @@
+{
+  "schema": "longer-carry-prospective-analysis-admission/v1",
+  "sourcePlanSha256": "56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0",
+  "requiresRootResourceLease": true,
+  "actualNumericalPost": "HELD-UNEXECUTED",
+  "pins": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/receipt.json",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/receipt.json",
+      "bytes": 14881,
+      "sha256": "bec5c88647010459a5842ca8b219ba80eef4df250c47f85101233de57057401d"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/receipt.json",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/receipt.json",
+      "bytes": 9563,
+      "sha256": "b142c992728660192f3fb2f9111633b65abdfefae955e2234851fd3e39c9317e"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs",
+      "bytes": 289509,
+      "sha256": "5e98407457ac83c02d16d72d0930c1dd3ba348c29f2b0083829d9f989a3a081b"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-terminal.json",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-terminal.json",
+      "bytes": 325,
+      "sha256": "30b358e4b0e7ab077db44fe550a3b2a5fcb5fc95e6a883a196b405bd513789a2"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stdout.txt",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stdout.txt",
+      "bytes": 297,
+      "sha256": "e4c141a6eb5a877e872076c514d46321095b268392f8153a245aacddaa10901e"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stderr-time.txt",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stderr-time.txt",
+      "bytes": 31,
+      "sha256": "98d6f03a444697df4ed33ae1acd98e4c25b84b1fe2c37045ce018e09203774bf"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-terminal.json",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-terminal.json",
+      "bytes": 322,
+      "sha256": "1cdb5fa197b27057edc1c597135ad1a41dc89e8b8439b8b761d845a3c871dd25"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stdout.txt",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stdout.txt",
+      "bytes": 296,
+      "sha256": "9a3b0556dd20d4b5e7e7eacb54c892bff555f1023fdb7dd25abafa5d9c060af0"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stderr-time.txt",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stderr-time.txt",
+      "bytes": 29,
+      "sha256": "998f11c11d63bc732c8c68d5a8c3b39aa7ff9ec07b3dc5246c41132e62eeb146"
+    }
+  ],
+  "controlsReceipt": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/receipt.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/receipt.json",
+    "bytes": 14881,
+    "sha256": "bec5c88647010459a5842ca8b219ba80eef4df250c47f85101233de57057401d"
+  },
+  "prepareReceipt": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/receipt.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/receipt.json",
+    "bytes": 9563,
+    "sha256": "b142c992728660192f3fb2f9111633b65abdfefae955e2234851fd3e39c9317e"
+  },
+  "analysisBundle": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c/analysis.cjs",
+    "bytes": 289509,
+    "sha256": "5e98407457ac83c02d16d72d0930c1dd3ba348c29f2b0083829d9f989a3a081b"
+  },
+  "actualOuterWitnesses": {
+    "controls": {
+      "outer-terminal.json": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-terminal.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-terminal.json",
+        "bytes": 325,
+        "sha256": "30b358e4b0e7ab077db44fe550a3b2a5fcb5fc95e6a883a196b405bd513789a2"
+      },
+      "outer-stdout.txt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stdout.txt",
+        "bytes": 297,
+        "sha256": "e4c141a6eb5a877e872076c514d46321095b268392f8153a245aacddaa10901e"
+      },
+      "outer-stderr-time.txt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/controls/outer-stderr-time.txt",
+        "bytes": 31,
+        "sha256": "98d6f03a444697df4ed33ae1acd98e4c25b84b1fe2c37045ce018e09203774bf"
+      }
+    },
+    "prepare": {
+      "outer-terminal.json": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-terminal.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-terminal.json",
+        "bytes": 322,
+        "sha256": "1cdb5fa197b27057edc1c597135ad1a41dc89e8b8439b8b761d845a3c871dd25"
+      },
+      "outer-stdout.txt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stdout.txt",
+        "bytes": 296,
+        "sha256": "9a3b0556dd20d4b5e7e7eacb54c892bff555f1023fdb7dd25abafa5d9c060af0"
+      },
+      "outer-stderr-time.txt": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/carry-post-corrected-caller-4c913eb3-5318-4b51-996f-233c483c3607/prepare/outer-stderr-time.txt",
+        "bytes": 29,
+        "sha256": "998f11c11d63bc732c8c68d5a8c3b39aa7ff9ec07b3dc5246c41132e62eeb146"
+      }
+    }
+  }
+}

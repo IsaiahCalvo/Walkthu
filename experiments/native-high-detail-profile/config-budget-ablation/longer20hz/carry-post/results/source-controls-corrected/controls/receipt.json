@@ -1,0 +1,502 @@
+{
+  "schema": "longer-carry-bounded-stage/v1",
+  "status": "passed",
+  "action": "controls",
+  "output": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e",
+  "cpu": 0,
+  "planSha256": "56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0",
+  "wholeCapSeconds": 120,
+  "GTRead": false,
+  "WasmOrEstimatorExecution": false,
+  "sealedRowsRead": false,
+  "stages": [
+    {
+      "name": "bundle-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/controls.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/controls.cjs"
+      ],
+      "status": "passed",
+      "ownedPG": 402960,
+      "exitCode": 0,
+      "wait4": {
+        "maxRssLinuxKiB": 17868,
+        "userSeconds": 0.023247999999999998,
+        "systemSeconds": 0.058242999999999996,
+        "notAggregateTreePeak": true
+      },
+      "seconds": 0.1083883740066085,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cleanup": {
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "allLaunchedGroups": {
+        "launchedCount": 1,
+        "proofs": [
+          {
+            "pg": 402960,
+            "absent": true,
+            "error": null
+          }
+        ],
+        "allGroupsAbsent": true,
+        "noGroupsLaunched": false
+      }
+    },
+    {
+      "name": "authored-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/controls.cjs"
+      ],
+      "status": "passed",
+      "ownedPG": 402963,
+      "exitCode": 0,
+      "wait4": {
+        "maxRssLinuxKiB": 62132,
+        "userSeconds": 0.37752399999999997,
+        "systemSeconds": 0.083882,
+        "notAggregateTreePeak": true
+      },
+      "seconds": 0.5648908859875519,
+      "logSha256": "ac2a6c5438968aae63fad87b3fe61dda865058077b0d94996f0e037415202fda",
+      "cleanup": {
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "allLaunchedGroups": {
+        "launchedCount": 2,
+        "proofs": [
+          {
+            "pg": 402960,
+            "absent": true,
+            "error": null
+          },
+          {
+            "pg": 402963,
+            "absent": true,
+            "error": null
+          }
+        ],
+        "allGroupsAbsent": true,
+        "noGroupsLaunched": false
+      }
+    },
+    {
+      "name": "observer-viewer-ES2017-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--lib",
+        "ES2022,DOM",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--types",
+        "node",
+        "--target",
+        "ES2017",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/observer.ts",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/movement-estimate.ts"
+      ],
+      "status": "passed",
+      "ownedPG": 402970,
+      "exitCode": 0,
+      "wait4": {
+        "maxRssLinuxKiB": 217276,
+        "userSeconds": 7.16775,
+        "systemSeconds": 1.382506,
+        "notAggregateTreePeak": true
+      },
+      "seconds": 10.474326148978435,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cleanup": {
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "allLaunchedGroups": {
+        "launchedCount": 3,
+        "proofs": [
+          {
+            "pg": 402960,
+            "absent": true,
+            "error": null
+          },
+          {
+            "pg": 402963,
+            "absent": true,
+            "error": null
+          },
+          {
+            "pg": 402970,
+            "absent": true,
+            "error": null
+          }
+        ],
+        "allGroupsAbsent": true,
+        "noGroupsLaunched": false
+      }
+    },
+    {
+      "name": "node-replay-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--lib",
+        "ES2022,DOM",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--types",
+        "node",
+        "--target",
+        "ES2022",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/controls.ts",
+        "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/replay.ts"
+      ],
+      "status": "passed",
+      "ownedPG": 403165,
+      "exitCode": 0,
+      "wait4": {
+        "maxRssLinuxKiB": 232760,
+        "userSeconds": 11.492569,
+        "systemSeconds": 0.970598,
+        "notAggregateTreePeak": true
+      },
+      "seconds": 15.838068671000656,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cleanup": {
+        "remaining_owned": [],
+        "group_absent": true
+      },
+      "allLaunchedGroups": {
+        "launchedCount": 4,
+        "proofs": [
+          {
+            "pg": 402960,
+            "absent": true,
+            "error": null
+          },
+          {
+            "pg": 402963,
+            "absent": true,
+            "error": null
+          },
+          {
+            "pg": 402970,
+            "absent": true,
+            "error": null
+          },
+          {
+            "pg": 403165,
+            "absent": true,
+            "error": null
+          }
+        ],
+        "allGroupsAbsent": true,
+        "noGroupsLaunched": false
+      }
+    }
+  ],
+  "remainingOwned": [],
+  "sourcePreGuard": true,
+  "initialDisk": {
+    "freeBytes": {
+      "/tmp": 630439936,
+      "/workspace": 501047296
+    },
+    "ownedOutputBytes": 465,
+    "aggregateSamplingIsNotHardQuota": true
+  },
+  "initialCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "13782843392",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 52576256,
+      "file": 11804033024,
+      "kernel": 1925660672,
+      "kernel_stack": 606208,
+      "pagetables": 1957888,
+      "sec_pagetables": 0,
+      "percpu": 14224,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 8835686400,
+      "file_mapped": 20480,
+      "file_dirty": 303104,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 0,
+      "file_thp": 52428800,
+      "shmem_thp": 0,
+      "inactive_anon": 125849600,
+      "active_anon": 8762200064,
+      "inactive_file": 677679104,
+      "active_file": 2290663424,
+      "unevictable": 0,
+      "slab_reclaimable": 1830810880,
+      "slab_unreclaimable": 92231912,
+      "slab": 1923042792,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 14007343,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 8140252,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 558158,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4193096,
+      "pgsteal": 4166361,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 4140062,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 4113332,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1124500226,
+      "pgmajfault": 336685,
+      "pgrefill": 2272644,
+      "pgactivate": 552389007,
+      "pgdeactivate": 2244450,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 21555,
+      "thp_collapse_alloc": 1414,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "forecast": {
+    "sharedConservativeBytes": 10813923328,
+    "ownEngineeringEstimateBytes": 536870912,
+    "minorReserveBytes": 536870912,
+    "forecastBytes": 11887665152,
+    "limitBytes": 16106127360,
+    "notQuotaOrReservation": true
+  },
+  "initialOwnedCensus": {
+    "bytes": 15589376,
+    "ownedProcessCount": 1,
+    "scannedProcessCount": 1848,
+    "vanishedDuringScan": 0,
+    "method": "independent-full-proc-stat-PPID-closure-and-retained-start-identities",
+    "childrenInterface": "unsupported-or-vanished-not-used-for-census",
+    "sampleNotQuotaOrHistoricalPeak": true
+  },
+  "authoredCounts": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": null
+  },
+  "resourceWatch": {
+    "samples": 32,
+    "peakSharedConservativeBytes": 11015614464,
+    "peakSummedOwnedRssBytes": 253014016,
+    "failure": null,
+    "lastOwnedCensus": {
+      "bytes": 16920576,
+      "ownedProcessCount": 1,
+      "scannedProcessCount": 1850,
+      "vanishedDuringScan": 1,
+      "method": "independent-full-proc-stat-PPID-closure-and-retained-start-identities",
+      "childrenInterface": "unsupported-or-vanished-not-used-for-census",
+      "sampleNotQuotaOrHistoricalPeak": true
+    },
+    "cpuSeconds": 5.10375898
+  },
+  "finalAllLaunchedGroups": {
+    "launchedCount": 4,
+    "proofs": [
+      {
+        "pg": 402960,
+        "absent": true,
+        "error": null
+      },
+      {
+        "pg": 402963,
+        "absent": true,
+        "error": null
+      },
+      {
+        "pg": 402970,
+        "absent": true,
+        "error": null
+      },
+      {
+        "pg": 403165,
+        "absent": true,
+        "error": null
+      }
+    ],
+    "allGroupsAbsent": true,
+    "noGroupsLaunched": false
+  },
+  "finalOwnedCensus": {
+    "bytes": 16101376,
+    "ownedProcessCount": 1,
+    "scannedProcessCount": 1850,
+    "vanishedDuringScan": 0,
+    "method": "independent-full-proc-stat-PPID-closure-and-retained-start-identities",
+    "childrenInterface": "unsupported-or-vanished-not-used-for-census",
+    "sampleNotQuotaOrHistoricalPeak": true
+  },
+  "sourcePostGuard": true,
+  "finalDisk": {
+    "freeBytes": {
+      "/tmp": 630304768,
+      "/workspace": 500551680
+    },
+    "ownedOutputBytes": 129595,
+    "aggregateSamplingIsNotHardQuota": true
+  },
+  "finalCgroup": {
+    "memory.max": "17179869184",
+    "memory.current": "13788356608",
+    "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "memory.stat": {
+      "anon": 54464512,
+      "file": 11807137792,
+      "kernel": 1925906432,
+      "kernel_stack": 589824,
+      "pagetables": 1966080,
+      "sec_pagetables": 0,
+      "percpu": 14224,
+      "sock": 0,
+      "vmalloc": 0,
+      "shmem": 8835821568,
+      "file_mapped": 24576,
+      "file_dirty": 5623808,
+      "file_writeback": 0,
+      "swapcached": 0,
+      "anon_thp": 0,
+      "file_thp": 52428800,
+      "shmem_thp": 0,
+      "inactive_anon": 127930368,
+      "active_anon": 8762314752,
+      "inactive_file": 678977536,
+      "active_file": 2292338688,
+      "unevictable": 0,
+      "slab_reclaimable": 1831056416,
+      "slab_unreclaimable": 92252024,
+      "slab": 1923308440,
+      "workingset_refault_anon": 0,
+      "workingset_refault_file": 14007854,
+      "workingset_activate_anon": 0,
+      "workingset_activate_file": 8140721,
+      "workingset_restore_anon": 0,
+      "workingset_restore_file": 558198,
+      "workingset_nodereclaim": 0,
+      "pgdemote_kswapd": 0,
+      "pgdemote_direct": 0,
+      "pgdemote_khugepaged": 0,
+      "pgdemote_proactive": 0,
+      "pgscan": 4193096,
+      "pgsteal": 4166361,
+      "pswpin": 0,
+      "pswpout": 0,
+      "pgscan_kswapd": 48121,
+      "pgscan_direct": 4140062,
+      "pgscan_khugepaged": 4913,
+      "pgscan_proactive": 0,
+      "pgsteal_kswapd": 48116,
+      "pgsteal_direct": 4113332,
+      "pgsteal_khugepaged": 4913,
+      "pgsteal_proactive": 0,
+      "pgfault": 1124711735,
+      "pgmajfault": 336696,
+      "pgrefill": 2272644,
+      "pgactivate": 552773769,
+      "pgdeactivate": 2244450,
+      "pglazyfree": 3,
+      "pglazyfreed": 0,
+      "swpin_zero": 0,
+      "swpout_zero": 0,
+      "thp_fault_alloc": 21555,
+      "thp_collapse_alloc": 1414,
+      "thp_swpout": 0,
+      "thp_swpout_fallback": 0
+    },
+    "cpu.max": "800000 200000"
+  },
+  "noNewOOM": true,
+  "retainedFiles": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/authored-controls.txt",
+      "bytes": 2142,
+      "sha256": "ac2a6c5438968aae63fad87b3fe61dda865058077b0d94996f0e037415202fda"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/bundle-controls.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/controls.cjs",
+      "bytes": 117747,
+      "sha256": "0b8962bdb5cf2ad52915560f6af97447571b7fe64af41c1aa9752f9cd0e31a24"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/node-replay-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-controls-69d17327-df9f-4b0d-aef0-de6ec6fc495e/observer-viewer-ES2017-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "wholeSeconds": 32.027398559992434,
+  "postWriteObservationSeconds": 32.02926948998356
+}

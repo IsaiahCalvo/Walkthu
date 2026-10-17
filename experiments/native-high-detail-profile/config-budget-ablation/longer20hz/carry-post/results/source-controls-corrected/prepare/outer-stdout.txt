@@ -1,0 +1,1 @@
+{"status": "passed", "output": "/tmp/walkthu-native-high-detail-profile-external/longer-carry-prepare-28cdbca5-d102-42ea-bf73-6753eb795f4c", "wholeSeconds": 2.4839855039899703, "terminalObservedLowerBoundSeconds": 2.485901890991954, "remainingOwned": [], "outerCallerDurationAlsoRequired": true}
