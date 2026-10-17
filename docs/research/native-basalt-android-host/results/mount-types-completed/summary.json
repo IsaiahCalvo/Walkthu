@@ -1,0 +1,18 @@
+{
+  "actual_exit_code": 0,
+  "outer_wall_s": 49.97,
+  "owned_sampled_peak_bytes": 386187264,
+  "qualification": "Strict source types and authored mount controls, no Android Service/Binder/ELF execution; previous whole failures preserved.",
+  "remaining_owned": [],
+  "reused_actual_controls": {
+    "capability": 7,
+    "core": 52,
+    "reexecuted": false,
+    "route": 14,
+    "selector": 14
+  },
+  "source_final_held": true,
+  "source_plan_sha256": "f40f9a1f02db9e6c1fd9879e926fe0d26a6ebe3d2df42b8f434d5604f62078b9",
+  "status": "passed",
+  "type_scopes": 1
+}

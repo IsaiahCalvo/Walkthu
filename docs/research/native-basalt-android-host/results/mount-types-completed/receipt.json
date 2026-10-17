@@ -1,0 +1,71 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "430438": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10915094528,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 907202560,
+      "tmp_free": 562524160
+    },
+    "wall_s": 48.11051100198529
+  },
+  "final_resources": {
+    "conservative_bytes": 10914033664,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 907202560,
+    "tmp_free": 562524160
+  },
+  "group_absence": {
+    "430438": true
+  },
+  "id": "f047a7d4-2300-480d-bc18-191b69ce7edc",
+  "initial_resources": {
+    "conservative_bytes": 10881507328,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 908042240,
+    "tmp_free": 562532352
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 386187264,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.mount.json"
+      ],
+      "exit_code": 0,
+      "group": 430438,
+      "label": "strict-es2022-selector-module-types",
+      "status": "passed",
+      "system_s": 2.50768,
+      "user_s": 23.411895,
+      "wait4_maxrss_kib": 365492,
+      "wall_s": 33.887839620001614
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-selector-types-completion-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11219677184,
+  "source_final_held": true,
+  "source_plan_sha256": "f40f9a1f02db9e6c1fd9879e926fe0d26a6ebe3d2df42b8f434d5604f62078b9",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "wall_s_lower_bound": 48.11051100198529
+}

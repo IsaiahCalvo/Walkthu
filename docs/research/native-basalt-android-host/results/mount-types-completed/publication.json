@@ -1,0 +1,28 @@
+{
+  "artifacts": {
+    "caller-result.json": {
+      "bytes": 356,
+      "sha256": "f3c739c076860f6ea27bfac8855290ad6f4dd35778aa45652896695583fb785a"
+    },
+    "post-write-observation.json": {
+      "bytes": 399,
+      "sha256": "16545841625092352e75dadca321ffc5374542bd79f6a1579dc7c0c3eef221a7"
+    },
+    "receipt.json": {
+      "bytes": 2098,
+      "sha256": "67a36ecdc842ee5ee92656beca372454119b6f561da5019d7b057505825668f7"
+    },
+    "strict-es2022-selector-module-types.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-es2022-selector-module-types.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "summary.json": {
+      "bytes": 562,
+      "sha256": "131ac7933d2b0637a3d99707fb07acbf7d6b065b9cab4cf0f86df2967255e61b"
+    }
+  }
+}
