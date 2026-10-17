@@ -1,0 +1,1 @@
+{"status": "passed", "receipt": "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/receipt.json", "wall_s_lower_bound": 233.74216320601408, "remaining_owned": [], "actual_exit0_required": true}

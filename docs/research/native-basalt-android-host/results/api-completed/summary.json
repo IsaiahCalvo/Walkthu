@@ -1,0 +1,37 @@
+{
+  "all_9_groups_absent": true,
+  "all_source_pre_post_final_held": true,
+  "caller_exit_code": 0,
+  "caller_time_real_s": 234.28,
+  "counts": {
+    "actual_android_expo_api_variants": 2,
+    "actual_generated_header_equalities": 1,
+    "core_controls": 24,
+    "executed_commands": 9,
+    "publication_controls": 4,
+    "source_groups": 5
+  },
+  "fresh_postonly_group_observation": [],
+  "generated_header_sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74",
+  "oom": 0,
+  "owned_rss_sampled_peak_bytes": 441782272,
+  "receipt_wall_lower_bound_s": 232.91388270800235,
+  "remaining_owned": [],
+  "root_lease_sha256": "7e0581d7c91ea804a7fb96d3a34ad9766c0f8012d55938d1036787d54af929b3",
+  "runtime_claims": {
+    "binder_runtime_qualified": false,
+    "hardware_qualified": false,
+    "native_library_loaded": false,
+    "ndk_link_or_execution_proved": false,
+    "service_launched": false
+  },
+  "scope": "cached JVM/source/API compile checks only",
+  "shared_conservative_sampled_peak_bytes": 11225706496,
+  "source_commit": "1dc3de31fdabb470e7e16e09711302191a728a80",
+  "source_inputs": 53,
+  "source_plan_sha256": "fc8766db1d37cea9e9b700365cdaf144f62c87ffdfe035ce17cfa41aafc69248",
+  "source_review_sha256": "081ac2c991c7f6d70f517b4650c90aa96d6a0009548bd662439fc5c3ce28e7eb",
+  "status": "passed",
+  "terminal_stdout_wall_lower_bound_s": 233.74216320601408,
+  "wait4_scope": "per-direct-child Linux RUSAGE; sampled owned RSS includes launcher/descendants; neither is hard aggregate reservation"
+}

@@ -1,0 +1,271 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "409733": true,
+      "409734": true,
+      "409757": true,
+      "409781": true,
+      "409887": true,
+      "409912": true,
+      "409926": true,
+      "410160": true,
+      "410181": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10857332736,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 459509760,
+      "tmp_free": 617021440
+    },
+    "wall_s": 232.91388270800235
+  },
+  "final_resources": {
+    "conservative_bytes": 10856865792,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 459509760,
+    "tmp_free": 617021440
+  },
+  "generated_header_sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74",
+  "group_absence": {
+    "409733": true,
+    "409734": true,
+    "409757": true,
+    "409781": true,
+    "409887": true,
+    "409912": true,
+    "409926": true,
+    "410160": true,
+    "410181": true
+  },
+  "id": "5e582a7c-fc44-45b9-922d-88c6ace75323",
+  "initial_resources": {
+    "conservative_bytes": 10823614464,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 459612160,
+    "tmp_free": 618991616
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 441782272,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py"
+      ],
+      "exit_code": 0,
+      "group": 409733,
+      "label": "source-controls",
+      "status": "passed",
+      "system_s": 0.043488,
+      "user_s": 0.11819299999999999,
+      "wait4_maxrss_kib": 147212,
+      "wall_s": 0.9329573830182198
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py"
+      ],
+      "exit_code": 0,
+      "group": 409734,
+      "label": "publication-controls",
+      "status": "passed",
+      "system_s": 0.064329,
+      "user_s": 0.063485,
+      "wait4_maxrss_kib": 147212,
+      "wall_s": 0.880295194016071
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx256m",
+        "-h",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/headers",
+        "-d",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/java",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java"
+      ],
+      "exit_code": 0,
+      "group": 409757,
+      "label": "javac-exact-facade",
+      "status": "passed",
+      "system_s": 0.19850099999999998,
+      "user_s": 1.6287509999999998,
+      "wait4_maxrss_kib": 147212,
+      "wall_s": 2.9799815439910162
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/core",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt"
+      ],
+      "exit_code": 0,
+      "group": 409781,
+      "label": "compile-authored-core",
+      "status": "passed",
+      "system_s": 2.847312,
+      "user_s": 29.189198,
+      "wait4_maxrss_kib": 316728,
+      "wall_s": 43.6226248810126
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx256m",
+        "-cp",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/core:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthunativebasalt.NativeHostControlsKt"
+      ],
+      "exit_code": 0,
+      "group": 409887,
+      "label": "run-authored-core",
+      "status": "passed",
+      "system_s": 0.060037,
+      "user_s": 0.272804,
+      "wait4_maxrss_kib": 147212,
+      "wall_s": 0.9563354910060298
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx128m",
+        "-d",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/missing/constants",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/missing/BuildConfig.java"
+      ],
+      "exit_code": 0,
+      "group": 409912,
+      "label": "javac-missing-constants",
+      "status": "passed",
+      "system_s": 0.16186599999999998,
+      "user_s": 1.5388519999999999,
+      "wait4_maxrss_kib": 147212,
+      "wall_s": 2.393532807996962
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/java:/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/missing/constants",
+        "-d",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/missing/module",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt"
+      ],
+      "exit_code": 0,
+      "group": 409926,
+      "label": "compile-real-api-missing",
+      "status": "passed",
+      "system_s": 3.039078,
+      "user_s": 51.796304,
+      "wait4_maxrss_kib": 395704,
+      "wall_s": 68.71500471699983
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx128m",
+        "-d",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/injected/constants",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/injected/BuildConfig.java"
+      ],
+      "exit_code": 0,
+      "group": 410160,
+      "label": "javac-injected-constants",
+      "status": "passed",
+      "system_s": 0.19203599999999998,
+      "user_s": 2.038211,
+      "wait4_maxrss_kib": 147212,
+      "wall_s": 3.804394136997871
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/java:/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/injected/constants",
+        "-d",
+        "/tmp/walkthu-native-basalt-android-host-external/5e582a7c-fc44-45b9-922d-88c6ace75323/injected/module",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt"
+      ],
+      "exit_code": 0,
+      "group": 410181,
+      "label": "compile-real-api-injected",
+      "status": "passed",
+      "system_s": 2.9388959999999997,
+      "user_s": 47.536926,
+      "wait4_maxrss_kib": 393024,
+      "wall_s": 64.01040999899851
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-android-host-api-check/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11225706496,
+  "source_final_held": true,
+  "source_plan_sha256": "fc8766db1d37cea9e9b700365cdaf144f62c87ffdfe035ce17cfa41aafc69248",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "wall_s_lower_bound": 232.91388270800235
+}

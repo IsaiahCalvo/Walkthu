@@ -1,0 +1,1 @@
+SOURCE_CONTROLS 5/5 (Java identity/no autoload, Expo registration, private process, optional packaging)
