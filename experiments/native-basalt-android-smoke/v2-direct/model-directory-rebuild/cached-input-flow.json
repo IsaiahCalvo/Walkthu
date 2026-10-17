@@ -1,0 +1,61 @@
+{
+  "actual_current_API_evidence_publication_sha256": "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46",
+  "actual_current_API_plan_sha256": "1686ba99f34fc44449c061ee9da90c9a55676d628a12c925bc5f612a81a685f9",
+  "cached_JAR_SDK_native_frame_bodies_read": false,
+  "current_Module_root": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt",
+  "existing_public_case_and_static_native_artifacts": {
+    "build_receipt": {
+      "bytes": 155957,
+      "path": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/receipt.json",
+      "realpath": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/receipt.json",
+      "sha256": "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105"
+    },
+    "build_terminal": {
+      "bytes": 824,
+      "path": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/terminal.json",
+      "realpath": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/terminal.json",
+      "sha256": "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce"
+    },
+    "case": {
+      "bytes": 20583,
+      "path": "/workspace/scratch/native-basalt-jni-external/gnu-public-case-v1/case/case.json",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-public-case-v1/case/case.json",
+      "sha256": "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b"
+    },
+    "library": {
+      "bytes": 1901696,
+      "path": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so",
+      "realpath": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so",
+      "sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0"
+    },
+    "notice_root": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/redistribution",
+    "runtime": {
+      "bytes": 1617608,
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+      "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383"
+    }
+  },
+  "future_steps": [
+    "Under separate source setup/hash lease materialize only missing historical proof JSON/Kotlin notice text from retained Git in this isolated sparse tree; no SDK/cache copying.",
+    "Call existing prepare.py with historical compiler-location metadata and current module; its existing compile-authored-core label is present. It does not borrow historical API success.",
+    "Call existing prepare_dual.py with NEW independent base-plan SHA, unchanged actual NDKv2 publication697469a7 and exact source/facade pins; no static evidence becomes runtime proof.",
+    "Call NEW bind_candidate.py with explicit NEW base SHA and actual API publication d148..., joining every selected production source to actual API source pins.",
+    "Source review/admit NEW400/360/D8150 candidate separately; build only under a new lease; guest remains separately held."
+  ],
+  "historical_compiler_location_metadata": {
+    "bytes": 79564,
+    "existing_label": "compile-authored-core",
+    "path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json",
+    "sha256": "2a76f71cdd31c828a29bfc42cc7268ec2e278bc34678aba10df0ad614d9282c1"
+  },
+  "metadata_comparison": {
+    "same_Java_path": true,
+    "same_compiler_classpath": true,
+    "same_stdlib_path": true
+  },
+  "new_command_labels_invented": false,
+  "original_APK_or_failed_runtime_mutated": false,
+  "schema": "walkthu-NEW-smoke-cached-metadata-flow/v1",
+  "status": "source-metadata-only-no-preparer-execution"
+}
