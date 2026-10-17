@@ -6,8 +6,9 @@ q=argparse.ArgumentParser();q.add_argument('--root',required=True,type=Path)
 q.add_argument('--main',required=True,type=Path);q.add_argument('--copy',required=True,type=Path)
 q.add_argument('--output',required=True,type=Path);q.add_argument('--release',action='store_true')
 q.add_argument('--other-future-bytes',required=True,type=int);q.add_argument('--head',required=True);a=q.parse_args()
-assert a.other_future_bytes>=1024**3 and not a.output.exists()
+assert a.other_future_bytes>=128*1024**2 and not a.output.exists()
 root=a.root.resolve();h=Path(__file__).resolve().parent
+assert root.is_relative_to('/dev/shm') and a.output.resolve().is_relative_to('/dev/shm')
 APP_BASE=a.head
 protected=['apps','packages','scripts','experiments','package.json','package-lock.json']
 def git(path,*args):return subprocess.check_output(['git',*args],cwd=path,text=True,timeout=15).strip()
@@ -37,15 +38,15 @@ plan={'schema':'walkthu-isolated-full-gate/v1','release':a.release,'root':str(ro
   'app_base':APP_BASE,'source_head':git(root,'rev-parse','HEAD'),'trees':trees,
   'command':['npm','run','verify:lint'],'workers':1,'node_options':'--max-old-space-size=2048',
   'own_future_bytes':3*1024**3,'other_future_bytes':a.other_future_bytes,
-  'tmp_admission_bytes':1024**3,'whole_cap_s':3740,'execution_cap_s':3600,
-  'output':'/tmp/walkthu-full-gate-actual-'+str(uuid.uuid4()),'label':'isolated-tmp-full-current',
+  'tmp_admission_bytes':512*1024**2,'output_admission_bytes':1024**3,'output_filesystem':'/dev/shm','pre_copy_whole_future_bytes':5*1024**3,'inside_margin_bytes':1024**3,'whole_cap_s':3740,'execution_cap_s':3600,
+  'output':'/dev/shm/walkthu-full-gate-actual-'+str(uuid.uuid4()),'label':'isolated-shm-full-current',
   'source_manifest':pin(manifest),'dependencies':pin(a.copy/'dependencies.json'),
   'tools':{n:pin(p)for n,p in [('runner',h/'run-full.py'),('freezer',Path(__file__).resolve()),
       ('python',Path(sys.executable).resolve()),('node',node),('npm',node.parent/'npm'),
       ('supervisor',root/'scripts/check-application-gate.py')]},
   'installed_copy_receipt':pin(a.copy/'receipt.json'),
   'materialization_source_manifest':pin(a.copy/'source-materialization.json'),
-  'scope':'EVERY tracked checkout body, including apps/packages/scripts/experiments/supabase migrations/root configs and iPhone package scope. All hardlinked regular dependency original/target bodies and owned aliases; shared inodes explicit. No original generated output writes.',
+  'scope':'EVERY tracked checkout body, including apps/packages/scripts/experiments/supabase migrations/root configs and iPhone package scope. All independently copied regular dependency original/target bodies and owned aliases. Existing executable /dev/shm; unchanged default Next output/config. No original generated output writes.',
   'network':'Inherited proxy/CA/auth guards retained; free official production font downloads permitted. No dependency installs, telemetry, customer uploads or fabricated fonts.'}
 path=a.output/'plan.json';path.write_text(json.dumps(plan,indent=2)+'\n')
 print(json.dumps({'plan':str(path),'sha256':sha(path),'release':a.release,'regular_source_files':len(records),'source_bytes':sum(r['bytes']for r in records),'source_head':plan['source_head'],'trees':trees}))

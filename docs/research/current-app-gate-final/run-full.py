@@ -1,4 +1,4 @@
-"""Finite full verify:lint in an independent checkout with shared immutable dependency bodies.
+"""Finite full verify:lint in an independent checkout with independent source/dependency copies on existing /dev/shm.
 
 Existing source supervisor and actual npm command are unchanged. This caller
 adds the COMPLETE experiments import closure, installed-body guards, conservative
@@ -21,9 +21,9 @@ p = json.loads(raw)
 assert p['schema']=='walkthu-isolated-full-gate/v1' and p['release'] is True
 assert p['command']==['npm','run','verify:lint'] and p['workers']==1
 assert p['node_options']=='--max-old-space-size=2048'
-assert p['own_future_bytes']==3*1024**3 and p['other_future_bytes']>=1024**3
+assert p['own_future_bytes']==3*1024**3 and p['other_future_bytes']>=128*1024**2
 root = Path(p['root']); out = Path(p['output'])
-assert root.is_relative_to('/tmp') and out.is_relative_to('/tmp') and not out.exists()
+assert root.is_relative_to('/dev/shm') and out.is_relative_to('/dev/shm') and not out.exists()
 out.mkdir(mode=0o700)
 for directory in ['temp','cache','home']:(out/directory).mkdir()
 os.sched_setaffinity(0,{1,2,3,4})
@@ -46,13 +46,13 @@ def sample(stage):
     r={'elapsed_s':time.monotonic()-START,'stage':stage,
        'conservative':sum(int(s[k])for k in ('anon','shmem','kernel')),
        'oom':{k:int(e[k])for k in ('oom','oom_kill','oom_group_kill')},
-       'free':{f:os.statvfs(f).f_bavail*os.statvfs(f).f_frsize for f in ('/tmp','/workspace')},
+       'free':{f:os.statvfs(f).f_bavail*os.statvfs(f).f_frsize for f in ('/tmp','/workspace','/dev/shm')},
        'own_rss':sum(v['rss']for v in owned().values())+table()[os.getpid()]['rss']}
     samples.append(r)
     assert len(samples)<=4000 and not any(r['oom'].values())
     assert r['conservative']<15*1024**3
     assert r['own_rss']<p['own_future_bytes']
-    assert r['free']['/tmp']>=512*M and r['free']['/workspace']>=128*M
+    assert r['free']['/tmp']>=512*M and r['free']['/workspace']>=128*M and r['free']['/dev/shm']>=512*M
     return r
 
 def table():
@@ -75,7 +75,7 @@ def owned():
 
 def guard():
     assert a.plan.read_bytes()==raw
-    for pin in p['tools'].values():assert sha(pin['path'])==pin['sha256'],pin['path']
+    for pin in [*p['tools'].values(),p['installed_copy_receipt'],p['materialization_source_manifest']]:assert sha(pin['path'])==pin['sha256'],pin['path']
     data=Path(p['source_manifest']['path']).read_bytes()
     assert hashlib.sha256(data).hexdigest()==p['source_manifest']['sha256']
     for r in json.loads(data):assert sha(root/r['path'])==r['sha256'],r['path']
@@ -107,6 +107,7 @@ try:
     first=sample('admission-after-copy')
     assert first['conservative']+p['own_future_bytes']+p['other_future_bytes']+1024**3<15*1024**3
     assert first['free']['/tmp']>=p['tmp_admission_bytes']
+    assert first['free'][p['output_filesystem']]>=p['output_admission_bytes']
     guard();pre_source=True;pre_elapsed=time.monotonic()-START
     assert pre_elapsed<30,'outer preflight30s'
     env=os.environ.copy()
@@ -166,7 +167,7 @@ result.update(status='passed'if passed else 'failed',actual_exit=code,failure=fa
     known_pid_epochs=known,known_pid_absence=pid_absence,known_group_absence=group_absence,remaining_owned=remaining,
     core_receipt=core,core_receipt_sha256=core_sha,samples=samples,prepublication_elapsed_s=time.monotonic()-START,
     evidence_limits=['Cloud installed-dependency/application verification only; no hardware/phone-accuracy claim.',
-      'New browser-owned source/dependency inodes intentionally shared; expected nlink/ctime changes occurred before this freeze. Every installed original/linked body is hashed pre/post.',
+      'Source/dependencies independently copied to existing /dev/shm. No new mount, source hardlink, changed Next config/output path or installed version. Every installed original/copied body is hashed pre/post.',
       'Raw source-clock/frame metadata and physical tracking qualification require separate evidence.',
       'Node MJS controls outside default Vitest include are not automatically rerun by this gate.',
       'Resource/PID observations are sampled best effort, not a cgroup quota or global process proof.',
