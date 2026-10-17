@@ -1,0 +1,2 @@
+{"outer_bootstrap_ready": true}
+{"receipt": "/workspace/scratch/native-basalt-gnu-front-witness-external/consumer-cap-build-v2/worker.json", "sha256": "87bfb536f971b476eafce8efb6f16d49be0a966df19bc2f3cb27eca1417f0b3b"}

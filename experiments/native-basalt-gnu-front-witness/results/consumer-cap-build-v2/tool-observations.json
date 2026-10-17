@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-GNU-single-consumer-cap-build-tool-observations/v1",
+  "source_commit": "dabc662f",
+  "execution_plan_sha256": "530079310fb4759dd1505fc276879dd8cb903b2106942012d9ef4ff64621e29c",
+  "build": {
+    "status": "PASSED-GNU21reuse1fresh-derivation-cap-and-static-ELF-only",
+    "tool_session": 62938,
+    "actual_tool_exit": 0,
+    "actual_inner_exit": 0,
+    "actual_bash_wall_s": 23.26,
+    "bash_user_s": 15.32,
+    "bash_sys_s": 6.95,
+    "whole_cap_s": 180,
+    "postpublication_wall_s_lower_bound": 21.429351382976165,
+    "final_owned": [],
+    "job_cleanup_initial": [],
+    "publication_cleanup_initial": [],
+    "actual_link_objects": 22,
+    "actual_link_inputs": 40,
+    "actual_consumer_header_paths": 409,
+    "new_GNU_TUs": 1,
+    "reused_GNU_objects": 21,
+    "source_held": true,
+    "estimator_Android_GT_execution": false,
+    "ELF": {
+      "bytes": 1959008,
+      "sha256": "9b0f02053494a56ed4d7e2b36854deaa76a2e3a37e21b58e954d3e6e5ceb6a01",
+      "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/consumer-cap-build-v2/walkthu_front_witness"
+    }
+  },
+  "old_failed_runtime_separate": {
+    "actual_tool_exit": 1,
+    "actual_bash_wall_s": 5.22,
+    "native_process_started": false,
+    "cause": "unchanged881319B derivation metadata exceeds65536B consumer-envelope cap"
+  }
+}

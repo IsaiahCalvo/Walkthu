@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-GNU-cap-build-safe-publication/v1",
+  "leaves": {
+    "compile.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "inner-stdout.txt": {
+      "bytes": 219,
+      "sha256": "18e615e81698e60bb5eb4b6868b4d7f57147a992f75c536afbed3abf21940156"
+    },
+    "tool-observations.json": {
+      "bytes": 1340,
+      "sha256": "2d8911660521662bbf2d8c49e6414d2cea542f21ebe93cfa63151bdad805b61d"
+    },
+    "link.txt": {
+      "bytes": 5117,
+      "sha256": "de2c19d2102932a8674d869aa15d30609cc7e1431a482f7dc3d4336dfaf8e7e3"
+    },
+    "build-evidence.json": {
+      "bytes": 54042,
+      "sha256": "e3a5d80ff73e866f41bc40b7edd0b13924ad07b99ba50ad44a0c6fba09ca22a9"
+    },
+    "owner-receipt.json": {
+      "bytes": 16982,
+      "sha256": "cb6d12b90564c3d2d013d312252d387351337434449fc644b0617492c27e4d52"
+    },
+    "preflight.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "worker.json": {
+      "bytes": 66492,
+      "sha256": "87bfb536f971b476eafce8efb6f16d49be0a966df19bc2f3cb27eca1417f0b3b"
+    }
+  },
+  "raw_vectors_poses_or_GT_included": false
+}
