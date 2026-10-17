@@ -1,0 +1,25 @@
+{
+  "actual_tool_exit": 1,
+  "actual_whole_s": 0.5023929650005812,
+  "all_observed_owned_groups_absent": false,
+  "apk_sha256": "b2d833c62c28f407e583120ddc7872542dd59e5926b21ccac227561157c390e9",
+  "caller_receipt_path": "/workspace/scratch/native-basalt-android-smoke-external/dual-guest-caller-8110583376dc431095ec7aca77782325/caller-receipt.json",
+  "caller_receipt_sha256": "25026c0100656671732291bf0008cef139ff6351b8fde0cf15d88075b759b65d",
+  "caller_sources_sha256": {
+    "level1_audit.py": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1",
+    "resource_margin.py": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111",
+    "run_guest.py": "6e3439a72212a03e42c47382a4fe721718af5fc4bb4915099800180d3eb6b3c1"
+  },
+  "caller_status": "terminal-observed",
+  "caller_terminal_conditions_passed": false,
+  "declared_whole_s": 3990,
+  "final_owned": "unknown",
+  "observed_ledger_scope": "observed descendants plus all original source-produced leaders; not continuous all-descendant RSS enforcement",
+  "outer_sha256": null,
+  "plan_pre_post_held": true,
+  "plan_sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431",
+  "receipt_sha256": null,
+  "remaining_groups": "unknown",
+  "schema": "walkthu-dual-guest-tool-observation/v1",
+  "source_pre_post_held": true
+}

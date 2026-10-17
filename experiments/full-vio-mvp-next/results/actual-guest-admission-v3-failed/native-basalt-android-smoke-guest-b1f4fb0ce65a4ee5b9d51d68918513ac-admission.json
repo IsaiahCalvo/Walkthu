@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "plan_sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431",
+  "no_child_launched": true,
+  "verified_files": 27,
+  "elapsed_seconds_lower_bound": 0.17110030399999232,
+  "latest_projected_reuse_bytes": 13738725376,
+  "error_type": "ValueError",
+  "error": "SDK file closure differs from verified extraction"
+}
