@@ -1,0 +1,116 @@
+{
+  "schema": "walkthu-authored-orb-extractor-check/v1",
+  "status": "pass",
+  "base_commit": "8e73ded56b51ffb3655c28543dd6e8c1c51af110",
+  "supervisor_sha256": "7ade7f7eb3e10e6c65c885935525ba80fe39bf516b0cf3c96e9656b35078fe06",
+  "manifest_sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=128",
+    "--test-isolation=none",
+    "--test",
+    "experiments/visual-descriptor-recovery/extractor.test.mjs"
+  ],
+  "node_version": "v24.19.0",
+  "cpu_affinity": [
+    2
+  ],
+  "node_sha256_pre": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "node_sha256_post": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "inputs": {
+    "experiments/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt": {
+      "bytes": 20040,
+      "sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt": {
+      "bytes": 1770,
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    "experiments/visual-descriptor-recovery/extractor-profile.json": {
+      "bytes": 1020,
+      "sha256": "1fc38e2c6ea20205f9e6e3f42bec0fb06db2a00ac75fbea542777812acb67713"
+    },
+    "experiments/visual-descriptor-recovery/extractor-profile.mjs": {
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "experiments/visual-descriptor-recovery/extractor.mjs": {
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "experiments/visual-descriptor-recovery/extractor.test.mjs": {
+      "bytes": 11166,
+      "sha256": "9da2b85a7a627fedd9b0bc44920e4694b07da3cee4b16654998830bf34532895"
+    },
+    "experiments/visual-descriptor-recovery/extractor-verify-sources.mjs": {
+      "bytes": 2321,
+      "sha256": "63d8aa3f45f6399ab76fe19801dd8c1781a0d8f1e7e2f822dbf043d50783931e"
+    },
+    "experiments/visual-descriptor-recovery/matcher.mjs": {
+      "bytes": 5118,
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    "experiments/visual-descriptor-recovery/matcher.test.mjs": {
+      "bytes": 7687,
+      "sha256": "b8e697fbf6bff1b3edd63c81822c63e93e4a930420ff6d857e9eb1355e0963d1"
+    },
+    "experiments/visual-descriptor-recovery/../visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "experiments/visual-descriptor-recovery/extractor-README.md": {
+      "bytes": 4333,
+      "sha256": "4ebe429ebe24936f2de856db497161038cf34c0a57e07ca82ab260fd4621a6a5"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/sources.json": {
+      "bytes": 2973,
+      "sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363"
+    }
+  },
+  "post_inputs_equal": true,
+  "child_identity": {
+    "pid": 5853,
+    "start_ticks": 80663,
+    "process_group": 5853
+  },
+  "child_returncode": 0,
+  "child_elapsed_seconds": 0.6966424739999866,
+  "child_timed_out": false,
+  "child_process_group_absent_after_wait": true,
+  "maximum_child_rss_kib": 100652,
+  "maximum_supervisor_rss_kib": 12608,
+  "conservative_own_rss_upper_bytes": 115978240,
+  "baseline_shared_memory_bytes": 6116929536,
+  "conservative_admission_total_bytes": 12827815936,
+  "memory_events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "memory_events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "tmp_free_bytes_at_admission": 5138767872,
+  "workspace_free_bytes_at_admission": 589615104,
+  "stdout_sha256": "e999680c64bc413e7e7b8bb8d2e5e9327d2ce2f0f1bfbc172c50f161d7ad5887",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "limits": {
+    "test_timeout_seconds": 40,
+    "cleanup_and_publication_reserve_seconds": 5,
+    "node_heap_mib": 128,
+    "admission_own_mib": 256,
+    "admission_other_mib": 6144,
+    "conservative_shared_floor_gib": 15
+  },
+  "evidence_limits": [
+    "Authored grayscale arrays and provided points only; no external images or customer data.",
+    "Actual Node24 ESM/real upstream JSFeat ORB; single process test isolation disabled.",
+    "Only synthetic rotation/translation invariance under the declared profile is tested; no viewpoint or scale qualification.",
+    "Own RSS upper bound sums supervisor high-water and maximum child high-water, not simultaneous sampled RSS.",
+    "The child RSS high-water includes the short node --version helper as well as the test process.",
+    "Heap limit is not an RSS limit; global memory counters also include unrelated workspace processes.",
+    "No physical pose, map recovery, frame-clock calibration, phone runtime, app defaults, npm verify or lint is qualified."
+  ]
+}

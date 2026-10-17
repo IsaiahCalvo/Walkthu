@@ -1,0 +1,84 @@
+{
+  "files": [
+    {
+      "bytes": 20040,
+      "path": "vendor-orb/jsfeat_orb.js.txt",
+      "sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8"
+    },
+    {
+      "bytes": 20211,
+      "path": "vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "bytes": 1077,
+      "path": "vendor-orb/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "bytes": 1770,
+      "path": "vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    {
+      "bytes": 1020,
+      "path": "extractor-profile.json",
+      "sha256": "1fc38e2c6ea20205f9e6e3f42bec0fb06db2a00ac75fbea542777812acb67713"
+    },
+    {
+      "bytes": 1286,
+      "path": "extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "bytes": 6580,
+      "path": "extractor.mjs",
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    {
+      "bytes": 11166,
+      "path": "extractor.test.mjs",
+      "sha256": "9da2b85a7a627fedd9b0bc44920e4694b07da3cee4b16654998830bf34532895"
+    },
+    {
+      "bytes": 2321,
+      "path": "extractor-verify-sources.mjs",
+      "sha256": "63d8aa3f45f6399ab76fe19801dd8c1781a0d8f1e7e2f822dbf043d50783931e"
+    },
+    {
+      "bytes": 5118,
+      "path": "matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "bytes": 7687,
+      "path": "matcher.test.mjs",
+      "sha256": "b8e697fbf6bff1b3edd63c81822c63e93e4a930420ff6d857e9eb1355e0963d1"
+    },
+    {
+      "bytes": 85279,
+      "path": "../visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "bytes": 4333,
+      "path": "extractor-README.md",
+      "sha256": "4ebe429ebe24936f2de856db497161038cf34c0a57e07ca82ab260fd4621a6a5"
+    }
+  ],
+  "schema": "walkthu-jsfeat-orb-source-pins/v1",
+  "upstream": {
+    "gitBlobSha1": "4b091860631da7d4bc680359f9c817a5cfd75632",
+    "license": "MIT-with-embedded-OpenCV-attribution-retained",
+    "opencvNoticeSource": "https://github.com/opencv/opencv/blob/49486f61fb25722cbcf586b7f4320921d46fb38e/modules/features2d/src/orb.cpp#L1-L32",
+    "path": "src/jsfeat_orb.js",
+    "repository": "inspirit/jsfeat",
+    "revision": "4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3",
+    "url": "https://github.com/inspirit/jsfeat/blob/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/src/jsfeat_orb.js"
+  },
+  "wrapper": {
+    "prefix": "// SPDX-License-Identifier: MIT\n// Exact upstream source inside an explicit namespace factory; see sources.json.\nexport function attachOrb(jsfeat) {\n",
+    "recipe": "prefix+exact-upstream-bytes+suffix; no upstream changes",
+    "suffix": "\nreturn jsfeat.orb;\n}\n"
+  }
+}
