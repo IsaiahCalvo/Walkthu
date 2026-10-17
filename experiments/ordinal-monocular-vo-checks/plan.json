@@ -1,0 +1,170 @@
+{
+  "schema": "walkthu-ordinal-monocular-owned-controls/v1",
+  "released": false,
+  "algorithm_commit": "c3884b55253b1a87c023a673f0aed147fe376683",
+  "algorithm_numerics_modified": false,
+  "expected_controls": 37,
+  "actual_controls_executed": 0,
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "owner": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+  "ps": "/usr/bin/ps",
+  "pins": {
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs": {
+      "bytes": 5964,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/LICENSE": {
+      "bytes": 1237,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.test.mjs": {
+      "bytes": 5138,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/README.md": {
+      "bytes": 8725,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/README.md",
+      "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs": {
+      "bytes": 2507,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/controls-plan.json": {
+      "bytes": 1362,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/controls-plan.json",
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/source-pins.json": {
+      "bytes": 3229,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/source-pins.json",
+      "sha256": "42a8f06208b240efa0f4ae55f1c7ede515c5f35aea786dd55d686ac7b0d9202a"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.mjs": {
+      "bytes": 14781,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.mjs",
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/derivation.json": {
+      "bytes": 891,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/derivation.json",
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/.gitattributes": {
+      "bytes": 123,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/.gitattributes",
+      "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/freeze.py": {
+      "bytes": 3788,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/freeze.py",
+      "sha256": "acd5c49ffe3bfbcd9db2107617c5518a099331086d5f7317d1402511c4e4a757"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/README.md": {
+      "bytes": 3189,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/README.md",
+      "sha256": "bcfe60d3b0c3c15b2b3329662f52520505bd9e1fac41239293f7dada4a658e49"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/worker.py": {
+      "bytes": 3772,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/worker.py",
+      "sha256": "1219a0e4ec6228a56649a34ca273ba383150c848b90e9b5f1040ebc12ccb1013"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/run.py": {
+      "bytes": 7705,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/run.py",
+      "sha256": "09147a4990bcf04558bbdb642d47beb308245ffd9dcf0d735c8a286cefe26e57"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": {
+      "bytes": 16953,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+    },
+    "/usr/bin/ps": {
+      "bytes": 154552,
+      "realpath": "/usr/bin/ps",
+      "sha256": "43b8d2d049183e9ebc409c86b89150b5a4a68fa19fe1815b16bed5561921a9c3"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-carry-heading-qualification-v1/plan.json": {
+      "bytes": 96705,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-carry-heading-qualification-v1/plan.json",
+      "sha256": "abe6a56a728e7da65e5bac40153e6f5f577d93a160c0d45d2316d0eea658b653"
+    }
+  },
+  "cwd": "/workspace/scratch/indoor-native-gnu-raw-adapter",
+  "output": "/workspace/scratch/ordinal-monocular-vo-external/controls-v1",
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.test.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs"
+  ],
+  "CPU": 1,
+  "whole_cap_s": 60,
+  "execution_cap_s": 50,
+  "budgets_s": [
+    50,
+    4,
+    4,
+    2
+  ],
+  "own_growth_forecast_bytes": 268435456,
+  "own_RSS_coverage": "UNKNOWN;forecast-not-quota",
+  "shared_conservative_cap_bytes": 16106127360,
+  "sample_interval_s": 0.5,
+  "output_cap_bytes": 16777216,
+  "individual_file_cap_bytes": 8388608,
+  "tmp_reserve_bytes": 536870912,
+  "source_reserve_bytes": 134217728,
+  "actual_owner_output_reserve_bytes": 167772160,
+  "actual_owner_output_admission_bytes": 369098752,
+  "prospective_output_admission_bytes": 553648128,
+  "large_tool_pins": "copied unchanged from exact pinned historical heading plan; fresh body verification occurs inside bounded worker before AND after controls",
+  "ps_runtime_DSO_closure": "UNKNOWN; pinned cached OS executable, no Android/runtime identity claim",
+  "required_actual_evidence": [
+    "actual outer tool exit0 and Bash whole time below60; not worker self-assertion",
+    "matching owner receipt+terminal hashes, actual37 unskipped TAP methods and inner exit0",
+    "source/tool pre/post holds and all observed actual child/groups/adopted absence",
+    "actual final caller resource/OOM/disk/output sample and entry PID absence",
+    "positive algorithm failures preserved; no tests/controls rerun without a new lease"
+  ],
+  "camera_data_OpenCV_Basalt_SDK_compiler_app_mount": false
+}
