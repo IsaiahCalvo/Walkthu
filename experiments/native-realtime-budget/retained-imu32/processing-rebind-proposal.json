@@ -1,0 +1,132 @@
+{
+  "schema": "retained-imu32-processing-rebind-proposal/v1",
+  "status": "source-only-unapplied-unqualified",
+  "priorProcessingSha256": "97bf59e54ae39bac656aca6a5adda141fe761a3a839c68f097fb7a995146af67",
+  "proposedProcessingSha256": "9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e",
+  "sourceCount": 17,
+  "inputs": [
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 12806,
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02"
+    },
+    {
+      "logicalPath": "experiments/native-worker-vio/frame.mjs",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/frame.mjs",
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "logicalPath": "experiments/go-webview-vio-bridge/bridge.cjs",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/bridge.cjs",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    {
+      "logicalPath": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "actualPath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11512,
+      "sha256": "7330c52c323055b1701029d034298045a7eed3db22771eb24b20f5d883f1a7b7"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/imu.mjs",
+      "actualPath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu.mjs",
+      "bytes": 10366,
+      "sha256": "c628d2e4d6266bbc691d30e183c2aee8257437f462f404b9a6fa6b6c4a4addb8"
+    },
+    {
+      "logicalPath": "experiments/basalt-native-quality/native.ts",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/native.ts",
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    {
+      "logicalPath": "experiments/basalt-native-quality/model-quality.ts",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/model-quality.ts",
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "logicalPath": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "actualPath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "bytes": 10254,
+      "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/input.mjs",
+      "actualPath": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7827,
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/controller.mjs",
+      "actualPath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.mjs",
+      "bytes": 13059,
+      "sha256": "d3df5a8a8f321298f15b91e44856458f870dbbfd43045d7e10d288f2db49f83f"
+    },
+    {
+      "logicalPath": "apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+      "actualPath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+      "bytes": 12788,
+      "sha256": "db6ffb79b20ba16781e9d94c01d81aca9f40bd6de7fb654d24a32b44ba47985a"
+    },
+    {
+      "logicalPath": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "actualPath": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 60802,
+      "sha256": "b3d1e52fb8f1ba6568dfae6a13ee1774c3a71d9d367ff18cbe0e196370f27068"
+    },
+    {
+      "logicalPath": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "actualPath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 10837,
+      "sha256": "0ef6b941abafb31e1030b47d3e16a177747bec6ef55eff6ecc367044868a41df"
+    },
+    {
+      "logicalPath": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "actualPath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "bytes": 12242,
+      "sha256": "44395308f718b79dd8d0dfefd1b11729adc5bb1c67d57079baf2b0c0d88e43cc"
+    },
+    {
+      "logicalPath": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "actualPath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "bytes": 1257,
+      "sha256": "56d18ef2b0b91fa93aaa9e9ae8ded74fd9430d20f92410c520c847337f211ac2"
+    },
+    {
+      "logicalPath": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "actualPath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40027,
+      "sha256": "ebebd25223c2663feddda1332038a09f3797be7b2e95eb4ce8648464f0beff37"
+    }
+  ],
+  "productionUpdatesOwnedByRoot": [
+    "experiments/basalt-generic-native-worker/processing-source.json",
+    "experiments/basalt-generic-native-worker/software-artifact.mjs",
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts",
+    "apps/mobile/android/app/build.gradle expectedGenericFlowManifestSha256 AFTER actual asset materialization"
+  ],
+  "requiredOrder": [
+    "integrate immutable provenance source plus native retained32 source",
+    "independently rehash exact17 logical paths; require proposed bytes equal",
+    "apply processing-source + software/web pin together",
+    "freeze/run relevant Node22 producer/controller/provenance/mobile/type/lint/derivation controls under new lease",
+    "freeze/materialize9body assets under new lease; do not modify historical packages",
+    "inspect actual manifest/bodies then repin nativeGradle",
+    "freeze actual branch/retained32 realtime plan against new root/manifest; execute only with fresh root runtime lease"
+  ],
+  "authority": "source software identity only; native reported policy is not Android execution/acquisition proof; no interpolation/cap/gap/math/gate change",
+  "unexecuted": [
+    "all new producer/provenance/controller tests",
+    "new materialization and runtime",
+    "all Android acquisition/qualification"
+  ]
+}

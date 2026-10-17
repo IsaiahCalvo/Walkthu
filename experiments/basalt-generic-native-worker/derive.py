@@ -92,7 +92,7 @@ def derive():
  for before,after in reversed(changes):recovered=recovered.replace(after,before)
  if recovered!=original:raise ValueError('whole-current-owned-native-scope-reversal')
  outputs['native-source.ts']=text;proof['native-source.ts']={'original_path':source_label(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':a,'after':b}for a,b in changes]}
- for overlay in ['startup-admission-edits.json','owned-mailbox-edits.json']:
+ for overlay in ['startup-admission-edits.json','owned-mailbox-edits.json','transport-provenance-edits.json']:
   for name,edits in json.loads((HERE/overlay).read_text()).items():
    text=outputs[name];original=text
    for item in edits:
@@ -100,7 +100,7 @@ def derive():
     text=text.replace(item['before'],item['after'])
    recovered=text
    for item in reversed(edits):
-    if overlay=='owned-mailbox-edits.json'and recovered.count(item['after'])!=item['occurrences']:raise ValueError('owned-mailbox-unique-inverse:'+name)
+    if overlay in ['owned-mailbox-edits.json','transport-provenance-edits.json']and recovered.count(item['after'])!=item['occurrences']:raise ValueError('owned-mailbox-unique-inverse:'+name)
     recovered=recovered.replace(item['after'],item['before'])
    if recovered!=original:raise ValueError(overlay+'-original-reversal:'+name)
    outputs[name]=text;proof[name]['derived_sha256']=sha(text.encode());proof[name]['edits']+=edits

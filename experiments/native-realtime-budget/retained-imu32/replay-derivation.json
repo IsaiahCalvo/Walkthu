@@ -1,0 +1,19 @@
+{
+  "schema": "retained-imu32-replay-exact-derivation/v1",
+  "status": "source-only-unexecuted",
+  "original": "experiments/native-realtime-budget/owned-camera-mailbox/run.cjs",
+  "originalSha256": "be8f88e5a5625a73873f63b5fcdfcab497539ff718c83676eec89fe3acc13e39",
+  "derivedSha256": "3b3e66e69b3936ece8d82fc22327d99a1d32ca600ed069b4c4f1e30fe106a69f",
+  "edits": [
+    {
+      "old": "schema:'authored-native-owned-camera-realtime-result/v1'",
+      "new": "schema:'authored-native-retained-imu32-realtime-result/v1',imuTransportPolicy:'retain-pending-32/v1',pendingImuCapacity:32"
+    },
+    {
+      "old": "new Worker(path.join(BUDGET,'producer-worker.mjs')",
+      "new": "new Worker(path.join(BUDGET,'retained-imu32/producer-worker.mjs')"
+    }
+  ],
+  "runtimeChanges": "new explicitly native-shaped pending-retention producer; unchanged actual capture adapter, selected-frame binding, cleanup and verdict",
+  "observationChanges": "exact authored transport ACK receipt records, not backend consumption"
+}

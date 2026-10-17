@@ -1,0 +1,58 @@
+{
+  "imu.mjs": [
+    {
+      "before": "export function createImuSynchronizer(profile) {",
+      "after": "// Reports describe source software only. They never prove lossless acquisition,\n// execution of native code, calibration, or consumption of a raw ABI record.\nfunction transportDiagnostic(diagnostics,key,expected) {\n const descriptor=Object.getOwnPropertyDescriptor(diagnostics,key);\n if(!descriptor)return freeze({state:'unknown',value:null,reason:'not-reported'});\n if(!('value'in descriptor))return freeze({state:'failed',value:null,reason:'invalid-native-field'});\n try {\n  const report=descriptor.value,state=own(report,'state'),value=own(report,'value'),reason=own(report,'reason');\n  if(state==='reported'&&value===expected&&reason==='native-reported')return freeze({state,value,reason});\n  if(state==='unknown'&&value===null&&['not-reported','explicit-null'].includes(reason))return freeze({state,value,reason});\n  if(state==='failed'&&value===null&&reason==='invalid-native-field')return freeze({state,value,reason});\n }catch{}\n return freeze({state:'failed',value:null,reason:'invalid-native-field'});\n}\nfunction transportReport(batch) {\n const diagnostics=own(batch,'nativeDiagnostics');\n return freeze({imuTransportPolicy:transportDiagnostic(diagnostics,'imuTransportPolicy','retain-pending-32/v1'),pendingImuCapacity:transportDiagnostic(diagnostics,'pendingImuCapacity',32)});\n}\nfunction consumedTransportReports(consumedGrid) {\n const byOrdinal=new Map();\n for(const grid of consumedGrid)for(const row of grid.sourceTransportRecords){\n  const previous=byOrdinal.get(row.observationOrdinal);\n  if(previous&&previous!==row.report)throw Error('imu-contributing-transport-report-conflict');\n  byOrdinal.set(row.observationOrdinal,row.report);\n }\n const groups=new Map(),keys=new Map();\n for(const [ordinal,report]of [...byOrdinal].sort((a,b)=>a[0]-b[0])){\n  let key=keys.get(report);if(key===undefined){key=JSON.stringify(report);keys.set(report,key);}\n  if(!groups.has(key))groups.set(key,{...report,observationOrdinals:[]});\n  groups.get(key).observationOrdinals.push(ordinal);\n }\n return freeze({protocol:'native-contributing-imu-transport-reports/v1',authority:'native-reported-software-transport-not-acquisition-proof',groups:[...groups.values()]});\n}\nexport function createImuSynchronizer(profile) {",
+      "occurrences": 1
+    },
+    {
+      "before": "   const records=[],next={...last};let ordinal=lastOrdinal;",
+      "after": "   const ownedTransportReport=transportReport(batch),records=[],next={...last};let ordinal=lastOrdinal;",
+      "occurrences": 1
+    },
+    {
+      "before": "const record=freeze({evidence,kind,",
+      "after": "const record=freeze({evidence,transportReport:ownedTransportReport,kind,",
+      "occurrences": 1
+    },
+    {
+      "before": "grid.push(freeze({sourceRecords:[g.evidence,lo.evidence,hi.evidence],",
+      "after": "grid.push(freeze({sourceTransportRecords:[g,lo,hi].map(r=>({observationOrdinal:r.observationOrdinal,report:r.transportReport})),sourceRecords:[g.evidence,lo.evidence,hi.evidence],",
+      "occurrences": 1
+    },
+    {
+      "before": "const result=freeze({contributingNativeSources:",
+      "after": "const result=freeze({contributingNativeTransportReports:consumedTransportReports(consumedGrid),contributingNativeSources:",
+      "occurrences": 1
+    }
+  ],
+  "controller.mjs": [
+    {
+      "before": "['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources']",
+      "after": "['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources','contributingNativeTransportReports']",
+      "occurrences": 1
+    },
+    {
+      "before": "contributingNativeSources:contribution.contributingNativeSources,consumptionMeaning:",
+      "after": "contributingNativeSources:contribution.contributingNativeSources,contributingNativeTransportReports:contribution.contributingNativeTransportReports,consumptionMeaning:",
+      "occurrences": 1
+    }
+  ],
+  "controller.d.mts": [
+    {
+      "before": "NativeCaptureFrame,NativeImuBatch,FrameProcessing",
+      "after": "NativeCaptureFrame,NativeImuBatch,FrameProcessing,NativeDiagnostic",
+      "occurrences": 1
+    },
+    {
+      "before": "export type OriginalFlowSourceEvidence=",
+      "after": "export type NativeContributingTransportReports=Readonly<{protocol:'native-contributing-imu-transport-reports/v1';authority:'native-reported-software-transport-not-acquisition-proof';groups:readonly Readonly<{imuTransportPolicy:NativeDiagnostic<'retain-pending-32/v1'>;pendingImuCapacity:NativeDiagnostic<32>;observationOrdinals:readonly number[]}>[]}>;\nexport type OriginalFlowSourceEvidence=",
+      "occurrences": 1
+    },
+    {
+      "before": "protocol:'original-flow-native-source-evidence/v1';genericSoftwareContext:",
+      "after": "protocol:'original-flow-native-source-evidence/v1';contributingNativeTransportReports:NativeContributingTransportReports;genericSoftwareContext:",
+      "occurrences": 1
+    }
+  ]
+}

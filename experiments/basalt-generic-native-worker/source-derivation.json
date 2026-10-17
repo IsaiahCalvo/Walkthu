@@ -143,7 +143,7 @@
     "controller.mjs": {
       "original_path": "experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
-      "derived_sha256": "481e1b8a77459da247aa155d0dedcca905209ef2d2acf321e2bf54299455bf7e",
+      "derived_sha256": "d3df5a8a8f321298f15b91e44856458f870dbbfd43045d7e10d288f2db49f83f",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -270,6 +270,16 @@
           "before": " return Object.freeze({snapshot,close,reset:()=>close(),\n",
           "after": " return Object.freeze({snapshot,close,reset:()=>close(),\n  // Current-model validation for EVERY copied arrival. It does not advance the\n  // selected-frame clocks, create an engine, drain IMU, or submit any ABI input.\n  admitOwnedCameraFrame(frame){\n   if(retired)throw Error('native-flow-fresh-source-required');\n   try{\n    const current=inspectModel(frame);\n    return JSON.stringify([current.protocol,current.sessionEpoch,current.worldEpoch,current.cameraRestartKey,current.declaration,current.files]);\n   }catch(error){if(profile){fail();throw error;}return null;}\n  },\n",
           "occurrences": 1
+        },
+        {
+          "before": "['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources']",
+          "after": "['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources','contributingNativeTransportReports']",
+          "occurrences": 1
+        },
+        {
+          "before": "contributingNativeSources:contribution.contributingNativeSources,consumptionMeaning:",
+          "after": "contributingNativeSources:contribution.contributingNativeSources,contributingNativeTransportReports:contribution.contributingNativeTransportReports,consumptionMeaning:",
+          "occurrences": 1
         }
       ]
     },
@@ -384,7 +394,7 @@
     "controller.d.mts": {
       "original_path": "experiments/original-flow-native-runtime/controller.d.mts",
       "original_sha256": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
-      "derived_sha256": "10881d58ad091ff1f280c05f5383d1f3b2041e11c4043168ef8d229b5bf5c726",
+      "derived_sha256": "5339147a090095623fc9e66dd6abd56d7355dffbab82389782349e3431fafab1",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -421,13 +431,28 @@
           "before": "export type OriginalFlowNativeProcessor=Readonly<{processFrame(",
           "after": "export type OriginalFlowNativeProcessor=Readonly<{admitOwnedCameraFrame(frame:NativeCaptureFrame):string|null;processFrame(",
           "occurrences": 1
+        },
+        {
+          "before": "NativeCaptureFrame,NativeImuBatch,FrameProcessing",
+          "after": "NativeCaptureFrame,NativeImuBatch,FrameProcessing,NativeDiagnostic",
+          "occurrences": 1
+        },
+        {
+          "before": "export type OriginalFlowSourceEvidence=",
+          "after": "export type NativeContributingTransportReports=Readonly<{protocol:'native-contributing-imu-transport-reports/v1';authority:'native-reported-software-transport-not-acquisition-proof';groups:readonly Readonly<{imuTransportPolicy:NativeDiagnostic<'retain-pending-32/v1'>;pendingImuCapacity:NativeDiagnostic<32>;observationOrdinals:readonly number[]}>[]}>;\nexport type OriginalFlowSourceEvidence=",
+          "occurrences": 1
+        },
+        {
+          "before": "protocol:'original-flow-native-source-evidence/v1';genericSoftwareContext:",
+          "after": "protocol:'original-flow-native-source-evidence/v1';contributingNativeTransportReports:NativeContributingTransportReports;genericSoftwareContext:",
+          "occurrences": 1
         }
       ]
     },
     "imu.mjs": {
       "original_path": "experiments/native-worker-vio/imu.mjs",
       "original_sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
-      "derived_sha256": "9fd84ecd125143553b04dbe99fc2b7083bb700c38236f7544e88117ed3de03b8",
+      "derived_sha256": "c628d2e4d6266bbc691d30e183c2aee8257437f462f404b9a6fa6b6c4a4addb8",
       "whole_original_reversal": true,
       "raw_capacity": 128,
       "derived_grid_capacity": 64,
@@ -480,6 +505,31 @@
         {
           "before": "imuLossAdmission:()=>lossAdmission.evidence(),",
           "after": "bindRuntimeOwner:value=>lossAdmission.bindRuntimeOwner(value),imuLossAdmission:()=>lossAdmission.evidence(),",
+          "occurrences": 1
+        },
+        {
+          "before": "export function createImuSynchronizer(profile) {",
+          "after": "// Reports describe source software only. They never prove lossless acquisition,\n// execution of native code, calibration, or consumption of a raw ABI record.\nfunction transportDiagnostic(diagnostics,key,expected) {\n const descriptor=Object.getOwnPropertyDescriptor(diagnostics,key);\n if(!descriptor)return freeze({state:'unknown',value:null,reason:'not-reported'});\n if(!('value'in descriptor))return freeze({state:'failed',value:null,reason:'invalid-native-field'});\n try {\n  const report=descriptor.value,state=own(report,'state'),value=own(report,'value'),reason=own(report,'reason');\n  if(state==='reported'&&value===expected&&reason==='native-reported')return freeze({state,value,reason});\n  if(state==='unknown'&&value===null&&['not-reported','explicit-null'].includes(reason))return freeze({state,value,reason});\n  if(state==='failed'&&value===null&&reason==='invalid-native-field')return freeze({state,value,reason});\n }catch{}\n return freeze({state:'failed',value:null,reason:'invalid-native-field'});\n}\nfunction transportReport(batch) {\n const diagnostics=own(batch,'nativeDiagnostics');\n return freeze({imuTransportPolicy:transportDiagnostic(diagnostics,'imuTransportPolicy','retain-pending-32/v1'),pendingImuCapacity:transportDiagnostic(diagnostics,'pendingImuCapacity',32)});\n}\nfunction consumedTransportReports(consumedGrid) {\n const byOrdinal=new Map();\n for(const grid of consumedGrid)for(const row of grid.sourceTransportRecords){\n  const previous=byOrdinal.get(row.observationOrdinal);\n  if(previous&&previous!==row.report)throw Error('imu-contributing-transport-report-conflict');\n  byOrdinal.set(row.observationOrdinal,row.report);\n }\n const groups=new Map(),keys=new Map();\n for(const [ordinal,report]of [...byOrdinal].sort((a,b)=>a[0]-b[0])){\n  let key=keys.get(report);if(key===undefined){key=JSON.stringify(report);keys.set(report,key);}\n  if(!groups.has(key))groups.set(key,{...report,observationOrdinals:[]});\n  groups.get(key).observationOrdinals.push(ordinal);\n }\n return freeze({protocol:'native-contributing-imu-transport-reports/v1',authority:'native-reported-software-transport-not-acquisition-proof',groups:[...groups.values()]});\n}\nexport function createImuSynchronizer(profile) {",
+          "occurrences": 1
+        },
+        {
+          "before": "   const records=[],next={...last};let ordinal=lastOrdinal;",
+          "after": "   const ownedTransportReport=transportReport(batch),records=[],next={...last};let ordinal=lastOrdinal;",
+          "occurrences": 1
+        },
+        {
+          "before": "const record=freeze({evidence,kind,",
+          "after": "const record=freeze({evidence,transportReport:ownedTransportReport,kind,",
+          "occurrences": 1
+        },
+        {
+          "before": "grid.push(freeze({sourceRecords:[g.evidence,lo.evidence,hi.evidence],",
+          "after": "grid.push(freeze({sourceTransportRecords:[g,lo,hi].map(r=>({observationOrdinal:r.observationOrdinal,report:r.transportReport})),sourceRecords:[g.evidence,lo.evidence,hi.evidence],",
+          "occurrences": 1
+        },
+        {
+          "before": "const result=freeze({contributingNativeSources:",
+          "after": "const result=freeze({contributingNativeTransportReports:consumedTransportReports(consumedGrid),contributingNativeSources:",
           "occurrences": 1
         }
       ]

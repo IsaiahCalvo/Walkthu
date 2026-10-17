@@ -111,3 +111,12 @@ test('latest explicit unadmitted startup counters62/36 admit one exact first ret
 });
 
 test('Worker baseline mismatch withdraws before any consumption publication',async()=>{const s=setup({mutate:r=>{r.backend.imuLossAdmission=structuredClone(r.backend.imuLossAdmission);r.backend.imuLossAdmission.rawCounterBaseline.droppedSamples='1';}});await s.ready();s.controller.processImu(initial());await assert.rejects(s.controller.processFrame(s.at(10)),/admission-mismatch/);assert.equal(s.controller.snapshot().completedFrames,0);assert.equal(s.candidates.at(-1).c,null);await s.controller.close();});
+
+test('actual consumed provenance retains current native reported transport properties beyond the parser',async()=>{
+ const s=setup();await s.ready();const b=initial();b.nativeDiagnostics.imuTransportPolicy={state:'reported',value:'retain-pending-32/v1',reason:'native-reported'};b.nativeDiagnostics.pendingImuCapacity={state:'reported',value:32,reason:'native-reported'};
+ s.controller.processImu(b);await s.controller.processFrame(s.at(10));const source=s.candidates.at(-1).s,transport=source.contributingNativeTransportReports;
+ assert.equal(transport.authority,'native-reported-software-transport-not-acquisition-proof');assert.equal(transport.groups[0].imuTransportPolicy.value,'retain-pending-32/v1');assert.equal(transport.groups[0].pendingImuCapacity.value,32);assert.deepEqual(transport.groups[0].observationOrdinals,source.contributingNativeSources.map(r=>r.observationOrdinal));assert.equal(source.nativeQualified,false);await s.controller.close();
+});
+for(const change of [backend=>{delete backend.contributingNativeTransportReports;},backend=>{backend.contributingNativeTransportReports=structuredClone(backend.contributingNativeTransportReports);backend.contributingNativeTransportReports.groups[0].pendingImuCapacity={state:'reported',value:32,reason:'native-reported'};}])test('independent Worker consumed transport mismatch withdraws before any completed frame publication',async()=>{
+ const s=setup({mutate:r=>change(r.backend)});await s.ready();s.controller.processImu(initial());await assert.rejects(s.controller.processFrame(s.at(10)),/consumption-mismatch/);assert.equal(s.controller.snapshot().completedFrames,0);assert.deepEqual(s.candidates.at(-1),{c:null,s:null});await s.controller.close();assert.equal(s.disposals,1);
+});

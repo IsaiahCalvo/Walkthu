@@ -20,6 +20,7 @@ test('exact reversible delta leaves original producer and worker bytes unchanged
  assert.equal(sha(original),proof.originalSha256);assert.equal(sha(derived),proof.derivedSha256);
  let reversed=derived.toString();for(const e of [...proof.edits].reverse()){assert.equal(reversed.split(e.new).length-1,1);reversed=reversed.replace(e.new,e.old);}assert.equal(reversed,original.toString());
  assert.deepEqual(fs.readFileSync(new URL('./producer-worker.mjs',import.meta.url)),fs.readFileSync(new URL('../producer-worker.mjs',import.meta.url)));
+ const replayProof=JSON.parse(fs.readFileSync(new URL('./replay-derivation.json',import.meta.url))),oldReplay=fs.readFileSync(new URL('../owned-camera-mailbox/run.cjs',import.meta.url),'utf8');let replay=fs.readFileSync(new URL('./run.cjs',import.meta.url),'utf8');assert.equal(sha(Buffer.from(oldReplay)),replayProof.originalSha256);assert.equal(sha(Buffer.from(replay)),replayProof.derivedSha256);for(const e of [...replayProof.edits].reverse()){assert.equal(replay.split(e.new).length-1,1);replay=replay.replace(e.new,e.old);}assert.equal(replay,oldReplay);
 });
 test('native zero dispatch origin still publishes the actual first singleton with explicit reported policy',()=>{
  const h=harness();h.sensor('accelerometer',0);
