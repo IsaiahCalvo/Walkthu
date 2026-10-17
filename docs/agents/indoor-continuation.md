@@ -13,7 +13,64 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 05:18 UTC
+## Current execution checkpoint — 2026-10-17 05:26 UTC
+
+ACTUAL GNUv2 fixed601 numerical execution PASSED31.81s/tool0/session19649.
+Real nativePID448378 exited0 after17.964s within220; all601frames/1205 ABI calls/
+1207 protocol rows include actual close/footer.605 supplied input files47,043,907B
+and1045 source/tool/header/object/link identities held pre/post; OOM0/owned[] and
+all scoped groups absent. Worker5086d70a/outerdb724331, ELF9b0f0205/1,959,008B.
+Private protocol42,794,132B hash9c767196 stays external. This is source-ordered
+frozen-file replay, NOT paced20Hz/Android/phone physical accuracy. Build repair
+actually passed23.26s:1 fresh consumer/21 exact GNU objects/22order/40linkinputs/
+409 dependency closure,4 authored controls PASS0.47s. Earlier5.22s pre-native
+failure remains retained; no math/IMU/pixel/clock change was made.
+
+Full601 independent witness/strictAND/prefix/carry qualification remains separate.
+First postanalysis180s stage FAILED14.70s BEFORE any saved rows: sourcePins map
+values lacked the path carried by map keys. Both pre/post loops now verify exact
+key+value pairs (f79135dc), source ACKed; original failed receipt unchanged. New
+5743dcdb/c51e356b analysis is RUNNING CPU3/session52179: strict types/bundle, same
+saved601,469 saved-consumer prefixes,10 carry cases, canonical5-key raw export,
+actual close/footer/EOF and source/input/output sealing. No estimator rerun/GT.
+
+Root input helper now joins actual runtime-tool terminal to exact current outer
+receipt path/hash AND independently pinned runtime plan; source ACK6efe532f.
+New targeted foreign-terminal regression PASS0.045082s/tool0.189246s, receipt
+e2de475c, separate from prior8 PASS0.042203s/76 PASS1.019685s. No actual rows/GT
+opened by the metric lane. post_metrics.py+freeze_metrics.py are source-ready;
+real60s/256MiB scoring still requires successful independent601 analysis seal and
+fresh exact12-ref binding, source/tool hashes and bounded plan. Fixed-first-source
+SE3/scale1/no future fit/raw-after-policy-retirement remain diagnostic only.
+
+Current actual ROOT closure FAILED209.027s/tool1 at first fullmobile typecheck's
+ordinary100s verification cap, with no compiler diagnostic/pass; sourceheld/owned[]/
+PG absent/OOM0. Later module-types/lint/Metro were UNEXECUTED. New explicitly
+bounded verification plan will run those independent phases first and ordinary
+fullmobile300s last within1000whole; this changes test budget only, no native
+900ms/5s/queue/model/candidate gate. Production app source remains frozen.
+
+Dual Android smoke7 authored Python source controls ACTUALPASS0.142169s (tool0/
+0.392624s), receipt2f65b51b; CPU0 signed dual APK10-job compile is now RUNNING
+session35804/admission933b18ca. This compiles unchanged ABI1 Service plus separate
+JNIv2 first-load test;15 Kotlin reader mutations execute only in later guest.
+No Android runtime success yet; new dual-journal/shared-logcat guest binding source
+is disjoint and in progress. Stable phone lab/QR/inbox and old quarantine unchanged.
+
+V17 approved source retirement ACTUALLY PASSED18.22s/tool0/session86689, receipt
+cdc619f0: all5067 source bodies and154 bindings/151 unique protected root copies
+held, original source ref retained,17 PGs absent/owned[]/aliases held. Workspace
+1,098,768,384→1,281,245,184B; tmp546,152,448B, concurrent attribution limited.
+No raw/cache/SDK/AVD/artifact/branch/object deletion. Current ABBA exact3-registration
+rebind ddcafeac is still UNRUN after truthful0/16 preflight failure; full1506 source
+checks passed2.976535s/1503unchanged +3 approved metadata rows, no runtime change.
+
+Next: finish independent601 quality/error qualification, new APK/actual Android
+runtime, current module/lint/Metro/fullmobile verification, then fresh whole verify
+and verify:lint before handoff. Existing viewer page linking is implemented; Goal
+ACTIVE/UNFINISHED. No production merge, owner walk, payment, upload or new reminder.
+
+## Previous execution checkpoint — 2026-10-17 05:18 UTC
 
 Goal remains ACTIVE/UNFINISHED; current source was pushed through5cf4ba75. Actual
 viewer page linking is implemented. The new model-at-start WAIT fix passes3 actual
