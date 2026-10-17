@@ -10,7 +10,7 @@ const sha = body => createHash('sha256').update(body).digest('hex');
 const [planPath, expected, out] = process.argv.slice(2), raw = readFileSync(planPath);
 if (sha(raw) !== expected) throw Error('exact-plan');
 const plan = JSON.parse(raw);
-if (plan.schema !== 'walkthu-partial-pipeline-first201/v1' || plan.frames.length !== 201 || JSON.stringify(plan.counts) !== JSON.stringify(COUNTS)) throw Error('fixed305-plan');
+if (plan.schema !== 'walkthu-partial-pipeline-first201/v1' || plan.frames.length !== 201 || JSON.stringify(plan.counts) !== JSON.stringify(COUNTS) || !Array.isArray(plan.cases) || JSON.stringify(plan.cases.map(c => [c.name,c.count])) !== JSON.stringify(Object.entries(COUNTS))) throw Error('fixed305-plan');
 const { PartialVisualFeatureTracker, PARTIAL_FEATURE_POLICY } = await import(pathToFileURL(plan.tracker_path));
 if (JSON.stringify(PARTIAL_FEATURE_POLICY) !== JSON.stringify(plan.processingDeclaration)) throw Error('processing-declaration');
 const { PartialFeatureObservationAdapter } = await import(pathToFileURL(plan.observation_adapter_path));
@@ -29,15 +29,6 @@ function durable(fd, value) {
 for (const [kind, count] of Object.entries(COUNTS)) {
   const oldRows = readFileSync(plan.baselines[kind].path, 'utf8').trimEnd().split('\n');
   if (oldRows.length !== plan.baselines[kind].rows) throw Error('sealed-baseline-count');
-  const child = spawn(plan.python, ['-B', plan.producer_path, planPath, expected, kind], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', TMPDIR: out, OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
-  let buffer = Buffer.alloc(0), done = false, failure = null, stderrBytes = 0;
-  const wakeups = [], wake = () => { for (const callback of wakeups.splice(0)) callback(); };
-  const err = openSync(out + '/' + kind + '.producer.stderr', 'wx');
-  child.stdout.on('data', chunk => { buffer = Buffer.concat([buffer, chunk]); if (buffer.length > 311300) { failure = Error('packet-cap'); child.kill('SIGTERM'); } wake(); });
-  child.stderr.on('data', chunk => { stderrBytes += chunk.length; if (stderrBytes <= 16384) writeSync(err, chunk); else { failure = Error('stderr-cap'); child.kill('SIGTERM'); } });
-  child.on('error', error => { failure = error; done = true; wake(); }); child.stdout.on('end', () => { done = true; wake(); });
-  const exit = new Promise(resolve => child.on('close', (code, signal) => resolve({ code, signal })));
-  const read = async n => { while (buffer.length < n) { if (failure) throw failure; if (done) throw Error('partial-packet'); await new Promise(resolve => wakeups.push(resolve)); } const result = buffer.subarray(0, n); buffer = buffer.subarray(n); return result; };
   const epoch = 'public-room1-partial320-first201-' + kind, imageFrameId = epoch + ':virtual-pinhole-320x240';
   const binding = createPartialOrdinalInput(plan, kind), geometry = createStreamingCameraTracker(binding.options);
   let poses=0,firstPose=null;const phases={},geometryReasons={};
@@ -46,6 +37,18 @@ for (const [kind, count] of Object.entries(COUNTS)) {
   const fd = openSync(out + '/' + kind + '.jsonl', 'wx');
   let accepted = 0, baselinePixelEqual = 0, firstDivergence = null, divergentFrames = 0, firstUnobserved = null, firstConsistentLoss = null, added = 0, qualifiedNew = 0, qualifiedContinued = 0, support24 = 0, prefixEqual = 0;
   const states = {}, inputReasons = {}, selected = [];
+  const err = openSync(out + '/' + kind + '.producer.stderr', 'wx');
+  const child = spawn(plan.python, ['-B', plan.producer_path, planPath, expected, kind], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', TMPDIR: out, OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
+  let buffer = Buffer.alloc(0), done = false, failure = null, stderrBytes = 0;
+  const wakeups = [], wake = () => { for (const callback of wakeups.splice(0)) callback(); };
+  child.stdout.on('data', chunk => { buffer = Buffer.concat([buffer, chunk]); if (buffer.length > 311300) { failure = Error('packet-cap'); child.kill('SIGTERM'); } wake(); });
+  child.stderr.on('data', chunk => { try { stderrBytes += chunk.length; if (stderrBytes <= 16384) writeSync(err, chunk); else throw Error('stderr-cap'); } catch (error) { failure = error; child.kill('SIGTERM'); wake(); } });
+  child.on('error', error => { failure = error; done = true; wake(); }); child.stdout.on('end', () => { done = true; wake(); });
+  const exit = new Promise(resolve => child.on('close', (code, signal) => resolve({ code, signal })));
+  const interrupt = () => { failure = Error('driver-interrupted'); child.kill('SIGTERM'); wake(); };
+  process.once('SIGTERM', interrupt); process.once('SIGINT', interrupt);
+  child.stdin.on('error', error => { failure = error; child.kill('SIGTERM'); wake(); });
+  const read = async n => { if(failure)throw failure;while (buffer.length < n) { if (failure) throw failure; if (done) throw Error('partial-packet'); await new Promise(resolve => wakeups.push(resolve)); } const result = buffer.subarray(0, n); buffer = buffer.subarray(n); return result; };
   try {
     for (let i = 0; i < count; i++) {
       const size = (await read(4)).readUInt32LE(); if (size < 1 || size > 4096) throw Error('header-cap');
@@ -84,7 +87,16 @@ for (const [kind, count] of Object.entries(COUNTS)) {
     if(['empty','frozen'].includes(kind)&&poses!==0)throw Error('negative-produced-pose');
     const snapshot=geometry.snapshot(),counters=Object.fromEntries(['phase','reason','receivedCalls','acceptedRequests','actualPnPCalls','successfulPnPFrames','landmarks','pendingLandmarks','insertedLandmarks','prunedAbsentLandmarks'].map(key=>[key,snapshot[key]]));
     summaries.push({ case: kind, poses, firstPose, phases, geometryReasons, counters, transactions: accepted, baselinePixelEqual, states, inputReasons, firstDivergence, divergentFrames, firstUnobserved, firstConsistentLoss, addedForFutureFlow: added, qualifiedNew, qualifiedContinued, framesWith24PixelFeatures: support24, freshPrefixEqual: prefixEqual, selected, producer: terminal, stderrBytes });
-  } finally { port.close(); tracker.reset(); geometry.close(); binding.close(); closeSync(fd); if (child.exitCode === null) child.kill('SIGTERM'); await exit; closeSync(err); }
+  } finally {
+    // Reap the owned producer before any downstream close can fail.
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    try { await exit; }
+    finally {
+      process.removeListener('SIGTERM', interrupt); process.removeListener('SIGINT', interrupt);
+      try { port.close(); tracker.reset(); geometry.close(); binding.close(); }
+      finally { try { closeSync(fd); } finally { closeSync(err); } }
+    }
+  }
 }
 const fd = openSync(out + '/summary.json', 'wx');
 try { durable(fd, { schema: 'walkthu-partial-pipeline-first201-result/v1', status: 'worker-complete-not-whole-proof', transactions: summaries.reduce((n, c) => n + c.transactions, 0), processingDeclaration: plan.processingDeclaration, processingSha256: plan.processing_sha256, cases: summaries, geometryExecuted: true, poseAvailability: 'actual-unchanged-streaming-backend-output', sourceIndices: 'FIRST0..200-with-fresh101-prefix', journalBytes: totalBytes }); } finally { closeSync(fd); }
