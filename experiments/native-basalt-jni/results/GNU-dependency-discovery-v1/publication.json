@@ -1,0 +1,30 @@
+{
+  "completion-admission.json": {
+    "bytes": 710,
+    "sha256": "3ecb10526deefae841ed1f0fd7ca2d29357a740c0caa16f24671f3c017eba8fe"
+  },
+  "completion-receipt.json": {
+    "bytes": 1276405,
+    "sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a"
+  },
+  "original-admission.json": {
+    "bytes": 640,
+    "sha256": "93acf9ad5e6e2e3d1f66d711c967084961c48abba50ff0137fb262826d669ed2"
+  },
+  "original-failed-receipt.json": {
+    "bytes": 76911,
+    "sha256": "c3f3f8a74bbc858a221e7ff52b8ed9ce361d6ed5a84794818805b005eb5788d8"
+  },
+  "original17-controls.log": {
+    "bytes": 116,
+    "sha256": "42e0f8db8968a646d85a7742f25969a30a439788af0b1b66c4cf035b2123532b"
+  },
+  "summary.json": {
+    "bytes": 1147,
+    "sha256": "3ba9fd56008ab8ce79768ea3036a0beab0c7710703f5b890a26387ec3537133e"
+  },
+  "tool-observed-terminal.json": {
+    "bytes": 651,
+    "sha256": "c0f93225d7c327de960e09cfcf40f990bdf4815524d041f29628cba0cd9bbb37"
+  }
+}

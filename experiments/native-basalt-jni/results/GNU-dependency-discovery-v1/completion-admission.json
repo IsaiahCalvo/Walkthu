@@ -1,0 +1,8 @@
+{
+  "schema": "walkthu-native-basalt-execution-admission/v1",
+  "released": true,
+  "stage_plan_sha256": "8878a55a05aaae6927a63476e0ad58401adaf56c0003ae81c523f54cf81c29c6",
+  "other_future_growth_bytes": 268435456,
+  "created_utc": "2026-10-17T02:40:35.549475+00:00",
+  "basis": "Root source/metadata+safety256MiB. All full-gate/carry/clique/live150/GNU/NDK/Gradle/guest execution terminal and owned-empty. Child-free metadata completion only; reuse17actualcontrols/22-M, no compiler/test/model/GT rerun. Preserve original failed30.890s cost plus actual completion whole wall; exact5UAPIaliases/22newheaders/896closure, source before/after and23oldgroupabsence mandatory. Root reviewed complete.py134lines."
+}

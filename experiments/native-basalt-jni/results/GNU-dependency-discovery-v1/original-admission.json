@@ -1,0 +1,8 @@
+{
+  "schema": "walkthu-native-basalt-execution-admission/v1",
+  "released": true,
+  "stage_plan_sha256": "cd367f4cbe8d0a47eb3e40951832474e877c62f8748ec3eee7bcff768ef15a37",
+  "other_future_growth_bytes": 268435456,
+  "basis": "Root metadata/safety256MiB; requires carry source controls+prepare terminal/owned-empty before dispatch. Full gate, learned1374, live150, Gradle, guest and other numerical/compiler stages inactive. Exact dependency-only17authoredcontrols+22GNU-M; no object/model/estimator/GT. Source760b2cf6 independently reviewed. Fresh admission+guards remain mandatory.",
+  "created_utc": "2026-10-17T02:32:06.817409+00:00"
+}

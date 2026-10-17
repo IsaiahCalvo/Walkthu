@@ -1,0 +1,28 @@
+{
+  "scope": "actual saved dependency-discovery completion only; no object, linker, estimator, fixture data or Android execution",
+  "source_commit": "0148b4a7",
+  "completion_plan_sha256": "8878a55a05aaae6927a63476e0ad58401adaf56c0003ae81c523f54cf81c29c6",
+  "original_parent_plan_sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+  "original_failed_receipt_unchanged": true,
+  "original_failure": {
+    "type": "ValueError",
+    "reason": "unexpected-dependency-outside-declared-roots:/usr/lib/linux/uapi/x86/asm/bitsperlong.h"
+  },
+  "original_failed_charge_s": 30.89,
+  "conservative_cumulative_dependency_charge_s": 56.01,
+  "successful_actual_original_controls_reused": 17,
+  "successful_actual_preprocessors_reused": 22,
+  "reruns": 0,
+  "canonical_header_count": 896,
+  "new_candidate_count": 22,
+  "new_uapi_count": 5,
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "all_original23groups_absent": true,
+  "remaining_owned_children": [],
+  "peak_shared_conservative_bytes": 10821414912,
+  "OOM_delta": 0,
+  "full_GNU_build_admitted": false,
+  "native_qualified": false,
+  "physical_accuracy": null
+}

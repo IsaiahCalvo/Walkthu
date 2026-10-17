@@ -1,0 +1,13 @@
+{
+  "provenance": "Agent serialization of actual exec session17232 stdout and actual tool exit; not runner-created or byte-exact stdout",
+  "actual_tool_exit_code": 0,
+  "status": "passed-dependency-discovery-only",
+  "receipt_sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a",
+  "completion_post_publication_s_lower_bound": 24.365412785002263,
+  "cumulative_post_publication_s_lower_bound": 55.25541864501429,
+  "external_GNU_time_real_s_rounded": 25.11,
+  "conservative_completion_charge_s": 25.12,
+  "prior_failed_charge_s": 30.89,
+  "total_dependency_charge_s": 56.01,
+  "actual_exit_tail_exact_duration_unknown": true
+}
