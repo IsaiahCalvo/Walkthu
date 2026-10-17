@@ -6087,6 +6087,7 @@
     "work_s": 330,
     "workspace_floor_bytes": 134217728
   },
+  "inherited_frontend_metadata_scope": "Copied original preparation fields frontend_controls/frontend_runtime_admission/streaming_controls28_proof/streaming_backend_source are historical unrun-plan metadata only; actual18/28/binding12/185 evidence must be qualified independently before new runtime",
   "local_port_path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs",
   "long601_controls_completed_proof": null,
   "observation_adapter_path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
@@ -6749,7 +6750,7 @@
       "sha256": "dd46185adcc2ac7e45157ddde5617e9fbac0a0d5853478e9b60528ddcfc5ca22"
     }
   ],
-  "source_selection": "FIRST121 chronological cam0, no initial-stationary skip",
+  "source_selection": "FIRST601 chronological cam0 + fresh FIRST301 prefix, no initial-stationary skip",
   "status": "source-prepared-runtime-held",
   "streaming_backend_admission": null,
   "streaming_backend_source": null,

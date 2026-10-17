@@ -58,6 +58,8 @@ def main():
     plan.update(schema='provided-streaming320-long601-base-plan/v1',
                 cases=[{'name':c['name'],'count':c['count'],'fresh_world':True,'source_indices':'0..'+str(c['count']-1)} for c in coverage['cases']],
                 transactions=905,frames=coverage['frames'],producer_path=str(H/'producer.py'),
+                source_selection='FIRST601 chronological cam0 + fresh FIRST301 prefix, no initial-stationary skip',
+                inherited_frontend_metadata_scope='Copied original preparation fields frontend_controls/frontend_runtime_admission/streaming_controls28_proof/streaming_backend_source are historical unrun-plan metadata only; actual18/28/binding12/185 evidence must be qualified independently before new runtime',
                 public_backend_path=original['public_backend_path'],processing_sha256=processing_sha,
                 future_resource_proposal={'cpu':3,'node_old_space_mib':192,'physical_estimate_bytes':1073741824,
                  'owned_sampled_rss_bytes':805306368,'whole_s':360,'work_s':330,'replay_s':270,

@@ -1,6 +1,6 @@
 {
   "anticipated_minor_reserve_bytes": 1879048192,
-  "base_plan_sha256": "5d633d16624e170986136f5f12d7e551b2b1888b6a27a5281ec6dca2e7b72844",
+  "base_plan_sha256": "f5cf889533e470978a4090b2bcab2906f9dfaa59f85404f2f40de70dddb2f5cd",
   "build_config_fields": [],
   "commands": [
     {
@@ -3764,9 +3764,9 @@
       "sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/freeze.py": {
-      "bytes": 9769,
+      "bytes": 10197,
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/freeze.py",
-      "sha256": "d8ece9089be739fdb158aad617e8323f90c6418c24dbd6289b519ebc3e08632d"
+      "sha256": "812ed58b73aebbf0ab19458797bd11aea4857cb04320fb2896dd537646db8eb4"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/observe-controls.py": {
       "bytes": 4138,
@@ -3774,9 +3774,9 @@
       "sha256": "8130358682fa137c523292316c651072f2725df69466ba9dfa956c712ec89d45"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json": {
-      "bytes": 416513,
+      "bytes": 416838,
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json",
-      "sha256": "5d633d16624e170986136f5f12d7e551b2b1888b6a27a5281ec6dca2e7b72844"
+      "sha256": "f5cf889533e470978a4090b2bcab2906f9dfaa59f85404f2f40de70dddb2f5cd"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/processing.json": {
       "bytes": 2365,
@@ -3814,9 +3814,9 @@
       "sha256": "6ccd9ca585d17d2beeb567e22218771f85afbe47258495ec1349f5815c2d9e5a"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/source-controls-plan.json": {
-      "bytes": 15231,
+      "bytes": 15232,
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/source-controls-plan.json",
-      "sha256": "5f5a062bd419a638c3272e14e70e7d15aaea3d2c0be65e7a8fc3f5817774ae57"
+      "sha256": "acb9bd57770b16130295ed986266c15f450e9092de603b5f76a5ba7cdcc8a1f8"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/source-controls.py": {
       "bytes": 2667,
@@ -5230,7 +5230,7 @@
   "root_execution_lease": null,
   "runtime_scope": "real provided-camera streaming geometry in arbitrary camera gauge; no acquisition or walking truth",
   "schema": "provided-streaming320-long601-real905-owned-plan/v1",
-  "source_controls_plan_sha256": "5f5a062bd419a638c3272e14e70e7d15aaea3d2c0be65e7a8fc3f5817774ae57",
+  "source_controls_plan_sha256": "acb9bd57770b16130295ed986266c15f450e9092de603b5f76a5ba7cdcc8a1f8",
   "status": "source-prepared-runtime-held",
   "transactions": 905,
   "whole_cap_s": 360,

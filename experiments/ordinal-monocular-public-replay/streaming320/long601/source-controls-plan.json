@@ -118,9 +118,9 @@
       "sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/freeze.py": {
-      "bytes": 9769,
+      "bytes": 10197,
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/freeze.py",
-      "sha256": "d8ece9089be739fdb158aad617e8323f90c6418c24dbd6289b519ebc3e08632d"
+      "sha256": "812ed58b73aebbf0ab19458797bd11aea4857cb04320fb2896dd537646db8eb4"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/observe-controls.py": {
       "bytes": 4138,
@@ -128,9 +128,9 @@
       "sha256": "8130358682fa137c523292316c651072f2725df69466ba9dfa956c712ec89d45"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json": {
-      "bytes": 416513,
+      "bytes": 416838,
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json",
-      "sha256": "5d633d16624e170986136f5f12d7e551b2b1888b6a27a5281ec6dca2e7b72844"
+      "sha256": "f5cf889533e470978a4090b2bcab2906f9dfaa59f85404f2f40de70dddb2f5cd"
     },
     "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/processing.json": {
       "bytes": 2365,
