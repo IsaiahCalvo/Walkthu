@@ -1,0 +1,26 @@
+{
+  "/workspace/scratch/go-local-feature-checks-external/4b8ad225-f114-4744-9a02-5a514cee71bb/post-write-observation.json": {
+    "bytes": 400,
+    "sha256": "0b76fd0c0cceebd4ebb475385b9a16902b7996e899fdd3517d06dab82464331a"
+  },
+  "/workspace/scratch/go-local-feature-checks-external/4b8ad225-f114-4744-9a02-5a514cee71bb/receipt.json": {
+    "bytes": 1798,
+    "sha256": "378aedca404f565e851c3d048d646969d76d12d6ac4f521b20164086f9909c27"
+  },
+  "/workspace/scratch/go-local-feature-checks-external/4b8ad225-f114-4744-9a02-5a514cee71bb/tests.stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "/workspace/scratch/go-local-feature-checks-external/4b8ad225-f114-4744-9a02-5a514cee71bb/tests.stdout": {
+    "bytes": 7862,
+    "sha256": "b451e3afaee086b88651ab561714c9001a3cc62373b3b6d86197b172e4a4e1b4"
+  },
+  "/workspace/scratch/go-local-feature-checks-external/callers/lease-82079345-20261017T0712/stderr": {
+    "bytes": 30,
+    "sha256": "7439380cc6715eae7dc387849fc7a27fe37fe458715d1803c69c52fbdc850fc3"
+  },
+  "/workspace/scratch/go-local-feature-checks-external/callers/lease-82079345-20261017T0712/stdout": {
+    "bytes": 233,
+    "sha256": "441c1a5d228f3cd85f834e552d7f738999344700e8e43455806aea3aefdbadb6"
+  }
+}

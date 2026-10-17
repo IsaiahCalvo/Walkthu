@@ -1,0 +1,15 @@
+{
+  "actual_tool_exit": 0,
+  "actual_tool_session": 7009,
+  "bash_time_precision_s": 0.01,
+  "bash_time_real_s": 12.56,
+  "caller": "/workspace/scratch/go-local-feature-checks-external/callers/lease-82079345-20261017T0712",
+  "command_minor_reserve_bytes": 1073741824,
+  "outer_high_resolution_duration": null,
+  "plan_sha256": "820793453a0bc6ff83f6add06183e5febb0b9349b67b21c46b5926f963d2f4ec",
+  "receipt": "/workspace/scratch/go-local-feature-checks-external/4b8ad225-f114-4744-9a02-5a514cee71bb/receipt.json",
+  "runner_terminal_wall_s_lower_bound": 12.059186583006522,
+  "schema": "walkthu-go-local-feature-caller/v1",
+  "scope": "Node authored source controls only; no Expo/export/phone/backend/pose claim",
+  "terminal_tool_chunk": "08a46e"
+}
