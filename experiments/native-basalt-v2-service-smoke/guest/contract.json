@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-V2-Service-guest-publisher-contract/v1",
+  "status": "source-only-unexecuted",
+  "Level1_real_proof": null,
+  "Level2_build": null,
+  "guest": null,
+  "proof": null,
+  "production_files_modified": false,
+  "root_package_validator_source": "c790fff8",
+  "runtime_contract": "walkthu-native-jni-batch/v2",
+  "publication_schema": "walkthu-native-v2-android-proof-publication/v1",
+  "publication_level": "production-Service-Level2",
+  "observer_schema": "walkthu-native-v2-android-proof-publisher-tool/v1",
+  "source_only_proposal_limits": {
+    "guest_TERM_s": 3990,
+    "guest_KILL_grace_s": 20,
+    "Service_command_s": 900,
+    "retention_phase_s": 120,
+    "publisher_child_s": 60,
+    "publisher_checked_s": 55,
+    "publisher_caller_s": 120,
+    "publisher_AS_bytes": 268435456
+  },
+  "all_failure_and_unknown_preserve_original_inputs_raw_SDK_quarantine": true,
+  "new_AVD_cleanup_automatic": false,
+  "tests_compiler_native_guest_executed": false,
+  "RN_module_exercised": false,
+  "hardware_qualified": false
+}

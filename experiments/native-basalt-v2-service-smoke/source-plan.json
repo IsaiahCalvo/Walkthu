@@ -1,6 +1,6 @@
 {
   "schema": "walkthu-production-V2-Service-smoke-source/v1",
-  "status": "source-only-unexecuted",
+  "status": "Level2-guest-and-publisher-source-only-unexecuted",
   "root_reference_commit": "38cbddfaf3c2a7067468aa1363537ab110771ba5",
   "pins": {
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/AndroidManifest.xml": {
@@ -12,12 +12,12 @@
       "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/README.md": {
-      "bytes": 5008,
-      "sha256": "3e9cb636e9cb77533e47c4ecdfde95720b879e5c41ba6b6290eea3623fb76da6"
+      "bytes": 5189,
+      "sha256": "f69955637eea5cb15fdc9c8e9dcf452b4030e37f5a79ef3e81b5db9bf4d3cd1a"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/ServiceV2Smoke.kt": {
-      "bytes": 11392,
-      "sha256": "8b40bcce2458dd1cde08f26beaa1f244617856d25dbbc5e2efb633444db59843"
+      "bytes": 12396,
+      "sha256": "d121c7d04553a0517bd82c2be967593549e8f98d5aa236184a63596bdd393557"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/V2-SOURCE-NOTICE.md": {
       "bytes": 1454,
@@ -106,6 +106,62 @@
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/plan.template.json": {
       "bytes": 1187,
       "sha256": "7771ad1458dc3fdd05548d5a993bc0ff0eb9b143184683e6080f50a5d2cb5425"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/README.md": {
+      "bytes": 5186,
+      "sha256": "2096bdd8fcdc37632c6b5787b286b924ccb55e89d06e57e028cdcb99b1aa8f7b"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/bind_guest.py": {
+      "bytes": 5365,
+      "sha256": "5eb3a8c70221699ca5f4eaf63de6432a399c395016215a492d6d071de1f4c7cd"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/collector.py": {
+      "bytes": 4721,
+      "sha256": "177ffe3b0810fc292abfad204d3e898f7295f6af007fb9fe448e05684580db79"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/guest-caller-derivation.json": {
+      "bytes": 3234,
+      "sha256": "6a5b2222e26c45afeae850105c0812efa2f34055cc9aabbae98e88f20ad97e5b"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/journal_audit.py": {
+      "bytes": 14634,
+      "sha256": "9a48be22a3e3bedb5fae7577d2ee043f864effd4bf813d92529bb71b9658395d"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/prepare_guest.py": {
+      "bytes": 3792,
+      "sha256": "949ea51f0a6423eedbd625414a4bd47b4f2631f98350ea80f6b4c647973fda57"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/prepare_publication.py": {
+      "bytes": 1803,
+      "sha256": "9d761fa01d74e19f0ebb2625dd1e62fe6c7efdffd744768639833ec5b91c65be"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/publish.py": {
+      "bytes": 13172,
+      "sha256": "e11b5564db97bf0d512347058a0014d416ae660145aa7cd9522de06d414ca13f"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/run_guest.py": {
+      "bytes": 12294,
+      "sha256": "5d6ab11020a7ec477230a69095c7522fb086cbf8ac346c78b653b71ffed1acbe"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/run_publisher.py": {
+      "bytes": 7341,
+      "sha256": "f130bc399287e09aa50e1e3ea0dce216acb83297d610828713e7d134189f4e18"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/service_parser.py": {
+      "bytes": 2547,
+      "sha256": "5467179da3c0033daa2776feab961d49635f5f269b5ed796be63cc7486ada9e1"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/test_controls.py": {
+      "bytes": 2191,
+      "sha256": "5648a9e9a479f7e447cadc3fb9047f09f7abeb6db60a07ab4e0735d876bac9ec"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/reviews/dual-guest-9a8c824f.json": {
+      "bytes": 1831,
+      "sha256": "2d9bf488b9009f43bbc4d8ba5c22f3c127a0b18af3d5276e7d7029b4c5043408"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/reviews/resume-ba2367bb.json": {
+      "bytes": 819,
+      "sha256": "678f8c23de10c46a6278a195dbc4d654f6c2310578e06d8250c70076ad613ea3"
     }
   },
   "ownership": "ONLY NEW experiments/native-basalt-v2-service-smoke/**",
@@ -116,5 +172,6 @@
   "compiler_tests_SDK_runtime_executed": false,
   "production_files_modified": false,
   "publisher_scope": "actual-direct-command<=900 plus actual whole-guest outer/inner pass and duration<=declared<=3990; no component-to-whole promotion",
-  "controls_scope": "prior4 f950 passed; one new explicit-scope authored method UNRUN (5 total prospective)"
+  "controls_scope": "previous5 pure/4AST proof only before guest changes; six new guest controls and current AST UNRUN",
+  "guest_source_count": 10
 }

@@ -67,7 +67,8 @@ class ServiceV2Smoke : Instrumentation() {
           check(ContinuityChecks.same(JSONObject(provenance), payload.getJSONObject("sourceProvenance")))
         }
         record("production-client-original-reply", JSONObject().put("operation", operation)
-          .put("transport", JSONObject(response)))
+          .put("transport", JSONObject(response)).put("request_utf8", encoded)
+          .put("guest_monotonic_before_ms", at).put("guest_monotonic_after_ms", SystemClock.elapsedRealtime()))
         return NativeWire.json(raw.toByteArray(Charsets.UTF_8), NativeWireV2.MAX_REPLY) to response
       }
       stage = "production-connect-and-create"
@@ -91,6 +92,9 @@ class ServiceV2Smoke : Instrumentation() {
         check(V2WitnessChecks.text(context, key) == V2WitnessChecks.text(declaration, key))
       }
       val registration = ContinuityChecks.fresh(created, context, declaration)
+      record("created-service-owner-observation", JSONObject().put("process_id", pid).put("start_ticks", startTicks)
+        .put("client_owner", owner.owner).put("process_epoch", epoch).put("android_api", android.os.Build.VERSION.SDK_INT)
+        .put("library_identity", JSONObject(library.publicFields())))
       var priorEmission = -1L
       for (index in 0 until 8) {
         check(ProcessEvidence.read(pid) == startTicks)
@@ -143,9 +147,13 @@ class ServiceV2Smoke : Instrumentation() {
       try { owner.call("pump", frames.getJSONObject(7).getJSONObject("pump").toString()) } catch (_: Exception) { lateRefused = true }
       check(lateRefused && calls == 18 && withdrawals.get() == 1)
       check(library == ExtractedElfV2.inspect(targetContext))
+      record("closed-service-owner-observation", JSONObject().put("process_id", pid).put("start_ticks", startTicks)
+        .put("binder_death_observed", transport["binderDeathObserved"]).put("old_process_absent", transport["processExitObserved"])
+        .put("late_retired_call_rejected", lateRefused).put("owner_withdrawals", withdrawals.get())
+        .put("installed_native_file_rechecked", true).put("library_identity", JSONObject(ExtractedElfV2.inspect(targetContext).publicFields())))
       result.putString("walkthu_v2_service_status", "passed-public8-android-production-v2-service-only")
       result.putInt("calls", calls); result.putInt("emissions", emissions); result.putInt("witnesses", witnesses)
-      result.putInt("private_service_pid", pid); result.putLong("max_call_ms", maxCallMs)
+      result.putInt("private_service_pid", pid); result.putString("private_service_start_ticks", startTicks); result.putLong("max_call_ms", maxCallMs)
       result.putString("artifact_sha256", library.sha256); result.putString("case_sha256", BuildConfig.SMOKE_CASE_SHA256)
       result.putString("level1_proof_sha256", library.runtimeProof)
       result.putString("private_journal_sha256", NativeWireV2.sha(journal.readBytes()))

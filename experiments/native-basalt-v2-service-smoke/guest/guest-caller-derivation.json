@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-V2-Service-guest-caller-derivation/v1",
+  "base_path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/run_guest.py",
+  "base_sha256": "ada86156d9db19c5a4b18da1545c8a15c23a9d7a481e8ab042232d88a30f2730",
+  "derived_sha256": "5d6ab11020a7ec477230a69095c7522fb086cbf8ac346c78b653b71ffed1acbe",
+  "edits": [
+    {
+      "old": "from level1_audit import need,parse,sha",
+      "new": "from journal_audit import need,obj as parse,sha"
+    },
+    {
+      "old": "PLAN_SHA='ce9cc95befa462165d148c67b301637627920cb2a21c6afcae8884f1019a45f8'",
+      "new": "PLAN_SHA=None # no executable default; root binds actual inputs after build"
+    },
+    {
+      "old": "DRAFT_SHA='49d744373039054c123f1a44a302705fd3818df0dc25b9f205079591e4e70d30'",
+      "new": "DRAFT_SHA=None # no executable default; root binds actual inputs after build"
+    },
+    {
+      "old": "APK_SHA='23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d'",
+      "new": "APK_SHA=None # no executable default; root binds actual inputs after build"
+    },
+    {
+      "old": "def main():\n",
+      "new": "def main():\n    global PLAN_SHA,DRAFT_SHA,APK_SHA\n"
+    },
+    {
+      "old": "    args=parser.parse_args(); start=time.monotonic()",
+      "new": "    parser.add_argument('--draft',required=True);parser.add_argument('--draft-sha256',required=True);parser.add_argument('--caller-sha256',required=True)\n    args=parser.parse_args(); start=time.monotonic()\n    need(sha(Path(__file__).read_bytes())==args.caller_sha256,'independently-pinned-caller')\n    need(all(len(x)==64 and all(c in '0123456789abcdef'for c in x)for x in (args.expected_plan_sha256,args.draft_sha256)),'exact-root-digests')\n    PLAN_SHA=args.expected_plan_sha256;DRAFT_SHA=args.draft_sha256"
+    },
+    {
+      "old": "    need(plan['interpreter']==PYTHON and plan['apk']['sha256']==APK_SHA,'reviewed-interpreter-APK')",
+      "new": "    APK_SHA=plan['apk']['sha256']\n    need(plan['interpreter']==PYTHON and len(APK_SHA)==64,'reviewed-interpreter-APK')\n    need(plan['run_arguments'][-2:]==['--activity','org.walkthu.basalt.v2servicesmoke/expo.modules.walkthunativebasalt.ServiceV2Smoke'],'only-V2-Service-component')"
+    },
+    {
+      "old": "Path('/workspace/scratch/native-basalt-android-smoke-external')/('dual-guest-caller-'+uuid.uuid4().hex)",
+      "new": "Path('/workspace/scratch/native-basalt-v2-service-smoke-external')/('guest-caller-'+uuid.uuid4().hex)"
+    },
+    {
+      "old": "    run_root=bound_run_root((p.parent/'draft.json').read_bytes(),plan)",
+      "new": "    run_root=bound_run_root(Path(args.draft).read_bytes(),plan)\n    need(run_root==run_root.resolve()and str(run_root.parent).startswith('/workspace/scratch/native-basalt-android-smoke-guest-'),'exact-new-workspace-root')"
+    },
+    {
+      "old": "('run_guest.py','level1_audit.py')",
+      "new": "('run_guest.py','journal_audit.py')"
+    },
+    {
+      "old": "schema='walkthu-dual-guest-tool-observation/v1'",
+      "new": "schema='walkthu-V2-Service-guest-tool/v1',actual_inner_exit=result.get('actual_guest_inner_exit')"
+    }
+  ],
+  "docstring_label_replacements": true,
+  "guest_or_compiler_executed": false
+}

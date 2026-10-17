@@ -64,8 +64,10 @@ python -B build.py --plan NEW_PLAN --plan-sha256 ROOT_SHA \
 
 A later guest owner must independently retain the raw private journal and logcat,
 actual instrumentation/tool/owner outcomes and process cleanup before publishing
-any Level2 proof. No guest owner or Level2 runtime-proof publisher is implemented
-or claimed by this build-only namespace. Four authored helper controls are UNRUN.
+any Level2 proof. A source-only guest overlay and independent postguest publisher now exist under
+`guest/`; neither has executed or produced genuine proof. See its README for exact
+whole/component scopes and external publisher-exit observation. Original four
+authored helper controls passed only at frozenf950; later source scopes are separate.
 
 Publisher scope alignment: the Level1 tool is explicitly the actual direct ADB
 instrumentation command (observed wall<=900s). Whole guest outer and inner exits
