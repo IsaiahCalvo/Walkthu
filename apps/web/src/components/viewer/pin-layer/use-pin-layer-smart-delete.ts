@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type Dispatch } from "react";
+import { annotationKeyWasHandled } from "../stroke-layer/annotation-clipboard";
 import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -192,7 +193,7 @@ export function usePinLayerSmartDelete({
       if (e.key !== "Delete" && e.key !== "Backspace") return;
       if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       const selectedPinIdList = Array.from(selectedPinIds);
-      const selectedAnnotationIdList = Array.from(selectedAnnotationIds);
+      const selectedAnnotationIdList = Array.from(selectedAnnotationIds).filter(id => !annotationKeyWasHandled(e, id));
       if (selectedPinIdList.length === 0 && selectedAnnotationIdList.length === 0) return;
       if (!["select", "pan", "place-node", "eraser"].includes(activeTool)) return;
       e.preventDefault();

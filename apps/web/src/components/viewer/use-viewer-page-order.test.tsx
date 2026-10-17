@@ -2,6 +2,7 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useViewerPageOrder } from "./use-viewer-page-order";
+import { onPageHistory, replayPageHistory } from "./page-history-bridge";
 import type { SavePageOrderResult } from "@/app/actions/page-order-actions";
 
 const save = vi.hoisted(() => vi.fn());
@@ -64,6 +65,53 @@ describe("viewer page order persistence", () => {
       expectedRevision: 1,
       order: [page(0), page(1)],
     });
+  });
+
+  it("records acknowledged changes once and replays them with current revisions without creating new history", async () => {
+    const record = vi.fn(),
+      unsubscribe = onPageHistory(record);
+    try {
+      const { result } = renderHook(() =>
+        useViewerPageOrder({
+          walkthroughId: "history",
+          initialOrder: [page(0), page(1)],
+          initialRevision: 2,
+          canEdit: true,
+        }),
+      );
+      save.mockResolvedValueOnce({
+        ok: true,
+        order: [page(1), page(0)],
+        revision: 3,
+      });
+      await act(async () => {
+        await result.current.saveOrder([page(1), page(0)]);
+      });
+      expect(record).toHaveBeenCalledExactlyOnceWith({
+        walkthroughId: "history",
+        before: [page(0), page(1)],
+        after: [page(1), page(0)],
+      });
+      save.mockResolvedValueOnce({
+        ok: true,
+        order: [page(0), page(1)],
+        revision: 4,
+      });
+      await act(async () => {
+        expect(await replayPageHistory("history", [page(0), page(1)])).toBe(
+          true,
+        );
+      });
+      expect(save).toHaveBeenLastCalledWith({
+        walkthroughId: "history",
+        expectedRevision: 3,
+        order: [page(0), page(1)],
+      });
+      expect(record).toHaveBeenCalledTimes(1);
+      expect(result.current.order).toEqual([page(0), page(1)]);
+    } finally {
+      unsubscribe();
+    }
   });
 
   it("rolls back a failed save and adopts a conflicting session's confirmed order", async () => {

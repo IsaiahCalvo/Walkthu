@@ -102,7 +102,9 @@ export type AnnotationStrokeShape = {
   opacity: number;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
+  locked?: boolean;
+  order?: number;
+  text?: import("../annotation-text").AnnotationText;
   shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 export type AnnotationRecord = {

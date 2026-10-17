@@ -275,7 +275,7 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const textTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
-  const hasSubRow = !isReadonly && activeGroup !== null;
+  const hasSubRow = !isReadonly && (activeGroup !== null || Boolean(selectedStrokeStyle));
   const activeFavorite = captureFavoriteToolPreset(
     activeTool,
     strokeStyles,
@@ -287,49 +287,12 @@ export function ViewerToolbar({
   );
 
   const subRow = hasSubRow ? (
-    <div
-      data-testid="viewer-tool-subrow"
-      className="flex h-[34px] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {activeGroup === "draw" ? (
-        <div className="mx-auto flex shrink-0 items-center gap-1">
-          {DRAW_TOOLS.map((tool) => (
-            <ToolbarToolButton
-              key={tool.id}
-              tool={tool}
-              activeTool={activeTool}
-              onClick={handleClick}
-            />
-          ))}
-        </div>
-      ) : null}
-      {activeGroup === "shapes" ? (
-        <div className="mx-auto flex shrink-0 items-center gap-1">
-          {SHAPE_TOOLS.map((tool) => (
-            <ToolbarToolButton
-              key={tool.id}
-              tool={tool}
-              activeTool={activeTool}
-              onClick={handleClick}
-            />
-          ))}
-        </div>
-      ) : null}
-      {activeGroup === "node" ? (
-        <div className="mx-auto shrink-0">{nodeDock}</div>
-      ) : null}
-      {activeGroup === "text" ? (
-        <div className="mx-auto flex shrink-0 items-center gap-2">
-          {TEXT_TOOLS.map((tool) => (
-            <ToolbarToolButton
-              key={tool.id}
-              tool={tool}
-              activeTool={activeTool}
-              onClick={handleClick}
-            />
-          ))}
-        </div>
-      ) : null}
+    <div data-testid="viewer-tool-subrow" className="flex min-h-[34px] min-w-0 items-center justify-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {activeGroup === "node" ? <div className="mx-auto shrink-0">{nodeDock}</div> : null}
+      {activeTool === "select" && selectedStrokeStyle ? <StrokeStyleFlyout activeTool={activeTool}
+        activeWalkthroughId={activeViewer.walkthroughId} ownsActiveViewer={activeViewer.isActive} selectedStyle={selectedStrokeStyle} /> : null}
+      {activeTool === "pen" || activeTool === "highlighter" || activeTool === "eraser" || activeTool === "text" || activeTool === "callout" || isShapeTool(activeTool)
+        ? <AnnotationToolDock activeTool={activeTool} placement="command-bar" /> : null}
     </div>
   ) : null;
 
@@ -402,31 +365,11 @@ export function ViewerToolbar({
                     <SurveyIcon name="scanText" size={20} />
                   </button>
                 </ToolButtonTooltip>
-                {activeTool === "pen" ||
-                activeTool === "highlighter" ||
-                activeTool === "eraser" ||
-                activeTool === "text" ||
-                activeTool === "callout" ||
-                isShapeTool(activeTool) ? (
-                  <>
-                    <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
-                    <AnnotationToolDock
-                      activeTool={activeTool}
-                      placement="command-bar"
-                    />
-                  </>
-                ) : null}
-                {activeTool === "select" && selectedStrokeStyle ? (
-                  <>
-                    <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
-                    <StrokeStyleFlyout
-                      activeTool={activeTool}
-                      activeWalkthroughId={activeViewer.walkthroughId}
-                      ownsActiveViewer={activeViewer.isActive}
-                      selectedStyle={selectedStrokeStyle}
-                    />
-                  </>
-                ) : null}
+                {activeGroup === "draw" || activeGroup === "shapes" || activeGroup === "text" ? <>
+                  <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
+                  {(activeGroup === "draw" ? DRAW_TOOLS : activeGroup === "shapes" ? SHAPE_TOOLS : TEXT_TOOLS).map(tool =>
+                    <ToolbarToolButton key={tool.id} tool={tool} activeTool={activeTool} onClick={handleClick} />)}
+                </> : null}
                 <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
                 <ToolButtonTooltip
                   label={

@@ -53,11 +53,15 @@ export function strokeHitRegions(
     const origin = box[0]!, right = box[1]!, bottom = box[3]!;
     const dx = (right.xPct - origin.xPct) * pageWidth;
     const dy = (right.yPct - origin.yPct) * pageHeight;
-    return [{
+    const rectangle = [{
       index: 0, left: origin.xPct * pageWidth, top: origin.yPct * pageHeight,
       width: Math.hypot(dx, dy), height: Math.hypot((bottom.xPct - origin.xPct) * pageWidth, (bottom.yPct - origin.yPct) * pageHeight),
       angleDeg: Math.atan2(dy, dx) * 180 / Math.PI,
     }];
+    const leader = stroke.text.kind === "callout" ? geometry.segments.slice(1) : [];
+    return [...rectangle, ...leader.flatMap(segment => strokeHitRegions({ ...stroke, text: undefined,
+      points: segment, geometry: { type: "centerline", segments: [segment] } }, pageWidth, pageHeight, screenToLocal))
+      .map((region, index) => ({ ...region, index: index + 1 }))];
   }
   const chains =
     geometry.type === "centerline"

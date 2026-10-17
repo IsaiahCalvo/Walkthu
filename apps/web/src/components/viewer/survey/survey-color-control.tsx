@@ -7,12 +7,13 @@ import CompactColorPicker from "./components/CompactColorPicker";
 
 // The picker is Survey's component. Only its anchor belongs to the host app;
 // portal it past the tool strips' overflow boundaries, as Survey's chrome does.
-export function SurveyColorControl({ color, opacity, onChange, label = "Color", above = false }: {
+export function SurveyColorControl({ color, opacity, onChange, label = "Color", above = false, allowTransparent = false }: {
   color: string;
   opacity: number;
   onChange: (color: string, opacity: number) => void;
   label?: string;
   above?: boolean;
+  allowTransparent?: boolean;
 }) {
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
   const boundary = useRef<HTMLDivElement | null>(null);
@@ -41,7 +42,7 @@ export function SurveyColorControl({ color, opacity, onChange, label = "Color", 
       <span className="h-5 w-5 rounded-full border border-white/35" style={{ background: color, opacity }} />
     </button>
     {position ? createPortal(<div ref={panel} data-rich-text-toolbar="" role="dialog" aria-label={`${label} picker`} className="survey-controls fixed z-[150]" style={{ left: position.left, top: position.top, maxHeight: "calc(100dvh - 16px)", overflowY: "auto" }}>
-      <CompactColorPicker color={color} opacity={opacity} onChange={onChange} onClose={close} outsideBoundaryRef={boundary} firstPreset="none" minOpacity={0.1} />
+      <CompactColorPicker color={color} opacity={opacity} onChange={onChange} onClose={close} outsideBoundaryRef={boundary} firstPreset={allowTransparent ? "transparent" : "none"} minOpacity={allowTransparent ? 0 : 0.1} />
     </div>, document.body) : null}
   </div>;
 }

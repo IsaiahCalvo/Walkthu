@@ -82,6 +82,7 @@ describe("mapSourceAnnotation", () => {
       color: "#ef4444",
       opacity: 0.8,
       callout: true,
+      corners: box.slice(0,4),
     });
   });
 

@@ -1,6 +1,8 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { fitTextBoxHeight, type TextBoxDraft } from "./text-box-geometry";
+import type { AnnotationTextFormat } from "@/lib/annotation-text";
+import { textAnnotationStyle } from "./text-annotation-view";
 
 export function TextBoxEditor({
   draft,
@@ -13,7 +15,7 @@ export function TextBoxEditor({
   onCancel,
 }: {
   draft: TextBoxDraft;
-  style: { color: string; opacity: number; widthPx: number };
+  style: { color: string; opacity: number; widthPx: number; textFormat?: AnnotationTextFormat };
   pageWidth: number;
   pageHeight: number;
   onChange: (value: string) => void;
@@ -29,17 +31,19 @@ export function TextBoxEditor({
     node.style.height = "0px";
     const height = fitTextBoxHeight(
       box,
-      Math.max(box.height, node.scrollHeight + 2),
+      Math.max(box.height, node.scrollHeight + (draft.kind === "callout" ? 2 : 14)),
       pageWidth,
       pageHeight,
     );
-    node.style.height = "100%";
+    node.style.height = `${Math.min(height, Math.max(style.widthPx * 1.13, node.scrollHeight))}px`;
     if (height > box.height + 0.5) onHeight(height);
   }, [
     draft.value,
+    draft.kind,
     draft.placing,
     box,
     style.widthPx,
+    style.textFormat,
     onHeight,
     pageWidth,
     pageHeight,
@@ -56,6 +60,7 @@ export function TextBoxEditor({
       {draft.placing ? (
         <div className="h-full w-full border border-dashed border-[var(--accent)]" />
       ) : (
+        <div style={textAnnotationStyle({ color: style.color, opacity: style.opacity, text: { kind: draft.kind, value: draft.value, fontSizePx: style.widthPx, format: style.textFormat } })}>
         <textarea
           ref={input}
           autoFocus
@@ -97,24 +102,27 @@ export function TextBoxEditor({
             boxSizing: "border-box",
             display: "block",
             width: "100%",
-            height: "100%",
+            minHeight: `${style.widthPx * 1.13}px`,
+            flexShrink: 0,
             resize: "none",
-            border: `1px solid ${style.color}`,
+            border: "none",
             borderRadius: 0,
             outline: "1px solid var(--accent)",
-            background:
-              draft.kind === "callout"
-                ? "rgba(255,255,255,.96)"
-                : "transparent",
+            background: "transparent",
             color: style.color,
             opacity: style.opacity,
-            padding: draft.kind === "callout" ? 6 : 2,
-            fontFamily: "Helvetica",
+            padding: 0,
+            fontFamily: style.textFormat?.fontFamily ?? "Arial",
+            fontWeight: style.textFormat?.bold ? "bold" : "normal",
+            fontStyle: style.textFormat?.italic ? "italic" : "normal",
+            textDecoration: [style.textFormat?.underline && "underline", style.textFormat?.strike && "line-through"].filter(Boolean).join(" ") || "none",
+            textAlign: style.textFormat?.textAlign ?? "left",
             fontSize: `${style.widthPx}px`,
-            lineHeight: 1.25,
+            lineHeight: draft.kind === "callout" ? 1.13 : 1.16 * 1.13,
             overflow: "auto",
           }}
         />
+        </div>
       )}
     </foreignObject>
   );

@@ -1,5 +1,7 @@
 "use server";
 
+import type { AnnotationText } from "@/lib/annotation-text";
+
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import {
@@ -91,7 +93,9 @@ export type AnnotationStroke = {
   opacity: number;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
+  locked?: boolean;
+  order?: number;
+  text?: AnnotationText;
   shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 

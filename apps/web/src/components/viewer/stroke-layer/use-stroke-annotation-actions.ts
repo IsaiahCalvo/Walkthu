@@ -43,6 +43,8 @@ export function useStrokeAnnotationActions({
   strokeStyles,
   mutationGate,
   onCreateConfirmed,
+  onCopiesConfirmed,
+  getNextOrder,
   onSavedMutationConfirmed,
 }: {
   walkthroughId: string;
@@ -61,6 +63,8 @@ export function useStrokeAnnotationActions({
   strokeStyles?: StrokeStyleState;
   mutationGate?: AnnotationMutationGate;
   onCreateConfirmed?: (annotation: AnnotationRecord) => void;
+  onCopiesConfirmed?: (annotations: AnnotationRecord[]) => void;
+  getNextOrder?: (pageKey: string) => number;
   onSavedMutationConfirmed?: (
     changes: SavedStrokeMutation[],
     rows: AnnotationMutationRow[],
@@ -93,10 +97,7 @@ export function useStrokeAnnotationActions({
   const handleStrokeFinalized = useCallback(
     async (stroke: LiveStroke) => {
       if (!requireActiveViewer()) return;
-      const payload = strokePayloadForLiveStroke(
-        stroke,
-        strokeStyles?.[stroke.kind],
-      );
+      const payload = { ...strokePayloadForLiveStroke(stroke, strokeStyles?.[stroke.kind]), ...(getNextOrder ? {order: getNextOrder(stroke.pageKey)} : {}) };
       const annotationId = cryptoRandomUuid();
       const mutationId = cryptoRandomUuid();
       const tempId = `optimistic-${cryptoRandomUuid()}`;
@@ -184,6 +185,7 @@ export function useStrokeAnnotationActions({
       replaceOptimisticAnnotation,
       requireActiveViewer,
       strokeStyles,
+      getNextOrder,
       walkthroughId,
       gate,
       onCreateConfirmed,
@@ -330,6 +332,25 @@ export function useStrokeAnnotationActions({
     ],
   );
 
+  const createCopies = useCallback(async (copies: Array<{floorId: string; pageIndex: number; kind: "pen" | "highlighter"; stroke: AnnotationStroke}>) => {
+    if (!requireActiveViewer() || !copies.length || copies.length > 50 || !gate.tryAcquire()) return null;
+    const prepared = copies.map(copy => ({...copy, id: cryptoRandomUuid()}));
+    const timestamp = new Date().toISOString();
+    const records: AnnotationRecord[] = prepared.map(copy => ({id: copy.id, walkthrough_id: walkthroughId, floor_id: copy.floorId, pageIndex: copy.pageIndex, kind: copy.kind, stroke: copy.stroke, revision: 1, updated_at: timestamp}));
+    setMutationBusy(true);setMutationError(null);
+    records.forEach(addOptimisticAnnotation);
+    try {
+      const result = await mutateSavedAnnotationsAction({walkthroughId,mutationId:cryptoRandomUuid(),operations:prepared.map(copy => ({type:"create",annotationId:copy.id,floorId:copy.floorId,pageIndex:copy.pageIndex,kind:copy.kind,stroke:copy.stroke}))});
+      if (!result.ok) throw new Error(result.reason);
+      const confirmed = records.map((record,index) => ({...record,stroke:result.annotations[index]!.stroke ?? record.stroke,revision:result.annotations[index]!.revision,updated_at:result.annotations[index]!.updatedAt}));
+      confirmed.forEach(record=>replaceOptimisticAnnotation(record.id,record));
+      gate.release();setMutationBusy(false);onCopiesConfirmed?.(confirmed);return confirmed;
+    } catch {
+      records.forEach(record=>removeOptimisticAnnotation(record.id));
+      setMutationError({message:"Couldn’t paste those annotations. Try again.",retryable:false});return null;
+    } finally {gate.release();setMutationBusy(false);}
+  },[walkthroughId,requireActiveViewer,gate,addOptimisticAnnotation,replaceOptimisticAnnotation,removeOptimisticAnnotation,onCopiesConfirmed]);
+
   const handleEraseAnnotation = useCallback(
     async (annotation: AnnotationRecord) => {
       await commitSavedStrokeMutation(
@@ -377,6 +398,8 @@ export function useStrokeAnnotationActions({
 
   return {
     handleStrokeFinalized,
+    createCopies,
+    commitSavedStrokeMutation,
     handleEraseAnnotation,
     handleStrokeUpdated,
     handlePartialErase,

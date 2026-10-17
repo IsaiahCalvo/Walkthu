@@ -16,6 +16,7 @@ describe("stroke style store", () => {
       pen: { color: "#ef4444", widthPx: 8, opacity: 0.75, lineStyle: "solid" },
       highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6, lineStyle: "solid" },
       text: DEFAULT_STROKE_STYLE_STATE.text,
+      callout: DEFAULT_STROKE_STYLE_STATE.callout,
       eraser: { radiusPx: 32, mode: "entire" },
     });
     expect(persist).toHaveBeenCalledTimes(3);
@@ -32,6 +33,7 @@ describe("stroke style store", () => {
       pen: DEFAULT_STROKE_STYLE_STATE.pen,
       highlighter: { color: "#abc", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
       text: DEFAULT_STROKE_STYLE_STATE.text,
+      callout: DEFAULT_STROKE_STYLE_STATE.callout,
       eraser: { radiusPx: 64, mode: "partial" },
     });
   });

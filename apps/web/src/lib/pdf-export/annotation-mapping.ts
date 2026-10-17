@@ -114,6 +114,10 @@ export function mapSourceAnnotation(
       color: stroke.color,
       opacity: stroke.opacity,
       callout: stroke.text.kind === "callout",
+      corners: toPctPoints(points.slice(0, 4)),
+      ...(stroke.geometry.segments[1] ? { leader: toPctPoints(stroke.geometry.segments[1]) } : {}),
+      ...(stroke.text.format ? { format: stroke.text.format } : {}),
+      ...(stroke.lineStyle ? { lineStyle: stroke.lineStyle } : {}),
     }];
   }
 
@@ -177,7 +181,8 @@ export function mapSourceAnnotations(
   sources: ReadonlyArray<ExportSourceAnnotation>,
 ): ExportAnnotation[] {
   const out: ExportAnnotation[] = [];
-  for (const source of sources) {
+  const ordered = sources.map((source,index)=>({source,rank:source.stroke.order??index*1024})).sort((a,b)=>a.rank-b.rank);
+  for (const {source} of ordered) {
     out.push(...mapSourceAnnotation(source));
   }
   return out;

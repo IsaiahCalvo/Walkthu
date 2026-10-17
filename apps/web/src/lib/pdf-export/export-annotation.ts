@@ -99,6 +99,10 @@ export type ExportText = {
   color: string;
   opacity: number;
   callout: boolean;
+  corners?: PctPoint[];
+  leader?: PctPoint[];
+  format?: import("../annotation-text").AnnotationTextFormat;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 
 export type ExportAnnotation =

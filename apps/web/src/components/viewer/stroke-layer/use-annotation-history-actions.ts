@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import {replayPageHistory} from "../page-history-bridge";
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 import type { OptimisticAnnotationPatch } from "./stroke-layer-model";
 import {
@@ -64,6 +65,11 @@ export function useAnnotationHistoryActions({
     ) => {
       if (command.walkthroughId !== walkthroughId) return { ok: false } as const;
       const payload = command[direction];
+      if (payload.pageOrder) {
+        const ok = await replayPageHistory(walkthroughId,payload.pageOrder);
+        if (ok) onSuccess?.(); else onFailure?.("Could not save the page change.");
+        return ok ? {ok:true,command} as const : {ok:false} as const;
+      }
       for (const change of payload.changes) applyOptimistic(change);
 
       let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>>;

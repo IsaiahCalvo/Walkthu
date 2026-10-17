@@ -15,6 +15,8 @@ import AnnotationSizeControl, { ANNOTATION_SIZE_PRESETS } from "./survey/compone
 import { SurveyIcon } from "./survey/SurveyIcon";
 import "./survey/survey-dropdown-controls.css";
 import type { ToolId } from "./viewer-toolbar";
+import { AnnotationTextControls } from "./annotation-text-controls";
+import { CalloutStyleControls } from "./callout-style-controls";
 
 type AnnotationToolDockProps = {
   activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId;
@@ -61,14 +63,20 @@ export function AnnotationToolDock({ activeTool, placement = "floating", styleOv
   </div>;
 
   const kind = activeTool === "highlighter" ? "highlighter" : activeTool === "text" || activeTool === "callout" ? "text" : "pen";
-  const style = styleOverride ?? styles[kind];
-  const change = onStyleChange ?? (kind === "highlighter" ? store.setHighlighterStyle : kind === "text" ? store.setTextStyle : store.setPenStyle);
+  const style = styleOverride ?? styles[activeTool === "callout" ? "callout" : kind];
+  const change = onStyleChange ?? (kind === "highlighter" ? store.setHighlighterStyle : activeTool === "callout" ? store.setCalloutStyle : kind === "text" ? store.setTextStyle : store.setPenStyle);
+  if (kind === "text") return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={`${rootClass.replace("min-w-max", "min-w-0").replace("items-center", "items-stretch")} flex-col`}>
+    {activeTool === "callout" ? <CalloutStyleControls style={style} onChange={change} lineStyleControl={<StyleControl value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle})}/>}/> : null}
+    <div className="flex items-center justify-center gap-2">
+      <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color,opacity)=>change({color,opacity})} above={placement!=="command-bar"}/>
+      <AnnotationTextControls format={style.textFormat} onChange={textFormat=>change({textFormat})} callout={activeTool==="callout"} fontSizeControl={<FontSizeControl value={style.widthPx} onChange={widthPx=>change({widthPx})}/>}/>
+    </div>
+  </div>;
   return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={rootClass}>
     <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity) => change({ color, opacity })} above={placement !== "command-bar"} />
-    {kind === "text" ? <FontSizeControl value={style.widthPx} onChange={widthPx => change({ widthPx })} />
-      : <AnnotationSizeControl value={style.widthPx} label="Width" min={1} max={200} decimals={1}
+    <AnnotationSizeControl value={style.widthPx} label="Width" min={1} max={200} decimals={1}
         onValueCommit={size => change({ widthPx: Number(size) })} variant="pill" unit="pt" width="var(--chrome-field-w)"
-        preview={<span style={{ display: "block", width: 12, height: 0, borderTop: `${Math.max(1, Math.min(6, Math.round(style.widthPx)))}px solid currentColor`, borderRadius: 1 }} />} />}
-    {isShapeTool(activeTool) ? <StyleControl value={style.lineStyle ?? "solid"} onChange={lineStyle => change({ lineStyle })} /> : null}
+        preview={<span style={{ display: "block", width: 12, height: 0, borderTop: `${Math.max(1, Math.min(6, Math.round(style.widthPx)))}px solid currentColor`, borderRadius: 1 }} />} />
+    {isShapeTool(activeTool) || activeTool === "callout" ? <StyleControl value={style.lineStyle ?? "solid"} onChange={lineStyle => change({ lineStyle })} /> : null}
   </div>;
 }

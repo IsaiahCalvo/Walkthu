@@ -23,11 +23,19 @@ Status: **in progress; not a complete Survey port**. Reference: `/workspace/Surv
 | Priority | Surface | Reference and required work |
 | --- | --- | --- |
 | P1 | Remaining page operations | Reordering, cut/paste and move controls are implemented in the page-order pass. Copy/duplicate, blank insertion, delete, rotation, mirror and reset still require the corresponding persisted content/transformation operations, including node content and imported annotation handling. Survey's menu rows for these operations remain omitted until the operations work. |
-| P1 | Page history | Page order has conflict protection and failed-save rollback, but page operations are not yet integrated into the annotation Undo/Redo timeline. They must share chronological undo/redo with drawing and editing. |
-| P1 | Callout parity | Current callouts are bordered text rectangles. Survey also has a leader, knee, arrow tip and separate edit handles. This is an implementation gap, not an icon difference. |
-| P1 | Annotation context menu | Survey has shared annotation/page context actions; native Walkthru annotations lack the equivalent menu. Wire actual selection/history actions and maintain readonly behavior. |
-| P1 | Text export fidelity | `pdf-export/annotation-mapping.ts` reduces a rotated text box to its axis-aligned bounds. `adaptText` writes a FreeText dictionary without a normal appearance stream. Rotation, wrapping, font metrics and callout appearance need export/read-back coverage. |
-| P2 | Rich text annotations | Survey supports richer text formatting and editing. Walkthru's native text annotation model currently stores plain text, color, opacity and font size. Notes use a separate rich editor. |
+| P2 | Remaining text interaction audit | Font family, bold/italic/underline/strike and alignment are implemented. Compare character-selection formatting, keyboard editing and notes-rich-editor behavior against Survey before certifying the complete text workflow. |
+
+## Implemented and checked; awaiting release
+
+- Callouts now retain Survey's arrow-first placement, connection geometry, bend, arrow tip, independent box/leader editing and constant screen-size handles. Resizing or moving the box preserves the arrow tip; undo/redo preserves both parts.
+- Text and callouts have independent remembered styles and Survey defaults. Survey's font picker, formatting/alignment glyphs, folding rules, leader style/head choices and color controls are wired to draft editing and saved updates. The main toolbar holds tools; its second row holds formatting.
+- Native annotation context menus use Survey's desktop icon row, Arrange submenu, touch targets and phone list. Copy, cut, paste, duplicate, delete, lock/unlock and stacking order use saved mutations. Paste/duplicate are atomic batches and form one undo step. Keyboard deletion stays on the revision-checked history path instead of the older pin-layer delete path; locked marks resist movement, editing and erasure.
+- Text PDF output preserves box corners, leaders, wrapping, family/style/alignment and Unicode with normal appearance streams and embedded fallback fonts. Rich-text XML uses ASCII character entities for compatibility with readers that pass `/RC` bytes directly to their XML parser. Cropped/rotated read-back tests pass; PDF.js raster checks preserve text proportions at 0/90-degree page rotations.
+- Saved page-order changes now share the existing canvas history timeline. Replays save against the current page-order revision without recording another history entry; pending page saves block competing history requests.
+
+The unapplied migration is `20261017222026_survey_callout_text_format.sql`. It extends strict validation for formatted text, callout leader geometry and annotation lock/order metadata without changing RLS or existing customer rows. The environment restarted and cleared the CLI keyring login; a fresh CLI login is pending before applying this migration. These changes are **not live**.
+
+Validation: `VITEST_MAX_WORKERS=2 npm run verify:lint` passed (82 shared, 1,861 web, 172 mobile tests, lint, all typechecks, production build and bundle audit). The subsequent rich-text XML compatibility adjustment passed focused PDF integration tests and a warning-free PDF.js render. PostgreSQL tests round-trip formatted callouts, lock/order fields and malformed-payload rejection through the authenticated mutation RPC. Owned browser fixtures exercise callout creation/editing/resize/arrow movement, formatting without premature saves, lock protection, context duplication, keyboard clipboard/deletion and undo/redo. Phone formatting controls fit within a 390px viewport. The browser fixtures do not claim live authenticated persistence.
 
 ## App-wide inventory and validation boundaries
 
@@ -41,7 +49,7 @@ Status: **in progress; not a complete Survey port**. Reference: `/workspace/Surv
 | Nodes, templates and pinned tool sets | Existing domain-specific implementations and tests retained. Do not equate Survey counters with Walkthru nodes without preserving node notes/media/audio and template persistence. |
 | Home: walkthrough list/grid, search/filter, upload, rename/delete, templates | Source entry points and scrolling surfaces inventoried. Existing functional tests provide regression coverage, not proof of complete Survey UI parity. |
 | Tabs, session restoration and inactive viewers | Source persistence/ownership paths inspected; missing text/callout tool identities fixed. Existing tab restore, close, active-viewer and readonly tests remain required. |
-| Sharing, public viewer, PDF download/export | Existing authorization and snapshot/export tests remain required. Text export gaps above remain open. |
+| Sharing, public viewer, PDF download/export | Existing authorization and snapshot/export tests remain required. Formatted text export is implemented and checked in the unreleased changes above. |
 | Account, organization, settings, sign-in and billing | Separate application workflows inventoried. Live auth/payment/account mutations were not performed; no matching Survey workflow is claimed as ported or verified. |
 
 ## Database release verification

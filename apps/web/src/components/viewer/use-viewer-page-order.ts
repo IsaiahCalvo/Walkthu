@@ -1,6 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  publishPageHistory,
+  registerPageHistory,
+  setPageHistoryPending,
+} from "./page-history-bridge";
 import { savePageOrderAction } from "@/app/actions/page-order-actions";
 import type { PageOrderReference } from "@/lib/page-order";
 
@@ -73,7 +78,7 @@ export function useViewerPageOrder({
   ]);
 
   const saveOrder = useCallback(
-    async (order: PageOrderReference[]) => {
+    async (order: PageOrderReference[], recordHistory = true) => {
       const previous = stateRef.current;
       if (
         !canEdit ||
@@ -83,6 +88,7 @@ export function useViewerPageOrder({
         return false;
       if (JSON.stringify(order) === JSON.stringify(previous.order)) return true;
       inFlight.current = true;
+      setPageHistoryPending(walkthroughId, true);
       const requestGeneration = generation.current;
       const optimistic = { ...previous, order, pending: true, error: null };
       stateRef.current = optimistic;
@@ -109,6 +115,12 @@ export function useViewerPageOrder({
           stateRef.current = next;
           setState(next);
         }
+        if (result.ok && recordHistory)
+          publishPageHistory({
+            walkthroughId,
+            before: previous.order,
+            after: result.order,
+          });
         return result.ok;
       } catch {
         if (generation.current === requestGeneration) {
@@ -123,10 +135,19 @@ export function useViewerPageOrder({
         }
         return false;
       } finally {
-        if (generation.current === requestGeneration) inFlight.current = false;
+        if (generation.current === requestGeneration) {
+          inFlight.current = false;
+          setPageHistoryPending(walkthroughId, false);
+        }
       }
     },
     [canEdit, walkthroughId],
+  );
+
+  useEffect(
+    () =>
+      registerPageHistory(walkthroughId, (order) => saveOrder(order, false)),
+    [walkthroughId, saveOrder],
   );
 
   return {

@@ -9,6 +9,7 @@ import { completePageIndices } from "../page-order";
 import { PDFArray, PDFName, PDFNumber, PDFWriter } from "pdf-lib";
 import type { PDFDocument, PDFPage } from "pdf-lib";
 import { writeAndAttach, type AdapterContext } from "./adapters";
+import { embedFlattenFonts } from "./survey/textLayout";
 import {
   displayedPageBox,
   normalizePageRotation,
@@ -83,6 +84,7 @@ function pointCount(annotation: ExportAnnotation): number {
   if (annotation.type === "ink") return annotation.paths.reduce((sum, path) => sum + path.length, 0);
   if (annotation.type === "polygon") return annotation.rings.reduce((sum, ring) => sum + ring.length, 0);
   if (annotation.type === "line") return 2;
+  if (annotation.type === "text") return (annotation.corners?.length ?? 4) + (annotation.leader?.length ?? 0);
   return 4;
 }
 
@@ -185,6 +187,7 @@ export async function bakeAnnotationsIntoPdf(
     throw new PdfExportError("The source PDF is too large to export safely.");
   }
   const allAnnotations = Object.values(annotationsByPage).flat();
+  const textAnnotations = allAnnotations.filter(annotation => annotation.type === "text");
   const importedEdits = options.importedEdits ?? [];
   if (!Array.isArray(importedEdits)) {
     throw new PdfExportError("The imported PDF edit snapshot is invalid.");
@@ -199,7 +202,7 @@ export async function bakeAnnotationsIntoPdf(
   }
   const totalPoints = allAnnotations.reduce((sum, annotation) => sum + pointCount(annotation), 0);
   if (
-    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
+    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION + (textAnnotations.length ? 48 : 0) >
     PDF_EXPORT_LIMITS.maxGeneratedObjects
   ) {
     throw new PdfExportError("The export would create too many PDF objects.");
@@ -242,6 +245,8 @@ export async function bakeAnnotationsIntoPdf(
   audit.updated += importedAudit.updated;
   // Preserve ordinary source-native annotations. Only a saved annotation's
   // exact deterministic /NM is replaced immediately before its rewrite.
+  const textFonts = textAnnotations.length ? await embedFlattenFonts(pdfDoc, textAnnotations.map(annotation => ({ text: annotation.value, fontSize: annotation.fontSizePx }))) : undefined;
+  throwIfPdfExportAborted(options.signal);
   for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
     const pageIndex = Number.parseInt(pageKey, 10) - 1;
     if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pageCount) {
@@ -262,6 +267,7 @@ export async function bakeAnnotationsIntoPdf(
       media,
       rotation,
       userUnit: pageUserUnit(page),
+      textFonts,
     };
 
     for (const annotation of annotations) {

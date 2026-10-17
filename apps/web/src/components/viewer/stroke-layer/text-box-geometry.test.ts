@@ -10,7 +10,7 @@ describe("text box placement and editing geometry", () => {
   it("keeps the clicked origin while fitting the default box inside the page", () => {
     const point = { xPct: 0.8, yPct: 0.6 };
     const box = textBoxFromDrag(point, point, 1000, 500, 16);
-    expect(box).toEqual({ x: 800, y: 300, width: 200, height: 24, angle: 0 });
+    expect(box).toEqual({ x: 800, y: 300, width: 200, height: 33, angle: 0 });
     expect(textBoxPoints(box, 1000, 500)[0]).toEqual(point);
   });
   it("uses the dragged box, including a drag toward the top left", () => {
@@ -54,7 +54,7 @@ describe("text box placement and editing geometry", () => {
   it("grows wrapped text without extending beyond the page, including rotated boxes", () => {
     expect(
       fitTextBoxHeight(
-        { x: 100, y: 450, width: 200, height: 24, angle: 0 },
+        { x: 100, y: 450, width: 200, height: 33, angle: 0 },
         200,
         1000,
         500,

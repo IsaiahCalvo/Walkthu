@@ -358,6 +358,5 @@ body {
 
 .viewer-editorial [data-annotation-text],
 .viewer-editorial [data-annotation-editor] {
-  font-family: Helvetica, Arial, sans-serif !important;
   letter-spacing: normal !important;
 }

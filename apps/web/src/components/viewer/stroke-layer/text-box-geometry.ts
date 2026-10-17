@@ -1,5 +1,6 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { StrokePoint } from "./stroke-path";
+import type { CalloutLeader } from "./callout-geometry";
 
 export type TextBox = {
   x: number;
@@ -14,6 +15,7 @@ export type TextBoxDraft = {
   value: string;
   box: TextBox;
   placing?: boolean;
+  leader?: CalloutLeader;
 };
 
 export function textBoxFromStroke(
@@ -60,7 +62,7 @@ export function textBoxFromDrag(
   const y =
     Math.min(
       dragged ? Math.min(start.yPct, end.yPct) : start.yPct,
-      Math.max(0, 1 - (fontSize * 1.25 + 4) / height),
+      Math.max(0, 1 - (Math.ceil(fontSize * 1.16 * 1.13 + 12)) / height),
     ) * height;
   return {
     x,
@@ -72,7 +74,7 @@ export function textBoxFromDrag(
     height: Math.min(
       height - y,
       Math.max(
-        fontSize * 1.25 + 4,
+        Math.ceil(fontSize * 1.16 * 1.13 + 12),
         dragged ? Math.abs(end.yPct - start.yPct) * height : 0,
       ),
     ),

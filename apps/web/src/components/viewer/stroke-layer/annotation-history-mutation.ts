@@ -19,6 +19,7 @@ export type AnnotationHistoryChange = {
 };
 
 export type AnnotationHistoryPayload = {
+  pageOrder?: import("@/lib/page-order").PageOrderReference[];
   mutationId: string;
   changes: AnnotationHistoryChange[];
 };
@@ -59,6 +60,13 @@ export function historyCommandForCreate(
       },
     ]),
   };
+}
+
+export function historyCommandForCopies(annotations: AnnotationRecord[]): AnnotationHistoryMutationCommand | null {
+  const commands = annotations.map(historyCommandForCreate);
+  const walkthroughId = annotations[0]?.walkthrough_id;
+  if (!walkthroughId || commands.some(command => !command || command.walkthroughId !== walkthroughId)) return null;
+  return {walkthroughId, undo: payload(commands.flatMap(command=>command!.undo.changes)), redo: payload(commands.flatMap(command=>command!.redo.changes))};
 }
 
 export function historyCommandForSavedMutation({

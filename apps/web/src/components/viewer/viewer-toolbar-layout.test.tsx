@@ -115,7 +115,7 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeTruthy();
   });
 
-  it("keeps the requested tool order and opens each group in the second row", () => {
+  it("keeps tools on the main row and formatting in the second row", () => {
     render(<ToolbarHarness />);
     const toolbar = screen.getByTestId("viewer-toolbar");
     const orderedLabels = [
@@ -138,40 +138,44 @@ describe("ViewerToolbar Survey layout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
     const drawRow = screen.getByTestId("viewer-tool-subrow");
+    expect(within(drawRow).getByTestId("annotation-tool-dock")).toBeTruthy();
+    expect(within(drawRow).queryByRole("button", {name: "Pen tool"})).toBeNull();
     expect(
-      within(drawRow).getByRole("button", { name: "Pen tool" }),
+      within(toolbar).getByRole("button", { name: "Pen tool" }),
     ).toBeTruthy();
     expect(
-      within(drawRow).getByRole("button", { name: "Highlighter tool" }),
+      within(toolbar).getByRole("button", { name: "Highlighter tool" }),
     ).toBeTruthy();
     expect(
-      within(drawRow).getByRole("button", { name: "Eraser tool" }),
+      within(toolbar).getByRole("button", { name: "Eraser tool" }),
     ).toBeTruthy();
     expect(screen.getByTestId("annotation-tool-dock")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
     const shapeRow = screen.getByTestId("viewer-tool-subrow");
+    expect(within(shapeRow).getByRole("button", {name: "Style"})).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Line tool" }),
+      within(toolbar).getByRole("button", { name: "Line tool" }),
     ).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Arrow tool" }),
+      within(toolbar).getByRole("button", { name: "Arrow tool" }),
     ).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Rectangle tool" }),
+      within(toolbar).getByRole("button", { name: "Rectangle tool" }),
     ).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Ellipse tool" }),
+      within(toolbar).getByRole("button", { name: "Ellipse tool" }),
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Text tools" }));
     const textRow = screen.getByTestId("viewer-tool-subrow");
-    expect(within(textRow).getByRole("button", { name: "Text tool" }).querySelector("span[aria-hidden='true']")?.getAttribute("style")).toContain("/survey-icons/text-box-selection.svg");
+    expect(within(textRow).getByRole("button", {name: "Font"})).toBeTruthy();
+    expect(within(toolbar).getByRole("button", { name: "Text tool" }).querySelector("span[aria-hidden='true']")?.getAttribute("style")).toContain("/survey-icons/text-box-selection.svg");
     expect(
-      within(textRow).getByRole("button", { name: "Text tool" }),
+      within(toolbar).getByRole("button", { name: "Text tool" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Callout tool" }),
+      within(toolbar).getByRole("button", { name: "Callout tool" }),
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Node tool" }));

@@ -33,6 +33,8 @@ import {
   registerNormalAppearance,
   strokePaddedPdfRect,
 } from "./appearance-stream";
+import { writeTextAnnotation } from "./text-appearance";
+import type { SurveyTextFonts } from "./survey/textLayout";
 
 /** Page context handed to every adapter. */
 export type AdapterContext = {
@@ -41,6 +43,7 @@ export type AdapterContext = {
   media: MediaBoxSize;
   rotation: PageRotation;
   userUnit: number;
+  textFonts?: SurveyTextFonts;
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -502,28 +505,7 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   return registerAnnotationDict(pdfDoc, dict);
 };
 
-export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
-  if (!annotation.value.trim() || annotation.widthPct <= 0 || annotation.heightPct <= 0) {
-    return null;
-  }
-  const rect = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
-  const color = cssColorToRgbTriplet(annotation.color);
-  const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
-  return registerAnnotationDict(ctx.pdfDoc, {
-    Type: "Annot",
-    Subtype: "FreeText",
-    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    Contents: pdfString(annotation.value),
-    DA: pdfString(`/Helv ${pdfNumberToken(fontSize)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
-    C: color,
-    Border: borderArray(annotation.callout ? 1 : 0),
-    CA: clampOpacity(annotation.opacity),
-    Q: 0,
-    NM: pdfString(annotationName(annotation.id)),
-    P: ctx.page.ref,
-    F: 4,
-  });
-};
+export const adaptText: Adapter<ExportText> = writeTextAnnotation;
 
 function clampOpacity(opacity: number): number {
   if (!Number.isFinite(opacity)) return 1;

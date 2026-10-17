@@ -1052,6 +1052,32 @@ describe("KAL-352 annotation create and restore migration", () => {
 });
 
 describe("Survey annotation storage parity", () => {
+  it("round-trips formatted callout leaders through create, edit and restore without weakening validation", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const points = [{ xPct: .4, yPct: .4 }, { xPct: .6, yPct: .4 }, { xPct: .6, yPct: .5 }, { xPct: .4, yPct: .5 }, { xPct: .4, yPct: .4 }];
+    const leader = [{ xPct: .4, yPct: .45 }, { xPct: .3, yPct: .4 }, { xPct: .2, yPct: .2 }];
+    const stroke = { ...canonicalStroke, points, locked: true, order: 4096, geometry: { type: "centerline", segments: [points, leader] }, text: { kind: "callout", value: "Inspect wall", fontSizePx: 14,
+      format: { fontFamily: "Courier New", bold: true, italic: true, underline: true, strike: false, textAlign: "center", verticalAlign: "middle", arrowheadStyle: "vShape", fillColor: "transparent", borderWidth: 2 } } };
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(620), [create(CREATED, FLOOR, stroke)]);
+    const edited = { ...stroke, text: { ...stroke.text, format: { ...stroke.text.format, bold: false } } };
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(621), [update(CREATED, 1, edited)]);
+    for (const [index, invalid] of [
+      { ...edited, text: { ...edited.text, format: { bold: "true" } } },
+      { ...edited, text: { ...edited.text, format: { fontFamily: "Arial; color: red" } } },
+      { ...edited, geometry: { type: "centerline", segments: [points, [...leader, leader[0]]] } },
+      { ...edited, geometry: { type: "centerline", segments: [points, [leader[0], leader[1], { xPct: 3, yPct: .2 }]] } },
+      { ...edited, text: { ...edited.text, kind: "text" } },
+      { ...edited, locked: "true" },
+      { ...edited, order: .5 },
+      { ...edited, order: 1000000001 },
+    ].entries()) await expect(mutate(database, PERSONAL_WALKTHROUGH, mutationId(622 + index), [update(CREATED, 2, invalid)])).rejects.toMatchObject({ code: "22023" });
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(630), [{ type: "delete", annotationId: CREATED, expectedRevision: 2 }]);
+    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(631), [{ type: "restore", annotationId: CREATED, expectedRevision: 3 }]);
+    const saved = await database.query<{ stroke: typeof edited }>("select stroke from public.annotations where id=$1", [CREATED]);
+    expect(saved.rows[0]?.stroke).toEqual(edited);
+  });
+
   it("creates, edits, deletes and restores text through the authenticated mutation RPC", async () => {
     const database = await deployedDatabase();
     await becomeAuthenticated(database, OWNER);
@@ -1154,6 +1180,9 @@ async function deployedDatabase(): Promise<PGlite> {
   const surveyMigration = readdirSync(join(repoRoot, "supabase/migrations")).find(name => name.endsWith("_survey_annotation_text_and_line_style.sql"));
   if (!surveyMigration) throw new Error("Survey annotation validator migration missing");
   await database.exec(readFileSync(join(repoRoot, "supabase/migrations", surveyMigration), "utf8"));
+  const calloutMigration = readdirSync(join(repoRoot, "supabase/migrations")).find(name => name.endsWith("_survey_callout_text_format.sql"));
+  if (!calloutMigration) throw new Error("Survey callout/text migration missing");
+  await database.exec(readFileSync(join(repoRoot, "supabase/migrations", calloutMigration), "utf8"));
   return database;
 }
 

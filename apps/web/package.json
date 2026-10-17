@@ -33,6 +33,7 @@
     "@embedpdf/plugin-viewport": "^2.14.2",
     "@embedpdf/plugin-zoom": "^2.14.2",
     "@floating-ui/react": "^0.27.19",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@radix-ui/react-popover": "1.1.23",
     "@stripe/react-stripe-js": "^6.3.0",
     "@stripe/stripe-js": "^9.4.0",
@@ -63,6 +64,7 @@
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-pdf": "^10.4.1",
+    "regenerator-runtime": "^0.14.1",
     "stripe": "^22.1.0"
   },
   "devDependencies": {

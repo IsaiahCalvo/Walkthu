@@ -1,3 +1,5 @@
+import { validTextFormat, type AnnotationText } from "./annotation-text";
+
 export const ANNOTATION_MUTATION_LIMITS = {
   maxOperations: 50,
   maxSegmentsPerStroke: 64,
@@ -25,7 +27,9 @@ export type CanonicalAnnotationStroke = {
   opacity: number;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
+  locked?: boolean;
+  order?: number;
+  text?: AnnotationText;
   shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
 };
 
@@ -215,11 +219,16 @@ export function normalizeAnnotationStroke(
       "lineStyle",
       "text",
       "shape",
+      "locked",
+      "order",
     ]) ||
     !Array.isArray(value.points)
   ) {
     return { ok: false };
   }
+
+  if ((value.locked !== undefined && typeof value.locked !== "boolean") ||
+      (value.order !== undefined && (!Number.isSafeInteger(value.order) || Math.abs(Number(value.order)) > 1_000_000_000))) return { ok: false };
 
   const points = value.points;
   if (
@@ -334,7 +343,8 @@ export function normalizeAnnotationStroke(
     if (
       value.shape !== undefined ||
       !isRecord(value.text) ||
-      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx"]) ||
+      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx", "format"]) ||
+      (value.text.format !== undefined && !validTextFormat(value.text.format)) ||
       (value.text.kind !== "text" && value.text.kind !== "callout") ||
       typeof value.text.value !== "string" ||
       value.text.value.trim().length === 0 ||
@@ -343,7 +353,7 @@ export function normalizeAnnotationStroke(
       Number(value.text.fontSizePx) < 6 ||
       Number(value.text.fontSizePx) > 200 ||
       geometry.type !== "centerline" ||
-      geometry.segments.length !== 1 ||
+      (geometry.segments.length !== 1 && !(value.text.kind === "callout" && geometry.segments.length === 2 && geometry.segments[1]?.length === 3)) ||
       geometry.segments[0]?.length !== 5 ||
       !samePoint(geometry.segments[0][0], geometry.segments[0][4])
     ) {
@@ -356,6 +366,8 @@ export function normalizeAnnotationStroke(
     value: {
       points: points as AnnotationPoint[],
       geometry,
+      ...(value.locked === undefined ? {} : {locked: value.locked}),
+      ...(value.order === undefined ? {} : {order: Number(value.order)}),
       color: value.color,
       opacity: Number(value.opacity),
       widthPx: Number(value.widthPx),
@@ -368,6 +380,7 @@ export function normalizeAnnotationStroke(
               kind: value.text.kind as "text" | "callout",
               value: String(value.text.value),
               fontSizePx: Number(value.text.fontSizePx),
+              ...(value.text.format === undefined ? {} : { format: { ...value.text.format } }),
             },
           }
         : {}),

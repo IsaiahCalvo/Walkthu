@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import {publishPageHistory,registerPageHistory} from "../page-history-bridge";
+import {requestAnnotationHistory} from "./undo-command-bus";
 import { StrokeLayer } from "./stroke-layer";
 
 const floors: FloorRecord[] = [
@@ -34,6 +36,20 @@ describe("StrokeLayer annotation loading", () => {
     cleanup();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("routes saved page changes through the canvas undo and redo controls",async()=>{
+    const replay=vi.fn(async()=>true),unregister=registerPageHistory("walkthrough-1",replay);
+    try {
+      render(<ViewerActiveStateProvider value={{walkthroughId:"walkthrough-1",isActive:true}}><StrokeLayer walkthroughId="walkthrough-1" floors={[]} pageCount={{}} activeTool="select" annotationsByPage={{}}/></ViewerActiveStateProvider>);
+      const first={floorId:"f",assetId:"a",pageIndex:0},second={...first,pageIndex:1};
+      act(()=>publishPageHistory({walkthroughId:"walkthrough-1",before:[first,second],after:[second,first]}));
+      act(()=>requestAnnotationHistory("walkthrough-1","undo"));
+      await waitFor(()=>expect(replay).toHaveBeenLastCalledWith([first,second]));
+      act(()=>requestAnnotationHistory("walkthrough-1","redo"));
+      await waitFor(()=>expect(replay).toHaveBeenLastCalledWith([second,first]));
+      expect(replay).toHaveBeenCalledTimes(2);
+    } finally {unregister();}
   });
 
   it("loads annotations only for pages inside the near-viewport window", async () => {

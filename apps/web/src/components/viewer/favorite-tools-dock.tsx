@@ -739,7 +739,7 @@ export function FavoriteToolsDock({
       if (favorite.tool === "highlighter") {
         strokeStore.setHighlighterStyle(favorite.strokeStyle);
       } else if (favorite.tool === "text" || favorite.tool === "callout") {
-        strokeStore.setTextStyle(favorite.strokeStyle);
+        (favorite.tool === "callout" ? strokeStore.setCalloutStyle : strokeStore.setTextStyle)(favorite.strokeStyle);
       } else {
         strokeStore.setPenStyle(favorite.strokeStyle);
       }
@@ -1659,7 +1659,7 @@ function favoriteMatchesCurrent(
     return styleMatches(favorite.strokeStyle, strokeStyles.highlighter);
   }
   if (favorite.tool === "text" || favorite.tool === "callout") {
-    return styleMatches(favorite.strokeStyle, strokeStyles.text);
+    return styleMatches(favorite.strokeStyle, strokeStyles[favorite.tool]);
   }
   if (favorite.tool === "eraser") {
     return (

@@ -83,6 +83,7 @@ export type WalkthroughStrokeSelectionStyle = {
   widthPx: number;
   opacity?: number;
   lineStyle?: "solid" | "dashed" | "dotted";
+  textFormat?: import("./annotation-text").AnnotationTextFormat;
 };
 
 export type WalkthroughBrowserEventPayloads = {
@@ -117,7 +118,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
-    patch: { color?: string; widthPx?: number; opacity?: number; lineStyle?: "solid" | "dashed" | "dotted" };
+    patch: { color?: string; widthPx?: number; opacity?: number; lineStyle?: "solid" | "dashed" | "dotted"; textFormat?: import("./annotation-text").AnnotationTextFormat };
   };
   "walkthrough.stroke.selectionStyle.changed": {
     walkthroughId: string;

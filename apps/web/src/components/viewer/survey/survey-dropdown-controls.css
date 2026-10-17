@@ -96,3 +96,5 @@
 }
 
 .survey-controls [role="menuitem"]:disabled { color: var(--text-disabled); cursor: default; }
+
+.chrome-divider { width: 1px; height: 14px; flex: 0 0 1px; background: var(--border); }

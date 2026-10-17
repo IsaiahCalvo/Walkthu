@@ -133,7 +133,7 @@ export function captureFavoriteToolPreset(
   } else if (tool === "eraser") {
     preset.eraserSettings = { ...strokeStyles.eraser };
   } else if (tool === "text" || tool === "callout") {
-    preset.strokeStyle = { ...strokeStyles.text };
+    preset.strokeStyle = { ...strokeStyles[tool] };
   } else if (tool === "place-node") {
     preset.nodeTypeId = selectedNodeTypeId;
   }
@@ -463,6 +463,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
     pen: candidate.strokeStyle,
     highlighter: candidate.strokeStyle,
     text: candidate.strokeStyle,
+    callout: candidate.strokeStyle,
     eraser: candidate.eraserSettings,
   });
 
@@ -473,7 +474,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
   } else if (candidate.tool === "eraser") {
     favorite.eraserSettings = sanitizedStyles.eraser;
   } else if (candidate.tool === "text" || candidate.tool === "callout") {
-    favorite.strokeStyle = sanitizedStyles.text;
+    favorite.strokeStyle = sanitizedStyles[candidate.tool];
   } else if (candidate.tool === "place-node") {
     favorite.nodeTypeId =
       typeof candidate.nodeTypeId === "string" ? candidate.nodeTypeId : null;

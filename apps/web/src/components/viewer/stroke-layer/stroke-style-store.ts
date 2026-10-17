@@ -1,12 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import {defaultCalloutStyle} from "../survey/components/Callout/types";
+import { validTextFormat, type AnnotationTextFormat } from "@/lib/annotation-text";
 
 export type StrokeToolStyle = {
   color: string;
   widthPx: number;
   opacity: number;
   lineStyle?: "solid" | "dashed" | "dotted";
+  textFormat?: AnnotationTextFormat;
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -14,6 +17,7 @@ export type StrokeStyleState = {
   pen: StrokeToolStyle;
   highlighter: StrokeToolStyle;
   text: StrokeToolStyle;
+  callout: StrokeToolStyle;
   eraser: EraserSettings;
 };
 
@@ -28,6 +32,7 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   pen: { color: "#000000", widthPx: 2, opacity: 1, lineStyle: "solid" },
   highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
   text: { color: "#000000", widthPx: 16, opacity: 1, lineStyle: "solid" },
+  callout: { color: defaultCalloutStyle.fontColor, widthPx: defaultCalloutStyle.fontSize, opacity: 1, lineStyle: "solid", textFormat: {borderColor:defaultCalloutStyle.borderColor,fillColor:defaultCalloutStyle.fillColor,fontFamily:defaultCalloutStyle.fontFamily} },
   eraser: { radiusPx: 12, mode: "partial" },
 };
 
@@ -39,6 +44,7 @@ export type StrokeStyleStore = {
   setPenStyle: (patch: Partial<StrokeToolStyle>) => void;
   setHighlighterStyle: (patch: Partial<StrokeToolStyle>) => void;
   setTextStyle: (patch: Partial<StrokeToolStyle>) => void;
+  setCalloutStyle: (patch: Partial<StrokeToolStyle>) => void;
   setEraserSettings: (patch: Partial<EraserSettings>) => void;
 };
 
@@ -68,6 +74,9 @@ export function createStrokeStyleStore(
     setTextStyle(patch) {
       update({ ...state, text: sanitizeToolStyle({ ...state.text, ...patch }, DEFAULT_STROKE_STYLE_STATE.text) });
     },
+    setCalloutStyle(patch) {
+      update({ ...state, callout: sanitizeToolStyle({ ...state.callout, ...patch }, DEFAULT_STROKE_STYLE_STATE.callout) });
+    },
     setEraserSettings(patch) {
       update({ ...state, eraser: sanitizeEraserSettings({ ...state.eraser, ...patch }) });
     },
@@ -81,6 +90,7 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
     text: sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text),
+    callout: sanitizeToolStyle(state.callout, DEFAULT_STROKE_STYLE_STATE.callout),
     eraser: sanitizeEraserSettings(state.eraser),
   };
 }
@@ -106,6 +116,7 @@ function sanitizeToolStyle(
       raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted"
         ? raw.lineStyle
         : "solid",
+    ...(validTextFormat(raw?.textFormat) ? { textFormat: { ...raw.textFormat } } : fallback.textFormat ? {textFormat: {...fallback.textFormat}} : {}),
   };
 }
 
