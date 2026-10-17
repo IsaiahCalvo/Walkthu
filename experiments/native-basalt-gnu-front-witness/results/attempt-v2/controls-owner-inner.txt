@@ -1,0 +1,2 @@
+{"outer_bootstrap_ready": true}
+{"receipt": "/workspace/scratch/native-basalt-gnu-front-witness-external/controls-v2/worker.json", "sha256": "e1b9274960838b7214aeb48c14d39617d572f3af17ca0fb499b6a8816f61f5c0"}

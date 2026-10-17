@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-GNU-front-witness-attempt-v2-publication/v1",
+  "status": "controls26-PASS-GNU-buildPASS-no-runtime",
+  "files": {
+    "tool-observations.json": {
+      "bytes": 1562,
+      "sha256": "cfafba10cca49b27ea9aeb37e7f9228c768a1720be6da5706a3daf007209c697"
+    },
+    "controls-owner-receipt.json": {
+      "bytes": 3177,
+      "sha256": "6792d926117e4e1cf9ef862b3720fac8b710b67232b3041a73cd8592599a9156"
+    },
+    "controls-owner-inner.txt": {
+      "bytes": 209,
+      "sha256": "0aa8a66887f15955fcebb01c1ea0b2a48b58d788e7f597f64e65a2af714af55b"
+    },
+    "build-build-evidence.json": {
+      "bytes": 623690,
+      "sha256": "fb7b0f717df5a92e08aa6625b22bac4aa4200c5a3024f0ff4ceee904c111af0a"
+    },
+    "build-worker.json": {
+      "bytes": 666841,
+      "sha256": "769c0b1c7242a2ae6db99de6e8dffaddd17615d5eed6dcfe610850ff493e6847"
+    },
+    "controls-controls.txt": {
+      "bytes": 2559,
+      "sha256": "a709907450bffb070889a62f0ef39f61f2ec7ca979bcdcde4422084f3c8c6238"
+    },
+    "build-owner-inner.txt": {
+      "bytes": 207,
+      "sha256": "4e5b1d62521d59f09d7a3e94fa08e32d66feb06882a3dc0594114874c15f3e35"
+    },
+    "build-owner-receipt.json": {
+      "bytes": 88669,
+      "sha256": "1d5fe697228eab2731276d5c600d93fc8a3d5409f2f3b870a321d734879002e2"
+    },
+    "controls-worker.json": {
+      "bytes": 433,
+      "sha256": "e1b9274960838b7214aeb48c14d39617d572f3af17ca0fb499b6a8816f61f5c0"
+    }
+  }
+}

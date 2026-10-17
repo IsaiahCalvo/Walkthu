@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-GNU-front-witness-second-attempt-tool-observations/v1",
+  "source_commit": "8ead25cf",
+  "execution_plan_sha256": "9081afe7f2a835c0d58cb5d5f0c9a5e5ca061c4ddfff4e56c2040d3e7918a9f5",
+  "controls": {
+    "tool_session": 56729,
+    "actual_tool_exit": 0,
+    "bash_time_p_real_s": 3.89,
+    "outer_postpublication_lower_s": 3.8274979109992273,
+    "tests": 26,
+    "source_held": true,
+    "actual_inner_exit": 0,
+    "final_owned": [],
+    "job_cleanup_initial": [],
+    "publication_cleanup_initial": []
+  },
+  "build": {
+    "tool_session": 10799,
+    "actual_tool_exit": 0,
+    "bash_time_p_real_s": 120.48,
+    "outer_postpublication_lower_s": 120.42680724099046,
+    "actual_inner_exit": 0,
+    "final_owned": [],
+    "job_cleanup_initial": [],
+    "publication_cleanup_initial": [],
+    "status": "PASSED-GNU19reuse3fresh-and-static-ELF-only",
+    "fresh_GNU_TUs": 3,
+    "reused_GNU_objects": 19,
+    "ordered_actual_link_objects": 22,
+    "actual_link_inputs": 40,
+    "math_TUs_compiled": 0,
+    "NDK_or_WASM_objects_reused": false,
+    "ELF": {
+      "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2/walkthu_front_witness",
+      "bytes": 1959008,
+      "sha256": "2d29cefbf2f138ad65ca210781e6a28759c598dbcde8ec58b6dc8b57e3e1ed74"
+    },
+    "actual_estimator_or_601_or_Android_execution": false,
+    "geometry_qualified": null
+  },
+  "prior_attempts_separate": {
+    "controls24": "PASSED7.24s",
+    "build_v1": "FAILED9.71s-before-object-compilation"
+  },
+  "no_numerical_or_hardware_claim": true
+}

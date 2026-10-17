@@ -1,0 +1,94 @@
+{
+  "budgets_s": {
+    "cleanup": 6,
+    "publication": 3,
+    "tail": 1,
+    "work": 50
+  },
+  "expected_plan_sha256": "9081afe7f2a835c0d58cb5d5f0c9a5e5ca061c4ddfff4e56c2040d3e7918a9f5",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "0aa8a66887f15955fcebb01c1ea0b2a48b58d788e7f597f64e65a2af714af55b",
+  "inner_receipt": "/workspace/scratch/native-basalt-gnu-front-witness-external/controls-v2/worker.json",
+  "inner_receipt_sha256": "e1b9274960838b7214aeb48c14d39617d572f3af17ca0fb499b6a8816f61f5c0",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 1.1813674609875306,
+      "deadline_s_from_start": 50.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 2.4415311379998457,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 10902962176,
+      "forecast": 12379357184,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": null,
+      "own_stage_forecast_bytes": 939524096,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 847298560,
+      "tmp_free": 560582656
+    },
+    {
+      "anon_shmem_kernel": 10903195648,
+      "forecast": 12379590656,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": null,
+      "own_stage_forecast_bytes": 939524096,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 847298560,
+      "tmp_free": 560582656
+    },
+    {
+      "anon_shmem_kernel": 10908041216,
+      "forecast": 12384436224,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 847282176,
+      "own_stage_forecast_bytes": 939524096,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 847282176,
+      "tmp_free": 560582656
+    },
+    {
+      "anon_shmem_kernel": 10915282944,
+      "forecast": 12391677952,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 847278080,
+      "own_stage_forecast_bytes": 939524096,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 847278080,
+      "tmp_free": 560582656
+    },
+    {
+      "anon_shmem_kernel": 10904231936,
+      "forecast": 12380626944,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_future_growth_bytes": 536870912,
+      "output_free": 847273984,
+      "own_stage_forecast_bytes": 939524096,
+      "reserve_basis": "root256MiB plus safety256MiB; other lanes source-only; API2 terminal203.859s released",
+      "source_free": 847273984,
+      "tmp_free": 560582656
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}
