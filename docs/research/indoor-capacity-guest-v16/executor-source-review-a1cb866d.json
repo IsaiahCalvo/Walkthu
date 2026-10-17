@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-capacity-guest-v16-executor-source-review/v1",
+  "status": "SOURCE_ACK_PENDING_ROOT_PUBLISHED_APPROVAL",
+  "reviewed_commit": "a1cb866ddac694d527f6a3893e09380760241e8b",
+  "executor": {
+    "path": "docs/research/indoor-capacity-guest-v16/retire.py",
+    "bytes": 14779,
+    "sha256": "2b3a2314cd9f5b0447d4fcb4ddca4e43f1f65165386dd80c708d80063de8a72d"
+  },
+  "historical_blocked_source": "c88babe9",
+  "resolved_findings": [
+    "Immediately before each normal Git removal, HEAD, symbolic ref and retained branch value are rechecked, in addition to directory/status/alias/process guards.",
+    "Every command completion rechecks whole/resource guard and observed per-command cap after communicate; a late observed return fails.",
+    "Known Git groups independently require killpg0 ProcessLookupError, with present/unknown failing; readable all-state /proc ownership remains supplementary.",
+    "Final receipt/stdout publication is followed by resource/time/owned/group checks; terminal write is bounded nonblocking and actual external exit0/wall<240 is explicitly required."
+  ],
+  "scope_and_guards": [
+    "Only the two approved exact source checkouts; approval bytes bind exact scope/executor/proposal and must occur at externally named published ancestor commit. Root push confirmation remains separate caller assertion.",
+    "Fresh tracked blob/body/directory/status inventories reject ignored/untracked/extra cache directories, symlinks, nonregular/multilink members, changed refs. Protected duplicate root bodies verified before/after.",
+    "Normal git worktree remove only; no force, prune, branch deletion, recursive manual unlink or cache/artifact/raw deletion. Git refusal or uncertain evidence preserves failed/held status.",
+    "Authenticated read-only scanner rejects readable current process dependencies and unknown non-infrastructure scopes; PID221/274 UID0 infrastructure handles remain explicitly UNKNOWN.",
+    "Source-only capacity operation retains exact refs and restore commands; actual free-byte delta and per-entry result must be observed after execution, not assumed from allocation."
+  ],
+  "limits": [
+    "No executor/control run, tracked-body hash, removal, cache move, compiler or raw record read by reviewer.",
+    "This ACK is not approval publication or a removal lease. Missing/nonzero/late terminal is not success; interrupted/partial action must retain failed/unknown evidence and independently reconcile owned groups.",
+    "Prospective allocation is not guaranteed reclaim; concurrent writers and actual resource admission remain root decisions."
+  ]
+}
