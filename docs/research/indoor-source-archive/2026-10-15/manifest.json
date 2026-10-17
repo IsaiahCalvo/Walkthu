@@ -1,0 +1,84 @@
+{
+  "protocol": "walkthu-approved-historical-source-archive/v1",
+  "status": "three-exact-approved-research-documents",
+  "date": "2026-10-15",
+  "documents": [
+    {
+      "archive_path": "docs/research/indoor-source-archive/2026-10-15/indoor-expo-go-test-options.md",
+      "bytes": 10516,
+      "sha256": "6ec7ab6faaf18edd367cb8283b9ee7b02b2288143ac824ec813066b5fb3a81f6",
+      "git_blob": "1af546bc39df6635bf1486e886893e04c9a3ae9b",
+      "source_worktree": "/workspace/scratch/indoor-expo-go-options",
+      "source_path": "docs/research/indoor-expo-go-test-options.md",
+      "source_head": "2cf9528ef00cb0b0a9cea0c66e78e216c81640b7",
+      "retained_branch": "refs/heads/research/indoor-expo-go-options",
+      "restore_checkout_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-expo-go-options",
+        "research/indoor-expo-go-options"
+      ],
+      "restore_document_argv": [
+        "git",
+        "show",
+        "2cf9528ef00cb0b0a9cea0c66e78e216c81640b7:docs/research/indoor-expo-go-test-options.md"
+      ]
+    },
+    {
+      "archive_path": "docs/research/indoor-source-archive/2026-10-15/indoor-platform-capabilities.md",
+      "bytes": 21487,
+      "sha256": "5d6779d016615b6c26cfbd9c5fd1df13454debfaefc2b4bd2bea5633b11c2dbe",
+      "git_blob": "0a3b126e37459c7dc987393a2205cc10209327c1",
+      "source_worktree": "/workspace/scratch/indoor-platforms",
+      "source_path": "docs/research/indoor-platform-capabilities.md",
+      "source_head": "fc123ea991fc162984546b6f6794317fce57996f",
+      "retained_branch": "refs/heads/research/indoor-platforms",
+      "restore_checkout_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-platforms",
+        "research/indoor-platforms"
+      ],
+      "restore_document_argv": [
+        "git",
+        "show",
+        "fc123ea991fc162984546b6f6794317fce57996f:docs/research/indoor-platform-capabilities.md"
+      ]
+    },
+    {
+      "archive_path": "docs/research/indoor-source-archive/2026-10-15/indoor-tracking-editing-patterns.md",
+      "bytes": 14544,
+      "sha256": "db0047164f6d0f0a77d5b01e00d9e0460b2ef4ca51a52307b8fdd7ce7b687cb2",
+      "git_blob": "d32075be1055d3734513ecb8b7c21daa0fa85109",
+      "source_worktree": "/workspace/scratch/indoor-tracking-editing",
+      "source_path": "docs/research/indoor-tracking-editing-patterns.md",
+      "source_head": "77678ea88da3937b5dffc9f9483aa12fc514cc34",
+      "retained_branch": "refs/heads/research/indoor-tracking-editing",
+      "restore_checkout_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-tracking-editing",
+        "research/indoor-tracking-editing"
+      ],
+      "restore_document_argv": [
+        "git",
+        "show",
+        "77678ea88da3937b5dffc9f9483aa12fc514cc34:docs/research/indoor-tracking-editing-patterns.md"
+      ]
+    }
+  ],
+  "approval": "Root completed content review and explicitly approved exact three-document archival. The tracking/editing internal KAL work-item citation is authorized project metadata; root approval supersedes review recommendation to omit it.",
+  "excluded": "ClickUp/noise and supplied-plan contents are NOT copied. Their original worktrees, branch refs and blobs must remain.",
+  "source_review": "docs/research/indoor-final-gate-output-plan/content-review.json",
+  "execution": "Exact byte/Git/hash copy only; no runtime/tests/phone/lab/QR/build/SDK/customer-document/coordinate data accessed or changed.",
+  "retirement": "NOT performed. Parent must integrate and push this exact archive before separately authorizing normal removal of only the three approved clean worktrees."
+}
