@@ -1,0 +1,53 @@
+
+// Diagnostic-only copied namespace. The ordinary matcher above is inverse-identical.
+let descriptorIntervention = 'none', lastDescriptorDiagnostics = null;
+export function setDescriptorIntervention(mode) {
+  if (!['none','shuffle'].includes(mode)) throw Error('fixed-descriptor-intervention');
+  descriptorIntervention = mode; lastDescriptorDiagnostics = null;
+}
+export function getLastDescriptorDiagnostics() { return lastDescriptorDiagnostics; }
+function reasonFor(best) {
+  if (best.index < 0) return 'no-nearest';
+  if (best.second > 256) return 'second-neighbour-missing';
+  if (best.second <= 0) return 'second-distance-zero';
+  if (best.first >= best.second) return 'tied-nearest-distance';
+  if (best.first > BINARY_MATCH_POLICY.maximumHammingDistance) return 'distance-above64';
+  if (best.first*BINARY_MATCH_POLICY.ratioDenominator >= best.second*BINARY_MATCH_POLICY.ratioNumerator) return 'ratio-not-strictly-below-three-quarters';
+  return 'qualified-directional';
+}
+function telemetry(leftInput,rightInput,ordinary) {
+  let left,right;
+  try {left=snapshot(leftInput);right=snapshot(rightInput);}catch {return Object.freeze({state:'invalid-input',intervention:descriptorIntervention});}
+  const forward=left.map(nearest),backward=right.map(nearest);
+  for(let i=0;i<left.length;i++)for(let j=0;j<right.length;j++){
+    const d=hamming(left[i].bytes,right[j].bytes);consider(forward[i],d,j);consider(backward[j],d,i);
+  }
+  const summarize=rows=>{
+    const reasons={},firstDistances={},secondDistances={};
+    for(const best of rows){const reason=reasonFor(best);reasons[reason]=(reasons[reason]??0)+1;
+      if(best.index>=0)firstDistances[best.first]=(firstDistances[best.first]??0)+1;
+      if(best.second<=256)secondDistances[best.second]=(secondDistances[best.second]??0)+1;}
+    return Object.freeze({reasons:Object.freeze(reasons),firstDistances:Object.freeze(firstDistances),secondDistances:Object.freeze(secondDistances)});
+  };
+  let forwardQualified=0,backwardQualified=0,reverseUnqualified=0,notMutual=0;
+  for(let i=0;i<forward.length;i++)if(qualifies(forward[i])){
+    forwardQualified++;const b=backward[forward[i].index];
+    if(!qualifies(b))reverseUnqualified++;else if(b.index!==i)notMutual++;
+  }
+  for(const b of backward)if(qualifies(b))backwardQualified++;
+  return Object.freeze({state:ordinary.state,reason:ordinary.reason,intervention:descriptorIntervention,
+    leftCount:left.length,rightCount:right.length,qualifiedCandidates:ordinary.candidates.length,
+    forwardQualified,backwardQualified,reverseUnqualified,notMutual,
+    enoughCandidatesForUnchangedPnP:ordinary.candidates.length>=24,
+    forward:summarize(forward),backward:summarize(backward)});
+}
+export function matchBinaryDescriptors(leftInput,rightInput) {
+  let right=rightInput;
+  if(descriptorIntervention==='shuffle') {
+    try {const rows=snapshot(rightInput);right=rows.map((r,i)=>({id:r.id,bytes:rows[(i+1)%rows.length].bytes}));}
+    catch {right=null;}
+  }
+  const ordinary=ordinaryMatch(leftInput,right);
+  lastDescriptorDiagnostics=telemetry(leftInput,right,ordinary);
+  return ordinary;
+}
