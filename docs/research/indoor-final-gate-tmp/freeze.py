@@ -14,7 +14,7 @@ def git(path,*args):return subprocess.check_output(['git',*args],cwd=path,text=T
 def sha(path):
     with Path(path).open('rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def pin(path):return {'path':str(path),'sha256':sha(path)}
-assert not git(root,'status','--porcelain','--untracked-files=all','--',*protected)
+assert not git(root,'status','--porcelain','--untracked-files=all')
 trees={p:git(root,'rev-parse','HEAD:'+p)for p in protected}
 assert trees['apps']==git(a.main,'rev-parse','HEAD:apps')
 assert trees['packages']==git(a.main,'rev-parse','HEAD:packages')

@@ -85,8 +85,12 @@ def guard():
         assert all(getattr(current,k)==v for k,v in r['stat'].items()),r['target']
         assert sha(r['target'])==r['sha256'],r['target']
     for alias,target in dependency['aliases'].items():assert str(Path(alias).resolve(strict=True))==target
-    dirty=subprocess.check_output(['git','status','--porcelain','--untracked-files=all','--','apps','packages','scripts','experiments','package.json','package-lock.json'],cwd=root,text=True,timeout=10)
-    assert not dirty,dirty
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True,timeout=10).strip()
+    assert head==p['source_head'],'isolated checkout HEAD changed'
+    dirty=subprocess.check_output(['git','-c','core.quotepath=false','status','--porcelain','--untracked-files=all'],cwd=root,text=True,timeout=10)
+    owned_outputs={'?? docs/research/indoor-final-integration/'+p['label']+suffix for suffix in ('.json','.claim','.log')}
+    unexpected=[line for line in dirty.splitlines()if line not in owned_outputs]
+    assert not unexpected,unexpected
 
 def publish(result):
     temporary=out/'receipt.pending.json'
