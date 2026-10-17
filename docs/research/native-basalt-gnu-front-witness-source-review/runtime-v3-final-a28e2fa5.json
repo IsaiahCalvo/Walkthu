@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "status": "source-ack",
+  "source_commit": "a28e2fa5",
+  "implementation_commit": "67526d9f",
+  "pins": {
+    "run.py": {
+      "bytes": 11447,
+      "sha256": "3de6c7c2f7bc01fc2625b48e7b536ec6a63ca5b40eb67039b068b7748e71296e"
+    },
+    "freeze.py": {
+      "bytes": 3809,
+      "sha256": "921de63e1690205ac77f7403130d76284bfb31684ccc4bb3c605ef689cb2d636"
+    },
+    "plan.json": {
+      "bytes": 321977,
+      "sha256": "c9cfae89f693c145921836f3fe1d883dfc66732da8a48c4183cca732a46c7543"
+    },
+    "README.md": {
+      "bytes": 3206,
+      "sha256": "a4b4b7952aef1ec95e512dbe6c5fb0bbf86940783a4c653220403ee5f2159e32"
+    }
+  },
+  "verified": [
+    "Exact run.py delta from reviewed7f49870a only1MiB derivation cap, explicit JSON-object/schema check and expected actual cap-build status",
+    "Freeze binds actual cap-repaired ELF/build/outer/tool receipts and current source/object/header/link inputs",
+    "All601 packed input/gray/model/source pre/post checks retained",
+    "Original300whole/220observed native phase and owned cleanup/resource limits unchanged",
+    "Actual1205calls/1207rows provisional runtime shape remains distinct from independent full601 proof/AND seal"
+  ],
+  "limits": {
+    "reviewer_runtime_tests_compiler": false,
+    "reviewer_artifact_or_public_input_bodies": false,
+    "actual_runtime_receipt_required": true,
+    "independent_all601_witness_and_AND_seal_required": true,
+    "paced_or_Android_or_physical_qualification": false
+  },
+  "remaining_source_blocker_in_scope": null
+}

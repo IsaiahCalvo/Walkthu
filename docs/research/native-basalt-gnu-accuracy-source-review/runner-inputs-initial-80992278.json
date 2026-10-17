@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "source_commit": "80992278",
+  "source_sha256": "1c5394a60215268ed7d527e872227cf4ad694f5201dede3e4e37dca1fffadbd1",
+  "status": "source-blocker",
+  "finding": {
+    "scope": "Native runtime external-tool-to-outer-receipt seal join",
+    "counterexample": "Current provisional passed runtime worker/outer receipt paired with another successful runtime tool observation passes the runtime_tool checks even if current wrapper final result failed",
+    "source_location": "runner_inputs.py prepare runtime_tool validation",
+    "required_fix": "Validate declared runtime tool observation schema and bind actual outer publication receipt path/hash to independently pinned runtimeOuterReceipt, retaining actual exit/cleanup/phase/whole facts"
+  },
+  "other_source_observations": [
+    "Exactly12 independently frozen input references, bounded regular same-byte reads, duplicate JSON rejection",
+    "Actual analysis worker/outer/tool and plan argv/output seal joins present",
+    "All601 canonical raw rows body-hashed before return with exact model/config/registration/context/PID/ELF scope through RawAdapter",
+    "No GT parameter or read; main reference remains unopened until prepare returns"
+  ],
+  "limits": {
+    "reviewer_tests_raw_reference_runtime": false,
+    "actual_seals_not_read": true,
+    "reviewed_producer_source_only": true
+  }
+}
