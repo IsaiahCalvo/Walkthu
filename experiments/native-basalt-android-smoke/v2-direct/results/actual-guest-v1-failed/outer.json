@@ -1,0 +1,54 @@
+{
+  "status": "failed",
+  "namespace": "started",
+  "source_sha256": "1714c064168c904ba98adaeb674b6c5edb063d5c2659ae816f155d70104ba0e0",
+  "sources_sha256": {
+    "run.py": "1714c064168c904ba98adaeb674b6c5edb063d5c2659ae816f155d70104ba0e0",
+    "guest_collector.py": "49f8181713ee48d9eb4f71fa3f0ce04d447b2cc11d2a79aaef431108d0558b4a",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "smoke-binding.json": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+    "dual_retention.py": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1",
+    "dual-binding.json": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94",
+    "selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "reuse_avd.py": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2"
+  },
+  "new_workspace_identity": {
+    "run_root": "/workspace/scratch/native-basalt-android-smoke-guest-dff4f70e9b644aaabdf6785ed09bfa87/dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14",
+    "run_id": "dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14",
+    "device": 27,
+    "inode": 284310,
+    "owner_uid": 1000,
+    "cleanup_relative_path": "avd",
+    "method": "NEW-workspace-independent-six-file-sparse-copy"
+  },
+  "outer_runtime_process": {
+    "pid": 459312,
+    "start_ticks": "18759153",
+    "process_group": 459311,
+    "group_owned_by_runtime": false
+  },
+  "inner_runtime_process_group": {
+    "pid": 459366,
+    "process_group": 459366,
+    "start_ticks": "18760728",
+    "PID_namespace": "same-host-PID-namespace-user-mount-net-only"
+  },
+  "exit": 1,
+  "inner_group_cleanup": {
+    "leader_exit": 1,
+    "leader_terminal_observed": true,
+    "remaining_group_state": "unknown-use-separate-adopted-child-observation",
+    "errors": [],
+    "cleanup_failed_or_unknown": false
+  },
+  "adopted_cleanup_error": null,
+  "wall_seconds_lower_bound": 20.42211444399436,
+  "sources_unchanged": true
+}

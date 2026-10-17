@@ -1,0 +1,9 @@
+{
+  "status": "passed-before-exec",
+  "plan_sha256": "ce9cc95befa462165d148c67b301637627920cb2a21c6afcae8884f1019a45f8",
+  "no_child_launched": true,
+  "verified_files": 474,
+  "elapsed_seconds_lower_bound": 15.389978739985963,
+  "latest_projected_reuse_bytes": 16050843648,
+  "parent_free_minimum_bytes": 1067028480
+}

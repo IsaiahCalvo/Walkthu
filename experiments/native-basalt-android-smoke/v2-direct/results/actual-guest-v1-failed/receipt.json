@@ -1,0 +1,212 @@
+{
+  "schema": "walkthu-android-cloud-runtime-boot-v1",
+  "status": "failed",
+  "source_sha256": "1714c064168c904ba98adaeb674b6c5edb063d5c2659ae816f155d70104ba0e0",
+  "sources_sha256": {
+    "run.py": "1714c064168c904ba98adaeb674b6c5edb063d5c2659ae816f155d70104ba0e0",
+    "guest_collector.py": "49f8181713ee48d9eb4f71fa3f0ce04d447b2cc11d2a79aaef431108d0558b4a",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "smoke-binding.json": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+    "dual_retention.py": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1",
+    "dual-binding.json": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94",
+    "selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "reuse_avd.py": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2"
+  },
+  "run_id": "dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14",
+  "host_monotonic_start_ns": 187608141520882,
+  "commands": [
+    {
+      "label": "connect-1",
+      "argv": [
+        "/tmp/walkthu-android-cloud-runtime/sdk/platform-tools/adb",
+        "-P",
+        "5039",
+        "connect",
+        "127.0.0.1:5555"
+      ],
+      "state": "complete",
+      "host_start_ns": 187624963679326,
+      "exit": 0,
+      "timed_out": false,
+      "host_end_ns": 187625192933792
+    }
+  ],
+  "boot": "started",
+  "smoke": "not-executed",
+  "app_selftest": {
+    "status": "not-executed"
+  },
+  "guest_pose_or_hardware_qualification": "unknown",
+  "budgets_seconds": {
+    "boot_cumulative": 1800,
+    "boot_prior_actual": 0,
+    "boot_remaining": 1800,
+    "smoke": 900,
+    "cleanup": 15,
+    "separate_package_install": 900,
+    "package_failure_diagnostics": 60,
+    "optional_stopped_avd_retention": 0
+  },
+  "network": "owned network namespace; loopback only; no external interface",
+  "clock_note": "Host monotonic observations and raw guest outputs are distinct; no mapping asserted.",
+  "memory_before": {
+    "current": 14102888448,
+    "max": "17179869184",
+    "stat": {
+      "anon": 74096640,
+      "file": 11926958080,
+      "kernel": 2100834304,
+      "shmem": 8926515200,
+      "inactive_file": 483909632,
+      "slab_reclaimable": 2000627264
+    },
+    "events": "low 0\nhigh 0\nmax 101144\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "parent_storage_admission": {
+    "minimum_bytes": 1067028480,
+    "scope": "Workspace copy660180992B+metadata4MiB+new-growth256MiB+floor128MiB initial guard; dynamic exact copy repeated by clone helper; tmp512MiB separately."
+  },
+  "apk": {
+    "sha256": "23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d",
+    "x86_64_library_count": 3,
+    "arm64_library_count": 0,
+    "abi_scope": "ZIP inventory, actual install still required"
+  },
+  "avd_storage": {
+    "method": "NEW-workspace-independent-six-file-sparse-copy",
+    "path": "/workspace/scratch/native-basalt-android-smoke-guest-dff4f70e9b644aaabdf6785ed09bfa87/dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14/avd",
+    "allocated_monitor_cap_bytes": 1073741824,
+    "originals_writable": false,
+    "RAM_snapshot": false
+  },
+  "memory_guard": {
+    "basis": "anon+shmem+kernel estimate, not exclusive RSS",
+    "latest_current_bytes": 14884900864,
+    "latest_estimate_bytes": 11124154368,
+    "estimate_stop_bytes": 16106127360,
+    "cgroup_limit": "17179869184",
+    "oom_increase": false
+  },
+  "reused_stopped_state": {
+    "status": "workspace-independent-copy-seeded-unqualified",
+    "copy": {
+      "status": "paired-disks-cloned-unqualified",
+      "copied_files": 6,
+      "restoration_ready": false,
+      "ram_snapshot": false
+    },
+    "source_bodies_before_after_equal": true,
+    "manifest_sha256": "86fd3e572b74a4269ebb3549882fa201461f5100f60c232452a2d6149139f821",
+    "restoration_ready": false,
+    "readonly_source_observed": true,
+    "runtime_restarted": false
+  },
+  "observed_elapsed_seconds_lower_bound": 19.289936268993188,
+  "after_copy_guest_forecast": {
+    "baseline_bytes": 11123109888,
+    "projected_bytes": 16089165824,
+    "sampled_limit_bytes": 16106127360,
+    "not_a_reservation": true
+  },
+  "adb_auth": "disabled only inside verified loopback-only network namespace; no customer data",
+  "kernel_log": "emulator.log includes -show-kernel stdout; raw guest clocks not mapped to host",
+  "emulator_argv": [
+    "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+    "-avd",
+    "WalkthuCloud35",
+    "-accel",
+    "off",
+    "-gpu",
+    "software",
+    "-no-window",
+    "-no-audio",
+    "-no-snapshot",
+    "-no-boot-anim",
+    "-no-metrics",
+    "-show-kernel",
+    "-skip-adb-auth",
+    "-cores",
+    "1",
+    "-memory",
+    "2560",
+    "-camera-back",
+    "emulated",
+    "-camera-front",
+    "none",
+    "-partition-size",
+    "6144",
+    "-port",
+    "5554"
+  ],
+  "error": "RuntimeError: emulator exited: 1",
+  "raw_retention": {
+    "status": "instrumentation-not-attempted",
+    "new_disk_cleanup_eligible": true,
+    "empty_journal_inferred": false,
+    "scope": "No new app instrumentation was launched by this runtime; retain available boot/package logs."
+  },
+  "kernel_observation": {
+    "state": "observed",
+    "linux_version_line": false,
+    "init_started": true,
+    "kernel_panic": false,
+    "bytes": 1092,
+    "sha256": "6c9986e2254168071aafedae0730099514b37987d8d740ea1700d77eae30198f",
+    "boot_completion": "unknown-use-adb-property",
+    "hardware_qualification": "unknown"
+  },
+  "sources_unchanged": true,
+  "cleanup": {
+    "error": null,
+    "leaders": [
+      {
+        "pid": 459443,
+        "role": "adb-server",
+        "exit": -15
+      },
+      {
+        "pid": 459444,
+        "role": "emulator",
+        "exit": 1
+      },
+      {
+        "pid": 459452,
+        "role": "connect-1",
+        "exit": 0
+      }
+    ]
+  },
+  "original_source_post_guest": {
+    "status": "forensic-files-and-peer-chain-verified",
+    "manifest_sha256": "86fd3e572b74a4269ebb3549882fa201461f5100f60c232452a2d6149139f821",
+    "verified_regular_files": 22,
+    "restoration_ready": false
+  },
+  "memory_after": {
+    "current": 14869037056,
+    "max": "17179869184",
+    "stat": {
+      "anon": 75096064,
+      "file": 12672770048,
+      "kernel": 2120617984,
+      "shmem": 8926515200,
+      "inactive_file": 1229262848,
+      "slab_reclaimable": 2020402736
+    },
+    "events": "low 0\nhigh 0\nmax 101144\noom 0\noom_kill 0\noom_group_kill 0\n"
+  },
+  "owned_allocated_bytes": 660246528,
+  "log_hashes": {
+    "adb-server.log": "8ee706abdb47648eceea4f3f4852ff9472fceaedf057c4c8e2cb9b499bbdc70e",
+    "emulator.log": "6c9986e2254168071aafedae0730099514b37987d8d740ea1700d77eae30198f",
+    "namespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "connect-1.log": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43"
+  }
+}
