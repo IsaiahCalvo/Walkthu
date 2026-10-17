@@ -1,0 +1,13 @@
+✔ telemetry namespace has an exact inverse to actual905 source bodies (11.061127ms)
+✔ ordinary match candidates remain identical with telemetry enabled (160.847375ms)
+✔ distance, zero-second, strict ratio and mutual qualification counters describe actual gates (12.453433ms)
+✔ shuffle is an explicit descriptor-byte intervention and does not change IDs or points (20.128251ms)
+✔ invalid arrays and forbidden intervention remain failed/unknown, never guessed counters (3.395483ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244.562933
