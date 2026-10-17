@@ -1,0 +1,67 @@
+{
+  "schema": "walkthu-current-root-cache-package-binding/v1",
+  "source_commit_before_pin_commit": "f77bec814e8ad31eed0518684afc63425a88f497",
+  "processing_sha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "processing_sources_verified": 11,
+  "native_gradle_manifest_sha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "web_processing_pin_matches": true,
+  "actual_external_namespace": {
+    "protocol": "walkthu-generic-original-flow-native-worker-assets/v1",
+    "manifest_sha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+    "files": {
+      "native-worker.html": {
+        "bytes": 351,
+        "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+        "mime": "text/html; charset=utf-8"
+      },
+      "native-host.js": {
+        "bytes": 21695,
+        "sha256": "35a58855b8a01e3fc71db8bc30068df739d672f544a53f8806850d7689108db4",
+        "mime": "application/javascript"
+      },
+      "native-worker.js": {
+        "bytes": 355378,
+        "sha256": "ec80751fa3d4df89a5470948558076aa36350fc5996a64994fc7ea6740e8e12c",
+        "mime": "application/javascript"
+      },
+      "frontend.wasm": {
+        "bytes": 3271389,
+        "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+        "mime": "application/wasm"
+      },
+      "backend.wasm": {
+        "bytes": 5295052,
+        "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+        "mime": "application/wasm"
+      },
+      "backend-host.js": {
+        "bytes": 83508,
+        "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+        "mime": "application/javascript"
+      },
+      "config.json": {
+        "bytes": 2403,
+        "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+        "mime": "application/json"
+      },
+      "THIRD-PARTY-NOTICES.txt": {
+        "bytes": 670,
+        "sha256": "ee203dbcc4b0f035fbf87f5f452a8c7eb3d7815dda34ed330a076f8deca83932",
+        "mime": "text/plain; charset=utf-8"
+      },
+      "LICENSES.txt": {
+        "bytes": 175615,
+        "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+        "mime": "text/plain; charset=utf-8"
+      }
+    },
+    "total_asset_bytes": 9206061,
+    "runtime_execution": "unknown",
+    "physical_accuracy": "unknown"
+  },
+  "elapsed_s": 0.07217191500240006,
+  "tool_exit_code": 0,
+  "actual_runtime_or_apk_executed": false,
+  "continuous_delivery_qualification": "failed; see cache-once-actual results",
+  "production_or_lab_published": false
+}
