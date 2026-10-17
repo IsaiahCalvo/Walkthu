@@ -1,0 +1,1 @@
+src/features/capture/indoor-capture-controller.test.ts(56,76): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.

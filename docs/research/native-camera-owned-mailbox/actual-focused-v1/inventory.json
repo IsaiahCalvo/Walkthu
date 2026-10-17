@@ -1,0 +1,43 @@
+{
+  "status": "failed-at-mobile-types",
+  "testsPassed": 82,
+  "typesFailure": "TS2493: tuple [] has no element at index0 in test mock.calls[0]",
+  "unexecuted": [
+    "scoped-lint",
+    "derivation"
+  ],
+  "sourceBeforeAfterHeld": true,
+  "ownedRemaining": [],
+  "inv": [
+    {
+      "path": "/tmp/walkthu-root-owned-camera-focused-actual-v1.json",
+      "bytes": 1317,
+      "sha256": "210fc23c9eb6a7f997e03ce555950418fbf31b458f44952f5f143d385b483862",
+      "savedAs": "overall.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-154ce4cf-f27e-49c9-816f-15993bd5e7c1/receipt.json",
+      "bytes": 1648,
+      "sha256": "a5158825211d535d880f4c9e1adc2cc632209d7bc7420992c1b248c68487fd77",
+      "savedAs": "owned-camera-mobile-tests-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-154ce4cf-f27e-49c9-816f-15993bd5e7c1/stdout.log",
+      "bytes": 235,
+      "sha256": "8f5f981caf80c7bceb1b2d97245efe41afcb12d7a6bc3490c062da19bf1ee3da",
+      "savedAs": "owned-camera-mobile-tests-stdout.log"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-154ce4cf-f27e-49c9-816f-15993bd5e7c1/receipt.json",
+      "bytes": 1434,
+      "sha256": "b655c2614330df8d13b1be0fc3ca26309dfc9cca6fa38cb6da508f5255a4d50a",
+      "savedAs": "owned-camera-mobile-types-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-154ce4cf-f27e-49c9-816f-15993bd5e7c1/stdout.log",
+      "bytes": 136,
+      "sha256": "178488325bcd37f153a108b0248ad428f6f3e2216d80e263b07d5d4fc9e2cfda",
+      "savedAs": "owned-camera-mobile-types-stdout.log"
+    }
+  ]
+}

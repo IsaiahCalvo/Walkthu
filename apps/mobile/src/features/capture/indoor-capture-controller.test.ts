@@ -36,7 +36,7 @@ async function running(processor?: IndoorCaptureProcessor) {
 }
 async function runningOwned(processFrame: IndoorCaptureProcessor["processFrame"], admitFrame: (frame: NativeCaptureFrame) => string | null = () => "authored-current-full-model") {
   const reset = vi.fn(), dispose = vi.fn(async () => {}), admission = vi.fn(admitFrame), journal = vi.fn();
-  const acknowledgements = { acknowledgeFrame: vi.fn(async () => true), acknowledgeImu: vi.fn(async () => true) };
+  const acknowledgements = { acknowledgeFrame: vi.fn<(token: string) => Promise<boolean>>(async () => true), acknowledgeImu: vi.fn(async () => true) };
   const processor: IndoorCaptureProcessor = { processFrame, reset, cameraOwnership: { protocol: "walkthu-owned-latest-camera/v1", admitFrame: admission, dispose } };
   const controller = new IndoorCaptureController({ available: true, requestPermission: async () => ({ granted: true }), processor, frameScheduling: "owned-latest", onOwnedCameraFrame: journal });
   controller.setMounted(true); await controller.start(); const ticket = controller.snapshot().generation;
