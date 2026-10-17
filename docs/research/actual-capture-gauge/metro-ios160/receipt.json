@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "--max-old-space-size=768",
+    "node_modules/expo/bin/cli",
+    "export",
+    "--platform",
+    "ios",
+    "--no-bytecode",
+    "--max-workers",
+    "1",
+    "--output-dir",
+    "/tmp/walkthu-capture-gauge-export/ios"
+  ],
+  "elapsedSeconds": 64.91147922900018,
+  "exitCode": 0,
+  "sourceCount": 12427,
+  "dependencyEntryCount": 22861,
+  "sourceAndDependenciesHeld": true,
+  "combinedSampledPeakBytes": 543698944,
+  "limitBytes": 1073741824,
+  "maximumSampleGapSeconds": 0.5563458419999279,
+  "violation": null,
+  "ownedGroupId": 14736,
+  "remainingGroupPids": [],
+  "oomBefore": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "oomAfter": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "inputsSha256": "66bc235e50fddcf74e85e2f577f4d5b9fed762bed396e4647bb12fd4cb7af375",
+  "logSha256": "96067fe2fc8f6b0e5fe498c96ffddef4f9ea37e4bdd731d3274b07b18c7296db",
+  "artifacts": {
+    "ios/metadata.json": {
+      "bytes": 141,
+      "sha256": "c2a2ffcf1dae073815e32337fdac9458a98967ca3d26ca243716268bee7ac5fa"
+    },
+    "ios/_expo/static/js/ios/index-d0719823708d40fee976e735b620e734.js": {
+      "bytes": 1175352,
+      "sha256": "e5adac68e8b2957705b9b4d39acf7c53cdda9d46bf8d01176e66e932c6aac325"
+    }
+  },
+  "limits": "Actual offline iOS JavaScript Metro export only; no native launch, physical sensors or path accuracy. RSS sampled, not continuous. Protected package bytes held; generated cache confined to own TMPDIR/EXPO_HOME/cache."
+}

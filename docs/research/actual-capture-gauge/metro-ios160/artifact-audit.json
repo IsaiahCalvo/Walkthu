@@ -1,0 +1,24 @@
+{
+  "inputManifestSha256": "66bc235e50fddcf74e85e2f577f4d5b9fed762bed396e4647bb12fd4cb7af375",
+  "dependencyPathSetHeld": true,
+  "dependencyEntryCount": 22861,
+  "bundleSha256": "e5adac68e8b2957705b9b4d39acf7c53cdda9d46bf8d01176e66e932c6aac325",
+  "bundleBytes": 1175352,
+  "requiredBundleMarkers": {
+    "walkthu-app-live-camera-gauge/v1": true,
+    "phone-lab-provisional-120px-not-calibrated": true,
+    "worldFromCurrentCamera": true,
+    "building position unknown": true
+  },
+  "metadata": {
+    "version": 0,
+    "bundler": "metro",
+    "fileMetadata": {
+      "ios": {
+        "bundle": "_expo/static/js/ios/index-d0719823708d40fee976e735b620e734.js",
+        "assets": []
+      }
+    }
+  },
+  "qualification": "Post-export finite artifact/path-set audit only, no JavaScript/native execution."
+}

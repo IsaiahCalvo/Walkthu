@@ -1,0 +1,12 @@
+Bytecode makes the app startup faster, disabling bytecode is highly discouraged and should only be used for debugging purposes.
+Starting Metro Bundler
+
+iOS Bundled 37023ms index.js (677 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/index-d0719823708d40fee976e735b620e734.js (1.2MB)
+
+› Files (1):
+metadata.json (141B)
+
+Exported: /tmp/walkthu-capture-gauge-export/ios

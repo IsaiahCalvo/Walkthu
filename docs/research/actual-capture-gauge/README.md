@@ -71,3 +71,37 @@ recovery static import→real ORB vendor):77/77PASS, tool0/full Bash2.99s,
 supervisor2.913819819s, all86 source hashes held; combined sampled119,074,816B.
 The numerical controller/fixture inputs and test bodies are unchanged. This is a
 separate proof from the earlier77 result; neither implies native capture success.
+
+## Actual current-graph iOS Metro export
+
+Frozen sourcee3ca9ed9 (which includes root87bd5657) ACTUALLY exports successfully:
+tool0/full Bash65.14s, supervisor64.911479229s, iOS JavaScript/no bytecode,
+Expo57.0.30, one Metro worker, heap768MiB, offline and telemetry disabled.
+677 real modules were bundled, including the actual App lazy entry, gauge wrapper,
+consumer and current tracker/recovery/ORB import graph. The1,175,352-byte bundle
+SHA-256 is`e5adac68e8b2957705b9b4d39acf7c53cdda9d46bf8d01176e66e932c6aac325`;
+metadata lists zero assets. Post-export finite artifact audit confirms the actual
+consumer protocol, provisional model identity, camera transform and unknown-building
+position label are present. This is compilation evidence, not execution on a phone.
+
+All12,427 tracked source files and22,861 installed dependency entries were hashed
+before/after and held; a separate fresh path-set audit also confirms no protected
+dependency entries were added/removed. Dependencies were read through an own-checkout
+symlink to the existing protected Expo57 installation: no installs, copies or
+version changes. Generated cache, Expo-home and output remained under the own
+`/tmp/walkthu-capture-gauge-export/` path. No phone-site/QR/manifest/publisher output
+or inbox was replaced and no deployment was published.
+
+Combined sampled supervisor+owned process-group peak543,698,944B below1GiB,
+maximum sample gap.556345842s. Owned group14736 is absent at terminal; all three
+OOM counters remain zero. Timing includes source/dependency hashing; outer Bash
+identity was not recorded. Exact receipt/log/runner and post-export finite artifact
+audit are committed in`metro-ios160/`. The full5.3MiB public source/dependency hash
+inventory remains external at`/tmp/walkthu-capture-gauge-export/inputs.json`, SHA-256
+`66bc235e50fddcf74e85e2f577f4d5b9fed762bed396e4647bb12fd4cb7af375`;
+this is an inventory, not camera data. Raw compiled bundle/cache stay external.
+
+Root review and a combined-source release qualification remain required before
+publishing. Any later pipeline/profile changes need a new frontend declaration
+and current source checks/export. The existing stable camera160 default and QR
+remain unchanged; usable native physical tracking is still unqualified.
