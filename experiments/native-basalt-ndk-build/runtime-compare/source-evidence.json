@@ -1,0 +1,48 @@
+{
+  "protocol": "walkthu-cached-AGP-runtime-strip-source-evidence/v1",
+  "historical_actual_logged_x86_64_strip": {
+    "path": "/workspace/scratch/android-local-apk-delivery/builds/9f8875d7-9ee7-4098-9944-dc33572a3869/gradle.log",
+    "file_bytes": 2721673,
+    "file_sha256": "ebd0f412d34174b6d1950ad328eb14fa9c425b4afba54f402b9e8c2670ebbeef",
+    "line": 4381,
+    "text": "Starting process 'command '/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip''. Working directory: /workspace/scratch/indoor-native-apk/apps/mobile/android/app Command: /workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --strip-unneeded -o /workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib/x86_64/libc++_shared.so /workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/x86_64/libc++_shared.so"
+  },
+  "later_APK_build_reused_strip_task": {
+    "path": "/workspace/scratch/android-local-apk-delivery/builds/d9da1db1-c602-4459-a81d-73d6f50fe291/gradle.log",
+    "file_sha256": "d2e72384ea0a0aa5bbabd0388c7980771f8f84178214cc1505b2e2d5ad205e1b",
+    "line": 2897,
+    "text": "> Task :app:stripReleaseDebugSymbols UP-TO-DATE"
+  },
+  "cached_AGP_implementation": {
+    "path": "/workspace/scratch/android-local-apk-delivery/gradle-home/caches/modules-2/files-2.1/com.android.tools.build/gradle/8.10.1/58f26d6d590fa540c92288235d86530c23e5a69b/gradle-8.10.1.jar",
+    "jar_sha256": "a0fe22ce029c548335a75913f7ad517c827c567b8abb84047102034255ae1173",
+    "member": "com/android/build/gradle/internal/tasks/StripDebugSymbolsRunnable.class",
+    "member_sha256": "fad514fbe2a88a7c2b400f3e7476c690c60a88fef5ebabbe3ff1171bc13b71fd",
+    "static_decode": "javap -J-Xmx64m -c -p, source inspection only; no Gradle/strip/library execution",
+    "argument_construction_bytecode_offsets": [
+      293,
+      295,
+      301,
+      303,
+      309,
+      336
+    ],
+    "exact_arguments": [
+      "--strip-unneeded",
+      "-o",
+      "output-file",
+      "input-file"
+    ],
+    "version_note": "Cached8.10.1 implementation corroborates measured logged arguments; this does not independently attest the actual finalbuild loadedAGPversion."
+  },
+  "prospective_command": [
+    "EXACT_PINNED_NDK_LLVM_STRIP",
+    "--strip-unneeded",
+    "-o",
+    "FRESH_STRIPPED_COPY",
+    "FRESH_COPY_OF_PINNED_NDK_RUNTIME"
+  ],
+  "flag_selection": "One exact flag sequence chosen from historical logged command and SDK implementation, before comparison. No alternatives selected from target equality.",
+  "historical_size_difference_explanation_status": "not yet evaluated",
+  "comparison_executed": false
+}

@@ -1,0 +1,49 @@
+{
+  "protocol": "walkthu-runtime-strip-source-publication/v1",
+  "status": "source-only-unrun-awaiting-exact-small-lease",
+  "plan_sha256": "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a",
+  "launch_argv": [
+    "timeout",
+    "--kill-after=5s",
+    "40s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/run.py",
+    "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a"
+  ],
+  "flags_prospectively_from_actual_log": [
+    "--strip-unneeded",
+    "-o",
+    "output",
+    "input"
+  ],
+  "no_fit_flags": true,
+  "tool_investigation": "cached AGP bytecode disassembly only; no strip/readelf/library/kernel execution",
+  "files": {
+    "source-evidence.json": {
+      "bytes": 2871,
+      "sha256": "93c949a05fec841a992d37ad9dc401de5ebd0dfac379e2f02f01f64b80165843"
+    },
+    "README.md": {
+      "bytes": 3218,
+      "sha256": "b3558edc05ab1106f6e9204a2103931efa95c0d387b255d63c94cf299e478e42"
+    },
+    "compare.py": {
+      "bytes": 4285,
+      "sha256": "7b05d428a54fdd2b15fcd434ce88fdc79e9bcafe23b276f2dfb20b6a3a6be514"
+    },
+    "plan.json": {
+      "bytes": 7834,
+      "sha256": "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a"
+    },
+    "run.py": {
+      "bytes": 12083,
+      "sha256": "b2606b27acd7e15111dbc158d9869f2ccb82516b7ea881988e1262fb5bac9e20"
+    },
+    "supervisor-source-port.json": {
+      "bytes": 12117,
+      "sha256": "9446e0bb7e15bbda8a20274fe438814363011bdedf57af6a3f76ddeabaa59b9b"
+    }
+  },
+  "comparison_executed": false
+}
