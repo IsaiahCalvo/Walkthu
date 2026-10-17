@@ -1,0 +1,16 @@
+{
+  "actual_plan_sha256": "9aa3eb0908018bbd4aaa226bc2419d280707fae43bced5fb321ed6edd117c985",
+  "controls_plan_sha256": "2df446221b7de8af6afc542cbdc1dc89d54d148ad876fb320afce88561c1c368",
+  "findings_preserved": [
+    "work loop accepted exit+EOF before observing work deadline",
+    "publisher accepted communicate return before observing publication deadline"
+  ],
+  "prepared_controls": 24,
+  "previous_plan_sha256": "424215d7396ff3398fd22d90a8a62492fe467c8eab0873cc282dae9131a25889",
+  "previous_source_unchanged": true,
+  "raw_inputs_read": false,
+  "real_replay_executed": false,
+  "resolution": "Real monotonic post-return checks record and reject equality/lateness before pass; both phase observations required",
+  "review_kind": "source/AST only; controls unrun",
+  "schema": "walkthu-magnetic-support-observed-phase-source-review-v4"
+}
