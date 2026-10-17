@@ -1,0 +1,9 @@
+test_actual_style_definition_and_call (walkthu_bundle_marker_controls.BundleMarkers.test_actual_style_definition_and_call) ... ok
+test_bundler_numeric_rename (walkthu_bundle_marker_controls.BundleMarkers.test_bundler_numeric_rename) ... ok
+test_missing_helper_marker_fails (walkthu_bundle_marker_controls.BundleMarkers.test_missing_helper_marker_fails) ... ok
+test_unused_helper_definition_is_insufficient (walkthu_bundle_marker_controls.BundleMarkers.test_unused_helper_definition_is_insufficient) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

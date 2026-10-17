@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-owned-worker-bundle-marker-controls/v1",
+  "status": "passed-authored-markers-only",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "source_pre_post_sha256": {
+    "experiments/native-realtime-budget/owned-worker-packet/verify-materialized.py": "eac35ba0460778251b453606d001ae7ca624a47d743a0ec33c73a508a1241a7d",
+    "experiments/native-realtime-budget/owned-worker-packet/test_verify_materialized.py": "d1f7f96c81add7dd33cf6d38a7d4f0199ec353ab6299c14165dfb510ee543452"
+  },
+  "wall_s_lower_bound": 0.012646760995266959,
+  "child_count": 0,
+  "native_or_module_or_browser_executed": false,
+  "actual_asset_inclusion_tested": false,
+  "cpu": [
+    1
+  ],
+  "runtime_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+}
