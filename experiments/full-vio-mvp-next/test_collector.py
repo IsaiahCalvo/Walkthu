@@ -20,7 +20,10 @@ def marker(**changes):
 class Controls(unittest.TestCase):
  def test_actual_retained_direct_failure_preserved_without_inventing_entry_or_level1(self):
   r=observe(actual('direct_v2'),'direct_v2',0);self.assertEqual(r['status'],'failed-marker-observed');self.assertEqual(r['failureStage'],'fixed-extracted-ELF-load');self.assertEqual(r['failureClass'],'IllegalStateException');self.assertEqual(r['completedCalls']['value'],0)
-  self.assertIsNone(r['nativeEntryCount']);self.assertFalse(r['Level1Proof']);self.assertFalse(r['nativeRuntimeQualified']);self.assertIsNone(r['destroyed'])
+  self.assertIsNone(r['nativeEntryCount']);self.assertFalse(r['Level1Proof']);self.assertFalse(r['nativeRuntimeQualified']);self.assertFalse(r['destroyed']);self.assertFalse(r['liveHandleAtFailure'])
+ def test_absent_lifecycle_fields_remain_unknown(self):
+  t=marker();t='\n'.join(line for line in t.splitlines()if not any(line.startswith('INSTRUMENTATION_RESULT: '+k+'=')for k in ['destroyed','live_handle_at_failure']))+'\n'
+  r=observe(t,'direct_v2',0);self.assertEqual(r['status'],'failed-marker-observed');self.assertIsNone(r['destroyed']);self.assertIsNone(r['liveHandleAtFailure'])
  def test_actual_retained_abi1_failure_keeps_connect_scope(self):
   r=observe(actual('abi1'),'abi1',0);self.assertEqual(r['status'],'failed-marker-observed');self.assertEqual(r['failureStage'],'connect-production-client');self.assertEqual(r['completedCalls'],{'counter':'calls','value':0});self.assertFalse(r['ServiceQualified'])
  def test_duplicate_field_is_unknown(self):
