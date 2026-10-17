@@ -1,0 +1,16 @@
+✔ normalizes exactly held independent owner labels (4.354839ms)
+✔ rejects foreign owner in each joined field (2.07865ms)
+✔ pixel/ID/state/clock numeric differences survive owner normalization (5.698615ms)
+✔ processing normalization preserves source header values and requires both held identities (1.621984ms)
+✔ source timestamp/pixels/K differences are not normalized away (1.399953ms)
+✔ counts are fixed305 and future prefix101 (0.691744ms)
+✔ producer differs from preserved first201 by exact fixed counts only (0.505079ms)
+✔ driver explicitly consumes all cases, actual class, deferred pool and diagnostic wrapper without geometry (0.609232ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.300957

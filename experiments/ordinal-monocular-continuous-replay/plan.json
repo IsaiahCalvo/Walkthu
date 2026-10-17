@@ -1234,6 +1234,12 @@
       "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
     },
     {
+      "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/authored8-proof.json",
+      "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/authored8-proof.json",
+      "bytes": 1591,
+      "sha256": "9cad4328342e67e812b85cc4f1e29c4d441739ecd0e6d43eede6e84d4989b1a1"
+    },
+    {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/comparison.mjs",
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/comparison.mjs",
       "bytes": 1059,
@@ -1248,8 +1254,14 @@
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/freeze.py",
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/freeze.py",
-      "bytes": 4477,
-      "sha256": "50595d8b0be0da320bc18f89061e72ee4fc0cb6dc4b70772c185798f3fcc4419"
+      "bytes": 4538,
+      "sha256": "997f1ac31017c0ee2be0da8c1617b2cc2620f97292d53b3a5378be349c34ad65"
+    },
+    {
+      "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/observe.py",
+      "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/observe.py",
+      "bytes": 2327,
+      "sha256": "08bf5d8784fd4d92469360fa8c27d5c8a2e7bb2c38920c2e735cee1bdcfffe15"
     },
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/producer.py",
@@ -1262,6 +1274,18 @@
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/run.py",
       "bytes": 7404,
       "sha256": "02e14787fb2721ee034c84c195d3a2bbd862bd3f6a3387f0fef6bd6a3e720f95"
+    },
+    {
+      "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/source-controls-plan.json",
+      "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/source-controls-plan.json",
+      "bytes": 1860,
+      "sha256": "c771d27c8e34e1dd520d4d0658199185c695c4307c0a9069ca4a8d09dd13d209"
+    },
+    {
+      "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/source-controls.py",
+      "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/source-controls.py",
+      "bytes": 6275,
+      "sha256": "7270f7f4b5b8fb2e97a9d978d4d020eedfe2fb18ef7c33eb1b4e1c62640ddfe7"
     },
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/source-controls.test.mjs",
