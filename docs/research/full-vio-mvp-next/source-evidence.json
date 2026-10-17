@@ -99,5 +99,6 @@
       "bytes": 21819,
       "sha256": "8dcd31f1973257a809832f40b7e6b748cb47e7cfea65e029879f641ece8b9793"
     }
-  }
+  },
+  "all_source_bodies_equal_declared_Git_ref": true
 }
