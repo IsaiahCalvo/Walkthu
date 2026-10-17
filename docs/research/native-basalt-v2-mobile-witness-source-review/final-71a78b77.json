@@ -1,0 +1,59 @@
+{
+  "schema": "walkthu-native-v2-mobile-witness-source-review/v1",
+  "status": "SOURCE-ACK-71a78b77-with-stated-limits",
+  "source_worktree": "/tmp/walkthu-native-basalt-async",
+  "reviewed_chain": [
+    "6bb1d73c",
+    "69539915",
+    "ff619076",
+    "2b2f23cc",
+    "71a78b77"
+  ],
+  "observed_UTC": "2026-10-17T04:57:14.013540+00:00",
+  "source_pins": {
+    "proof.ts": "669965f03d6bf26912dbaf1cf4259e740c4c7a68fbf5e3f352fd337fc91dae68",
+    "proof-derivation.json": "438fe273be3b240dbc3c285a77ffb6ea54b20aa1d102b9722eb96b4b62288733",
+    "gray.ts": "ed315487cbc20b1e80d0f463ae03c44db8ecdc1277602f6269d6372046515a24",
+    "binding.ts": "926cac59dcda1c7772be0e636b9146ac42f172fcc78af52ca892402aee839165",
+    "context.ts": "53a99f61961d4b3e51790db38d8548d4f7bc7503b36abd9d94a014df9d3e2ff2",
+    "session.ts": "5a06aa687e75b09994ed2f5b11f70fd84d1a14251e400d2025762d4f46cf03f7",
+    "provider.ts": "eb61d31a0f7f34a0386d7849a62d7b57f71fc5a20406d227a56676e1ac6c6ee4",
+    "provider-derivation.json": "db799fad1623da6e3c4a2f14172c0f255043715aa1a159d0ea901f6a91a3a721",
+    "quality.ts": "7501be740fdb447719cc6b8ee6f5b42aa45f3ed892e804fe38a0bbee5abbce14",
+    "capture.ts": "99111597f6874bc52549670de96e02eafcd9ef602c076ddf9fe31aa3dea10510",
+    "protocol.ts": "5a2f451f66045acfe112e2e8e19d400045efb88c1832dd1fbfa2fe35cbdd6f24",
+    "optional.ts": "5f6e768882f3563d09e7c64df2025682da91579cde781000fb819ad2191bd5d8",
+    "build.ts": "f956080ba7b2398624307d8caee04c554a58963cd9f1139d57076280e1ac5542",
+    "viewer-source.ts": "8d1352f07e6f6897b0d54031fe3082355c977e8074623da1b7c61957c4a2a807",
+    "viewer-contract.ts": "052db7505498b80c4a7bd368d6ea4b535534aebeee06daac737652154ea77693",
+    "useNativeWitnessV2Source.tsx": "0ef222a0dbb115ff452bbaca5e42664346b67fd6e46e406eedb0d61acb600489",
+    "witness.test.ts": "c97696a2e250f88ce201c751d052fe13fdfe9e75ef97daad24f069284eeed36d"
+  },
+  "found_and_resolved": [
+    {
+      "id": "shadowed-text-validator",
+      "resolution": "Local body text renamed; nine exact source reversal edits restore original proof96af4ccfde205d272402416dd83328ce02c55c1ba14df2d0e152a2dfa89af562 from current669965f03d6bf26912dbaf1cf4259e740c4c7a68fbf5e3f352fd337fc91dae68."
+    },
+    {
+      "id": "current-observer-registration-join",
+      "resolution": "authenticateV2Current checks actual observer and all continuity engine/source generations, registered owner/clock/model, current target/sequence/consumption and explicit null physical authority before both session and strict-provider admission; foreign observer/engine authored negatives exist but not run by reviewer."
+    }
+  ],
+  "reviewed_invariants": [
+    "Relative imports and unknown-based portable decoder; no Node Buffer/TextEncoder/native-crypto fallback in reviewed production leaves",
+    "Private synchronous owned source copy, canonical binary base64 decode, binary packed-row gray SHA before await; immutable submitted string derived from same private source bytes; no byte array escapes bindV2Frame",
+    "Current source metadata/profile plus independently decoded calibration resolution and current model-byte/declaration context bindings",
+    "Actual completed RN owner lease/process epoch/request sequence/reply hash before CABI decoding, exact original submit witness digest through pump; feature ID0 preserved",
+    "Actual consumed watermark must be strictly later/current, on the owned prepared grid and within source lookahead; independent full registered continuity/current observer join before lineage",
+    "Unchanged rolling provider and genuine independent prebackend geometry AND; sticky loss/cancellation with no automatic physical reentry; no keys reconstructed from backend diagnostics",
+    "Separate actual CABI2 artifact/facade/module admission, exact available inspection fields including runtimeproof; null packaged registry",
+    "Eligible software candidate has actual capture callback and separately versioned receipt-only viewer event; physical up/fullrank/accuracy/floor/walkingheading remain unknown"
+  ],
+  "limitations": [
+    "Source review only; no JS tests/typecheck/Metro/Android/native estimator/data execution by reviewer",
+    "Current captured source continues to fail/withdraw on initial model preparation error before native creation; this safe failure behavior is not evidence of waiting-model recovery. Sent to owner as nonblocking lifecycle note.",
+    "Transport viewer decoder preserves owned-source declaration; it is not statistical/physical or Android runtime qualification",
+    "CABI2 JNI/Service Android runtime proofs remain absent; actual NDK static ELF alone does not populate packaged registry"
+  ],
+  "no_remaining_concrete_source_blocker_in_requested_scope": true
+}
