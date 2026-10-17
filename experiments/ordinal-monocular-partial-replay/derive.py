@@ -10,8 +10,8 @@ TRACKER_WRAPPER='''  accept(frame) {
       minimumIndividualTracks: VISUAL_FEATURE_CONFIG.minTracks,
       canonicalCohortMinimumRatio: VISUAL_FEATURE_CONFIG.minTrackRatio,
       futurePoolTarget: this.futurePoolTarget,
-      canonicalState: result.state === 'partial' ? 'unknown' : result.state,
-      canonicalReason: result.state === 'partial' ? 'insufficient-consistent-tracks' : result.reason });
+      canonicalGateStateForCurrentCohort: result.state === 'partial' ? 'unknown' : result.state,
+      canonicalGateReasonForCurrentCohort: result.state === 'partial' ? 'insufficient-consistent-tracks' : result.reason });
     this.lastReplenishment = { added: 0, retained: result.tracks.length, deferredUntilFutureFlow: true };
     if ((result.state === 'tracked' || result.state === 'partial') && this.futurePoolTarget === 60 && this.previous.points.length < 60) {
       const retained = this.previous.points;
@@ -42,8 +42,8 @@ POLICY_CHECK='''    const policy = record(result.policy, 6);
         policy.minimumIndividualTracks !== VISUAL_FEATURE_CONFIG.minTracks ||
         policy.canonicalCohortMinimumRatio !== VISUAL_FEATURE_CONFIG.minTrackRatio ||
         ![null, 60].includes(policy.futurePoolTarget) ||
-        policy.canonicalState !== (result.state === 'partial' ? 'unknown' : result.state) ||
-        policy.canonicalReason !== (result.state === 'partial' ? 'insufficient-consistent-tracks' : result.reason))
+        policy.canonicalGateStateForCurrentCohort !== (result.state === 'partial' ? 'unknown' : result.state) ||
+        policy.canonicalGateReasonForCurrentCohort !== (result.state === 'partial' ? 'insufficient-consistent-tracks' : result.reason))
       return fail('invalid-individual-policy');
     output.policy = owned(policy);
 '''
@@ -73,7 +73,7 @@ def apply(source,rules):
  return source
 def make():
  canonical=(F/'tracker.js').read_text();continuous=(F/'continuous-tracker.js').read_text();helper=continuous[continuous.index('function replenish('):continuous.index('\n\n/** Opt in')]
- tracker=apply(canonical,TRACKER_RULES)+'\n'+POLICY+'\n'+helper+'\n'
+ tracker=apply(canonical,TRACKER_RULES)+'\n'+POLICY+'\nconst c = VISUAL_FEATURE_CONFIG;\n'+helper+'\n'
  adapter=apply((F/'feature-observations.js').read_text(),ADAPTER_RULES)
  return tracker,adapter
 if __name__=='__main__':

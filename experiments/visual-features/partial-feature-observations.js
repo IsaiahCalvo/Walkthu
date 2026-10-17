@@ -132,8 +132,8 @@ export class PartialFeatureObservationAdapter {
         policy.minimumIndividualTracks !== VISUAL_FEATURE_CONFIG.minTracks ||
         policy.canonicalCohortMinimumRatio !== VISUAL_FEATURE_CONFIG.minTrackRatio ||
         ![null, 60].includes(policy.futurePoolTarget) ||
-        policy.canonicalState !== (result.state === 'partial' ? 'unknown' : result.state) ||
-        policy.canonicalReason !== (result.state === 'partial' ? 'insufficient-consistent-tracks' : result.reason))
+        policy.canonicalGateStateForCurrentCohort !== (result.state === 'partial' ? 'unknown' : result.state) ||
+        policy.canonicalGateReasonForCurrentCohort !== (result.state === 'partial' ? 'insufficient-consistent-tracks' : result.reason))
       return fail('invalid-individual-policy');
     output.policy = owned(policy);
     output.inputReadAttempt = result.readAttempt; output.inputState = result.state; output.inputReason = result.reason;

@@ -22,20 +22,20 @@
     {
       "path": "/tmp/indoor-partial-policy/experiments/visual-features/partial-tracker.js",
       "realpath": "/tmp/indoor-partial-policy/experiments/visual-features/partial-tracker.js",
-      "bytes": 12651,
-      "sha256": "28f0fb2a0d1f2c8be444b4e0d04e2905aa5bd9d05bf6cd94f060829807d639a9"
+      "bytes": 12724,
+      "sha256": "dd1a84550ddf020b9aaf6daece0c9f42ad353b4a977e48266c79457335b75beb"
     },
     {
       "path": "/tmp/indoor-partial-policy/experiments/visual-features/partial-feature-observations.js",
       "realpath": "/tmp/indoor-partial-policy/experiments/visual-features/partial-feature-observations.js",
-      "bytes": 14551,
-      "sha256": "7712fcdc42c9d714484baadee2dd9e88e11f90ec800756bb961c95d151f201b5"
+      "bytes": 14591,
+      "sha256": "56aa4cdd414c0132bfadc8ef3f1ba8d7cb81682d2ce4a4154350db8d3447d8a2"
     },
     {
       "path": "/tmp/indoor-partial-policy/experiments/visual-features/partial-tracker.test.js",
       "realpath": "/tmp/indoor-partial-policy/experiments/visual-features/partial-tracker.test.js",
-      "bytes": 9864,
-      "sha256": "7b2bd0b0591f64596340cc371eba03c6fc0fd4b0ab9c257eacc843697899263c"
+      "bytes": 10472,
+      "sha256": "c66964aeb9a5eafd34a00995fc33090e661b9440a262f039eea9478c18c8f324"
     },
     {
       "path": "/tmp/indoor-partial-policy/experiments/visual-features/package.json",
@@ -52,8 +52,8 @@
     {
       "path": "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/derive.py",
       "realpath": "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/derive.py",
-      "bytes": 6049,
-      "sha256": "6fe2da75da6c34ed54dc2b10ef2eee7c8117896470a8471d11e56dfda951babc"
+      "bytes": 6163,
+      "sha256": "425a36acf0022de85270afb30064a627525fae260b1834c4eced6370be5f0c56"
     },
     {
       "path": "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/controls.py",
@@ -72,6 +72,30 @@
       "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
       "bytes": 30894944,
       "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo/contract.mjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
     }
   ],
   "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
