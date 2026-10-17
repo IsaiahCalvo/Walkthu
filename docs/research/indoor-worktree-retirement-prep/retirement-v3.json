@@ -1,0 +1,519 @@
+{
+  "schema": "walkthu-ordinary-source-worktree-retirement-v3",
+  "status": "completed",
+  "started_utc": "2026-10-17T02:00:51Z",
+  "proposal_sha256": "6493a5ef91a4db47a3641a237a95f61ae1f0f7dd657a5ca12f50c11201bf08d0",
+  "root_head": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "authorization": "Root explicitly authorized exactly five selected normal retirements; all five lanes cleared current/planned pins. Incremental, basalt-wasm and camera-metadata-priors explicitly held. UID0 infrastructure unknown accepted explicitly.",
+  "spaces_before": {
+    "/workspace": 384643072,
+    "/tmp": 617783296
+  },
+  "entries": [
+    {
+      "path": "/workspace/scratch/indoor-online-calibration",
+      "branch": "refs/heads/research/online-calibration-source",
+      "head": "6497a6450e0742cb59211b0fc9a8b571942a10b5",
+      "started_utc": "2026-10-17T02:00:51Z",
+      "spaces_before": {
+        "/workspace": 384638976,
+        "/tmp": 617783296
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T02:00:53Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1807,
+        "known_inbound_aliases": [],
+        "source_alias_metadata": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-online-calibration"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T02:00:54Z",
+      "spaces_after": {
+        "/workspace": 414060544,
+        "/tmp": 617721856
+      },
+      "retained_branch_head": "6497a6450e0742cb59211b0fc9a8b571942a10b5",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 29421568,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    },
+    {
+      "path": "/workspace/scratch/ios-free-xr-hosts",
+      "branch": "refs/heads/research/ios-free-xr-hosts",
+      "head": "ff6a6f94c9ae95d42c1c3693e2aaaa6ca74ecada",
+      "started_utc": "2026-10-17T02:00:54Z",
+      "spaces_before": {
+        "/workspace": 414056448,
+        "/tmp": 617644032
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T02:00:55Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1807,
+        "known_inbound_aliases": [],
+        "source_alias_metadata": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/ios-free-xr-hosts"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T02:00:56Z",
+      "spaces_after": {
+        "/workspace": 449212416,
+        "/tmp": 617578496
+      },
+      "retained_branch_head": "ff6a6f94c9ae95d42c1c3693e2aaaa6ca74ecada",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 35155968,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-vio-capture-contract",
+      "branch": "refs/heads/research/go-vio-capture-contract",
+      "head": "05f77001491f003b13fa5d9fdbd3ed0ad4f231f0",
+      "started_utc": "2026-10-17T02:00:56Z",
+      "spaces_before": {
+        "/workspace": 449212416,
+        "/tmp": 617578496
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T02:00:56Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1807,
+        "known_inbound_aliases": [],
+        "source_alias_metadata": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-go-vio-capture-contract"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T02:00:58Z",
+      "spaces_after": {
+        "/workspace": 480329728,
+        "/tmp": 617549824
+      },
+      "retained_branch_head": "05f77001491f003b13fa5d9fdbd3ed0ad4f231f0",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 31117312,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-vio-runtime",
+      "branch": "refs/heads/research/go-vio-runtime",
+      "head": "9395ea9b751301317d051df3b85b73d766a4626d",
+      "started_utc": "2026-10-17T02:00:58Z",
+      "spaces_before": {
+        "/workspace": 480329728,
+        "/tmp": 617549824
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T02:00:58Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1807,
+        "known_inbound_aliases": [],
+        "source_alias_metadata": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-go-vio-runtime"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T02:00:59Z",
+      "spaces_after": {
+        "/workspace": 507731968,
+        "/tmp": 617549824
+      },
+      "retained_branch_head": "9395ea9b751301317d051df3b85b73d766a4626d",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 27402240,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-reactor-host",
+      "branch": "refs/heads/research/basalt-vio-reactor-host",
+      "head": "fe1731f0e06eb560189da371ceb11004a9781f4c",
+      "started_utc": "2026-10-17T02:00:59Z",
+      "spaces_before": {
+        "/workspace": 507731968,
+        "/tmp": 617549824
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T02:01:00Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1807,
+        "known_inbound_aliases": [],
+        "source_alias_metadata": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-basalt-vio-reactor-host"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T02:01:00Z",
+      "spaces_after": {
+        "/workspace": 539217920,
+        "/tmp": 617533440
+      },
+      "retained_branch_head": "fe1731f0e06eb560189da371ceb11004a9781f4c",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 31485952,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    }
+  ],
+  "limits": [
+    "No force/prune/cache deletion/raw relocation; normal git worktree remove only.",
+    "Known alias and readable process checks are bounded; unreadable infrastructure references remain UNKNOWN.",
+    "External source/cache symlink targets retained; tracked historical artifacts remain in Git and root-equivalent history.",
+    "Observed free-space delta includes unrelated concurrent filesystem activity; no unattributed reclaim claim."
+  ],
+  "held_before": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-incremental",
+      "head": "416b4b4b96646fb194feb0a1a279f50398a6bbf5",
+      "branch": "refs/heads/research/basalt-vio-incremental"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-wasm",
+      "head": "2947d8d205396716307e5d9e1d00f7af10c7775b",
+      "branch": "refs/heads/feature/basalt-wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors",
+      "head": "9d82e4cd72b9e105a9a866d09654283895a1a156",
+      "branch": "refs/heads/research/camera-metadata-priors"
+    }
+  ],
+  "held_after": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-incremental",
+      "present": true,
+      "head": "416b4b4b96646fb194feb0a1a279f50398a6bbf5",
+      "ref": "416b4b4b96646fb194feb0a1a279f50398a6bbf5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-wasm",
+      "present": true,
+      "head": "2947d8d205396716307e5d9e1d00f7af10c7775b",
+      "ref": "2947d8d205396716307e5d9e1d00f7af10c7775b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors",
+      "present": true,
+      "head": "9d82e4cd72b9e105a9a866d09654283895a1a156",
+      "ref": "9d82e4cd72b9e105a9a866d09654283895a1a156"
+    }
+  ],
+  "ended_utc": "2026-10-17T02:01:00Z",
+  "elapsed_s": 8.681297159026144,
+  "spaces_after": {
+    "/workspace": 539217920,
+    "/tmp": 617533440
+  },
+  "observed_overlay_delta_bytes": 154574848
+}
