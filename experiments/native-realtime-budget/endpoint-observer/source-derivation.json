@@ -1,0 +1,26 @@
+{
+  "schema": "endpoint-observer-source-derivation/v1",
+  "upstreamAffinity": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/multicore/affinity.py",
+    "sha256": "bf3a3c9add79428b29ef0fbdceea118f8cc1c91e154d7ec94d51d708fa69d744"
+  },
+  "supervisorByteIdenticalTo": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/multicore/supervise.py",
+    "sha256": "23dd812ed42e0e09b7f7ef9868332687b5d58b6ca8840140723b8b42dc2efb13"
+  },
+  "unchanged": [
+    "actualruntime0591 and9bodymanifest1a75",
+    "all3cases/sourceclock/model/quality/timing/ownership/cleanupgates",
+    "resourceforecast/15GiB/OOM/.5s/tmp512/overlay128/caps",
+    "fullendpoint/offender/unknown/reuseguards via exactimportedupstream",
+    "directNodeinitialowner/executable/inheritedmaskcheck"
+  ],
+  "changed": [
+    "healthy running .5s affinity hook checks only actualcgroup cpuset/quota and supervisorOSmask",
+    "no healthy running globalPIDindex/taskstat/exeread/fileappend",
+    "childtaskaffinity between endpoints explicitlyUNOBSERVED",
+    "failure gathers and appends supervisoridentity/mask/detail before propagating"
+  ],
+  "actualCostEvidence": "845a2ea4/516.578667ms max fullsample; per-operation cost not measured",
+  "sourceCountEvidence": "13fullsamples globalproc indexing;605taskobservations each taskstat+getaffinity+exeread+append openclose; no per-stage operation split"
+}

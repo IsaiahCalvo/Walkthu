@@ -1,0 +1,39 @@
+{
+  "schema": "endpoint-observer-unrun-source-freeze/v1",
+  "files": [
+    {
+      "path": "experiments/native-realtime-budget/endpoint-observer/README.md",
+      "bytes": 1409,
+      "sha256": "91d202fee4017376174e1045cff0a76b7395da557804b3b9a39bc458afd748e0"
+    },
+    {
+      "path": "experiments/native-realtime-budget/endpoint-observer/affinity.py",
+      "bytes": 3015,
+      "sha256": "b0278dce09cd66547a9bfe89020de24a983a94aa62934225961c8969522d8c6a"
+    },
+    {
+      "path": "experiments/native-realtime-budget/endpoint-observer/freeze.py",
+      "bytes": 2801,
+      "sha256": "c8bfb7fb6b73ed697e54b2366017fc6d2b8ed2f37e88899477d5ef6c93db823f"
+    },
+    {
+      "path": "experiments/native-realtime-budget/endpoint-observer/source-derivation.json",
+      "bytes": 1474,
+      "sha256": "d480d7c6dacd1e8dacb00701f23a8918979e1e7f51b7d5dd13491723db517c90"
+    },
+    {
+      "path": "experiments/native-realtime-budget/endpoint-observer/supervise.py",
+      "bytes": 4435,
+      "sha256": "23dd812ed42e0e09b7f7ef9868332687b5d58b6ca8840140723b8b42dc2efb13"
+    },
+    {
+      "path": "experiments/native-realtime-budget/endpoint-observer/test_affinity.py",
+      "bytes": 4785,
+      "sha256": "7be298a82a2cc2f335e4be7934b864bdf77c02dcc96b2e740c8c037b84b21042"
+    }
+  ],
+  "tests": "9authoredUNRUN",
+  "runtime": "UNRUN",
+  "actualPriorProof": "845a2ea4",
+  "executionHeldDuringRootFullGate": true
+}

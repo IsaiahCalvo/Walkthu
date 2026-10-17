@@ -1,0 +1,33 @@
+{
+  "schema": "endpoint-observer-unrun-source-publication/v1",
+  "sourceOnly": true,
+  "controls": "unrun-admission-refused",
+  "runtime": "held-unrun",
+  "files": [
+    {
+      "path": "docs/research/native-realtime-multicore/endpoint-observer-source/admission-refused.json",
+      "bytes": 769,
+      "sha256": "20cba65b0b4c20a08487b6808aa9a86d5c5f23fdb0911eda8905693c0f38ea6c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/endpoint-observer-source/findings.md",
+      "bytes": 1845,
+      "sha256": "4860ebefb827eadd9d3b81d673e2fbe08a954ff12d4e44ebee7a023345843296"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/endpoint-observer-source/method.json",
+      "bytes": 1568,
+      "sha256": "be98cec277ce0569593930f3017534bffc283aa8b16aee199396a2a0fc848018"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/endpoint-observer-source/source-freeze.json",
+      "bytes": 1411,
+      "sha256": "8b0c845f4c6cf0cfb7807f2d45966343fa101525394cd8704211d60d6293e396"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/endpoint-observer-source/unrun-controls-plan.json",
+      "bytes": 83753,
+      "sha256": "5590c290f6c02c10a5e3989e1a171f6973009b0a6fee14c46167a5873c7ddff6"
+    }
+  ]
+}

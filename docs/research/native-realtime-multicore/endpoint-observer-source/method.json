@@ -1,0 +1,45 @@
+{
+  "schema": "endpoint-observation-source-cost-review/v1",
+  "priorActualCommit": "845a2ea4",
+  "actualObservedMaximumFullSampleMs": 516.578666982241,
+  "actualCounts": {
+    "fullSamples": 13,
+    "persistedTaskObservations": 605,
+    "sampleTaskObservations": 604,
+    "directRunnerObservation": 1
+  },
+  "sourceDerivedOldOperationCounts": {
+    "globalProcStatIndexBuilds": 13,
+    "perTaskStatReads": 605,
+    "OSAffinityCalls": 605,
+    "ExecutableReadlinkCalls": 605,
+    "ObservationFileOpenWriteCloseCalls": 605
+  },
+  "unmeasured": [
+    "globalPIDcount at each scan",
+    "individual syscall and serialization duration",
+    "whether maximumsample overlapped each failure window",
+    "causal effect on source callback or Worker latency"
+  ],
+  "proposedHealthyRunningOperationsPerTick": {
+    "actualCgroupFileReads": 2,
+    "supervisorOSAffinityCalls": 1,
+    "globalProcScans": 0,
+    "taskIdentityReads": 0,
+    "executableReads": 0,
+    "healthyObservationFileAppends": 0
+  },
+  "unchangedFullObservations": [
+    "preflight",
+    "directrunnercreation owner/executable/inheritance",
+    "beforeownedcleanup",
+    "afterownedcleanup",
+    "fatalidentity/maskdetailsbeforepropagating"
+  ],
+  "scopeLimit": "childtaskaffinitiesbetweenendpointsareUNOBSERVED; no continuous per-taskmaskclaim",
+  "runtimeAndAssetsAndCasesAndCaps": "unchanged0591/1a75/3fixedcases/ALLsource+model+quality+timinggates",
+  "newPureControls": 9,
+  "newControlExecution": "unrun-resource-admission-refused",
+  "actualRuntimeExecution": "held-unexecuted",
+  "sourceOnly": true
+}

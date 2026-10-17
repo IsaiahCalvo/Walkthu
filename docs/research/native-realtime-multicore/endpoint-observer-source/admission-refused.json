@@ -1,0 +1,23 @@
+{
+  "utc": "2026-10-17T01:51:45.956208+00:00",
+  "baseline": 11415695360,
+  "own512": 536870912,
+  "rootFullReserve3_5GiB": 3758096384,
+  "minor512": 536870912,
+  "forecast": 16247533568,
+  "limit": 16106127360,
+  "tmp": 629641216,
+  "overlay": 389017600,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "status": "resource-admission-refused-no-tests-launched",
+  "plannedOutput": "/tmp/walkthu-native-realtime-budget-external/endpoint-controls-0357957e-ffb4-4e54-84ea-2235c5aff39f",
+  "outputExists": false,
+  "planSha256": "5590c290f6c02c10a5e3989e1a171f6973009b0a6fee14c46167a5873c7ddff6",
+  "why": "forecast16247533568 exceeds15GiB16106127360 with rootfull3.5GiB+own512+minor512",
+  "newControlCount": 9,
+  "runtime": "held-unexecuted"
+}
