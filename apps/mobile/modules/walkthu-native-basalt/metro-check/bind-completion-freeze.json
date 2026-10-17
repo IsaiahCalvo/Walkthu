@@ -1,0 +1,58 @@
+{
+  "base_plan_path": "/workspace/scratch/native-basalt-current-app-closure-external/plans/051c66e5ef632aefffe3d5eb881816484541ace3c817cfbcdd4cee1c3d1fd237/auxiliary-phases-plan.json",
+  "base_plan_sha256": "051c66e5ef632aefffe3d5eb881816484541ace3c817cfbcdd4cee1c3d1fd237",
+  "commands": [
+    {
+      "abort_on_failure": true,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts"
+      ],
+      "cap_s": 60,
+      "label": "actual-CABI2-auxiliary-controls8"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+        "{OUT}"
+      ],
+      "cap_s": 120,
+      "label": "actual-ROOT-scoped-production-lint"
+    }
+  ],
+  "counts": {
+    "actual_production_android_metro_bundle": 0,
+    "android_runtime_executions": 0,
+    "current_module_es2022_scopes": 0,
+    "full_current_mobile_type_scopes": 0,
+    "historical_no_processor_controls_not_reexecuted": 2,
+    "new_auxiliary_controls": 8,
+    "new_metro_phase_controls": 0,
+    "new_no_processor_camera_controls": 0,
+    "reused_actual_cleanup_controls": 3,
+    "reused_actual_source_controls": 51,
+    "reused_actual_startup_controls": 3,
+    "reused_actual_supervisor_cases": 3,
+    "scoped_production_lint_files": 55
+  },
+  "delta_bytes": 15291,
+  "delta_path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/bind-completion-delta.json",
+  "delta_sha256": "5f237ebc8b78f838c026f89d55b20a827955bc1cb96b449f6e1aa13070e388db",
+  "full_plan_bytes": 12181292,
+  "full_plan_path": "/workspace/scratch/native-basalt-current-app-closure-external/plans/15c51ebd714f8462c6d337d799837535531e02faba48ec8e2b51e970d4788358/bind-completion-plan.json",
+  "full_plan_sha256": "15c51ebd714f8462c6d337d799837535531e02faba48ec8e2b51e970d4788358",
+  "input_bytes": 483511710,
+  "inputs": 35339,
+  "owned_rss_bytes": 1342177280,
+  "physical_estimate_bytes": 1610612736,
+  "proposed_minor_reserve_bytes": 536870912,
+  "schema": "native-basalt-bind-completion-freeze/v1",
+  "whole_cap_s": 300,
+  "work_cap_s": 270
+}

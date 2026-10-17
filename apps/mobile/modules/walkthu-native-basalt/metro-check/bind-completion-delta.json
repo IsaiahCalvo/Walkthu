@@ -1,0 +1,396 @@
+{
+  "base_plan_sha256": "051c66e5ef632aefffe3d5eb881816484541ace3c817cfbcdd4cee1c3d1fd237",
+  "new_plan_sha256": "15c51ebd714f8462c6d337d799837535531e02faba48ec8e2b51e970d4788358",
+  "operations": [
+    {
+      "old": [
+        {
+          "abort_on_failure": true,
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=256",
+            "--test",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/phase-journal.test.cjs"
+          ],
+          "cap_s": 30,
+          "label": "metro-host-phase-controls5"
+        },
+        {
+          "abort_on_failure": true,
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts"
+          ],
+          "cap_s": 60,
+          "label": "actual-CABI2-auxiliary-controls8"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-current-module-es2022"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=1024",
+            "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+            "--noEmit",
+            "--project",
+            "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+          ],
+          "cap_s": 300,
+          "label": "actual-ROOT-full-mobile-types"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+            "{OUT}"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-scoped-production-lint"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=512",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "{OUT}"
+          ],
+          "cap_s": 240,
+          "label": "actual-ROOT-android-selector-metro"
+        }
+      ],
+      "op": "replace",
+      "path": [
+        "commands"
+      ],
+      "value": [
+        {
+          "abort_on_failure": true,
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+            "run",
+            "--config",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts"
+          ],
+          "cap_s": 60,
+          "label": "actual-CABI2-auxiliary-controls8"
+        },
+        {
+          "argv": [
+            "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+            "--max-old-space-size=384",
+            "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+            "{OUT}"
+          ],
+          "cap_s": 120,
+          "label": "actual-ROOT-scoped-production-lint"
+        }
+      ]
+    },
+    {
+      "old": "Effect-owned auxiliary delivery with genuine current controller scope; no pose/floor authority. Research host-monotonic Metro phase observations only. Production resolver/maxWorkers1/240s and algorithm/model/source20/2677 unchanged.",
+      "op": "replace",
+      "path": [
+        "configuration_delta"
+      ],
+      "value": "Only the two-line guarded sourceScope call through existing bind helper. Eight relevant auxiliary controls and actual55-file lint; no Metro/type/source51 repeat. Exact earlier type/Metro passes remain separately scoped to their original source; complete app gate remains to be run."
+    },
+    {
+      "old": 1,
+      "op": "replace",
+      "path": [
+        "counts",
+        "actual_production_android_metro_bundle"
+      ],
+      "value": 0
+    },
+    {
+      "old": 1,
+      "op": "replace",
+      "path": [
+        "counts",
+        "current_module_es2022_scopes"
+      ],
+      "value": 0
+    },
+    {
+      "old": 1,
+      "op": "replace",
+      "path": [
+        "counts",
+        "full_current_mobile_type_scopes"
+      ],
+      "value": 0
+    },
+    {
+      "old": 5,
+      "op": "replace",
+      "path": [
+        "counts",
+        "new_metro_phase_controls"
+      ],
+      "value": 0
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-bind-completion.py"
+      ],
+      "value": {
+        "bytes": 4469,
+        "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/freeze-bind-completion.py",
+        "sha256": "79b92b021c25c80769c4b3490e6adfd96068950bdf2c0fc66b59a72538468298"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/metro-phases.json"
+      ],
+      "value": {
+        "bytes": 3173,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/metro-phases.json",
+        "sha256": "cd31c1fc9581d02a8eca10a74f5338c4da585fe9eae5f56c6a377c27aef1270c"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/metro-summary.json"
+      ],
+      "value": {
+        "bytes": 11526,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/metro-summary.json",
+        "sha256": "a6cccb3de0d23a57382b8c9c1f8e42f279e9f81a2e06d129198613aa2c0549d1"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/post-write-observation.json"
+      ],
+      "value": {
+        "bytes": 509,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/post-write-observation.json",
+        "sha256": "4140897b0d4e92f5048e12e36605fe6fafe4994f25c55f803e6b77282b053012"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/receipt.json"
+      ],
+      "value": {
+        "bytes": 6042,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/receipt.json",
+        "sha256": "7e96325baf4ba560b3d52894bb0fea0f4095f261a84a4d31e7b2d3a7779f4d5c"
+      }
+    },
+    {
+      "op": "add",
+      "path": [
+        "inputs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/scoped-lint-summary.json"
+      ],
+      "value": {
+        "bytes": 326,
+        "realpath": "/workspace/scratch/native-basalt-current-app-closure-external/ce09b7e0-3407-42a5-bf07-f8378e5bb63c/scoped-lint-summary.json",
+        "sha256": "537ffcab8a979ae62b0230aea72f3ea6906f4c6c75d2b4dd7199bca64ce2a660"
+      }
+    },
+    {
+      "old": 6490,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "bytes"
+      ],
+      "value": 6446
+    },
+    {
+      "old": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "sha256"
+      ],
+      "value": "982c1573e1bd135807a47a7977974a1c9e3ce56e3402327f33f1ead3dbac5991"
+    },
+    {
+      "old": 6490,
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "bytes"
+      ],
+      "value": 6446
+    },
+    {
+      "old": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a",
+      "op": "replace",
+      "path": [
+        "inputs",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+        "sha256"
+      ],
+      "value": "982c1573e1bd135807a47a7977974a1c9e3ce56e3402327f33f1ead3dbac5991"
+    },
+    {
+      "old": "native-basalt-auxiliary-phases-current-app-receipt/v1",
+      "op": "replace",
+      "path": [
+        "receipt_schema"
+      ],
+      "value": "native-basalt-guarded-bind-completion-receipt/v1"
+    },
+    {
+      "old": "native-basalt-auxiliary-phases-current-app-plan/v1",
+      "op": "replace",
+      "path": [
+        "schema"
+      ],
+      "value": "native-basalt-guarded-bind-completion-plan/v1"
+    },
+    {
+      "old": [
+        {
+          "after": {
+            "bytes": 6057,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "sha256": "d7c6cb79eb93ee3387e9d0f06bfbcde2336a8c2167b089ff547a03d4c794d539"
+          },
+          "before": {
+            "bytes": 5556,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+            "sha256": "cc04a9576b8b979ba127dadbb31d989462710288aa6ac7b9e5bbfb73a4731be5"
+          },
+          "path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs"
+        },
+        {
+          "after": {
+            "bytes": 6490,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a"
+          },
+          "before": {
+            "bytes": 5190,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "a64a69b3c7e4ec0f9b98135f99f891e0670f90ad39c9f0f578a8af576e782496"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx"
+        },
+        {
+          "after": {
+            "bytes": 10461,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+            "sha256": "52137cb96800be88cda285d11d4fbc0981c1a6fc368f8693203cc267aa2944df"
+          },
+          "before": {
+            "bytes": 5305,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx",
+            "sha256": "aa1532eb3d132d9586eea6425c24887c77dce1795009534dda1f61bbc6762fd2"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx"
+        },
+        {
+          "after": {
+            "bytes": 16421,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+            "sha256": "5a7b50415e66ac291c056225d206d9edd79e71c23f18cdccdde40b028c1d18ea"
+          },
+          "before": {
+            "bytes": 15762,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+            "sha256": "98e605b497dff6f5032ec874adec0f62a0d969a5d825a6b547569de1f79dd823"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts"
+        },
+        {
+          "after": {
+            "bytes": 5939,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+            "sha256": "98384cb0e9d246a9a47c1f721918e15f39925a58f55016ba8dfcfc22996b8427"
+          },
+          "before": {
+            "bytes": 5913,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+            "sha256": "38fcadfb3367f2ad0c927bf0966083534788749830ae6e145309f161ce5af3c8"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx"
+        }
+      ],
+      "op": "replace",
+      "path": [
+        "source_fix_delta"
+      ],
+      "value": [
+        {
+          "after": {
+            "bytes": 6446,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "982c1573e1bd135807a47a7977974a1c9e3ce56e3402327f33f1ead3dbac5991"
+          },
+          "before": {
+            "bytes": 6490,
+            "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a"
+          },
+          "path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx"
+        },
+        {
+          "after": {
+            "bytes": 6446,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "982c1573e1bd135807a47a7977974a1c9e3ce56e3402327f33f1ead3dbac5991"
+          },
+          "before": {
+            "bytes": 6490,
+            "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+            "sha256": "33ec4b2201d3d39fbe74ddfb55de69a7feae94084e21cf81bb0f25591a0e6a0a"
+          },
+          "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx"
+        }
+      ]
+    },
+    {
+      "old": 1000,
+      "op": "replace",
+      "path": [
+        "whole_cap_s"
+      ],
+      "value": 300
+    },
+    {
+      "old": 970,
+      "op": "replace",
+      "path": [
+        "work_cap_s"
+      ],
+      "value": 270
+    }
+  ],
+  "schema": "native-basalt-closure-plan-exact-json-delta/v1"
+}
