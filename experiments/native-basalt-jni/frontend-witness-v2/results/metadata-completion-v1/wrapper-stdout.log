@@ -1,0 +1,1 @@
+{"status": "passed-saved-inner55-and-metadata-only-original-wholeFAILED", "receipt_sha256": "6a39b8db8729ffa1aebc5a388d5e693dce3ef9b4da60ecdc156ce3335b1d304c", "post_publication_s_lower_bound": 17.84341265799594, "cumulative_lower_bound": 227.80341360898456, "original_whole_result": "FAILED", "control_or_compiler_reruns": 0, "outer_actual_exit_and_reaping_required": true}

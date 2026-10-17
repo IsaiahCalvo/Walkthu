@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-noncircular-publication/v1",
+  "self_excluded": true,
+  "leaves": {
+    "actual-header-closure.json": {
+      "bytes": 520175,
+      "sha256": "3ef6d4c446d75652f62040f7ad7eca13e6eda974a54e32c12a96b28caf4e7aea"
+    },
+    "outer-receipt.json": {
+      "bytes": 1551,
+      "sha256": "8360171c53cf8a89a79a7da40ab49a6e50abd06e433b137ddf8ae2362e236f59"
+    },
+    "outer-resource-samples.jsonl": {
+      "bytes": 8542,
+      "sha256": "2d654f084c97d265f2c809584dc198a3b25f3628f5c87ede245de34681549663"
+    },
+    "stage-receipt.json": {
+      "bytes": 11897,
+      "sha256": "6a39b8db8729ffa1aebc5a388d5e693dce3ef9b4da60ecdc156ce3335b1d304c"
+    },
+    "summary.json": {
+      "bytes": 3317,
+      "sha256": "1cbf5dc81fa8a6f2c66648aedd2cd5f3dc0a187eab370abaa441302d0acd8b0e"
+    },
+    "wrapper-stdout.log": {
+      "bytes": 375,
+      "sha256": "7fec6f7be631ca91eb44ed92e14181742377761f5621ad6a1c17e84837f3cac3"
+    }
+  }
+}

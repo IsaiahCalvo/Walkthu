@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "e618e511dd33a7ebd3f6e029e086fd10044166d9586fae70e3ac0a4d64e25a93",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
+    "--plan-sha256",
+    "822f82860e50df27b266ecae2f7fd363cac17168f5466845af65622f55658212",
+    "--output",
+    "/tmp/walkthu-frontend-witness-v2-metadata-v1/stage"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 908054528,
+  "pid": 430330,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 20.049262528977124,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11189669888,
+    "peak_memory_current_bytes": 14147903488,
+    "minimum_disk_free_bytes": 562515968,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 63619072,
+      "shmem": 8903593984,
+      "kernel": 1923063808,
+      "memory_current": 13871230976,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 562532352,
+      "conservative_bytes": 10890276864,
+      "stage": "running",
+      "monotonic_s": 181298.208268354,
+      "ordinal": 34
+    }
+  },
+  "remaining_groups": []
+}

@@ -1,0 +1,479 @@
+{
+  "schema": "walkthu-native-v2-saved-metadata-completion/v1",
+  "status": "passed-saved-inner55-and-metadata-only-original-wholeFAILED",
+  "prior_actual_failed_wall_s": 209.96,
+  "original180_result": "FAILED",
+  "original_outer_zombie_not_hidden": true,
+  "estimator_executed": false,
+  "Android_executed": false,
+  "new_controls_or_compiler_jobs": 0,
+  "native_qualified": false,
+  "memory": [
+    {
+      "at_s": 0.030618304997915402,
+      "conservative_bytes": 11180847104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": null
+    },
+    {
+      "at_s": 0.03662831400288269,
+      "conservative_bytes": 11181936640,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.006010009004967287
+    },
+    {
+      "at_s": 0.5370215669972822,
+      "conservative_bytes": 11184812032,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5003932529943995
+    },
+    {
+      "at_s": 1.037221429985948,
+      "conservative_bytes": 11185258496,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5001998629886657
+    },
+    {
+      "at_s": 1.5375266229966655,
+      "conservative_bytes": 11187384320,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5003051930107176
+    },
+    {
+      "at_s": 2.040102453000145,
+      "conservative_bytes": 11188908032,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025758300034795
+    },
+    {
+      "at_s": 2.5453725020051934,
+      "conservative_bytes": 11189358592,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052700490050483
+    },
+    {
+      "at_s": 3.0453760199889075,
+      "conservative_bytes": 11190353920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000035179837141
+    },
+    {
+      "at_s": 3.551651401008712,
+      "conservative_bytes": 11197779968,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5062753810198046
+    },
+    {
+      "at_s": 4.0548631270066835,
+      "conservative_bytes": 10913423360,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5032117259979714
+    },
+    {
+      "at_s": 4.560373466985766,
+      "conservative_bytes": 10913820672,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055103399790823
+    },
+    {
+      "at_s": 5.065067461982835,
+      "conservative_bytes": 10914000896,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5046939949970692
+    },
+    {
+      "at_s": 5.566535116988234,
+      "conservative_bytes": 10915815424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5014676550053991
+    },
+    {
+      "at_s": 6.066943640005775,
+      "conservative_bytes": 10918326272,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5004085230175406
+    },
+    {
+      "at_s": 6.567391699005384,
+      "conservative_bytes": 10934956032,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5004480589996092
+    },
+    {
+      "at_s": 7.068342960992595,
+      "conservative_bytes": 10944524288,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5009512619872112
+    },
+    {
+      "at_s": 7.647387651988538,
+      "conservative_bytes": 10948358144,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5790446909959428
+    },
+    {
+      "at_s": 8.241605076007545,
+      "conservative_bytes": 10919075840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.594217424019007
+    },
+    {
+      "at_s": 8.741611033008667,
+      "conservative_bytes": 10919362560,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000059570011217
+    },
+    {
+      "at_s": 9.297370744985528,
+      "conservative_bytes": 10955558912,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5557597119768616
+    },
+    {
+      "at_s": 9.877406379004242,
+      "conservative_bytes": 10981998592,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5800356340187136
+    },
+    {
+      "at_s": 10.377473358006682,
+      "conservative_bytes": 10939105280,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000669790024403
+    },
+    {
+      "at_s": 10.877628001006087,
+      "conservative_bytes": 10950373376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.500154642999405
+    },
+    {
+      "at_s": 11.377818766981363,
+      "conservative_bytes": 10923343872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.500190765975276
+    },
+    {
+      "at_s": 11.88169015099993,
+      "conservative_bytes": 10923343872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5038713840185665
+    },
+    {
+      "at_s": 12.990395180007908,
+      "conservative_bytes": 10923405312,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.1087050290079787
+    },
+    {
+      "at_s": 13.491147741995519,
+      "conservative_bytes": 10923405312,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5007525619876105
+    },
+    {
+      "at_s": 14.10431139098364,
+      "conservative_bytes": 10927128576,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6131636489881203
+    },
+    {
+      "at_s": 14.615997212007642,
+      "conservative_bytes": 10927140864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5116858210240025
+    },
+    {
+      "at_s": 15.118150082009379,
+      "conservative_bytes": 10927140864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502152870001737
+    },
+    {
+      "at_s": 15.620222122990526,
+      "conservative_bytes": 10927136768,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5020720409811474
+    },
+    {
+      "at_s": 16.258073551987763,
+      "conservative_bytes": 10927140864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6378514289972372
+    },
+    {
+      "at_s": 16.758868109987816,
+      "conservative_bytes": 10927140864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5007945580000523
+    },
+    {
+      "at_s": 17.267629601003136,
+      "conservative_bytes": 10927140864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5087614910153206
+    },
+    {
+      "at_s": 17.76895442698151,
+      "conservative_bytes": 10927144960,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5013248259783722
+    },
+    {
+      "at_s": 17.839199423004175,
+      "conservative_bytes": 10927144960,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.07024499602266587
+    }
+  ],
+  "elapsed_s_lower_bound": 17.84001072400133,
+  "cumulative_elapsed_s_lower_bound": 227.80001072400134,
+  "actual_CPU_affinity": [
+    3
+  ],
+  "source_and_output_pre_guard": true,
+  "old_group_pre_observation": {
+    "old12_job_groups": [
+      {
+        "PGID": 426940,
+        "absent": true
+      },
+      {
+        "PGID": 426941,
+        "absent": true
+      },
+      {
+        "PGID": 426965,
+        "absent": true
+      },
+      {
+        "PGID": 427058,
+        "absent": true
+      },
+      {
+        "PGID": 427059,
+        "absent": true
+      },
+      {
+        "PGID": 427062,
+        "absent": true
+      },
+      {
+        "PGID": 427075,
+        "absent": true
+      },
+      {
+        "PGID": 427082,
+        "absent": true
+      },
+      {
+        "PGID": 427091,
+        "absent": true
+      },
+      {
+        "PGID": 427095,
+        "absent": true
+      },
+      {
+        "PGID": 427108,
+        "absent": true
+      },
+      {
+        "PGID": 427120,
+        "absent": true
+      }
+    ],
+    "old_outer_group_members": [
+      {
+        "PID": 426916,
+        "state": "Z",
+        "PPID": 1,
+        "PGID": 426915,
+        "start_ticks": 18075869
+      }
+    ],
+    "old_outer_group_absent": false,
+    "known_zombie_only_accepted_as_prior_failed_residue": true,
+    "no_signalling": true
+  },
+  "actual_control_counts": {
+    "CPP_pass": 25,
+    "TS": {
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "actual_compiled_objects": [
+    {
+      "name": "x86_64-jni.o",
+      "bytes": 157352,
+      "sha256": "cda8200f0e1e43031cebf3f6542c9a0918966c8d02c36558e2132d042d83062e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.o",
+      "ELF_type": "REL",
+      "machine": 62,
+      "loaded": false
+    },
+    {
+      "name": "x86_64-witness.o",
+      "bytes": 2062240,
+      "sha256": "0e8298d938a94f03f1adedce8f809b549c0123a44d1a8ff255204ae81344c811",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.o",
+      "ELF_type": "REL",
+      "machine": 62,
+      "loaded": false
+    },
+    {
+      "name": "arm64-jni.o",
+      "bytes": 169416,
+      "sha256": "3ad41fd95ef76efeb6480e4c349ffdb4046557adc3cb6d4ddf7cc534731ac486",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.o",
+      "ELF_type": "REL",
+      "machine": 183,
+      "loaded": false
+    },
+    {
+      "name": "arm64-witness.o",
+      "bytes": 2103136,
+      "sha256": "817e4f908955bcd77c33a3a090e820f4f10e4004818f4be5e8d5f5b584e6085f",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.o",
+      "ELF_type": "REL",
+      "machine": 183,
+      "loaded": false
+    }
+  ],
+  "actual_dependency_files": [
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.d",
+      "sha256": "b61095b0db80496532ebc4460d02ba1204e61f8fdf9885985965c23f07c64c45",
+      "header_count": 892
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.d",
+      "sha256": "a7ac3ea7290a928360e665900eb8f0b2d549789382aeadf62998dd94937b4207",
+      "header_count": 992
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-controls.d",
+      "sha256": "d23cb06cf48b97f62d6b3e6c4c183eef2d4fe5421b2bf833bbdf352d84d40be8",
+      "header_count": 408
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.d",
+      "sha256": "eddceb031896e3e63cb4bea668afffd426d9ff938b13732c022657f0a5d0d54c",
+      "header_count": 891
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.d",
+      "sha256": "bf73817701ff25f0d06716b46c14cc9145cc775e99c14c06cd08be7e9981ebb7",
+      "header_count": 991
+    }
+  ],
+  "actual_header_count": 1361,
+  "old_inner12_exit0": true,
+  "own_RSS_coverage": "UNKNOWN;512MiB is forecast only",
+  "original_postguard_scope": "new observation after original timeout, not a retroactive original terminal",
+  "actual_header_closure_sha256": "3ef6d4c446d75652f62040f7ad7eca13e6eda974a54e32c12a96b28caf4e7aea",
+  "source_and_output_post_guard": true,
+  "old_group_post_observation": {
+    "old12_job_groups": [
+      {
+        "PGID": 426940,
+        "absent": true
+      },
+      {
+        "PGID": 426941,
+        "absent": true
+      },
+      {
+        "PGID": 426965,
+        "absent": true
+      },
+      {
+        "PGID": 427058,
+        "absent": true
+      },
+      {
+        "PGID": 427059,
+        "absent": true
+      },
+      {
+        "PGID": 427062,
+        "absent": true
+      },
+      {
+        "PGID": 427075,
+        "absent": true
+      },
+      {
+        "PGID": 427082,
+        "absent": true
+      },
+      {
+        "PGID": 427091,
+        "absent": true
+      },
+      {
+        "PGID": 427095,
+        "absent": true
+      },
+      {
+        "PGID": 427108,
+        "absent": true
+      },
+      {
+        "PGID": 427120,
+        "absent": true
+      }
+    ],
+    "old_outer_group_members": [
+      {
+        "PID": 426916,
+        "state": "Z",
+        "PPID": 1,
+        "PGID": 426915,
+        "start_ticks": 18075869
+      }
+    ],
+    "old_outer_group_absent": false,
+    "known_zombie_only_accepted_as_prior_failed_residue": true,
+    "no_signalling": true
+  }
+}
