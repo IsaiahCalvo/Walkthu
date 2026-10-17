@@ -1,0 +1,104 @@
+{
+  "budgets_s": {
+    "cleanup": 20,
+    "publication": 15,
+    "tail": 5,
+    "work": 260
+  },
+  "expected_plan_sha256": "714730991d95692b115693ff0e85a2e539256a53171160f30be47f04d7fc1cf1",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "700dad0ec1e8a746088040faa915e55dd270ec45737815f87315d075f9cdb0c8",
+  "inner_receipt_verified": false,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": "RuntimeError: inner actual command failed",
+  "job_exit": 1,
+  "job_passed": false,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 1,
+      "completion_observed_s_from_start": 1.5367933469824493,
+      "deadline_s_from_start": 260.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 3.0581258719903417,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 10890809344,
+      "forecast": 13843599360,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 1342177280,
+      "output_free": null,
+      "own_stage_forecast_bytes": 1610612736,
+      "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+      "source_free": 1119543296,
+      "tmp_free": 555261952
+    },
+    {
+      "anon_shmem_kernel": 10891042816,
+      "forecast": 13843832832,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 1342177280,
+      "output_free": null,
+      "own_stage_forecast_bytes": 1610612736,
+      "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+      "source_free": 1119543296,
+      "tmp_free": 555261952
+    },
+    {
+      "anon_shmem_kernel": 10899513344,
+      "forecast": 13852303360,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 1342177280,
+      "output_free": 1119264768,
+      "own_stage_forecast_bytes": 1610612736,
+      "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+      "source_free": 1119264768,
+      "tmp_free": 555261952
+    },
+    {
+      "anon_shmem_kernel": 10899623936,
+      "forecast": 13852413952,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 1342177280,
+      "output_free": 1119522816,
+      "own_stage_forecast_bytes": 1610612736,
+      "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+      "source_free": 1119522816,
+      "tmp_free": 555261952
+    },
+    {
+      "anon_shmem_kernel": 10901745664,
+      "forecast": 13854535680,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 1342177280,
+      "output_free": 1119522816,
+      "own_stage_forecast_bytes": 1610612736,
+      "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+      "source_free": 1119522816,
+      "tmp_free": 555261952
+    },
+    {
+      "anon_shmem_kernel": 10892161024,
+      "forecast": 13844951040,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 1342177280,
+      "output_free": 1119522816,
+      "own_stage_forecast_bytes": 1610612736,
+      "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+      "source_free": 1119522816,
+      "tmp_free": 555261952
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

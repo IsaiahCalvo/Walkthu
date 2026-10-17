@@ -1,0 +1,16 @@
+{
+  "schema": "walkthu-GNU-v2-fixed601-runtime-worker/v1",
+  "status": "failed",
+  "child_exit": 1,
+  "source_unchanged": false,
+  "actual_consumer_exit": null,
+  "actual_consumer_pid": null,
+  "frames": 0,
+  "GTRead": false,
+  "policyExecuted": false,
+  "sourcePacedTimingQualified": false,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "error_type": "ValueError",
+  "error": "sealed-case-file-pin"
+}

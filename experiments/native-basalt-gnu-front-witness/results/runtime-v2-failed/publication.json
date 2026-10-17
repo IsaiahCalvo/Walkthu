@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-GNU-v2-failed-runtime-safe-publication/v1",
+  "leaves": {
+    "inner-stdout.txt": {
+      "bytes": 208,
+      "sha256": "700dad0ec1e8a746088040faa915e55dd270ec45737815f87315d075f9cdb0c8"
+    },
+    "owner-receipt.json": {
+      "bytes": 3556,
+      "sha256": "46518b5325761128005f3d83f5aa83ba9eae1114fab8bcfb8395038a31396c4a"
+    },
+    "worker.json": {
+      "bytes": 414,
+      "sha256": "3ae6212e4152491901b122f7b3d64d298051eaab0e366bf68c92e531a61c4ac2"
+    },
+    "tool-terminal.json": {
+      "bytes": 916,
+      "sha256": "d48512e3b5fda905840be88ef985e54082e14bf0f418ab68915e4117e532337e"
+    }
+  },
+  "raw_inputs_or_protocol_included": false
+}

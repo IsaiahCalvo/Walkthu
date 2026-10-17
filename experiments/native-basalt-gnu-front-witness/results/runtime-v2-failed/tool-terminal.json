@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-GNU-v2-runtime-tool-observation/v1",
+  "actual_tool_exit": 1,
+  "tool_session": 50813,
+  "actual_bash_wall_s": 5.22,
+  "bash_user_s": 2.56,
+  "bash_sys_s": 2.52,
+  "outer_status": "failed",
+  "actual_inner_exit": 1,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "postpublication_wall_s_lower_bound": 5.161757563997526,
+  "whole_cap_s": 300,
+  "plan_sha256": "714730991d95692b115693ff0e85a2e539256a53171160f30be47f04d7fc1cf1",
+  "worker_failure": "sealed-case-file-pin",
+  "actual_consumer_pid": null,
+  "actual_consumer_exit": null,
+  "actual_estimator_executed": false,
+  "actual_input_cause": {
+    "unchanged_derivation_document_bytes": 881319,
+    "prospective_worker_and_canonical_consumer_cap_bytes": 65536
+  },
+  "no_retry": true,
+  "GT_read": false
+}
