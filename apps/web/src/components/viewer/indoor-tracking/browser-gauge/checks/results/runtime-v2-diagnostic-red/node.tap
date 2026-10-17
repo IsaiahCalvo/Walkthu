@@ -1,0 +1,111 @@
+✔ isolated kernel source graph is exact inverse with only truthful browser provenance changes (11.022796ms)
+✔ browser source cannot use Go protocol, Expo receipt or a mismatched independently held model (6.912078ms)
+✖ real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets (32.171991ms)
+✖ three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses (12.210234ms)
+✔ original source read ordinals and exact skipped counts survive dropped worker deliveries (4.065434ms)
+✖ an annotation on another page cannot silently reuse an old current ticket or register a different page (7.975735ms)
+✖ unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here (15.100696ms)
+✔ foreign feature stream, frame grid, raw buffer and owner are rejected before new authority (4.948234ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 438.573378
+
+✖ failing tests:
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:51:1
+✖ real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets (32.171991ms)
+  AssertionError [ERR_ASSERTION]: {"reason":"feature-identity-or-coordinate-conflict","phase":"failed"}
+  + actual - expected
+  
+  + 'failed'
+  - 'provisional-seed'
+  
+      at primed (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:36:204)
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'provisional-seed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:59:1
+✖ three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses (12.210234ms)
+  AssertionError [ERR_ASSERTION]: {"reason":"feature-identity-or-coordinate-conflict","phase":"failed"}
+  + actual - expected
+  
+  + 'failed'
+  - 'provisional-seed'
+  
+      at primed (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:36:204)
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:60:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'provisional-seed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:73:1
+✖ an annotation on another page cannot silently reuse an old current ticket or register a different page (7.975735ms)
+  AssertionError [ERR_ASSERTION]: {"reason":"feature-identity-or-coordinate-conflict","phase":"failed"}
+  + actual - expected
+  
+  + 'failed'
+  - 'provisional-seed'
+  
+      at primed (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:36:204)
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'provisional-seed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:78:1
+✖ unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here (15.100696ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'failed' !== 'lost'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:82:128)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'lost',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

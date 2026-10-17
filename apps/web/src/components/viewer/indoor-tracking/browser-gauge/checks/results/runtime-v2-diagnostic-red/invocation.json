@@ -1,0 +1,8 @@
+{
+  "command": "time -p timeout -k 2s 58s env PYTHONDONTWRITEBYTECODE=1 BROWSER_GAUGE_EVIDENCE_DIR=/tmp/browser-gauge-runtime-controls-v2-diagnostic python -B /tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/runtime-check.py",
+  "toolSession": 44427,
+  "terminalChunk": "91ba5d",
+  "toolExit": 1,
+  "bashRealSeconds": 1.05,
+  "diagnosis": "New provisional-seed invariant exposes exact feature-identity-or-coordinate-conflict. Authored projected points left the declared320x240 image. Source owner correctly failed closed. Real source/math unchanged. Fix authored scene spacing and assert its image bounds before runtime."
+}

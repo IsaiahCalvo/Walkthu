@@ -33,7 +33,7 @@ function frame(n,coordinates=[]){
  return {frame:f,observations};
 }
 const page=(x,y)=>({documentId:'doc',assetId:'revision-1',pageIndex:0,width:1000,height:1000,xPct:x,yPct:y});
-function primed(){const f=fixture();f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));f.send('frame',frame(2,points(R,[.7,.04,.03])));return f;}
+function primed(){const f=fixture();f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));const seed=f.send('frame',frame(2,points(R,[.7,.04,.03])));assert.equal(seed.tracking?.phase,'provisional-seed',JSON.stringify({reason:seed.reason,phase:seed.tracking?.phase}));return f;}
 
 test('isolated kernel source graph is exact inverse with only truthful browser provenance changes',()=>{
  const manifest=JSON.parse(readFileSync(new URL('./kernel/sources.json',import.meta.url)));
