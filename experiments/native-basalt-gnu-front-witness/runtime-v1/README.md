@@ -9,7 +9,9 @@ Prospective bounds:300s whole =260work+20 cleanup+15 publication+5 final-tail re
 After root lease only:
 
 ```sh
-time -p python -B experiments/native-basalt-gnu-front-witness/runtime-v1/run.py --execute --plan experiments/native-basalt-gnu-front-witness/runtime-v1/plan.json --sha256 PLAN_SHA --other-growth-bytes ROOT_JOINT_RESERVE --reserve-basis 'ROOT_EXPLICIT_BASIS'
+time -p python -B experiments/native-basalt-gnu-front-witness/runtime-v1/run.py --execute --plan experiments/native-basalt-gnu-front-witness/runtime-v1/plan-v2.json --sha256 PLAN_SHA --other-growth-bytes ROOT_JOINT_RESERVE --reserve-basis 'ROOT_EXPLICIT_BASIS'
 ```
 
 The worker records actual process PID/exit, input manifest digest, protocol and diagnostic hashes, all1205 actual ABI actions/1207 records, source and input postguards. Native model copies use an owned0700 parent. Raw bytes/poses never enter Git. A subsequent independent owned consumer must seal all601 raw proofs and actual native retirement before the root's post-seal accuracy adapter may read GT. No strict-world revival, application promotion, physical accuracy or walking-heading claim is made.
+
+The prospective consumer phase now records launch/return observations and conservatively rejects a zero exit first observed at or after220s. Plan.json/b4b remains historical unexecuted; corrected plan-v2 uses fresh external runtime-v2. The observation helper has two authored late-zero/boundary controls, unrun until leased.

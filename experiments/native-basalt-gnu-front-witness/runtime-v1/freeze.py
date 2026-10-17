@@ -3,7 +3,7 @@
 import ast,hashlib,json,sys
 from pathlib import Path
 H=Path(__file__).resolve().parent;BASE=H.parent
-OUT=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v1')
+OUT=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v2')
 BUILD=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2')
 def pin(path):
  p=Path(path);d=hashlib.sha256();n=0
@@ -11,7 +11,7 @@ def pin(path):
   for b in iter(lambda:f.read(1024**2),b''):d.update(b);n+=len(b)
  return {'path':str(p.absolute()),'bytes':n,'sha256':d.hexdigest(),'realpath':str(p.resolve())}
 def main():
- dest=H/'plan.json'
+ dest=H/'plan-v2.json'
  if dest.exists():raise ValueError('immutable-plan-version')
  source=json.loads((BASE/'source-plan-v5.json').read_bytes());build=json.loads((BUILD/'build-evidence.json').read_bytes());pins={}
  def add(path,v):
@@ -25,7 +25,7 @@ def main():
   elif isinstance(v,list):
    for x in v:collect(x)
  collect(source);collect(build)
- for p in [H/'run.py',H/'freeze.py',H/'README.md',BASE/'source-plan-v5.json',BASE/'execution-plan-v3.json',BASE/'results/attempt-v2/tool-observations.json',BUILD/'build-evidence.json',BUILD/'owner/receipt.json',BUILD/'worker.json',Path(sys.executable),Path('/workspace/scratch/rgbd-odometry-venv/bin/python'),Path('/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py')]:add(str(p.absolute()),pin(p))
+ for p in [H/'run.py',H/'freeze.py',H/'test_observation.py',H/'README.md',BASE/'source-plan-v5.json',BASE/'execution-plan-v3.json',BASE/'results/attempt-v2/tool-observations.json',BUILD/'build-evidence.json',BUILD/'owner/receipt.json',BUILD/'worker.json',Path(sys.executable),Path('/workspace/scratch/rgbd-odometry-venv/bin/python'),Path('/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py')]:add(str(p.absolute()),pin(p))
  for p in H.glob('*.py'):ast.parse(p.read_text(),filename=str(p))
  elf={**build['ELF'],'path':build['ELF']['realpath']};add(elf['path'],elf)
  case={**{k:source['public_case'][k]for k in ['path','bytes','sha256']},'realpath':str(Path(source['public_case']['path']).resolve())}

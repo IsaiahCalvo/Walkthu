@@ -13,6 +13,10 @@ OWNER=Path('/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambigu
 OWNER_SHA='32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8'
 M=1024**2
 
+def observed_completion(start,observed,cap):
+ if not 0<=observed-start<cap:raise ValueError('consumer-completion-observed-at-or-after-deadline')
+ return observed-start
+
 def identity(path):
  p=Path(path);d=hashlib.sha256();count=0
  with p.open('rb')as f:
@@ -67,10 +71,15 @@ def worker(a,p):
   argv=[p['elf']['path'],p['case']['path'],p['case']['sha256'],str(private)]
   r['consumer_argv']=argv;r['consumer_execution']='invocation-pending';save()
   with(out/'protocol.jsonl').open('xb')as protocol,(out/'diagnostics.txt').open('xb')as log:
+   launched=time.monotonic();r.update(consumer_launch_monotonic_s=launched,consumer_wait_returned=False);save()
    child=subprocess.Popen(argv,stdout=protocol,stderr=log,cwd=out,env=dict(os.environ));r.update(actual_consumer_pid=child.pid,consumer_execution='actual-process-started');save()
-   try:code=child.wait(timeout=p['consumer_cap_s'])
+   try:
+    code=child.wait(timeout=p['consumer_cap_s']);r['consumer_wait_returned']=True
    finally:
-    if child.poll()is not None:r['actual_consumer_exit']=child.returncode;save()
+    observed=time.monotonic();r.update(consumer_wait_observed_monotonic_s=observed,consumer_observed_wall_s=observed-launched,consumer_completion_within_declared_phase=(r['consumer_wait_returned']and observed-launched<p['consumer_cap_s']))
+    if child.poll()is not None:r['actual_consumer_exit']=child.returncode
+    save()
+   observed_completion(launched,observed,p['consumer_cap_s'])
    os.fsync(protocol.fileno());os.fsync(log.fileno())
   if code!=0:raise ValueError('actual-native-consumer-failed')
   # Shape/count is not the independent per-frame proof. That proof occurs only

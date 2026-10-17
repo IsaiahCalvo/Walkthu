@@ -4,7 +4,7 @@ import argparse,ast,hashlib,json,sys
 from pathlib import Path
 H=Path(__file__).resolve().parent;BASE=H.parent;ROOT=Path('/workspace/scratch/indoor-runtime');M=1024**2
 OUT=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v1')
-RUNTIME=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v1')
+RUNTIME=Path('/workspace/scratch/native-basalt-gnu-front-witness-external/runtime-v2')
 def pin(path):
  p=Path(path);h=hashlib.sha256();n=0
  with p.open('rb')as f:
@@ -21,12 +21,12 @@ def main():
  if runtime['status']!='passed'or runtime['frames']!=601 or runtime['actual_consumer_exit']!=0 or not runtime['source_unchanged']or runtime['actual_consumer_pid']<=0:raise ValueError('actual-runtime-success-required')
  if outer['job_passed']is not True or outer['inner_receipt_verified']is not True or outer['job_exit']!=0 or outer['job_cleanup']['remaining']:raise ValueError('actual-owner-success-required')
  if tool['actual_tool_exit']!=0 or tool['outer_status']!='passed'or tool['final_owned']:raise ValueError('actual-tool-and-final-owned-required')
- rp=json.loads((BASE/'runtime-v1/plan.json').read_bytes());old=json.loads((BASE/'adapter-controls/plan-v2.json').read_bytes());pins=dict(rp['pins'])
+ rp=json.loads((BASE/'runtime-v1/plan-v2.json').read_bytes());old=json.loads((BASE/'adapter-controls/plan-v2.json').read_bytes());pins=dict(rp['pins'])
  for path,value in old['source_pins'].items():
   # Current CLI is a deliberate serialization-only extension after the13-pass;
   # its new bytes must pass strict types in this stage before saved-file read.
   pins[path]={k:pin(path)[k]for k in ['bytes','sha256','realpath']}if path==str(BASE/'analysis-cli.ts')else value
- for path in [H/'run.py',H/'freeze.py',H/'README.md',BASE/'runtime-v1/plan.json',RUNTIME/'worker.json',RUNTIME/'owner/receipt.json',Path(a.tool_observation)]:pins[str(path.absolute())]={k:pin(path)[k]for k in ['bytes','sha256','realpath']}
+ for path in [H/'run.py',H/'freeze.py',H/'README.md',BASE/'runtime-v1/plan-v2.json',RUNTIME/'worker.json',RUNTIME/'owner/receipt.json',Path(a.tool_observation)]:pins[str(path.absolute())]={k:pin(path)[k]for k in ['bytes','sha256','realpath']}
  for path in H.glob('*.py'):ast.parse(path.read_text(),filename=str(path))
  protocol={**runtime['protocol'],'path':str(RUNTIME/'protocol.jsonl')}
  sealed={'schema':'walkthu-GNU-v2-sealed-analysis-plan/v1','estimatorExecution':False,'GTRead':False,'frames':601,'prefixes':[1,8,32,128,300],'emitRawVerified':True,'sourcePins':pins,'runtimeReceipt':pin(RUNTIME/'worker.json'),'runtimeOuterReceipt':pin(RUNTIME/'owner/receipt.json'),'runtimeToolObservation':pin(a.tool_observation),'case':rp['case'],'elf':rp['elf'],'protocolLog':protocol}
