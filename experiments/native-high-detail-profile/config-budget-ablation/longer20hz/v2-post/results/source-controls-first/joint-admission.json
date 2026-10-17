@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-longer-v2-full-gate-joint-admission/v1",
+  "plan_sha256": "1f7c1f40693da84d79edd2737b79ad1d757eb56875c465fd62defc3fa2faf7ba",
+  "full_gate_plan_sha256": "4e85202042243d6fa00934f8b3832285ce0132b6445addb8cb2ec6c7898bf5f8",
+  "full_gate_original_baseline": 10788806656,
+  "full_gate_allowance": 3221225472,
+  "safety": 268435456,
+  "fresh_conservative": 11363344384,
+  "own": 536870912,
+  "minor_reserve_bytes": 2915123200,
+  "combined_forecast": 14815338496,
+  "limit": 16106127360,
+  "oom": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "free": {
+    "/tmp": 617549824,
+    "/workspace": 507727872
+  },
+  "monotonic_s": 173064.050754203,
+  "scope": "One source-controls batch only onCPU0; native smoke complete/released, all other numerical/Gradle/guest held. Prepare stage requires separate explicit follow-up."
+}

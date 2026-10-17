@@ -1,0 +1,1 @@
+replay.ts(9,26): error TS7016: Could not find a declaration file for module './raw-prefix.mjs'. '/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.mjs' implicitly has an 'any' type.

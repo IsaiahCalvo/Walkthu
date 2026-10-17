@@ -1,0 +1,13 @@
+test_active_or_unknown_group_is_not_absent (__main__.ScopeTests.test_active_or_unknown_group_is_not_absent) ... ok
+test_all_launched_groups_checked_even_after_child_is_none (__main__.ScopeTests.test_all_launched_groups_checked_even_after_child_is_none) ... ok
+test_incomplete_scan_fails_unknown (__main__.ScopeTests.test_incomplete_scan_fails_unknown) ... ok
+test_no_launch_is_explicit_without_fabricated_absence (__main__.ScopeTests.test_no_launch_is_explicit_without_fabricated_absence) ... ok
+test_pid_reuse_does_not_inherit_ownership (__main__.ScopeTests.test_pid_reuse_does_not_inherit_ownership) ... ok
+test_retained_start_identity_accounts_adopted_descendant (__main__.ScopeTests.test_retained_start_identity_accounts_adopted_descendant) ... ok
+test_root_missing_or_reused_fails_unknown (__main__.ScopeTests.test_root_missing_or_reused_fails_unknown) ... ok
+test_unsupported_children_falls_back_to_full_grandchild_closure (__main__.ScopeTests.test_unsupported_children_falls_back_to_full_grandchild_closure) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.020s
+
+OK

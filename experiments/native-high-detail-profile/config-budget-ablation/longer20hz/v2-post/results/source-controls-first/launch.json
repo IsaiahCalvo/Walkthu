@@ -1,0 +1,6 @@
+{
+  "pid": 396191,
+  "pg": 396191,
+  "monotonicStart": 173105.777606806,
+  "command": "time -p /usr/bin/timeout --signal=TERM --kill-after=5s 115s python -B experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/stage.py controls --plan-sha256 1f7c1f40693da84d79edd2737b79ad1d757eb56875c465fd62defc3fa2faf7ba --cpu 0 --minor-reserve-bytes 2915123200"
+}

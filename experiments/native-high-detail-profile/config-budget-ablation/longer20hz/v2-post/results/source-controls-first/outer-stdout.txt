@@ -1,0 +1,1 @@
+{"status": "failed", "output": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698", "wholeSeconds": 25.69425077899359, "terminalObservedLowerBoundSeconds": 25.696034235996194, "remainingOwned": [], "outerCallerDurationAlsoRequired": true}

@@ -1,0 +1,242 @@
+{
+  "schema": "longer-v2-first-source-controls-failure/v1",
+  "status": "FAILED",
+  "sourceCommit": "1327e671",
+  "planSha256": "1f7c1f40693da84d79edd2737b79ad1d757eb56875c465fd62defc3fa2faf7ba",
+  "NodeAuthored": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0
+  },
+  "PythonOwnershipAuthored": {
+    "tests": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "bindingES2017": "passed",
+  "nodeReplayTypes": "failed: TS7016 missing ./raw-prefix.mjs declaration at replay.ts9",
+  "wholeSeconds": 25.69425077899359,
+  "outerSeconds": 25.82799294599681,
+  "outerExitCode": 1,
+  "allSourcePinsHeld": true,
+  "OOM0": true,
+  "sampledOwnedRssPeakBytes": 247857152,
+  "sampledSharedPeakBytes": 11514880000,
+  "allFiveLaunchedGroupsAbsent": true,
+  "remainingOwned": [],
+  "postOnlyFreshGroupProof": [
+    {
+      "pg": 396203,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 396204,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 396214,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 396239,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 396361,
+      "absent": true,
+      "error": null
+    },
+    {
+      "pg": 396191,
+      "absent": true,
+      "error": null
+    }
+  ],
+  "postOnlyFreshGroupProofMonotonic": 173158.932918765,
+  "CPU0Released": true,
+  "sourceFixOrRetryExecuted": false,
+  "prepare": "HELD-UNRUN",
+  "numerical906Post": "HELD-UNRUN",
+  "rawRowsOpened": false,
+  "WasmOrEstimatorOrGTExecuted": false,
+  "generatedControlsBundleExternalOnly": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/controls.cjs",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/controls.cjs",
+    "bytes": 116506,
+    "sha256": "ea70cc79640e30ee9d80e181f458d973134fc246aa1ef7251dbe32bea624b1b8"
+  },
+  "byteIdenticalRetainedCopies": [
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/receipt.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/receipt.json",
+        "bytes": 15754,
+        "sha256": "c366d95581bf39deb617c847c62531e14f1f32c1522f18196602ef16174c73ee"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/receipt.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/receipt.json",
+        "bytes": 15754,
+        "sha256": "c366d95581bf39deb617c847c62531e14f1f32c1522f18196602ef16174c73ee"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/ownership-controls.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/ownership-controls.txt",
+        "bytes": 1120,
+        "sha256": "beb89cae51f2ed69fa6acb3f392455fb043fc7a96122ef2bea2a50553ba9eb96"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/ownership-controls.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/ownership-controls.txt",
+        "bytes": 1120,
+        "sha256": "beb89cae51f2ed69fa6acb3f392455fb043fc7a96122ef2bea2a50553ba9eb96"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/authored-controls.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/authored-controls.txt",
+        "bytes": 3367,
+        "sha256": "8981777f1ebd74f3fa464d71b3ac3a2ac4b9768e04f23a631aa2fca5f44ddaba"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/authored-controls.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/authored-controls.txt",
+        "bytes": 3367,
+        "sha256": "8981777f1ebd74f3fa464d71b3ac3a2ac4b9768e04f23a631aa2fca5f44ddaba"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/binding-ES2017-types.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/binding-ES2017-types.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/binding-ES2017-types.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/binding-ES2017-types.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/node-replay-types.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/node-replay-types.txt",
+        "bytes": 267,
+        "sha256": "3610941ec3b58cd526a4ef60052d5d072f992d14d85898d05ff7f56871d6f336"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/node-replay-types.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/node-replay-types.txt",
+        "bytes": 267,
+        "sha256": "3610941ec3b58cd526a4ef60052d5d072f992d14d85898d05ff7f56871d6f336"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/bundle-controls.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-e7dcd614-3a10-4c44-a3dd-e6ca21cc8698/bundle-controls.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/bundle-controls.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/bundle-controls.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/outer-stdout.txt",
+        "bytes": 294,
+        "sha256": "778028d4e5727fcace4509459b8ebca257b87555fb2ac041ad01b45ead694825"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/outer-stdout.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/outer-stdout.txt",
+        "bytes": 294,
+        "sha256": "778028d4e5727fcace4509459b8ebca257b87555fb2ac041ad01b45ead694825"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/outer-stderr-time.txt",
+        "bytes": 31,
+        "sha256": "6f932b04d2bb82ebaa512c696fc9aa6b633272dc4eb70ce25df85339cf700aa0"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/outer-stderr-time.txt",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/outer-stderr-time.txt",
+        "bytes": 31,
+        "sha256": "6f932b04d2bb82ebaa512c696fc9aa6b633272dc4eb70ce25df85339cf700aa0"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/outer-terminal.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/outer-terminal.json",
+        "bytes": 172,
+        "sha256": "f28674440785ad7c6f87a8efa45a1b5b07c1f2c26b9441050fafe4aaa6e85297"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/outer-terminal.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/outer-terminal.json",
+        "bytes": 172,
+        "sha256": "f28674440785ad7c6f87a8efa45a1b5b07c1f2c26b9441050fafe4aaa6e85297"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/launch.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/launch.json",
+        "bytes": 379,
+        "sha256": "7dc91816fc56f72241b7544be6a72e5e319f9b2f2afedc8c90779468ac223eca"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/launch.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/launch.json",
+        "bytes": 379,
+        "sha256": "7dc91816fc56f72241b7544be6a72e5e319f9b2f2afedc8c90779468ac223eca"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/intent.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/intent.json",
+        "bytes": 281,
+        "sha256": "9cef101a077a2e94c071d551eaf957003dc0375dc331f39579978f71586f69a2"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/intent.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/intent.json",
+        "bytes": 281,
+        "sha256": "9cef101a077a2e94c071d551eaf957003dc0375dc331f39579978f71586f69a2"
+      }
+    },
+    {
+      "source": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/joint-admission.json",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-caller-220bf543-e05c-4ad6-9127-99c2feddc516/joint-admission.json",
+        "bytes": 917,
+        "sha256": "bec8072554133a59ccd43a44c792c2013c9c2c58d226a86e173cbe7619681398"
+      },
+      "retained": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/joint-admission.json",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/joint-admission.json",
+        "bytes": 917,
+        "sha256": "bec8072554133a59ccd43a44c792c2013c9c2c58d226a86e173cbe7619681398"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "1327e671",
+  "planSha256": "1f7c1f40693da84d79edd2737b79ad1d757eb56875c465fd62defc3fa2faf7ba",
+  "cpu": 0,
+  "minorReserveBytes": 2915123200,
+  "onlySourceControls": true,
+  "expectedNode": 16,
+  "expectedPythonOwnership": 8,
+  "prepareAndNumerical": "HELD"
+}
