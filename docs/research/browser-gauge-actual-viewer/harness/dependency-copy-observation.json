@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-real-Worker-viewer-dependency-copy/v1",
+  "status": "passed",
+  "actual_tool_exit": 0,
+  "actual_tool_chunk": "934543",
+  "whole_Bash_time_s": 52.489,
+  "Bash_time_precision_s": 0.001,
+  "helper_sha256": "4ab4a679c9dd95c3e8ea3f8276862c589afad2adb605c89db3b8ef6e24c81651",
+  "receipt": {
+    "schema": "walkthu-isolated-installed-copy/v1",
+    "status": "passed",
+    "regular_files": 64826,
+    "bytes": 1537783532,
+    "manifest_sha256": "79ded05d04e7a8f2062409770ecb1208f9201fbae8f8f0b59ce8f9ebf673bc7d",
+    "aliases": {
+      "/tmp/walkthu-browser-gauge-actual-viewer/node_modules/@walkthrough/web": "/tmp/walkthu-browser-gauge-actual-viewer/apps/web",
+      "/tmp/walkthu-browser-gauge-actual-viewer/node_modules/@walkthrough/mobile": "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile",
+      "/tmp/walkthu-browser-gauge-actual-viewer/node_modules/@walkthrough/shared": "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared",
+      "/tmp/walkthu-browser-gauge-actual-viewer/apps/web/node_modules/@walkthrough/web": "/tmp/walkthu-browser-gauge-actual-viewer/apps/web",
+      "/tmp/walkthu-browser-gauge-actual-viewer/apps/web/node_modules/@walkthrough/mobile": "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile",
+      "/tmp/walkthu-browser-gauge-actual-viewer/apps/web/node_modules/@walkthrough/shared": "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared",
+      "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile/node_modules/@walkthrough/web": "/tmp/walkthu-browser-gauge-actual-viewer/apps/web",
+      "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile/node_modules/@walkthrough/mobile": "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile",
+      "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile/node_modules/@walkthrough/shared": "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared",
+      "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared/node_modules/@walkthrough/web": "/tmp/walkthu-browser-gauge-actual-viewer/apps/web",
+      "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared/node_modules/@walkthrough/mobile": "/tmp/walkthu-browser-gauge-actual-viewer/apps/mobile",
+      "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared/node_modules/@walkthrough/shared": "/tmp/walkthu-browser-gauge-actual-viewer/packages/shared"
+    },
+    "omitted_generated_cache_count": 6,
+    "elapsed_s": 52.38255001500056
+  },
+  "receipt_sha256": "353fc1005159707d36e962f7d6915b455d43000fa7514acc5fe6c4783e05270a",
+  "links": 82,
+  "links_sha256": "8f6b88b76fcf3b32318edde9e0f1cf90d459e9abf5dd6731e06f5afd41accd02",
+  "scope": "six original generated Vite caches omitted/retained, no install/network/hardlinks/originalwrites; everycopiedregularbody sourceSHA=targetSHA, distinctinode, sourceidentityheld; allnewlinksinternal",
+  "limits": "dependency setup only; no Next/Worker/browser runtime yet"
+}

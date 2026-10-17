@@ -6,6 +6,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Verification
 
+- Indoor PR #106 runs checks in this cloud workspace. Keep `[skip ci]` in every pushed PR HEAD commit message until a zero-cost hosted execution route is independently established. This repository is private; observed hosted jobs were rejected before runner assignment. Do not dispatch hosted builds, change billing, or infer free capacity. Keep the required local verification commands below.
+
 - For the iPhone tracking experiment, read `experiments/iphone-motion-check/STATIC-PHONE.md` before publishing. Prefer the already authenticated Vercel Hobby connection to self-host the exported experiment without Expo login or cloud restart. `CLOUD-AUTH.md` is an optional EAS alternative. The owner requires cloud execution, no paid services, a permanent QR and compatible updates on reopen. Never ask for credentials in chat or default to a Mac/manual source installation. Preserve the separate lab project and Survey's production update branch.
 
 - Run `npm run verify` before handing back code changes when dependencies are installed.

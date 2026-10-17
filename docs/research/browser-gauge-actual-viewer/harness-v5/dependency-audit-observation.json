@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-v5-later-readonly-dependency-audit/v1",
+  "status": "passed",
+  "failure": null,
+  "files": 64826,
+  "bytes_shared": 1537783532,
+  "symlinks": 82,
+  "elapsed_s": 29.10803780400056,
+  "original_manifest_sha256": "79ded05d04e7a8f2062409770ecb1208f9201fbae8f8f0b59ce8f9ebf673bc7d",
+  "dependencies_sha256": "0775ca83866efaf772c4fb3ed0f7189dfc5719ec8b149959fb270c0d0d3ea95e",
+  "links_sha256": "150f45400db83e259de3b3629350264f512509183455258417bc2f18f7513452",
+  "original_preparation_status": "FAILED/unpublished; MemoryError under512MiB during whole JSON serialization; no original pass substituted",
+  "semantics": "All current target/source bodies and original immutable identity subset checked; same inode intentional, expected earlier ctime/nlink changes not independent-inode evidence; this later audit freezes current full identity for future runtime.",
+  "tool_exit": 0,
+  "tool_chunk": "f70827",
+  "whole_Bash_s": 29.552,
+  "audit_receipt_sha256": "ea25e1018d17b29d203640a31a1e1926bd8e464da98260093e3b1c218d988bd5",
+  "original_failed_helper_status": "FAILED/unpublished retained separately; this is a new independent current-body/identity audit"
+}

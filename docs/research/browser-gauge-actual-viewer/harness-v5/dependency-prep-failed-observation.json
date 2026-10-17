@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-v5-link-preparation-unpublished-failure/v1",
+  "status": "FAILED-before-Next",
+  "tool_exit": 1,
+  "tool_chunk": "e40dc7",
+  "whole_Bash_s": 48.845,
+  "helper_sha256": "ceaf15c2a88050a266eb5e37180e2d007687b10ce05c67f4a8a0cd12273476b5",
+  "failure": "Python MemoryError while json.dumps built whole manifest under512MiB RLIMIT_AS; no preparation receipt or manifest was published",
+  "later_filesystem_observation": {
+    "regular_files": 64826,
+    "bytes": 1537783532,
+    "symlinks": 82
+  },
+  "next_browser_commands": 0,
+  "original_failed_output": "preserved unchanged; no original preparation pass claimed",
+  "next_action": "New separately labelled read-only streaming full source/target body and identity/alias audit freezes present metadata without new links or a bigger memory budget."
+}

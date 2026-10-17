@@ -13,7 +13,85 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 23:10 UTC
+## Current execution checkpoint — 2026-10-17 23:21 UTC
+
+Goal ACTIVE/UNFINISHED. Canonical /workspace/scratch/indoor-runtime is current;
+push feature/indoor-runtime HEAD to feature/indoor-foundation/draft106. Product
+source remains04fa3368/webd03dd32517af6347404e4110d12aeadf1ef39c2b. Current
+minimumtypes/lint PASS and inspected ten-phase dualAPKbuild PASS remain valid;
+current full default verify:lint and full browser tracking proof are NOT complete.
+Phone0.5 remains LIVE/stableQR; no owner walk, paid service or production merge.
+
+Important correction to earlier blanket preservation statements: current checked
+source/build/phone/cache bodies hold, but historical guest SDK/AVD paths are now
+ABSENT. The actual c09f4304 guest attempt passed fresh root resource grant, then
+FAILED120s SDK admission after27 small files: expected434 SDK entries vsactual0.
+Tool1/complete Bash0.634s, no_child_launched=true; no SDK/AVD copy, namespace,
+Android/JNI/Service or native pose ran. Original inner/outer receipts do not exist;
+cleanup remains UNKNOWN rather than invented. Cause/time of historical-path loss
+is unestablished; this pass did not delete them. Nativeagent is inspecting existing
+archive/SDK metadata and planning only a free exact reconstruction if resources
+fit; no download or partial restore is authorized by the failed exact command.
+User broader free build authorization allows a separately reviewed restore plan.
+Do not force registries, invent hardware proof, or stop all other lanes here.
+
+Actual source implementation a8ddaef6+feba47b1 provides new ten-phase build-evidence
+predicate, exact21runtime/3caller closure, full forensics and independent SDK
+stages;15 then20 controls PASS. Root independently rehashed24 bodies/newreadonly
+APK/plan/draft/binding. V2 resource guards initially omitted the documented1GiB
+inside15GiB floor; v3 now enforces it across caller/verify/run/RamWatch/forensics.
+Preserve this real audit finding and both source versions. ActualnewAPKb2d833
+build is good; native runtime remains UNKNOWN. No retry by weakening SDK closure.
+
+Browser v5 ACTUAL FAIL/tool1/Bash142.568s on a race walking an OWNER Chromium temp
+directory that disappeared before lstat. Documented cachefalse worked:98MiB output
+vs384MiB guard; earlier v3 emittedWorker+9notices PASS remains separate. V5initial
+PDF visibility interrupted, no completedWorker/threefix/lifecycle/projection proof.
+Publisher0 independently reverified full source/body/dependency stat/alias guards,
+all groups empty; original Worker receipt missing/UNKNOWN.229resourcesamples,
+maxgap1.370s, peakownRSS+output2257016779B; no continuous/hardwareclaim. Safe proof
+SHAe76af17f5a5adf78b3686a3ae0810444cf172c92b94ed8acd0662afcbf3539b4;
+originalqa7f05b11f/e243e125/b6bffeb4 and older docs prefix now integrated from
+frozenb6bffeb4 snapshot. V4alias prep/v5wholeJSONMemoryError/streaming recovery and
+all previous failures preserved. NEW v6 skips ONLY disappearing owner Chromium
+private-temp ENOENT; source/dependency missing/errors stillfatal. Same actual
+product/engine/configonlycacheoverride/384MiB/4GiB/420s/bodyguards. GO actual
+qualification after fresh plan/admission; no product edit needed for harnessrace.
+
+Revisit source ac4af7ea (originalda529919) implements strict licensed UCI343 source
+parser/negative universe, temporal uncertainty expansion and explicit unknown
+annotation ranges. New18controls+actual3recording audit PASS1.01s:785sensorrows,
+30feature-blind windows sealed before labels;28membershiponly/2unknown.24test
+queries UNKNOWN; FPR/null, no matcher or interpolatedpose. Proof43038710e9b61d720503d341c3e9557d6897b330156d81f7b2a74b44584347cc.
+All raw signals/coords/windowtimestamps remain external. Full archive is cached;
+this three-member pilot did not admit the complete official universe. Sourceagent
+continues tiny primary metadata investigation of independent UAV mocap reference
+for supplied-reference disagreement, without confusing it with physical8m FPR.
+No new data/test runtime during heavy guest/browser without fresh lease.
+
+Default full gate remains NEXT after browser terminal; do not wait indefinitely
+for missingSDK. /dev/shm is separate empty executable9.466GB, no mount required.
+Source-only safe independent-copy plan c728ca32+5dd772ef uses actual page-rounded
+source/dependency bodies+128MiB metadata+512MiB boundedPythonRSS+64MiBtemp/Git,
+other128MiB+inside1GiB for copy; fresh aftercopy baseline+UNCHANGED3GiB runtime
++other128+inside1 under15. No old cache deletion, config/Next engine/font mocks or
+test waivers. New source/aliases/caches/.next all/dev/shm; true npm verify:lint.
+No large preparation/fullruntime yet. Actual disk/memory/owned-process checks
+must precede it; earlier5GiB combined forecast retained as unrun history.
+
+CI correction: GitHub repo is PRIVATE. Eight PR jobs from this pass were triggered
+by pushes; all completed refused before runner assignment (runner_id0/zero steps).
+Root independently checked all8 jobs; no cost/billing assurance is inferred.
+AGENTS now requires [skip ci] in EVERY pushedPRHEAD to suppress future hosted
+runs and retain local/cloud default verification. Do not dispatch hostedActions
+or ask for billing changes. Safe observations in current-app-gate-final/
+hosted-ci-refusal-observation.json; raw account annotation is not stored.
+
+Next execute actualbrowserv6, currentdefaultfullgate, then new native runtime
+only when exact free SDK/AVD inputs and honest resources are available. Continue
+source/integration work on other lanes. No goal completion or new reminder.
+
+## Previous execution checkpoint — 2026-10-17 23:10 UTC
 
 Goal ACTIVE/UNFINISHED. Main canonical /workspace/scratch/indoor-runtime;
 feature/indoor-runtime pushed to feature/indoor-foundation at2cdf420a, draft106.

@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-real-Worker-viewer-first-attempt/v1",
+  "status": "FAILED-before-Next-browser-Worker",
+  "source_head": "b31df08b",
+  "plan_sha256": "7b4fc3f0cfb4f7585e90ecb20c28b51d5a7bf2a79dc3c216b0e9484b6b07d078",
+  "actual_tool_exit": 1,
+  "actual_tool_chunk": "508fe4",
+  "whole_Bash_time_s": 53.896,
+  "Bash_time_precision_s": 0.001,
+  "owner_status": "failed",
+  "worker_receipt": {
+    "app_base": "1c49b499fbe4fdf7391be7f79ea7be93dfaf1b3b",
+    "browser_passed_cases": 0,
+    "browser_results": null,
+    "browser_transport_decision": "Browser skill was read; associated Browser js/CUA tools are not exposed; no local tabs, pairing or reachability probed. Owner-authorized cloud Playwright validates actual isolated viewer and real emitted Worker against authored canvas camera.",
+    "child_exit": 1,
+    "chromium_after": null,
+    "chromium_before": null,
+    "cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "commands": [],
+    "elapsed_s": 34.3822084100002,
+    "failure": "AttributeError: 'str' object has no attribute 'decode'",
+    "fonts": "genuine Next/default Turbopack official font fetch or explicit genuine fallback; inspect actual server log/emitted files, no font/application/CSS substitution",
+    "limits": {
+      "browser_binary_expected_sha_before_runtime": null,
+      "no_customer_assets": true,
+      "no_native_or_physical_qualification": true,
+      "no_uploads": true
+    },
+    "network_variables_present": [
+      "HTTP_PROXY",
+      "HTTPS_PROXY",
+      "NO_PROXY",
+      "http_proxy",
+      "https_proxy",
+      "no_proxy",
+      "SSL_CERT_FILE",
+      "NODE_EXTRA_CA_CERTS",
+      "REQUESTS_CA_BUNDLE"
+    ],
+    "remaining_owned": [],
+    "schema": "walkthu-browser-gauge-real-worker-viewer-owner/v1",
+    "server_network_policy": "Owner authorizes actual free official Google font GETs as build dependencies; normal inherited proxy/CA preserved in least-needed child env. JS denial preload removed for actual default Turbopack native fetching. This is not an OS network sandbox and native requests are not exhaustively observed. Browser policy remains exact loopback GET/HEAD only; no customer data/credentials injected.",
+    "server_network_refusals": null,
+    "source_head": null,
+    "source_unchanged": false,
+    "status": "failed"
+  },
+  "worker_receipt_sha256": "02a387f8a75bb0bc8f7d00f8cd49985c5661f8c68b91f2924090d1080224115c",
+  "owner_receipt_sha256": "d730a8a7c07922dbddc5dd6fd934df5fda897296dc404cb229d91d8616d12475",
+  "failure": "Git check used text=True then called str.decode; fixed only in separate prospective harness-v2",
+  "source_postguard": "UNKNOWN/false as recorded; no successful postguard substituted",
+  "actual_Next_browser_Worker_commands": 0,
+  "sample_count": 65,
+  "max_best_effort_sample_gap_s": 1.2038128459998916,
+  "peak_global_actual_bytes": 8257085440,
+  "peak_live_forecast_bytes": 10404569088,
+  "peak_own_sampled_RSS_plus_outputs_bytes": 110579732,
+  "OOM_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "known_sampled_PID_epochs": 2,
+  "known_epochs_still_live": [],
+  "cleanup_remaining": [],
+  "next_plan": "Root authorized new version only: str.strip;350work30cleanup30publication10tail unchanged420whole, worker345. No app/numerical/threshold changes; original source/plan/output immutable."
+}

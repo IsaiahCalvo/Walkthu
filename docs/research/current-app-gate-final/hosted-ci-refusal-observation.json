@@ -1,0 +1,140 @@
+{
+  "schema": "walkthu-hosted-CI-rejected-before-runner/v1",
+  "observed_utc": "2026-10-17T23:20:47.086670+00:00",
+  "repository_visibility": "private",
+  "runs": [
+    {
+      "id": 39078409236,
+      "head": "ac4af7ea1719a3fd651785ffc0a25f13edf7cb1c",
+      "created_at": "2026-10-17T23:16:54Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117530234367,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39078409239,
+      "head": "ac4af7ea1719a3fd651785ffc0a25f13edf7cb1c",
+      "created_at": "2026-10-17T23:16:54Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117530234390,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39078272636,
+      "head": "feba47b1507d6b6a99f32a833df37ac690ae1102",
+      "created_at": "2026-10-17T23:14:54Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117529839892,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39078272637,
+      "head": "feba47b1507d6b6a99f32a833df37ac690ae1102",
+      "created_at": "2026-10-17T23:14:54Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117529839852,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39077948129,
+      "head": "d0e178ac57c8027f5427c92e7d21cee253291f8d",
+      "created_at": "2026-10-17T23:09:58Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117528901633,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39077948045,
+      "head": "d0e178ac57c8027f5427c92e7d21cee253291f8d",
+      "created_at": "2026-10-17T23:09:58Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117528901234,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39077893191,
+      "head": "2cdf420a6e7c304ecf7478ac09cc322c2418ac82",
+      "created_at": "2026-10-17T23:09:07Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117528739273,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    },
+    {
+      "id": 39077893161,
+      "head": "2cdf420a6e7c304ecf7478ac09cc322c2418ac82",
+      "created_at": "2026-10-17T23:09:07Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 117528739283,
+          "status": "completed",
+          "conclusion": "failure",
+          "runner_id": 0,
+          "steps": 0
+        }
+      ]
+    }
+  ],
+  "raw_annotation_stored": false,
+  "annotation_class": "GitHub account-or-spending-limit refusal before start",
+  "cost_or_billing_audit_performed": false,
+  "claim": "These eight jobs have no assigned runner and no executed steps; no zero-billing assurance inferred.",
+  "remediation": "Use [skip ci] on every future PR push HEAD; run required default verify:lint in this existing cloud workspace. Do not dispatch hosted builds or request billing changes."
+}

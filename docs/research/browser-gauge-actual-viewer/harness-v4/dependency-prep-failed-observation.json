@@ -1,0 +1,21 @@
+{
+  "status": "failed",
+  "failure": "FileNotFoundError(2, 'No such file or directory')",
+  "source": "/tmp/walkthu-browser-gauge-actual-viewer",
+  "root": "/tmp/walkthu-browser-gauge-actual-viewer-v4",
+  "files": 1409,
+  "bytes_shared": 16258223,
+  "symlinks": 0,
+  "source_manifest_sha256": "79ded05d04e7a8f2062409770ecb1208f9201fbae8f8f0b59ce8f9ebf673bc7d",
+  "dependency_manifest_sha256": "ffa64d215fbf67cfc1205e302f216d365b4c856f3d66a20d3ce46c04bf08ce48",
+  "links_manifest_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "elapsed_s": 2.6394620230003056,
+  "limits": "Partial old-new-copy link ctime/nlink changes expected and retained; no completed full-source/dependency admission or app execution claimed. Existing main/old source/output/cache bodies never changed.",
+  "schema": "walkthu-v4-source-preparation-failure/v1",
+  "tool_exit": 1,
+  "tool_chunk": "98b91c",
+  "whole_Bash_s": 2.827,
+  "helper_sha256": "1cd7d79f30d513c5b684f8bfb7c5e1770cc4787c9f8d6c014aa2409f521914b6",
+  "next_browser_commands": 0,
+  "diagnosis": "fresh alias resolve(strict=True) before later target package materialization; defer resolution only to final closure guard in new root/version"
+}
