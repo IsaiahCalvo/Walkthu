@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/injected/BuildConfig.java",
+    "bytes": 450,
+    "sha256": "a9803b0193d01cc21913e0f5c182eb261d396b82a321b2f37cbe47249a580eb3"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/missing/BuildConfig.java",
+    "bytes": 258,
+    "sha256": "709075cc18d7b6a2f3e027cc1610ede81aebc9a336de2efce9883c2583ba355b"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/post-write-observation.json",
+    "bytes": 421,
+    "sha256": "f8fda56295027bfe486eb5140f5540b0af1717bb00851baaf831c0bcd651a950"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/receipt.json",
+    "bytes": 2756,
+    "sha256": "205e5d0c5ba654624404a984ca789021aa172e1e52fc2d244ef97d1309e01f09"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/strict-es2017-viewer-boundary.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/strict-es2017-viewer-boundary.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/strict-es2022-v2-current-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/66d624a3-4880-453c-bb82-3bb7838e8d57/strict-es2022-v2-current-source.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]
