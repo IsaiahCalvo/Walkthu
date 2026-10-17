@@ -12,7 +12,8 @@ It rejects dirty application source. `run-types.py` then runs:
 1. Unchanged shared workspace lint.
 2. Full web TypeScript with noEmit and incremental disabled.
 3. Full mobile TypeScript with noEmit and incremental disabled.
-4. ESLint without cache on web TS/TSX/MTS files changed since925a146b.
+4. ESLint without cache on web TS/TSX/MTS/JS/MJS/CJS files changed since925a146b,
+   including newly embedded kernel/vendor code inspected by full web lint.
 
 The exact stage arguments are saved in the released plan and actual receipt.
 Each Node child has2048MiB heap; sampled ownership cap3GiB, other growth1GiB and
