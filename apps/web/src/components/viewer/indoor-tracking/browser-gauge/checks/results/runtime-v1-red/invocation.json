@@ -1,0 +1,11 @@
+{
+  "command": "time -p timeout -k 2s 58s env PYTHONDONTWRITEBYTECODE=1 BROWSER_GAUGE_EVIDENCE_DIR=/tmp/browser-gauge-runtime-controls-v1 python -B /tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/runtime-check.py",
+  "toolSession": 94534,
+  "launchChunk": "65a3f0",
+  "terminalChunk": "48cc61",
+  "toolExit": 1,
+  "bashRealSeconds": 1.28,
+  "supervisorAbsentPostcheck": true,
+  "outerShellIdentity": "UNKNOWN; not captured",
+  "evidenceLimit": "Authored numerical controls; no actual camera, emitted Worker, native hardware or phone accuracy qualification. 4 PASS / 4 FAIL. Preserve before any source change. Combined RSS scope Python supervisor and owned Node process group, excluding external Bash/timeout."
+}

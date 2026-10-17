@@ -1,0 +1,108 @@
+✔ isolated kernel source graph is exact inverse with only truthful browser provenance changes (7.755723ms)
+✔ browser source cannot use Go protocol, Expo receipt or a mismatched independently held model (7.88322ms)
+✖ real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets (22.555781ms)
+✖ three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses (9.582159ms)
+✔ original source read ordinals and exact skipped counts survive dropped worker deliveries (4.410156ms)
+✖ an annotation on another page cannot silently reuse an old current ticket or register a different page (12.486375ms)
+✖ unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here (13.678295ms)
+✔ foreign feature stream, frame grid, raw buffer and owner are rejected before new authority (5.57086ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 392.088399
+
+✖ failing tests:
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:51:1
+✖ real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets (22.555781ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'status'
+  - 'camera-gauge'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:53:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'status',
+    expected: 'camera-gauge',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:59:1
+✖ three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses (9.582159ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'status'
+  - 'camera-gauge'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:62:60)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'status',
+    expected: 'camera-gauge',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:73:1
+✖ an annotation on another page cannot silently reuse an old current ticket or register a different page (12.486375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'same-physical-page-required-not-adjacency'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:76:324)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'same-physical-page-required-not-adjacency',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:78:1
+✖ unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here (13.678295ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'failed' !== 'lost'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:82:128)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'lost',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
