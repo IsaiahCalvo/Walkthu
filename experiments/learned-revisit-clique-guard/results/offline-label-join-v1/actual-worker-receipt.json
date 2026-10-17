@@ -1,0 +1,11 @@
+{
+  "aggregate_sha256": "ee042ad1b54d3ce7157604fe2effcd4c6fb9110e671ef3ddaefd9470134e1921",
+  "all_guard_decisions_sealed_before_reference_access": true,
+  "all_queries": 1374,
+  "child_exit": 0,
+  "raw_join_sha256": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a",
+  "reference_access_started": true,
+  "source_unchanged": true,
+  "status": "passed",
+  "wall_lower_bound_before_publication_s": 15.289606131002074
+}

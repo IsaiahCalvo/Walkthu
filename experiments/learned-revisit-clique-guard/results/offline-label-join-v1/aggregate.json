@@ -1,0 +1,95 @@
+{
+  "all_queries": 1374,
+  "automatic_fix_authorized": false,
+  "candidate_reference_categories_by_guard": [
+    {
+      "count": 0,
+      "guard_confidence": "retained",
+      "reference_category": "no-eligible-training"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "withdrawn",
+      "reference_category": "no-eligible-training"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "unknown",
+      "reference_category": "no-eligible-training"
+    },
+    {
+      "count": 2,
+      "guard_confidence": "retained",
+      "reference_category": "not-established-as-negative"
+    },
+    {
+      "count": 1,
+      "guard_confidence": "withdrawn",
+      "reference_category": "not-established-as-negative"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "unknown",
+      "reference_category": "not-established-as-negative"
+    },
+    {
+      "count": 28,
+      "guard_confidence": "retained",
+      "reference_category": "provided-reference-negative"
+    },
+    {
+      "count": 9,
+      "guard_confidence": "withdrawn",
+      "reference_category": "provided-reference-negative"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "unknown",
+      "reference_category": "provided-reference-negative"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "retained",
+      "reference_category": "unknown-reference-coverage"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "withdrawn",
+      "reference_category": "unknown-reference-coverage"
+    },
+    {
+      "count": 0,
+      "guard_confidence": "unknown",
+      "reference_category": "unknown-reference-coverage"
+    }
+  ],
+  "classifier_rewritten": false,
+  "false_candidates_by_guard": {
+    "retained": 28,
+    "unknown": 0,
+    "withdrawn": 9
+  },
+  "guard_decisions_sha256": "69ccbd24ed1b7cfdd05ceb46761d6b2b77602150e36c9e4e615c985e27a27871",
+  "guard_policy_execution_after_reference_access": false,
+  "independent_heldout_validation": false,
+  "new_dtw_or_training": false,
+  "original_false_candidates": 37,
+  "original_label_summary_exact": true,
+  "physical_negative_truth_qualified": false,
+  "policy_thresholds_changed": false,
+  "population_false_positive_rate": null,
+  "reference_category_counts": {
+    "not-established-as-negative": 225,
+    "provided-reference-negative": 1127,
+    "unknown-reference-coverage": 22
+  },
+  "reference_input_sha256": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941",
+  "reference_is_offline_only": true,
+  "schema": "walkthu-clique-guard-offline-historical-label-join-v1",
+  "source_derivation": {
+    "exact_branch_insertions": 7,
+    "projected_function_sha256": "094917e8009ade559912902a1a5b5ecf5c6805e327890ca3a0bdd6c77cebe344",
+    "source_sha256": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "unchanged_reference_definition_sha256": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+}

@@ -1,0 +1,82 @@
+{
+  "artifacts": [
+    {
+      "bytes": 4402,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/REPORT.md",
+      "sha256": "4203621d5b228347cc82e8d707b5db40bf6f3c6f44340b9c61a9ddc6e057511b"
+    },
+    {
+      "bytes": 203,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/actual-inner.log",
+      "sha256": "e48f7d6ae25e21d7313ebc1c1b29d43ace32341c4277ec47456380ef7bb66944"
+    },
+    {
+      "bytes": 13264,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/actual-outer-receipt.json",
+      "sha256": "ec333332c681f46809dd240ffacadd8947a386a977e6b854bb4916cbc6152481"
+    },
+    {
+      "bytes": 1384,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/actual-terminal-observation.json",
+      "sha256": "66333c435e0dc92f67448eafd31fd9824ede9719b7634abbdc0dc264759f31af"
+    },
+    {
+      "bytes": 435,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/actual-worker-receipt.json",
+      "sha256": "88a0401d0873307899ed88a99243d6a947f38797931746875f2d8176111dca0d"
+    },
+    {
+      "bytes": 294,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/actual-worker-state.json",
+      "sha256": "1abbb867180ea95e1c314a75805469d79d5c738c24023c8435e188e0eba3ced4"
+    },
+    {
+      "bytes": 2895,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/aggregate.json",
+      "sha256": "ee042ad1b54d3ce7157604fe2effcd4c6fb9110e671ef3ddaefd9470134e1921"
+    },
+    {
+      "bytes": 2126,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/controls-authored.log",
+      "sha256": "7f688e14c31a9fac1f5ed7c0c7832bb961465adb5828c3add2803289db962f10"
+    },
+    {
+      "bytes": 236,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/controls-inner.log",
+      "sha256": "3b4456feb1cebf4fff190ad41dee9f37108cadac0e28694b3f54345d75ac96dc"
+    },
+    {
+      "bytes": 4298,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/controls-outer-receipt.json",
+      "sha256": "b90cb0d1267efd629b21bd9a8d8b966e69e3fc97b32249527ce3dbd6c888a162"
+    },
+    {
+      "bytes": 1541,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/controls-terminal-observation.json",
+      "sha256": "8217424a6857eee3d1daa567031fda3f36643e611870f6e163f61700bf35971a"
+    },
+    {
+      "bytes": 914,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/controls-worker.json",
+      "sha256": "d3084cf7435a91519d1b9a384233204022a89322b38f21c42e75c513fe3a924a"
+    },
+    {
+      "bytes": 4601,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/external-artifacts.json",
+      "sha256": "01db11b7b6047bd3fe46ea1d55f7ab224b891e7f9f554d2af044f6da8fa8f846"
+    },
+    {
+      "bytes": 876,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/pre-reference-seal.json",
+      "sha256": "1b11c5d29942b92366f1d5c01aa32b4db685b353ebb0fcf088b1621eea913a43"
+    },
+    {
+      "bytes": 1327,
+      "path": "experiments/learned-revisit-clique-guard/results/offline-label-join-v1/reconciliation.json",
+      "sha256": "f372a8f1ddbbe299c4597ad07eb9cdad457f6b4e9380a1f595e1831e1cfce540"
+    }
+  ],
+  "excludes_self": true,
+  "schema": "walkthu-clique-offline-label-join-actual-publication-v1",
+  "source_commit": "5c29722c"
+}

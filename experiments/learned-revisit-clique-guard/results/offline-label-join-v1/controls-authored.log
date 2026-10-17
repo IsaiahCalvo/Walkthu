@@ -1,0 +1,20 @@
+test_below_old_boundary_is_not_positive_or_negative_truth (test_projection.OfflineJoinControls.test_below_old_boundary_is_not_positive_or_negative_truth) ... ok
+test_changed_original_prediction_rejected (test_projection.OfflineJoinControls.test_changed_original_prediction_rejected) ... ok
+test_changed_reference_definition_rejected_before_exec (test_projection.OfflineJoinControls.test_changed_reference_definition_rejected_before_exec) ... ok
+test_exact_existing_eight_metre_boundary_and_old_counts (test_projection.OfflineJoinControls.test_exact_existing_eight_metre_boundary_and_old_counts) ... ok
+test_foreign_projected_identity_rejected (test_projection.OfflineJoinControls.test_foreign_projected_identity_rejected) ... ok
+test_guard_decision_seal_drift_rejected (test_projection.OfflineJoinControls.test_guard_decision_seal_drift_rejected) ... ok
+test_missing_full_window_reference_stays_unknown (test_projection.OfflineJoinControls.test_missing_full_window_reference_stays_unknown) ... ok
+test_missing_query_cannot_shrink_denominator (test_projection.OfflineJoinControls.test_missing_query_cannot_shrink_denominator) ... ok
+test_no_training_opportunity_not_removed (test_projection.OfflineJoinControls.test_no_training_opportunity_not_removed) ... ok
+test_original_abstention_cannot_be_revived (test_projection.OfflineJoinControls.test_original_abstention_cannot_be_revived) ... ok
+test_prediction_seal_drift_rejected (test_projection.OfflineJoinControls.test_prediction_seal_drift_rejected) ... ok
+test_projection_aggregate_drift_rejected (test_projection.OfflineJoinControls.test_projection_aggregate_drift_rejected) ... ok
+test_reordered_guard_queries_rejected (test_projection.OfflineJoinControls.test_reordered_guard_queries_rejected) ... ok
+test_retained_false_candidate_is_not_hidden (test_projection.OfflineJoinControls.test_retained_false_candidate_is_not_hidden) ... ok
+test_unknown_guard_false_candidate_is_explicit (test_projection.OfflineJoinControls.test_unknown_guard_false_candidate_is_explicit) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.214s
+
+OK

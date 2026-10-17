@@ -1,0 +1,35 @@
+{
+  "aggregate_sha256": "ee042ad1b54d3ce7157604fe2effcd4c6fb9110e671ef3ddaefd9470134e1921",
+  "all_queries": 1374,
+  "controls": 15,
+  "frozen_source_and_plans_still_equal": true,
+  "guard_or_classifier_rerun_after_reference": false,
+  "new_dtw_or_training": false,
+  "original1127_negative22_unknown37_false_counts_equal": true,
+  "original_guard_decision_seal_69cc_verified_before_reference": true,
+  "raw_join_sha256": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a",
+  "raw_query_label_mask_is_reconstructed_not_archived_independent_evidence": true,
+  "resources": {
+    "actual": {
+      "best_effort_not_OS_reservation": true,
+      "guard_bytes": 16106127360,
+      "min_source_free_bytes": 477315072,
+      "min_tmp_free_bytes": 628461568,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "peak_projected_anon_shmem_kernel_growth_bytes": 14525595648
+    },
+    "controls": {
+      "best_effort_not_OS_reservation": true,
+      "guard_bytes": 16106127360,
+      "min_source_free_bytes": 477683712,
+      "min_tmp_free_bytes": 628482048,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "peak_projected_anon_shmem_kernel_growth_bytes": 11789664256
+    }
+  },
+  "schema": "walkthu-clique-offline-label-join-reconciliation-v1",
+  "source_commit": "5c29722c",
+  "training_alternatives": 171
+}

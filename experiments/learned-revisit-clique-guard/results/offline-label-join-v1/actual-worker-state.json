@@ -1,0 +1,11 @@
+{
+  "all_new_decisions_sealed_before_reference_access": true,
+  "child_exit": 0,
+  "phase": "terminal",
+  "reference_access_attempted": true,
+  "reference_access_started": true,
+  "reference_factory_entered": true,
+  "reference_opened": true,
+  "source_unchanged": true,
+  "status": "passed"
+}

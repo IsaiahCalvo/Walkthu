@@ -1,0 +1,43 @@
+{
+  "actual_tool_exit": 0,
+  "evidence_origin": "JSON terminal captured in exec/write_stdin tool transcript; reserialized without semantic changes",
+  "terminal": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 16.57470419901074,
+        "deadline_s_from_start": 22.444415031000972,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 15.698585214006016,
+        "deadline_s_from_start": 160.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 17.381876422994537,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/learned-revisit-clique-offline-join-output-v1/supervision-fa86f45e-4800-480b-a4d1-c4b165acbcab/receipt.json",
+      "sha256": "ec333332c681f46809dd240ffacadd8947a386a977e6b854bb4916cbc6152481"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 180
+  },
+  "tool_session_id": 3168
+}

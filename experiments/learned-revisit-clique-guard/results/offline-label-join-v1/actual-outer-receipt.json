@@ -1,0 +1,408 @@
+{
+  "budgets_s": {
+    "cleanup": 12,
+    "publication": 6,
+    "tail": 2,
+    "work": 160
+  },
+  "expected_plan_sha256": "3c2ffb9735a7bbb01302e3cefafb8290196af1a10f80007965c8d7a787b8c6ce",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "e48f7d6ae25e21d7313ebc1c1b29d43ace32341c4277ec47456380ef7bb66944",
+  "inner_receipt": "/workspace/scratch/learned-revisit-clique-offline-join-output-v1/receipt.json",
+  "inner_receipt_sha256": "88a0401d0873307899ed88a99243d6a947f38797931746875f2d8176111dca0d",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 15.698585214006016,
+      "deadline_s_from_start": 160.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 16.4444077280059,
+  "resource_samples": [
+    {
+      "forecast": 14166339584,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "source_free": 477683712,
+      "tmp_free": 628469760
+    },
+    {
+      "forecast": 14166589440,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "source_free": 477683712,
+      "tmp_free": 628469760
+    },
+    {
+      "forecast": 14171492352,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477667328,
+      "source_free": 477667328,
+      "tmp_free": 628469760
+    },
+    {
+      "forecast": 14192259072,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628469760
+    },
+    {
+      "forecast": 14209413120,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628469760
+    },
+    {
+      "forecast": 14224900096,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628469760
+    },
+    {
+      "forecast": 14241284096,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14254063616,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14268579840,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14283288576,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14300409856,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14314127360,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477655040,
+      "source_free": 477655040,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14348328960,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477642752,
+      "source_free": 477642752,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14361776128,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477642752,
+      "source_free": 477642752,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14357639168,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14372442112,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14386630656,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14397243392,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14417027072,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14435450880,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14439952384,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14459666432,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14477123584,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14491103232,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14507192320,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14525595648,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485286912,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485286912,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485340160,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485340160,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485401600,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485426176,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477536256,
+      "source_free": 477536256,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14485667840,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477319168,
+      "source_free": 477319168,
+      "tmp_free": 628461568
+    },
+    {
+      "forecast": 14167445504,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-offline-clique-label-join-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 477315072,
+      "source_free": 477315072,
+      "tmp_free": 628461568
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}
