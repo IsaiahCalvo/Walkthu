@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-independent-revisit-negative-readiness-proof/v1",
+  "status": "passed-source-checks-reference-insufficient",
+  "checks_plan_sha256": "0d06b25557b5f0cf6f9c6195cf3543e28e7bde0ab4b7e019d336fcde180575bf",
+  "acquisition_plan_sha256": "afc7d762f0a54622582935fdb5edbd8435acce8fee8d48aed5e1cb6fb9b521ab",
+  "acquisition_receipt_sha256": "8b6e4d5c2e0d9d8cab7bb7639fb892647af54e5d2a66ce4a9c7d77c8003e8397",
+  "checks_receipt_sha256": "8409d42ab386e8a986ff7879f9ff6c1314ed391daa7d0a7cdc3c01cf479a60ac",
+  "summary_sha256": "f4666e858fe1e43862418a24e6106fe7340fc5aeac6f2b593d79eda8759bf2eb",
+  "external_inventory_sha256": "a6cac7fe065d33245f650065d0fd2896d6fab2c3151e1f148d86645a07b93eb3",
+  "actual_tool_observation_sha256": "2e1547758e12d39cb51c2d99c015be48d02a3e8a6da7b80b61857cc4d0a0b947",
+  "new_authored_tests": 18,
+  "actual_recordings": 3,
+  "actual_sensor_rows": 785,
+  "feature_blind_windows": 30,
+  "membership_only_windows": 28,
+  "unknown_annotation_windows": 2,
+  "testing_query_windows": 24,
+  "qualified_negative_denominator": 0,
+  "FPR": null,
+  "matcherExecuted": false,
+  "automaticFixAuthorized": false,
+  "clockUncertaintyExpansionFixed": true,
+  "source_pre_post_final_held": true,
+  "owned_groups_absent": true,
+  "oom3_delta_zero": true,
+  "failures_preserved": [
+    "v1 literal count marker unsupported",
+    "v2 out-of-domain curve annotation",
+    "root independent clock-boundary uncertainty finding before integration"
+  ],
+  "physical_attestation": false,
+  "limits": [
+    "Sensor continuity plus segment endpoints is not independently measured continuous position.",
+    "Three pilot files do not complete official270training/11test universe; counts classify first failing prerequisite, not proof later prerequisites passed.",
+    "Coordinates, raw signals and window timestamps stay external.",
+    "Tool command/time captured in tool output; OS/stdlib/transitive DSO and continuous whole-process resource tail not attested."
+  ]
+}

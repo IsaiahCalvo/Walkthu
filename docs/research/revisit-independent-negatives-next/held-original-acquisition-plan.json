@@ -1,0 +1,58 @@
+{
+  "schema": "walkthu-revisit-UCI343-small-source-acquisition/v1",
+  "status": "prepared-not-executed",
+  "url": "https://archive.ics.uci.edu/static/public/343/ujiindoorloc+mag.zip",
+  "purpose": "strict segment-versus-continuous-reference parser; no matching/prediction/FPR",
+  "license": "CC-BY-4.0",
+  "primary_evidence": [
+    {
+      "path": "/tmp/revisit-independent-primary/uci343.json",
+      "url": "https://archive.ics.uci.edu/api/dataset?id=343",
+      "bytes": 6575,
+      "sha256": "3762ba01b732b0e2d87b0f38c640ff46390e7457ae6fd51062d1d1a65f1954cb",
+      "rights": "UCI page explicitly CC-BY-4.0; file format describes segment endpoints, not continuous pose"
+    },
+    {
+      "path": "/tmp/revisit-independent-primary/uci343.html",
+      "url": "https://archive.ics.uci.edu/dataset/343/ujiindoorloc+mag",
+      "bytes": 152383,
+      "sha256": "29a7b3cca31726dd6060a797ec243a71ad96b84167cd3258ec18420349bae376",
+      "rights": "UCI page explicitly CC-BY-4.0; file format describes segment endpoints, not continuous pose"
+    }
+  ],
+  "selection": "lexicographic first training line, first training curve and first official testing trajectory after central-directory metadata only; no sensor/body-based selection",
+  "caps": {
+    "request_seconds": 25,
+    "whole_seconds": 40,
+    "compressed_bytes": 4194304,
+    "archive_expanded_bytes": 25165824,
+    "member_bytes": 262144,
+    "selected_members": 3,
+    "cpu": [
+      0
+    ],
+    "own_forecast_bytes": 134217728,
+    "other_growth_bytes": 5368709120,
+    "floor_bytes": 1073741824,
+    "strict_global_bytes": 16106127360,
+    "output_cap_bytes": 5242880,
+    "tmp_reserve_bytes": 536870912
+  },
+  "prior_requests": [
+    {
+      "method": "HEAD",
+      "status": 200,
+      "size": null
+    },
+    {
+      "method": "GET",
+      "range": "bytes=-65536",
+      "status": 200,
+      "body_read": false,
+      "result": "range not honored; no byte count inferred"
+    }
+  ],
+  "no_install_or_account": true,
+  "data_stays_external": true,
+  "fallback": "cap or schema failure retained; no repeated acquisition/alternate source unless separately justified"
+}

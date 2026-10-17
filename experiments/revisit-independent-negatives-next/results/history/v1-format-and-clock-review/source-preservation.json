@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-v1-source-preservation/v1",
+  "rows": [
+    {
+      "original": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire.py",
+        "bytes": 6043,
+        "sha256": "2bc0a9f0e3917540232ff2a98201f35e43267ef999f47ead605fe320c00418c8"
+      },
+      "preserved": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/results/history/v1-format-and-clock-review/acquire.py",
+        "bytes": 6043,
+        "sha256": "2bc0a9f0e3917540232ff2a98201f35e43267ef999f47ead605fe320c00418c8"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit.py",
+        "bytes": 4395,
+        "sha256": "ee982a8fbfc9f9440b3700ce836080c4da089a42ed26b4e707e3ad02fd84d674"
+      },
+      "preserved": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/results/history/v1-format-and-clock-review/audit.py",
+        "bytes": 4395,
+        "sha256": "ee982a8fbfc9f9440b3700ce836080c4da089a42ed26b4e707e3ad02fd84d674"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/negative_universe.py",
+        "bytes": 4844,
+        "sha256": "a0f81c904ea0e47943c1801874e17d52e2964efb18fd4d94273da9320e739dff"
+      },
+      "preserved": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/results/history/v1-format-and-clock-review/negative_universe.py",
+        "bytes": 4844,
+        "sha256": "a0f81c904ea0e47943c1801874e17d52e2964efb18fd4d94273da9320e739dff"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_checks.py",
+        "bytes": 5269,
+        "sha256": "a921f993d307cd20900a1a116cc5054dfc957a9523532ea5b6ab85633fe9b5cc"
+      },
+      "preserved": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/results/history/v1-format-and-clock-review/run_checks.py",
+        "bytes": 5269,
+        "sha256": "a921f993d307cd20900a1a116cc5054dfc957a9523532ea5b6ab85633fe9b5cc"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/source_format.py",
+        "bytes": 6144,
+        "sha256": "7e20c920c8dbbb646a103f0f79ee964f14618690b4c19dd3465fba769188ef00"
+      },
+      "preserved": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/results/history/v1-format-and-clock-review/source_format.py",
+        "bytes": 6144,
+        "sha256": "7e20c920c8dbbb646a103f0f79ee964f14618690b4c19dd3465fba769188ef00"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_next.py",
+        "bytes": 7205,
+        "sha256": "913364bcc511dc5493bfcb446bb7312bf5b8b1e09280a0bf81052728148c1192"
+      },
+      "preserved": {
+        "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/results/history/v1-format-and-clock-review/test_next.py",
+        "bytes": 7205,
+        "sha256": "913364bcc511dc5493bfcb446bb7312bf5b8b1e09280a0bf81052728148c1192"
+      }
+    }
+  ]
+}

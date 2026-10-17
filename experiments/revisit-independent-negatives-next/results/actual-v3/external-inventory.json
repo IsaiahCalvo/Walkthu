@@ -1,0 +1,42 @@
+{
+  "files": [
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-0.txt",
+      "bytes": 15179,
+      "sha256": "13b71689c70c226f869476f5fcbe90398e348eeaa2daed6250f7bab0e0d80f92",
+      "raw": true
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-1.txt",
+      "bytes": 11785,
+      "sha256": "1efa7d1575f979978dbc14a0dac9b20a3ca18b32f3182f98ebb43f73214ef1f5",
+      "raw": true
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/member-2.txt",
+      "bytes": 60155,
+      "sha256": "9a02cb694fd70a1c93aa89a9fff773cb7ce9ad16a068e058f3019ad4408357c1",
+      "raw": true
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/receipt.json",
+      "bytes": 44127,
+      "sha256": "8b6e4d5c2e0d9d8cab7bb7639fb892647af54e5d2a66ce4a9c7d77c8003e8397",
+      "raw": false
+    },
+    {
+      "path": "/tmp/revisit-independent-uci343-20261017-v1/source.partial.zip",
+      "bytes": 1455359,
+      "sha256": "f739144b10f5820d4623c3594030144a6189c7c1243606dcd42311f92b276cc4",
+      "raw": true
+    },
+    {
+      "path": "/tmp/revisit-independent-negatives-checks-20261017-v3/actual/private-feature-blind-window-inventory.json",
+      "bytes": 17458,
+      "sha256": "162705e90a45152f2b09e84a4aea52683b22825cf4169b2982d0a87adc795d73",
+      "raw": true
+    }
+  ],
+  "raw_rows_not_redistributed": true,
+  "zip_crc_scope": "directory plus only selected3 members, not full archive"
+}

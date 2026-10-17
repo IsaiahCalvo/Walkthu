@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT
+"""One bounded controls+three-recording audit; no classifier/matcher or download."""
+import hashlib,json,os,pathlib,signal,subprocess,sys,time
+H=pathlib.Path(__file__).resolve().parent
+def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+def ident(pid):
+ try:
+  s=pathlib.Path('/proc/'+str(pid)+'/stat').read_text().rsplit(')',1)[1].split();return{'pid':pid,'start':s[19],'pgid':int(s[2]),'rss':int(s[21])*os.sysconf('SC_PAGE_SIZE')}
+ except FileNotFoundError:return None
+def group(pgid):
+ rows=[]
+ for p in pathlib.Path('/proc').iterdir():
+  if p.name.isdigit():
+   row=ident(int(p.name))
+   if row and row['pgid']==pgid:rows.append(row)
+ return rows
+def resources():
+ p=pathlib.Path('/sys/fs/cgroup');s=dict(x.split()for x in(p/'memory.stat').read_text().splitlines());e=dict(x.split()for x in(p/'memory.events').read_text().splitlines())
+ return{'accounting':'anon+shmem+kernel; filecache explicitly excluded','conservative':sum(int(s[k])for k in['anon','shmem','kernel']),'memory_current':int((p/'memory.current').read_text()),'filecache':int(s['file']),'ceiling':min(15*1024**3,int((p/'memory.max').read_text())),'tmp_free':os.statvfs('/tmp').f_bavail*os.statvfs('/tmp').f_frsize,**{k:int(e[k])for k in['oom','oom_kill','oom_group_kill']}}
+def write(p,v):
+ with pathlib.Path(p).open('x')as f:json.dump(v,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+def main():
+ start=time.monotonic();planfile,expected,out=sys.argv[1:];out=pathlib.Path(out);out.mkdir();plan=json.loads(pathlib.Path(planfile).read_text());record={'status':'failed','plan_sha256':expected,'initial':resources(),'source_pre_held':False,'source_final_held':False,'phases':[],'known':[]};child=None;groups=[];error=None;peak=0;samples=[]
+ def guard():
+  if sha(planfile)!=expected:raise ValueError('exact-controls-audit-plan')
+  for row in plan['pins']:
+   p=pathlib.Path(row['path'])
+   if p.stat().st_size!=row['bytes']or sha(p)!=row['sha256']:raise ValueError('source-input-tool-guard')
+ def interrupted(signum,frame):raise TimeoutError('owner-interrupted')
+ signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
+ try:
+  guard();record['source_pre_held']=True;r=resources()
+  if r['conservative']+256*1024**2+6*1024**3>r['ceiling']:raise RuntimeError('admission-memory')
+  if r['tmp_free']<516*1024**2:raise RuntimeError('admission-temp')
+  for label,argv in plan['commands']:
+   before=time.monotonic();known={}
+   with(out/(label+'.stdout')).open('xb')as stdout,(out/(label+'.stderr')).open('xb')as stderr:
+    child=subprocess.Popen(argv,stdout=stdout,stderr=stderr,cwd=H,start_new_session=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'},preexec_fn=lambda:os.sched_setaffinity(0,{0}));groups.append(child.pid)
+    while True:
+     rows=group(child.pid)
+     for row in rows:known[(row['pid'],row['start'])]=row
+     rss=sum(row['rss']for row in rows)+(ident(os.getpid())or{'rss':0})['rss'];peak=max(peak,rss);r=resources();samples.append({'since_entry_s':time.monotonic()-start,'owned_rss':rss,**r})
+     if rss>256*1024**2 or r['conservative']+1024**3>r['ceiling']or r['tmp_free']<512*1024**2:raise RuntimeError('runtime-resource-floor')
+     if sum(p.stat().st_size for p in out.rglob('*')if p.is_file())>4*1024**2:raise RuntimeError('output-cap')
+     if child.poll()is not None:break
+     if time.monotonic()-start>35:raise TimeoutError('work-cap')
+     time.sleep(.1)
+   record['known']+=list(known.values());record['phases'].append({'label':label,'argv':argv,'exit':child.returncode,'seconds':time.monotonic()-before})
+   if child.returncode!=0:raise RuntimeError(label+'-nonzero')
+   if label=='controls':
+    text=(out/(label+'.stderr')).read_text()
+    if('Ran '+str(plan['expected_tests'])+' tests')not in text or not text.rstrip().endswith('OK'):raise RuntimeError('actual-test-count')
+  guard();record['source_post_held']=True
+ except BaseException as exc:error=type(exc).__name__+': '+str(exc)
+ finally:
+  for pgid in groups:
+   for sig in[signal.SIGTERM,signal.SIGKILL]:
+    if group(pgid):
+     try:os.killpg(pgid,sig)
+     except ProcessLookupError:pass
+    if child and child.pid==pgid:
+     try:child.wait(timeout=2)
+     except subprocess.TimeoutExpired:pass
+  record['remaining_owned']=[row for pgid in groups for row in group(pgid)]
+  try:guard();record['source_final_held']=True
+  except BaseException as exc:error=(error or'')+'; final-guard:'+str(exc)
+  record.update({'final':resources(),'owned_peak_rss':peak,'samples':samples,'seconds':time.monotonic()-start,'error':error,'scope':'Best-effort Python owner+child groups; outer Bash/tool timing separate; OS/stdlib/transitive DSO closure not attested.'})
+  record['oom_deltas']={k:record['final'][k]-record['initial'][k]for k in['oom','oom_kill','oom_group_kill']}
+  if error is None and record.get('source_post_held')and record['source_final_held']and not record['remaining_owned']and not any(record['oom_deltas'].values())and record['seconds']<45:record['status']='passed'
+  write(out/'receipt.json',record);print(json.dumps({'status':record['status'],'out':str(out),'receipt_sha256':sha(out/'receipt.json'),'error':error,'seconds':record['seconds']}))
+ return 0 if record['status']=='passed'else 1
+if __name__=='__main__':raise SystemExit(main())

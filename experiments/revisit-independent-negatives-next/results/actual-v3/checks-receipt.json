@@ -1,0 +1,151 @@
+{
+  "status": "passed",
+  "plan_sha256": "0d06b25557b5f0cf6f9c6195cf3543e28e7bde0ab4b7e019d336fcde180575bf",
+  "initial": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 8901267456,
+    "memory_current": 11619307520,
+    "filecache": 10489008128,
+    "ceiling": 16106127360,
+    "tmp_free": 1694314496,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_held": true,
+  "source_final_held": true,
+  "phases": [
+    {
+      "label": "controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next",
+        "-p",
+        "test_next.py",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.24708812399967428
+    },
+    {
+      "label": "actual",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit.py",
+        "/tmp/revisit-independent-uci343-20261017-v1/receipt.json",
+        "/tmp/revisit-independent-negatives-checks-20261017-v3/actual"
+      ],
+      "exit": 0,
+      "seconds": 0.1655796940003711
+    }
+  ],
+  "known": [
+    {
+      "pid": 36569,
+      "start": "550783",
+      "pgid": 36569,
+      "rss": 0
+    },
+    {
+      "pid": 36570,
+      "start": "550808",
+      "pgid": 36570,
+      "rss": 0
+    }
+  ],
+  "source_post_held": true,
+  "remaining_owned": [],
+  "final": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 8932626432,
+    "memory_current": 11650809856,
+    "filecache": 10489036800,
+    "ceiling": 16106127360,
+    "tmp_free": 1694281728,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "owned_peak_rss": 26812416,
+  "samples": [
+    {
+      "since_entry_s": 0.16146509100053663,
+      "owned_rss": 16326656,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 8906784768,
+      "memory_current": 11624947712,
+      "filecache": 10489004032,
+      "ceiling": 16106127360,
+      "tmp_free": 1694314496,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.2746593900001244,
+      "owned_rss": 26812416,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 8912777216,
+      "memory_current": 11630682112,
+      "filecache": 10489008128,
+      "ceiling": 16106127360,
+      "tmp_free": 1694310400,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.39123858099992503,
+      "owned_rss": 12263424,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 8903188480,
+      "memory_current": 11621359616,
+      "filecache": 10489008128,
+      "ceiling": 16106127360,
+      "tmp_free": 1694310400,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.40851327299969853,
+      "owned_rss": 16982016,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 8905576448,
+      "memory_current": 11623776256,
+      "filecache": 10489008128,
+      "ceiling": 16106127360,
+      "tmp_free": 1694310400,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.5549256209997111,
+      "owned_rss": 12263424,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 8904601600,
+      "memory_current": 11622825984,
+      "filecache": 10489036800,
+      "ceiling": 16106127360,
+      "tmp_free": 1694281728,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "seconds": 0.9206103790002089,
+  "error": null,
+  "scope": "Best-effort Python owner+child groups; outer Bash/tool timing separate; OS/stdlib/transitive DSO closure not attested.",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

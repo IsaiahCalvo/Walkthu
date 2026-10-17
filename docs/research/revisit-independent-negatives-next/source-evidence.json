@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-UCI343-primary-source-evidence/v1",
+  "resources": [
+    {
+      "path": "/tmp/revisit-independent-primary/uci343.json",
+      "url": "https://archive.ics.uci.edu/api/dataset?id=343",
+      "bytes": 6575,
+      "sha256": "3762ba01b732b0e2d87b0f38c640ff46390e7457ae6fd51062d1d1a65f1954cb",
+      "rights": "UCI page explicitly CC-BY-4.0; file format describes segment endpoints, not continuous pose"
+    },
+    {
+      "path": "/tmp/revisit-independent-primary/uci343.html",
+      "url": "https://archive.ics.uci.edu/dataset/343/ujiindoorloc+mag",
+      "bytes": 152383,
+      "sha256": "29a7b3cca31726dd6060a797ec243a71ad96b84167cd3258ec18420349bae376",
+      "rights": "UCI page explicitly CC-BY-4.0; file format describes segment endpoints, not continuous pose"
+    }
+  ],
+  "dataset_doi": "10.24432/C5D311",
+  "dataset_license": "CC-BY-4.0",
+  "license_quote": "This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
+  "schema_finding": "10-column sensor stream; literal <m> marker;6-column endpoint+FS/LS segment records; independent continuous poses not supplied.",
+  "one_author_GET_only": true,
+  "observed_archive_sha256": "f739144b10f5820d4623c3594030144a6189c7c1243606dcd42311f92b276cc4",
+  "checksum_authority": "observed SHA256 after bounded transfer, not publisher checksum",
+  "old_plan_admission_held": "original anon+file+kernel forecast18,278,023,168 exceeded15GiB; never executed. Revised accounting was separately reviewed/authorized; no silent change."
+}

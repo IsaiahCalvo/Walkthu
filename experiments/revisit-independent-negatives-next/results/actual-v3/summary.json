@@ -1,0 +1,87 @@
+{
+  "counts": {
+    "all_queries": 24,
+    "fully_labeled_negative_queries": 0,
+    "false_candidates": 0,
+    "negative_abstentions": 0,
+    "prediction_not_executed_on_negative": 0,
+    "unknown_training_universe": 24,
+    "unknown_query_reference": 0,
+    "unknown_training_reference": 0,
+    "unknown_independent_episode": 0,
+    "not_established_negative": 0
+  },
+  "conditional_false_candidate_fraction": null,
+  "population_FPR": null,
+  "automaticFixAuthorized": false,
+  "physical_attestation": false,
+  "sourceDeclarationsAreNotAttestation": true,
+  "schema": "walkthu-UCI343-independent-negative-readiness/v1",
+  "selected": [
+    {
+      "role": "training",
+      "sensor_rows": 136,
+      "segments": 1,
+      "window_count": 4,
+      "possible_index_bases": [
+        0
+      ],
+      "boundary_complete_bases": [
+        0
+      ],
+      "reference_kind": "corridor-endpoints-and-sample-ranges-not-continuous-pose",
+      "clock": "author-Unix-ms-not-acquisition-attestation",
+      "independent_trial_group": null
+    },
+    {
+      "role": "training",
+      "sensor_rows": 109,
+      "segments": 2,
+      "window_count": 2,
+      "possible_index_bases": [],
+      "boundary_complete_bases": [],
+      "reference_kind": "corridor-endpoints-and-sample-ranges-not-continuous-pose",
+      "clock": "author-Unix-ms-not-acquisition-attestation",
+      "independent_trial_group": null
+    },
+    {
+      "role": "test",
+      "sensor_rows": 540,
+      "segments": 4,
+      "window_count": 24,
+      "possible_index_bases": [
+        0
+      ],
+      "boundary_complete_bases": [
+        0
+      ],
+      "reference_kind": "corridor-endpoints-and-sample-ranges-not-continuous-pose",
+      "clock": "author-Unix-ms-not-acquisition-attestation",
+      "independent_trial_group": null
+    }
+  ],
+  "membership_statuses": {
+    "provided-segment-membership-only": 28,
+    "unknown-annotation-index-domain": 2
+  },
+  "feature_blind_window_inventory_sha256": "162705e90a45152f2b09e84a4aea52683b22825cf4169b2982d0a87adc795d73",
+  "window_inventory_durable_before_segment_label_values": true,
+  "all_official_training_recordings": 270,
+  "all_official_testing_recordings": 11,
+  "selected_training_recordings": 2,
+  "selected_testing_recordings": 1,
+  "official_universe_complete": false,
+  "continuous_pose_reference_available": false,
+  "interpolated_or_fabricated_pose_rows": 0,
+  "matcher_or_DTW_executed": false,
+  "predictions_executed": false,
+  "reference_or_magnetic_threshold_tuning": false,
+  "source_acquisition_receipt_sha256": "8b6e4d5c2e0d9d8cab7bb7639fb892647af54e5d2a66ce4a9c7d77c8003e8397",
+  "dataset": "UJIIndoorLoc-Mag DOI10.24432/C5D311, Torres-Sospedra/Rambla/Montoliu/Belmonte/Huerta, CC-BY-4.0",
+  "evidence_limits": [
+    "Three lexicographic author recordings, not all281 or a population sample.",
+    "Corridor sample memberships are not continuous pose labels or bounded physical paths.",
+    "Independent participant/trial group, physical reference uncertainty and acquisition clock mapping unknown.",
+    "No learned matcher/prediction evaluation or false-positive rate was performed."
+  ]
+}
