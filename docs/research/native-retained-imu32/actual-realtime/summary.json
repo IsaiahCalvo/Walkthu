@@ -1,0 +1,682 @@
+{
+  "schema": "retained-imu32-authored-realtime-actual/v1",
+  "status": "failed",
+  "actualToolSessionId": 28767,
+  "actualToolExitCode": 1,
+  "supervisorElapsedS": 15.550321859016549,
+  "planSha256": "a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8",
+  "sourcePins": 1402,
+  "sourceHeld": true,
+  "owned": [],
+  "groups": [],
+  "independentlyAbsentChildGroup": 424601,
+  "processingSha256": "9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e",
+  "assetManifestSha256": "8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65",
+  "actualNode": "v24.19.0 same timing executable as historical failures",
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "status": "failed",
+      "outcome": "failed-authored-usable-processing-budget",
+      "productionMs": 2026.822949,
+      "rnAdmittedCompletedWorkerFrames": 1,
+      "rnProcessingMs": [
+        305.2071169999999
+      ],
+      "workerCompletionsIncludingLate": [
+        {
+          "sequence": 0,
+          "nativeSourceCount": 45,
+          "transportTablePresent": true,
+          "reportGroups": 1,
+          "exactDependencyPartition": true,
+          "allPolicyReportedRetain32": true,
+          "allCapacityReported32": true
+        },
+        {
+          "sequence": 1,
+          "nativeSourceCount": 69,
+          "transportTablePresent": true,
+          "reportGroups": 1,
+          "exactDependencyPartition": true,
+          "allPolicyReportedRetain32": true,
+          "allCapacityReported32": true
+        }
+      ],
+      "processorCallsIncludingUnadmittedStartup": 12,
+      "independentOwnedFrameCopies": 12,
+      "candidates": 0,
+      "heldOnce": false,
+      "retired": true,
+      "observedHoldDurationMs": null,
+      "sourceErrorsInRecordedOrder": [
+        {
+          "channel": "imu",
+          "reason": "imu-loss-admission-clock-or-order"
+        },
+        {
+          "channel": "frame",
+          "reason": "native-flow-late-worker-result"
+        }
+      ],
+      "producer": {
+        "imuTransportPolicy": "retain-pending-32/v1",
+        "pendingImuCapacity": 32,
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 21,
+        "missedCameraSchedulerSlots": 0,
+        "cameraDroppedForPendingAck": 1,
+        "cameraCadenceSkipped": 7,
+        "framesPublished": 13,
+        "frameAcks": 13,
+        "frameAckRejected": 0,
+        "sensorCallbacks": {
+          "accelerometer": 323,
+          "gyroscope": 323
+        },
+        "rawRecordsGenerated": 646,
+        "rawRecordsPublished": 639,
+        "imuBatchesPublished": 61,
+        "imuAcks": 60,
+        "imuAckRejected": 0,
+        "droppedSamples": 0,
+        "droppedBatchesForUnacknowledgedImu": 0,
+        "retiredUnpublishedSamples": 7,
+        "notObservedCameraOpportunities": 29,
+        "remainingScheduledAfterLastObservedSlot": 29,
+        "ownedRawRecords": 0
+      },
+      "maximumPublishedCameraGapMs": 204.761952,
+      "capture": {
+        "phase": "idle",
+        "reason": "authored-realtime-final",
+        "active": false,
+        "framesReceived": 13,
+        "framesProcessed": 11,
+        "framesSkipped": 0,
+        "imuBatchesReceived": 61,
+        "imuSamplesReceived": 639,
+        "imuBatchesProcessed": 60,
+        "frameAckSuccesses": 12,
+        "imuAckSuccesses": 60,
+        "transportAckFailures": 0,
+        "backendConsumedWatermark": null,
+        "metricPose": null,
+        "frameMailbox": {
+          "phase": "retired",
+          "reason": "authored-realtime-flow-retired",
+          "offered": 12,
+          "copied": 12,
+          "replaced": 0,
+          "discardedOnRetire": 1,
+          "ownershipAcksRequested": 12,
+          "ownershipAcksFulfilled": 11,
+          "processingStarted": 11,
+          "processingFulfilled": 10,
+          "completionCallbacks": 10,
+          "lateResultsSuppressed": 0,
+          "ackFailures": 0,
+          "processingSequence": null,
+          "pendingSequence": null,
+          "retainedFrames": 0,
+          "ackInFlight": false,
+          "backendConsumedWatermark": null,
+          "nativeImageRelease": "independent-of-packet-ack",
+          "metricPose": null
+        }
+      },
+      "finalMailbox": {
+        "phase": "retired",
+        "reason": "authored-realtime-flow-retired",
+        "offered": 12,
+        "copied": 12,
+        "replaced": 0,
+        "discardedOnRetire": 1,
+        "ownershipAcksRequested": 12,
+        "ownershipAcksFulfilled": 11,
+        "processingStarted": 11,
+        "processingFulfilled": 10,
+        "completionCallbacks": 10,
+        "lateResultsSuppressed": 0,
+        "ackFailures": 0,
+        "processingSequence": null,
+        "pendingSequence": null,
+        "retainedFrames": 0,
+        "ackInFlight": false,
+        "backendConsumedWatermark": null,
+        "nativeImageRelease": "independent-of-packet-ack",
+        "metricPose": null
+      },
+      "strictCleanup": true,
+      "ownedCleanupVerified": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "verify-mailbox-quiescent",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "rowKindCounts": {
+        "sensor-callback": 646,
+        "imu-published": 61,
+        "actual-flow-state": 58,
+        "frame-published": 13,
+        "actual-per-arrival-model-admission": 13,
+        "actual-selected-processing-frame": 12,
+        "imu-transport-ack": 60,
+        "frame-transport-ack": 13,
+        "camera-cadence-skip": 7,
+        "actual-independent-camera-packet-owned": 12,
+        "actual-worker-progress": 62,
+        "camera-pending-ack-drop": 1,
+        "actual-owned-worker-created": 1,
+        "actual-precall-worker-input": 2,
+        "actual-worker-completion": 2,
+        "presentation-event": 1,
+        "producer-stop": 1
+      },
+      "rawSha256": "7a42b05679f23f3088794570c4aa5ce0a3245bbd30bcdf3667f71df0e67b9c60",
+      "rawBytes": 1288292
+    },
+    {
+      "id": "tracking240-wall",
+      "status": "failed",
+      "outcome": "failed-authored-usable-processing-budget",
+      "productionMs": 1628.367382,
+      "rnAdmittedCompletedWorkerFrames": 0,
+      "rnProcessingMs": [],
+      "workerCompletionsIncludingLate": [
+        {
+          "sequence": 0,
+          "nativeSourceCount": 9,
+          "transportTablePresent": true,
+          "reportGroups": 1,
+          "exactDependencyPartition": true,
+          "allPolicyReportedRetain32": true,
+          "allCapacityReported32": true
+        }
+      ],
+      "processorCallsIncludingUnadmittedStartup": 9,
+      "independentOwnedFrameCopies": 10,
+      "candidates": 0,
+      "heldOnce": false,
+      "retired": true,
+      "observedHoldDurationMs": null,
+      "sourceErrorsInRecordedOrder": [
+        {
+          "channel": "imu",
+          "reason": "bounded-native-imu-buffer-no-drop"
+        },
+        {
+          "channel": "frame",
+          "reason": "native-flow-late-worker-result"
+        }
+      ],
+      "producer": {
+        "imuTransportPolicy": "retain-pending-32/v1",
+        "pendingImuCapacity": 32,
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 17,
+        "missedCameraSchedulerSlots": 0,
+        "cameraDroppedForPendingAck": 1,
+        "cameraCadenceSkipped": 5,
+        "framesPublished": 11,
+        "frameAcks": 11,
+        "frameAckRejected": 0,
+        "sensorCallbacks": {
+          "accelerometer": 248,
+          "gyroscope": 248
+        },
+        "rawRecordsGenerated": 496,
+        "rawRecordsPublished": 495,
+        "imuBatchesPublished": 47,
+        "imuAcks": 46,
+        "imuAckRejected": 0,
+        "droppedSamples": 0,
+        "droppedBatchesForUnacknowledgedImu": 0,
+        "retiredUnpublishedSamples": 1,
+        "notObservedCameraOpportunities": 33,
+        "remainingScheduledAfterLastObservedSlot": 33,
+        "ownedRawRecords": 0
+      },
+      "maximumPublishedCameraGapMs": 204.552477,
+      "capture": {
+        "phase": "idle",
+        "reason": "authored-realtime-final",
+        "active": false,
+        "framesReceived": 11,
+        "framesProcessed": 8,
+        "framesSkipped": 1,
+        "imuBatchesReceived": 47,
+        "imuSamplesReceived": 495,
+        "imuBatchesProcessed": 46,
+        "frameAckSuccesses": 11,
+        "imuAckSuccesses": 46,
+        "transportAckFailures": 0,
+        "backendConsumedWatermark": null,
+        "metricPose": null,
+        "frameMailbox": {
+          "phase": "retired",
+          "reason": "authored-realtime-flow-retired",
+          "offered": 10,
+          "copied": 10,
+          "replaced": 1,
+          "discardedOnRetire": 1,
+          "ownershipAcksRequested": 10,
+          "ownershipAcksFulfilled": 10,
+          "processingStarted": 8,
+          "processingFulfilled": 7,
+          "completionCallbacks": 7,
+          "lateResultsSuppressed": 0,
+          "ackFailures": 0,
+          "processingSequence": null,
+          "pendingSequence": null,
+          "retainedFrames": 0,
+          "ackInFlight": false,
+          "backendConsumedWatermark": null,
+          "nativeImageRelease": "independent-of-packet-ack",
+          "metricPose": null
+        }
+      },
+      "finalMailbox": {
+        "phase": "retired",
+        "reason": "authored-realtime-flow-retired",
+        "offered": 10,
+        "copied": 10,
+        "replaced": 1,
+        "discardedOnRetire": 1,
+        "ownershipAcksRequested": 10,
+        "ownershipAcksFulfilled": 10,
+        "processingStarted": 8,
+        "processingFulfilled": 7,
+        "completionCallbacks": 7,
+        "lateResultsSuppressed": 0,
+        "ackFailures": 0,
+        "processingSequence": null,
+        "pendingSequence": null,
+        "retainedFrames": 0,
+        "ackInFlight": false,
+        "backendConsumedWatermark": null,
+        "nativeImageRelease": "independent-of-packet-ack",
+        "metricPose": null
+      },
+      "strictCleanup": true,
+      "ownedCleanupVerified": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "verify-mailbox-quiescent",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "rowKindCounts": {
+        "sensor-callback": 496,
+        "imu-published": 47,
+        "actual-flow-state": 44,
+        "frame-published": 11,
+        "actual-per-arrival-model-admission": 11,
+        "actual-selected-processing-frame": 9,
+        "imu-transport-ack": 46,
+        "frame-transport-ack": 11,
+        "actual-independent-camera-packet-owned": 10,
+        "actual-worker-progress": 49,
+        "camera-pending-ack-drop": 1,
+        "camera-cadence-skip": 5,
+        "actual-owned-worker-created": 1,
+        "actual-precall-worker-input": 1,
+        "presentation-event": 1,
+        "actual-worker-completion": 1,
+        "producer-stop": 1
+      },
+      "rawSha256": "ad22f90603288c0619163a5e2491df0093ab76d9e3e500383baf17c96b437d1c",
+      "rawBytes": 1528380
+    },
+    {
+      "id": "diagnostic160-held450",
+      "status": "passed",
+      "outcome": "held-falsifier-unknown-with-observed-retirement",
+      "productionMs": 1499.433486,
+      "rnAdmittedCompletedWorkerFrames": 1,
+      "rnProcessingMs": [
+        260.3684259999991
+      ],
+      "workerCompletionsIncludingLate": [
+        {
+          "sequence": 0,
+          "nativeSourceCount": 33,
+          "transportTablePresent": true,
+          "reportGroups": 1,
+          "exactDependencyPartition": true,
+          "allPolicyReportedRetain32": true,
+          "allCapacityReported32": true
+        }
+      ],
+      "processorCallsIncludingUnadmittedStartup": 9,
+      "independentOwnedFrameCopies": 9,
+      "candidates": 0,
+      "heldOnce": true,
+      "retired": true,
+      "observedHoldDurationMs": 451.4160119999997,
+      "sourceErrorsInRecordedOrder": [
+        {
+          "channel": "imu",
+          "reason": "bounded-native-imu-buffer-no-drop"
+        }
+      ],
+      "producer": {
+        "imuTransportPolicy": "retain-pending-32/v1",
+        "pendingImuCapacity": 32,
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 15,
+        "missedCameraSchedulerSlots": 0,
+        "cameraDroppedForPendingAck": 0,
+        "cameraCadenceSkipped": 5,
+        "framesPublished": 10,
+        "frameAcks": 10,
+        "frameAckRejected": 0,
+        "sensorCallbacks": {
+          "accelerometer": 242,
+          "gyroscope": 242
+        },
+        "rawRecordsGenerated": 484,
+        "rawRecordsPublished": 483,
+        "imuBatchesPublished": 49,
+        "imuAcks": 48,
+        "imuAckRejected": 0,
+        "droppedSamples": 0,
+        "droppedBatchesForUnacknowledgedImu": 0,
+        "retiredUnpublishedSamples": 1,
+        "notObservedCameraOpportunities": 35,
+        "remainingScheduledAfterLastObservedSlot": 35,
+        "ownedRawRecords": 0
+      },
+      "maximumPublishedCameraGapMs": 201.707237,
+      "capture": {
+        "phase": "idle",
+        "reason": "authored-realtime-final",
+        "active": false,
+        "framesReceived": 10,
+        "framesProcessed": 8,
+        "framesSkipped": 0,
+        "imuBatchesReceived": 49,
+        "imuSamplesReceived": 483,
+        "imuBatchesProcessed": 48,
+        "frameAckSuccesses": 10,
+        "imuAckSuccesses": 48,
+        "transportAckFailures": 0,
+        "backendConsumedWatermark": null,
+        "metricPose": null,
+        "frameMailbox": {
+          "phase": "retired",
+          "reason": "authored-realtime-flow-retired",
+          "offered": 9,
+          "copied": 9,
+          "replaced": 0,
+          "discardedOnRetire": 1,
+          "ownershipAcksRequested": 9,
+          "ownershipAcksFulfilled": 9,
+          "processingStarted": 8,
+          "processingFulfilled": 8,
+          "completionCallbacks": 7,
+          "lateResultsSuppressed": 1,
+          "ackFailures": 0,
+          "processingSequence": null,
+          "pendingSequence": null,
+          "retainedFrames": 0,
+          "ackInFlight": false,
+          "backendConsumedWatermark": null,
+          "nativeImageRelease": "independent-of-packet-ack",
+          "metricPose": null
+        }
+      },
+      "finalMailbox": {
+        "phase": "retired",
+        "reason": "authored-realtime-flow-retired",
+        "offered": 9,
+        "copied": 9,
+        "replaced": 0,
+        "discardedOnRetire": 1,
+        "ownershipAcksRequested": 9,
+        "ownershipAcksFulfilled": 9,
+        "processingStarted": 8,
+        "processingFulfilled": 8,
+        "completionCallbacks": 7,
+        "lateResultsSuppressed": 1,
+        "ackFailures": 0,
+        "processingSequence": null,
+        "pendingSequence": null,
+        "retainedFrames": 0,
+        "ackInFlight": false,
+        "backendConsumedWatermark": null,
+        "nativeImageRelease": "independent-of-packet-ack",
+        "metricPose": null
+      },
+      "strictCleanup": true,
+      "ownedCleanupVerified": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "verify-mailbox-quiescent",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "rowKindCounts": {
+        "sensor-callback": 484,
+        "imu-published": 49,
+        "actual-flow-state": 44,
+        "frame-published": 10,
+        "actual-per-arrival-model-admission": 10,
+        "actual-selected-processing-frame": 9,
+        "imu-transport-ack": 48,
+        "frame-transport-ack": 10,
+        "actual-independent-camera-packet-owned": 9,
+        "actual-worker-progress": 49,
+        "camera-cadence-skip": 5,
+        "actual-owned-worker-created": 1,
+        "actual-precall-worker-input": 1,
+        "actual-worker-completion": 1,
+        "falsifier-hold-begin": 1,
+        "presentation-event": 1,
+        "producer-stop": 1,
+        "falsifier-hold-end": 1
+      },
+      "rawSha256": "225909aa279ec4b41ff7c0c565f799a839a45b9fbd0c12e73cf7fda9a2477817",
+      "rawBytes": 884837
+    }
+  ],
+  "denominators": {
+    "scheduled": 150,
+    "observed": 53,
+    "notObserved": 97,
+    "published": 34,
+    "realFrameAcks": 34
+  },
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11234701312,
+    "peak_memory_current_bytes": 14369374208,
+    "minimum_disk_free_bytes": 565014528,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 304750592,
+      "shmem": 8900898816,
+      "kernel": 1976918016,
+      "memory_current": 14316838912,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 565227520,
+      "conservative_bytes": 11182567424,
+      "stage": "running",
+      "monotonic_s": 180178.679373239,
+      "ordinal": 20
+    }
+  },
+  "endpointObservation": {
+    "supervisor_and_initial_runner_affinity": [
+      3,
+      4
+    ],
+    "allowed_owned_task_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cpu_max": "800000 200000",
+    "quota_CPUs": 4,
+    "exclusive_core_claim": false,
+    "children_file_state": "unsupported",
+    "traversal_method": "bounded-proc-stat-ppid-index",
+    "samples": 3,
+    "persisted_observations": 7,
+    "task_observations": 6,
+    "owned_processes_observed": 5,
+    "observed_names": [
+      "chrome-headless",
+      "esbuild",
+      "node",
+      "python"
+    ],
+    "observed_masks": [
+      [
+        3,
+        4
+      ]
+    ],
+    "runner_inheritance": {
+      "pid": 424601,
+      "start_ticks": 18016943,
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "inherited_affinity": [
+        3,
+        4
+      ]
+    },
+    "maximum_sample_ms": 165.88398499879986,
+    "last": {
+      "stage": "after-owned-cleanup",
+      "tasks": 1,
+      "resource_envelope_validated": true,
+      "sample_ms": 160.28613501111977
+    },
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only live observed owned tasks; processes ending between samples may be unobserved; offending observations appended before validation",
+    "observation_mode": "full-initial/direct-runner/final-endpoints-and-fatal-only/v1",
+    "running_resource_checks": 19,
+    "running_check_maximum_ms": 85.97074099816382,
+    "running_check_total_ms": 127.17189505929127,
+    "running_child_task_affinity": "UNOBSERVED; declared managed envelope is checked through actual cgroup, not individual running masks",
+    "healthy_running_proc_scans": 0,
+    "healthy_running_task_identity_reads": 0,
+    "healthy_running_executable_reads": 0,
+    "healthy_running_observation_file_appends": 0,
+    "timing_claim": "source-backed overhead reduction hypothesis only; no throughput attribution"
+  },
+  "minimumOverlayFreeBytes": 355680256,
+  "limits": [
+    "Two ordinary cases failed usable-processing verdict; held case is UNKNOWN operational retirement, not sustained throughput or specific camera-gap causation",
+    "Actual Worker completions include late results suppressed after source retirement; only admitted completions count",
+    "No hardware/native acquisition/calibration/accuracy, measured phone performance or geometric candidate qualification",
+    "No source counter, timestamp,128raw/64derived/20ms/250ms/900ms/5s gate relaxation or rescue replay; old packages/failures unchanged"
+  ]
+}

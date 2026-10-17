@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/diagnostic160-wall-authored-raw.jsonl",
+    "bytes": 1288292,
+    "sha256": "7a42b05679f23f3088794570c4aa5ce0a3245bbd30bcdf3667f71df0e67b9c60",
+    "meaning": "external authored raw camera/IMU/context/kernel trace, never Git"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/tracking240-wall-authored-raw.jsonl",
+    "bytes": 1528380,
+    "sha256": "ad22f90603288c0619163a5e2491df0093ab76d9e3e500383baf17c96b437d1c",
+    "meaning": "external authored raw camera/IMU/context/kernel trace, never Git"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/diagnostic160-held450-authored-raw.jsonl",
+    "bytes": 884837,
+    "sha256": "225909aa279ec4b41ff7c0c565f799a839a45b9fbd0c12e73cf7fda9a2477817",
+    "meaning": "external authored raw camera/IMU/context/kernel trace, never Git"
+  }
+]
