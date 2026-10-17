@@ -1,0 +1,42 @@
+{
+  "checked_no_blocker": [
+    "fixed historical all-query metadata/index/counter comparison precedes seal",
+    "both directions accounted for every actual eligible alternative; skipped low-information queries remain in the sealed denominator",
+    "all selected/matched alternatives retain actual group and overlap edges without extra DTW",
+    "persisted support/prediction hashes verified before reference factory",
+    "exact output-filesystem admission352MiB and reserve160MiB with independent tmp512/source128 guards",
+    "historical binary64 score equality explicitly unavailable",
+    "old query labels remain unchanged and physical truth/automatic correction remain unqualified"
+  ],
+  "controls_executed": false,
+  "findings": [
+    {
+      "detail": "Initial and post-child verify() perform interpreter, NumPy wheel and source hashing outside the active child wait/resource loop. The exact command has no independent outer deadline owner, so slow or blocked verification I/O can exceed the intended whole bound before a final exit check fails.",
+      "id": "deadline-coverage",
+      "lines": [
+        210,
+        255
+      ],
+      "resolution_required": "Independently owned outer supervision covers preflight, inner execution, postflight and inner publication; receipt publication must also be bounded with actual exit and owned cleanup retained.",
+      "severity": "blocks bounded actual command"
+    },
+    {
+      "detail": "reference_access_started is set before summarize_reference_support verifies the persisted seal. A rejected seal can report reference access despite the callback never running.",
+      "id": "reference-access-provenance",
+      "lines": [
+        127,
+        129,
+        130
+      ],
+      "resolution_required": "Set access-attempt/open/read/failure observations at the actual verified factory or reader boundary; a seal rejection must leave access-started/opened false.",
+      "severity": "blocks accurate failed-attempt evidence"
+    }
+  ],
+  "kind": "source review only; same implementing owner, not third-party execution attestation",
+  "raw_or_reference_reads": false,
+  "reviewed_commit": "0edd6f5b",
+  "reviewed_plan_sha256": "06b689bf64a0bf476c14c32e016a4ea9a57773931a8f7f03c690d7cfabcb6996",
+  "reviewed_runner_sha256": "97928eb1e888f866e36bf1d7606ecdfe3406f487df2180caa7d50dc92c6d8864",
+  "runtime_executed": false,
+  "schema": "walkthu-magnetic-support-runner-source-review-v1"
+}
