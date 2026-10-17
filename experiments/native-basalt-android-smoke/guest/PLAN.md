@@ -1,5 +1,26 @@
 # Actual Android execution: bounded next method, not launched
 
+Latest owner selection: use the compatible ORIGINAL six-file independent sparse
+copy on a NEW workspace run root. Thin backing leaves below remain optional
+unrun investigation and are not enabled by the implementation. Source code now
+exists in `prepare_workspace_runtime.py`, `collector.py`, `cleanup_new_avd.py` and
+`bind.py`; it has not executed or generated an admitted guest plan. Fourteen
+authored source/fake-ADB/tiny-owned-file controls are prepared in guest_controls.py
+and remain UNRUN while the exclusive NDKv2 build owns execution. They do not use
+an actual AVD/SDK binary or start Android.
+
+The binder generates a nested unreleased draft and a checked source overlay;
+it never reads/copies a real disk. It retains the historical434-entry SDK index
+for mandatory future admission, hashes the actual immutable APK/proofs and small
+current source only, and refuses unexpected originals/metadata. The runtime then
+RO-binds SDK/quarantine in its own namespace, fsyncs all independent copies,
+refuses inode aliases, uses workspace128MiB+tmp512MiB guards and rechecks the full
+guest memory forecast AFTER copying but BEFORE launching QEMU. Raw bytes are
+saved/independently hashed in a separately charged120s phase, including failed
+instrumentation. Original forensic bodies receive a30s post-guest audit. Only the
+NEW `avd` subtree can be removed by a separate explicit post-run command after
+retention/source/ownership/group-absence checks; logs and private journal remain.
+
 The actual signed2,411,903B APK e084f69f/receipt aac8d44c is ready. Its build is
 separate from Android installation, ELF loading, Service IPC and the23 authored
 continuity-reader controls. The previous58,695,471B APK's install600s timeout
@@ -18,7 +39,7 @@ chain controls remain unrun.
 
 ## Writable storage choices
 
-Preferred investigation is three NEW disposable qcow2 leaves that reference the
+Optional future investigation is three NEW disposable qcow2 leaves that reference the
 three immutable original top layers. The original top layers already reference
 their same-directory raw peers. No rebase, commit, repair, resize, snapshot,
 conversion, hardlink or mutation of an existing body is permitted. The original

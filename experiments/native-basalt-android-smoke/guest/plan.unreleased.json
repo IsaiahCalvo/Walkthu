@@ -3,6 +3,15 @@
   "release": false,
   "execution_ready": false,
   "status": "actual-APK-ready-new-guest-storage-and-retention-method-source-only",
+  "selected_next_method": "NEW-workspace-independent-ORIGINAL-six-file-sparse-copy",
+  "thin_backing_layer_method_enabled": false,
+  "executable_source_prepared_not_run": [
+    "prepare_workspace_runtime.py",
+    "collector.py",
+    "cleanup_new_avd.py",
+    "bind.py"
+  ],
+  "authored_guest_control_methods_prepared_UNRUN": 14,
   "apk": {
     "path": "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/smoke.apk",
     "bytes": 2411903,
@@ -35,7 +44,7 @@
   "unreleased_changes_needed": [
     "exact-source overlay: instrumentation collector instead of camera/menu lanes",
     "separate immutable SDK-root from new workspace-owned output-root",
-    "thin writable leaf method with real qemu-img/RO namespace/selection controls OR explicit existing six-file sparse-copy workspace variant",
+    "execute/review prepared source-overlay controls for selected existing six-file sparse-copy workspace variant; thin leaf disabled",
     "raw-byte journal return/extraction and hash verification even on terminal failure",
     "typed new-only scratch retention and normal cleanup; original bodies excluded",
     "independent source/controls review and frozen exact source/SDK/tool/namespace/resource admission"
