@@ -1,0 +1,83 @@
+{
+  "status": "software-build-static-ELF-source-checks-passed-with-RSS-coverage-incomplete",
+  "actual_NDK_TUs": 22,
+  "actual_math_TUs": 14,
+  "all14math_compiled": true,
+  "no_GNU_WASM_or_old_object_reuse": true,
+  "all22_actual_depfiles_match_preflight": true,
+  "actual_preflight_union_count": 1503,
+  "actual_link_input_count": 31,
+  "all26_inner_commands_exit0": true,
+  "actual_build_phase_s": 356.59891005101963,
+  "checked_after_terminal_whole_s": 420.88308370899176,
+  "ELF": {
+    "bytes": 1901696,
+    "sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+    "realpath": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so"
+  },
+  "ELF_exports": [
+    "Java_org_walkthu_nativebasalt_NativeBatch_close",
+    "Java_org_walkthu_nativebasalt_NativeBatch_create",
+    "Java_org_walkthu_nativebasalt_NativeBatch_creation",
+    "Java_org_walkthu_nativebasalt_NativeBatch_pump",
+    "Java_org_walkthu_nativebasalt_NativeBatch_submit",
+    "wb_close",
+    "wb_create",
+    "wb_creation",
+    "wb_pump",
+    "wb_reject",
+    "wb_submit"
+  ],
+  "ELF_needed": [
+    "libc++_shared.so",
+    "libc.so",
+    "libdl.so",
+    "liblog.so",
+    "libm.so"
+  ],
+  "SONAME": [
+    "libwalkthu_basalt_jni.so"
+  ],
+  "RPATH": [],
+  "RUNPATH": [],
+  "TEXTREL": false,
+  "load_alignment": [
+    16384,
+    16384,
+    16384
+  ],
+  "reply_TLS_lowering": "emulated-TLS-controls-and-resolver",
+  "has_TLS_segment": false,
+  "runtime": {
+    "bytes": 1617608,
+    "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+    "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+    "ELF64_x86_64_shared_header_checked": true,
+    "loaded": false
+  },
+  "source_and_tool_pins_held": true,
+  "original_outer_status": "completed",
+  "original_terminal_status": "passed",
+  "actual_tool_exit_code": 0,
+  "resource_guard_qualification": "per-compilerRSS_UNKNOWN; sharedcgroup/OOM/source/terminal evidence valid",
+  "final_owned": [],
+  "peak_output_bytes": 35133199,
+  "actual_library_loaded": false,
+  "Android_Service_hardware_executed": false,
+  "geometry_accuracy_or_runtime_thread_isolation_qualified": false,
+  "notice_binding_sha256": "acdaff168055e1181fc39f0034f0fb7999f5a9537ec42d32b8330f5eb6cb02ce",
+  "actual_object_index_sha256": "98afd9f0dbef6c34602b0b3f88b4b2062a243c92ce146b8b563836019f95fa7f",
+  "external_full_build_evidence": {
+    "path": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/build-evidence.json",
+    "bytes": 16623458,
+    "sha256": "96f1a4ab1c72a14f7e6a957960189ec43946c58b456654b365f35e09f4c4cbda"
+  },
+  "external_compile_commands": {
+    "path": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/compile_commands.json",
+    "sha256": "5701953b99e36fa78a21bce1713070f434278e2a26f7238f050548cb19422cd1"
+  },
+  "external_link_map": {
+    "path": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk-link.map",
+    "sha256": "d6f4412ccd9c56d543635dbd1dfcda29a7516f03f98e81585c64ded09c982d48"
+  }
+}

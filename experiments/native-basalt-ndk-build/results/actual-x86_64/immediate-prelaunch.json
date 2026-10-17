@@ -1,0 +1,20 @@
+{
+  "protocol": "walkthu-NDK-exclusive-immediate-prelaunch/v1",
+  "UTC": "2026-10-17T03:43:23.057188+00:00",
+  "expected_plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "actual_plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "conservative_bytes": 10854191104,
+  "own_forecast_bytes": 4294967296,
+  "root_metadata_forecast_bytes": 268435456,
+  "projected_bytes": 15417593856,
+  "limit_bytes": 16106127360,
+  "OOM": 0,
+  "OOM_kill": 0,
+  "tmp_free_bytes": 585904128,
+  "workspace_free_bytes": 409104384,
+  "workspace_full_output_plus_reserve_required": 335544320,
+  "tmp_reserve_required": 536870912,
+  "root_exclusive_release_received": true,
+  "all_other_numeric_jobs_reported_terminal": true,
+  "passed": true
+}

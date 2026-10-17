@@ -1,0 +1,23 @@
+{
+  "protocol": "walkthu-NDK-resource-guard-coverage-finding/v1",
+  "status": "declared-per-compiler-summed-RSS-enforcement-UNKNOWN",
+  "software_build_and_static_ELF_checks_passed": true,
+  "full_resource_supervisor_pass": false,
+  "original_passed_receipt_retained_unmodified": true,
+  "frozen_source": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/run.py",
+    "sha256": "0f134a1df01436687acfad6bcf04b3489644c5d066bbf02b1205ea858095914b"
+  },
+  "predicate": "members returns processes whose pgid is a registered group OR ppid is the outer subreaper. It does not recursively include arbitrary descendants in independent process groups.",
+  "sampled_covered_group_direct_child_peak_bytes": 114286592,
+  "true_all_compiler_peak_RSS_bytes": null,
+  "actual_per_compiler_limit_enforcement_proven": false,
+  "shared_conservative_peak_bytes": 11964166144,
+  "shared15GiB_and_OOM_guard_active": true,
+  "all_OOM_samples_zero": true,
+  "child_RLIMIT_AS_6GiB_inherited": true,
+  "actual_violation_detected_by_available_sampler": false,
+  "violation_absence_in_uncovered_descendants_proven": false,
+  "terminal_owned_check": [],
+  "next_source_fix": "Enumerate transitive PPID descendants across all PGs plus monotonic PID/start-tick ledger, explicit launched roots and adopted subreaper children. Sample summedRSS for that full observed ownership set; signal only exact PID/start identity. No costly math recompile solely to repeat instrumentation."
+}

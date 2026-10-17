@@ -1,0 +1,162 @@
+{
+  "protocol": "walkthu-NDK-x86_64-actual-publication/v1",
+  "status": "software-build-static-ELF-source-checks-passed-with-RSS-coverage-incomplete",
+  "external_output": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11",
+  "plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "artifact": {
+    "bytes": 1901696,
+    "sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+    "realpath": "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so"
+  },
+  "original_receipt_sha256": "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105",
+  "original_terminal_sha256": "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce",
+  "actual_tool_exit_code": 0,
+  "safe_files": {
+    "ELF-inspection.json": {
+      "bytes": 8434,
+      "sha256": "4f4375092e05558cb5d5ff0fe49b39fa8d7d2e90d9563819223bab735cc50444"
+    },
+    "resource-coverage-incomplete.json": {
+      "bytes": 1508,
+      "sha256": "df3959d2f3e8b36741299ee7d6ab48cf8586fedd6c1ab42b68899a8686b0ca41"
+    },
+    "summary.json": {
+      "bytes": 3277,
+      "sha256": "6f994fd2c8cf86c2cd0c12274073723f146a522a99cd1685f2b4b87c3fc58e87"
+    },
+    "actual-object-index.json": {
+      "bytes": 106091,
+      "sha256": "98afd9f0dbef6c34602b0b3f88b4b2062a243c92ce146b8b563836019f95fa7f"
+    },
+    "notice-closure-binding.json": {
+      "bytes": 586932,
+      "sha256": "acdaff168055e1181fc39f0034f0fb7999f5a9537ec42d32b8330f5eb6cb02ce"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 1304,
+      "sha256": "a971b69efb49864075e5931617d9b6adef912139035b0f0569d9865b8c40c402"
+    },
+    "receipt.json": {
+      "bytes": 155957,
+      "sha256": "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105"
+    },
+    "executed-plan.json": {
+      "bytes": 23523,
+      "sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc"
+    },
+    "terminal.json": {
+      "bytes": 824,
+      "sha256": "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce"
+    },
+    "immediate-prelaunch.json": {
+      "bytes": 785,
+      "sha256": "6588ce04a3f824331ec2f95c387dfd3e21d15fa28b18b09db38a1f95b740cbd1"
+    },
+    "logs/preflight-7.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-15.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-3.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/javac-header.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-16.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-18.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-13.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-5.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/inspect.log": {
+      "bytes": 8434,
+      "sha256": "4f4375092e05558cb5d5ff0fe49b39fa8d7d2e90d9563819223bab735cc50444"
+    },
+    "logs/preflight-6.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-11.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/serial-build.log": {
+      "bytes": 8469,
+      "sha256": "e30edc10ea97906bbc57be18ced68c8ab809003d1ff21a1753926e8419ccda42"
+    },
+    "logs/preflight-4.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-2.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-19.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-10.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-9.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-14.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-0.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-12.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/configure.log": {
+      "bytes": 6619,
+      "sha256": "9f69524c18b8450855384378dfed5492333ac484872ff7aae0164e1dc2206941"
+    },
+    "logs/preflight-20.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-17.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-21.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-1.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/preflight-8.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "binary_object_or_actualdata_inGit": false,
+  "CPU0_released": true
+}
