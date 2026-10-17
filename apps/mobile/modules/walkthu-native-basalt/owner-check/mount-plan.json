@@ -347,9 +347,9 @@
       "sha256": "d408570ffa52157cb3fbff58998eae4f4bb2503c0831477aa2810bf76c992973"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.test.tsx": {
-      "bytes": 5024,
+      "bytes": 4971,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.test.tsx",
-      "sha256": "0425a5b6c349c98856cb0ebf8bcafa369a93b2b0647718d4d3e9828796c85c67"
+      "sha256": "5220e27e1d628b6521f2547420564814c4cab1dfe901a495209d5b8dac1dc64b"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/ui/capability.ts": {
       "bytes": 1269,

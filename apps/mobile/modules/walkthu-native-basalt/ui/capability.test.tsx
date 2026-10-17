@@ -6,7 +6,7 @@ const h=vi.hoisted(()=>({build:true,badManifest:false,proof:true,lookup:vi.fn(),
 vi.mock("../index",()=>({NATIVE_BASALT_PROTOCOL:"walkthu-native-basalt-owned-port/v2",getOptionalNativeBasalt:()=>h.lookup()}));
 vi.mock("./packaged-native-build",()=>({getPackagedNativeBasaltBuild:()=>h.build?{protocol:"walkthu-packaged-android-native-basalt/v1",manifestSha256:h.badManifest?"bad":"a".repeat(64),processingImplementationSha256:"b".repeat(64),algorithmConfigText:"{}",artifact:{kind:"android-ndk-native-batch/v1",abi:"x86_64",artifactSha256:"c".repeat(64),sourceReceiptSha256:"d".repeat(64),fullNdkLinkProofSha256:"e".repeat(64),nativeRuntimeProofSha256:h.proof?"f".repeat(64):"",jniFacadeSha256:"a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"}}:null}));
 import {probeNativeBasaltCapability} from "./capability";
-const available={status:"available",protocol:"walkthu-native-basalt-owned-port/v2",artifact:{artifactSha256:"c".repeat(64),abi:"x86_64",bytes:100,sourceReceiptSha256:"d".repeat(64),identityScope:"authored",androidRuntimeQualified:false,hardwareQualified:false},runtimeChecked:false,nativeQualified:false,hardwareQualified:false,metricPose:null};
+const available={status:"available",protocol:"walkthu-native-basalt-owned-port/v2",artifact:{artifactSha256:"c".repeat(64),abi:"x86_64",bytes:100,sourceReceiptSha256:"d".repeat(64),identityScope:"authored",androidRuntimeQualified:false,hardwareQualified:false},runtimeChecked:false,nativeQualified:false,hardwareQualified:false,metricPose:null} as const;
 afterEach(()=>{h.build=true;h.badManifest=false;h.proof=true;h.lookup.mockReset();h.inspect.mockReset();vi.useRealTimers();});
 it("does not look up native code without a packaged runtime admission",async()=>{h.build=false;expect(await probeNativeBasaltCapability()).toEqual({status:"unavailable",positionAvailable:false});expect(h.lookup).not.toHaveBeenCalled();});
 it("requires actual matching inspection while calling no create or reservation",async()=>{const create=vi.fn(),reserveOwner=vi.fn();h.inspect.mockResolvedValue(available);h.lookup.mockReturnValue({inspect:h.inspect,create,reserveOwner});expect(await probeNativeBasaltCapability()).toEqual({status:"available",positionAvailable:false});expect(h.inspect).toHaveBeenCalledOnce();expect(create).not.toHaveBeenCalled();expect(reserveOwner).not.toHaveBeenCalled();});
@@ -23,7 +23,7 @@ it("inherits the real port inspection deadline and ignores late native delivery 
  h.lookup.mockReturnValue(bindNativeBasaltPort(native));
  const result=probeNativeBasaltCapability();await vi.advanceTimersByTimeAsync(5000);
  expect(await result).toEqual({status:"unavailable",positionAvailable:false});
- finish({...unavailable,status:"unavailable",reason:"authored late inspection"});await Promise.resolve();
+ finish(available);await Promise.resolve();
  expect(await result).toEqual({status:"unavailable",positionAvailable:false});
  expect(native.reserveOwner).not.toHaveBeenCalled();expect(native.withdrawOwned).not.toHaveBeenCalled();expect(native.createOwned).not.toHaveBeenCalled();expect(vi.getTimerCount()).toBe(0);
 });
