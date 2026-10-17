@@ -8,8 +8,8 @@
       "sha256": "ff0a50e63d66d8d0f73240847017823ca48c1cf3c128b534e98037f79fc20b1f"
     },
     "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx": {
-      "bytes": 22335,
-      "sha256": "38be1a03b757392cd5d6eeaf477e24522adf71eead6d19af2b9eb8b6f9b23b40"
+      "bytes": 22769,
+      "sha256": "839352f028de25ae926d7b67d3f61c200ea90d3658783066353d73843e338466"
     }
   },
   "ROOT_modified": false,
@@ -18,5 +18,13 @@
   "future_test_case_cap_ms": 10000,
   "browser_or_Node_executed": false,
   "actual_RED_or_GREEN_results": null,
-  "no_physical_pose_or_registration_authority_change": true
+  "no_physical_pose_or_registration_authority_change": true,
+  "animation_and_restore_mocks": {
+    "controlled": "only requestAnimationFrame/cancelAnimationFrame; client dimensions and exact two entry DOM rects",
+    "time": "real performance.now callback timestamp, no fake source/receipt time",
+    "cleanup": "try/finally unmount; drain remaining global interaction callbacks; afterEach restores all spies",
+    "outer_transform_budget_s": 120,
+    "case_budget_ms": 10000,
+    "normal_CSS_transition_ms": 240
+  }
 }

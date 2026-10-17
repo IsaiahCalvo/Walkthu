@@ -1,0 +1,63 @@
+{
+  "schema": "walkthu-page-link-entry-focused-plan-template/v1",
+  "released": false,
+  "status": "PREPARED-UNFROZEN-NO-EXECUTION",
+  "source_root": "/workspace/scratch/indoor-page-link-entry-navigation",
+  "base_root_commit": "2866c8166d13adda6122cd27cb1b4ce4d4f7718c",
+  "root_source_modified": false,
+  "cpu": 1,
+  "Node_heap_MiB": 256,
+  "proposed_physical_forecast_MiB": 512,
+  "expected_other_forecast_bytes": "ROOT_AFTER_JVM_TERMINAL_REQUIRED",
+  "per_attempt_whole_s": 120,
+  "test_import_and_transform_phase_cap_s": 100,
+  "existing_new_case_cap_ms": 10000,
+  "ordinary_existing_case_deadlines_unchanged": true,
+  "test_command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "/workspace/scratch/indoor-page-link-entry-navigation/node_modules/vitest/vitest.mjs",
+    "run",
+    "--project",
+    "unit",
+    "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+    "--testNamePattern",
+    "keeps link controls available when the sheet rail interrupts entry animation",
+    "--maxWorkers",
+    "1",
+    "--no-file-parallelism",
+    "--no-cache",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=WORKSPACE_OWNED_UUID/result.json"
+  ],
+  "cwd": "/workspace/scratch/indoor-page-link-entry-navigation/apps/web",
+  "stages": [
+    "independent frozen RED: final exact test bytes with original production leaf; require data-arrived true versus actual false assertion, reject import/other failures",
+    "independent frozen GREEN: same test with fixed production leaf, require exact selected1 passed and report unselected4 separately",
+    "scoped ESLint exact2 claimed files under own actual current web config; no fixes/cache"
+  ],
+  "source_freeze_required": [
+    "all actual imported apps/web/src/packages/shared/src bodies and two experiments source namespaces",
+    "exact current config/setup/package metadata",
+    "Node22/Vitest/React/jsdom/ESLint installed/tool closure hashes",
+    "outbound node_modules aliases; real source root and source cleanliness",
+    "runner/admission bytes and root-independent actual tool wall/exit/cleanup observation"
+  ],
+  "known_import_roots": [
+    "apps/web/src",
+    "packages/shared/src",
+    "experiments/visual-features",
+    "experiments/native-auxiliary-adapter"
+  ],
+  "fresh_output_parent": "/workspace/scratch/page-link-entry-navigation-external/NEW_UUID",
+  "TMPDIR": "inside fresh workspace output",
+  "NODE_COMPILE_CACHE": "inside fresh workspace output",
+  "tmp_reserve_bytes": 536870912,
+  "workspace_reserve_bytes": 134217728,
+  "output_cap_bytes": 16777216,
+  "resources": "all3 OOM counters zero unchanged, conservative anon+shmem+kernel+exact joint forecast<15GiB;0.5s samples through cleanup/publication",
+  "no_browser_server_build_or_installs": true,
+  "required_genuine_root_lease": true,
+  "inputs": {}
+}
