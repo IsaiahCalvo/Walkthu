@@ -1,0 +1,187 @@
+{
+  "schema": "partial-policy-authored-controls/v1",
+  "status": "passed",
+  "self": {
+    "pid": 16645,
+    "start": "204357",
+    "pgid": 16644,
+    "rss": 11010048
+  },
+  "plan_sha256": "10133ff959bafe021dae607b6e002b70ab8c7030766d1c2d85d98cd38c797890",
+  "out": "/tmp/partial-controls-652fd5f8-91e8-40c3-b87d-1811ead150a6",
+  "initial": {
+    "conservative": 7666212864,
+    "ceiling": 16106127360,
+    "tmp_free": 4294197248,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_post_final_held": true,
+  "exact_named_source_derivation": true,
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/lifecycle.test.mjs"
+  ],
+  "exit": 0,
+  "tests": 3,
+  "pass": 3,
+  "source_post_held": true,
+  "remaining_owned": [],
+  "source_final_held": true,
+  "known": [
+    {
+      "pid": 16646,
+      "start": "204384",
+      "pgid": 16646,
+      "rss": 0
+    },
+    {
+      "pid": 16652,
+      "start": "204393",
+      "pgid": 16646,
+      "rss": 63971328
+    },
+    {
+      "pid": 16659,
+      "start": "204408",
+      "pgid": 16646,
+      "rss": 52277248
+    },
+    {
+      "pid": 16666,
+      "start": "204420",
+      "pgid": 16646,
+      "rss": 69505024
+    },
+    {
+      "pid": 16673,
+      "start": "204435",
+      "pgid": 16646,
+      "rss": 5767168
+    },
+    {
+      "pid": 16674,
+      "start": "204444",
+      "pgid": 16646,
+      "rss": 68296704
+    },
+    {
+      "pid": 16681,
+      "start": "204458",
+      "pgid": 16646,
+      "rss": 7602176
+    }
+  ],
+  "samples": [
+    {
+      "t": 0.21351799900003243,
+      "owned_rss": 39878656,
+      "conservative": 7673147392,
+      "ceiling": 16106127360,
+      "tmp_free": 4294156288,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.3226186829999733,
+      "owned_rss": 93642752,
+      "conservative": 7678685184,
+      "ceiling": 16106127360,
+      "tmp_free": 4294119424,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.43032425599994895,
+      "owned_rss": 118996992,
+      "conservative": 7698403328,
+      "ceiling": 16106127360,
+      "tmp_free": 4294094848,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.5409407859999646,
+      "owned_rss": 172724224,
+      "conservative": 7697760256,
+      "ceiling": 16106127360,
+      "tmp_free": 4294037504,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.6564528270000665,
+      "owned_rss": 183431168,
+      "conservative": 7712567296,
+      "ceiling": 16106127360,
+      "tmp_free": 4293988352,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.7669415430000299,
+      "owned_rss": 196653056,
+      "conservative": 7713812480,
+      "ceiling": 16106127360,
+      "tmp_free": 4293955584,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.8765482520000205,
+      "owned_rss": 186052608,
+      "conservative": 7716618240,
+      "ceiling": 16106127360,
+      "tmp_free": 4293881856,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 0.9878953610000281,
+      "owned_rss": 205017088,
+      "conservative": 7718072320,
+      "ceiling": 16106127360,
+      "tmp_free": 4293861376,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "t": 1.0938543889999437,
+      "owned_rss": 11747328,
+      "conservative": 7667310592,
+      "ceiling": 16106127360,
+      "tmp_free": 4293836800,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "owned_peak_rss": 205017088,
+  "final": {
+    "conservative": 7672676352,
+    "ceiling": 16106127360,
+    "tmp_free": 4293738496,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "elapsed_s": 1.483909568999934,
+  "error": null,
+  "resource_scope": "best-effort sampled Python+owned groups; hashing scope sampled only at boundaries; OS/stdlib DSO closure and outer-shell PID epoch unknown",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}
