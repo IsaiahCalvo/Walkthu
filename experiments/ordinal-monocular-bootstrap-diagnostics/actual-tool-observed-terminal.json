@@ -1,0 +1,10 @@
+{
+  "actual_tool_chunk": "6b002f",
+  "actual_tool_exit": 0,
+  "bash_real_s": 0.26,
+  "known_group_remaining": [],
+  "known_pid_same_identity_present": false,
+  "python_elapsed_lower_bound_s": 0.06002898400765844,
+  "result_sha256": "f3f91cb64a2975dbff15a28976900771d759c2a82bccec3f6f5073aa7011a135",
+  "scope": "readable proc stat; no global unrelated-process claim"
+}

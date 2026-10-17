@@ -1,0 +1,95 @@
+{
+  "caps": {
+    "AS_MiB": 256,
+    "other_growth_MiB": 384,
+    "own_forecast_MiB": 256,
+    "tmp_floor_MiB": 512,
+    "whole": 30,
+    "work": 25,
+    "workspace_floor_MiB": 128
+  },
+  "intersections": [
+    [
+      193,
+      198
+    ],
+    [
+      198,
+      199
+    ],
+    [
+      193,
+      198,
+      199
+    ],
+    [
+      197,
+      198
+    ],
+    [
+      199,
+      200
+    ]
+  ],
+  "nominal": {
+    "bytes": 6649729,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl",
+    "sha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6"
+  },
+  "ordinals": [
+    193,
+    197,
+    198,
+    199,
+    200
+  ],
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-bootstrap-diagnostics/project.py",
+      "sha256": "918c008820aa9a86c39b14a31ff993aada973ee1f887f7f8729819bc32bcc34b"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/completed-proof.json",
+      "sha256": "0340b130d1abbee05ca7ac055277be9a6a9458ca4cb4666e894e79eab7bf575d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research64-plan.json",
+      "sha256": "5bf8f83af42fa2aeae4e1232a4e626b4799db3eb5c29ee24cc0f3e2e5dd2820d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+      "sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "sha256": "e36724c3da90866c6e2851cbd219f97d18b71bdc3c2773a547235b6a4784f610"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs",
+      "sha256": "8e62bf3efd5d43484718816410d65296ad07af40852d8a47017f623818907292"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    }
+  ],
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "schema": "sealed-bootstrap-handoff-count-projection/v1"
+}

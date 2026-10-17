@@ -1,0 +1,199 @@
+{
+  "children_spawned": 0,
+  "elapsed_lower_bound_s": 0.06002898400765844,
+  "image_or_GT_read": false,
+  "inherited_PNG_proof_not_rehashed": true,
+  "intersections": [
+    {
+      "common_input_ID_count": 39,
+      "ordinals": [
+        193,
+        198
+      ]
+    },
+    {
+      "common_input_ID_count": 0,
+      "ordinals": [
+        198,
+        199
+      ]
+    },
+    {
+      "common_input_ID_count": 0,
+      "ordinals": [
+        193,
+        198,
+        199
+      ]
+    },
+    {
+      "common_input_ID_count": 39,
+      "ordinals": [
+        197,
+        198
+      ]
+    },
+    {
+      "common_input_ID_count": 0,
+      "ordinals": [
+        199,
+        200
+      ]
+    }
+  ],
+  "numerical_execution": false,
+  "pgid": 507071,
+  "pid": 507072,
+  "plan_sha256": "751b7cf6d91d246d36e7d697d3d8bf48af08c569c7ee604a1f8c75745b4518e8",
+  "resource_observations": [
+    {
+      "conservative_bytes": 10884268032,
+      "elapsed_s": 0.017738377006025985,
+      "forecast_bytes": 11555356672,
+      "oom": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 610308096
+    },
+    {
+      "conservative_bytes": 10886787072,
+      "elapsed_s": 0.06001326901605353,
+      "forecast_bytes": 11557875712,
+      "oom": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 610308096
+    }
+  ],
+  "rows": [
+    {
+      "actualPnPCalls": 0,
+      "counts": null,
+      "frontend_quality": null,
+      "frontend_reason": null,
+      "input_features": 51,
+      "insertedLandmarks": 0,
+      "landmarks": 0,
+      "lastConsumedReadOrdinal": 193,
+      "line_sha256": "bb33361280c5d278f223236efb8ec1199acdf361e3e0aa164565650a2c746984",
+      "local_features": 51,
+      "local_state": "observed",
+      "match_checks": null,
+      "phase": "waiting",
+      "pose_present": false,
+      "prunedAbsentLandmarks": 0,
+      "readOrdinal": 193,
+      "reason": "waiting-for-common-chronological-anchor",
+      "requestSequence": 194,
+      "seed_map_ID_intersection": null,
+      "sourceCurrentReadOrdinal": 193
+    },
+    {
+      "actualPnPCalls": 0,
+      "counts": null,
+      "frontend_quality": null,
+      "frontend_reason": null,
+      "input_features": 40,
+      "insertedLandmarks": 0,
+      "landmarks": 0,
+      "lastConsumedReadOrdinal": 197,
+      "line_sha256": "4a9380da147992f626247d7ebd1f3df29fd042fcab2730b9549869e47bd10bd7",
+      "local_features": 40,
+      "local_state": "observed",
+      "match_checks": null,
+      "phase": "waiting",
+      "pose_present": false,
+      "prunedAbsentLandmarks": 0,
+      "readOrdinal": 197,
+      "reason": "homography-dominant",
+      "requestSequence": 198,
+      "seed_map_ID_intersection": null,
+      "sourceCurrentReadOrdinal": 197
+    },
+    {
+      "actualPnPCalls": 0,
+      "counts": null,
+      "frontend_quality": null,
+      "frontend_reason": null,
+      "input_features": 39,
+      "insertedLandmarks": 0,
+      "landmarks": 38,
+      "lastConsumedReadOrdinal": 198,
+      "line_sha256": "9ac17682f236821dfc2890ac630e280ceebaf7667f8295edd5c2374bbb7c8c20",
+      "local_features": 39,
+      "local_state": "observed",
+      "match_checks": null,
+      "phase": "provisional-seed",
+      "pose_present": false,
+      "prunedAbsentLandmarks": 0,
+      "readOrdinal": 198,
+      "reason": "owned-seed-awaiting-new-current-PnP",
+      "requestSequence": 199,
+      "seed_map_ID_intersection": null,
+      "sourceCurrentReadOrdinal": 198
+    },
+    {
+      "actualPnPCalls": 1,
+      "counts": {
+        "currentFeatures": 0,
+        "mappedMatches": 0,
+        "prePoseLandmarkDenominator": 38,
+        "unmappedFeatures": 0
+      },
+      "frontend_quality": null,
+      "frontend_reason": null,
+      "input_features": 0,
+      "insertedLandmarks": 0,
+      "landmarks": 38,
+      "lastConsumedReadOrdinal": 199,
+      "line_sha256": "6b6363cd0684dd47016f6781671ba9ced615613806428215a30dea726d50ebb4",
+      "local_features": 0,
+      "local_state": "unknown",
+      "match_checks": {
+        "allCohortScored": 0,
+        "matches": 0
+      },
+      "phase": "lost",
+      "pose_present": false,
+      "prunedAbsentLandmarks": 0,
+      "readOrdinal": 199,
+      "reason": "pnp-insufficient-map-matches",
+      "requestSequence": 200,
+      "seed_map_ID_intersection": null,
+      "sourceCurrentReadOrdinal": 199
+    },
+    {
+      "actualPnPCalls": 1,
+      "counts": null,
+      "frontend_quality": null,
+      "frontend_reason": null,
+      "input_features": 0,
+      "insertedLandmarks": 0,
+      "landmarks": 38,
+      "lastConsumedReadOrdinal": 199,
+      "line_sha256": "fda1f8799ec6fb5bca1d46ea3d571d1c52db9e331791b568406ae08e15af82e1",
+      "local_features": 0,
+      "local_state": "seeded",
+      "match_checks": null,
+      "phase": "lost",
+      "pose_present": false,
+      "prunedAbsentLandmarks": 0,
+      "readOrdinal": 200,
+      "reason": "pnp-insufficient-map-matches",
+      "requestSequence": 201,
+      "seed_map_ID_intersection": null,
+      "sourceCurrentReadOrdinal": null
+    }
+  ],
+  "rows_scanned": 601,
+  "source_post_held": true,
+  "source_pre_held": true,
+  "start_ticks": "19880151",
+  "status": "passed-count-projection-only"
+}

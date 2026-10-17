@@ -1,0 +1,89 @@
+{
+  "actual905_commit": "6a665523",
+  "chronology": {
+    "anchor193_features": 51,
+    "poses": 0,
+    "read197_features": 40,
+    "read199_features": 0,
+    "read199_inserted": 0,
+    "read199_map_before_PnP": 38,
+    "read199_mapped_matches": 0,
+    "read199_pruned": 0,
+    "read199_state": "unknown",
+    "read200_features": 0,
+    "read200_state": "seeded",
+    "seed198_features": 39,
+    "seed198_landmarks": 38
+  },
+  "established": [
+    "the actual current feature input is empty before the first PnP attempt",
+    "the internal map still has all38 landmarks; no prune/insert happened",
+    "local feature unknown then seeded is consistent with frontend reset/reseed, not private map-ID remapping",
+    "actual sourceCurrent/lastConsumed at first failure are199; later terminal200 does not consume a new backend frame"
+  ],
+  "next_minimal_implementation": "new independently source-pinned diagnostic tap around genuine FeatureObservationAdapter.accept, returning original exact object while retaining frontend reason/quality and adapter reset/lineage counters",
+  "not_authorized_fixes": [
+    "carry absent features/IDs across unknown frame",
+    "rerun/reseed lost world",
+    "lower PnP/rotation/homography/LK thresholds",
+    "infer raw source clock or physical motion from provided ordinal metadata"
+  ],
+  "schema": "bootstrap-seed-next-read-causal-diagnosis/v1",
+  "scope": "sealed-row aggregation and pinned-source inspection; no image/GT/solver execution",
+  "source_actual905_proof_sha256": "0340b130d1abbee05ca7ac055277be9a6a9458ca4cb4666e894e79eab7bf575d",
+  "source_pins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-bootstrap-diagnostics/project.py",
+      "sha256": "918c008820aa9a86c39b14a31ff993aada973ee1f887f7f8729819bc32bcc34b"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/completed-proof.json",
+      "sha256": "0340b130d1abbee05ca7ac055277be9a6a9458ca4cb4666e894e79eab7bf575d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research64-plan.json",
+      "sha256": "5bf8f83af42fa2aeae4e1232a4e626b4799db3eb5c29ee24cc0f3e2e5dd2820d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+      "sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "sha256": "e36724c3da90866c6e2851cbd219f97d18b71bdc3c2773a547235b6a4784f610"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs",
+      "sha256": "8e62bf3efd5d43484718816410d65296ad07af40852d8a47017f623818907292"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    }
+  ],
+  "source_projection_plan_sha256": "751b7cf6d91d246d36e7d697d3d8bf48af08c569c7ee604a1f8c75745b4518e8",
+  "status": "frontend-observation-continuity-break-before-PnP",
+  "unresolved": {
+    "exact_adapter_reset_reason": null,
+    "image_geometry_or_motion_cause": null,
+    "private_seed_IDs": null,
+    "raw_frontend_quality": null,
+    "raw_frontend_reason": null
+  }
+}
