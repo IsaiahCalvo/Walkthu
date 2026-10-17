@@ -19,5 +19,22 @@
     "actualFailure": "optional task children file absent; no Node/browser/producer launched",
     "delta": "owned discovery from bounded /proc stat PID/PPID metadata; explicit children_file_state unsupported and traversal_method; existing source ownership/starttick guards retained",
     "negative": "enumerated-owned task affinity unavailable/race fails; unobserved exited processes never assigned inferred affinity"
+  },
+  "resourceEnvelopeV2": {
+    "outer": [
+      3,
+      4
+    ],
+    "initialDirectRunner": [
+      3,
+      4
+    ],
+    "allowedOwnedMasks": "nonempty subset of independently observed actual cpuset0-4",
+    "actualCpuMax": "800000 200000",
+    "quotaCPUs": 4,
+    "exclusiveFiveCPUClaim": false,
+    "persistence": "append PID/TID/process+taskstart/mask before validation",
+    "noRoleInference": true,
+    "unchanged": "all runtime/assets/cases/quality/source/time gates"
   }
 }

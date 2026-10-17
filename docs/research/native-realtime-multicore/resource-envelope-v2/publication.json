@@ -1,0 +1,115 @@
+{
+  "schema": "owned-resource-envelope-v2-source-pure-proof",
+  "actualPrior": "failed-before-source-production-offender-role-unknown",
+  "pureControls": 19,
+  "newRuntime": "held-unexecuted",
+  "newPlan": "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c",
+  "oldObserverSourceFilesPreserved": 6,
+  "files": [
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/admission.json",
+      "bytes": 484,
+      "sha256": "7c1fafa74cad5a6dc9d923a555dd17d61eacb14a02042455f21cab9f9b69e33f"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/affinity-samples.jsonl",
+      "bytes": 6782,
+      "sha256": "f921bd4c893d50c32799366cb9c07c2630a71dfb39c99558d9ed228a159a56c1"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/plan.json",
+      "bytes": 81354,
+      "sha256": "2305e4dc9f2fee2bfa052e53697e0a8ce6ac9684111eb42a27b647a2aff01a0d"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/receipt.json",
+      "bytes": 2493,
+      "sha256": "09ce54450e6857be68994f84910ded2c1739a0434448cfa15606937d08d3c027"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/source-README.md",
+      "bytes": 1900,
+      "sha256": "dfbcc2e632118cebffdf197d2fa118a692e11a7054c362fb545e20a6aab803b4"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/source-affinity.py",
+      "bytes": 3902,
+      "sha256": "9a1e8f33440915667c3f34b4ab2245484dd5d1d587edf1ddb3c293ad7d5f6d04"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/source-freeze.py",
+      "bytes": 1963,
+      "sha256": "4ff07cdef046fd5624e168b07a0e6379ea6982f5421c858a128adc36d94453af"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/source-source-derivation.json",
+      "bytes": 1250,
+      "sha256": "90817f7254cc14bcd2e600cf63fa76d4810e8688fe0c5f781dc52b7aa685f630"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/source-supervise.py",
+      "bytes": 4325,
+      "sha256": "7a4aceb5bbcabdbff705ff86df77fc08634d49974ae866a2f5077c130aff07cf"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/source-test_affinity.py",
+      "bytes": 5683,
+      "sha256": "1462708d113ca8baa97dcad1165927fb653c8eab2b73c992c07faa73247570c5"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/stdout.txt",
+      "bytes": 916,
+      "sha256": "54f042621994365996ef17befddf6bc59909af6d4af516cee58feb3dcf9adb39"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/actual-strict-mask-failed/summary.json",
+      "bytes": 1657,
+      "sha256": "cd38c8afd7d16d3c295de5c82ff525ab6c48ba46bde203c7f93267e37c9cc083"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/installed-launch-source.json",
+      "bytes": 4691,
+      "sha256": "2ef9f9a85121d4c9f162bb4940f74c4428e8a572272aa29b5a19df265693d5e1"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/prospective-command.json",
+      "bytes": 932,
+      "sha256": "883b2eb6f74fd470742daedbcf5ee36d7edab4a9dbe242554cc3be24a4544866"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/prospective-forecast.json",
+      "bytes": 309,
+      "sha256": "b78ecffae24d3d7f89f8beead9c56aff47e6c115a75b55416390dec6d7224f88"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/prospective-plan.json",
+      "bytes": 84021,
+      "sha256": "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/pure-controls/admission.json",
+      "bytes": 327,
+      "sha256": "6108238a951ebd1235bf4a5152ff220c1eee22aa53e5ef1c08c8ddb5f7eb7599"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/pure-controls/plan.json",
+      "bytes": 82208,
+      "sha256": "3decca7d3e333ec5b348e0abc566a6692df5b27fc718fe2daf164a3c636df548"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/pure-controls/receipt.json",
+      "bytes": 1362,
+      "sha256": "b572ff6ad7b5f173f8ef2d7886713f731623ed528e13b7f8840b07fb0cd38240"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/pure-controls/stdout.txt",
+      "bytes": 118,
+      "sha256": "6cf1656f49b7029112aab9996cb1d47e43bc2bee684499f5561bf071710e283a"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/resource-envelope-v2/results.md",
+      "bytes": 2553,
+      "sha256": "75cab7b58687c413427f0b83f74e1899477bd537deb22d9ef5806d816a90a965"
+    }
+  ]
+}

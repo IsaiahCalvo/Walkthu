@@ -1,0 +1,23 @@
+{
+  "plan": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-plan-f820f0d8-80d8-4acc-9086-8301270fa8dd.json",
+  "sha256": "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c",
+  "output": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd",
+  "pins": 329,
+  "command": [
+    "timeout",
+    "--kill-after=5s",
+    "185s",
+    "taskset",
+    "-c",
+    "3,4",
+    "python3",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/multicore/supervise.py",
+    "--plan",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-plan-f820f0d8-80d8-4acc-9086-8301270fa8dd.json",
+    "--sha256",
+    "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c",
+    "--output",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd"
+  ]
+}

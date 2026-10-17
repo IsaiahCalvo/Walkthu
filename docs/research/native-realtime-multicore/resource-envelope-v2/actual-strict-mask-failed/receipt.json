@@ -1,0 +1,77 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "2305e4dc9f2fee2bfa052e53697e0a8ce6ac9684111eb42a27b647a2aff01a0d",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/startup-v2/run.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-plan-7cb8c0e1-a233-4a81-b26e-1a60e12136cf.json",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-7cb8c0e1-a233-4a81-b26e-1a60e12136cf/actual"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 172711936,
+  "pid": 388671,
+  "error_type": "AffinityError",
+  "error": "observed-affinity-does-not-equal-declared:[0, 1, 2] expected:[1, 3, 4]",
+  "affinity_post_error": "observed-affinity-does-not-equal-declared:[0, 1, 2] expected:[1, 3, 4]",
+  "affinity": {
+    "declared": [
+      1,
+      3,
+      4
+    ],
+    "children_file_state": "unsupported",
+    "traversal_method": "bounded-proc-stat-ppid-index",
+    "samples": 5,
+    "task_observations": 58,
+    "owned_processes_observed": 9,
+    "observed_names": [
+      "MainThread",
+      "chrome-headless",
+      "esbuild",
+      "python3"
+    ],
+    "last": {
+      "stage": "after-owned-cleanup",
+      "tasks": 1,
+      "all_equal_declared": true
+    },
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only observed live owned tasks; processes ending between metadata/affinity samples may be absent; no claim about unobserved task affinity"
+  },
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 6.3753794280055445,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10818424832,
+    "peak_memory_current_bytes": 13803077632,
+    "minimum_disk_free_bytes": 708247552,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 162201600,
+      "shmem": 8757878784,
+      "kernel": 1898344448,
+      "memory_current": 13803077632,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 708247552,
+      "conservative_bytes": 10818424832,
+      "stage": "running",
+      "monotonic_s": 171799.135921756,
+      "ordinal": 4
+    }
+  },
+  "remaining_groups": []
+}

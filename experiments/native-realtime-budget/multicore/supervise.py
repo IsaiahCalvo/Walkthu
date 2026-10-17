@@ -21,10 +21,10 @@ def sample(stage):
 def interrupted(*args):raise InterruptedError('owned-step-interrupted')
 signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
 try:
- r.update(plan_sha256=a.sha256,source_before=verify(),command=plan['command'],declared_file_cap_bytes=plan['file_cap_bytes']);watch=ResourceWatch(out);affinity_watch=AffinityWatch(out,plan['declared_affinity']);row=sample('preflight');assert row['conservative_bytes']+plan['additional_reservation_bytes']+plan['minor_reservation_bytes']<=15*1024**3,'forecast-resource-hold'
+ r.update(plan_sha256=a.sha256,source_before=verify(),command=plan['command'],declared_file_cap_bytes=plan['file_cap_bytes']);watch=ResourceWatch(out);affinity_watch=AffinityWatch(out,plan['declared_affinity'],plan['allowed_task_affinity'],plan['cgroup_cpu_max']);row=sample('preflight');assert row['conservative_bytes']+plan['additional_reservation_bytes']+plan['minor_reservation_bytes']<=15*1024**3,'forecast-resource-hold'
  with(out/'stdout.log').open('xb')as log:
   def limits():apply_child_limits(plan['file_cap_bytes'])
-  child=subprocess.Popen(plan['command'],cwd=plan['cwd'],stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={k:v for k,v in os.environ.items()if k not in ['NODE_OPTIONS','NODE_PATH','LD_PRELOAD']});r['pid']=child.pid;(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n');end=start+plan['execution_s']
+  child=subprocess.Popen(plan['command'],cwd=plan['cwd'],stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=limits,env={k:v for k,v in os.environ.items()if k not in ['NODE_OPTIONS','NODE_PATH','LD_PRELOAD']});affinity_watch.bind_runner(child.pid,plan['command'][0]);r['pid']=child.pid;(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n');end=start+plan['execution_s']
   while True:
    sample('running');total=sum(x.stat().st_size for x in out.rglob('*')if x.is_file());assert total<=plan['output_cap_bytes'],'output-cap'
    if time.monotonic()>=end:raise TimeoutError('execution-cap')

@@ -1,0 +1,22 @@
+{
+  "utc": "2026-10-17T01:39:50.808174+00:00",
+  "baseline_bytes": 10701213696,
+  "own_bytes": 2952790016,
+  "minor_bytes": 536870912,
+  "forecast_bytes": 14190874624,
+  "limit_bytes": 16106127360,
+  "tmp_free_bytes": 708595712,
+  "overlay_free_bytes": 172720128,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "planSha256": "2305e4dc9f2fee2bfa052e53697e0a8ce6ac9684111eb42a27b647a2aff01a0d",
+  "pins": 317,
+  "outer_affinity": [
+    1,
+    3,
+    4
+  ]
+}

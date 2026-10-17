@@ -10,12 +10,19 @@ plan=json.loads(prior.read_text())
 for x in plan['inputs']:
  p=pathlib.Path(x['path']);assert p.stat().st_size==x['bytes']and sha(p)==x['sha256'],str(p)
 oldInputs=list(plan['inputs']);ident=str(uuid.uuid4());out=base/('multicore-realtime-'+ident);file=base/('multicore-realtime-plan-'+ident+'.json')
+assert pathlib.Path('/sys/fs/cgroup/cpuset.cpus.effective').read_text().strip()=='0-4'
+assert pathlib.Path('/sys/fs/cgroup/cpu.max').read_text().strip()=='800000 200000'
 plan['command']=[str(file)if x==str(prior)else str(out/'actual')if x==plan['command'][-1]else x for x in plan['command']]
-plan.update(declared_affinity=[1,3,4],minor_reservation_bytes=512*1024**2,resource_variant='single-core3-to-multicore1-3-4/v1',prior_plan_sha256=sha(prior),affinity_sampling='all-observed-owned-live-process-tasks/preflight-running-before-after-cleanup/strict-equality',unobserved_affinity='unknown')
+plan.update(declared_affinity=[3,4],allowed_task_affinity=[0,1,2,3,4],cgroup_cpu_max='800000 200000',minor_reservation_bytes=512*1024**2,resource_variant='outer3-4-owned-managed-cpuset0-4/quota4-v2',prior_plan_sha256=sha(prior),affinity_sampling='append-every-owned-PID-TID-startticks-mask-before-validation/supervisor-and-initial-runner3-4/owned-tasks-subset-managed-cpuset0-4',unobserved_affinity='unknown')
 for p in sorted(pathlib.Path(__file__).parent.glob('*')):
  if p.is_file()and p.suffix in ['.py','.json','.md']:plan['inputs'].append({'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)})
+tools=json.loads((pathlib.Path(__file__).parent/'launcher-source.json').read_text())
+known={x['path']for x in plan['inputs']}
+for x in tools['inputs']:
+ p=pathlib.Path(x['path']);assert p.stat().st_size==x['bytes']and sha(p)==x['sha256']
+ if x['path']not in known:plan['inputs'].append({k:x[k]for k in ['path','bytes','sha256']});known.add(x['path'])
 assert len({x['path']for x in plan['inputs']})==len(plan['inputs'])
 assert plan['inputs'][:len(oldInputs)]==oldInputs
 file.write_text(json.dumps(plan,indent=2)+'\n')
-location={'plan':str(file),'sha256':sha(file),'output':str(out),'pins':len(plan['inputs']),'command':['timeout','--kill-after=5s','185s','taskset','-c','1,3,4','python3','-B',str(pathlib.Path(__file__).parent/'supervise.py'),'--plan',str(file),'--sha256',sha(file),'--output',str(out)]}
+location={'plan':str(file),'sha256':sha(file),'output':str(out),'pins':len(plan['inputs']),'command':['timeout','--kill-after=5s','185s','taskset','-c','3,4','python3','-B',str(pathlib.Path(__file__).parent/'supervise.py'),'--plan',str(file),'--sha256',sha(file),'--output',str(out)]}
 (base/'next-multicore-realtime.json').write_text(json.dumps(location,indent=2)+'\n');print(json.dumps(location))

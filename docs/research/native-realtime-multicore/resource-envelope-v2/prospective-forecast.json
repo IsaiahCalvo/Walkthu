@@ -1,0 +1,11 @@
+{
+  "utc": "2026-10-17T01:45:59.328935+00:00",
+  "baseline_bytes": 10700132352,
+  "own_bytes": 2952790016,
+  "minor_bytes": 536870912,
+  "forecast_bytes": 14189793280,
+  "limit_bytes": 16106127360,
+  "tmp_free_bytes": 707149824,
+  "overlay_free_bytes": 304123904,
+  "runtime": "held-fresh-handoff-required"
+}

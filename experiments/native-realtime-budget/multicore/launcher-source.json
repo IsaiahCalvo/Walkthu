@@ -1,0 +1,90 @@
+{
+  "schema": "installed-playwright-launcher-source/v1",
+  "playwrightVersion": "1.59.1",
+  "coreVersion": "1.59.1",
+  "sourceReadOnly": true,
+  "browserLaunch": false,
+  "browserELFNotShellWrapper": true,
+  "selectedHeadlessExecutable": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+  "selectionEvidence": "registry.findExecutable(chromium-headless-shell).executablePath metadata-only query; Chromium.getExecutableName picks this for headless true/no channel",
+  "spawnEvidence": "BrowserType._prepareToLaunch returns registry executable; processLauncher.launchProcess directly calls child_process.spawn(options.command,args)",
+  "noAffinityOverrideFoundInReadLaunchSources": true,
+  "offendingTaskRole": "UNKNOWN; prior exception omitted PID/TID/name before append",
+  "maskOrigin": "UNKNOWN; no claim Chrome or managed launcher forced the mask",
+  "managedLauncherModifiedOrBypassed": false,
+  "sourceLicense": "Microsoft Playwright Apache-2.0 headers; Chromium binary retained installed unmodified",
+  "inputs": [
+    {
+      "path": "/workspace/Survey/node_modules/playwright/package.json",
+      "bytes": 2016,
+      "sha256": "f5c873af32da3a56849a77a73eb4e6acf9629d58564ba420077feea88800225c",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright/package.json"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright/index.js",
+      "bytes": 648,
+      "sha256": "4e98f65f0a9d9bcab8cffc0c5cfdd87fd3f5b0be74fc494ff166a466b204cd44",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright/index.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/package.json",
+      "bytes": 1778,
+      "sha256": "d4b8727c495ff2632084e922ee1c7f19a608ed23d86e8f3b0ba0ff317eea58ec",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/package.json"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/index.js",
+      "bytes": 1095,
+      "sha256": "a4f83b5b2915b43bddd5384d963a66d1fd4d978a3db8059969fb78de65bc519a",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/index.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/inprocess.js",
+      "bytes": 150,
+      "sha256": "edd68f73a21a646edaf8af34714cfab01598763c446590e0070fb2efbfc3a8d9",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/lib/inprocess.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/inProcessFactory.js",
+      "bytes": 3146,
+      "sha256": "406a2ce0e50bf6c695a0fa018ac3dec505b60836710bbab797e11730c51917cc",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/lib/inProcessFactory.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/browserType.js",
+      "bytes": 15352,
+      "sha256": "653b3daab1b19cdbc2713836134b55e99a4efa2a7ae823e7637a7653e508b9ab",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/lib/server/browserType.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/chromium/chromium.js",
+      "bytes": 18473,
+      "sha256": "222c5d30e9d05e6293d27b8676c456eee956ff47f183c2c1892ff40cfd2935ca",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/lib/server/chromium/chromium.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/registry/index.js",
+      "bytes": 68712,
+      "sha256": "d4fdd6202217b64831787326948c06f541496d0add5c5fa5f75b5a72c3553067",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/lib/server/registry/index.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/utils/processLauncher.js",
+      "bytes": 9451,
+      "sha256": "844be6d74a90082c394c58186ff2ad37f3505d8d144f067db8996e4a4b3170a2",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/lib/server/utils/processLauncher.js"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/browsers.json",
+      "bytes": 1941,
+      "sha256": "469f17a82348978f79738981bc8af9b4e8516aac5a020018911fff39b755fe60",
+      "resolvedPath": "/workspace/Survey/node_modules/playwright-core/browsers.json"
+    },
+    {
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "bytes": 185257184,
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886",
+      "resolvedPath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell"
+    }
+  ]
+}

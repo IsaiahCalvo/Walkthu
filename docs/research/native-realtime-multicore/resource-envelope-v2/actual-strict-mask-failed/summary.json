@@ -1,0 +1,57 @@
+{
+  "schema": "authored-native-realtime-budget-result/v1",
+  "status": "failed",
+  "sourceKind": "authored-shared-JS-monotonic-contract-fixture",
+  "acquiredSamples": 0,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "metricPose": null,
+  "browserClosed": true,
+  "serverClosed": true,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "status": "failed",
+      "completedWorkerFrames": 0,
+      "productionMs": 0,
+      "heldOnce": false,
+      "retired": false,
+      "withdrawn": false,
+      "error": "page.goto: Target page, context or browser has been closed\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:33279/native-worker.html\", waiting until \"load\"\u001b[22m\n"
+    },
+    {
+      "id": "tracking240-wall",
+      "status": "failed",
+      "completedWorkerFrames": 0,
+      "productionMs": 0,
+      "heldOnce": false,
+      "retired": false,
+      "withdrawn": false,
+      "error": "browser.newContext: Target page, context or browser has been closed"
+    },
+    {
+      "id": "diagnostic160-held450",
+      "status": "failed",
+      "completedWorkerFrames": 0,
+      "productionMs": 0,
+      "heldOnce": false,
+      "retired": false,
+      "withdrawn": false,
+      "error": "browser.newContext: Target page, context or browser has been closed"
+    }
+  ],
+  "plannedCases": 3,
+  "plannedCameraOpportunities": 150,
+  "sourceProductionCasesStarted": 0,
+  "completedFrames": 0,
+  "offendingTaskRole": "UNKNOWN",
+  "maskOrigin": "UNKNOWN",
+  "retainedExceptionMask": [
+    0,
+    1,
+    2
+  ],
+  "oldOffenderPIDTIDRetained": false,
+  "affinityForHistoricalCPU3Run": "UNKNOWN",
+  "allOwnedCleanupConfirmed": true
+}
