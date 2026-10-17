@@ -1,0 +1,80 @@
+{
+  "schema": "walkthu-original-SVD-capture-actual/v1",
+  "status": "PASSED-diagnostic-capture-only-original-algorithm-still-FAILED",
+  "source_commit": "1ee258e5",
+  "plan_sha256": "c2c99fb5a7c2db1aee120ca5adcd90b982cd4b451f0b31bd457590d021e05dbd",
+  "actual_scene_executions": 1,
+  "original37Rerun": false,
+  "original_throw_unchanged": true,
+  "numerical_gate_loosened": false,
+  "diagnostic": {
+    "actualAuthoredMatrixBytes": 4082,
+    "actualAuthoredMatrixSha256": "fc37bf47018769029d97f7383a4f32f92d4e4bdb41b62ff8d63992baeb8dce7d",
+    "cols": 9,
+    "factor": "U",
+    "firstFailingPair": [
+      0,
+      10
+    ],
+    "firstPairParticipates": false,
+    "firstResidual": 0.9254478211238863,
+    "maxPairParticipates": false,
+    "maxResidual": 0.9469183221807363,
+    "maxResidualPair": [
+      10,
+      27
+    ],
+    "originalThrowUnchanged": true,
+    "participatingSingularValueIndices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "rows": 38,
+    "schema": "walkthu-original-SVD-failed-factor/v1"
+  },
+  "source_pre_held": true,
+  "source_post_held": true,
+  "source_unchanged": true,
+  "actual_tool_exit": 0,
+  "actual_Bash_wall_s": 6.02,
+  "actual_outer_lower_bound_s": 5.903767159994459,
+  "owned_remaining": [],
+  "reference_NumPy_OpenCV_executed": false,
+  "algorithm_pass": false,
+  "active_U_and_V_not_yet_independently_verified": true,
+  "own_RSS_coverage": "UNKNOWN;256MiBforecastonly",
+  "evidence": {
+    "worker.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/svd-diagnostic-v1/worker.json",
+      "bytes": 1653,
+      "sha256": "01a9a03c75734a6d9fc4dc73e17ef955a0a21081f22ff525ebe6fceb7169921e"
+    },
+    "diagnostic.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/svd-diagnostic-v1/diagnostic.json",
+      "bytes": 476,
+      "sha256": "e86744d9588b32e1c9b14dc8482e34a00a1e9c0772de62a8c41996bcd3e4b229"
+    },
+    "receipt.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/svd-diagnostic-v1/owner/receipt.json",
+      "bytes": 4679,
+      "sha256": "8dc6b1da37cb7988c8c190bfcc14d7d255d0032f278159ac030bb8612a67de23"
+    },
+    "tool-observed-terminal.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/svd-diagnostic-v1/tool-observed-terminal.json",
+      "bytes": 1740,
+      "sha256": "8b0b990be286e751cf24ed88a9f4fd55a636d77eb074b60d435b6c225c7530a2"
+    }
+  },
+  "matrix": {
+    "bytes": 4082,
+    "path": "/workspace/scratch/ordinal-monocular-vo-external/svd-diagnostic-v1/failed-authored-matrix.json",
+    "sha256": "fc37bf47018769029d97f7383a4f32f92d4e4bdb41b62ff8d63992baeb8dce7d"
+  }
+}
