@@ -1,0 +1,42 @@
+{
+  "AST_source_files": 4,
+  "Android_executed": false,
+  "actual_controls_tool_chunk": "81ac5f",
+  "actual_controls_tool_exit": 0,
+  "actual_new_AVD_copy": false,
+  "actual_rebind_session": 75480,
+  "actual_rebind_terminal": "dbaf37",
+  "actual_rebind_tool_exit": 0,
+  "authored_controls": 15,
+  "files": {
+    "controls-receipt.json": {
+      "bytes": 6054,
+      "sha256": "183f63927beb5ba7ca3c1beaedc90d79e628e21cfed7e06e65864647fdc38004"
+    },
+    "controls.log": {
+      "bytes": 2112,
+      "sha256": "d6dbbd1fce28447860e71af968b3b5e0d25a91df8608cb5e3bd9dd157b0504b6"
+    },
+    "draft.json": {
+      "bytes": 91857,
+      "sha256": "49d744373039054c123f1a44a302705fd3818df0dc25b9f205079591e4e70d30"
+    },
+    "dual-overlay.json": {
+      "bytes": 2167,
+      "sha256": "b4d927de9ee8adfb5d4df649201e642c55b3414753b3d811d1b977c27d5e9175"
+    },
+    "plan.json": {
+      "bytes": 85789,
+      "sha256": "ce9cc95befa462165d148c67b301637627920cb2a21c6afcae8884f1019a45f8"
+    },
+    "rebind-receipt.json": {
+      "bytes": 1899,
+      "sha256": "c659be31c31205b5fdc1eb37488a28ccb88a041d9b6c71ea820ef5f23ba7a8ee"
+    }
+  },
+  "fresh_SDK434_body_hash": false,
+  "new_guest_release": false,
+  "rebind_AST_files": 1,
+  "schema": "walkthu-dual-guest-source-publication/v1",
+  "status": "source-controls-binding-passed-guest-unrun"
+}

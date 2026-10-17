@@ -1,0 +1,33 @@
+{
+  "cleanup_source_sha256": "f76fcb6c312b33b9ee03434658d02fd771faeedfcfa20d3b0faffb241e33dbcd",
+  "compiler_or_APK_or_SDK_or_AVD_body_read": false,
+  "execution_ready": false,
+  "new_AVD_cleanup_automatic": false,
+  "original_cleanup_sha256": "5a1762aa7d4048b7e0f704f8397f5a921e2eb8f6d4ee23cb5a4f05171c5cc08b",
+  "original_fullgrowth_factory_sha256": "819a0bdfe89b19e73375da4f506428c822ce4fa01fbd4439b3d6fb9505b4295c",
+  "outer_KILL_grace_s": 20,
+  "outer_TERM_s": 3990,
+  "physical_position_or_V2_Service_qualified": false,
+  "release": false,
+  "schema": "walkthu-dual-source-guest-overlay/v1",
+  "shared_instrumentation_phase_s": 900,
+  "shared_raw_retention_phase_s": 120,
+  "source_files_sha256": {
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "dual-binding.json": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94",
+    "dual_retention.py": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1",
+    "generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "guest_collector.py": "49f8181713ee48d9eb4f71fa3f0ce04d447b2cc11d2a79aaef431108d0558b4a",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "reuse_avd.py": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e",
+    "run.py": "1714c064168c904ba98adaeb674b6c5edb063d5c2659ae816f155d70104ba0e0",
+    "selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "smoke-binding.json": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "verify_plan.py": "79d7446af1af43568ac62edb0fb14e190d83e24e0861cf488e1af177d27f87fb"
+  }
+}
