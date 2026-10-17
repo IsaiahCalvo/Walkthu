@@ -1,0 +1,9 @@
+# Compatibility source-scope checks
+
+Prepared only; no check has executed. The production fix is exact33587d61 reparented as947e13e9 on current f727a3ee so full mobile types include actual producer5af. The three original compatibility cases remain byte-identical, including both actual full-gate failures; two added cases cover no owner lookup after withdrawal and inactive cleanup after real acquisition. The companion actual source-only event-port file retains all ten cases.
+
+The runner applies the existing v19 source/resource/owned-process/publication guards to one serial15-case Vitest run, two-leaf unchanged production ESLint rules, then full mobile TypeScript. No native/Service/Binder execution is claimed. Tests and lint use512MiB sampled owned RSS; the unchanged1024MiB typecheck heap has1.25GiB forecast and1.5GiB sampled owned RSS. Whole180s/work150s remain finite; each child also has its own cap. Test deadlines and assertions are unchanged. Parent must approve the exact frozen plan before execution.
+
+All new output/temp/cache is workspace-owned. Source graphs include mobile, shared, web source and actual imported experiment namespaces; installed package/tool rows are inherited from the exact old sealed v19 plan and are body-verified before and after every actual attempt. That prior run's failed lint is preserved, never reclassified. Installed dynamic DSO/unsealed closure remains unknown beyond the pins. The source-freezer is metadata preparation, not evidence that tests/types pass.
+
+Admission conservatively reserves JS physical1GiB plus joint source256MiB in addition to the focused batch's1.25GiB forecast. No browser, Next build, SDK, raw data, model or APK read is part of this batch. Actual exit/status/Bash duration, exact15 passed without skips, source guards, OOM3 and final PID-start/group absence are required; receipt timing alone is a scoped lower bound, not the independent whole duration.
