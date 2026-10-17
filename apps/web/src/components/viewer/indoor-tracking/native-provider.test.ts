@@ -184,7 +184,7 @@ describe("explicit generic native software provenance",()=>{
 
 
 describe("final generic processing revision",()=>{
-  it.each(["a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46","bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3","a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30","1c89b9131d46448b43ede609bacbeed20774d53dbb7b757142c4a6977ef7faa4"])("rejects historical processing %s even when both witnesses agree",async processing=>{
+  it.each(["a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46","bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3","a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30","1c89b9131d46448b43ede609bacbeed20774d53dbb7b757142c4a6977ef7faa4","e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff"])("rejects historical processing %s even when both witnesses agree",async processing=>{
     const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();
     v.diagnostic.genericSoftwareContext.creationContext.processing_implementation_sha256=processing;
     v.diagnostic.sourceInput.genericSoftwareContext.creationContext.processing_implementation_sha256=processing;

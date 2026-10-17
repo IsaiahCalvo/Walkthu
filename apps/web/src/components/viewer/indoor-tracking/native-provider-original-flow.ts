@@ -7,7 +7,7 @@ export const GENERIC_ORIGINAL_FLOW_BACKEND_SHA256 = "321a2dda7d3accfa06e06e4c02e
 export const GENERIC_ORIGINAL_FLOW_HOST_SHA256 = "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8";
 export const GENERIC_ORIGINAL_FLOW_QUALIFICATION_SHA256 = "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3";
 // Exact final native pipeline source-manifest digest; software identity only.
-export const GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256 = "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff";
+export const GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256 = "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e";
 const ns = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]{0,18})$/.test(value) && BigInt(value) <= BigInt("9223372036854775807");
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 export type OriginalFlowViewerEvidence = { target: bigint; consumed: bigint; emission: bigint; captureId: string; context: string };
