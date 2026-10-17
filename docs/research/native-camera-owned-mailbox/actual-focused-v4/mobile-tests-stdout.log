@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+
+ Test Files  3 passed (3)
+      Tests  86 passed (86)
+   Start at  03:27:04
+   Duration  15.73s (transform 3.57s, setup 0ms, import 5.18s, tests 4.34s, environment 5.06s)
+

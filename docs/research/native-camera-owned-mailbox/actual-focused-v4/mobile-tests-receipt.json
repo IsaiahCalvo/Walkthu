@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "f03919365b752d4ebed7f0c033989a6104a89bbe1713e9b19a13c1f456b814da",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+    "run",
+    "--pool=forks",
+    "--maxWorkers=1",
+    "--no-file-parallelism",
+    "--execArgv=--max-old-space-size=256",
+    "src/features/capture/indoor-capture-controller.test.ts",
+    "src/features/capture/OriginalFlowIndoorSession.test.ts",
+    "src/features/capture/IndoorCaptureSession.metadata.test.ts"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 417738752,
+  "pid": 415745,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 20.200708162010415,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11214639104,
+    "peak_memory_current_bytes": 14325878784,
+    "minimum_disk_free_bytes": 586858496,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 348545024,
+      "shmem": 8879267840,
+      "kernel": 1932410880,
+      "memory_current": 14269042688,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 586858496,
+      "conservative_bytes": 11160223744,
+      "stage": "running",
+      "monotonic_s": 178243.939525089,
+      "ordinal": 34
+    }
+  },
+  "remaining_groups": []
+}

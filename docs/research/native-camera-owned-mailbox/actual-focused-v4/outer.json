@@ -1,0 +1,45 @@
+{
+  "schema": "root-owned-camera-focused-execution-v3",
+  "plan": "/tmp/walkthu-native-realtime-budget-external/owned-camera-focused-0420b024-7036-4792-bd17-573032a559c8.json",
+  "planSha256": "4ef7f16ade1097817c8d083bf3033cfe99ff894a3e9710f81b702ebf929aaccd",
+  "startedUtc": "2026-10-17T03:27:01Z",
+  "baselineConservativeBytes": 10875609088,
+  "forecastBytes": 12217786368,
+  "otherActiveNumericJobs": [],
+  "stages": [
+    {
+      "stage": "mobile-tests",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 20.376051864994224,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-0420b024-7036-4792-bd17-573032a559c8",
+      "planSha256": "f03919365b752d4ebed7f0c033989a6104a89bbe1713e9b19a13c1f456b814da",
+      "receiptSha256": "b3def575e5351ee481dda0d86bb947c35ab327cd079a29ce2ebbce464c0629d3"
+    },
+    {
+      "stage": "mobile-types",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 49.77880769400508,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-0420b024-7036-4792-bd17-573032a559c8",
+      "planSha256": "f59c97e38f3920b12355f03a399bc701a65aefa9b8f0773860bb580d06b0d845",
+      "receiptSha256": "399c2c9368f6ea5228c05502fdb5220efeb2ef97488a5d5e01d9c604c5238210"
+    },
+    {
+      "stage": "scoped-lint",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 18.845733455003938,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-scoped-lint-0420b024-7036-4792-bd17-573032a559c8",
+      "planSha256": "62a79cf6c49bf37e1dd9c5c0fdb24951a537fa9ec981c3d7118866b7c52f2b0f",
+      "receiptSha256": "c73704f9677aabf3305421f29273f09e7aa25969737a3b5e1e84be2a3b669c9a"
+    },
+    {
+      "stage": "derivation",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 2.127909134986112,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-0420b024-7036-4792-bd17-573032a559c8",
+      "planSha256": "e66c1437d9ff74c3f5c60fadb3f45210a928fa203c3b81c2b46638573a7fa627",
+      "receiptSha256": "fe6f10c0a1f18cb5a4fdb93ece4b5c49245dd5c613ea141306ed8245adc41c33"
+    }
+  ],
+  "status": "passed",
+  "finishedUtc": "2026-10-17T03:28:32Z"
+}

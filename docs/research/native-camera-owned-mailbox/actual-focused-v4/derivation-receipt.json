@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "e66c1437d9ff74c3f5c60fadb3f45210a928fa203c3b81c2b46638573a7fa627",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/test_derivation.py"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 417669120,
+  "pid": 416021,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 2.0355482769955415,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10865401856,
+    "peak_memory_current_bytes": 13977239552,
+    "minimum_disk_free_bytes": 591654912,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 65150976,
+      "shmem": 8874471424,
+      "kernel": 1925779456,
+      "memory_current": 13977239552,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 591654912,
+      "conservative_bytes": 10865401856,
+      "stage": "running",
+      "monotonic_s": 178315.45986443,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}

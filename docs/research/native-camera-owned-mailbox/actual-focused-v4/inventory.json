@@ -1,0 +1,160 @@
+{
+  "status": "passed",
+  "toolId": 30073,
+  "actualOuterToolExitCode": 0,
+  "runtime": "Node22v22.23.3",
+  "batchSha256": "4ef7f16ade1097817c8d083bf3033cfe99ff894a3e9710f81b702ebf929aaccd",
+  "sourcePins": 1297,
+  "mobileTestsPassed": 86,
+  "lintFilesActuallyAdmitted": 10,
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "derivationTestsPassed": 3,
+  "sourceBeforeAfterHeld": true,
+  "ownedRemaining": [],
+  "runtimeModuleOrBrowserExecution": false,
+  "scope": "functional authored native ports/actual React/controller/emitter; public model and phone performance unqualified",
+  "preservedEarlierFailedBatches": [
+    "actual-focused-v1",
+    "actual-focused-v2",
+    "actual-focused-v3"
+  ],
+  "stages": [
+    {
+      "stage": "mobile-tests",
+      "status": "passed",
+      "actualToolChildExitCode": 0,
+      "elapsedSeconds": 20.200708162010415,
+      "planSha256": "f03919365b752d4ebed7f0c033989a6104a89bbe1713e9b19a13c1f456b814da",
+      "sourceBeforeAfterHeld": true,
+      "ownedRemaining": [],
+      "remainingGroups": [],
+      "oomBaseline": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "oomFinal": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "stage": "mobile-types",
+      "status": "passed",
+      "actualToolChildExitCode": 0,
+      "elapsedSeconds": 49.63930016901577,
+      "planSha256": "f59c97e38f3920b12355f03a399bc701a65aefa9b8f0773860bb580d06b0d845",
+      "sourceBeforeAfterHeld": true,
+      "ownedRemaining": [],
+      "remainingGroups": [],
+      "oomBaseline": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "oomFinal": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "stage": "scoped-lint",
+      "status": "passed",
+      "actualToolChildExitCode": 0,
+      "elapsedSeconds": 18.71474928598036,
+      "planSha256": "62a79cf6c49bf37e1dd9c5c0fdb24951a537fa9ec981c3d7118866b7c52f2b0f",
+      "sourceBeforeAfterHeld": true,
+      "ownedRemaining": [],
+      "remainingGroups": [],
+      "oomBaseline": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "oomFinal": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    },
+    {
+      "stage": "derivation",
+      "status": "passed",
+      "actualToolChildExitCode": 0,
+      "elapsedSeconds": 2.0355482769955415,
+      "planSha256": "e66c1437d9ff74c3f5c60fadb3f45210a928fa203c3b81c2b46638573a7fa627",
+      "sourceBeforeAfterHeld": true,
+      "ownedRemaining": [],
+      "remainingGroups": [],
+      "oomBaseline": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "oomFinal": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "path": "/tmp/walkthu-root-owned-camera-focused-actual-v4.json",
+      "bytes": 2219,
+      "sha256": "30d6bbce641fabe604e5118f0e9e1071780be953258cadb1d496314e834497c5",
+      "savedAs": "outer.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-0420b024-7036-4792-bd17-573032a559c8/receipt.json",
+      "bytes": 1649,
+      "sha256": "b3def575e5351ee481dda0d86bb947c35ab327cd079a29ce2ebbce464c0629d3",
+      "savedAs": "mobile-tests-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-0420b024-7036-4792-bd17-573032a559c8/stdout.log",
+      "bytes": 235,
+      "sha256": "319a708d01c280c4b206168271409ced47b699de5b852df9a7bc6bf56f51b596",
+      "savedAs": "mobile-tests-stdout.log"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-0420b024-7036-4792-bd17-573032a559c8/receipt.json",
+      "bytes": 1434,
+      "sha256": "399c2c9368f6ea5228c05502fdb5220efeb2ef97488a5d5e01d9c604c5238210",
+      "savedAs": "mobile-types-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-0420b024-7036-4792-bd17-573032a559c8/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "savedAs": "mobile-types-stdout.log"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-scoped-lint-0420b024-7036-4792-bd17-573032a559c8/receipt.json",
+      "bytes": 2473,
+      "sha256": "c73704f9677aabf3305421f29273f09e7aa25969737a3b5e1e84be2a3b669c9a",
+      "savedAs": "scoped-lint-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-scoped-lint-0420b024-7036-4792-bd17-573032a559c8/stdout.log",
+      "bytes": 1592,
+      "sha256": "442fe2fcea815ddf4b34a7d9cf2c9ba84c0b7429e9459c90ca745aa46a097e7d",
+      "savedAs": "scoped-lint-stdout.log"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-0420b024-7036-4792-bd17-573032a559c8/receipt.json",
+      "bytes": 1338,
+      "sha256": "fe6f10c0a1f18cb5a4fdb93ece4b5c49245dd5c613ea141306ed8245adc41c33",
+      "savedAs": "derivation-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-0420b024-7036-4792-bd17-573032a559c8/stdout.log",
+      "bytes": 101,
+      "sha256": "7f651a454b7b284efe70fac28605ab5d9c389d39a8b6c9aae1f2193f021e78e2",
+      "savedAs": "derivation-stdout.log"
+    }
+  ]
+}
