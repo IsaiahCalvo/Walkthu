@@ -1,5 +1,5 @@
 {
-  "schema": "walkthu-live-plan-composition10-green-prospective/v1",
+  "schema": "walkthu-live-plan-composition29-green-prospective/v1",
   "status": "UNRUN",
   "argv": [
     "/usr/bin/taskset",
@@ -9,9 +9,10 @@
     "--max-old-space-size=64",
     "--test",
     "--test-concurrency=1",
-    "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs"
+    "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+    "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.test.mjs"
   ],
-  "output": "/workspace/scratch/owned-live-plan-composition10-green-v1",
+  "output": "/workspace/scratch/owned-live-plan-composition29-green-v1",
   "pins": {
     "/bin/bash": {
       "realpath": "/usr/bin/bash",
@@ -35,8 +36,18 @@
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/feature-port.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/feature-port.mjs",
-      "bytes": 5698,
-      "sha256": "f9333d61fba3c426cc49f791ccea9494550da8b6b5c87c3757557c21e2b55efc"
+      "bytes": 6027,
+      "sha256": "3e14540ea7489ea908aea57b7c079cad63ff4f4fc6dc53a038b1fa193cd13b62"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.mjs": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.mjs",
+      "bytes": 4606,
+      "sha256": "727e4fcabc0faca61cad97ac701ed59d73bbb93fe9407d6bbfa01d4578144353"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.test.mjs": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.test.mjs",
+      "bytes": 13778,
+      "sha256": "08bf3287bad54bd873e9ce4a64d31b00c749c1bcf316bd8158eba2937dbcb807"
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/candidates.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/candidates.mjs",
@@ -51,7 +62,7 @@
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/run.py": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/run.py",
       "bytes": 6389,
-      "sha256": "11d5532eda50135b00d7f1e6117f77764f2ba42bbfe98e62b7227641ff73260d"
+      "sha256": "e2d59b4b09223187d467770e0b760fb3520bc6bc61ba2c14a3f3480572994c42"
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs",
@@ -144,12 +155,12 @@
       "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
     }
   },
-  "whole_s": 30,
-  "test_s": 20,
+  "whole_s": 60,
+  "test_s": 50,
   "forecast_own_MiB": 256,
   "forecast_other_MiB": 3328,
   "physical_own_RSS_sampled_abort_MiB": 256,
   "other_basis": "Conservative idle full-app allowance3072MiB plus source256MiB retained from actual37 wrapper; no app launch is authorized by this plan. Serialize before another heavy job.",
-  "scope": "Same10 authored controls after exactowner pre/post parse/action/publication guards. No model/geometry/input/test changes from RED.",
-  "expected_tests": 10
+  "scope": "Same10composition controls from realRED7pass3fail plus current19live-owner controls after independent owner pre/post parse/action/publication guards. No geometry/model/input/test weakening. Oldgreen10plan remainsUNRUN.",
+  "expected_tests": 29
 }

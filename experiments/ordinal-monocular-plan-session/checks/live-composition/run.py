@@ -33,7 +33,7 @@ def resources():
 def guard(sample):
     if sample['forecast_bytes'] >= 15*1024**3 or any(sample['OOM3'].values()): raise RuntimeError('forecast-or-OOM')
     if sample['tmp_free'] < 512*M or sample['workspace_free'] < 128*M: raise RuntimeError('disk-floor')
-    if time.monotonic()-START >= 30: raise TimeoutError('whole30s')
+    if time.monotonic()-START >= 60: raise TimeoutError('whole60s')
 
 def group_rows(group):
     rows = []
@@ -59,7 +59,7 @@ def main():
             if str(p.resolve()) != pin['realpath'] or p.stat().st_size != pin['bytes'] or sha(p) != pin['sha256']: raise ValueError('source-or-tool-drift:'+path)
     def interrupted(signum,_): raise TimeoutError('signal:'+str(signum))
     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGALRM): signal.signal(sig,interrupted)
-    signal.setitimer(signal.ITIMER_REAL,max(.001,30-(time.monotonic()-START)))
+    signal.setitimer(signal.ITIMER_REAL,max(.001,60-(time.monotonic()-START)))
     verify(); before=resources(); guard(before)
     output=Path(plan['output'])
     if output.exists() or any(p.is_symlink() for p in output.parents): raise ValueError('fresh-nonsymlink-output-required')
@@ -77,10 +77,10 @@ def main():
                 for row in rows: identities[(row['pid'],row['start'])]=row
                 if sum(row['rss_bytes'] for row in rows) > 256*M: raise RuntimeError('sampled-owned-RSS256MiB')
                 if (output/'tap.txt').stat().st_size >= M: raise RuntimeError('TAP1MiB')
-                if time.monotonic()-launched >= 20: raise TimeoutError('test20s')
+                if time.monotonic()-launched >= 50: raise TimeoutError('test50s')
                 time.sleep(.1)
             code=child.wait(timeout=.1); reaped=time.monotonic()
-            if reaped-launched >= 20: raise TimeoutError('late-test')
+            if reaped-launched >= 50: raise TimeoutError('late-test')
     except BaseException as error:
         failure=type(error).__name__+':'+str(error)[:160]
     finally:
@@ -102,7 +102,7 @@ def main():
         if sum(p.stat().st_size for p in output.iterdir()) >= 2*M: raise ValueError('whole-output2MiB')
     except BaseException as error:
         failure=failure or type(error).__name__+':'+str(error)[:160]
-    passed=code==0 and failure is None and held and not remaining and counts=={'tests':10,'pass':10,'fail':0,'cancelled':0,'skipped':0,'todo':0}
+    passed=code==0 and failure is None and held and not remaining and counts=={'tests':29,'pass':29,'fail':0,'cancelled':0,'skipped':0,'todo':0}
     result={'schema':'walkthu-owned-plan-session-controls/v1','status':'passed' if passed else 'failed',
             'plan_sha256':sys.argv[2],'counts':counts,'child_exit':code,'failure':failure,'source_held':held,
             'resource_samples':samples,'known_sampled_identities':list(identities.values()),'remaining_process_group':remaining,
