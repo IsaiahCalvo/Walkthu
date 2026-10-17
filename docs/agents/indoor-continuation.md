@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 03:44 UTC
+## Current execution checkpoint — 2026-10-17 03:49 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
 tracking, the final app build and Android execution remain open. Continue code
@@ -46,7 +46,7 @@ earlier failed batches remain preserved, including a test that confused abandone
 StrictMode cleanup with closing the current acquired owner. Corrected phase-aware
 instrumentation now verifies the current frame's ACK and live owner independently.
 
-Current15-source processing97bf59e5/asset manifest16ecf68a were actually materialized
+Previous15-source processing97bf59e5/asset manifest16ecf68a were actually materialized
 and independently inspected: nine bodies9,206,061B, materialize3.633153s/exit0.
 Old assets/APK remain unchanged. Actual150 continuous-controller replay planebf0bfa1
 FAILED14.743s/tool91530exit1. All1377 pins held, owned groups absent/OOM0. All three
@@ -77,6 +77,40 @@ Root's provisional pre-replay memory hold used the wrong forecast metric; before
 launch independent reread confirmed the unchanged watch forecasts anon+shmem+kernel,
 with memory.current recorded separately. No cap/reservation/guard was changed,
 and no cache eviction or deletion occurred.
+
+Retained32 decoder and new authored producer source are integrated as c5b8d254,
+with tests/replay still unexecuted. Consumed-source policy provenance is being
+completed; then the15-source processing hash and packaged assets must be rebound.
+The prior97bf/16ec package is not relabeled as covering this changed controller.
+
+The native async adapter and owner-bound RN port are now integrated. Actual40 JS
+controls plus four verifier controls pass; strict ES2022 async and ES2017 port
+types pass in a separate37.80s completion against unchanged runtime bodies.
+Initial missing-launcher/preflight and type failures remain preserved. Publication
+fc353e20 covers the core only: UI leaves and owner-v2 Android API compilation are
+still unrun. The old234.280s API compilation proves the preceding owner API, not
+the revised immutable native lease. New route must mount in the actual provider
+after its own controls, without user-entered proof hashes or fake candidates.
+
+Saved native601 post-analysis actually passes9.870s, receipt65db6802/publication
+bc3df89f: all601 current/source-valid/finite, one initialization/world, zero support
+loss;595 converged, four warmup and two well-formed nonconverged optimizer states.
+Strict rolling-four source policy gives568 conditional and33 waiting, but missing
+independent frontend input keeps all601 geometry states UNKNOWN and every combined
+candidate/readiness estimate absent. Five causal-prefix checks match469 decisions.
+No kernel/GT rerun or heading/map promotion. Actual24 controls and final types pass
+with two failed type attempts charged:38.950s total. Separate frontend-witness-v2
+source is being implemented; oldABI1 and its sealed outputs remain immutable.
+
+The genuine exclusive NDK build685c8cc1 actually started03:43:23UTC, Activity
+session10837/outputUUIDa80ed8bc6930475f9143414f2b463b11. Prelaunch forecast and disk
+guards passed; real javac/header/configuration and all22 exact dependency preflights
+passed. Compilation is running; no final result inferred. Own4GiB+root256MiB only,
+CPU0/one compiler/1800whole1740work. All other compiler/tests/Metro/emulator/replays
+must stay held until actual terminal release. New exact22-file redistribution
+notice bundle1efc694c is prepared; its closure still needs the actual link result.
+Android smoke-APK/old-install investigation and current capture View API plans are
+source-only lanes; neither has executed. Preserve quarantine, clones and artifacts.
 
 Historical cached NDK strip is now actually reproduced: stripped libc++ bytes
 exactly equal the old APK member0a2c7afa, same BuildID734ab2ea and2487 dynamic rows.
