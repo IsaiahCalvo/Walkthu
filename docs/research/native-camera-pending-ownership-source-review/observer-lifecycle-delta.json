@@ -1,0 +1,137 @@
+{
+  "schema": "walkthu-native-capture-observer-lifecycle-source-review/v1",
+  "status": "SOURCE-ACK-ONLY-NO-CONCRETE-BLOCKER",
+  "reviewed_utc": "2026-10-17T03:23:35.587417+00:00",
+  "source_commit": "aa7db5a50d5bd2dab903dd596f8dde925dc5ea7c",
+  "production_delta_commits": [
+    "a3a0500c132062e7eb3d0880b98a58854f17ff15",
+    "b6dfb5455eee15db98b5a024f062822ee89c0f52"
+  ],
+  "prior_scope": "fa9c70f3 and eecae8c8 actual-mailbox review remain historical; this source ACK covers only the new observer/lifecycle changes and exact listed binding.",
+  "source_files": [
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "git_blob": "427b36e4149ad4c5f7f759716e0accc5ff7d2719",
+      "bytes": 10837,
+      "sha256": "0ef6b941abafb31e1030b47d3e16a177747bec6ef55eff6ecc367044868a41df",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "git_blob": "62b32a52f1388df1e37b957bf63e4edb534ff79c",
+      "bytes": 60388,
+      "sha256": "35a318810f29f8f285cf6c92a7b3f49e81f4146f5c00a37a02d35b3249ad317e",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "git_blob": "6472b213113783fe33147986b321f6bde8777434",
+      "bytes": 12242,
+      "sha256": "44395308f718b79dd8d0dfefd1b11729adc5bb1c67d57079baf2b0c0d88e43cc",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts",
+      "git_blob": "f0736eed4b2720e906d1d8cc2896d4a0e98c0e6e",
+      "bytes": 10835,
+      "sha256": "1928d250904740e031521512e2fba5c134373189e9b9ac06a89cb70789ccee98",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+      "git_blob": "9e113291091ec99b67031354727afc842c0531ac",
+      "bytes": 59948,
+      "sha256": "3e038d302d1b5fd2d21eb9cee8c6a5e80cc52fcd29c7a17e329b68aedc43928e",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts",
+      "git_blob": "b684fa6065ebfca1cc712c0af4b58eb98b3944c6",
+      "bytes": 23146,
+      "sha256": "c3cf7c6719c6d52cbc80f1e4ef3528f4c56ed09d072385e535b7d97972424887",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/native-auxiliary-source.ts",
+      "git_blob": "aae3f5e1c1f634759906ebe9116e37a3b571b460",
+      "bytes": 3827,
+      "sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/processing-source.json",
+      "git_blob": "3ded1b4435ff3c3790730c3fec71afef11d5aa0b",
+      "bytes": 2616,
+      "sha256": "97bf59e54ae39bac656aca6a5adda141fe761a3a839c68f097fb7a995146af67",
+      "working_bytes_equal_frozen_git": true
+    },
+    {
+      "path": "docs/research/native-camera-owned-mailbox/observer-rebind-v1/processing.json",
+      "git_blob": "cdc04d6d07beb550a9bdd3fbbf44233e2dffca34",
+      "bytes": 1059,
+      "sha256": "e1411cb3cf708e662fa0c6556e55c4972e497d2039ac452a055c5708eca3a75c",
+      "working_bytes_equal_frozen_git": true
+    }
+  ],
+  "processing_manifest_sha256": "97bf59e54ae39bac656aca6a5adda141fe761a3a839c68f097fb7a995146af67",
+  "processing_entries_checked": [
+    "experiments/basalt-generic-native-worker/pipeline.mjs",
+    "experiments/native-worker-vio/frame.mjs",
+    "experiments/go-webview-vio-bridge/bridge.cjs",
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+    "experiments/basalt-generic-native-worker/imu.mjs",
+    "experiments/basalt-native-quality/native.ts",
+    "experiments/basalt-native-quality/model-quality.ts",
+    "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+    "experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+    "experiments/basalt-generic-native-worker/input.mjs",
+    "experiments/basalt-generic-native-worker/controller.mjs",
+    "apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx"
+  ],
+  "findings": [],
+  "reviewed_behaviors": [
+    {
+      "source": "apps/mobile/src/features/capture/indoor-capture-controller.ts:321",
+      "assessment": "Each subscription owns a fresh registration closure; disposing one does not remove another same-function subscription. Subscription/construction does not invoke an observer or start camera acquisition. Observer exceptions are caught separately, then mounted presentation runs."
+    },
+    {
+      "source": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx:52",
+      "assessment": "Controller construction captures only presentation setter and its own controller identity; onSourceScope is installed after commit in layout effect. Callback replacement is absent from controller memo dependencies and cannot itself request permission/restart native acquisition."
+    },
+    {
+      "source": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx:77",
+      "assessment": "Lifecycle layout effect is declared before the observer effect. On its cleanup, setMounted(false) calls synchronous stop while the old observer registration remains installed; mounted presentation is suppressed. Source scope withdrawal is generated from active=false/generation increment/cleared native status, not a cached scope."
+    },
+    {
+      "source": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx:83",
+      "assessment": "Source scope reports active only for current active snapshot with accepted native status whose generation equals current generation and nonnull native session epoch. No invented source-clock mapping, calibration, consumed watermark or physical qualification is introduced."
+    },
+    {
+      "source": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx:92",
+      "assessment": "Inactive pre-acquisition cleanup uses only an already-bound owner; it cannot latch the abandoned StrictMode placeholder. Active scope still binds the current owner. Existing owner.mounted, !retired and state.current identity checks remain, so stale old-owner closures cannot publish into replacement ownership."
+    },
+    {
+      "source": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx:45",
+      "assessment": "Surrounding run retirement marks retired/clears exact selected frame and closes auxiliary/emitter synchronously before async runtime close. Parent run cleanup also closes auxiliary even when child inactive scope is ignored after parent mounted=false. No new same-owner recovery or source reset is admitted."
+    },
+    {
+      "source": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx:60",
+      "assessment": "Frame mailbox diagnostics memo now depends on actual snapshot.frameMailbox object, so changes to copied/ACK/late-result counters are not missed through an incomplete primitive dependency list; backend consumed watermark remains null."
+    }
+  ],
+  "authored_regressions_read": [
+    "same-function subscriptions independently cleaned; synchronous stop before suppressed presentation",
+    "callback replacement does not request permission, remount or replay source ownership",
+    "StrictMode acquired unmount withdraws synchronously and stale native status is ignored",
+    "generic StrictMode pre-acquisition cleanup does not latch abandoned owner; actual admission/frame/ACK positive seam"
+  ],
+  "execution_limits": [
+    "Source/Git/hash reads only; no module imports, tests, compiler, native process, browser, decoder, raw pose/IMU/frame/GT parsing or large artifact hashing.",
+    "Root proposed 86 focused controls/full mobile types/lint/Python checks are not reported as executed or passed by this review.",
+    "Processing/asset hashes bind source identities; they do not prove React Native hardware event timing, ELF runtime, physical source accuracy or actual callback interleavings.",
+    "Synchronous source journal observer is application authority only, not native ACK/backend consumption or durable journal evidence."
+  ]
+}
