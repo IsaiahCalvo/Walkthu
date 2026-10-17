@@ -1,0 +1,22 @@
+{
+  "actual_Bash_time_p_s": 10.89,
+  "actual_tool_exit": 1,
+  "actual_whole_s": 10.353942677000305,
+  "compiler_or_command_phases_started": 2,
+  "exact_runner_identity": {
+    "group": 481249,
+    "pid": 481249,
+    "start_ticks": "19315824"
+  },
+  "final_owned": [],
+  "group_absence": {
+    "481250": true,
+    "481254": true
+  },
+  "no_API_or_Android_qualification": true,
+  "runner_error": "outer-signal:15",
+  "source_final_held": true,
+  "status": "interrupted-after-admission-correction",
+  "stop": "Exact-epoch SIGTERM on root concurrency HOLD received after original API GO launched.",
+  "three_external_OOM_counters_zero": true
+}
