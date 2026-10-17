@@ -1,0 +1,117 @@
+{
+  "schema": "walkthu-ordinal-v2-scene-source-rebind-publication/v1",
+  "status": "SOURCE-ONLY-SCENES-AND14CONTROLS-UNRUN",
+  "plan": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/plan.json",
+    "bytes": 18025,
+    "sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4"
+  },
+  "prerequisites": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/prerequisites.json",
+    "bytes": 3189,
+    "sha256": "fb292693d4882ce31c9cc779e7a5460a15d9ad531827ca9ba24596c225026483"
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/LICENSE",
+      "bytes": 1234,
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/README.md",
+      "bytes": 7172,
+      "sha256": "28b9aa0186ec8aca88eeb0a98206813ca1625eef2e7de6a24f4d03ee20a6a9b7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/THIRD_PARTY.md",
+      "bytes": 480,
+      "sha256": "8d55f96b20788c368ff8d4e8d2cf5ab326d556c040ae4ca34b5559d17d6b6616"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/common.py",
+      "bytes": 8664,
+      "sha256": "93c8a3e78f47072390b33c27315a50a7e2629b5561c52403d997166551e410ba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/controls_owner.py",
+      "bytes": 8072,
+      "sha256": "9781c17934c07bae1a9a514eff9febe005b2d2e8ccfa0f4513a8f34ae3ef4dda"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/freeze.py",
+      "bytes": 5613,
+      "sha256": "3a935f42d782b15334779c0411866f76147a8922a4e2a68209143f4f17ad280d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/geometry.py",
+      "bytes": 4142,
+      "sha256": "b870c6b6f371880b3cd2b41cf21562a5e8721a0869e7f99f5f2d2a460cff57ba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/portable.mjs",
+      "bytes": 2423,
+      "sha256": "34fc1b143c7761c6b333b1c2ad48276ecee1e034626a5eedb7744e22bf257ba3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/prerequisites.json",
+      "bytes": 3189,
+      "sha256": "fb292693d4882ce31c9cc779e7a5460a15d9ad531827ca9ba24596c225026483"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/reference.py",
+      "bytes": 3081,
+      "sha256": "90d93c9e0afee4b13639465deab2983710057ca0ae3a1b28fed51189ac4a2f46"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/run.py",
+      "bytes": 10777,
+      "sha256": "4656fe04ec044fbe0ec82daf6ef4097266fd08a7dd614c96a573bb56ac938424"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/score.py",
+      "bytes": 7565,
+      "sha256": "ea6f696c1d3486578391a24b54c72bad05cad3b63f0c2c63040b7622f2d008df"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/seal_inputs.mjs",
+      "bytes": 3483,
+      "sha256": "034d05a393bfd00af8d18c7f7790ab8724a1d4e68d84fc0fdb845cd68eb5fbe2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/test_prerequisites.py",
+      "bytes": 2498,
+      "sha256": "9d430b0046bba59fb4fb25e51b252acc702f6cf8ce75a2e1d0f0873d5dbd0e9a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/test_seals.py",
+      "bytes": 3301,
+      "sha256": "80d10e26f01b93bac7b42ace0feab3bb1b879b95bf2219c240e3d157c1e4f081"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/thinU-source-review.json",
+      "bytes": 2776,
+      "sha256": "23542022696c9c3939a5ce866171401c09a6451de35fd13ff5290120b55616e7"
+    }
+  ],
+  "PythonAST": [
+    "common.py",
+    "controls_owner.py",
+    "freeze.py",
+    "geometry.py",
+    "reference.py",
+    "run.py",
+    "score.py",
+    "test_prerequisites.py",
+    "test_seals.py"
+  ],
+  "actual_numeric_scene_execution": false,
+  "original_c388_comparison_bytes_held": true,
+  "old_blocked_plan": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/plan.json",
+    "bytes": 13833,
+    "sha256": "a549760dfc85fdf0b1826ed9869e325a6daa0765bfc41ceb161df490265a9a16"
+  },
+  "new42_control_actual_receipt_separate_from_comparison": true,
+  "metadata_files_only_read": true,
+  "binary_or_matrix_or_pixel_bodies_read": false
+}

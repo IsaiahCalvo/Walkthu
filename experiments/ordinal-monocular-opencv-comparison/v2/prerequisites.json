@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-scene-v2-source-bound-prerequisites/v1",
+  "status": "actual-proofs-bound-external-root-lease-required",
+  "files": {
+    "worker": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/worker.json",
+      "bytes": 861,
+      "sha256": "bbe9a1f9ddcfaca2693bcd10a592d8df6586e78311f06011c97b692305f305c8"
+    },
+    "TAP": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/controls.tap",
+      "bytes": 8874,
+      "sha256": "b28c19b43622729ce69dc8f9e89cb268489a374bf7d8bdc259d1d26fd401c8f4"
+    },
+    "owner": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json",
+      "bytes": 17283,
+      "sha256": "f11c41fceeb5f38d5f404b5c7e5ad37fdc7991948ecb30e544e00dbaef915886"
+    },
+    "tool": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json",
+      "bytes": 2115,
+      "sha256": "ac8f6ba09ec23cb10594c50847028647957666250ec6af4201ff4844762337bc"
+    },
+    "live_identity": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json",
+      "bytes": 544,
+      "sha256": "579cf599b01203e848cbd704dce568c73c4fceab6b175a3b5cdcd398a0222f89"
+    },
+    "control_plan": {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2-checks/plan.json",
+      "bytes": 14379,
+      "sha256": "4483fa638c4a426955048502ad4feaafaa6e934eadb366d755bc24902d8b1d90"
+    },
+    "sameA_worker": {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/worker.json",
+      "bytes": 744,
+      "sha256": "4d49cce7db11a28d08ef43b6bd971a1befd42ecf34eaed302f272a65a7b1d769"
+    },
+    "sameA_owner": {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json",
+      "bytes": 16010,
+      "sha256": "15ab62b10b3a3eed075bf8f983c71ccfc807b149a8b786c006938a19de36e6b2"
+    },
+    "sameA_tool": {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/actual-tool-observation.json",
+      "bytes": 2090,
+      "sha256": "eba9237194213e6fb5f0ef2c262c2742decd442f4b641c3b75387050b77a3d49"
+    },
+    "sameA_metrics": {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/metrics.json",
+      "bytes": 2317,
+      "sha256": "4db03f4c5c75af9faa06a3d04c918eb3d47e0978807a7244259594bc22b9e4a6"
+    },
+    "sameA_plan": {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/plan.json",
+      "bytes": 10710,
+      "sha256": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1"
+    }
+  },
+  "old37_failed_plan": "2d4ac472b3051364dfb7231b57c50358ffb0888fb8a9189e29f9890265f90689",
+  "actual42_source": "ca89b452",
+  "actual42_proof": "7bacb9d6",
+  "independent_SAMEA_source": "aa38ff99",
+  "independent_SAMEA_proof": [
+    "fc95266b",
+    "ed147aa6"
+  ],
+  "does_not_authorize_comparison_execution": true
+}

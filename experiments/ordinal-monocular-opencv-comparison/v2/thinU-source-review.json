@@ -1,0 +1,68 @@
+{
+  "schema": "walkthu-independent-thinU-source-review/v1",
+  "status": "no-concrete-source-blocker-found",
+  "new_source_commit": "ca89b452",
+  "source_scope_only": true,
+  "old37_result": "FAILED33of37-preserved",
+  "actual42_proof": "7bacb9d6",
+  "independent_sameA_proof": [
+    "fc95266b",
+    "ed147aa6"
+  ],
+  "initializer_exact_reversal_verified": true,
+  "original_test_actions_exact_reversal_verified": true,
+  "identity_reversal_only": [
+    "contract import",
+    "policy protocol",
+    "bootstrap protocol"
+  ],
+  "arithmetic_threshold_unchanged": 0.0001,
+  "thinU": "columns0..min(rows,cols)-1 with correct active rowstride",
+  "allV_columns_validated": true,
+  "full_rows_by_cols_reconstruction_validated": true,
+  "square_callers_keep_full_U": true,
+  "wide_8x9_U8_V9_right_nullspace_preserved": true,
+  "unused_tall_complement_explicitly_unqualified": true,
+  "limits": [
+    "source/callsite review plus actual SAMEA38x9; not full-scene or physical proof",
+    "source review executes no solver or controls",
+    "comparison still requires actual14 controls and separately leased10-case scene run"
+  ],
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.mjs",
+      "bytes": 14781,
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "bytes": 5964,
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "bytes": 5986,
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "bytes": 1613,
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    }
+  ]
+}
