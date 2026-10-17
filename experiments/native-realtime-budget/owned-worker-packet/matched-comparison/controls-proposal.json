@@ -1,0 +1,24 @@
+{
+  "plan": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-plan-07613380-73fd-4da0-8db2-f0c91901d5f4.json",
+  "sha256": "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08",
+  "output": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-07613380-73fd-4da0-8db2-f0c91901d5f4",
+  "status": "prepared-unexecuted-await-root-lease",
+  "pins": 39,
+  "command": [
+    "timeout",
+    "--kill-after=5s",
+    "65s",
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+    "--plan",
+    "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-plan-07613380-73fd-4da0-8db2-f0c91901d5f4.json",
+    "--sha256",
+    "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08",
+    "--output",
+    "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-07613380-73fd-4da0-8db2-f0c91901d5f4"
+  ]
+}

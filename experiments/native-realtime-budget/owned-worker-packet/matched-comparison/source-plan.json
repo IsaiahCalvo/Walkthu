@@ -1,0 +1,134 @@
+{
+  "schema": "owned-worker-matched-source-plan/v1",
+  "status": "source-frozen-all-new-controls-extraction-packaging-and-runtime-unrun",
+  "priorSourceProposalCommit": "b825b059",
+  "processingSha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+  "pureControls": {
+    "plan": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-plan-07613380-73fd-4da0-8db2-f0c91901d5f4.json",
+    "sha256": "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08",
+    "output": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-07613380-73fd-4da0-8db2-f0c91901d5f4",
+    "status": "prepared-unexecuted-await-root-lease",
+    "pins": 39,
+    "command": [
+      "timeout",
+      "--kill-after=5s",
+      "65s",
+      "taskset",
+      "-c",
+      "3",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+      "--plan",
+      "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-plan-07613380-73fd-4da0-8db2-f0c91901d5f4.json",
+      "--sha256",
+      "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08",
+      "--output",
+      "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-controls-07613380-73fd-4da0-8db2-f0c91901d5f4"
+    ]
+  },
+  "extraction": {
+    "status": "prepared-unexecuted-requires-bounded-lease",
+    "originalFailedRun": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034",
+    "freshExternalOutput": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/seal-inputs.py",
+      "--run",
+      "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034",
+      "--prior-plan",
+      "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-plan-cd306d65-594f-4a1f-96db-c23295329034.json",
+      "--output",
+      "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4"
+    ],
+    "rawCaseCapBytes": 16777216,
+    "packetCapBytes": 524288,
+    "profileCapBytes": 65536,
+    "allOriginalPacketsRequired": 4,
+    "noFallbackReconstruction": true
+  },
+  "runtime": {
+    "status": "blocked-unfrozen-await-real-new-assets-input-seal-controls-and-lease",
+    "freezeScript": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/freeze-runtime.py",
+    "order": [
+      "oldcopy",
+      "receiveowned",
+      "receiveowned",
+      "oldcopy"
+    ],
+    "scheduledContexts": 12,
+    "scheduledProcessCalls": 16,
+    "wholeS": 180,
+    "childS": 170,
+    "outerS": 185,
+    "forecastOwnGiB": 2.75,
+    "minorMiB": 512,
+    "nodeHeapMiB": 512,
+    "rpcMs": 900,
+    "initMs": 5000,
+    "noLiveProducer": true,
+    "allRuntimeInputsRetainedAuthored": true,
+    "exactNumericalArtifacts": "fd775 frontend +321a backend +dc47 host unchanged",
+    "responseParity": "exact after validating and stripping only fresh owner/generation and declared processing version fields",
+    "trustBoundary": "real actual fulfilled create, per-package RN validation constant only; no arbitrary caller flag into actual Worker",
+    "scopeLimit": "Window/string bridge/actual URL Worker/full numerical frontend-backend-quality. Does not rerun RN native capture/input/mirror path or establish sustained source cadence.",
+    "prohibitedClaims": [
+      "native acquisition",
+      "phone performance",
+      "statistical speedup",
+      "sustained usable tracking",
+      "public-input parity without compatible bootstrap"
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/prepare-source-plan.py",
+      "bytes": 6376,
+      "sha256": "7e133a3292e74c11d7d9d6172ee649417f2d206b7ddfb90e1e0a6e8c64124fe4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/freeze-runtime.py",
+      "bytes": 9506,
+      "sha256": "8709c08fe9c649d637596048d501d7ebe62aa07f155227ed09052a88bca761fb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/contract.test.mjs",
+      "bytes": 8217,
+      "sha256": "82da16d0d3a248675329c3c63c175eff2fa482aa5fdaa411ed17171fd5e44dd2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/run.cjs",
+      "bytes": 12469,
+      "sha256": "8a9c8eaca8480ddbb57defc91a2ea10086cc913eafa16fa670e857b8236a4138"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/README.md",
+      "bytes": 4666,
+      "sha256": "805aa88a51aa2fd0b45b5f535eb4b5da501307bc00af5c5ce9de34021c9b0a6b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/contract.mjs",
+      "bytes": 6473,
+      "sha256": "ab726d7d901d116dda5eda8aed31cae63dd210f8b04e8cfddcc59c5e7d927399"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/controls.py",
+      "bytes": 749,
+      "sha256": "a4b35b7d56a2fba24099ff5249aa48b6780eb9e49deb65e4558381f4f2d4ea65"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/seal-inputs.py",
+      "bytes": 5894,
+      "sha256": "65de67bdf3898f00b5b78f924ff7dfe9f10a8cbc635c9203dc1bb59cfce6f831"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/test_seal_inputs.py",
+      "bytes": 3844,
+      "sha256": "c368e5cd6368886d7d06231820554ffeaaf2c27819b2c08a517250206b5f500c"
+    }
+  ],
+  "runtimeLaunched": false,
+  "assetsHashedOrMaterialized": false,
+  "productionEdited": false
+}

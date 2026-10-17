@@ -1,0 +1,86 @@
+{
+  "schema": "owned-worker-matched-source-inventory/v1",
+  "status": "source-only-all-new-controls-extraction-assets-and-kernels-unrun",
+  "files": [
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/README.md",
+      "bytes": 4666,
+      "sha256": "805aa88a51aa2fd0b45b5f535eb4b5da501307bc00af5c5ce9de34021c9b0a6b"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/contract.mjs",
+      "bytes": 6473,
+      "sha256": "ab726d7d901d116dda5eda8aed31cae63dd210f8b04e8cfddcc59c5e7d927399"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/contract.test.mjs",
+      "bytes": 8217,
+      "sha256": "82da16d0d3a248675329c3c63c175eff2fa482aa5fdaa411ed17171fd5e44dd2"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/controls-plan.json",
+      "bytes": 11166,
+      "sha256": "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/controls-proposal.json",
+      "bytes": 1058,
+      "sha256": "823548cae4de4c94c4b6c23108b7f375322900f66c6a874a4b2602c0486b1b5b"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/controls.py",
+      "bytes": 749,
+      "sha256": "a4b35b7d56a2fba24099ff5249aa48b6780eb9e49deb65e4558381f4f2d4ea65"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/freeze-runtime.py",
+      "bytes": 9506,
+      "sha256": "8709c08fe9c649d637596048d501d7ebe62aa07f155227ed09052a88bca761fb"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/metadata-inspection.json",
+      "bytes": 2522,
+      "sha256": "c0568e998972bbaf6802e955322db52bd6b8617bec017576d583ab0c58390dc9"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/prepare-source-plan.py",
+      "bytes": 6376,
+      "sha256": "7e133a3292e74c11d7d9d6172ee649417f2d206b7ddfb90e1e0a6e8c64124fe4"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/run.cjs",
+      "bytes": 12469,
+      "sha256": "8a9c8eaca8480ddbb57defc91a2ea10086cc913eafa16fa670e857b8236a4138"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/seal-inputs.py",
+      "bytes": 5894,
+      "sha256": "65de67bdf3898f00b5b78f924ff7dfe9f10a8cbc635c9203dc1bb59cfce6f831"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/source-plan.json",
+      "bytes": 6664,
+      "sha256": "afd74f4f640170cef2e8f2cd1d9f12a7300702ca37a273aa8c584c6c31081799"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/test_seal_inputs.py",
+      "bytes": 3844,
+      "sha256": "c368e5cd6368886d7d06231820554ffeaaf2c27819b2c08a517250206b5f500c"
+    }
+  ],
+  "sourcePlanSha256": "afd74f4f640170cef2e8f2cd1d9f12a7300702ca37a273aa8c584c6c31081799",
+  "controlsPlanSha256": "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08",
+  "expectedAuthoredControls": {
+    "node": 15,
+    "python": 5
+  },
+  "originalInputsAvailable": {
+    "cases": 3,
+    "packets": 4,
+    "profileStrings": 3
+  },
+  "rawDataInGit": false,
+  "appOrCoreRuntimeEdited": false,
+  "largeBinaryOrAssetBodiesRead": false,
+  "moduleOrBrowserLaunched": false
+}
