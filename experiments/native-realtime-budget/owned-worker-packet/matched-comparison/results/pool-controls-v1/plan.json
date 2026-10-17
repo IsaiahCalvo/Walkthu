@@ -1,0 +1,155 @@
+{
+  "schema": "owned-worker-two-pool-fault-controls/v1",
+  "status": "prepared-unexecuted-await-root-lease",
+  "cwd": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/endpoint-observer/supervise.py",
+      "bytes": 4435,
+      "sha256": "23dd812ed42e0e09b7f7ef9868332687b5d58b6ca8840140723b8b42dc2efb13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/process_limits.py",
+      "bytes": 353,
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/endpoint-observer/affinity.py",
+      "bytes": 3015,
+      "sha256": "b0278dce09cd66547a9bfe89020de24a983a94aa62934225961c8969522d8c6a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/multicore/affinity.py",
+      "bytes": 7150,
+      "sha256": "bf3a3c9add79428b29ef0fbdceea118f8cc1c91e154d7ec94d51d708fa69d744"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/owned-supervise.py",
+      "bytes": 5429,
+      "sha256": "e50be734d94f46ca6c2d1b87e5b24ffbab58a904e9944f95a463525587441481"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/pool_guard.py",
+      "bytes": 2184,
+      "sha256": "5fd3d4c185d6859142ec3cdcadedb78ef4c3a2e647e2050737df143f000877f3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/test_pool_guard.py",
+      "bytes": 1548,
+      "sha256": "2dc963bcd9af7217cc8d940c8f9707803534eab04ca2963bc299d2493bba0dbc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/derive-owned-supervisor.py",
+      "bytes": 3849,
+      "sha256": "091d16f03a1437bb35153a931470ff8138829dd6e9dd436a1fc4581f950a269f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/owned-supervisor-derivation.json",
+      "bytes": 3443,
+      "sha256": "2685c6452b9a69a8b571a5e5f36b5ea84b895b61c207f4fbbc8faae98fbac8b2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/freeze-workspace.py",
+      "bytes": 8357,
+      "sha256": "4778609035055b6f3b46313ffccb57c5919414b8b6f1e62ef65ce89774ebd24e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/filesystem-variant.md",
+      "bytes": 2657,
+      "sha256": "15f377b9288d6ba20d9ac29b03ef2c0f54c8384b86e59db21b69c370f9d127ef"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "whole_s": 30,
+  "execution_s": 20,
+  "additional_reservation_bytes": 536870912,
+  "output_cap_bytes": 67108864,
+  "file_cap_bytes": 16777216,
+  "sourceKind": "authored-packets-only-no-Android-acquisition-evidence",
+  "processingSha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_pool_guard.py"
+  ],
+  "assets": {
+    "directory": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-materialize-75fdb5d0-1d92-42e2-8b42-b70afee18f95/assets/apk-assets/walkthu-generic-flow-assets",
+    "manifestSha256": "8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65"
+  },
+  "productionMsPerCase": 5000,
+  "scheduledCameraOpportunitiesPerCase": 50,
+  "observedCameraOpportunitySafetyCap": 55,
+  "requestedPeriodUsPerSensor": 5000,
+  "rawRecordCapPerCase": 2048,
+  "publishedBatchCapPerCase": 256,
+  "caseRawCapBytes": 16777216,
+  "minimumCompletedFramesPerOrdinaryCase": 10,
+  "ordinaryUsableVerdict": "full5s-production/at-least10-fulfilled-frames/no-pre-stop-loss-or-retirement/unchanged-source-time-gates",
+  "heldVerdict": "retirement-after-actual-first-completion-and-hold/UNKNOWN-cause-reported-only/no-steady-processing-pass",
+  "maxRawRecords": 128,
+  "maxCameraGapMs": 250,
+  "maxRpcMs": 900,
+  "maxInitMs": 5000,
+  "declared_affinity": [
+    3,
+    4
+  ],
+  "allowed_task_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cgroup_cpu_max": "800000 200000",
+  "minor_reservation_bytes": 2684354560,
+  "resource_variant": "outer3-4-managed-cpuset0-4/quota4-endpoint-observation-v3",
+  "prior_plan_sha256": "ca8ac2143f7fbac33398c953d2f8f6fbf2d494b03ac452ae0d2982adf913f9ea",
+  "affinity_sampling": "initial-direct-runner-final-endpoints/fatal-append-before-abort;running-only-cgroup-and-supervisor;childmasks-UNOBSERVED",
+  "unobserved_affinity": "unknown",
+  "sourceRoot": "/workspace/scratch/indoor-runtime",
+  "actualCaptureAdapter": "IndoorCaptureController/frameScheduling-owned-latest-v1",
+  "imuTransportPolicy": "retain-pending-32/v1",
+  "pendingImuCapacity": 32,
+  "transportAuthority": "authored-mirror-of-native-software-source-not-acquisition-proof",
+  "rootHeadAtFreeze": "2257f75b708a79372a1d578c5a606c6f9152bf7c",
+  "focused_source_batch_sha256": "defd4bd481a20f205754aa45ef3fa9d1e0774aa65bdcb69c1a6b205332595658",
+  "minorReservationMeaning": "inactive fullgate/Dense/compile/browser jobs; root metadata256MiB + safety256MiB",
+  "source_input_bytes": 678491239,
+  "independentAckEvidence": "owned packet publication ACK only; backend actual processing and consumed-watermark remain separate",
+  "comparisonLimits": "new explicit retained32 source transport and current pinned provenance processing/assets; old discard-on-pending failures retained; no matched-input causal speedup, actual Android acquisition or phone performance claim",
+  "scheduledContexts": 0,
+  "scheduledProcessCalls": 0,
+  "comparisonScope": "Offline retained authored full Worker pipeline, fresh owners only; no sustained/phone/public/native claim",
+  "liveProducer": false,
+  "output_directory": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-5289a4c4-f389-46bd-aa4f-3658f2927ba7",
+  "owned_temp_directory": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-5289a4c4-f389-46bd-aa4f-3658f2927ba7/owned-temp",
+  "owned_temp_cap_bytes": 134217728,
+  "owned_temp_forecast_bytes": 134217728,
+  "artifact_output_forecast_bytes": 67108864,
+  "output_filesystem_reserve_bytes": 536870912,
+  "independent_tmp_reserve_bytes": 536870912,
+  "preflight_output_free_required_bytes": 738197504,
+  "priorPreparedUnexecutedPlanSha256": "bf37af6ebb5a8ebd94a9f32cfde496f5644fc2e60701005030c198932a42ac00",
+  "resourceVariant": "filesystem-only: fresh workspace output +own128MiB temp +independent tmp512; runtime/source packets/packages/maths unchanged",
+  "expectedPureControls": 2,
+  "scope": "Two new pure filesystem fault controls only; no old20 repeat or browser/kernel",
+  "actualControlInterpreter": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "owned-worker-pool-controls-publication/v1",
+  "files": {
+    "resource-samples.jsonl": {
+      "bytes": 504,
+      "sha256": "ec18f42b68bbb0b98c97a22b88bea4637041e4ff284f2ff404516c7cdee4392f"
+    },
+    "stdout.txt": {
+      "bytes": 420,
+      "sha256": "c19f48caabf8556c647be6c498bf2371577e7671fd70db93270e031501880372"
+    },
+    "affinity-observations.jsonl": {
+      "bytes": 1815,
+      "sha256": "cfef434c1c32b84c977e5b00b87df3dc492fa4473dbb8ef3a7eb67632fe0dff0"
+    },
+    "plan.json": {
+      "bytes": 8076,
+      "sha256": "8dc610a77a3ff083d04de803f7cd35ba4713a514649ecc678359296da71a3694"
+    },
+    "receipt.json": {
+      "bytes": 3556,
+      "sha256": "8619dffe409dc1d8c68abbfa03ea4f1421c6aa7f8880bd91c5a4380451249531"
+    },
+    "tool-terminal.json": {
+      "bytes": 967,
+      "sha256": "0675f4f57de95adcc343e64f76de0bbd415af7047f547bc7e80d41b63c8677ad"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "owned-worker-two-pool-controls-actual/v1",
+  "status": "passed",
+  "toolSession": 78463,
+  "actualToolExitCode": 0,
+  "expectedControls": 2,
+  "actualPassed": 2,
+  "wholeCapS": 30,
+  "childCapS": 20,
+  "elapsedSupervisorS": 2.782474652020028,
+  "inputPinCount": 14,
+  "sourceBeforeAndAfterHeld": true,
+  "ownAndMinorReservationMiB": 3072,
+  "requestedAndObservedSupervisorInitialRunnerAffinity": [
+    3,
+    4
+  ],
+  "childPid": 444677,
+  "childAndProcessGroupAbsent": true,
+  "minimumTmpFreeBytes": 555233280,
+  "minimumOutputPoolFreeBytes": 1119133696,
+  "originalOutputFloorBytes": 536870912,
+  "independentTmpFloorBytes": 536870912,
+  "workspaceForecastRequirementBytes": 738197504,
+  "peakArtifactBytes": 2977,
+  "peakSampledOwnedTempBytes": 0,
+  "oomDelta": 0,
+  "healthyRunningProcScans": 0,
+  "sourceKernelOrBrowserExecuted": false,
+  "old20Repeated": false,
+  "live150Repeated": false,
+  "observedAtUtc": "2026-10-17T05:14:55.263440+00:00"
+}

@@ -1,0 +1,7 @@
+test_original_output_reserve_fails_even_when_tmp_is_ample (test_pool_guard.PoolFaultControls.test_original_output_reserve_fails_even_when_tmp_is_ample) ... ok
+test_tmp_shortage_fails_even_when_output_pool_forecast_fits (test_pool_guard.PoolFaultControls.test_tmp_shortage_fails_even_when_output_pool_forecast_fits) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+OK
