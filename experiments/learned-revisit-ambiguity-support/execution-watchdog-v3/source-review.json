@@ -1,0 +1,23 @@
+{
+  "authored_controls": 12,
+  "authored_controls_executed": false,
+  "kind": "AST/text review only; no imports/controls/runtime executed",
+  "new_plan_sha256": "424215d7396ff3398fd22d90a8a62492fe467c8eab0873cc282dae9131a25889",
+  "original_matcher_reference_source_pins_unchanged": true,
+  "preserved_findings_commit": "f05aa414",
+  "raw_inputs_read": false,
+  "remaining_limits": [
+    "Kernel/proc resource observation is best-effort and cannot certify OS-wide scheduling or I/O latency",
+    "Unkillable process or missing/failed receipt publication is failed/incomplete, never success",
+    "Historical binary64 score equality unavailable",
+    "No physical truth, independent population trial or automatic correction qualification"
+  ],
+  "schema": "walkthu-magnetic-support-watchdog-source-review-v3",
+  "single_pass_historical_comparison_and_seal_policy_unchanged": true,
+  "source_review_resolutions": [
+    "Outer watched inner command covers initial closure hashes, work, postflight hashes and inner publication",
+    "Outer filesystem setup/one-shot publication is an owned bootstrap child blocked on fresh admission credit",
+    "Separate receipt publisher child has6s bound including verification/hash/write/fsync, terminal/actual-exit mandatory",
+    "Verified factory records actual open attempt/success/failure rather than pre-seal intent"
+  ]
+}

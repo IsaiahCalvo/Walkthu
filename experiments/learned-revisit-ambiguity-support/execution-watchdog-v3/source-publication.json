@@ -1,0 +1,31 @@
+{
+  "actual_fs_admission": false,
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/README.md": {
+      "bytes": 4572,
+      "sha256": "c477c6a5cfaeae186cdec1377a740b26a651afff29a0c752c9e5b81565431b7f"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/actual-plan.json": {
+      "bytes": 6900,
+      "sha256": "424215d7396ff3398fd22d90a8a62492fe467c8eab0873cc282dae9131a25889"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/inner.py": {
+      "bytes": 17032,
+      "sha256": "54b5c13f923bbbf79ce5b5e5c88381cc7e71d01c3b0d8baf47475ba8a7605de0"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/run_actual.py": {
+      "bytes": 15860,
+      "sha256": "9ea8e073bed77280fa979b24438f09b26f9ad483c82cc79b6c73a1f9573c99bd"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/source-review.json": {
+      "bytes": 1363,
+      "sha256": "33f2b2812df39c66b00acd7bd7fff03fee64d9e0f752dec7e61cca56fc2defa0"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/test_watchdog.py": {
+      "bytes": 8204,
+      "sha256": "ed0791f9bb2d4ff572e11f985ce710b79908cd6eb3cae817972af950d3969b93"
+    }
+  },
+  "schema": "walkthu-magnetic-support-watchdog-source-publication-v3",
+  "status": "source-only-controls-runtime-held"
+}
