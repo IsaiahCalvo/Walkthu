@@ -227,3 +227,23 @@ empty app journal. Do not call an incomplete disk copy a snapshot or promise a
 reusable stopped state. This new run is disposable and does not replace the old
 forensic quarantine. Whole-app `.next` work can reclaim only correctly retained
 NEW scratch, rather than delete original data or borrow another lane's capacity.
+
+## Actual read-only input qualification (no Android execution)
+
+At helper4e2caf/draft e99fceea, both separately admitted input modes PASSED. Disk
+mode verified all six expected hashes and pre/post source stamps,759,300,104B in
+6.291244s lower-bound, actual tool exit0/receipt b844f706. It measured exactly
+660,180,992B of nonzero4KiB pages: no extra zero savings were available. SDK mode
+verified455 files (434SDK,6tools,14source/binding,currentAPK),2,737,061,356B in
+26.206567s lower-bound, actual tool exit0/receipt a89b9561. Metadata rereads are
+additional. Full input identities/prelaunch guards/actual terminal observations
+are retained under results/input-audits-v1. OOM counters stayed0, helper source
+and draft held, and neither helper launched a child. The synchronous timeout
+chains terminated; independent global process/group absence was not established.
+No runtime, disk copy, destination allocation or guest admission occurred.
+
+The complete workspace forecast remains1,067,028,480B including4MiB metadata,
+256MiB growth and128MiB floor. Final metadata observed832,983,040B free, a
+234,045,440B deficit. A separately authorized capacity action and fresh observed
+disk/memory admission are required before a new-only clone or guest. Preserve
+all original AVD/SDK/cache/quarantine, prior APKs, external raw bodies and receipts.

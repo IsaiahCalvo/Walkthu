@@ -1,0 +1,25 @@
+{
+  "GNU_terminal_cleanup_receipt_sha256": "1d5fe697228eab2731276d5c600d93fc8a3d5409f2f3b870a321d734879002e2",
+  "baseline_bytes": 10900656128,
+  "draft_sha256": "e99fceea63cce3e755f9b1f5eaea6ca357ebf0e8e8a7958ff50c9429d1705d5c",
+  "events": {
+    "high": 0,
+    "low": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "forecast_bytes": 11705962496,
+  "free_bytes": {
+    "/tmp": 560533504,
+    "/workspace": 835391488
+  },
+  "helper_sha256": "4e2caf9c14948d284b1ccbe6d0c3edaabaea84be7b90f008e9bf893822ce4375",
+  "mode": "sdk",
+  "outer_KILL_grace_s": 3,
+  "outer_timeout_TERM_s": 95,
+  "own_cap_bytes": 268435456,
+  "root_reserved_bytes": 268435456,
+  "safety_reserved_bytes": 268435456
+}

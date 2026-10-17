@@ -1,0 +1,41 @@
+{
+  "Android_guest_copy_or_verify_plan_exec": false,
+  "capacity_deficit_at_last_observation_bytes": 234045440,
+  "children_launched_by_helpers": 0,
+  "complete_workspace_copy_plus_margin_growth_floor_bytes": 1067028480,
+  "draft_sha256": "e99fceea63cce3e755f9b1f5eaea6ca357ebf0e8e8a7958ff50c9429d1705d5c",
+  "helper_sha256": "4e2caf9c14948d284b1ccbe6d0c3edaabaea84be7b90f008e9bf893822ce4375",
+  "independent_global_PID_or_group_absence": "not established; helper does not fork and actual owned tool sessions terminated",
+  "last_workspace_free_bytes": 832983040,
+  "modes": {
+    "disks": {
+      "actual_tool_exit_code": 0,
+      "actual_tool_session_id": 62207,
+      "helper_elapsed_seconds_lower_bound": 6.291243840998504,
+      "precise_outer_whole_elapsed_seconds": "unknown",
+      "receipt_sha256": "b844f706811618992f4bc6ec0c89928609e57e1a19781295b7dc987c77d71a4e",
+      "source_receipt_path": "/workspace/scratch/native-basalt-android-smoke-external/input-disks-v1-94edac43cd9a491e92f4636112348e0e/receipt.json",
+      "terminal_chunk": "69216d",
+      "verified_body_bytes": 759300104,
+      "verified_files": 6
+    },
+    "sdk": {
+      "actual_tool_exit_code": 0,
+      "actual_tool_session_id": 6438,
+      "helper_elapsed_seconds_lower_bound": 26.20656709600007,
+      "precise_outer_whole_elapsed_seconds": "unknown",
+      "receipt_sha256": "a89b9561f09e846ae1c43678fe9353eeda23adb36f1b3a80ba139faad8e04880",
+      "source_receipt_path": "/workspace/scratch/native-basalt-android-smoke-external/input-sdk-v1-833656d8971a4a10afa5e9f422a77adc/receipt.json",
+      "terminal_chunk": "b9ca4b",
+      "verified_body_bytes": 2737061356,
+      "verified_files": 455
+    }
+  },
+  "new_destination_allocation_observed": false,
+  "next_task": "After separately authorized capacity recovery, rebind fresh source guards/parent disk forecast, obtain fresh exclusive guest resource admission, then execute new-only six-file clone and ABI1 Service smoke; these input receipts alone never release guest execution.",
+  "schema": "walkthu-smoke-read-only-input-audit-publication/v1",
+  "source_6disk_nonzero4KiB_forecast_bytes": 660180992,
+  "source_commit": "6cd75078",
+  "status": "passed-input-identities-only",
+  "synchronous_timeout_chains_returned": true
+}

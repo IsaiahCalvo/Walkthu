@@ -1,0 +1,155 @@
+{
+  "children_launched": 0,
+  "cpu": 2,
+  "disk_copy_or_Android_executed": false,
+  "draft_sha256": "e99fceea63cce3e755f9b1f5eaea6ca357ebf0e8e8a7958ff50c9429d1705d5c",
+  "elapsed_s_lower_bound": 6.291243840998504,
+  "events_after": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "events_before": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "files": [
+    {
+      "bytes_read": 67108864,
+      "nonzero_4KiB_pages": 9,
+      "nonzero_4KiB_rounded_bytes": 36864,
+      "path": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-original-flow-owned-quarantine-v1/quarantined-avd/files/cache.img",
+      "scanned_4KiB_pages": 16384,
+      "sha256": "f7054a97ac31acbfbe2ba2b21ccbe2390a8f794e44c36b02c1b8ed2ed2ced806",
+      "source_allocated_bytes": 36864,
+      "stamp_before_after": [
+        34,
+        171939,
+        33152,
+        1,
+        67108864,
+        1792190271524396053,
+        1792190271524396053,
+        72
+      ]
+    },
+    {
+      "bytes_read": 196616,
+      "nonzero_4KiB_pages": 3,
+      "nonzero_4KiB_rounded_bytes": 12288,
+      "path": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-original-flow-owned-quarantine-v1/quarantined-avd/files/cache.img.qcow2",
+      "scanned_4KiB_pages": 49,
+      "sha256": "f772f3d1dbe9ea97b756901db483d31003cf2f69d79457fb983e75ca93491662",
+      "source_allocated_bytes": 12288,
+      "stamp_before_after": [
+        34,
+        171941,
+        33152,
+        1,
+        196616,
+        1792190271673187274,
+        1792190271673187274,
+        24
+      ]
+    },
+    {
+      "bytes_read": 18874368,
+      "nonzero_4KiB_pages": 14,
+      "nonzero_4KiB_rounded_bytes": 57344,
+      "path": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-original-flow-owned-quarantine-v1/quarantined-avd/files/encryptionkey.img",
+      "scanned_4KiB_pages": 4608,
+      "sha256": "522bd0b6a2c92e37de465059bb9487bb9597a9aae032b469a8ebe0b38146d8c3",
+      "source_allocated_bytes": 57344,
+      "stamp_before_after": [
+        34,
+        171947,
+        33152,
+        1,
+        18874368,
+        1792190271934485674,
+        1792190271934485674,
+        112
+      ]
+    },
+    {
+      "bytes_read": 2031616,
+      "nonzero_4KiB_pages": 131,
+      "nonzero_4KiB_rounded_bytes": 536576,
+      "path": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-original-flow-owned-quarantine-v1/quarantined-avd/files/encryptionkey.img.qcow2",
+      "scanned_4KiB_pages": 496,
+      "sha256": "9a144e07994b705ba64854b814b9ef51f7e57241d35fcfaf3a9291b04c263272",
+      "source_allocated_bytes": 536576,
+      "stamp_before_after": [
+        34,
+        171949,
+        33152,
+        1,
+        2031616,
+        1792190272052373183,
+        1792190272052373183,
+        1048
+      ]
+    },
+    {
+      "bytes_read": 6356992,
+      "nonzero_4KiB_pages": 505,
+      "nonzero_4KiB_rounded_bytes": 2068480,
+      "path": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-original-flow-owned-quarantine-v1/quarantined-avd/files/userdata-qemu.img",
+      "scanned_4KiB_pages": 1552,
+      "sha256": "686e872867548b54e7b12e4e161ddc1c3d16312ae51e0e3c203e5deb92ba82d5",
+      "source_allocated_bytes": 2068480,
+      "stamp_before_after": [
+        34,
+        171979,
+        33152,
+        1,
+        6356992,
+        1792190272712988627,
+        1792190272712988627,
+        4040
+      ]
+    },
+    {
+      "bytes_read": 664731648,
+      "nonzero_4KiB_pages": 160515,
+      "nonzero_4KiB_rounded_bytes": 657469440,
+      "path": "/tmp/walkthu-android-cloud-runtime/boot-runs/cloud35-original-flow-owned-quarantine-v1/quarantined-avd/files/userdata-qemu.img.qcow2",
+      "scanned_4KiB_pages": 162288,
+      "sha256": "9bcd6456d44101062468a5bdcb48c2a682ba1685cbfbb05baff59d1b39e57b78",
+      "source_allocated_bytes": 657469440,
+      "stamp_before_after": [
+        34,
+        171981,
+        33152,
+        1,
+        664731648,
+        1792190283750253205,
+        1792190283750253205,
+        1284120
+      ]
+    }
+  ],
+  "forecast_metadata_margin_bytes": 4194304,
+  "growth_reserve_bytes": 268435456,
+  "mode": "disks",
+  "new_destination_allocation_observed": false,
+  "nonzero_4KiB_copy_forecast_bytes": 660180992,
+  "read_accounting_scope": "completed verified bodies only; metadata rereads additional; failed partial reads unknown",
+  "schema": "walkthu-native-smoke-read-only-input-audit/v1",
+  "seconds_cap": 90,
+  "sparse_forecast_scope": "same existing4KiB-zero-skip algorithm; no destination allocation or guaranteed future growth",
+  "status": "passed-read-only-input-checks-no-execution",
+  "tmp_available_bytes": 560533504,
+  "verified_body_bytes": 759300104,
+  "virtual_memory_cap_bytes": 268435456,
+  "workspace_available_bytes": 835399680,
+  "workspace_floor_bytes": 134217728,
+  "workspace_forecast_required_bytes": 1067028480
+}
