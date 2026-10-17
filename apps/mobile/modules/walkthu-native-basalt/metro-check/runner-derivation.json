@@ -1,0 +1,15 @@
+{
+  "schema": "native-basalt-closure-overlay-output-derivation/v1",
+  "original": "apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+  "original_sha256": "83450073775d935d2b09c1d56f66dab5c363ed985db6b5cf703f79f6854e0dc9",
+  "derived_sha256": "abf93aa94904a7ae680cdda3865e2f5bf0f51e6cdbb3e7e8aae0f6c02dc9e17a",
+  "edits": [
+    {
+      "old": "/tmp/walkthu-native-basalt-android-host-external",
+      "new": "/workspace/scratch/native-basalt-current-app-closure-external"
+    }
+  ],
+  "reverse_exact": true,
+  "verification_copy_sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9",
+  "scope": "Only generated closure output path moves to overlay. All memory/OOM/tmp512MiB/overlay128MiB/whole/owned cleanup/publication guards remain byte-exact. No existing source, raw, trace or cached artifact moved/deleted."
+}
