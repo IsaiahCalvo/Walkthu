@@ -1,0 +1,57 @@
+"""Source-plan preparation only. Does not import Node, Next or browser modules."""
+import argparse,hashlib,json,os,re,subprocess,uuid
+from pathlib import Path
+from common import M,pin,write_json
+H=Path(__file__).resolve().parent;ROOT=H.parents[3]
+MAIN=Path('/workspace/scratch/indoor-runtime')
+NODE=Path('/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node')
+PYTHON=Path('/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12')
+CHROMIUM=Path('/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell')
+OWNER=MAIN/'experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py'
+
+def git(*argv):return subprocess.check_output(['git',*argv],cwd=ROOT,text=True).strip()
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--output-name',default='execution-plan.json');args=parser.parse_args()
+    if not re.fullmatch(r'execution-plan(?:-v[1-9][0-9]*)?\.json',args.output_name):raise ValueError('versioned local plan filename only')
+    target=H/args.output_name
+    if target.exists():raise ValueError('preserve frozen plan; version a subsequent plan explicitly')
+    selected=['AGENTS.md','.gitignore','.gitattributes','package.json','package-lock.json','apps/web','packages/shared','experiments/visual-features','experiments/native-auxiliary-adapter']
+    files=[ROOT/p for p in git('ls-files','--',*selected).splitlines() if (ROOT/p).is_file()]
+    files += sorted(p for p in H.iterdir() if p.suffix in ('.py','.cjs'))
+    sources=[pin(p) for p in sorted(set(files))]
+    # Reuse previously measured tool digests; actual guarded run rehashes them.
+    # No large tool executable body is read by this source-preparation command.
+    node={'path':str(NODE),'realpath':str(NODE),'bytes':124827920,'sha256':'fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48'}
+    python={'path':str(PYTHON),'realpath':str(PYTHON),'bytes':30894944,'sha256':'fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7'}
+    tools=[node,python,pin(OWNER)]
+    for base,names in [(MAIN/'node_modules/next',['package.json','dist/bin/next']),
+       (Path('/workspace/Survey/node_modules/playwright'),['package.json','index.js']),
+       (Path('/workspace/Survey/node_modules/playwright-core'),['package.json','index.js','browsers.json']),
+       (MAIN/'node_modules/react',['package.json']), (MAIN/'node_modules/react-dom',['package.json']),
+       (MAIN/'node_modules/react-pdf',['package.json']), (MAIN/'node_modules/pdfjs-dist',['package.json'])]:
+        for name in names:tools.append(pin(base/name))
+    st=CHROMIUM.stat();nonce=str(uuid.uuid4())
+    v={'schema':'walkthu-page-link-current-browser-execution/v1','status':'source-frozen-runtime-unexecuted-held',
+       'app_base':'cd7856890ac2510ad2b36cc5f2c511db14cf5b48','source_root':str(ROOT),'protected_main':str(MAIN),
+       'app_trees':{p:git('rev-parse','cd785689:'+p) for p in ['apps/web','packages/shared','experiments/visual-features','experiments/native-auxiliary-adapter']},
+       'external_root':'/workspace/scratch/page-link-current-browser-external/attempt-'+nonce,
+       'source_pins':sources,'tool_pins':tools,'node':node,'python':python,'owner':pin(OWNER),'common':pin(H/'common.py'),
+       'entry_sha256':pin(H/'run.py')['sha256'],'publisher_sha256':pin(H/'publish.py')['sha256'],
+       'playwright_module':'/workspace/Survey/node_modules/playwright',
+       'chromium_metadata':{'path':str(CHROMIUM),'stat':{k:getattr(st,k) for k in ['st_dev','st_ino','st_size','st_mtime_ns']},
+           'expected_sha256':None,'actual_byte_sha256':'computed under owner before launch and verified after; metadata pin is not an independently reviewed binary digest'},
+       'cpu':3,'budgets_s':[360,30,20,10],'whole_s':420,'readiness_cap_s':120,'browser_cap_s':210,
+       'own_growth_bytes':4*1024**3,'other_growth_required':True,'joint_memory_ceiling_bytes':15*1024**3,
+       'memory_basis':'anon+shmem+kernel plus own and explicitly supplied other growth; best-effort sampling, no OS reservation',
+       'next_output_cap_bytes':384*M,'external_output_cap_bytes':128*M,'workspace_admission_free_bytes':672*M,
+       'workspace_live_reserve_bytes':128*M,'tmp_free_floor_bytes':512*M,'resource_watch_s':.5,
+       'expected_cases':2,'node_heap_MiB':{'next':768,'driver':384},'address_space_quota':None,
+       'dependency_strategy':'fresh symlink farms only, existing installed packages; local @walkthrough/shared and web overrides; no copies/installs/cache purge',
+       'bundler':'documented next dev --webpack, unchanged Next config; default isolated .next/dev',
+       'browser_transport':'requires explicit recorded Browser connection/reachability or parent-authorized cloud Playwright decision before execution',
+       'tool_closure_limit':'Node/Python/owner and selected package metadata/entrypoints pinned; remaining installed transitive package bodies trusted read-only cache, not a whole-package body audit',
+       'forbidden':['main output writes','customer assets or credentials','uploads or browser HTTP mutations','SVG demo substitution','app source/CSS/RAF replacement','native/physical/performance qualification']}
+    write_json(target,v)
+    print(json.dumps({'plan':str(target),'sha256':pin(target)['sha256'],'source_files':len(sources),'source_bytes':sum(p['bytes'] for p in sources),'tool_bodies_read_in_preparation':'small package/source only; no Node/Python/Chromium binary hash'}))
+if __name__=='__main__':main()

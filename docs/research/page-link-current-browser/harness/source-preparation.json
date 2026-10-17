@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-current-page-link-browser-source-preparation/v1",
+  "status": "source-only-no-server-browser-or-tests",
+  "python_AST_files": 5,
+  "javascript_syntax_and_modules": "unexecuted",
+  "browser_assertions": "unexecuted",
+  "owner_runtime": "unexecuted",
+  "metadata_preparation_failure": {
+    "stage": "first freeze before plan write",
+    "error": "FileNotFoundError",
+    "cause": "hoisted react-pdf/pdfjs-dist package manifests were looked up in apps/web/node_modules",
+    "runtime_children": 0
+  },
+  "active_plan": "execution-plan-v2.json",
+  "sha256": "3b219736eb7b72e915293ff647c9f0a296ebd2575f5f680a819a0b849216a11b",
+  "historical_plan": "execution-plan.json; unexecuted; retained before actual-click sampling correction",
+  "source_checkout": "/workspace/scratch/page-link-current-browser",
+  "app_UI_edits": false,
+  "dependency_copies_or_installs": false,
+  "dependency_links": "created only by future owned worker; not present at preparation",
+  "main_Next_outputs": "not accessed or modified"
+}
