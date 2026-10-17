@@ -164,3 +164,40 @@ test('hostile thrown message accessors and error proxies cannot escape sticky re
   }
   assert.equal(messageReads,0);
 });
+test('midparse owner mutation at raw or nested point descriptors cannot reach the frame consumer', () => {
+  for(const surface of ['raw','point']) {
+    const f=fixture(), frames=[], retired=[];
+    const port=createLiveFeatureFramePort({owner:f.owner,source:f.source,model:f.model,
+      onFrame:frame=>{frames.push(frame);},onRetired:why=>{retired.push(why);}});
+    const r=read(f,0,[{id:0,point:[22,33]}]);let mutated=false;
+    const mutate=()=>{if(!mutated){mutated=true;f.owner.navigationNonce='midparse-replacement';}};
+    let raw=r;
+    if(surface==='raw')raw=new Proxy(r,{ownKeys(target){mutate();return Reflect.ownKeys(target);}});
+    else r.features[0].point=new Proxy(r.features[0].point,{getOwnPropertyDescriptor(target,key){mutate();return Reflect.getOwnPropertyDescriptor(target,key);}});
+    port.deliver(raw,f.owner);
+    assert.equal(mutated,true);assert.equal(frames.length,0);assert.equal(port.snapshot().closed,true);
+    assert.equal(port.snapshot().acceptedReads,0);assert.match(retired[0],/owner-replaced-or-mutated/);
+    f.owner.navigationNonce='authored-navigation';port.deliver(read(f,0),f.owner);port.close();
+    assert.equal(frames.length,0);assert.equal(retired.length,1);
+  }
+});
+test('a composable frame consumer cannot mutate the owner and leave the port active', () => {
+  const f=fixture(),retired=[];let delivered=0;
+  const port=createLiveFeatureFramePort({owner:f.owner,source:f.source,model:f.model,
+    onFrame(){delivered++;f.owner.navigationNonce='consumer-replacement';},onRetired:why=>{retired.push(why);}});
+  port.deliver(read(f,0),f.owner);
+  assert.equal(port.snapshot().closed,true);assert.equal(delivered,1);assert.equal(retired.length,1);
+  f.owner.navigationNonce='authored-navigation';port.deliver(read(f,1),f.owner);
+  assert.equal(delivered,1);assert.equal(retired.length,1);
+});
+test('an event consumer owner mutation withdraws synchronously and cannot produce a later pose', () => {
+  const f=fixture();f.options.onEvent=event=>{f.events.push(event);if(event.kind==='camera-gauge')f.owner.navigationNonce='event-replacement';};
+  const session=createOrdinalMonocularLiveSession(f.options);positive(f,session);
+  assert.equal(session.snapshot().closed,true);assert.equal(f.events.length,5);
+  assert.equal(f.events[3].kind,'camera-gauge');assert.equal(f.events[4].kind,'withdrawn');
+  assert.equal(f.events[4].cameraGauge,null);assert.equal(f.events[4].currentSource,null);
+  assert.equal(f.events[4].owner.navigationNonce,'authored-navigation');
+  assert.match(f.events[4].reason,/owner-mutated-during-event/);
+  f.owner.navigationNonce='authored-navigation';session.deliver(read(f,4,projected(scene().R,[.1,.04,.03])),f.owner);
+  assert.equal(f.events.length,5);assert.equal(session.snapshot().cameraGauge,null);
+});

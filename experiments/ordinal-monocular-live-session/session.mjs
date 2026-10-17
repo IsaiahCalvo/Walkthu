@@ -16,12 +16,21 @@ export function createOrdinalMonocularLiveSession(options) {
   const unknowns = freeze({ acquisitionClock: null, nativeFrameId: null, cameraCalibrationQualified: false,
     metricScale: null, positionM: null, physicalUp: null, physicalFloorId: null, planeRegistration: null,
     walkingHeadingRad: null, hardwareQualified: false, steadyTrackingQualified: false });
+  function ownerHeld() {
+    try { return JSON.stringify(copyLiveOwner(o.owner)) === JSON.stringify(owner); }
+    catch { return false; }
+  }
   function emit(value) {
     if (publishing) { stop('live-event-reentry'); return; }
+    if (value.kind !== 'withdrawn') {
+      const held = ownerHeld();
+      if (closed || !held) { stop('live-owner-replaced-or-mutated'); return; }
+    }
     publishing = true;
     try {
       const event = freeze({ protocol: LIVE_SESSION_PROTOCOL, owner, eventSequence: ++eventSequence, ...value, ...unknowns });
       const result = o.onEvent(event);
+      if (value.kind !== 'withdrawn' && !ownerHeld()) stop('live-owner-mutated-during-event');
       if (result !== undefined) {
         try { Promise.prototype.then.call(result, () => {}, () => {}); } catch { /* Not a Promise. */ }
         stop('live-event-sink-must-return-undefined');
@@ -44,9 +53,11 @@ export function createOrdinalMonocularLiveSession(options) {
   port = createLiveFeatureFramePort({ owner: o.owner, source: o.source, model: o.model,
     onRetired: why => stop(why),
     onFrame: frame => {
-      if (closed) return;
+      const heldBefore = ownerHeld();
+      if (closed || !heldBefore) { stop('live-owner-replaced-or-mutated'); return; }
       const row = tracker.accept(frame);
-      if (closed) return;
+      const heldAfter = ownerHeld();
+      if (closed || !heldAfter) { stop('live-owner-replaced-or-mutated'); return; }
       if (['failed', 'lost', 'retired'].includes(row.phase)) { stop(`live-tracker:${row.phase}:${row.reason}`); return; }
       latest = freeze({ phase: row.phase, acceptedRequests: row.acceptedRequests, lastConsumedSource: row.lastConsumedSource });
       const world = row.seed === null ? null : freeze({ ownerEpoch: owner.ownerEpoch, sourceEpoch: frame.epoch,

@@ -42,6 +42,10 @@ export function createLiveFeatureFramePort(options) {
     // This callback is lifecycle notification, never a second pose delivery.
     try { o.onRetired(why); } catch { /* Caller-owned teardown cannot revive this port. */ }
   }
+  function requireOwner(currentOwner) {
+    if (currentOwner !== token || JSON.stringify(copyLiveOwner(currentOwner)) !== JSON.stringify(owner)) throw Error('live-owner-replaced-or-mutated');
+    if (closed) throw Error('live-closed-during-owner-check');
+  }
   return Object.freeze({
     owner, config, modelKey: frames.modelKey,
     deliver(raw, currentOwner) {
@@ -49,7 +53,7 @@ export function createLiveFeatureFramePort(options) {
       if (delivering) { retire('live-reentrant-delivery'); return; }
       delivering = true;
       try {
-        if (currentOwner !== token || JSON.stringify(copyLiveOwner(currentOwner)) !== JSON.stringify(owner)) throw Error('live-owner-replaced-or-mutated');
+        requireOwner(currentOwner);
         const r = owned(raw, ['protocol', 'epoch', 'readOrdinal', 'imageFrameId', 'pixelTransformId', 'width', 'height', 'state', 'receiptClock', 'captureTimestamp', 'nativeFrameId', 'features']);
         if (r.protocol !== LIVE_FEATURE_PROTOCOL || r.epoch !== config.epoch || r.imageFrameId !== config.imageFrameId ||
             r.pixelTransformId !== config.pixelTransformId || r.width !== 160 || r.height !== 120 ||
@@ -68,8 +72,12 @@ export function createLiveFeatureFramePort(options) {
           receipt: clock, captureClock: null, rawCaptureTimestampNs: null, nativeFrameId: null,
           sourceCameraOrdinal: null, features: r.features });
         if (closed) throw Error('live-closed-during-read');
+        // Reading caller descriptors can mutate its separately held owner token.
+        requireOwner(currentOwner);
         last = ordinal; sequence++;
+        requireOwner(currentOwner);
         const returned = o.onFrame(frame);
+        requireOwner(currentOwner);
         if (returned !== undefined) {
           try { Promise.prototype.then.call(returned, () => {}, () => {}); } catch { /* Not a Promise. */ }
           throw Error('live-frame-sink-must-return-undefined');

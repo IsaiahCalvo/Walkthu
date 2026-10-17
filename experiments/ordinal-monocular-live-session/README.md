@@ -1,8 +1,15 @@
 # Local ordinal camera-gauge session
 
-Source implementation only. The 16 authored controls have not run. The imported
+The initial 16 authored controls plus 29 producer controls passed in the preserved
+actual45 proof. A later source audit found owner mutation during input parsing
+was not rechecked. The current implementation adds owner revalidation after
+parsing, immediately before/after the frame consumer, around tracker acceptance,
+and before/after event delivery. Three new controls cover raw/nested descriptor
+mutation, composable frame-consumer mutation and actual gauge-event mutation.
+The current 19 controls have not run under this changed source. The old actual45
+proof is historical and does not qualify the changed adapter. The imported
 initializer/PnP/streaming-map algorithms retain their separate actual authored
-and reference proofs; those proofs do not qualify this adapter or a phone.
+and reference proofs; those proofs do not qualify a phone.
 
 `createOrdinalMonocularLiveSession({owner, source, model, onEvent})` privately
 creates the genuine `createStreamingCameraTracker`. Feed the exact current owner
@@ -90,3 +97,6 @@ are authored. No raw/public images, GT, native ELF, SDK or actual phone is read.
 Thrown caller values are also untrusted: diagnostic extraction accepts only an
 own data-string message in a protected block, never reads a message accessor,
 and cannot prevent permanent retirement when the thrown value is a Proxy.
+Owner changes in user-controlled descriptor reads suppress frame delivery. A
+consumer that changes the owner during a valid current event triggers one
+withdrawal after that callback returns and cannot authorize later output.
