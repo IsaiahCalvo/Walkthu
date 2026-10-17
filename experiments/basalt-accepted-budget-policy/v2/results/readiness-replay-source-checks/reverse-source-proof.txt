@@ -1,0 +1,2 @@
+{"v1SourceHeld": true, "exactDeclaredPorts": 4, "geometryMathChanged": false, "rowsRead": false}
+{"readinessCopies": 6, "readinessMathUnchanged": true, "portsVerified": 2, "savedRowsRead": false}

@@ -1,0 +1,7 @@
+{
+  "source": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/usability.ts",
+  "sourceSha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd",
+  "targetSha256": "91cbae05c0883502a6a0ef9852082586f0ac5acf5927623a55a87a25b253ec4d",
+  "patch": "--- ../usability.ts\n+++ usability.ts\n@@ -1,9 +1,10 @@\n // SPDX-License-Identifier: MIT\n import { isDeepStrictEqual } from 'node:util';\n-import { IndoorTrackingEngine } from './engine/engine';\n-import type { IndoorPagePoint } from './engine/types';\n-import { createBasaltProviderState, type BasaltConditionalCandidate as StrictCandidate, type BasaltProviderOwner, type BasaltExperimentalDeclaration } from './strict-provider';\n-import type {BasaltConditionalCandidate as AcceptedCandidate} from './provider';\n-type BasaltConditionalCandidate=StrictCandidate|AcceptedCandidate;\n+import { IndoorTrackingEngine } from '../engine/engine';\n+import type { IndoorPagePoint } from '../engine/types';\n+import { createBasaltProviderState, type BasaltConditionalCandidate as StrictCandidate, type BasaltProviderOwner, type BasaltExperimentalDeclaration } from '../strict-provider';\n+import type {BasaltConditionalCandidate as AcceptedCandidate} from '../provider';\n+import type {BasaltConditionalCandidate as V2Candidate} from './provider';\n+type BasaltConditionalCandidate=StrictCandidate|AcceptedCandidate|V2Candidate;\n \n export const AUTHORITY = 'provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1';\n",
+  "typeAndImportOnly": true
+}

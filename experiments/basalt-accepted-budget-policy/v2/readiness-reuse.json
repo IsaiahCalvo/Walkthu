@@ -1,0 +1,59 @@
+{
+  "schema": "accepted-budget-v2-readiness-reuse/v1",
+  "files": [
+    {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/evaluator.ts",
+      "target": "readiness/evaluator.ts",
+      "bytes": 6829,
+      "sha256": "96a62c9ac637b0e43679badb6f8d24035c347301af9959f10455f0f00dec3236",
+      "byteExact": true
+    },
+    {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/evaluator.test.ts",
+      "target": "readiness/evaluator.test.ts",
+      "bytes": 6497,
+      "sha256": "31098f939cce5b0c50f5305f0461b23f378c93125445f2e4d43aec5e4eb6143a",
+      "byteExact": true
+    },
+    {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/admission.ts",
+      "target": "readiness/admission.ts",
+      "bytes": 3188,
+      "sha256": "0b9609c3aa31a91d9cebf3e30892b88cb88c84dab67961dc47f95afbc632d285",
+      "byteExact": true
+    },
+    {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/admission.test.ts",
+      "target": "readiness/admission.test.ts",
+      "bytes": 2389,
+      "sha256": "4b25e9e2cef4672dec7a906054e5b7ff45d19220d6318df15483cc9ad57562ea",
+      "byteExact": true
+    },
+    {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/controls.ts",
+      "target": "readiness/controls.ts",
+      "bytes": 133,
+      "sha256": "2cdf291f2cc4b07b4390a59e58ecb72604dcf11ac151f8c79735b574bacac1b2",
+      "byteExact": true
+    },
+    {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/LICENSE",
+      "target": "readiness/LICENSE",
+      "bytes": 1077,
+      "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc",
+      "byteExact": true
+    }
+  ],
+  "algorithmChanged": false,
+  "controlsChanged": false,
+  "syntheticSimilarityFixesOnly": true,
+  "minimumChordM": 0.5,
+  "variants": [
+    "normal",
+    "missing-second",
+    "late-second",
+    "same-page-second",
+    "wrong-second"
+  ],
+  "GTRead": false
+}

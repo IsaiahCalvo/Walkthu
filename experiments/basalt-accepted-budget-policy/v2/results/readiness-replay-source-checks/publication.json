@@ -1,0 +1,58 @@
+{
+  "schema": "accepted-budget-v2-replay-source-publication/v1",
+  "status": "passed-26-unchanged-readiness-controls-exactports-types-sourcebundle",
+  "actualToolExitCode": 0,
+  "planSha256": "9abf97bde6df02a1eb829485164d98f5c5fd2aa8530cd3cf217725cce16711cd",
+  "checkedPostterminalSeconds": 17.28941015599412,
+  "controls": {
+    "tests": 26,
+    "pass": 26,
+    "fail": 0
+  },
+  "sourceHeld": true,
+  "finalOwned": [],
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "25c8e454a4cef5aa354158f0040d5b01e1c3a77d72671ef417dfe616fb6afe4d",
+    "terminal_sha256": "74e2d1c01c00c0a05fe3c11de91f09403eafa55b7badc2f086a9da24115af566"
+  },
+  "savedRowsRead": false,
+  "GTRead": false,
+  "WASMOrEstimator": false,
+  "policy74ControlsNotRepeated": true,
+  "productionV2PolicyTypes": "separate previous ES2017 PASS",
+  "currentNodeOnlyReplayReadinessTypes": "ES2022 (unchanged exact research evaluator uses BigInt literals)",
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 196,
+      "sha256": "daae6f3c37315a226222bcf27ccaac1251444136b5706db4165d21c19ba703c2"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bundle-v2-source-only.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 5148,
+      "sha256": "cb457bf0cc12713e677b5e745b2801949705b1c41b81db39597b3c4179ea8899"
+    },
+    "receipt.json": {
+      "bytes": 13380,
+      "sha256": "25c8e454a4cef5aa354158f0040d5b01e1c3a77d72671ef417dfe616fb6afe4d"
+    },
+    "executed-plan.json": {
+      "bytes": 17513,
+      "sha256": "9abf97bde6df02a1eb829485164d98f5c5fd2aa8530cd3cf217725cce16711cd"
+    },
+    "terminal.json": {
+      "bytes": 827,
+      "sha256": "74e2d1c01c00c0a05fe3c11de91f09403eafa55b7badc2f086a9da24115af566"
+    }
+  }
+}
