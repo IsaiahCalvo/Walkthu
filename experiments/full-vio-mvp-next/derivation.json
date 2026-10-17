@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-safe-dual-collector-exact-derivation/v1",
+  "original": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/dual_collector.py",
+    "bytes": 4328,
+    "sha256": "b6b4482baef7dbbd1fc1ddaa47b3729f45f423188ffa085a2715f02e77d873ed"
+  },
+  "derived_sha256": "8536fe53efcd14239d5a7b6d41f7d918139f2332b00fde2208c8cbcb9cb0475c",
+  "edits": [
+    {
+      "before": "from native_smoke import parse as parse_abi1",
+      "after": "from native_smoke import parse as parse_abi1\nfrom failure_observation import failed_instrumentation_observation"
+    },
+    {
+      "before": "    ]:\n        try:",
+      "after": "    ]:\n        observed = None\n        try:"
+    },
+    {
+      "before": "            result['separate_runtime_scopes'][label] = {'status': 'failed-or-unknown', 'failure_class': type(error).__name__}",
+      "after": "            result['separate_runtime_scopes'][label] = {'status': 'failed-or-unknown', 'failure_class': type(error).__name__,\n                'instrumentation_failure': failed_instrumentation_observation(\n                    observed.get('text') if isinstance(observed, dict) else None, label,\n                    observed.get('exit') if isinstance(observed, dict) else None)}"
+    }
+  ],
+  "success_parsers_and_runtime_command_order_unchanged": true,
+  "source_or_native_deadline_changed": false,
+  "original_failed_APK_and_receipt_unchanged": true
+}
