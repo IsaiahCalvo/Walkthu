@@ -1,0 +1,111 @@
+{
+  "schema": "walkthu-authored-frontend-affine-parity-source-diagnosis-v1",
+  "status": "diagnosis-source-and-existing-authored-output-only",
+  "source_root_head": "1466e7134ff53c8e6f7a78b5ac980eedc3a23547",
+  "source_files": {
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/frontend.cpp": "381620800e56eda075b2822c37cb09832db7d793d84670c4639c355ae1a11d38",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-check.mjs": "261949a1722c8a358f966077893b4bf7048a571edcd6fd25d9967d33f3e4320d",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-peer.mjs": "a9ae9ea73b976b6b794137bb26bf17778cd4698dffda3eb548ca44702fc3da1c",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/case.mjs": "c56ee98ad5e69f1bfddf55a9f700c6719f2d464448b3ba9f443f9578e1376810",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/plan.json": "58dffe5286b1eca885b9be85bae9288fe3b22559cd0ebf2d0e23002b5462f63e",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/actual-check.mjs": "6d63d0cdebea953836f14989e5aeef00199dbb8461bbd1dec7197bbee3f9103e",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/client.mjs": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/source-plan.json": "9e9a266739b73aff3aafeda6aa7d69236bbdd2f6be10086620c198a63bf2e4d3",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/diagnostic/check.mjs": "ee1b821078fc8c66aac988107ffc2d939e108747bfe9f4f56c1f2852bd9e97e1",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/results/parity-first/summary.json": "eb7a5cfc7346066e3b6ccf7ca090dac46d65d4faade4ac21c02d5d5a6bb304ce",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/results/parity-first/failure.txt": "299cc02d55875fd085861fec1776efecbe1959af14e0eb0527945837b1f740ef",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/results/diagnostic/summary.json": "30c1df71b622a7f1788384c58c4d94c129dae1b4c3dd3788338fbd7851d5e4d9",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/results/diagnostic/source-compiler-audit.json": "592be5af483c90e5bb10c326b08d49d497e7a566817e0f20a0ee8ce4bd53565d",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/results/build-fixed/summary.json": "6f41f9e6864e3cf27f526942f8161b8ed29ec14b669b36d62faeef2d268a18ec",
+    "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60",
+    "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/patch.h": "22c46bf3032acbd67eab9736e32bbc743dcd8a0b6e1daed3044937608ce0ebfa",
+    "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6/sophus/se2.hpp": "eeba150e28034495dbb24b0e6ce72b1f2da893a6e2f2f61ada422e6e19d52043",
+    "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6/sophus/so2.hpp": "766bf90067477d39514c12f90f9edbdbf9bfb7cbd6bb490e3ef7cfa258222007",
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/Eigen/src/Core/util/ConfigureVectorization.h": "69a980d9dbe682d4ae3d28f16ceda09ee314acf4aae73707d8a97cc757d96cca"
+  },
+  "authored_output_inputs": [
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/build-053d9d00-b572-48f9-9fdf-61847968cf9c/native-authored.jsonl",
+      "bytes": 170048,
+      "sha256": "990399fbed39366bd6afab95af9846b01b57dd9eb2da4faaf05837204521ea35"
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/wasi-frontend-diagnostic-f6040895-12f4-4439-8874-dfa44da9a024/wasi-authored.jsonl",
+      "bytes": 183089,
+      "sha256": "05c400f8adf477f8c5a040fdbf7104bd3ccb1baa7fe2dbde2b4bcaf717d5667a"
+    }
+  ],
+  "inspection": {
+    "rows_per_stream_inspected": 2,
+    "authored_saved_JSON_only": true,
+    "new_frontend_estimator_or_decoder_execution": false,
+    "compiler": false,
+    "public_pose_or_GT_access": false
+  },
+  "original_parity_first": {
+    "status": "failed",
+    "expected": 48,
+    "completed": 1,
+    "assertion_in_second_packet": "linear-affine-native-target-parity",
+    "failed_packet_persisted": false,
+    "terminal_controls_executed": 0,
+    "exact_rejected_row_values": "unknown: rejected row was not persisted; listed values belong to the separate later diagnostic"
+  },
+  "separate_existing_diagnostic_summary": {
+    "scope": "reported saved summary; not a new run or full independent recomputation",
+    "completed": 48,
+    "mismatchFrames": 25,
+    "countMismatchFrames": 0,
+    "idMismatchFrames": 0,
+    "clockMismatchFrames": 0,
+    "affineMismatchValues": 1781,
+    "maxTranslationErrorPx": 0.0001220703125,
+    "maxLinearAffineError": 1.4404271496459842e-05,
+    "parityPassed": false
+  },
+  "tolerances_unchanged": {
+    "translation_px": 0.0001,
+    "linear": 1e-06
+  },
+  "first_exceedance_recovered_from_later_retained_authored_pair": {
+    "kind": "nominal",
+    "index": 1,
+    "feature_id": 7,
+    "column_major_component": 1,
+    "native": -5.09203237015754e-05,
+    "WASM": -5.1965369493700564e-05,
+    "absolute_difference": 1.0450457921251655e-06,
+    "native_affine": [
+      1.0000001192092896,
+      -5.09203237015754e-05,
+      5.09203237015754e-05,
+      1.0000001192092896,
+      47.999977111816406,
+      152.99960327148438
+    ],
+    "WASM_affine": [
+      1.000000238418579,
+      -5.1965369493700564e-05,
+      5.1965369493700564e-05,
+      1.000000238418579,
+      47.999977111816406,
+      152.99960327148438
+    ]
+  },
+  "diagnosis": {
+    "confirmed": [
+      "First packet seeds43 identical ordered IDs; second has45 identical ordered IDs.",
+      "At the first exceedance both translations agree exactly.",
+      "Both wrappers feed identical authored pixel formula, gray8 to uint16 times256, mono configuration and column-major six affine components.",
+      "Both instantiate Flow<float,Pattern51>; scalarFAST naming does not disable Eigen vector arithmetic.",
+      "Native GNU14 and WASI Clang SDK27 have distinct arithmetic/libm environments; no explicit EIGEN_DONT_VECTORIZE or identical FP-contraction policy in the shown commands."
+    ],
+    "hypothesis": "Float intermediate/reduction/LDLT/SE2-trigonometric divergence is more consistent with the retained symptoms than an ID-selection or matrix-layout error; cause is not proven.",
+    "not_claimed": [
+      "No proof of harmless one-ULP output rounding.",
+      "No attribution to compiler versus Eigen versus libm without intermediate bits.",
+      "No new48-packet run, threshold relaxation, universal parity, geometric accuracy or hardware qualification."
+    ]
+  }
+}
