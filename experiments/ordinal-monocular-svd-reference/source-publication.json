@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-exact-A-SVD-reference-source-publication/v1",
+  "status": "UNRUN-source-only",
+  "plan_sha256": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1",
+  "source_pins": {
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/LICENSE": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/LICENSE",
+      "bytes": 1234,
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/README.md": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/README.md",
+      "bytes": 4073,
+      "sha256": "4f9e4e77801baa165c3e6706bfc31ef5c27660ca823fa97c28a5809b743b5b90"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/direct.mjs": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/direct.mjs",
+      "bytes": 2093,
+      "sha256": "ae17e21f57b4aef48a740209f1a6861a069f4c496b46bb825c7dee52ea7ef332"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/reference.py": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/reference.py",
+      "bytes": 5630,
+      "sha256": "f947e09026efd28e8f0fef9bdf3b9f56e9463aa4c3ae9fe1d3bd9410e7bad004"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py",
+      "bytes": 7956,
+      "sha256": "c65153f0b45b97b8520ef5bc8b0852e12d2e415b26736016512c05a58ddf3f82"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/worker.py": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/worker.py",
+      "bytes": 4429,
+      "sha256": "be6b7cfb7ad255a5cb1ea95b35ec9f73e84d5dc60dc52443a6e4e5a0e82dfc31"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/owner-port.json": {
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/owner-port.json",
+      "bytes": 2537,
+      "sha256": "6fcc527109bea6a685aafa9a6b17d6b3b0764ea69ae7be9c199a06c07125b702"
+    }
+  },
+  "AST_only": [
+    "reference.py",
+    "worker.py",
+    "run.py"
+  ],
+  "original_A_body_read": false,
+  "binary_tool_reads": false,
+  "Node_syntax_or_numerics_executed": false,
+  "owner_port_byte_exact_reproduction": true
+}

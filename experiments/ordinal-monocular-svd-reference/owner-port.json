@@ -1,0 +1,80 @@
+{
+  "schema": "walkthu-exact-SVD-reference-owner-port/v1",
+  "base_path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/run.py",
+  "base_sha256": "9c3cfa00063b094f168820f691647d4e17ccd42f9ab8c515d495d9d5251b5a54",
+  "edits": [
+    {
+      "old": "One-shot authored controls under the unchanged independently pinned v4 owner.",
+      "new": "Same-matrix old JSfeat / NumPy reference under the reviewed v4 owner.",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "{1}",
+      "new": "{2}",
+      "exact_occurrences": 2
+    },
+    {
+      "old": "exact-CPU1-affinity-required",
+      "new": "exact-CPU2-affinity-required",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "own256-is-forecast-not-quota",
+      "new": "own512-is-forecast-not-quota",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "used+256*M",
+      "new": "used+512*M",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "'own_growth_forecast_bytes': 256*M",
+      "new": "'own_growth_forecast_bytes': 512*M",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "(8*M, 8*M)",
+      "new": "(2*M, 2*M)",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "f.stat().st_size >= 8*M",
+      "new": "f.stat().st_size >= 2*M",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "sum(f.stat().st_size for f in files) >= 16*M",
+      "new": "sum(f.stat().st_size for f in files) >= 8*M",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "budgets=(50, 4, 4, 2)",
+      "new": "budgets=(35, 4, 4, 2)",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "time.monotonic()-START < 60",
+      "new": "time.monotonic()-START < 45",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "if os.sched_getaffinity(0) != {2}: raise",
+      "new": "if p['released'] is not False: raise ValueError('external-root-lease-required')\n    if os.sched_getaffinity(0) != {2}: raise",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "def verify(plan):\n    for path",
+      "new": "def verify(plan):\n    if digest(plan['_plan_file']) != plan['_plan_sha256']: raise ValueError('plan-drift')\n    for path",
+      "exact_occurrences": 1
+    },
+    {
+      "old": "p = json.loads(body); pinned",
+      "new": "p = json.loads(body); p['_plan_file'] = str(Path(a.plan).resolve()); p['_plan_sha256'] = a.sha256; pinned",
+      "exact_occurrences": 1
+    }
+  ],
+  "derived_sha256": "c65153f0b45b97b8520ef5bc8b0852e12d2e415b26736016512c05a58ddf3f82",
+  "byte_exact_reproduction": true,
+  "execution": false
+}
