@@ -1,0 +1,23 @@
+{
+  "actual_run_executed": false,
+  "added_function": "guard_reason",
+  "changed_functions": [
+    "resources",
+    "main"
+  ],
+  "new_plan_sha256": "06b689bf64a0bf476c14c32e016a4ea9a57773931a8f7f03c690d7cfabcb6996",
+  "raw_inputs_or_package_bodies_accessed": false,
+  "required_future_authored_controls": 10,
+  "review_kind": "stdlib AST/text inspection only; controls unrun",
+  "schema": "walkthu-magnetic-support-overlay-source-commutation-v1",
+  "unchanged_functions": {
+    "check_outputs": "76aea8d0795ee80950dd2fd9c768bfe656fae76c5002aa669985467332d6b38f",
+    "limits": "f4010d6e7f0081875d134289cc9507d6fba4d9ac3670bcc4617ac119510c4d6c",
+    "load": "f05f203de21a83a1dd3ae079943755f3a97e06d17eb92fced08b8ce2cce862c8",
+    "sha": "814e2b4d0d8a92b6b13db3398f2195798ea2d15706ccf76fc46c5d5e0dc9e914",
+    "verify": "602d5ee9e652af9fb4505e99a9ea6372223d94c7a33bd8d929f0a6e922c0defb",
+    "worker": "6dae8621c9b1fe8a980518e85bbc8bfca47669c9842c6c7d31e8aaed057fdbba",
+    "write": "8895564075b3e8488c5a172049ed54392a8cd6b76663e77d14505641ea20b1fd"
+  },
+  "unchanged_previous_plan_sha256": "12f195f5747de77944b6f48dd56d3d0ce5acff34d0183551dcb1946e66cbc05a"
+}

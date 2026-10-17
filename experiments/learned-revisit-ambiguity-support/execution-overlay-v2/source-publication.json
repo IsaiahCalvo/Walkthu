@@ -1,0 +1,28 @@
+{
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/execution-overlay-v2/README.md": {
+      "bytes": 4067,
+      "sha256": "20be038f9aa78329398b5ab8eaa8652689d2c0c6fc697ab0fc6d2cb24fba0681"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-overlay-v2/actual-plan.json": {
+      "bytes": 5566,
+      "sha256": "06b689bf64a0bf476c14c32e016a4ea9a57773931a8f7f03c690d7cfabcb6996"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-overlay-v2/run_actual.py": {
+      "bytes": 15298,
+      "sha256": "97928eb1e888f866e36bf1d7606ecdfe3406f487df2180caa7d50dc92c6d8864"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-overlay-v2/source-commutation.json": {
+      "bytes": 1159,
+      "sha256": "b546d9e5a8b2ca118a1dc28cbf858eb30cadcf8a91073c19717cb6634c43b671"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution-overlay-v2/test_overlay_plan.py": {
+      "bytes": 4150,
+      "sha256": "c8a587b122215ba301d8ce2ae6ff74fa3f248316da335f57642a83b703498ca7"
+    }
+  },
+  "filesystem_admission_performed": false,
+  "raw_inputs_opened": false,
+  "schema": "walkthu-magnetic-support-overlay-v2-source-publication-v1",
+  "status": "source-and-AST-only-controls-and-runtime-unrun"
+}
