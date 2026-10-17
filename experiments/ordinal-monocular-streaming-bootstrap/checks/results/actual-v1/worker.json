@@ -1,0 +1,32 @@
+{
+  "Basalt_backend_executed": false,
+  "TAP_sha256": "d7817b213616f40e4959f883c0ff98d4dd9302a1c0f19ef3b948e13efd8e9974",
+  "actual_child": {
+    "group": 489128,
+    "pid": 489129,
+    "start": "19512216",
+    "state": "R"
+  },
+  "actual_test_exit": 0,
+  "actual_test_wall_s": 7.199997782008722,
+  "authored_tests": 53,
+  "camera_or_dataset_read": false,
+  "child_exit": 0,
+  "numerical_bootstrap_controls_completed": true,
+  "numerical_bootstrap_execution_attempted": true,
+  "observed_TAP_counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 53,
+    "skipped": 0,
+    "tests": 53,
+    "todo": 0
+  },
+  "observed_worker_wall_s": 8.606046980974497,
+  "remaining_direct_child": null,
+  "schema": "walkthu-streaming-monocular-bootstrap-controls-worker/v1",
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "status": "passed"
+}

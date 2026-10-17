@@ -1,0 +1,93 @@
+{
+  "Bash_time_p": {
+    "real": 15.43,
+    "sys": 3.69,
+    "user": 10.92
+  },
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "UTC": "2026-10-17T08:09:22.388137+00:00",
+  "actual_bash_wall_s": 15.43,
+  "actual_tool_exit": 0,
+  "conservative_bytes": 10734329856,
+  "known_groups_remaining": [],
+  "known_live_identity_postcheck": [
+    {
+      "observation_source": "caller-actual-live-proc-observation",
+      "pid": 489123,
+      "same_identity_present": false,
+      "start": "19512096"
+    },
+    {
+      "observation_source": "caller-actual-live-proc-observation",
+      "pid": 489126,
+      "same_identity_present": false,
+      "start": "19512103"
+    },
+    {
+      "observation_source": "caller-actual-live-proc-observation",
+      "pid": 489127,
+      "same_identity_present": false,
+      "start": "19512103"
+    },
+    {
+      "observation_source": "worker-actual-proc-launch-record;caller-live-not-independently-observed",
+      "pid": 489129,
+      "same_identity_present": false,
+      "start": "19512216"
+    }
+  ],
+  "live_owner_identity": {
+    "bytes": 1049,
+    "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1-caller-live-identities.json",
+    "sha256": "b382e7985fca0925ec0e7d1cdda2427f3d7846008dae2f79ca3aa1d3014edb16"
+  },
+  "outer_result": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 12.77258234799956,
+        "deadline_s_from_start": 16.40456179800094,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 9.207089562987676,
+        "deadline_s_from_start": 50.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 15.232666330004577,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/owner/receipt.json",
+      "sha256": "753940ca2521515b2e4cacce5848eb587aad80f37d8bf530c01c52475992b28c"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 60
+  },
+  "output_bytes": 64329,
+  "plan_sha256": "223e8d6fd320a05d05fec14891fa84e665a73c99697cf7457f2d0754c680b398",
+  "proc_observed_self": true,
+  "provenance": "agent-serialized actual exec_command session41859 terminal stdout, tool exit0 and Bash reserved time; not worker self assertion or byte-exact stream",
+  "schema": "walkthu-streaming53-actual-tool-observation/v1",
+  "tmp_free": 538488832,
+  "workspace_free": 957145088
+}

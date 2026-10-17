@@ -1,0 +1,127 @@
+{
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "actual_counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 53,
+    "skipped": 0,
+    "tests": 53,
+    "todo": 0
+  },
+  "actual_full_Bash_invocation_wall_s": 15.43,
+  "actual_streaming_tracking_or_consumed_map_verified": false,
+  "actual_tool_exit": 0,
+  "camera_dataset_OpenCV_NumPy_Basalt_compiler_app_mount": false,
+  "clock_scopes": {
+    "causal_clock_difference_quantified": false,
+    "full_Bash_invocation": {
+      "evidence": "actual Bash reserved time -p real from exec_command session41859; exit0",
+      "scope": "released timeout/taskset/Python invocation until actualprocess exit; two decimal reportedprecision",
+      "seconds": 15.43,
+      "whole_cap_s": 60
+    },
+    "inner_postpublication_lower_bound": {
+      "end": "unchanged v4 supervise return-objectconstruction after publisher cleanup, final resourceguard and owned inventory",
+      "exclusions": "before START: Bash/launcher/interpreter setup and importtime; aftersample: terminalJSONserialization/os.write/return/interpreterexit",
+      "field": "outer_result.postpublication_wall_s_lower_bound",
+      "not_full_invocation": true,
+      "seconds": 15.232666330004577,
+      "start": "checks/run.py line4 START=time.monotonic() after importtime and before otherimports"
+    },
+    "original_worker_and_tool_observation_bytes_unchanged": true,
+    "schema": "walkthu-streaming53-observed-clock-scopes/v1",
+    "source_locations": [
+      {
+        "bytes": 7891,
+        "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/checks/run.py",
+        "sha256": "b48f1e20af899f6aeb0abc07fdf4b9bf6db799bf4adcc4849686eddd7ec3ff89"
+      },
+      {
+        "bytes": 16953,
+        "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+        "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+      }
+    ],
+    "worker_test_command_wall": {
+      "scope": "worker monotonic before logopen/Popen through childwait and logcontext exit; not pure solver CPU or realtime camera performance",
+      "seconds": 7.199997782008722
+    }
+  },
+  "evidence": {
+    "caller-post.json": {
+      "bytes": 1038,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/caller-post.json",
+      "sha256": "8fb0f656761f856129980f4030ac11cbb8e25e31a001bd87b3dc1c1427613a25"
+    },
+    "controls.tap": {
+      "bytes": 11543,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/controls.tap",
+      "sha256": "d7817b213616f40e4959f883c0ff98d4dd9302a1c0f19ef3b948e13efd8e9974"
+    },
+    "receipt.json": {
+      "bytes": 10765,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/owner/receipt.json",
+      "sha256": "753940ca2521515b2e4cacce5848eb587aad80f37d8bf530c01c52475992b28c"
+    },
+    "streaming-bootstrap-controls-v1-caller-live-identities.json": {
+      "bytes": 1049,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1-caller-live-identities.json",
+      "sha256": "b382e7985fca0925ec0e7d1cdda2427f3d7846008dae2f79ca3aa1d3014edb16"
+    },
+    "streaming-bootstrap-controls-v1-caller-preflight.json": {
+      "bytes": 590,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1-caller-preflight.json",
+      "sha256": "5cf620f3d7abc7f2c366e2bc847ddbb06ab8db76d645638e6bcc1873b889b539"
+    },
+    "timing-scope.json": {
+      "bytes": 1756,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/timing-scope.json",
+      "sha256": "0a955b97bd32d8057ad076448d4352828580f8433dc5b1fe7e7fed317e74e28a"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 2923,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/tool-observed-terminal.json",
+      "sha256": "4184bc194b083a8b200f14eb18d1ec04992251c998d23e7cd5898ce970af4d96"
+    },
+    "worker.json": {
+      "bytes": 867,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-bootstrap-controls-v1/worker.json",
+      "sha256": "1f60b52e4fd2bbffd9169acc5d90c20b0a4a87c11fa17421b04645290c7a43d6"
+    }
+  },
+  "final_owned": [],
+  "identity_evidence_scope": "callerobserved actualentry/bash/timeout; Nodeidentity is verifiedworker actualPopen/proc capture, not caller-independentlive; allscopedpostabsent",
+  "known_groups_remaining": [],
+  "known_live_identity_absence": true,
+  "lineage_methods": 26,
+  "metric_up_hardware_steady_or_public_replay_qualified": false,
+  "old_16_frame_bootstrap_and_negative_replay_changed": false,
+  "outer_postpublication_lower_bound_s": 15.232666330004577,
+  "own_RSS_coverage": "UNKNOWN;256MiBforecastnotquota",
+  "plan_sha256": "223e8d6fd320a05d05fec14891fa84e665a73c99697cf7457f2d0754c680b398",
+  "schema": "walkthu-streaming-monocular-bootstrap-controls-actual/v1",
+  "source_commits": [
+    "1f851713",
+    "bcd20787",
+    "c57f859b"
+  ],
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "status": "PASSED53-authored-only",
+  "streaming_methods": 27,
+  "three_named_genuine_proposal_controls": {
+    "historical and current frames are privately owned before caller mutations": true,
+    "old anchors with retired IDs are skipped without joining them to unrelated fresh tracks": true,
+    "real motion after the stationary prefix produces one causal current two-view proposal": true
+  },
+  "unchanged_lineage_source_commits": [
+    "a0cb56f9",
+    "8c766800"
+  ],
+  "worker_observed_test_command_wall_s": 7.199997782008722
+}

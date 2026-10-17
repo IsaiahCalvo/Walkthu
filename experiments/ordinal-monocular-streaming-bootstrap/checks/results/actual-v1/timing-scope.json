@@ -1,0 +1,35 @@
+{
+  "causal_clock_difference_quantified": false,
+  "full_Bash_invocation": {
+    "evidence": "actual Bash reserved time -p real from exec_command session41859; exit0",
+    "scope": "released timeout/taskset/Python invocation until actualprocess exit; two decimal reportedprecision",
+    "seconds": 15.43,
+    "whole_cap_s": 60
+  },
+  "inner_postpublication_lower_bound": {
+    "end": "unchanged v4 supervise return-objectconstruction after publisher cleanup, final resourceguard and owned inventory",
+    "exclusions": "before START: Bash/launcher/interpreter setup and importtime; aftersample: terminalJSONserialization/os.write/return/interpreterexit",
+    "field": "outer_result.postpublication_wall_s_lower_bound",
+    "not_full_invocation": true,
+    "seconds": 15.232666330004577,
+    "start": "checks/run.py line4 START=time.monotonic() after importtime and before otherimports"
+  },
+  "original_worker_and_tool_observation_bytes_unchanged": true,
+  "schema": "walkthu-streaming53-observed-clock-scopes/v1",
+  "source_locations": [
+    {
+      "bytes": 7891,
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/checks/run.py",
+      "sha256": "b48f1e20af899f6aeb0abc07fdf4b9bf6db799bf4adcc4849686eddd7ec3ff89"
+    },
+    {
+      "bytes": 16953,
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+    }
+  ],
+  "worker_test_command_wall": {
+    "scope": "worker monotonic before logopen/Popen through childwait and logcontext exit; not pure solver CPU or realtime camera performance",
+    "seconds": 7.199997782008722
+  }
+}
