@@ -1,0 +1,60 @@
+{
+  "files": [
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/driver.stderr",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/driver.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates_or_poses_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/driver.stdout",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/driver.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates_or_poses_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/empty.windowed.jsonl",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/empty.windowed.jsonl",
+      "bytes": 7968,
+      "sha256": "572e940792cef9cbd61f2a2d2978725d9a65d4da03ba2107e22c6ec118e6d167",
+      "raw_coordinates_or_poses_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/frozen.windowed.jsonl",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/frozen.windowed.jsonl",
+      "bytes": 16000,
+      "sha256": "80e21f85146d7c54f438aecb6f9e8718326ad45002b398d08f74a46dae148615",
+      "raw_coordinates_or_poses_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/nominal.windowed.jsonl",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/nominal.windowed.jsonl",
+      "bytes": 2957735,
+      "sha256": "9116367422bd27a4919c04428ad1b59f4ffd70898e07353854f6fcaef9516b0d",
+      "raw_coordinates_or_poses_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/prefix.windowed.jsonl",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/prefix.windowed.jsonl",
+      "bytes": 1503094,
+      "sha256": "b46db9d6374375fe059242ff7ca979fe9aad8527b9e42486f972130c870fb464",
+      "raw_coordinates_or_poses_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/proof.json",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/proof.json",
+      "bytes": 1896,
+      "sha256": "566c769a8ec2f9cb0b66189256f9f8155add040590a499e5c19517f945926511",
+      "raw_coordinates_or_poses_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-windowed-partial60-305-attempt1/summary.json",
+      "realpath": "/tmp/walkthu-windowed-partial60-305-attempt1/summary.json",
+      "bytes": 3676,
+      "sha256": "61d1091ea1ed9ad9d06e0b14d3ecf0959d3da8ced712c467890ac78090fafb16",
+      "raw_coordinates_or_poses_retained_external": false
+    }
+  ]
+}

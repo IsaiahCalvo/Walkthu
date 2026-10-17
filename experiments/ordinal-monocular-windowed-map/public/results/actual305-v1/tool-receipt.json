@@ -1,0 +1,28 @@
+{
+  "source_commit": "44e73e1b",
+  "session_id": 28652,
+  "completion_chunk": "05e0c9",
+  "tool_exit_code": 0,
+  "whole_bash_time_p_seconds": {
+    "real": 5.98,
+    "user": 5.2,
+    "sys": 1.0
+  },
+  "plan_sha256": "10f387ae55cb6a79e2d1f8bdbbd1479815772dcbbefe311f4fbfa5dcee84d212",
+  "proof_sha256": "566c769a8ec2f9cb0b66189256f9f8155add040590a499e5c19517f945926511",
+  "known_outer_epochs_after_terminal": [
+    {
+      "pid": 21265,
+      "start_ticks": 314582,
+      "comm": "timeout",
+      "after_tool_terminal": "absent"
+    },
+    {
+      "pid": 21198,
+      "start_ticks": 314555,
+      "comm": "bash",
+      "after_tool_terminal": "absent"
+    }
+  ],
+  "default_canonical_source_modified": false
+}
