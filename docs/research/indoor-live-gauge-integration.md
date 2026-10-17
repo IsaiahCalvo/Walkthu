@@ -40,7 +40,7 @@ physical floor or walking-direction fields. Real phone camera/model calibration,
 continuous availability, image latency, carry heading and hardware accuracy
 remain unqualified. The existing public-image negative results still apply.
 
-## Validation status
+## First attempt: preserved failed authored control
 
 The first bounded Node check covers 19 consumer lifecycle/adversarial controls,
 19 unchanged live-frame owner controls and 10 unchanged root composition
@@ -125,4 +125,60 @@ scale separately through `page.width` and `page.height`. It preserves the actual
 1000×800 page, three-fix/future-projection assertions and numerical thresholds.
 The previous equal percentage slopes, failed source and artifacts remain in the
 preceding commit. Production consumer and all 29 existing root controls are
-unchanged. A fresh bounded test is required; no rerun has yet succeeded.
+unchanged. A fresh bounded test was executed with the corrected fixture, as recorded below.
+
+## Corrected actual result: 48 controls pass
+
+At source `bc1c11a3`, the same 48 controls ACTUALLY passed: 19 mobile consumer
+controls plus the unchanged 19 live-owner and 10 composition controls. Tool exit
+was 0 (session 61753, terminal output c91472); Node v24.19.0 TAP reported 48 tests,
+48 passes, zero failures/skips/cancellations. Full Bash `time -p` invocation to
+exit was 5.75 seconds (0.01-second display precision); the observer interval was
+5.683996282 seconds. This is authored synthetic geometry and app lifecycle
+qualification, not phone/GPU performance or calibration qualification.
+
+The test now validates the complete real consumer path: exact construction
+source, sequential feature reads, internally estimated current poses, three
+current fix confirmations and a subsequent projected point on the authored
+rectangular page. The initial tap, reset, physical-level change, lost stream,
+replacement owner, descriptor-time owner replacement, reentrant callback and
+throwing/asynchronous UI controls preserve unknown/withdrawn states. No external
+seed, pose, automatic floor, metric scale or walking-heading authority is added.
+
+The corrected attempt used an explicit TAP reporter so the exact-count output
+parser matches the actual Node version. The first original pretty-reporter
+attempt/output is preserved. Source hashes held before and after the run. The
+owned process group 3085 and all four observed PID/start epochs were absent at
+completion; no outer Bash/observer PID identity was captured, and no broader
+process-absence claim is made. Peak sampled owned group RSS was 91,525,120 bytes;
+peak sampled shared cgroup usage was 970,276,864 bytes. All three OOM counters
+were unchanged. The 50-ms observer is best effort and does not prove continuous
+resource coverage. Admission retained the stated 256-MiB owned allowance,
+6-GiB concurrent reserve and 15-GiB shared ceiling, CPU 3, 35-second work bound,
+40-second outer timeout and 1-MiB output cap. No threshold or bound was reduced.
+
+Exact command:
+
+```sh
+time -p timeout 40s python -B /tmp/indoor-live-gauge-evidence/corrected/run.py
+```
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `/tmp/indoor-live-gauge-evidence/corrected/plan.json` | `cd67a93de1f2baba141253d45c960a522534a87f2e7007bc1c2879ddb583a356` |
+| `/tmp/indoor-live-gauge-evidence/corrected/run.py` | `43c95a2310281aae856306cabda6b880159fa14bdc3450abb2612ce77665d029` |
+| `/tmp/indoor-live-gauge-evidence/corrected/summary.json` | `24698c517ba64178c17b458c39b79fa762d0bf890d1466132e79a8402af12077` |
+| `/tmp/indoor-live-gauge-evidence/corrected/node-output.txt` | `2e91e1037ac3792743f425add6b5c742721984c9aeff01410039a8a3efbea726` |
+
+Corrected input identities differ from the first-attempt table only in the
+consumer test and plan baseline head:
+
+| Input | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `apps/mobile/src/indoor/live-gauge/consumer.test.mjs` | 14127 | `acf241469a61b367e43be934455e87b505e616729c73d1c9766520cf666fff21` |
+
+Next executable task: integrate this consumer into the actual opt-in mobile
+capture component, close it before pipeline teardown/replacement, then run the
+combined producer/capture/consumer controls, full mobile types and the current
+repository verification gate. This consumer commit alone does not deliver the
+product goal and does not change the App default, Expo QR or phone lab.
