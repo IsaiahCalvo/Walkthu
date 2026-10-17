@@ -1,0 +1,442 @@
+{
+  "schema": "walkthu-readonly-worktree-capacity-proposal-v2",
+  "created_utc": "2026-10-17T01:42:18Z",
+  "status": "proposal-only-no-removal",
+  "root_integration_snapshot": "62dcbd985726b7ed0d1ba986fb566c26a78f96d4",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-db-integration-plan",
+      "head": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13",
+      "branch": "refs/heads/research/db-integration-gate-plan",
+      "subject": "docs: preserve independent DB focused evidence audit",
+      "status": "",
+      "ignored": [
+        "apps/web/node_modules",
+        "node_modules"
+      ],
+      "unique_commits": [
+        "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13",
+        "3191d6ee635a31f0a5016ee191e1b462d28018ff",
+        "333537f01692450f9097ab3ea362cea3a464ad2b",
+        "4cf5976a779b90601bb7385f2aaf6de292b322bd",
+        "6fa154904091ab280341c2e16e5ad81a2a796bfd"
+      ],
+      "integration": [
+        {
+          "original": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13",
+          "subject": "docs: preserve independent DB focused evidence audit",
+          "root_equivalents": [
+            "69c6568a5f399c6598a14a60f156aa68e1138d42"
+          ]
+        },
+        {
+          "original": "3191d6ee635a31f0a5016ee191e1b462d28018ff",
+          "subject": "docs: retain exact DB collection test and lint logs",
+          "root_equivalents": [
+            "470a2c91a5efb84db6bdabc44adfddd00b84a907"
+          ]
+        },
+        {
+          "original": "333537f01692450f9097ab3ea362cea3a464ad2b",
+          "subject": "test: validate DB project partition and prior timeout cases",
+          "root_equivalents": [
+            "9450af877525f3968a10185155ddae45ddc02d91"
+          ]
+        },
+        {
+          "original": "4cf5976a779b90601bb7385f2aaf6de292b322bd",
+          "subject": "Prepare isolated PostgreSQL project budgets with disjoint child discovery",
+          "root_equivalents": [
+            "8107db7d00e800d0e12a360408d8ba9383278810"
+          ]
+        },
+        {
+          "original": "6fa154904091ab280341c2e16e5ad81a2a796bfd",
+          "subject": "Document conditional PostgreSQL integration deadline plan without applying it",
+          "root_equivalents": [
+            "05d45de2aab5eb39b7fdac48f40d3b21228a8b0f"
+          ]
+        }
+      ],
+      "ignored_details": [
+        {
+          "path": "apps/web/node_modules",
+          "symlink": true,
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+        },
+        {
+          "path": "node_modules",
+          "symlink": true,
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ],
+      "tracked_allocated": 41529344,
+      "tracked_logical": 35195046,
+      "tracked_materialized": 2824,
+      "tracked_link_count_distribution": {
+        "1": 2824
+      },
+      "tracked_unique_inodes": 2824,
+      "tracked_missing": 0,
+      "largest_tracked_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated": 4595712
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated": 1568768
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated": 1048576
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated": 917504
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated": 913408
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated": 913408
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated": 913408
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684740,
+          "allocated": 688128
+        }
+      ],
+      "tier": "primary",
+      "retained_branch_head": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-v4-supervisor",
+      "head": "f084623e24e35fb519986b20b9a946ed24237177",
+      "branch": "refs/heads/fix/indoor-v4-supervisor",
+      "subject": "test(verification): preserve v4 signal and detached child control evidence",
+      "status": "",
+      "ignored": [],
+      "unique_commits": [
+        "f084623e24e35fb519986b20b9a946ed24237177",
+        "26a0c5a4fe43c4268b38a2356dcf98264a4b749e",
+        "8aa4c32171d1580b6f40ea674313882c11ec223e",
+        "5b6e522658e06fc39d50dd355389e6691a83eef5"
+      ],
+      "integration": [
+        {
+          "original": "f084623e24e35fb519986b20b9a946ed24237177",
+          "subject": "test(verification): preserve v4 signal and detached child control evidence",
+          "root_equivalents": [
+            "86abefb20bb2ed8d5c3451a1ff8e95f1c55a2bb6"
+          ]
+        },
+        {
+          "original": "26a0c5a4fe43c4268b38a2356dcf98264a4b749e",
+          "subject": "fix(verification): enforce actual elapsed phase limits in v4 result",
+          "root_equivalents": [
+            "084a98d554b4641c35f51d455f5cc6fe6c584016"
+          ]
+        },
+        {
+          "original": "8aa4c32171d1580b6f40ea674313882c11ec223e",
+          "subject": "fix(verification): distinguish command deadline from total phase budgets",
+          "root_equivalents": [
+            "953fbc3ae0c9fc66e856d72401808d21f627bffd"
+          ]
+        },
+        {
+          "original": "5b6e522658e06fc39d50dd355389e6691a83eef5",
+          "subject": "fix(verification): retain v4 interruption evidence and bound owned cleanup",
+          "root_equivalents": [
+            "e715c4aefcdbe6e7204b9ec5363311f0ceba9288"
+          ]
+        }
+      ],
+      "ignored_details": [],
+      "tracked_allocated": 40460288,
+      "tracked_logical": 34264855,
+      "tracked_materialized": 2749,
+      "tracked_link_count_distribution": {
+        "1": 2749
+      },
+      "tracked_unique_inodes": 2749,
+      "tracked_missing": 0,
+      "largest_tracked_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated": 4595712
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated": 1568768
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated": 1048576
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated": 917504
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated": 913408
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated": 913408
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated": 913408
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684740,
+          "allocated": 688128
+        }
+      ],
+      "tier": "primary",
+      "retained_branch_head": "f084623e24e35fb519986b20b9a946ed24237177"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-camera-imu-binding",
+      "head": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3",
+      "branch": "refs/heads/research/android-camera-imu-binding",
+      "subject": "feat(shared): derive conditional Android camera IMU bindings",
+      "status": "",
+      "ignored": [],
+      "unique_commits": [
+        "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3",
+        "467990e343e7f14595b42861e5aa77b8600d0ca0"
+      ],
+      "integration": [
+        {
+          "original": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3",
+          "subject": "feat(shared): derive conditional Android camera IMU bindings",
+          "root_equivalents": [
+            "52dcde97891c18be6378cc78cf14a1e53eb89d9e"
+          ]
+        },
+        {
+          "original": "467990e343e7f14595b42861e5aa77b8600d0ca0",
+          "subject": "docs(indoor): define source-based Android camera IMU binding",
+          "root_equivalents": [
+            "d04b0e384040bbb0a5a742ba9753dbed28d05374"
+          ]
+        }
+      ],
+      "ignored_details": [],
+      "tracked_allocated": 48701440,
+      "tracked_logical": 41430122,
+      "tracked_materialized": 3233,
+      "tracked_link_count_distribution": {
+        "1": 3233
+      },
+      "tracked_unique_inodes": 3233,
+      "tracked_missing": 0,
+      "largest_tracked_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated": 4595712
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/postbuild-artifacts-independent-audit.json",
+          "bytes": 2641975,
+          "allocated": 2646016
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated": 1568768
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated": 1048576
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated": 917504
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated": 913408
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated": 913408
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated": 913408
+        }
+      ],
+      "tier": "primary",
+      "retained_branch_head": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3"
+    },
+    {
+      "path": "/workspace/scratch/dense-motion-source-audit",
+      "head": "df2547e0beb5931c259024741e75ee55a58aeddc",
+      "branch": "refs/heads/research/dense-motion-source-audit",
+      "subject": "Audit free dense activity labels for independent motion eligibility checks",
+      "status": "",
+      "ignored": [],
+      "unique_commits": [
+        "df2547e0beb5931c259024741e75ee55a58aeddc"
+      ],
+      "integration": [
+        {
+          "original": "df2547e0beb5931c259024741e75ee55a58aeddc",
+          "subject": "Audit free dense activity labels for independent motion eligibility checks",
+          "root_equivalents": [
+            "cffd84c4f39f40afebc6bbec72e2b9b15e416040"
+          ]
+        }
+      ],
+      "ignored_details": [],
+      "tracked_allocated": 22777856,
+      "tracked_logical": 19837830,
+      "tracked_materialized": 1346,
+      "tracked_link_count_distribution": {
+        "1": 1346
+      },
+      "tracked_unique_inodes": 1346,
+      "tracked_missing": 0,
+      "largest_tracked_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated": 4595712
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated": 1568768
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated": 1048576
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated": 688128
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 259872,
+          "allocated": 262144
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated": 122880
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated": 106496
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated": 102400
+        }
+      ],
+      "tier": "backup",
+      "retained_branch_head": "df2547e0beb5931c259024741e75ee55a58aeddc"
+    }
+  ],
+  "primary_allocated_tracked_bytes": 130691072,
+  "backup_allocated_tracked_bytes": 22777856,
+  "reference_checks": {
+    "time_utc": "2026-10-17T01:42:00Z",
+    "root_head": "62dcbd985726b7ed0d1ba986fb566c26a78f96d4",
+    "readable_process_matches": [],
+    "unreadable_nonzombie": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "state": "S",
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "state": "S",
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "zombies_skipped": 1779,
+    "known_alias_matches": [],
+    "root_source_reference_scan": {
+      "exit": 1,
+      "files": [],
+      "stderr": ""
+    },
+    "spaces": {
+      "/workspace": 172331008,
+      "/tmp": 708100096
+    }
+  },
+  "owner_confirmations": {
+    "monocular_odometry": "CLEAR all four, current/planned source/input/import/alias/process references absent in its generic/realtime/multicore lane",
+    "jsfeat_basalt_integration": "CLEAR all four, current/planned inputs/imports/aliases/processes absent in post-only lane",
+    "activity_replay_review": "CLEAR all four: no current/planned pins/imports/aliases/owned process refs in accepted-budget/config15/continuity/scoring lanes; no numerical replay/removal started",
+    "dense_magnetic_audit": "CLEAR all four: no current/planned absolute pins/imports/aliases/owned process references; active observer source/raw input paths distinct, no numerical replay started",
+    "tracking_core_review": "CLEAR all four: no current/planned pins/imports/aliases/process refs in JNI/accepted-policy/warm-APK lanes"
+  },
+  "held_other_inspections": [
+    "indoor-foundation: real generated pycache/typebuild caches",
+    "indoor-webxr-start-cancel and indoor-webxr-unknown-state: real .vite caches",
+    "indoor-original-flow-mount-audit: actual installed dependencies, excluded",
+    "old limited-MVP/validation/Expo/radio/noise/opportunistic research branches: root-equivalent integration not established, excluded",
+    "indoor-online-calibration: integrated/clean but not needed in proposed set; no additional path admission attempted"
+  ],
+  "limits": [
+    "No removal/moves/prune/build/tests or content rehash performed. Raw datasets/traces, caches, SDKs, APKs, quarantine, phone QR, current root/native/producer source and all external aliases untouched.",
+    "Allocation is sum lstat(st_blocks*512) for materialized tracked inodes, all link counts one. Expected reclaim is not guaranteed; observe actual df delta only after later authorized normal Git removal.",
+    "Some tracked public executable assets/historical summaries exist in every old source snapshot; they remain exact Git objects/root equivalents, not private external input caches. No raw dataset traversal was performed.",
+    "Process scan limited to readable cwd/exe/fd/maps; UID0 infrastructure 221/274 remains UNKNOWN, no global no-FD claim.",
+    "Alias scan covers known dependency aliases across registered worktrees only; root path search excludes saved results/logs/JSONL and is not a universal reference proof.",
+    "Future retirement requires root approval and fresh clean/ignored/ref/owner/process/alias checks. Ordinary git worktree remove only; refusal or unexpected data means HOLD, never force."
+  ]
+}
