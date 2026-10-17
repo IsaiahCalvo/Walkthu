@@ -1,0 +1,153 @@
+{
+  "cached_primary_sources": [
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 366896,
+      "external_cache": "/workspace/scratch/android-camera-calibration-sources/CameraCharacteristics.java",
+      "license": "Apache-2.0",
+      "sha256": "13e2a9285f9ce10cd158b3d64952b3fc86cc43e51faec7b26d686693c7e40288",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/camera2/CameraCharacteristics.java"
+    },
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 365187,
+      "external_cache": "/workspace/scratch/android-camera-calibration-sources/CaptureResult.java",
+      "license": "Apache-2.0",
+      "sha256": "f79ec345a9ad16f42aecbd5b97685e37bd1357d7be3c80570d11de79dede2f8a",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/camera2/CaptureResult.java"
+    },
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 215329,
+      "external_cache": "/workspace/scratch/android-camera-imu-binding-sources/CameraMetadata.java",
+      "license": "Apache-2.0",
+      "sha256": "b6d61d8f13b306f96378123535ebf40a656761d4e7ef813b4f98fd25ad1d25f7",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/camera2/CameraMetadata.java"
+    },
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 39033,
+      "external_cache": "/workspace/scratch/android-camera-imu-binding-sources/SensorEvent.java",
+      "license": "Apache-2.0",
+      "sha256": "a8fae9e17c93c6463eefa0429cca4d6e1ef6e14225f8c8549a66a8d78c7baf67",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/SensorEvent.java"
+    },
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 10502,
+      "external_cache": "/workspace/scratch/android-camera-imu-binding-sources/SensorAdditionalInfo.java",
+      "license": "Apache-2.0",
+      "sha256": "ca50576d261fcebccb33f85556b11d8d0d54f168b3da65d181ca68ada6f5441c",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/SensorAdditionalInfo.java"
+    },
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 54734,
+      "external_cache": "/workspace/scratch/android-camera-imu-binding-sources/Sensor.java",
+      "license": "Apache-2.0",
+      "sha256": "f4e2b61ce40188772da9105acc679b20d2ec3a0c26acc5083ab61b77175b9829",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/Sensor.java"
+    },
+    {
+      "acquisition": "preexisting-official-source-cache",
+      "bytes": 83442,
+      "external_cache": "/workspace/scratch/android-camera-imu-binding-sources/SensorManager.java",
+      "license": "Apache-2.0",
+      "sha256": "c0f0fd123a640597bf415d0ff9b5ce1f4f6987c97cc1e131112be2a0fcab5bfa",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/hardware/SensorManager.java"
+    }
+  ],
+  "customer_or_sensor_data_read": false,
+  "new_decoded_bytes": 1103004,
+  "new_http_wire_bytes": 1470680,
+  "new_official_http_sources": [
+    {
+      "decoded_bytes": 810937,
+      "elapsed_s": 0.8969347960082814,
+      "sha256": "32225b54a0542062ba1055a9b12c3d8bcd5174901bded3133fdbc88329487cb7",
+      "source_only": true,
+      "status": 200,
+      "url": "https://android.googlesource.com/platform/system/media/+/android-16.0.0_r1/camera/docs/metadata_definitions.xml?format=TEXT",
+      "wire_bytes": 1081252,
+      "wire_cap_bytes": 3145728
+    },
+    {
+      "decoded_bytes": 127720,
+      "rotation_key_declared": false,
+      "sha256": "f2d6fad12cf2424c6595e43362831cfe9731366fa1bb5ed7e2b884bc34784207",
+      "status": 200,
+      "tag": "android-5.1.1_r38",
+      "translation_key_declared": false,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-5.1.1_r38/core/java/android/hardware/camera2/CameraCharacteristics.java?format=TEXT",
+      "wire_bytes": 170296
+    },
+    {
+      "decoded_bytes": 164347,
+      "rotation_key_declared": true,
+      "sha256": "30563388301daf8952e391b8a507570f74ffa800f83644fb36df116174cf1ab7",
+      "status": 200,
+      "tag": "android-6.0.0_r1",
+      "translation_key_declared": true,
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/android-6.0.0_r1/core/java/android/hardware/camera2/CameraCharacteristics.java?format=TEXT",
+      "wire_bytes": 219132
+    }
+  ],
+  "output_sources": {
+    "README.md": "b5a07a3e236886d45a5d53035f2e07ca054ee79d6c56373b0a1f825b9ca1fd04",
+    "proposed-contract.json": "f9761f99f4a9f1313cc3e190fcb465c0908f1ca445f0a82d5ed7c00170456672"
+  },
+  "paid_services_vendor_contact_or_owner_walk": false,
+  "raw_source_bodies_vendored": false,
+  "repository_sources": {
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "bytes": 11512,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "7330c52c323055b1701029d034298045a7eed3db22771eb24b20f5d883f1a7b7"
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": {
+      "bytes": 40027,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "ebebd25223c2663feddda1332038a09f3797be7b2e95eb4ce8648464f0beff37"
+    },
+    "docs/research/android-camera-calibration.md": {
+      "bytes": 17189,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "5dd13a10579f59dc5156033e1694bc148bd7b93b012bfbde71a49c7026a5113c"
+    },
+    "docs/research/android-camera-imu-binding.md": {
+      "bytes": 19264,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "c80de625691311fa61cf90a360c93ad015c3eea804e96d8275c90eb3a3baddd0"
+    },
+    "experiments/native-worker-vio/developer-profile.ts": {
+      "bytes": 3776,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba"
+    },
+    "experiments/native-worker-vio/profile.mjs": {
+      "bytes": 5478,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "bytes": 23531,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766"
+    },
+    "packages/shared/src/indoor/android-capture-qualification.ts": {
+      "bytes": 23243,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+    },
+    "packages/shared/src/indoor/android-video-calibration.ts": {
+      "bytes": 17493,
+      "matches_declared_git_checkpoint": true,
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544"
+    }
+  },
+  "root_checkpoint": "d48f3c363c90f438188ec0374486df52e0399388",
+  "schema": "walkthu-manufacturer-extrinsics-source-investigation/v1",
+  "source_http_address_space_limit_bytes": 134217728,
+  "source_only": true,
+  "tests_compilers_SDK_or_artifacts_executed_or_read": false
+}

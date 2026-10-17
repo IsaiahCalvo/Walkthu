@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-proposed-factory-camera-pose-boundary/v1",
+  "proposed_only": true,
+  "implemented_or_executed": false,
+  "purpose": "Bind already-recorded pose metadata to the exact current optical camera; do not invent selected-IMU identity or quality",
+  "initial_supported_subset": {
+    "minimum_api": 28,
+    "camera_kind": "explicit-capabilities-prove-not-logical-multicamera",
+    "camera_id_join": "characteristicsCameraToken == captureSessionDeviceCameraToken == matchedResultCameraToken within same capture generation",
+    "frame_join": "existing exact ImageInfo timestamp == same-session CaptureResult.SENSOR_TIMESTAMP and owned frame/result number",
+    "reference": ["PRIMARY_CAMERA", "GYROSCOPE"],
+    "unaccounted_ois_eis_warp_or_mirror": "unsupported",
+    "logical_multicamera": "unknown-until-real-physical-output-characteristics-result-join"
+  },
+  "minimal_new_native_provenance_fields": {
+    "cameraToken": "bounded recording-local alias of Camera2CameraInfo.cameraId, not a global device identity",
+    "captureSessionDeviceCameraToken": "same alias namespace, from callback cameraSession.device.id",
+    "characteristicsCameraToken": "exact ID whose characteristics were actually queried",
+    "cameraAvailableCapabilitiesRaw": "bounded copied actual integer array; omission is unknown, not nonlogical",
+    "activePhysicalCameraToken": "actual nullable active ID alias, not merely a Boolean",
+    "poseReferenceCameraToken": "identity of characteristics supplying LENS_POSE_REFERENCE",
+    "poseResultCameraToken": "identity/source role of pose quaternion/translation; no invented physical ID",
+    "apiLevel": "actual Build.VERSION.SDK_INT",
+    "sourceRoles": "explicit bind-characteristics/result/physical-result labels and existing read bracket, frame number, image timestamp, scope epochs"
+  },
+  "existing_fields_to_reuse": [
+    "rawCameraCharacteristics.lensPoseReferenceRaw",
+    "rawCameraCharacteristics.lensPoseReferenceSource",
+    "captureResult.poseRotationXyzw",
+    "captureResult.poseTranslationMetersDeviceAxes",
+    "captureResult.poseSource",
+    "captureResultMatched",
+    "captureResultFrameNumber",
+    "sourceClock",
+    "cameraBindingEpoch",
+    "opticalEpoch",
+    "sensorMetadata.sensors[].registrationId",
+    "sensorMetadata.sensors[].additionalInfo"
+  ],
+  "proposed_pure_function": "deriveCurrentFactoryPose(raw,currentScope)",
+  "checks": [
+    "Owned immutable deep copy; no callback-owned array retained",
+    "Current session/binding/optical/frame/source timestamp/result identity match",
+    "Exact camera/reference provenance joined; reject logical/physical substitution",
+    "Four finite Float-reported XYZW quaternion coefficients; existing norm tolerance 64*2^-24 is arithmetic consistency only",
+    "Normalize only accepted roundoff representation, preserve original raw quaternion and exact convention",
+    "Three finite metre translation coefficients; reference enum determines origin",
+    "Missing API/pose/identity stays unknown; malformed supported data fails component; no implicit identity/default/zero",
+    "Opaque bounded camera aliases and bounded capabilities; unknown enum preserved",
+    "No borrowed characteristics after camera/epoch change; non-equivalent calibration retires immutable model"
+  ],
+  "result_components": {
+    "apiReportedCameraToDeviceRotation": "transpose of documented device-to-camera R; quaternion conjugate under unit XYZW convention, or null",
+    "apiReportedCameraPositionRelativeToPrimaryGyro": "only reference GYROSCOPE; metres along Android device axes; not selected accelerometer translation",
+    "cameraToSelectedAccelerometerTransform": "null until independent primary-gyro/selected-sensor identity, placements and rigidity joins exist",
+    "component_status": "candidate|unknown|failed with source roles and explicit reason",
+    "physical_error_bound": null,
+    "clock_offset_or_drift_qualification": null,
+    "physical_up": null,
+    "walking_heading": null,
+    "metric_pose": null,
+    "sourceQualifiedHardware": false,
+    "automatic_engine_or_default_promotion": false
+  },
+  "next_code_ownership_required": [
+    "Native capture owner: additive camera provenance/capability snapshot, no new camera session or hot-path blocking query",
+    "Shared qualifier owner: independently checked same-optical-camera join before forwarding reference/axes into existing pure binding leaf",
+    "Profile owner: separate versioned mixed API rotation plus explicit unmeasured lever-arm declaration; old opt-in prior retained distinctly",
+    "Root: future bounded authored guards/API compilation/runtime observation; no tests performed by this document"
+  ]
+}
