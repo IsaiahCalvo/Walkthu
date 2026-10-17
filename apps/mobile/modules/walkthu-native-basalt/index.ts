@@ -1,7 +1,8 @@
 import { Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
 
-export const NATIVE_BASALT_PROTOCOL = "walkthu-native-basalt-service/v1" as const;
+import { bindNativeBasaltPort, NATIVE_BASALT_PROTOCOL, type NativeOwnedModule } from "./owned-port";
+export { NATIVE_BASALT_PROTOCOL } from "./owned-port";
 export type ExactNativeNanoseconds = string;
 export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 /** Caller-declared source evidence, retained separately from native consumption. No clock mapping is inferred. */
@@ -34,7 +35,7 @@ export type NativeUnavailable = Readonly<{
 }>;
 export type NativeCompletion = Readonly<{
   status: "completed" | "retired"; protocol: typeof NATIVE_BASALT_PROTOCOL;
-  owner: string; processEpoch: string; requestId: string;
+  ownerLease: string; owner: string; processEpoch: string; requestId: string;
   /** Binder receipt only; backend consumption remains in nativeReplyUtf8. */
   receiptAcknowledged: boolean; requestSha256: string;
   sourceProvenanceUtf8: string | null;
@@ -49,15 +50,7 @@ export type NativeInspection = NativeUnavailable | Readonly<{
     sourceReceiptSha256: string; identityScope: string; androidRuntimeQualified: false; hardwareQualified: false }>;
   runtimeChecked: false; nativeQualified: false; hardwareQualified: false; metricPose: null;
 }>;
-export type NativeWithdrawal = Readonly<{ owner: string; processEpoch: string | null; reason: string; nativeQualified: false; metricPose: null }>;
-type NativeModule = {
-  addListener(event: "onWithdrawal", listener: (event: NativeWithdrawal) => void): { remove(): void };
-  protocol(): string; inspect(): Promise<NativeInspection>;
-  create(payload: string): Promise<NativeCompletion | NativeUnavailable>;
-  submit(payload: string): Promise<NativeCompletion | NativeUnavailable>;
-  pump(payload: string): Promise<NativeCompletion | NativeUnavailable>;
-  close(): Promise<NativeCompletion | NativeUnavailable>; withdraw(): void;
-};
+export type NativeWithdrawal = Readonly<{ ownerLease: string; owner: string; processEpoch: string | null; reason: string; nativeQualified: false; metricPose: null }>;
 export type NativeBasaltPort = Readonly<{
   inspect(): Promise<NativeInspection>;
   onWithdrawal(listener: (event: NativeWithdrawal) => void): { remove(): void };
@@ -70,15 +63,8 @@ export type NativeBasaltPort = Readonly<{
 export function getOptionalNativeBasalt(): NativeBasaltPort | null {
   if (Platform.OS !== "android") return null;
   try {
-    const native = requireOptionalNativeModule<NativeModule>("WalkthuNativeBasalt");
+    const native = requireOptionalNativeModule<NativeOwnedModule>("WalkthuNativeBasalt");
     if (!native || native.protocol() !== NATIVE_BASALT_PROTOCOL) return null;
-    return {
-      inspect: () => native.inspect(),
-      onWithdrawal: (listener) => native.addListener("onWithdrawal", listener),
-      create: (request) => native.create(JSON.stringify(request)),
-      submit: (request) => native.submit(JSON.stringify(request)),
-      pump: (request) => native.pump(JSON.stringify(request)),
-      close: () => native.close(), withdraw: () => native.withdraw(),
-    };
+    return bindNativeBasaltPort(native);
   } catch { return null; }
 }

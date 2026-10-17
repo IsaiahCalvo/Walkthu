@@ -13,6 +13,6 @@ describe("exact model preparation primitives",()=>{
  it("encodes original bytes as canonical Base64",()=>expect(base64(new Uint8Array([0,255,128,65]))).toBe("AP+AQQ=="));
  it("preserves nanoseconds beyond double integer precision",()=>expect(exactNs("9007199254740993")).toBe(9007199254740993n));
  it("rejects signed64 overflow",()=>expect(()=>exactNs("9223372036854775808")).toThrow("overflow"));
- it("rejects missing independent native evidence",()=>expect(()=>inspectNativeAdmission({status:"unavailable",protocol:"walkthu-native-basalt-service/v1",reason:"missing",nativeQualified:false,hardwareQualified:false,metricPose:null},null)).toThrow("independent"));
+ it("rejects missing independent native evidence",()=>expect(()=>inspectNativeAdmission({status:"unavailable",protocol:"walkthu-native-basalt-owned-port/v2",reason:"missing",nativeQualified:false,hardwareQualified:false,metricPose:null},null)).toThrow("independent"));
  it("pins the actual JNI facade separately from WASM",()=>expect(JNI_FACADE_SHA256).toBe("a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"));
 });

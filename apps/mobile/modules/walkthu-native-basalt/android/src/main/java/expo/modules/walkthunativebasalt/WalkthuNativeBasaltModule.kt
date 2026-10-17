@@ -1,76 +1,114 @@
 // SPDX-License-Identifier: MIT
 package expo.modules.walkthunativebasalt
 
+import android.os.SystemClock
+import java.util.UUID
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.functions.Queues
 
 class WalkthuNativeBasaltModule : Module() {
   private val lock = Any()
-  private var client: NativeBasaltClient? = null
+  private val leases = NativeLeaseGate<NativeBasaltClient>()
+  // Retained even when a cancelled reservation is replaced: a new process still requires old exit proof.
+  private var lastClient: NativeBasaltClient? = null
+  private var initialization: OperationDeadline? = null
   private var destroyed = false
-  private var active = false
-  private var operation = false
-  private var generation = 0L
-  private fun unavailable(reason: String): Map<String,Any?> = mapOf("status" to "unavailable","protocol" to NativeWire.PROTOCOL,
+  private fun unavailable(reason: String): Map<String,Any?> = mapOf("status" to "unavailable","protocol" to OWNED_PROTOCOL,
     "reason" to reason,"nativeQualified" to false,"hardwareQualified" to false,"metricPose" to null)
   private fun context() = appContext.reactContext?.applicationContext
   private fun withdraw(reason: String, owner: String, processEpoch: String?) {
-    synchronized(lock) { if(client?.owner != owner) return; active = false; generation++ }
-    try { sendEvent("onWithdrawal",mapOf("owner" to owner,"processEpoch" to processEpoch,"reason" to reason,"nativeQualified" to false,"metricPose" to null)) } catch(_: Exception) {}
+    val token = synchronized(lock) {
+      val c = lastClient ?: return
+      if(c.owner != owner) return
+      leases.cancelClient(c) ?: return
+    }
+    try { sendEvent("onWithdrawal",mapOf("ownerLease" to token,"owner" to owner,"processEpoch" to processEpoch,
+      "reason" to reason,"nativeQualified" to false,"metricPose" to null)) } catch(_: Exception) {}
   }
   private fun inspect(): Map<String,Any?> {
     val ctx = context() ?: return unavailable("android-context-unavailable")
-    return try { mapOf("status" to "available","protocol" to NativeWire.PROTOCOL,
+    return try { mapOf("status" to "available","protocol" to OWNED_PROTOCOL,
       "artifact" to ExtractedElf.inspect(ctx).publicFields(),"runtimeChecked" to false,"nativeQualified" to false,
       "hardwareQualified" to false,"metricPose" to null) }
     catch(_: Throwable) { unavailable("verified-extracted-native-artifact-unavailable") }
   }
-  private fun call(kind: String, payload: String): Map<String,Any?> {
-    val previous = synchronized(lock) { client }
-    // Re-entry is allowed only through a freshly bound process AFTER independently observed old PID exit.
-    if(kind == "create" && previous != null && !previous.canReplaceAfterExit()) return unavailable("previous-process-exit-not-proven")
-    val selected: NativeBasaltClient
-    val admittedGeneration: Long
-    synchronized(lock) {
-      if(destroyed || operation || client !== previous) return unavailable("module-retired-or-one-flight")
-      if(kind == "create") {
-        val ctx = context() ?: return unavailable("android-context-unavailable")
-        selected = NativeBasaltClient(ctx,::withdraw); client = selected
-      } else selected = client ?: return unavailable("no-owned-service")
-      if(kind != "create" && !active) return unavailable("owner-not-active")
-      operation = true; admittedGeneration = generation
-    }
-    return try {
-      if(kind == "create") selected.connect()
-      val result = selected.call(kind,payload)
-      synchronized(lock) {
-        if(kind != "close" && result["nativeFailed"] == false && (destroyed || generation != admittedGeneration || client !== selected))
-          return unavailable("completion-after-owner-withdrawal")
-        active = kind != "close" && result["nativeFailed"] == false && !destroyed && generation == admittedGeneration
-      }
-      result
-    } catch(_: Throwable) {
-      selected.poison("module-operation-failed")
-      unavailable("native-service-rejected-failed-or-deadline")
-    } finally { synchronized(lock) { operation = false } }
+  private fun reserve(): Map<String,Any?> = synchronized(lock) {
+    if(destroyed) return unavailable("module-retired")
+    val token = UUID.randomUUID().toString()
+    if(!leases.reserve(token)) return unavailable("owner-busy")
+    initialization = OperationDeadline(NativeWire.INIT_MS,SystemClock::elapsedRealtime)
+    mapOf("status" to "reserved","protocol" to OWNED_PROTOCOL,"ownerLease" to token)
   }
-  private fun retire(reason: String) {
-    val owned = synchronized(lock) { active = false; generation++; client }
-    owned?.poison(reason)
+  private fun call(token: String, kind: String, payload: String): Map<String,Any?> {
+    val selected: NativeBasaltClient
+    val init: OperationDeadline?
+    if(kind == "create") {
+      val previous = synchronized(lock) {
+        if(destroyed || !leases.isReserved(token)) return unavailable("owner-not-reserved")
+        lastClient
+      }
+      // Never hold module lock while taking a client lock: client callbacks can withdraw their lease.
+      if(previous != null && !previous.canReplaceAfterExit()) {
+        synchronized(lock) { leases.cancel(token) }
+        return unavailable("previous-process-exit-not-proven")
+      }
+      synchronized(lock) {
+        if(destroyed || lastClient !== previous || !leases.isReserved(token)) return unavailable("owner-reservation-cancelled")
+        val ctx = context() ?: run { leases.cancel(token); return unavailable("android-context-unavailable") }
+        init = initialization ?: run { leases.cancel(token); return unavailable("missing-init-deadline") }
+        try { init.remaining() } catch(_: Exception) { leases.cancel(token); return unavailable("init-deadline") }
+        selected = NativeBasaltClient(ctx,::withdraw)
+        check(leases.beginCreate(token,selected)); lastClient = selected
+      }
+    } else synchronized(lock) {
+      if(destroyed) return unavailable("module-retired")
+      selected = leases.begin(token,kind == "close") ?: return unavailable("owner-not-active-or-one-flight")
+      init = null
+    }
+    var finished = false
+    try {
+      if(kind == "create") selected.connect(init ?: error("missing-init-deadline"))
+      val raw = selected.call(kind,payload)
+      val admitted = synchronized(lock) {
+        leases.finish(token,selected,kind == "create",kind == "close",raw["nativeFailed"] == false && !destroyed)
+      }
+      finished = true
+      // Retired/close replies retain real destroy/death/exit evidence even though their callback withdrew the lease.
+      if(!admitted && kind != "close" && raw["nativeFailed"] != true) {
+        selected.poison("completion-after-owner-withdrawal")
+        return unavailable("completion-after-owner-withdrawal")
+      }
+      return raw + mapOf("protocol" to OWNED_PROTOCOL,"ownerLease" to token)
+    } catch(_: Throwable) {
+      synchronized(lock) { leases.cancel(token) }
+      selected.poison("module-operation-failed")
+      return unavailable("native-service-rejected-failed-or-deadline")
+    } finally {
+      if(!finished) synchronized(lock) { leases.finish(token,selected,kind == "create",kind == "close",false) }
+    }
+  }
+  private fun retire(token: String) {
+    val exact = synchronized(lock) { leases.cancel(token) }
+    exact?.poison("explicit-client-withdrawal")
+  }
+  private fun retireAll(reason: String) {
+    val exact = synchronized(lock) { leases.cancelCurrent() }
+    exact?.poison(reason)
   }
   override fun definition() = ModuleDefinition {
     Name("WalkthuNativeBasalt")
     Events("onWithdrawal")
-    Function("protocol") { NativeWire.PROTOCOL }
+    Function("protocol") { OWNED_PROTOCOL }
     AsyncFunction("inspect") { inspect() }.runOnQueue(Queues.DEFAULT)
-    AsyncFunction("create") { payload: String -> call("create",payload) }.runOnQueue(Queues.DEFAULT)
-    AsyncFunction("submit") { payload: String -> call("submit",payload) }.runOnQueue(Queues.DEFAULT)
-    AsyncFunction("pump") { payload: String -> call("pump",payload) }.runOnQueue(Queues.DEFAULT)
-    Function("withdraw") { retire("explicit-client-withdrawal") }
-    AsyncFunction("close") { call("close","{}") }.runOnQueue(Queues.DEFAULT)
-    // Background means withdrawal, not an implicit pause/resume or native reset.
-    OnActivityEntersBackground { retire("activity-backgrounded") }
-    OnDestroy { synchronized(lock) { destroyed = true }; retire("module-destroyed") }
+    Function("reserveOwner") { reserve() }
+    AsyncFunction("createOwned") { token: String, payload: String -> call(token,"create",payload) }.runOnQueue(Queues.DEFAULT)
+    AsyncFunction("submitOwned") { token: String, payload: String -> call(token,"submit",payload) }.runOnQueue(Queues.DEFAULT)
+    AsyncFunction("pumpOwned") { token: String, payload: String -> call(token,"pump",payload) }.runOnQueue(Queues.DEFAULT)
+    AsyncFunction("closeOwned") { token: String -> call(token,"close","{}") }.runOnQueue(Queues.DEFAULT)
+    Function("withdrawOwned") { token: String -> retire(token) }
+    OnActivityEntersBackground { retireAll("activity-backgrounded") }
+    OnDestroy { synchronized(lock) { destroyed = true }; retireAll("module-destroyed") }
   }
+  companion object { const val OWNED_PROTOCOL = "walkthu-native-basalt-owned-port/v2" }
 }

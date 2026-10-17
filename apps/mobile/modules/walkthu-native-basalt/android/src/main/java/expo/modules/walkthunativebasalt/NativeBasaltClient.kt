@@ -50,11 +50,12 @@ internal class NativeBasaltClient(private val context: Context, private val with
   private fun header(id: Long) = Bundle().apply {
     putString("protocol",NativeWire.PROTOCOL); putString("owner",owner); putString("epoch",epoch); putLong("id",id)
   }
-  fun connect() {
+  fun connect(budget: OperationDeadline) {
     check(Looper.myLooper() != Looper.getMainLooper()) { "blocking-client-off-main-only" }
     synchronized(this) {
       check(!retired && !bound && initialization == null)
-      initialization = OperationDeadline(NativeWire.INIT_MS,SystemClock::elapsedRealtime)
+      budget.remaining()
+      initialization = budget
       bound = context.bindService(Intent(context,NativeBasaltService::class.java),connection,Context.BIND_AUTO_CREATE)
       if(!bound) poison("bind-unavailable")
     }

@@ -1,0 +1,4 @@
+{
+  "compilerOptions": {"target":"ES2017","module":"ESNext","moduleResolution":"Bundler","strict":true,"noEmit":true,"skipLibCheck":true,"esModuleInterop":true,"allowSyntheticDefaultImports":true,"jsx":"react-jsx","lib":["ES2017","DOM"]},
+  "files":["index.ts","owned-port.ts"]
+}

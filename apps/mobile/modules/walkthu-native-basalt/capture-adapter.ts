@@ -39,14 +39,14 @@ export function createNativeBasaltAsyncCapture(options:NativeAsyncOptions){
  let model:PreparedNativeModel|null=null,owner:NativeCreationOwner|null=null,imu:ReturnType<typeof createNativePairedImu>|null=null;
  let initialization:Promise<void>|null=null,flight:Promise<FrameProcessing>|null=null,closing:Promise<NativeCloseEvidence>|null=null;
  let failure=false,retiring=false,generation=0,completed=0,startup=0,startupImu=0,ordinal=0n,requestId=1n,lastSource:bigint|null=null,lastReceipt:bigint|null=null,lastClock:number|null=null,backendAdmitted=false;
- const pendingWithdrawals:{owner:string;processEpoch:string|null;reason:string}[]=[];
+ const pendingWithdrawals:{ownerLease:string;owner:string;processEpoch:string|null;reason:string}[]=[];
  let failedCompletion:NativeCompletion|null=null;
  let lastEmission:bigint|null=null,wake:(()=>void)|null=null;
  const snapshot=():AsyncNativeState=>Object.freeze({protocol:JNI_CAPTURE_PROTOCOL,phase,reason,completedFrames:completed,startupFramesNotAdmitted:startup,startupImuRecordsUnknown:startupImu,nativeQualified:false,metricPose:null,candidateQualification:"unavailable-until-independent-native-policy"});
  const notify=()=>{try{options.onState?.(snapshot());}catch{}};
  const withdraw=()=>{try{options.onDiagnostic?.(null);}catch{}};
  function clock(){const x=clockSource();if(!Number.isFinite(x)||x<0||lastClock!==null&&x<lastClock)throw Error("native-host-clock-rollback");lastClock=x;return x;}
- function fail(why:string){if(failure)return;failure=true;retiring=true;generation++;phase="failed";reason=why;withdraw();imu?.close();wake?.();wake=null;try{port?.withdraw();}catch{}notify();}
+ function fail(why:string){if(failure||phase==="closed")return;failure=true;retiring=true;generation++;phase="failed";reason=why;withdraw();imu?.close();wake?.();wake=null;try{port?.withdraw();}catch{}notify();}
  function inspect(frame:NativeCaptureFrame):NativeProfile{
   const profile=options.deriveProfile(frame);currentFrame(frame,profile);
   if(model&&JSON.stringify(profile)!==model.profileBinding)throw Error("native-current-model-change-requires-new-process");
@@ -68,7 +68,7 @@ export function createNativeBasaltAsyncCapture(options:NativeAsyncOptions){
    const inspection=await port.inspect();inspectNativeAdmission(inspection,artifactAdmission);
    if(retiring)throw Error("native-retired-before-create");
    const created=fulfilled(await port.create(own.request));owner=ownNativeCreated(own,artifactAdmission,created);
-   if(pendingWithdrawals.some(e=>e.owner===owner!.owner&&e.processEpoch===owner!.processEpoch))throw Error("native-owner-withdrawn-during-create");pendingWithdrawals.length=0;
+   if(pendingWithdrawals.some(e=>e.ownerLease===owner!.ownerLease&&e.owner===owner!.owner&&e.processEpoch===owner!.processEpoch))throw Error("native-owner-withdrawn-during-create");pendingWithdrawals.length=0;
    if(retiring)throw Error("native-retired-during-create");
    imu!.bindRuntimeOwner(Object.freeze({protocol:JNI_CAPTURE_PROTOCOL,source:"actual-native-service-creation",owner:owner.owner,processEpoch:owner.processEpoch,nativeContext:owner.context,artifact:owner.artifact}));
    if(!retiring){phase="ready";reason="native-ready-awaiting-current-source";notify();}
@@ -135,11 +135,12 @@ export function createNativeBasaltAsyncCapture(options:NativeAsyncOptions){
   reset(){fail("native-explicit-reset-withdrawal");}
  };
  const subscription=port?.onWithdrawal(event=>{
-  if(!owner){if(pendingWithdrawals.length>=8){fail("native-precreate-withdrawal-cap");return;}pendingWithdrawals.push({owner:event.owner,processEpoch:event.processEpoch,reason:event.reason});return;}
-  if(event.owner===owner.owner&&event.processEpoch===owner.processEpoch)fail("native-service-withdrawal:"+event.reason);
+  if(retiring)return;
+  if(!owner){if(pendingWithdrawals.length>=8){fail("native-precreate-withdrawal-cap");return;}pendingWithdrawals.push({ownerLease:event.ownerLease,owner:event.owner,processEpoch:event.processEpoch,reason:event.reason});return;}
+  if(event.ownerLease===owner.ownerLease&&event.owner===owner.owner&&event.processEpoch===owner.processEpoch)fail("native-service-withdrawal:"+event.reason);
  });
  async function close():Promise<NativeCloseEvidence>{
-  if(closing)return closing;retiring=true;generation++;phase="closing";withdraw();wake?.();wake=null;notify();
+  if(closing)return closing;retiring=true;generation++;phase="closing";withdraw();if(!owner){try{port?.withdraw();}catch{}}wake?.();wake=null;notify();
   closing=(async()=>{await initialization;if(flight)await flight.catch(()=>{});imu?.close();subscription?.remove();
    if(failure||!port){phase="failed";return Object.freeze({disposed:false,nativeDestroyed:false,binderDeathObserved:failedCompletion?.binderDeathObserved??false,processExitObserved:failedCompletion?.processExitObserved??false,reason:failedCompletion?"actual-native-failure-retirement-no-destroy":"native-withdrawal-exit-evidence-unknown"});}
    if(!owner){phase="closed";return Object.freeze({disposed:true,nativeDestroyed:false,binderDeathObserved:false,processExitObserved:false,reason:"no-native-process-created"});}

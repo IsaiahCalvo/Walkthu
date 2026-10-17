@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 /// <reference path="./crypto-js-sha256.d.ts" />
+import {NATIVE_BASALT_PROTOCOL} from "./owned-port";
 import SHA256 from "crypto-js/sha256";
 import { createNativeProfile, type NativeProfile } from "../../../../experiments/native-worker-vio/profile.mjs";
 import type { NativeCompletion, NativeCreate, NativeInspection, NativeModelDeclaration, JsonValue } from "./index";
@@ -63,14 +64,14 @@ export const modelPreparation:ModelPreparationPort={prepare(value,processingSha2
     profileBinding:JSON.stringify(reconstructed),fullRestartKey:value.cameraRestartKey,declaration});
 }};
 export type NativeCreationOwner=Readonly<{artifact:NativeArtifactAdmission;context:Readonly<Record<string,unknown>>;
-  owner:string;processEpoch:string;creationReplySha256:string;handle:unknown;model:PreparedNativeModel}>;
+  ownerLease:string;owner:string;processEpoch:string;creationReplySha256:string;handle:unknown;model:PreparedNativeModel}>;
 export function inspectNativeAdmission(inspection:NativeInspection,admission:NativeArtifactAdmission|null):asserts inspection is Extract<NativeInspection,{status:"available"}> {
   if(!admission||admission.kind!=="android-ndk-native-batch/v1"||admission.jniFacadeSha256!==JNI_FACADE_SHA256)throw Error("independent-android-native-proof-required");
   for(const k of [admission.artifactSha256,admission.sourceReceiptSha256,admission.fullNdkLinkProofSha256,admission.nativeRuntimeProofSha256])hash(k);
   if(inspection.status!=="available"||inspection.artifact.artifactSha256!==admission.artifactSha256||inspection.artifact.sourceReceiptSha256!==admission.sourceReceiptSha256||inspection.artifact.abi!==admission.abi||inspection.runtimeChecked!==false)throw Error("actual-native-artifact-admission-mismatch");
 }
 export function ownNativeCreated(model:PreparedNativeModel,admission:NativeArtifactAdmission,result:NativeCompletion):NativeCreationOwner {
-  if(result.status!=="completed"||result.nativeFailed||!result.receiptAcknowledged||result.requestId!=="1"||result.nativeQualified!==false||result.hardwareQualified!==false)throw Error("native-create-not-fulfilled");
+  if(result.protocol!==NATIVE_BASALT_PROTOCOL||result.status!=="completed"||result.nativeFailed||!result.receiptAcknowledged||result.requestId!=="1"||result.nativeQualified!==false||result.hardwareQualified!==false)throw Error("native-create-not-fulfilled");
   hash(result.nativeReplySha256);if(sha256Text(result.nativeReplyUtf8,1048576)!==result.nativeReplySha256)throw Error("native-reply-byte-hash");
   const created=jsonRecord(result.nativeReplyUtf8),c=created.native_context;
   if(created.status!=="created"||created.native_runtime_contract!=="walkthu-native-jni-batch/v1"||created.fresh_private_service_process_required!==true||!object(c))throw Error("actual-native-creation-required");
@@ -78,15 +79,15 @@ export function ownNativeCreated(model:PreparedNativeModel,admission:NativeArtif
   if(c.schema!=="walkthu-owned-native-model-context/v1"||c.trust_boundary!=="owned-native-process-verified-model-copies"||c.artifact_sha256!==admission.artifactSha256||c.native_qualified!==false)throw Error("native-context-role");
   for(const k of ["calibration_sha256","config_sha256","image_processing_identity","processing_implementation_sha256","profile_restart_key","source_clock","clock_epoch","frame_epoch","source_vector_frame"] as const)if(c[k]!==model.declaration[k])throw Error("native-created-model-scope");
   for(const k of ["physical_accuracy","sensor_to_host_mapping","camera_imu_mapping_qualification","private_service_process_attestation","processing_qualification"])if(c[k]!==null)throw Error("native-unqualified-authority");
-  if(typeof c.process_id!=="number"||!Number.isSafeInteger(c.process_id)||c.process_id<1)throw Error("native-process-id");label(c.owner_token);label(result.owner);label(result.processEpoch);
+  if(typeof c.process_id!=="number"||!Number.isSafeInteger(c.process_id)||c.process_id<1)throw Error("native-process-id");label(c.owner_token);label(result.ownerLease);label(result.owner);label(result.processEpoch);
   const registration=created.continuity_registration;
   if(!object(registration)||registration.complete!==true||!same(registration.context,{calibration_sha256:model.declaration.calibration_sha256,config_sha256:model.declaration.config_sha256,image_processing_identity:model.declaration.image_processing_identity}))throw Error("native-preframe-registration");
   for(const k of ["source_clock","clock_epoch","frame_epoch"] as const)if(registration[k]!==model.declaration[k])throw Error("native-registration-scope");
   if(typeof created.handle!=="number"||!Number.isSafeInteger(created.handle)||created.handle<1)throw Error("native-created-handle");
   const front=created.native_frontend;if(!object(front)||front.status!=="ready")throw Error("native-frontend-not-created");
-  return Object.freeze({artifact:admission,context:Object.freeze(c),owner:result.owner,processEpoch:result.processEpoch,creationReplySha256:result.nativeReplySha256,handle:created.handle,model});
+  return Object.freeze({artifact:admission,context:Object.freeze(c),ownerLease:result.ownerLease,owner:result.owner,processEpoch:result.processEpoch,creationReplySha256:result.nativeReplySha256,handle:created.handle,model});
 }
 export function ownNativeReply(owner:NativeCreationOwner,result:NativeCompletion,requestId:bigint):Record<string,unknown> {
-  if(result.owner!==owner.owner||result.processEpoch!==owner.processEpoch||exactNs(result.requestId)!==requestId||result.nativeQualified!==false||result.hardwareQualified!==false||!result.receiptAcknowledged||result.nativeFailed||result.status!=="completed")throw Error("native-owner-request-or-failed-response");
+  if(result.protocol!==NATIVE_BASALT_PROTOCOL||result.ownerLease!==owner.ownerLease||result.owner!==owner.owner||result.processEpoch!==owner.processEpoch||exactNs(result.requestId)!==requestId||result.nativeQualified!==false||result.hardwareQualified!==false||!result.receiptAcknowledged||result.nativeFailed||result.status!=="completed")throw Error("native-owner-request-or-failed-response");
   if(sha256Text(result.nativeReplyUtf8,1048576)!==result.nativeReplySha256)throw Error("native-reply-byte-hash");return jsonRecord(result.nativeReplyUtf8);
 }

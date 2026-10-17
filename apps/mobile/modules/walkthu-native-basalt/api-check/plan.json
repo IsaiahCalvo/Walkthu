@@ -3,7 +3,7 @@
     {
       "argv": [
         "/workspace/scratch/rgbd-odometry-venv/bin/python",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py"
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py"
       ],
       "cap_s": 10,
       "label": "source-controls"
@@ -11,7 +11,7 @@
     {
       "argv": [
         "/workspace/scratch/rgbd-odometry-venv/bin/python",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py"
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py"
       ],
       "cap_s": 10,
       "label": "publication-controls"
@@ -24,7 +24,7 @@
         "{OUT}/headers",
         "-d",
         "{OUT}/java",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java"
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java"
       ],
       "cap_s": 20,
       "label": "javac-exact-facade"
@@ -44,11 +44,13 @@
         "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
         "-d",
         "{OUT}/core",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt"
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/NativeLeaseControls.kt"
       ],
       "cap_s": 50,
       "label": "compile-authored-core"
@@ -63,6 +65,17 @@
       ],
       "cap_s": 10,
       "label": "run-authored-core"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx256m",
+        "-cp",
+        "{OUT}/core:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthunativebasalt.NativeLeaseControlsKt"
+      ],
+      "cap_s": 10,
+      "label": "run-authored-lease"
     },
     {
       "argv": [
@@ -90,17 +103,18 @@
         "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:{OUT}/java:{OUT}/missing/constants",
         "-d",
         "{OUT}/missing/module",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt"
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt"
       ],
       "cap_s": 75,
       "label": "compile-real-api-missing"
@@ -131,17 +145,18 @@
         "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:{OUT}/java:{OUT}/injected/constants",
         "-d",
         "{OUT}/injected/module",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
-        "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt"
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt"
       ],
       "cap_s": 75,
       "label": "compile-real-api-injected"
@@ -150,141 +165,297 @@
   "counts": {
     "android_expo_api_variants": 2,
     "authored_core_controls": 24,
+    "authored_lease_controls": 12,
     "authored_publication_controls": 4,
     "java_header_comparisons": 1,
     "source_control_groups": 5
   },
   "cpu": 2,
   "inputs": {
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/LICENSE": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/CRYPTO-JS-LICENSE": {
+      "bytes": 1167,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/CRYPTO-JS-LICENSE",
+      "sha256": "df15cb64ddb4b92d3da8567f51cee37fadefe214f1131ff3520b18e61baa04f5"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/CRYPTO-JS-NOTICE.md": {
+      "bytes": 691,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/CRYPTO-JS-NOTICE.md",
+      "sha256": "5194f110eb1394a54470a2988091895a1dcdd1884f779f15bddff4cd406ccbc0"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/LICENSE": {
       "bytes": 1077,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/LICENSE",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/LICENSE",
       "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/README.md": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/README.md": {
       "bytes": 6160,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/README.md",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/README.md",
       "sha256": "1b752e4f8599f6a8263a4d991c652b60eb801e1ceb1c30371e8bedb06980b70a"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/build.gradle": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/build.gradle": {
       "bytes": 1090,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/build.gradle",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/build.gradle",
       "sha256": "1196dbb73e90c8cd9e99e571a5b2e9e1171553fa443ee5c06ee74f2e00e8fbbb"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml": {
       "bytes": 375,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
       "sha256": "f0b58b160e16c2c901da54c491832ca9ceabc6940e801a367b33df84228da6fa"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt": {
       "bytes": 3593,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
       "sha256": "f10ea749fc7d5cb31e03c43d1e8adaa6d3ca19a7227e273dbdc63bd5df78783b"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt": {
       "bytes": 1577,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
       "sha256": "85b37eda386968e878581e1460cbbf88b0606796ef33c2481cfd3eb5eca1e7fc"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt": {
-      "bytes": 11150,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
-      "sha256": "67b5a83c471017c38e71262c6a097034ffe46c065ba82944d40da483e3d07673"
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt": {
+      "bytes": 11140,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+      "sha256": "eca91817eb432d2ab10af74be492a2acf690ccfa452c0e7eedcce4859424c94f"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt": {
       "bytes": 6726,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
       "sha256": "4fb120e9e63d312bc4ad537d640290c6a79cea7b4f77b887bb6076886451ac2e"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt": {
       "bytes": 5785,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
       "sha256": "79141153ea110f67672a1a5920656679f487263886196b95af8d12ff900cf026"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt": {
+      "bytes": 2141,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+      "sha256": "1ba247ea8e2a3a9fc464926d82a7948917a58e03d72d1df920e11e8dea131144"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt": {
       "bytes": 4965,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
       "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt": {
       "bytes": 584,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
       "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt": {
       "bytes": 2342,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
       "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt": {
       "bytes": 1090,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
       "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt": {
       "bytes": 423,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
       "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt": {
-      "bytes": 4281,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt",
-      "sha256": "c2ff60574e3d528d7c8f350aafcc8a07915f54e960b42545c1e849e2cb32d2c1"
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt": {
+      "bytes": 6170,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt",
+      "sha256": "0152d1303bc50ed2812539e08e713f67cdea2a2b3c65cea3db25bae815b8fad9"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java": {
       "bytes": 1135,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
       "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py": {
-      "bytes": 4983,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py",
-      "sha256": "3648702e5a20f94b196a09ff8845ae8be0d9aecc020b398421456576babe57a0"
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py": {
+      "bytes": 5287,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py",
+      "sha256": "88f3658a3bf2721774f99a5a66eb932b6243654d2fe453c847ab1531497f185d"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/metadata-freeze-initial-failure.json": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/metadata-freeze-initial-failure.json": {
       "bytes": 317,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/metadata-freeze-initial-failure.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/metadata-freeze-initial-failure.json",
       "sha256": "0e1d2f43eafcc76bef9c613b78b825740d80472cc606677da630a7bce05d2ca1"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/run.py": {
-      "bytes": 9673,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
-      "sha256": "642754655c023c84109cff2a48d5675ebd81c28b0debe6d6828c0fd1e963316f"
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py": {
+      "bytes": 9754,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+      "sha256": "cb87a637a47d19077aa389a105c1d7155837f6975002f9d15ee98be4a6b87632"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py": {
       "bytes": 1401,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py",
       "sha256": "943478ec790a897761e1b6da777f26bac5f27b0c833e608f3873cd19a1feae06"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.test.ts": {
+      "bytes": 9148,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.test.ts",
+      "sha256": "828e440ca633ef818f5795daabb5259da43382349e23c5af818f78b9e5e5f8ad"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.ts": {
+      "bytes": 18320,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.ts",
+      "sha256": "2b683501deb8ac5223210bb16cea6d6ed26bf540505bbb06d552f06011c62490"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt": {
       "bytes": 5021,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt",
       "sha256": "e6c13361a7127c08d8fbb7952f9cb17e7a53313b62eac2ebd491565ae1c01d6a"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/NativeLeaseControls.kt": {
+      "bytes": 2878,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/NativeLeaseControls.kt",
+      "sha256": "0cdd54505af84cf97af6154737475607538bc18201cbc8d95fe51e3ae14faf88"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py": {
       "bytes": 1316,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py",
       "sha256": "d7a4c11635b679f77d94972878192c705d158f3b89cc2eeeba2b6fe38cfd286d"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/expo-module.config.json": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/crypto-js-sha256.d.ts": {
+      "bytes": 211,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/crypto-js-sha256.d.ts",
+      "sha256": "34eabe3a495a2f52c168deed0e97ebf1f3b165064bfa017393d2aa9f75c57ebf"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/expo-module.config.json": {
       "bytes": 111,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/expo-module.config.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/expo-module.config.json",
       "sha256": "5c76aad111ad45cf1fa8f15a880fa58b7efb898dc980e70a5da8b12f94637783"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/index.ts": {
-      "bytes": 5104,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/index.ts",
-      "sha256": "688f30eff6158612b9f5a5aa7e54778ed824ba498818a16cf2d6308150ed7b64"
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/index.ts": {
+      "bytes": 4373,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/index.ts",
+      "sha256": "eee05028f09bd062e8512d8f8ad49bdb9a33fde09964a0c3b7a5701f7f45e33d"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/package.json": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.test.ts": {
+      "bytes": 1846,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.test.ts",
+      "sha256": "aa56f9360c729bf09f5fcbb7b8baef6384cf2dbfbb05a6a0db4371781893f37c"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.ts": {
+      "bytes": 10683,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.ts",
+      "sha256": "5105b49770ed4192499df67917708f59cf8e906e82578b6c4b7a4740236028aa"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.test.ts": {
+      "bytes": 7427,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.test.ts",
+      "sha256": "b4836b7ece2df8dedc4b58ea2f3cecb8c7bb76ceebe5c5d57cd591c74c8b93a2"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.ts": {
+      "bytes": 5164,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.ts",
+      "sha256": "0c64afe6c98da154d22cb31fd23f66bc1b8c854a1e8a30fdbd04bddf3056099d"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py": {
+      "bytes": 3033,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py",
+      "sha256": "b7d263cfd135bae1506b5edc284c8902b1ab480037d1e8fa0b63072f0dd1d429"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json": {
       "bytes": 100,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/package.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json",
       "sha256": "64e09a6a97284a5515a0d2e9c5db1946f8ce5f748cd88eaee9a4b5fe34092c1c"
     },
-    "/tmp/walkthu-original-flow-packaged-replay/docs/research/native-basalt-android-host/README.md": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/paired-imu.test.ts": {
+      "bytes": 2061,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/paired-imu.test.ts",
+      "sha256": "3e4df55565cffafb8c15fc089768a920fc9ffec8db2b9cede1b8a3bbc579f5d8"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/paired-imu.ts": {
+      "bytes": 4862,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/paired-imu.ts",
+      "sha256": "e040b7cec33e2d5f02cd8f102c6934b2cfdc53caa16216b3883a18eddfc8f419"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.async.json": {
+      "bytes": 449,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.async.json",
+      "sha256": "9c8d838fa42460696d73ad05f42443f03840282f0e87e95280545828d4c61c1f"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.port.json": {
+      "bytes": 280,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.port.json",
+      "sha256": "f5fb28de93849e25eac893d525a8bc8f6e3310c669ecd78ce5733f707a9382f3"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/vitest.config.ts": {
+      "bytes": 268,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/vitest.config.ts",
+      "sha256": "bf947e3ce58bc90ee83221286b3222a7311cf232874b0f102934364f3b1de0e5"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/README.md": {
       "bytes": 3163,
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/docs/research/native-basalt-android-host/README.md",
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/README.md",
       "sha256": "51781f7b1e10789f2298fa545d0040e4c23359fb0a4e1378715a14889acb9d99"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/async-plan.md": {
+      "bytes": 5473,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/async-plan.md",
+      "sha256": "34abf563005669ea96b8a9ede9679ee563ccf5855f4b37e08f659f7c13b3eb2b"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/owner-lease-v2.md": {
+      "bytes": 3895,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/owner-lease-v2.md",
+      "sha256": "e445b912f4ef4aac3943e993075676e7f894859c71333dca8640f1167e466a81"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/RESULTS.md": {
+      "bytes": 1326,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/RESULTS.md",
+      "sha256": "9e3826c4954c404f9be6dbc1d0b9761a561c62672728d2f7a5f9dddfd5b69c88"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-exit.txt": {
+      "bytes": 2,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-exit.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-stderr.txt": {
+      "bytes": 0,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-stdout.txt": {
+      "bytes": 230,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-stdout.txt",
+      "sha256": "6cbf159c015237a0ac388b98055356a4b148f6c6af2a59af7bbda402b7b58f59"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-time.txt": {
+      "bytes": 34,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/caller-time.txt",
+      "sha256": "27d79ae571b84c7628dfa657e62944d6fa50c7a996b4c0e02eff33b3180c6e80"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/core-controls.txt": {
+      "bytes": 912,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/core-controls.txt",
+      "sha256": "d2e768c26030cb3c31ccad368ff2e796ac8129656eb31545ea81869ce4286f08"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/post-write-observation.json": {
+      "bytes": 575,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/post-write-observation.json",
+      "sha256": "cfe2324d46feebfdde4ab3099b9b3fea9363e027f4305103f333822c24c2ccb2"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/publication-controls.txt": {
+      "bytes": 87,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/publication-controls.txt",
+      "sha256": "d3e978de77c46cdf40dda4f1e051aaf4a7e68991aaa72d9e64162fcfff484725"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/publication.json": {
+      "bytes": 2163,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/publication.json",
+      "sha256": "2a7538abc0a7f4a3bac91764405fab9567a40b26a4df0404cb1af49f2580a01c"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/receipt.json": {
+      "bytes": 21264,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/receipt.json",
+      "sha256": "1af4be24ceed6f6164e2d843d2e56f793c9c82b7f549324b06d29bee8845e006"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/source-controls.txt": {
+      "bytes": 104,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/source-controls.txt",
+      "sha256": "4a261124868130eccc8785b28e57ff5f753fe2a928335a6a5c5d643d05e23e21"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/summary.json": {
+      "bytes": 1524,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/summary.json",
+      "sha256": "524429d63b021627853de0b3a4b18ec4e176c9e0fcf14e2688e89a1a7d720295"
     },
     "/usr/bin/timeout": {
       "bytes": 47984,
@@ -424,8 +595,8 @@
   },
   "java_compiler_heap_bytes": 805306368,
   "memory_scope": "sampled launcher plus owned descendants RSS; physical forecast additionally includes helper/kernel engineering margin, not a reservation",
-  "module_root": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt",
-  "outer": "timeout --signal=TERM --kill-after=5s 235s; shell time -p",
+  "module_root": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt",
+  "outer": "timeout --signal=TERM --kill-after=5s 295s; shell time -p",
   "output_cap_bytes": 16777216,
   "overlay_reserve_bytes": 134217728,
   "owned_rss_bytes": 1342177280,
@@ -433,9 +604,9 @@
   "reviewed_generated_header_sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74",
   "reviewed_java_sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb",
   "runtime_scope": "JVM/source compilation only; no service, Binder, ELF, NDK, sensor or estimator execution",
-  "schema": "native-basalt-android-host-source-api-plan/v1",
+  "schema": "native-basalt-android-host-source-api-plan/v2",
   "status": "frozen-unrun-awaiting-resource-lease",
   "tmp_reserve_bytes": 536870912,
-  "whole_cap_s": 240,
-  "work_cap_s": 220
+  "whole_cap_s": 300,
+  "work_cap_s": 280
 }

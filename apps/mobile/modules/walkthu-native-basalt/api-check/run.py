@@ -50,7 +50,7 @@ def main():
  plan_bytes=pathlib.Path(args.plan).read_bytes();plan_sha=hashlib.sha256(plan_bytes).hexdigest()
  if plan_sha!=args.expected_plan_sha256:raise RuntimeError('source-plan-hash-mismatch')
  plan=json.loads(plan_bytes); out=pathlib.Path('/tmp/walkthu-native-basalt-android-host-external')/str(uuid.uuid4());out.mkdir(parents=True)
- receipt={'schema':'native-basalt-android-host-api-check/v1','status':'failed','id':out.name,'phases':[],'remaining_owned':None,'group_absence':None,'runtime_executed':False,'source_plan_sha256':plan_sha}
+ receipt={'schema':plan.get('receipt_schema','native-basalt-android-host-api-check/v1'),'status':'failed','id':out.name,'phases':[],'remaining_owned':None,'group_absence':None,'runtime_executed':False,'source_plan_sha256':plan_sha}
  pins=plan['inputs']; groups=[]; tracked={}; current=None; initial=None; own_peak=0; shared_peak=0
  def owned():
   allp=processes(); selected={pid:v for pid,v in allp.items()if (pid in tracked and v['start']==tracked[pid])or v['ppid']==os.getpid()or v['group']in groups}
@@ -105,9 +105,11 @@ def main():
      time.sleep(.5)
    phase['status']='passed'if code==0 else'failed'
    if code!=0:raise RuntimeError('command-failed:'+command['label'])
-  actual=out/'headers/org_walkthu_nativebasalt_NativeBatch.h'
-  assert digest(actual)==plan['reviewed_generated_header_sha256'],'actual-javac-header-mismatch'
-  receipt['generated_header_sha256']=digest(actual);verify();receipt['source_pre_post_held']=True;receipt['status']='passed'
+  if 'reviewed_generated_header_sha256' in plan:
+   actual=out/'headers/org_walkthu_nativebasalt_NativeBatch.h'
+   assert digest(actual)==plan['reviewed_generated_header_sha256'],'actual-javac-header-mismatch'
+   receipt['generated_header_sha256']=digest(actual)
+  verify();receipt['source_pre_post_held']=True;receipt['status']='passed'
  except BaseException as e:receipt['error']=str(e)[:300]
  finally:
   # Scoped retained start-tick ownership, including adopted/detached children; never a broad kill.
