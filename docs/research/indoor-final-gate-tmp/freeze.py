@@ -19,7 +19,10 @@ trees={p:git(root,'rev-parse','HEAD:'+p)for p in protected}
 assert trees['apps']==git(a.main,'rev-parse','HEAD:apps')
 assert trees['packages']==git(a.main,'rev-parse','HEAD:packages')
 assert git(root,'rev-parse','HEAD:apps')==git(root,'rev-parse',APP_BASE+':apps')
-files=git(root,'ls-files','--',*protected).splitlines()
+# DB fixtures read supabase/migrations outside the old supervisor's tree list.
+# Pin every tracked checkout body, including those migrations and root configs.
+# Fresh generated receipts remain external/untracked and cannot replace inputs.
+files=git(root,'ls-files').splitlines()
 assert 'experiments/iphone-motion-check/package.json'in files
 assert 'experiments/go-vio-runtime/contract.cjs'in files
 records=[{'path':p,'sha256':sha(root/p),'bytes':(root/p).stat().st_size}for p in files]
@@ -40,7 +43,7 @@ plan={'schema':'walkthu-isolated-full-gate/v1','release':a.release,'root':str(ro
       ('python',Path(sys.executable).resolve()),('node',node),('npm',node.parent/'npm'),
       ('supervisor',root/'scripts/check-application-gate.py')]},
   'installed_copy_receipt':pin(a.copy/'receipt.json'),
-  'scope':'All tracked apps/packages/scripts/experiments and root npm manifests; no source namespace omission. All copied regular dependency bodies and owned aliases. No original generated output writes.',
+  'scope':'EVERY tracked checkout body, including apps/packages/scripts/experiments/supabase migrations/root configs and iPhone package scope. All copied regular dependency bodies and owned aliases. No original generated output writes.',
   'network':'Inherited proxy/CA/auth guards retained; free official production font downloads permitted. No dependency installs, telemetry, customer uploads or fabricated fonts.'}
 path=a.output/'plan.json';path.write_text(json.dumps(plan,indent=2)+'\n')
 print(json.dumps({'plan':str(path),'sha256':sha(path),'release':a.release,'regular_source_files':len(records),'source_bytes':sum(r['bytes']for r in records),'source_head':plan['source_head'],'trees':trees}))

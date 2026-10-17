@@ -27,8 +27,9 @@ including the nearest iPhone experiment package, inside this checkout only.
 A read-only full body rehash took 7.111061 s. These are preparation checks,
 not application test/build results.
 
-`freeze.py` binds all tracked apps, packages, scripts, experiments and root npm
-manifests, including `go-vio-runtime/contract.cjs` and the iPhone package scope.
+`freeze.py` binds every tracked checkout body, including all apps, packages,
+scripts, experiments, Supabase migration/DB fixtures and root configs, plus
+`go-vio-runtime/contract.cjs` and the iPhone package scope.
 The outer caller hashes this complete source and all copied dependency bodies
 before and after execution, in addition to the unchanged inner Git guards. New
 Vite caches remain owned generated output. Defaults, app code, package versions
