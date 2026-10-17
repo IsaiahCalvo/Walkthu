@@ -45,6 +45,20 @@ def main():
  for p in [NDK/'source.properties',LLVM/'sysroot/usr/lib/x86_64-linux-android/libc++_shared.so',LLVM/'sysroot/usr/lib/x86_64-linux-android/libc++_static.a',LLVM/'sysroot/usr/lib/x86_64-linux-android/libc++abi.a']:
   if not p.exists():raise ValueError('NDK-runtime-link-input-missing:'+str(p))
   add(p)
+ for p in [LLVM/'lib/clang/18/lib/linux/libclang_rt.builtins-x86_64-android.a',LLVM/'lib/clang/18/lib/linux/x86_64/libunwind.a',LLVM/'sysroot/usr/lib/x86_64-linux-android/libcompiler_rt-extras.a']:
+  if not p.is_file():raise ValueError('selected-NDK-runtime-input-missing:'+str(p))
+  add(p)
+ # Record current GNU14 declarations/CRT and runtime candidates independently
+ # from the older archive provenance; nothing from that archive is linked.
+ for p in Path('/usr/include/c++').iterdir():
+  if p.is_dir():tree(p)
+ for gcc in Path('/usr/lib/gcc/x86_64-linux-gnu').iterdir():
+  if not gcc.is_dir():continue
+  for p in sorted(gcc.iterdir()):
+   if p.is_file()and (p.suffix in ['.o','.a','.so'] or p.name in ['collect2','lto-wrapper','cc1plus']):add(p);add(p.resolve())
+ for name in ['libstdc++.so.6','libgcc_s.so.1','libc.so.6','libm.so.6','libdl.so.2','libpthread.so.0','ld-linux-x86-64.so.2','crt1.o','Scrt1.o','crti.o','crtn.o','libc.so','libc_nonshared.a']:
+  p=Path('/usr/lib/x86_64-linux-gnu')/name
+  if p.is_file():add(p);add(p.resolve())
  # GNU system-header candidate union from actual previous native depfiles. This
  # is explicitly preliminary: discover the new host closure before compilation.
  depfiles=list(Path('/workspace/scratch/basalt-vio-incremental-external').glob('native-dependency-*.d'))+list(Path('/workspace/scratch/basalt-incremental-support-external/build').glob('native-*.d'))
