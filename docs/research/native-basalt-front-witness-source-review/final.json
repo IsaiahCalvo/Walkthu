@@ -1,0 +1,132 @@
+{
+  "schema": "walkthu-native-prebackend-frontend-v2-independent-source-review/v1",
+  "status": "SOURCE-ACK-ONLY-AFTER-ONE-CORRECTION",
+  "reviewed_utc": "2026-10-17T03:59:38.424009+00:00",
+  "initial_source_commit": "c04dc4b9d940f73d07a6438414bb1fe19ec35469",
+  "reviewed_source_commit": "64aa2984430b41de1bdc6e19ed6d96606d84fed8",
+  "intermediate_runner_correction": "9abc9559: source postguard moved to finalization, including failed admitted stages",
+  "source_plan_sha256": "b367791d4de33b0b5f3daab67787ce8c09c3bc6f4e15f494fbd2d859f4b0d910",
+  "smoke_plan_sha256_owner_declared_not_large_body_rehashed_by_reviewer": "354387ec9c0988f927141beddbf1effa0ac1dd6d1aa45dda6eb1b92a13e6c45e",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/witness.hpp",
+      "bytes": 4797,
+      "sha256": "1fc5b6856d15515bd52369100709373182f7271c3236fae819653e54bf0f0c4d",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/prepare.py",
+      "bytes": 5588,
+      "sha256": "51b661fc91a004cf52cc3144c2449b3331d62af8feb77cec404f2ddf326d6f5a",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/proof.ts",
+      "bytes": 6810,
+      "sha256": "96af4ccfde205d272402416dd83328ce02c55c1ba14df2d0e152a2dfa89af562",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/qualification-v2.ts",
+      "bytes": 4250,
+      "sha256": "d9584610d20dc8a690301c628407335995199d3a0e077c40a8f8bfb1dd799b57",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2.ts",
+      "bytes": 6884,
+      "sha256": "e7bcdc35604ad5ae0930b92bf7d5da14ff9ac75f5a7e4b7e1c51afb45d313022",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/NativeBatchV2.java",
+      "bytes": 1139,
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/jni_v2.cpp",
+      "bytes": 5552,
+      "sha256": "fe10fbde5e11f817f6a79af674d2bfed149b075c538733cbf0b1f93629acd0db",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/batch_v2.h",
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/exports.map",
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/CMakeLists.txt",
+      "bytes": 5320,
+      "sha256": "8afa16aa2ecfef9cbed21a963953fa972bb2533e1f0d64dcdc269e1dca11c1f2",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/smoke.py",
+      "bytes": 10532,
+      "sha256": "2a5677b705f3da8ffb4f9ee14117bede816689b7b79466a62e0528858cbb3e83",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/controls.cpp",
+      "bytes": 5701,
+      "sha256": "e241a32cd6da7a3685d60186d906c990f73b12a4358d7218c839757c173163c6",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/proof-controls.ts",
+      "bytes": 8613,
+      "sha256": "3dbd5582329e8deb3899d1a242f806f7050934f95c858b3a32cc6ec02f3d51ed",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/source-plan.json",
+      "bytes": 15587,
+      "sha256": "b367791d4de33b0b5f3daab67787ce8c09c3bc6f4e15f494fbd2d859f4b0d910",
+      "exact_frozen_Git_bytes": true
+    },
+    {
+      "path": "experiments/native-basalt-jni/frontend-witness-v2/THIRD-PARTY-NOTICES.md",
+      "bytes": 1213,
+      "sha256": "026e482fe15a8ddbd391a012fc2895bb5d4a0014f12059515c34117f0ba24d3e",
+      "exact_frozen_Git_bytes": true
+    }
+  ],
+  "resolved_finding": {
+    "source": "qualification-v2.ts registerSubmit",
+    "initial_defect": "Witness resolution was compared only to caller ExpectedFrame; changing both consistently to64x64 could evade the independent admitted320x240 calibration join. CurrentInput camera keys carry no dimensions, so downstream geometry could not recover this missing check. Actual C++ contract independently rejected such a real native frame, but the portable AND evidence contract also needed the join.",
+    "fix": "RegisterSubmit now requires one admitted calibration resolution and exact width/height equality before owning the witness. A new authored negative changes body and ExpectedFrame dimensions/stride/gray byte count/hash together and expects the explicit independent-calibration rejection.",
+    "fixed_in": "64aa2984",
+    "executed_regression": false
+  },
+  "remaining_blockers": [],
+  "static_derivation_checks": {
+    "Java_class_name_only_reversal": true,
+    "JNI_class_name_only_reversal": true,
+    "generated_current_backend_all_replacement_reversal_equals_original_prepared_bytes": true,
+    "generated_current_frontend_equals_original_prepared_bytes": true,
+    "source_generation_or_compilation_executed": false
+  },
+  "reviewed_boundaries": [
+    "OwnedFrame validates dimensions/stride/capacity before row copies; copies capture/source-scope labels and packed gray into independent bounded storage. JNI itself already copies caller direct-buffer contents and paired grids before native processing.",
+    "The actual frontend consumes this owned packed gray. Its complete affine/key result is deep-copied, checked for unique exact bounded IDs/full six finite affine values, serialized and SHA-bound before the first typed IMU ingestion and backend camera enqueue in v2 submit. The same unmodified frontend JSON supplies backend XY points. IDzero is retained; no truncation or synthetic frontend output is introduced.",
+    "Witness body binds current native file-image/model/process/owner context and registration, target/capture/ordinal, actual dimensions/source stride/owned gray hash and exact affine JSON bytes. Pump retains the identical submit witness body hash, rather than reconstructing keys from backend observations.",
+    "Qualification requires one pending submit, source/proof sequence ordinal, exact admitted model dimensions, and then actual pump/context/registration/target/consumed/continuity checks. Registered observer epoch join from the corrected GNU proof is retained. Unchanged strict provider AND actual geometric quality gate remains required, and any owner/loss/incompatibility after eligibility retires the evaluator.",
+    "New NativeBatchV2, wb2 symbols, ABI2 constant and distinct library/export map isolate ABI1. The copied internal compatibility header renames only glue symbols; original equations/frontend source remain untouched. Real javac-generated JNI header and actual ELF export/identity checks remain future execution evidence.",
+    "One-thread native Contract, mutex-protected calls, per-thread reply storage, scope/model verification and poisoned failure lifecycle are retained. Native abort behavior remains process-fatal and requires actual isolated-service admission before any future mobile use.",
+    "Models remain unmeasured, source/receipt clocks are not mapped into acquisition/host authority, physicalUp/accuracy/heading remain unknown. License notices retain original upstream and dependency terms; no legal/full distribution closure certification is made."
+  ],
+  "execution_limits": [
+    "No tests/module imports/source generator/compiler/SDK/ELF loader/numerical/native runtime or raw/case/coordinate/GT reads. Only small source/Git/hash reads and static byte reversals.",
+    "25C++/30TS authored controls and12job contract smoke remain UNRUN by this review. Source ACK does not qualify an artifact, Service mount or tracking.",
+    "Gray/frame/paired IMU ownership assumes correctly admitted caller-owned inputs; source witness is not hardware acquisition, physical timestamp alignment, complete state restore or mapped-page/package attestation.",
+    "Fresh full GNU/NDK builds, per-TU object/header/flags closure, exact actual loaded artifact admission and real runtime comparison are separate future stages."
+  ]
+}
