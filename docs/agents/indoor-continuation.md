@@ -13,50 +13,54 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-16 23:57 UTC
+## Current execution checkpoint — 2026-10-17 00:10 UTC
 
-Goal ACTIVE. Actual-viewer links are delivered; sustained usable tracking and final
-application validation remain unfinished. Current production app/runtime104e/a3d0
-matches Native build snapshot0d38aa9d. Root differs only in the host test seam:
-ScrollView mock, opening actual Other camera options, named WebView mock. All
-original lifecycle assertions/limits retained;9/9 cases, mobile types24.456s and
-lint6.467s PASS. Initial focused4pass/5fail and display-name lint failure retained.
+Goal ACTIVE. Actual-viewer links delivered; sustained usable tracking/current full
+application gate remain unfinished. Root production104e/a3d0 matches Native0d38
+except hostTESTrepair;9cases/mobiletypes/lint pass. Fullv12FAILED956.018s: lint,
+624shared/2295web pass,495mobilepass/7missingScrollView mockfail. Types/build/audit
+unreached. Failure retained; complete fresh verify:lint REQUIRED after finalcode.
 
-Actual full unchanged verify:lint v12 FAILED956.018s outer/953.199s core, source
-bc03267a: lint,624 shared,2295 web tests/302files PASS; mobile495pass/7fail all
-explicit missingScrollView mock. Types/build/audits unreached. OOM0/owned0/source
-held,1879resource samples maxgap1.115s. Exact failures/proof/logs retained in
-indoor-final-integration/v12-actual. Complete new full gate remains REQUIRED.
+ActualFREEAndroidAPK PASS478.237s including449.512s Gradle,3.530s strictinspect,
+12.846s freshSDK. Immutable41ee7459/58,695,471B, f61096cb SDK=generated=packaged,
+26ELFs x86_64/signature/selftest +legacy/original/generic104e9body assetsverified.
+OOM0/owned0/sourceheld. Proofgeneric-native-apk-build-actual; no guest/physicalpass.
+New six-lane v6 warmdraft de07fdfe boundto41ee/f610, UNRELEASED; original5a05 and
+stoppedAVDquarantine preserved. Warmrequiresfresh4.25GiB+clone/write admission.
 
-High-detail actual native-config7 public610 PASS104.670s plus sealedpost4.098s,
-202exactprefixes/explicitnegativeexit. Four fixed schedules per rate ALL ZERO
-map estimates.20Hz8candidates/max1.44mmchord; authored0,2 10Hz37/max51.5mm, different
-extents, unchanged0.5m baseline unmet. Initial loss is8accepted optimizer attempts
-at inclusive7bound, notrejection/dampingtermination. Upstream publishes retained
-state withoutconvergenceveto, butrank/conditioning/physicalaccuracyUNKNOWN.
+Causal GT postscorer ACTUALLY PASS3.424s after preservedadmission and43/44control
+failures/minimalpartial-quaternion fix:44controls,402 initialized finite/current
+poses,202exactprefixes. Fixed FIRSTsourceSE3+same-timeGTorientation/scale1/nomore
+leverarm/clockfit; noGTtoestimator, nofuturefit. Source20Hz all201 ATE14.126mmRMSE,
+authored10Hz14.739mm (differentextents); common0..20020Hz14.126 vs10Hz12.686mm.
+LaterCONVERGEDposes151/133 remain in strictlostgroups. Lowmaxdampingerror DOESNOT
+admitfailedsolvers. This is provided-public source-anchored diagnostic accuracy,
+NOT phone/carry/calibration/mapaccuracy; GTorientationunavailablefrommaptap.
+Proof472bab23/aggregate1269a034. Activityowns NEWaccepted-budget-policy source,
+oldstrict/defaults unchanged, genuinefatalsticky/noauto-reentry, norewritingflags.
 
-Newconfig15 first creationFAILED5.688s beforeanyframes (0/610, allunknown), because
-experiment-only JSguardstillrequired7. Preserved originalclosure/receipt. Variant
-only guardcorrected,17/17 actualentry controls PASS6.802s, sourcebundle2.499s;
-newruntime5e55645e/manifest07b7d538 remain UNRUN. Existing7app/publicgates untouched.
-Causal fixed-first-initialized SE3/scale1 postscorer independentlyACKed2390f25d,
-plan4f51f318. Admission attemptFAILED0.954s: frozenforecast exceeds15GiB by73.9MB;
-0/44controls,0/402scoring, no realpose/GTvectors read. WaitAPKresource release;
-retainall201 denominators/unknowns, nofuturefit/reseed/clocktuning/GTtoestimator.
+Correctedconfig15 actual610 PASS93.551s +post5.528s/inputcomparison5.088s: all610
+old7/new15 inputs EXACT,202prefixes,4negativesownedexit/OOM0.20Hz167candidates34..200,
+maxchord1.990835m;10Hz41indices18..58/loss59,maxchord.073285m. All16fixedschedules
+STILL0maps (oldfirsttap33 precedeseligible34). JSowns NEWprospectivecausalreadiness
+postmethod usingactualengine/firsteligible+first>=.5msecondfix, all4streams/prefixes,
+wrong/missing/stalefixcontrols; no movingoldfixedtaps orphysicalusabilityclaim.
 
-Revised real-time harness source fixes3independent findings: failed cleanup cannot
-pass,16MiB OSfilecap matchesdeclaredbudget, firstIMUflush matchesnative0origin.
-13purecontrols PASS3.524s, source/resourceguards/owned0. Actual104e browser/WASM
-cadence plan ddda6c1c remains UNRUN/HELD. No authoredclock→real-timedeliveryclaim.
+Actual104e REALTIMEfixture FAILED11.713s: all3retirebeforefirstbackendframe on
+native-imu-loss-reset-required,450mshold UNREACHED. Historicaldrops alloccurduring
+explicitunadmittedstartup; countersunchangedatfirstready9/8/10-recordbatch with
+internalgaps<9ms. Nativeconstructorcreated3, noframe/IMUABItransactions. No900RPC/
+250cameragapfailure claim. Monoowns GENERICONLY narrowfirstretainedwindow fix:
+lastvalidexplicitstartupcounterwitness sameownedprofile/session/registration,
+firstbatchsamecounters/rawclocksvalidated, no rewrites; laterchange/rollback/unknown
+fatal/no rebase. IndependentPhysicalsource review/pureRED→GREEN thennewprocessing/
+asset/webpins and actualtimingrerun required. Globalordinal includescamera/aux,
+notconsecutiveIMU. Canonicaloldbaseline/source/failedproofs retained.
 
-Final localFREEAndroidAPK ACTUALLY BUILDING, session67807, outputgeneric-runs/
-853d370c-1712-420a-bb04-4faacb8dc593. Releasedplan183db25f, wrapper37b0ae52,
-Nativeclean0d38,104e/a3d0; prebuild/config/autolinkcomplete, Gradle/Metroactive.
-RootsoleheavyCPU0/3.5GiBforecast; otherheavyjobsHELD. ActualnewAPK/strictinspect/
-freshSDKfingerprint/immutablecopy/guest notyetclaimed. Preserveold5a05/quarantine.
-Next finishbuild, then admittedreference/config/cadence runs, fullverify on final
-source and freshwarmguestbinding ifresourcespermit. No paidservice/build, AI/
-survey/customerupload, newownerwalk, lab/QR/inbox/productionchange, merge/reminder.
+Noheavyjobcurrentlyactive; smallsource/purecontrols lanesdisjoint. Rootmustfinish
+sourceintegration/currentbrand/assetproofs, actualcausalengine/cadence checks,
+fullverify and newAPK/warmbinding ifsourcechanges. No paidservice/build, AI/survey/
+customerupload, ownerwalk, lab/QR/inbox/production change, merge or reminder.
 
 ## Earlier execution checkpoint — 2026-10-16 23:33 UTC
 
