@@ -115,3 +115,18 @@ test('accessor fix fields never execute and cannot manufacture confirmation auth
   assert.equal(called,0); assert.equal(s.snapshot().closed,false);
   assert.equal(confirm(s,a,2).anchorCount,1);
 });
+test('an unreadable thrown source error withdraws registered state without inspecting it', () => {
+  const s = started();
+  for(let i=2;i<=4;i++) confirm(s,read(s,i),i);
+  assert.equal(s.snapshot().registrationStatus,'conditional-registration');
+  const poison = new Error();
+  Object.defineProperty(poison,'message',{get(){throw poison;}});
+  const raw = new Proxy({}, {ownKeys(){throw poison;}});
+  const failed = s.accept(raw);
+  assert.equal(failed.closed,true);
+  assert.equal(failed.reason,'session-source-or-tracker-exception');
+  assert.equal(failed.registrationStatus,'unknown');
+  assert.equal(failed.anchorCount,0);
+  assert.equal(failed.tracking,null); assert.equal(failed.confirmation,null);
+  assert.equal(read(s,5).tracking,null);
+});

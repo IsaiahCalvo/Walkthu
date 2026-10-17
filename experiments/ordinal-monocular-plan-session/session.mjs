@@ -82,6 +82,11 @@ export function createPlanTrackingSession(options) {
         if (registration && level !== null) projection = projectThreeFixPlan(registration.registration,
           { worldKey, sequence: source.requestSequence, position });
         return freeze({ ...state(), tracking, confirmation, projection });
+      } catch {
+        // Unreadable source errors must withdraw state without inspecting the error.
+        closed = true; clear('session-source-or-tracker-exception');
+        try { tracker.close(); } catch { /* State is already withdrawn. */ }
+        return freeze({ ...state(), tracking: null, confirmation: null, projection: null });
       } finally { busy = false; }
     },
     confirmHere(value) {
