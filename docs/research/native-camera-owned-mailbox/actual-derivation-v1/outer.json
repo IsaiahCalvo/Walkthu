@@ -1,0 +1,8 @@
+{
+  "plan": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-plan-09ee7cd0-9000-49fd-a652-5dc6c5e696b8.json",
+  "planSha256": "90dbcfdaa4e3eb1682ba9000b256d73939ec16a240b8a15fb1d4211659a6dccc",
+  "actualExitCode": 0,
+  "observedWallSeconds": 2.7545203169866,
+  "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-09ee7cd0-9000-49fd-a652-5dc6c5e696b8",
+  "otherActiveNumericJobs": []
+}

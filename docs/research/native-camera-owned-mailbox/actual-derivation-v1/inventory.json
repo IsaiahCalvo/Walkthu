@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "tests": 3,
+  "toolExitCode": 0,
+  "elapsedSeconds": 2.642064,
+  "sourceBeforeAfterHeld": true,
+  "ownedRemaining": [],
+  "scope": "exact generated variant/reverse proof/15-source processing827; no module or browser",
+  "inventory": [
+    {
+      "path": "/tmp/walkthu-root-owned-camera-derivation-actual-v1.json",
+      "bytes": 434,
+      "sha256": "5ddeb688c2cdf6f8fcb7054fb9854db36b1874558efcd37e7789462ce881adc7",
+      "savedAs": "outer.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/receipt.json",
+      "bytes": 1338,
+      "sha256": "c62d1058e4b61efbbaae2e2dfad6e105a10f0abab55947b89fb936075c69ee54",
+      "savedAs": "receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-derivation-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/stdout.log",
+      "bytes": 101,
+      "sha256": "27c4a39d34ece4cbc66cc59cb0870c7abe4cc0a5f009205bdd0ea06a93f8b3ac",
+      "savedAs": "stdout.log"
+    }
+  ]
+}
