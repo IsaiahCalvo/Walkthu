@@ -1,0 +1,88 @@
+{
+  "AST_files": 5,
+  "child_processes_launched": 0,
+  "compiler_or_Android_or_estimator_executed": false,
+  "cpu": 0,
+  "elapsed_s_lower_bound": 1.7055131729866844,
+  "final": {
+    "conservative_bytes": 11135569920,
+    "events": {
+      "high": "0",
+      "low": "0",
+      "max": "101144",
+      "oom": "0",
+      "oom_group_kill": "0",
+      "oom_kill": "0"
+    }
+  },
+  "initial": {
+    "conservative_bytes": 11086389248,
+    "events": {
+      "high": "0",
+      "low": "0",
+      "max": "101144",
+      "oom": "0",
+      "oom_group_kill": "0",
+      "oom_kill": "0"
+    }
+  },
+  "input_bytes": 278119615,
+  "input_entries": 94,
+  "other_concurrent_forecast_bytes": 1342177280,
+  "parser_tests": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "b12358a8748f32d16713e791a448a1b63be193ab490d46d54dbc0b3c1c6b4a2c",
+    "skipped": 0,
+    "testsRun": 9
+  },
+  "plan_binding_elapsed_s": 1.6721658530004788,
+  "plan_bytes": 43038,
+  "plan_sha256": "17878362bb6767980cc5eb8fa5d2b74ae0158a64dac964255718c38a91058d54",
+  "prepare_stdout": {
+    "input_count": 44,
+    "plan": {
+      "bytes": 43038,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/build-plan-v2.json",
+      "realpath": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/build-plan-v2.json",
+      "sha256": "17878362bb6767980cc5eb8fa5d2b74ae0158a64dac964255718c38a91058d54"
+    },
+    "status": "bound-source-plan-requires-upstream-evidence-review-and-root-lease"
+  },
+  "remaining_lease_s": 43.294486827013316,
+  "schema": "walkthu-native-smoke-child-free-preparation/v2",
+  "source_after": {
+    "AndroidManifest.xml": "5b1eb1c1d7fb5aa7cacd9adfdfc96ca9954b8bd0ba071d9d1199f6b5850db822",
+    "CloudSmoke.kt": "e3febcb3158070df5b8857f3a16bfcaec92e1c67542f3fb62c6eb02035a66e2c",
+    "ContinuityChecks.kt": "ad49935257bc2b2a45eedb0883e31501ea62cd30aa4fbf82f60cf29deb19f6ff",
+    "PUBLIC-CASE-NOTICE.md": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202",
+    "build.py": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+    "kotlin-notices/COPYRIGHT.txt": "8f1a1700adb5490604c6094fb137bf73f6c28d3ee554b58f3ff8ef975a79672d",
+    "kotlin-notices/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "kotlin-notices/NOTICE.txt": "0b09a83d3ef7795c7dec65e815866597c066c53898f2852a76599b8f5552941a",
+    "kotlin-notices/SOURCES.md": "c6b00bf7fdd02554abff88e7154ae769719df00dcf2ba978e37366df07476dac",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "prepare.py": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+    "prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963"
+  },
+  "source_before": {
+    "AndroidManifest.xml": "5b1eb1c1d7fb5aa7cacd9adfdfc96ca9954b8bd0ba071d9d1199f6b5850db822",
+    "CloudSmoke.kt": "e3febcb3158070df5b8857f3a16bfcaec92e1c67542f3fb62c6eb02035a66e2c",
+    "ContinuityChecks.kt": "ad49935257bc2b2a45eedb0883e31501ea62cd30aa4fbf82f60cf29deb19f6ff",
+    "PUBLIC-CASE-NOTICE.md": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202",
+    "build.py": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+    "kotlin-notices/COPYRIGHT.txt": "8f1a1700adb5490604c6094fb137bf73f6c28d3ee554b58f3ff8ef975a79672d",
+    "kotlin-notices/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "kotlin-notices/NOTICE.txt": "0b09a83d3ef7795c7dec65e815866597c066c53898f2852a76599b8f5552941a",
+    "kotlin-notices/SOURCES.md": "c6b00bf7fdd02554abff88e7154ae769719df00dcf2ba978e37366df07476dac",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "prepare.py": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+    "prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963"
+  },
+  "status": "passed-plan-binding-AST-and-authored-parser-only",
+  "unique_input_paths": 94,
+  "virtual_memory_cap_bytes": 268435456,
+  "whole_cap_s": 45
+}

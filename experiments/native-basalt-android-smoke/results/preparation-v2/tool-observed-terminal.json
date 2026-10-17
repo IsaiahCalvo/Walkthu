@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-native-smoke-preparation-tool-observation/v1",
+  "tool_chunk": "1abdc9",
+  "actual_exit_code": 0,
+  "tool_wall_s": 1.79201971,
+  "inner_elapsed_s_lower_bound": 1.7055131729866844,
+  "receipt_sha256": "2ce49f5a98c8166b4c55484f97c328b324581fe73ed45a926b22eeed463a6020",
+  "plan_sha256": "17878362bb6767980cc5eb8fa5d2b74ae0158a64dac964255718c38a91058d54",
+  "AST_files": 5,
+  "authored_parser_methods": 9,
+  "input_entries": 94,
+  "indexed_input_bytes": 278119615,
+  "child_processes_launched": 0,
+  "source_guard_scope": "Current own Python/Kotlin/manifest/Kotlin-notice/dataset-notice sources checked before and after; all94 expected build inputs hashed for the new plan, not a second full94 post-hash audit",
+  "runtime_scope": "child-free preparation and authored Python parser controls only; Kotlin continuity controls, APK compiler and Android runtime remain unrun",
+  "compiler_or_Android_or_estimator_executed": false,
+  "build_resource_lease_granted": false
+}

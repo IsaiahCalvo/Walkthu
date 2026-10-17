@@ -10,6 +10,22 @@ the Kotlin-notice and explicit actual NDK evidence additions, so it is retained
 historically and is not the current executable build plan. This is an execution
 path, not delivered Android positioning or a replacement for the whole app gate.
 
+Fresh preparation v2 actually PASSED at sourceaac1c4f2: all94 indexed input entries
+total278,119,615B hashed, five Python sources parsed and nine authored parser
+methods passed. Inner lower-bound1.705513s/tool1.792020s/actualexit0, receipt2ce49f5a,
+plan17878362. Current own sources held before/after and OOM counters were unchanged;
+zero children were launched. This is not a second full94-input post-audit or
+compiler/Android execution. New strict continuity reader's23 authored mutation
+rejects remain unrun until the actual framework instrumentation; they are not
+those nine Python parser methods. Physical source ACKa7d764a2 covers the exact
+reader/metadata fixes and adds no runtime proof.
+
+The frozen v2 plan's `new_prepare_and_build_AST_or_compiler_checks` records the
+status at plan creation, before these subsequent AST controls; this later receipt
+provides actual Python-check evidence without rewriting the sealed plan. APK
+build remains HELD for a separate measured root1.5GiB resource lease and exact
+hashed admission. No source or admitted asset changes are planned before it.
+
 The current production `NativeBasaltService`, `NativeBasaltClient`, `NativeCalls`,
 `NativeWire`, extracted-ELF verifier and ownership/deadline/process helpers use
 Android framework APIs plus Kotlin stdlib. They can be compiled unchanged without
