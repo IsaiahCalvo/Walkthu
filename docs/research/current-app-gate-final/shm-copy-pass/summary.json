@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-current-shm-copy-proof/v1",
+  "status": "passed",
+  "actualToolExit": 0,
+  "completeBashSeconds": 74.46,
+  "helperSeconds": 74.20573425200018,
+  "localSourceCommit": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "remoteEquivalentCommit": "db6591c30cf833e737f7df1429a36bed826e6d32",
+  "identicalGitTree": "24da5c38216325cce57eabc0c95e41fb09117284",
+  "mappingAuthority": "parent independently published/compared exact tree; local/remote commit metadata and history differ",
+  "receiptSha256": "297e51a35f0da0273d1261e9b7faa1dfff5834dce2bac2cba363ef3e49645669",
+  "sourceBodies": 13370,
+  "sourceBytes": 389497985,
+  "installedBodies": 64826,
+  "installedBytes": 1537783532,
+  "internalAliases": 82,
+  "sourceManifestSha256": "f3f509433f1db67dfd343d5205b8089fbb1423ac165a7df7790515ceca5400e6",
+  "installedManifestSha256": "d8d1ce9d6d6dfc77e69349d99870985c05673e5b97ad52a78cb4105c5d8aa0ad",
+  "originalInstalledManifestSha256": "79ded05d04e7a8f2062409770ecb1208f9201fbae8f8f0b59ce8f9ebf673bc7d",
+  "pythonOsPeakRss": 156102656,
+  "peakConservative": 11624853504,
+  "samples": 619,
+  "maximumObservationGapSeconds": 16.33694642500086,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "copyOnlyBounds": {
+    "copyOnlyForecast": {
+      "sourcePageRoundedBytes": 419762176,
+      "dependencyPageRoundedBytes": 1721671680,
+      "manifestMetadataBytes": 134217728,
+      "pythonRssBytes": 536870912,
+      "temporaryBuffersAndGitBytes": 67108864
+    },
+    "copyOnlyFutureBytes": 2879631360,
+    "afterCopyRuntimeFutureBytes": 3221225472,
+    "otherFutureBytes": 134217728,
+    "insideMarginBytes": 1073741824
+  },
+  "externalPreparation": "/dev/shm/walkthu-current-app-full-prep-v1",
+  "fullPlanSha256": "9fa1b91a8ec4ae0ff55b1610af068ab323b1526033f8cfe6e0c5892de4162b6b",
+  "fullGateStatus": "UNRUN; source-only frozen plan awaiting separate root runtime GO",
+  "limits": [
+    "All regular source/dependency bodies copied to independent inode identities on existing /dev/shm; no mount/config/install/hardlink.",
+    "Preparation copies all tracked source to avoid default-test fixture/import closure omissions. Git metadata/index is owned separately.",
+    "Python RSS is sampled and its OS high-water peak checked against512MiB; short Git subprocess RSS and unsampled global transients remain unknown.",
+    "Every source original stat+body is held across preparation; pre-existing/browser bytes, alias paths, cache and outputs are untouched.",
+    "This is materialization only, never an application verification result.",
+    "No independent outer PID/start-epoch capture for preparation.",
+    "This copies all bodies but does not itself establish npm, type, build, browser, native or physical tracking correctness."
+  ]
+}
