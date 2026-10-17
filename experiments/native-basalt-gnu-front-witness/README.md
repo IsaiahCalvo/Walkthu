@@ -14,22 +14,23 @@ run canonical preparation, hash large current tool/object/header bodies, compile
 read sensor/reference bodies, or run the estimator. The source plan explicitly
 requires those later checks. The generated source preview is not a build input.
 
-The control source contains24 authored metadata fault tests and currently has no
-actual result. Its underlying unittest command is:
+The current control source contains26 authored metadata fault tests and currently
+has no result. The earlier24 controls passed before the wrapper-header correction;
+that source/proof is retained separately. The underlying unittest command is:
 
 ```sh
 python3 -B -m unittest discover -s /workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness -p test_reuse.py -v
 ```
 
 That command touches synthetic metadata only. The actual released command uses
-`run.py --execute --stage controls --plan execution-plan-v2.json
+`run.py --execute --stage controls --plan execution-plan-v3.json
 --expected-plan-sha256 <externally-reviewed-digest> --other-growth-bytes
 <root-selected-joint-growth> --reserve-basis <root-current-resource-basis>`.
 It must not be presented as a
 current-object/tool/header audit, a compiler test, or new runtime qualification.
 Future actual build commands and their exact ordered argv are in
-`source-plan-v4.json`; the earlier immutable plans retain the intermediate
-source checkpoints. `execution-plan-v2.json` freezes the concrete bounded dispatcher.
+`source-plan-v5.json`; the earlier immutable plans retain the intermediate
+source checkpoints. `execution-plan-v3.json` freezes the concrete bounded dispatcher.
 The first execution-plan checkpoint is unexecuted and retains its relative-path
 metadata seam; v2 uses absolute source/metadata paths independently of caller CWD.
 The build command uses the same entry with `--stage build`. Both stages require
@@ -54,6 +55,19 @@ runtime admission or a hard continuous resource reservation. The exact receipt
 is `current-input-preparation.json`; the future build rechecks current bytes.
 The supplementary cc1plus/collect2/lto-wrapper pins are new current evidence,
 not retroactively claimed coverage of the old GNU build receipt.
+
+The first real build failed in9.71s/900 (tool1, all owned processes absent) after
+successful preparation and consumer preprocessing, before object compilation.
+Its candidate lookup omitted43 wrapper-only GNU headers from the separate
+measured896-header GNU receipt; `/usr/include/dlfcn.h` was the first encountered.
+The correction merges that already byte-pinned measured map for fresh wrapper
+preflights, rejects conflicting canonical aliases, and still checks current bytes
+at actual use. It adds no unknown header admission and changes no19-object reuse,
+compiler flags, model, math or qualification policy. Two authored regression
+controls cover wrapper-only availability and alias conflict. New output roots
+`controls-v2` and `actual-v2` preserve the original one-shot attempts verbatim.
+`results/attempt-v1/publication-v2.json` retains the actual24 pass, failed build,
+outer/inner receipts and safe stdout. No GNUv2 runtime has executed.
 
 ## Reuse and linkage requirements
 

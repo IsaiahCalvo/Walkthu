@@ -35,14 +35,14 @@ def main(source,output):
        'original_index':meta(EXTERNAL/'gnu-full-host-v1/host/compile_commands.json'),
        'actual_ninja':meta(EXTERNAL/'gnu-full-host-v1/host/build.ninja'),
        'stages':{
-          'controls':{'root':'/workspace/scratch/native-basalt-gnu-front-witness-external/controls-v1',
+          'controls':{'root':'/workspace/scratch/native-basalt-gnu-front-witness-external/controls-v2',
               'budgets_s':[50,6,3,1],'AS_bytes':512*1024**2,'forecast_bytes':896*1024**2,
-              'output_cap_bytes':8*1024**2,'expected_tests':24,'raw_or_compiler_execution':False},
-          'build':{'root':'/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1',
+              'output_cap_bytes':8*1024**2,'expected_tests':26,'raw_or_compiler_execution':False},
+          'build':{'root':'/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2',
               'budgets_s':[840,30,20,10],'AS_bytes':2*1024**3,'forecast_bytes':2560*1024**2,
               'output_cap_bytes':256*1024**2,'math_compilation':False,'fresh_TUs':3,
               'estimator_or_Android_execution':False}},
-       'source_plan_future_output_matches_build_root':p['future_commands']['link_argv'][-2].startswith('/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1/'),
+       'source_plan_future_output_matches_build_root':p['future_commands']['link_argv'][-2].startswith('/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2/'),
        'joint_future_growth_cli_required':True,'root_runtime_lease':None,
        'actual_receipt_terminal_and_tool_exit_required':True,
        'qualified_owner_local_parameterization':{'CPU':3,'child_AS':'stage-specific512MiB/2GiB','child_FSIZE_bytes':128*1024**2,
@@ -52,13 +52,13 @@ def main(source,output):
           'continuous_guard':'0.5s best-effort anon+shmem+kernel +declared own/joint growth;OOM deltas0;tmp512/workspace128;not an OS reservation',
           'effective_controls_output_admission_bytes':352*1024**2,'effective_build_output_admission_bytes':416*1024**2},
        'current_tool_snapshot_is_NOT_artifact_admission':True,
-       'pending':['root release for24 controls','actual successful controls receipt/terminal/tool0',
+       'pending':['root release for26 controls','actual successful controls receipt/terminal/tool0',
           'root resource release for fresh GNU3TU build','postlink static GNU ELF inspection and actual runtime admission',
           'separate saved601 qualification adapter/plan before runtime outputs'],
     }
     if not v['source_plan_future_output_matches_build_root']:raise ValueError('exact planned build output mismatch')
     output.write_text(json.dumps(v,indent=2)+'\n')
-    print(json.dumps({'execution_plan_sha256':record(output)['sha256'],'status':v['status'],'controls':24,
+    print(json.dumps({'execution_plan_sha256':record(output)['sha256'],'status':v['status'],'controls':26,
         'tests_compiler_runtime_executed':False}))
 
 

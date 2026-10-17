@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import reuse as r
-from build_worker import deps
+from build_worker import deps,candidate_inputs
 
 
 def fixture():
@@ -114,6 +114,17 @@ class ReuseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/'authored.d';f.write_text('target: ../source.cpp /authored/two\\ words.h\n')
             self.assertEqual(deps(f,d),sorted([str((Path(d)/'../source.cpp').resolve()),'/authored/two words.h']))
+
+    def test_wrapper_only_GNU_measured_header_is_candidate(self):
+        f=fixture();extra={'bytes':12,'sha256':'3'*64,'realpath':'/authored/GNU-wrapper-only-dlfcn.h'}
+        f[2]['measured_header_closure'][extra['realpath']]=extra
+        known=candidate_inputs(f[3],f[2],{})
+        self.assertEqual(known[extra['realpath']],extra)
+        self.assertNotIn('/authored/unobserved-header.h',known)
+
+    def test_header_candidate_alias_conflict_rejects(self):
+        f=fixture();f[2]['measured_header_closure']['/authored/header.h']['sha256']='9'*64
+        with self.assertRaisesRegex(ValueError,'conflicting canonical'):candidate_inputs(f[3],f[2],{})
 
 
 if __name__=='__main__':unittest.main()

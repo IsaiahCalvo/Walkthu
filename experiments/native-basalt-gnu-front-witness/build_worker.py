@@ -38,6 +38,21 @@ def deps(path,cwd):
     return sorted({str((Path(v) if Path(v).is_absolute() else Path(cwd)/v).resolve()) for v in shlex.split(primary)})
 
 
+def candidate_inputs(full,dependency,immutable):
+    """Fresh wrappers need the old GNU wrapper headers, not just core union.
+
+    Every candidate remains byte-admitted at its actual preflight use. This map
+    never admits arbitrary newly discovered headers or a foreign platform map.
+    """
+    known={}
+    for group in [full['candidate_source_tool_platform_closure'],dependency['measured_header_closure'],immutable]:
+        for path,pin in group.items():
+            key=pin['realpath']
+            if key in known and known[key]!=pin:raise ValueError('conflicting canonical GNU candidate identity')
+            known[key]=pin
+    return known
+
+
 def build(execution,out,plan_path,expected_plan_sha):
     started=time.monotonic();p=read(execution['source_plan']);preparation=read(execution['current_preparation'])
     evidence_path=out/'build-evidence.json'
@@ -60,9 +75,9 @@ def build(execution,out,plan_path,expected_plan_sha):
     for path,pin in preparation['matched_saved_identities'].items():
         if path.startswith('/usr/bin/'):immutable[path]=pin
     immutable.update(preparation['supplementary_current_GNU_helpers_not_historically_pinned'])
-    full=read(execution['original_full_plan']);known={str(Path(k).resolve()):v for k,v in full['candidate_source_tool_platform_closure'].items()}
+    full=read(execution['original_full_plan'])
     dependency=read(execution['original_dependency']);original_index=read(execution['original_index'])
-    known.update({str(Path(k).resolve()):v for k,v in immutable.items()})
+    known=candidate_inputs(full,dependency,immutable)
     generated={};preflight={};compiled={}
     def guard():
         if identity(plan_path)['sha256']!=expected_plan_sha:raise ValueError('execution plan drift')

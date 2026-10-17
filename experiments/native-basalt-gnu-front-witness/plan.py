@@ -15,7 +15,7 @@ HERE=Path(__file__).resolve().parent
 ROOT=Path('/workspace/scratch/indoor-runtime')
 EXTERNAL=Path('/workspace/scratch/native-basalt-jni-external')
 V2=Path(reuse.ORIGIN)/'frontend-witness-v2'
-FUTURE='/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1'
+FUTURE='/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v2'
 
 
 def pin(path):
@@ -90,7 +90,7 @@ def main(output):
             'prefix_kind':'pure saved-prefix qualification, no extra estimator calls',
             'same_world_recovery_qualified':False,'native_qualified':False,'physical_accuracy':None},
         'prospective_limits':{
-            'controls':{'whole_s':60,'CPU_workers':1,'forecast_bytes':939524096,'AS_bytes':536870912,'raw_reads':False,'tests_authored':24,'tests_run':False},
+            'controls':{'whole_s':60,'CPU_workers':1,'forecast_bytes':939524096,'AS_bytes':536870912,'raw_reads':False,'tests_authored':26,'tests_run':False},
             'build':{'whole_s':900,'compile_each_s':240,'link_s':90,'workers':1,'forecast_bytes':2147483648,'AS_bytes':2147483648,'retained_output_bytes':268435456},
             'runtime':{'whole_s':300,'work_s':270,'cleanup_and_publication_reserve_s':30,'workers':1,'forecast_bytes':1073741824,'AS_bytes':2147483648,'retained_output_bytes':536870912,'file_limit_bytes':536870912},
             'analysis':{'whole_s':180,'node_heap_MiB':512,'workers':1,'forecast_bytes':1342177280,'retained_output_bytes':67108864},

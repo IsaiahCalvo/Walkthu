@@ -51,9 +51,10 @@ def worker(args,plan):
                     stdout=stream,stderr=subprocess.STDOUT,cwd=HERE)
                 r['pid']=child.pid;save();code=child.wait()
             text=log.read_text()
-            if code!=0 or '\nRan 24 tests in ' not in text or not text.rstrip().endswith('OK'):
-                raise ValueError('all24 authored metadata controls required')
-            r.update(actual_tests=24,actual_control_exit=code,log_sha256=digest(log),authored_metadata_only=True)
+            expected=plan['stages']['controls']['expected_tests']
+            if code!=0 or '\nRan '+str(expected)+' tests in ' not in text or not text.rstrip().endswith('OK'):
+                raise ValueError('all frozen authored metadata controls required')
+            r.update(actual_tests=expected,actual_control_exit=code,log_sha256=digest(log),authored_metadata_only=True)
         else:
             # Authenticated above before this project import.
             from build_worker import build
