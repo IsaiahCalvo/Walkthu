@@ -1,0 +1,472 @@
+TAP version 13
+# Subtest: original converged policy still needs four mature emissions and geometry
+ok 1 - original converged policy still needs four mature emissions and geometry
+  ---
+  duration_ms: 104.013524
+  type: 'test'
+  ...
+# Subtest: all accepted exact8 attempts qualify new branch without changing raw false flags
+ok 2 - all accepted exact8 attempts qualify new branch without changing raw false flags
+  ---
+  duration_ms: 42.024049
+  type: 'test'
+  ...
+# Subtest: independently configured15 requires16 actual attempts
+ok 3 - independently configured15 requires16 actual attempts
+  ---
+  duration_ms: 34.844987
+  type: 'test'
+  ...
+# Subtest: old lost strict result is retained but is not authority for independent new AND
+ok 4 - old lost strict result is retained but is not authority for independent new AND
+  ---
+  duration_ms: 147.95301
+  type: 'test'
+  ...
+# Subtest: strict and new candidates are not the same qualification identity
+ok 5 - strict and new candidates are not the same qualification identity
+  ---
+  duration_ms: 98.51959
+  type: 'test'
+  ...
+# Subtest: any rejected attempt is fatal and cannot auto-reenter
+ok 6 - any rejected attempt is fatal and cannot auto-reenter
+  ---
+  duration_ms: 51.745984
+  type: 'test'
+  ...
+# Subtest: partial budget is fatal and cannot auto-reenter
+ok 7 - partial budget is fatal and cannot auto-reenter
+  ---
+  duration_ms: 63.285055
+  type: 'test'
+  ...
+# Subtest: over budget is fatal and cannot auto-reenter
+ok 8 - over budget is fatal and cannot auto-reenter
+  ---
+  duration_ms: 77.034772
+  type: 'test'
+  ...
+# Subtest: explicit max damping is fatal and cannot auto-reenter
+ok 9 - explicit max damping is fatal and cannot auto-reenter
+  ---
+  duration_ms: 60.092583
+  type: 'test'
+  ...
+# Subtest: unknown nonempty reason is fatal and cannot auto-reenter
+ok 10 - unknown nonempty reason is fatal and cannot auto-reenter
+  ---
+  duration_ms: 50.759843
+  type: 'test'
+  ...
+# Subtest: invalid actual linearization is fatal and cannot auto-reenter
+ok 11 - invalid actual linearization is fatal and cannot auto-reenter
+  ---
+  duration_ms: 31.357378
+  type: 'test'
+  ...
+# Subtest: missing actual linearization is fatal and cannot auto-reenter
+ok 12 - missing actual linearization is fatal and cannot auto-reenter
+  ---
+  duration_ms: 39.587855
+  type: 'test'
+  ...
+# Subtest: nonfinite actual linearization is fatal and cannot auto-reenter
+ok 13 - nonfinite actual linearization is fatal and cannot auto-reenter
+  ---
+  duration_ms: 23.678843
+  type: 'test'
+  ...
+# Subtest: changed accepted trial count is fatal and cannot auto-reenter
+ok 14 - changed accepted trial count is fatal and cannot auto-reenter
+  ---
+  duration_ms: 44.626352
+  type: 'test'
+  ...
+# Subtest: incomplete continuity is fatal and cannot auto-reenter
+ok 15 - incomplete continuity is fatal and cannot auto-reenter
+  ---
+  duration_ms: 96.95447
+  type: 'test'
+  ...
+# Subtest: foreign registration is fatal and cannot auto-reenter
+ok 16 - foreign registration is fatal and cannot auto-reenter
+  ---
+  duration_ms: 41.130887
+  type: 'test'
+  ...
+# Subtest: foreign compiled model is fatal and cannot auto-reenter
+ok 17 - foreign compiled model is fatal and cannot auto-reenter
+  ---
+  duration_ms: 59.814852
+  type: 'test'
+  ...
+# Subtest: foreign source epoch is fatal and cannot auto-reenter
+ok 18 - foreign source epoch is fatal and cannot auto-reenter
+  ---
+  duration_ms: 43.793083
+  type: 'test'
+  ...
+# Subtest: future target is fatal and cannot auto-reenter
+ok 19 - future target is fatal and cannot auto-reenter
+  ---
+  duration_ms: 31.074604
+  type: 'test'
+  ...
+# Subtest: watermark mismatch is fatal and cannot auto-reenter
+ok 20 - watermark mismatch is fatal and cannot auto-reenter
+  ---
+  duration_ms: 43.85581
+  type: 'test'
+  ...
+# Subtest: nonfinite pose is fatal and cannot auto-reenter
+ok 21 - nonfinite pose is fatal and cannot auto-reenter
+  ---
+  duration_ms: 55.587345
+  type: 'test'
+  ...
+# Subtest: nonunit quaternion is fatal and cannot auto-reenter
+ok 22 - nonunit quaternion is fatal and cannot auto-reenter
+  ---
+  duration_ms: 66.607845
+  type: 'test'
+  ...
+# Subtest: unqualified source is fatal and cannot auto-reenter
+ok 23 - unqualified source is fatal and cannot auto-reenter
+  ---
+  duration_ms: 23.05378
+  type: 'test'
+  ...
+# Subtest: observation duplicate is fatal and cannot auto-reenter
+ok 24 - observation duplicate is fatal and cannot auto-reenter
+  ---
+  duration_ms: 21.335812
+  type: 'test'
+  ...
+# Subtest: unknown physical promotion is fatal and cannot auto-reenter
+ok 25 - unknown physical promotion is fatal and cannot auto-reenter
+  ---
+  duration_ms: 24.480546
+  type: 'test'
+  ...
+# Subtest: original visual threshold support_count remains unchanged
+ok 26 - original visual threshold support_count remains unchanged
+  ---
+  duration_ms: 6.556091
+  type: 'test'
+  ...
+# Subtest: original visual threshold persistent_ids remains unchanged
+ok 27 - original visual threshold persistent_ids remains unchanged
+  ---
+  duration_ms: 22.423843
+  type: 'test'
+  ...
+# Subtest: original visual threshold pixel_bbox_area_ratio remains unchanged
+ok 28 - original visual threshold pixel_bbox_area_ratio remains unchanged
+  ---
+  duration_ms: 41.676279
+  type: 'test'
+  ...
+# Subtest: only7 persistent older identities cannot qualify either AND
+ok 29 - only7 persistent older identities cannot qualify either AND
+  ---
+  duration_ms: 6.675207
+  type: 'test'
+  ...
+# Subtest: missing geometry remains unknown and cannot authorize a conditional provider pose
+ok 30 - missing geometry remains unknown and cannot authorize a conditional provider pose
+  ---
+  duration_ms: 9.457269
+  type: 'test'
+  ...
+# Subtest: normal removed extra association retains current surviving-host policy
+ok 31 - normal removed extra association retains current surviving-host policy
+  ---
+  duration_ms: 29.612433
+  type: 'test'
+  ...
+# Subtest: replay and gap retire the initial owner
+ok 32 - replay and gap retire the initial owner
+  ---
+  duration_ms: 38.235519
+  type: 'test'
+  ...
+# Subtest: closed owner cannot be revived
+ok 33 - closed owner cannot be revived
+  ---
+  duration_ms: 34.945684
+  type: 'test'
+  ...
+# Subtest: changing live owner withdraws before inspecting foreign packet getters
+ok 34 - changing live owner withdraws before inspecting foreign packet getters
+  ---
+  duration_ms: 1.510606
+  type: 'test'
+  ...
+# Subtest: unknown actual create does not invent source authority
+ok 35 - unknown actual create does not invent source authority
+  ---
+  duration_ms: 0.37268
+  type: 'test'
+  ...
+# Subtest: disabled leaf does not inspect untrusted source getter
+ok 36 - disabled leaf does not inspect untrusted source getter
+  ---
+  duration_ms: 0.209273
+  type: 'test'
+  ...
+# Subtest: wrong actual software moduleSha256 is refused
+ok 37 - wrong actual software moduleSha256 is refused
+  ---
+  duration_ms: 0.705066
+  type: 'test'
+  ...
+# Subtest: wrong actual software hostSha256 is refused
+ok 38 - wrong actual software hostSha256 is refused
+  ---
+  duration_ms: 0.288624
+  type: 'test'
+  ...
+# Subtest: wrong actual software qualificationReceiptSha256 is refused
+ok 39 - wrong actual software qualificationReceiptSha256 is refused
+  ---
+  duration_ms: 0.263089
+  type: 'test'
+  ...
+# Subtest: config bytes cannot be inferred from reported attempt count
+ok 40 - config bytes cannot be inferred from reported attempt count
+  ---
+  duration_ms: 3.197247
+  type: 'test'
+  ...
+# Subtest: post-create config mutation cannot borrow prior loader hash
+ok 41 - post-create config mutation cannot borrow prior loader hash
+  ---
+  duration_ms: 0.852929
+  type: 'test'
+  ...
+# Subtest: stale registration cannot stand in for newly owned create
+ok 42 - stale registration cannot stand in for newly owned create
+  ---
+  duration_ms: 0.825313
+  type: 'test'
+  ...
+# Subtest: three emissions cannot replace four mature sets and three transitions
+ok 43 - three emissions cannot replace four mature sets and three transitions
+  ---
+  duration_ms: 17.259642
+  type: 'test'
+  ...
+# Subtest: real warmup metadata never masquerades as an accepted-budget solve
+ok 44 - real warmup metadata never masquerades as an accepted-budget solve
+  ---
+  duration_ms: 23.950344
+  type: 'test'
+  ...
+# Subtest: maximum damping is sticky even before first conditional pose
+ok 45 - maximum damping is sticky even before first conditional pose
+  ---
+  duration_ms: 6.615766
+  type: 'test'
+  ...
+# Subtest: coherent camera gap over250ms retains original fatal source clock gate
+ok 46 - coherent camera gap over250ms retains original fatal source clock gate
+  ---
+  duration_ms: 47.007439
+  type: 'test'
+  ...
+# Subtest: actual consumed IMU gap over20ms remains fatal
+ok 47 - actual consumed IMU gap over20ms remains fatal
+  ---
+  duration_ms: 58.70776
+  type: 'test'
+  ...
+# Subtest: changed older host association inside target is not a tolerated removal
+ok 48 - changed older host association inside target is not a tolerated removal
+  ---
+  duration_ms: 31.583291
+  type: 'test'
+  ...
+# Subtest: authored freshprefix equals full causal sequence including raw strict verdict
+ok 49 - authored freshprefix equals full causal sequence including raw strict verdict
+  ---
+  duration_ms: 98.66745
+  type: 'test'
+  ...
+# Subtest: actual seal omits world_generation and matches both emitted engine generations
+ok 50 - actual seal omits world_generation and matches both emitted engine generations
+  ---
+  duration_ms: 56.846387
+  type: 'test'
+  ...
+# Subtest: contradictory supplied emission world generation fails closed
+ok 51 - contradictory supplied emission world generation fails closed
+  ---
+  duration_ms: 28.610118
+  type: 'test'
+  ...
+# Subtest: registration world generation cannot differ from its source-owned engine
+ok 52 - registration world generation cannot differ from its source-owned engine
+  ---
+  duration_ms: 0.692829
+  type: 'test'
+  ...
+# Subtest: actual model-produced null-prototype candidate keeps every original provider value
+ok 53 - actual model-produced null-prototype candidate keeps every original provider value
+  ---
+  duration_ms: 26.103154
+  type: 'test'
+  ...
+# Subtest: exact candidate DTO comparison rejects a missing field
+ok 54 - exact candidate DTO comparison rejects a missing field
+  ---
+  duration_ms: 60.383538
+  type: 'test'
+  ...
+# Subtest: exact candidate DTO comparison rejects a changed nested evidence value
+ok 55 - exact candidate DTO comparison rejects a changed nested evidence value
+  ---
+  duration_ms: 37.232454
+  type: 'test'
+  ...
+# Subtest: wellformed rejected startup budget waits and leaves packet intact
+not ok 56 - wellformed rejected startup budget waits and leaves packet intact
+  ---
+  duration_ms: 16.930891
+  type: 'test'
+  location: '/tmp/walkthu-accepted-budget-v2-controls/a2b82d817dbb4e49be0fe8d0b828032e/controls.cjs:1765:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'warming-model-support-lineage'
+    - 'optimizer-ineligible-current-source'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'optimizer-ineligible-current-source'
+  actual: 'warming-model-support-lineage'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/walkthu-accepted-budget-v2-controls/a2b82d817dbb4e49be0fe8d0b828032e/controls.cjs:1769:25)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: solver-ineligible startup resets lineage and needs four later eligible emissions
+ok 57 - solver-ineligible startup resets lineage and needs four later eligible emissions
+  ---
+  duration_ms: 54.70053
+  type: 'test'
+  ...
+# Subtest: repeated solver-ineligible startup never seeds a candidate
+ok 58 - repeated solver-ineligible startup never seeds a candidate
+  ---
+  duration_ms: 65.422892
+  type: 'test'
+  ...
+# Subtest: wellformed ineligible after first candidate is permanently lost
+ok 59 - wellformed ineligible after first candidate is permanently lost
+  ---
+  duration_ms: 22.99551
+  type: 'test'
+  ...
+# Subtest: zero accepted but fully accounted startup budget is ineligible not qualified
+ok 60 - zero accepted but fully accounted startup budget is ineligible not qualified
+  ---
+  duration_ms: 12.091602
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask rejected accounting mismatch
+ok 61 - startup withholding cannot mask rejected accounting mismatch
+  ---
+  duration_ms: 9.154919
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask restore mismatch
+ok 62 - startup withholding cannot mask restore mismatch
+  ---
+  duration_ms: 5.306644
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask invalid linearization
+ok 63 - startup withholding cannot mask invalid linearization
+  ---
+  duration_ms: 5.313341
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask nonfinite linearization
+ok 64 - startup withholding cannot mask nonfinite linearization
+  ---
+  duration_ms: 2.292618
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask unconverged termination
+ok 65 - startup withholding cannot mask unconverged termination
+  ---
+  duration_ms: 4.872693
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask source reason
+ok 66 - startup withholding cannot mask source reason
+  ---
+  duration_ms: 5.38709
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask partial configured budget
+ok 67 - startup withholding cannot mask partial configured budget
+  ---
+  duration_ms: 6.468407
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask nonfinite position
+ok 68 - startup withholding cannot mask nonfinite position
+  ---
+  duration_ms: 2.007327
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask foreign owner generation
+ok 69 - startup withholding cannot mask foreign owner generation
+  ---
+  duration_ms: 15.396324
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask incomplete continuity
+ok 70 - startup withholding cannot mask incomplete continuity
+  ---
+  duration_ms: 6.307181
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask wrong consumed mirror
+ok 71 - startup withholding cannot mask wrong consumed mirror
+  ---
+  duration_ms: 3.507719
+  type: 'test'
+  ...
+# Subtest: startup withholding cannot mask boolean accounting
+ok 72 - startup withholding cannot mask boolean accounting
+  ---
+  duration_ms: 5.105236
+  type: 'test'
+  ...
+# Subtest: warmup cannot conceal nonzero trial accounting
+ok 73 - warmup cannot conceal nonzero trial accounting
+  ---
+  duration_ms: 7.038879
+  type: 'test'
+  ...
+# Subtest: zero-reject missing linearization is fatal even before visual support
+ok 74 - zero-reject missing linearization is fatal even before visual support
+  ---
+  duration_ms: 5.135123
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 73
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2350.602489

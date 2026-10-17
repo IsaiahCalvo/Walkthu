@@ -1,0 +1,24 @@
+{
+  "protocol": "walkthu-accepted-budget-v2-controls-terminal/v1",
+  "status": "failed",
+  "receipt_path": "/tmp/walkthu-accepted-budget-v2-controls/a2b82d817dbb4e49be0fe8d0b828032e/receipt.json",
+  "receipt_sha256": "6f5697439031f51eb2909327aa09ad24ac579cf2590dc13114656bc3206df66d",
+  "after_receipt_publication": {
+    "sample": {
+      "at_s": 8.075705526018282,
+      "conservative_bytes": 10667651072,
+      "memory_current_bytes": 13556867072,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 777351168,
+      "overlay_free_bytes": 214614016,
+      "owned_rss_sum_bytes": 0
+    },
+    "owned": [],
+    "post_elapsed_s": 1.033832993998658,
+    "whole_elapsed_s": 8.30937101499876
+  },
+  "terminal_file_required": true,
+  "exit0_required": true,
+  "stdout_matching_terminal_hash_required": true
+}

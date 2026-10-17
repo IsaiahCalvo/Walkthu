@@ -1,0 +1,38 @@
+{
+  "status": "failed-73-pass-1-reason-regression",
+  "actualToolExitCode": 1,
+  "checkedPostterminalSeconds": 8.50367773202015,
+  "sourceHeld": true,
+  "finalOwned": [],
+  "savedRowsRead": false,
+  "GTRead": false,
+  "WASMOrEstimator": false,
+  "failure": "waiting geometry reason masked explicit optimizer-ineligible-current-source",
+  "assertionsUnchanged": true,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 97,
+      "sha256": "42d590038636fd954780216720e9c850eff06ed419950a281fa37ae7dd9aa369"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 14934,
+      "sha256": "52470f7fbae7662b96b57653224efcd725b4dd065eacb650cec94afdf70fc9ce"
+    },
+    "receipt.json": {
+      "bytes": 7903,
+      "sha256": "6f5697439031f51eb2909327aa09ad24ac579cf2590dc13114656bc3206df66d"
+    },
+    "executed-plan.json": {
+      "bytes": 11478,
+      "sha256": "5ac2081a399bd3e82237088c97e6fd9a94eb1d55051444f0ff36c49e3ea92842"
+    },
+    "terminal.json": {
+      "bytes": 814,
+      "sha256": "b498faafce143ecf1678615fba0731e3941860a3b278a95dae9736c8c67a5022"
+    }
+  }
+}
