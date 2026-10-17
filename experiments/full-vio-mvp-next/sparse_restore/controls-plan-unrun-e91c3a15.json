@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-sparse-SDK-authored-controls-plan/v2",
+  "actual_execution_authorization": "Parent authorized authored tiny fixtures only; no SDK body or network acquisition.",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore",
+    "-p",
+    "test_sparse.py",
+    "-v"
+  ],
+  "pins": {
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/sparse_sdk.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/sparse_sdk.py",
+      "bytes": 7732,
+      "sha256": "964c3794f1f2d0cee14c7da8563fafd46fc3a49f732c5c978219256f5a63c79d"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/stream_zip32.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/stream_zip32.py",
+      "bytes": 8439,
+      "sha256": "3ab562d7359e0b2ec8bc0b11281f660edc1826f4e604e8809e68a5d6b9a6963b"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/test_sparse.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/test_sparse.py",
+      "bytes": 11704,
+      "sha256": "27ef8a53bcfbb30f33c4bacae3cf367b38606d6e68fdeafb88318bf7c2e591e4"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/prepare_official.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/prepare_official.py",
+      "bytes": 3312,
+      "sha256": "17926460094707501b959cae2be5c0be18ea3f95c1f12087fd20a3c1c06b4970"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/restore_official.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/restore_official.py",
+      "bytes": 5749,
+      "sha256": "2b837a67cf76d423ce9bdc9d351c18eaabf55aa0cb12f6cbb67f72d77ec9488c"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/official-plan.json": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/official-plan.json",
+      "bytes": 137421,
+      "sha256": "af29030f59596fa3348d3995c26c3f153000e9981eab0d85f5371f72597e9905"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/freeze_controls.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/freeze_controls.py",
+      "bytes": 1615,
+      "sha256": "f062e5d5ca110ee842c4bd9d23f16682f572cd36de80f81b0aa560d614a54c41"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/run_controls.py": {
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/run_controls.py",
+      "bytes": 3959,
+      "sha256": "c1e288e206af60e15da45e03a3653a76c637455e9e525ea58efe02b42346f917"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  },
+  "controls": 31,
+  "limits": {
+    "whole_seconds": 45,
+    "work_seconds": 40,
+    "cpu": [
+      0
+    ],
+    "own_bytes": 67108864,
+    "other_bytes": 4831838208,
+    "inside_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360,
+    "all_new_artifact_bytes": 8388608
+  },
+  "scope": "Only authored in-memory tiny ZIPs and fresh own fixture files; no SDK/AVD/image body, JVM/compiler, network, delete or Android."
+}

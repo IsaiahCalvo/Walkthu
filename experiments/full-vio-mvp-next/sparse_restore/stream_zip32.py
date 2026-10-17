@@ -20,6 +20,7 @@ class Reader:
             out=self.pending[:n];self.pending=self.pending[n:]
         else:
             out=self.source.read(n)
+            self.guard()
             if type(out)is not bytes or len(out)>n:raise ValueError('binary-bounded-stream-required')
             self.received+=len(out)
             if self.received>self.size:raise ValueError('compressed-byte-cap')

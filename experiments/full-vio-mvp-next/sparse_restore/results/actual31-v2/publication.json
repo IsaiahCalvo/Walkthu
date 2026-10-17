@@ -1,0 +1,40 @@
+{
+  "schema": "walkthu-sparse-SDK-source-authored-safe-publication/v2",
+  "status": "pass-authored-only",
+  "controls": 31,
+  "actual_tool_exit_code": 0,
+  "complete_Bash_seconds": 0.881,
+  "files": {
+    "controls-plan.json": {
+      "bytes": 3781,
+      "sha256": "57d18675298fb24e504922fea2f796525b29b61f48de27571072f90e03f7b70c"
+    },
+    "metadata-v2-previous-failure.json": {
+      "bytes": 721,
+      "sha256": "794b80870295bac5d87fc7a84c67ef589d92dd3a48355b4fcd669c3f0c0b1468"
+    },
+    "official-plan.json": {
+      "bytes": 137421,
+      "sha256": "af29030f59596fa3348d3995c26c3f153000e9981eab0d85f5371f72597e9905"
+    },
+    "proof.json": {
+      "bytes": 1496,
+      "sha256": "f3239107f131ab4f957226826bbb417836ad3d47df2fe89819c5fdc8f9f59136"
+    },
+    "stderr.txt": {
+      "bytes": 3920,
+      "sha256": "07330ec385c26c1de9740079e4b0267a0f12bc8f200234a85acef08da608efeb"
+    },
+    "stdout.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tool-observation.json": {
+      "bytes": 291,
+      "sha256": "65f8683bdad914cf07441c28bde479b361f9e5536c3db253c0768044f7c2666d"
+    }
+  },
+  "SDK_AVD_image_or_network_body_execution": false,
+  "native_qualified": false,
+  "later_actual_restore_requires_fresh_joint_root_admission": true
+}

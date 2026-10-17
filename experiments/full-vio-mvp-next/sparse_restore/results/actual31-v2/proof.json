@@ -1,0 +1,52 @@
+{
+  "schema": "walkthu-sparse-SDK-authored-controls-actual/v2",
+  "status": "pass",
+  "plan_sha256": "57d18675298fb24e504922fea2f796525b29b61f48de27571072f90e03f7b70c",
+  "pin_count": 9,
+  "control_count": 31,
+  "source_pre_post_held": true,
+  "child_exit": 0,
+  "child_epoch": {
+    "pid": 40146,
+    "start_ticks": "661513",
+    "process_group": 40146
+  },
+  "owned_group_absent": true,
+  "timeout": false,
+  "supervisor_seconds": 0.7596475119999013,
+  "summed_supervisor_child_RSS_highwater_upper_bytes": 59539456,
+  "source_and_fixture_logical_bytes": 708152,
+  "fixture_allocated_bytes": 221184,
+  "baseline_anon_shmem_kernel_bytes": 11488104448,
+  "post_anon_shmem_kernel_bytes": 11491360768,
+  "OOM_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "OOM_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "limits": {
+    "whole_seconds": 45,
+    "work_seconds": 40,
+    "cpu": [
+      0
+    ],
+    "own_bytes": 67108864,
+    "other_bytes": 3288334336,
+    "inside_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360,
+    "all_new_artifact_bytes": 8388608
+  },
+  "no_SDK_AVD_image_or_network_input": true,
+  "native_qualified": false,
+  "evidence_limits": [
+    "Authored ZIP32 cases do not qualify actual official archive compatibility/allocation savings.",
+    "RSS sum is not continuous global/process coverage.",
+    "Full Bash interval is independently observed.",
+    "No full OS/stdlib/zlib-DSO attestation."
+  ]
+}

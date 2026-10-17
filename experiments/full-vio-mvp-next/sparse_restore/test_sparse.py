@@ -5,7 +5,7 @@ from sparse_sdk import Restore,eligible,verify_tree,relative
 from stream_zip32 import extract
 
 HERE=Path(__file__).resolve().parent
-OUT=Path('/tmp/walkthu-sdk-sparse-authored-v1')
+OUT=Path('/tmp/walkthu-sdk-sparse-authored-v2')
 
 class Forward(io.BytesIO):
     def seek(self,*a):raise AssertionError('archive-stream-must-never-seek')
@@ -127,6 +127,26 @@ class Controls(unittest.TestCase):
         extract(Forward(second),r,'two',{'members':{'b':'b'},'directories':[]});r.finalize();self.assertTrue(eligible(r.root,e,r.packages))
     def test_official_metadata_keeps_all434_modes_hashes_sizes(self):
         p=json.loads((HERE/'official-plan.json').read_bytes());self.assertEqual(len(p['expected']),434);self.assertEqual(sum(v['bytes']for v in p['expected'].values()),2703224655);self.assertEqual(sorted(x['expected_files']for x in p['packages'].values()),[12,24,398]);self.assertFalse(p['actual_execution_authorized'])
+    def test_joint_budget_charges_warm_source_and_inside_floor(self):
+        from restore_official import joint_forecast
+        guest=4820930560;warm=1024**3;cap=1024**3;own=64*1024**2;floor=1024**3
+        base=15*1024**3-guest-warm-cap-own-floor
+        with self.assertRaises(RuntimeError):joint_forecast(base,0,cap,guest,warm,0)
+        self.assertEqual(joint_forecast(base-1,0,cap,guest,warm,0),15*1024**3-1)
+        self.assertEqual(joint_forecast(base-1+4096,4096,cap,guest,warm,0),15*1024**3-1)
+        for invalid in(None,0,True):
+            with self.assertRaises(ValueError):joint_forecast(0,0,cap,guest,invalid,0)
+    def test_CLI_metadata_default_never_opens_network_or_root(self):
+        import restore_official
+        old=sys.argv;sys.argv=['restore','--plan','/nonexistent','--plan-sha256','0','--root-grant','/nonexistent','--root-grant-sha256','0']
+        try:
+            with self.assertRaisesRegex(RuntimeError,'metadata-only'):restore_official.main()
+        finally:sys.argv=old
+    def test_exact_runtime_source_pin_refuses_changed_hash(self):
+        import restore_official
+        p=json.loads((HERE/'official-plan.json').read_bytes());restore_official.check_runtime_sources(p)
+        p['runtime_source_pins'][0]['sha256']='0'*64
+        with self.assertRaises(ValueError):restore_official.check_runtime_sources(p)
     def test_unknown_guard_failure_preserves_failed_state(self):
         f=[('a',b'data',0o644)];raw=fixture(f);r,s,e,p=setup(raw,f);r.guard=lambda:(_ for _ in()).throw(RuntimeError('authored-resource-unknown'))
         with self.assertRaises(RuntimeError):extract(Forward(raw),r,'authored',s)

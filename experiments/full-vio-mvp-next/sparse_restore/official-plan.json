@@ -2176,6 +2176,7 @@
     }
   },
   "full_archive_retention_required": false,
+  "full_stdlib_DSO_attestation": false,
   "known_previous_source_inventory_version_gate_failed": true,
   "license": [
     {
@@ -2738,22 +2739,52 @@
     "strict_shared_bytes": 16106127360,
     "workspace_floor_bytes": 134217728
   },
-  "schema": "walkthu-exact-official-sparse-SDK-restore-plan/v1",
+  "runtime_source_pins": [
+    {
+      "bytes": 7732,
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/sparse_sdk.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/sparse_sdk.py",
+      "sha256": "964c3794f1f2d0cee14c7da8563fafd46fc3a49f732c5c978219256f5a63c79d"
+    },
+    {
+      "bytes": 8439,
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/stream_zip32.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/stream_zip32.py",
+      "sha256": "3ab562d7359e0b2ec8bc0b11281f660edc1826f4e604e8809e68a5d6b9a6963b"
+    },
+    {
+      "bytes": 5749,
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/restore_official.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/sparse_restore/restore_official.py",
+      "sha256": "2b837a67cf76d423ce9bdc9d351c18eaabf55aa0cb12f6cbb67f72d77ec9488c"
+    },
+    {
+      "bytes": 30894944,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "schema": "walkthu-exact-official-sparse-SDK-restore-plan/v2",
   "source_metadata_pins": [
     {
       "bytes": 10938,
       "path": "/workspace/scratch/android-cloud-runtime/receipt.json",
+      "realpath": "/workspace/scratch/android-cloud-runtime/receipt.json",
       "sha256": "14e7c990d5a129a411bfef6d132b044419ef55d226f4dd604f055129b4ab2764"
     },
     {
       "bytes": 108361,
       "path": "/workspace/scratch/android-cloud-runtime/extraction-checks/receipt.json",
+      "realpath": "/workspace/scratch/android-cloud-runtime/extraction-checks/receipt.json",
       "sha256": "636712bf67ec34f4007060246ec76402abb7b1b6a1ec4275ee2d252bb227a143"
     },
     {
       "bytes": 11758,
       "path": "/workspace/scratch/indoor-runtime/docs/research/android-cloud-runtime-options.json",
+      "realpath": "/workspace/scratch/indoor-runtime/docs/research/android-cloud-runtime-options.json",
       "sha256": "67035750eb7cb708e2ae929087ce49dbdce9a2d01647995f574f1255ea051334"
     }
-  ]
+  ],
+  "zlib_module_origin": "built-in"
 }
