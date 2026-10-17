@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Authored pure guard controls; UNRUN until separately admitted. No SDK bodies."""
-import hashlib,importlib.util,io,unittest
+import ast,difflib,hashlib,importlib.util,io,unittest
 from pathlib import Path
 from stages import ForensicStages,MIB
 HERE=Path(__file__).resolve().parent
@@ -59,4 +59,17 @@ class Controls(unittest.TestCase):
         phases,clock=instance();phases.begin_postguard();phases.finish_postguard();phases.begin_copy()
         with self.assertRaises(RuntimeError):phases.finish_copy(1)
         self.assertEqual(phases.facts['copy_exit'],1);self.assertNotEqual(phases.facts['status'],'copy-complete')
+    def test_actual_frozen_source_reversible_delta_and_anchors(self):
+        source=Path('/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/run.py')
+        original=source.read_bytes()
+        self.assertEqual(hashlib.sha256(original).hexdigest(),'4eda105a21c6799b11f90bdbebd68198de16807a60db4ea705536a9ba9bdc90c')
+        spec=importlib.util.spec_from_file_location('prospective_forensic_prepare',HERE/'prepare_ram_v2.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        old=original.decode();new=module.amend(old);ast.parse(new)
+        delta=list(difflib.ndiff(old.splitlines(True),new.splitlines(True)))
+        self.assertEqual(''.join(difflib.restore(delta,1)),old)
+        self.assertEqual(''.join(difflib.restore(delta,2)),new)
+        self.assertNotIn('remaining = 30 - (time.monotonic() - before)',new)
+        self.assertIn('quarantine.wait(timeout=stages.remaining_copy())',new)
+        with self.assertRaises(ValueError):module.amend(old+'\nfrom ram_watch import RamWatch\n')
 if __name__=='__main__':unittest.main()
