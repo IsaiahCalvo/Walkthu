@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-capacity-publication/v1",
+  "files": {
+    "tool.json": "07a6a056505183ed64019eb335bdcc47b97b399b83343a954e9ab394beb6f464",
+    "receipt.json": "cdc619f08a0db2211de0c71acf03cd360025d56c0e16d627252a04de38c8f8c5"
+  },
+  "actual_source_ref_retained": "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77",
+  "workspace_available_observed": 1281245184,
+  "tmp_available_observed": 546152448,
+  "concurrent_allocation_attribution_limited": true
+}

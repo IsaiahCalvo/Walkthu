@@ -59,6 +59,7 @@ async function main(){
  fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2)+'\n',{flag:'wx'});
  const seal={schema:'walkthu-GNU-v2-601-qualification-completion-seal/v1',status:'all601-raw-witness-policy-and-retirement-verified',frames:601,
   analysisPlanSha256:wanted,protocolSha256:p.protocolLog.sha256,summarySha256:sha(fs.readFileSync(path.join(out,'summary.json'))),
+  nativeFullRetirementVerified:true,protocolFooterVerified:true,protocolEOFVerified:true,all601RawProofsVerified:true,sourceAndInputPostguardsVerified:true,
   decisionsSha256:summary.decisionSha256,rawVerifiedSha256,rawVerifiedRows:rawCount,rawVerifiedBytes:rawBytes,rawVerifiedCanonicalFiveKeyRows:true,GTRead:false,estimatorExecution:false,nativeQualified:false,physicalAccuracy:null,
   ownedWrapperAndActualToolExitStillRequired:true};
  fs.writeFileSync(path.join(out,'completion-seal.json'),JSON.stringify(seal,null,2)+'\n',{flag:'wx'});

@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-capacity-actual-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "actual_session_id": 86689,
+  "initial_chunk": "91d0c6",
+  "terminal_chunk": "71fd8d",
+  "actual_bash_whole_s": 18.22,
+  "inner_observed_wall_s": 17.52666991701699,
+  "receipt_sha256": "cdc619f08a0db2211de0c71acf03cd360025d56c0e16d627252a04de38c8f8c5",
+  "approval_pushed_commit": "6ac9c0eb",
+  "actual_one_normal_source_retirement": true,
+  "no_raw_cache_SDK_AVD_artifact_deletion": true
+}

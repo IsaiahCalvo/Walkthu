@@ -1,0 +1,167 @@
+{
+  "schema": "walkthu-guest-source-capacity-actual/v1",
+  "status": "passed",
+  "approval_sha256": "7adeefd64539ba2d9c1a48c9b98f8c480bd7539ad21efe152c3d5b164a366a93",
+  "published_commit": "6ac9c0eb",
+  "no_force_prune_branch_raw_cache_or_artifact_deletion": true,
+  "entries": [
+    {
+      "path": "/workspace/scratch/indoor-android-cloud-selftest",
+      "head": "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-android-cloud-selftest"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    }
+  ],
+  "known_unreadable_infrastructure": [
+    221,
+    274
+  ],
+  "global_process_absence_claimed": false,
+  "spaces_before": {
+    "/workspace": 1098768384,
+    "/tmp": 546152448
+  },
+  "elapsed_s_before_receipt": 17.2825241870014,
+  "protected_root_unique_files": 151,
+  "processes_before": {
+    "checked_non_zombie": 15,
+    "matches": [],
+    "unreadable_infrastructure_unknown": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "protected_root_post_held": true,
+  "aliases_before_after": 88,
+  "processes_after": {
+    "checked_non_zombie": 15,
+    "matches": [],
+    "unreadable_infrastructure_unknown": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "root_source_directories_absent": true,
+  "final_owned": [],
+  "final_groups": [
+    {
+      "pgid": 447957,
+      "state": "absent"
+    },
+    {
+      "pgid": 447958,
+      "state": "absent"
+    },
+    {
+      "pgid": 447959,
+      "state": "absent"
+    },
+    {
+      "pgid": 447996,
+      "state": "absent"
+    },
+    {
+      "pgid": 447997,
+      "state": "absent"
+    },
+    {
+      "pgid": 447998,
+      "state": "absent"
+    },
+    {
+      "pgid": 447999,
+      "state": "absent"
+    },
+    {
+      "pgid": 448000,
+      "state": "absent"
+    },
+    {
+      "pgid": 448011,
+      "state": "absent"
+    },
+    {
+      "pgid": 448016,
+      "state": "absent"
+    },
+    {
+      "pgid": 448017,
+      "state": "absent"
+    },
+    {
+      "pgid": 448018,
+      "state": "absent"
+    },
+    {
+      "pgid": 448019,
+      "state": "absent"
+    },
+    {
+      "pgid": 448020,
+      "state": "absent"
+    },
+    {
+      "pgid": 448031,
+      "state": "absent"
+    },
+    {
+      "pgid": 448043,
+      "state": "absent"
+    },
+    {
+      "pgid": 448044,
+      "state": "absent"
+    }
+  ],
+  "spaces_after": {
+    "/workspace": 1281245184,
+    "/tmp": 546152448
+  },
+  "wall_before_publication_s": 17.282521954010008
+}

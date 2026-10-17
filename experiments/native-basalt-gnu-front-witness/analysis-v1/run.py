@@ -32,7 +32,15 @@ def worker(a,p):
    if job['name']=='analysis':r['saved_file_analysis_execution']='invocation-pending-outcome-unknown'
    save()
    with(out/(job['name']+'.txt')).open('xb')as log:
-    child=subprocess.Popen(job['argv'],cwd=p['cwd'],stdout=log,stderr=subprocess.STDOUT);row['pid']=child.pid;save();code=child.wait(timeout=job['cap_s'])
+    launched=time.monotonic();row.update(launch_monotonic_s=launched,wait_returned=False);save()
+    child=subprocess.Popen(job['argv'],cwd=p['cwd'],stdout=log,stderr=subprocess.STDOUT);row['pid']=child.pid;save()
+    try:
+     code=child.wait(timeout=job['cap_s']);row['wait_returned']=True
+    finally:
+     observed=time.monotonic();row.update(completion_observed_monotonic_s=observed,observed_wall_s=observed-launched,completion_within_phase=(row['wait_returned']and 0<=observed-launched<job['cap_s']))
+     if child.poll()is not None:row['exit_code']=child.returncode
+     save()
+    if not 0<=observed-launched<job['cap_s']:raise ValueError('analysis-command-completion-observed-at-or-after-deadline')
    row['exit_code']=code
    if code:raise ValueError('actual-controls-command-failed:'+job['name'])
    if job['name']=='bundle':
