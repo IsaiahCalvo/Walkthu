@@ -4,14 +4,14 @@
   "plan": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/plan.json",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/plan.json",
-    "bytes": 111402,
-    "sha256": "c6b99b98b34699d6d1b5435860557aa2667395a7e14c7b89a8bddfd07225aa71"
+    "bytes": 113254,
+    "sha256": "1f7c1f40693da84d79edd2737b79ad1d757eb56875c465fd62defc3fa2faf7ba"
   },
   "protocol": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
-    "bytes": 4658,
-    "sha256": "357c33400332b46e6ccc8a85f3fa0d4bc80e2feb79ba1acb8f7440faa7bcd90b"
+    "bytes": 6323,
+    "sha256": "e2293eae18dffa6fb1bc500fd89c4b2da576b907acb7b7fb3b47e51ce71146a9"
   },
   "sourceSnapshotMap": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot-map.json",
@@ -20,17 +20,21 @@
     "sha256": "be1928ea0b350976daa4d2936ee7c7e2cdba8d695dface460e216a6bc8f82072"
   },
   "copiedPolicySourceFiles": 23,
-  "frozenSourceMetadataToolPins": 277,
+  "frozenSourceMetadataToolPins": 280,
   "opaqueRawPinsFromExistingSealOnly": 7,
   "independentCreationWitnesses": 5,
   "sourcePolicyCommit": "edea00b1",
   "policyModelThresholdsAndPacketsUnchanged": true,
   "currentStrict166AndAllFixedZerosPreservedAsMandatoryAssertions": true,
   "stages": {
-    "controls16": "NOT EXECUTED-root-fullgate-hold",
     "ES2017AndNodeTypes": "NOT EXECUTED-root-fullgate-hold",
     "analysisSourceBundle": "NOT EXECUTED-root-fullgate-hold",
-    "newV2Numeric906Post": "NOT EXECUTED-root-review-and-resource-lease-required"
+    "newV2Numeric906Post": "NOT EXECUTED-root-review-and-resource-lease-required",
+    "controls24": {
+      "NodeGroups": 16,
+      "PythonOwnershipGroups": 8,
+      "status": "NOT EXECUTED-root-fullgate-and-resource-lease-hold"
+    }
   },
   "sourcePreparationOnly": {
     "codeSnapshotsCopiedAndCommitCompared": true,
@@ -81,5 +85,30 @@
     "minorReserveMinimumBytes": 536870912,
     "notQuotaOrReservation": true
   },
-  "noAppScopeEdits": true
+  "noAppScopeEdits": true,
+  "preExecutionSourceAuditAmendment": {
+    "originalCommit": "9285e54ddf5c2b7bbcc6a0e7d13b6102e4afc317",
+    "originalPlanSha256": "c6b99b98b34699d6d1b5435860557aa2667395a7e14c7b89a8bddfd07225aa71",
+    "originalSourceStageExecuted": false,
+    "findings": [
+      "optional task-children unsupported could silently undercount RSS",
+      "cleanup(None) returns unknown group_absent and would fail all successful stages"
+    ],
+    "fixes": [
+      "independent full proc-stat PPID/start-identity closure; unsupported reported, incomplete/unknown fails",
+      "retained ledger of every launched PG; fresh phase/final killpg(0) absence proofs, no invented unknown pass",
+      "eight source-authored Python controls for exact cases",
+      "pinned independent GNU timeout encloses verification/publication, with terminal outer duration capture"
+    ],
+    "newSourceAndOwnershipControlsExecuted": false
+  },
+  "independentOuterTimeout": {
+    "tool": "/usr/bin/timeout",
+    "signal": "TERM",
+    "killAfterSeconds": 5,
+    "controlsTermSeconds": 115,
+    "prepareTermSeconds": 55,
+    "analyzeTermSeconds": 175,
+    "allPublicationAndVerificationInsideTimeout": true
+  }
 }

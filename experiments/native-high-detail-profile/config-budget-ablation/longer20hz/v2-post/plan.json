@@ -275,7 +275,20 @@
   "oracleFixesNotPhysicalUsability": true,
   "sourceClockMapping": null,
   "analysisBundleName": "analysis.cjs",
-  "expectedControls": 16,
+  "expectedControls": {
+    "Node": 16,
+    "PythonOwnership": 8,
+    "total": 24
+  },
+  "independentOuterTimeout": {
+    "tool": "/usr/bin/timeout",
+    "signal": "TERM",
+    "killAfterSeconds": 5,
+    "controlsTermSeconds": 115,
+    "prepareTermSeconds": 55,
+    "analyzeTermSeconds": 175,
+    "allPublicationAndVerificationInsideTimeout": true
+  },
   "nodeTypeRoots": "/workspace/scratch/indoor-runtime/node_modules/@types",
   "tools": {
     "node": {
@@ -301,14 +314,20 @@
       "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
       "bytes": 267,
       "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+    },
+    "outerTimeout": {
+      "path": "/usr/bin/timeout",
+      "realpath": "/usr/bin/timeout",
+      "bytes": 47984,
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
     }
   },
   "pins": [
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
-      "bytes": 4658,
-      "sha256": "357c33400332b46e6ccc8a85f3fa0d4bc80e2feb79ba1acb8f7440faa7bcd90b"
+      "bytes": 6323,
+      "sha256": "e2293eae18dffa6fb1bc500fd89c4b2da576b907acb7b7fb3b47e51ce71146a9"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/admit.py",
@@ -337,8 +356,20 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/freeze.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/freeze.py",
-      "bytes": 6923,
-      "sha256": "aa5cbd92857183d91c4eed018f07546516d7110d31fbd6ccad58452b70c572f7"
+      "bytes": 7487,
+      "sha256": "c9299ed75a1e4841cf99907dbea0dcda947bbc0b930795e527ef9465acc6380b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/process_scope.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/process_scope.py",
+      "bytes": 3087,
+      "sha256": "9cb6807a18a97afb21e6d77782f6097c8370e6a41d8d05a1d9a8c5edfde3fa1e"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/process_scope_test.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/process_scope_test.py",
+      "bytes": 2620,
+      "sha256": "ed71ea8bb5c533d2fb10a77bc59b4641dce5b0bd75759e50105b4dd8d598381a"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix-port.json",
@@ -511,8 +542,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/stage.py",
-      "bytes": 11300,
-      "sha256": "c28dbf89997cd4e7ad855cb6fc3dbc1194b543366902cc4ea9b27b7a232459b2"
+      "bytes": 11683,
+      "sha256": "afbe023b0526b6d6da75ecbf8cb3e461b6683485c98809f41e1f09b2e20365ca"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/strict-admission.ts",
@@ -626,6 +657,12 @@
       "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
       "bytes": 267,
       "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+    },
+    {
+      "path": "/usr/bin/timeout",
+      "realpath": "/usr/bin/timeout",
+      "bytes": 47984,
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/_tsc.js",
@@ -2035,5 +2072,6 @@
   "tmpMinimumBytes": 536870912,
   "overlayMinimumBytes": 134217728,
   "sampledOutputMaximumBytes": 67108864,
-  "cleanup": "fresh subreaper, per-command group cleanup, final owned/group absence, actual exit/outer duration required"
+  "cleanup": "fresh subreaper, per-command cleanup plus fresh all-launched-PG killpg(0) ledger at each phase and final; unknown fails, actual exit/independent outer timeout/duration required",
+  "ownedRSS": "independent full proc-stat PPID closure and retained PID/start identities; unsupported children interface explicitly reported, incomplete census fails unknown"
 }
