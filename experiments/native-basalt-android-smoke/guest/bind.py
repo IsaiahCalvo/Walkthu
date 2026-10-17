@@ -77,7 +77,7 @@ def main():
             'source_files_sha256': {p.name: sha(p) for p in overlay.iterdir() if p.suffix == '.py' or p.name == 'smoke-binding.json'},
             'tools_sha256': historical['tools_sha256'], 'sdk_files': historical['sdk_files'],
             'apk': {'path': str(apk), 'bytes': 2411903, 'sha256': APK_SHA}, 'reuse_checkpoint': historical['reuse_checkpoint'],
-            'parent_free_minimum_bytes': 660180992 + 4 * 1024 ** 2 + 128 * 1024 ** 2,
+            'parent_free_minimum_bytes': 660180992 + (4 + 256 + 128) * 1024 ** 2,
             'resource_forecast': {'private_copy_bytes': 0, 'workspace_sparse_copy_bytes': 660180992,
                 'new_guest_writes_bytes': 268435456, 'qemu_estimate_bytes': 4563402752,
                 'other_work_estimate_bytes': 134217728, 'sampled_shared_stop_bytes': 16106127360,

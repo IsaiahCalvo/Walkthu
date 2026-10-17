@@ -115,6 +115,19 @@ class SourceOverlayControls(unittest.TestCase):
             self.assertNotIn("['mount', '-t', 'tmpfs'", run)
             self.assertIn("sdk = EXTERNAL / 'sdk'", admission)
             self.assertIn("os.statvfs(OUTPUT_ROOT.parent)", admission)
+            self.assertIn('parent_minimum = 660180992 + (4 + 256 + 128) * MIB', run)
+            self.assertIn('clone_allocated + (4 + 256 + 128) * MIB', (generated / 'reuse_avd.py').read_text())
+            # Run only the generated pure threshold helper, never admission.main
+            # (which would read the SDK and exec the real runtime on success).
+            function = next(n for n in ast.parse(admission).body
+                            if isinstance(n, ast.FunctionDef) and n.name == 'parent_minimum')
+            namespace = {}
+            exec(compile(ast.Module(body=[function], type_ignores=[]), '<authored-threshold-only>', 'exec'), namespace)
+            required = 660180992 + (4 + 256 + 128) * 1024 ** 2
+            self.assertEqual(namespace['parent_minimum']({'parent_free_minimum_bytes': required, 'reuse_checkpoint': True}), required)
+            for insufficient in (required - 1, required - 256 * 1024 ** 2, 128 * 1024 ** 2):
+                with self.assertRaises(ValueError):
+                    namespace['parent_minimum']({'parent_free_minimum_bytes': insufficient, 'reuse_checkpoint': True})
             self.assertEqual(json.loads((generated / 'overlay.json').read_bytes())['release'], False)
         self.assertEqual(before, {name: sha((source / name).read_bytes()) for name in before})
 
