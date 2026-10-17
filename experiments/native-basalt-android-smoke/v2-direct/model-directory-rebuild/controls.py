@@ -2,6 +2,7 @@
 """Source/guard controls only. UNRUN; never executes a compiler or SDK tool."""
 import ast,difflib,hashlib,json,unittest
 from pathlib import Path
+from bind_candidate import join_tested_sources
 from build_guards import child_environment,temporary_argv,finish_observed,JAVA_ENV_FLAGS
 HERE=Path(__file__).resolve().parent
 class Controls(unittest.TestCase):
@@ -37,4 +38,14 @@ class Controls(unittest.TestCase):
         calls=[n for n in ast.walk(main)if isinstance(n,ast.Call)and isinstance(n.func,ast.Name)and n.func.id=='command']
         d8=next(n for n in calls if isinstance(n.args[0],ast.Constant)and n.args[0].value=='d8');self.assertEqual(d8.args[-1].value,150)
         self.assertIn('oom_group_kill',ast.unparse(main))
+    def test_every_selected_production_source_joins_actual_API(self):
+        names=['ModelDirectory.kt','NativeCalls.kt','NativeBasaltClient.kt','NativeBasaltService.kt','NativeWire.kt']
+        items=[{'path':'/module/src/'+name,'realpath':'/module/src/'+name,'bytes':1,'sha256':'a'*64}for name in names]
+        tested={p['path']:{k:v for k,v in p.items()if k!='path'}for p in items}
+        plan={'source_root':'/module/src','inputs':items}
+        self.assertEqual(len(join_tested_sources(plan,tested)),5)
+        tested[items[-1]['path']]['sha256']='b'*64
+        with self.assertRaises(ValueError):join_tested_sources(plan,tested)
+        tested.pop(items[-1]['path'])
+        with self.assertRaises(ValueError):join_tested_sources(plan,tested)
 if __name__=='__main__':unittest.main()

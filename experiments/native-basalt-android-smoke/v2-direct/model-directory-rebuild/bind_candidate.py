@@ -11,6 +11,18 @@ def read_json(path,expected):
 def pin(path):
     p=Path(path).absolute();raw=p.read_bytes()
     return {'path':str(p),'realpath':str(p.resolve(strict=True)),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+def join_tested_sources(plan,tested):
+    prefix=str(Path(plan['source_root']).absolute())+'/'
+    selected=[p for p in plan['inputs']if p['path'].startswith(prefix)and Path(p['path']).suffix in ('.kt','.java')]
+    required={'ModelDirectory.kt','NativeCalls.kt','NativeBasaltClient.kt','NativeBasaltService.kt'}
+    if not required<={Path(p['path']).name for p in selected}:raise ValueError('current-production-source-closure-required')
+    joined={}
+    for item in selected:
+        if item['path']not in tested or any(item[k]!=tested[item['path']][k]for k in ('realpath','bytes','sha256')):
+            raise ValueError('same-actual-tested-production-source-required:'+Path(item['path']).name)
+        joined[item['path']]=item['sha256']
+    return joined
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ('base-plan','base-plan-sha256','API-publication-root','API-publication-sha256','output'):parser.add_argument('--'+key,required=True)
@@ -31,11 +43,7 @@ def main():
         or not all(receipt['group_absence'].values())or not all(v==0 for v in tool['resources_after']['events'].values())):
         raise ValueError('actual-cached-API-source-evidence-required-no-runtime-inference')
     tested=read_json(evidence/'actual-class-source-pins.json',publication['files']['actual-class-source-pins.json']['sha256'])['tested_production_source_closure']
-    required={'ModelDirectory.kt','NativeCalls.kt','NativeBasaltClient.kt','NativeBasaltService.kt'}
-    for name in required:
-        item=next((p for p in plan['inputs']if Path(p['path']).name==name),None)
-        if item is None or item['path']not in tested or any(item[k]!=tested[item['path']][k]for k in ('realpath','bytes','sha256')):
-            raise ValueError('same-actual-tested-production-source-required:'+name)
+    joined=join_tested_sources(plan,tested)
     if plan['schema']!='walkthu-dual-ABI1-service-and-direct-JNIv2-build/v1'or plan['production_v2_gate_or_registry_modified']is not False:
         raise ValueError('actual-ABI1-and-standalone-V2-only')
     derivation=json.loads((HERE/'derivation.json').read_bytes());own=[pin(p)for p in HERE.iterdir()if p.is_file()]
@@ -45,7 +53,7 @@ def main():
         status='UNRELEASED-new-source-binding-requires-root-source-audit-and-build-lease',
         output_root='/workspace/scratch/native-basalt-android-smoke-external/model-directory-'+uuid.uuid4().hex,
         candidate_builder=builder,candidate_root=str(HERE),proposed_bounds=derivation['candidate_bounds'],
-        actual_cached_API_publication_sha256=a.API_publication_sha256,Android_execution=False)
+        actual_cached_API_publication_sha256=a.API_publication_sha256,actual_tested_selected_production_sources_sha256=joined,Android_execution=False)
     plan['inputs']+=own+pins+[pin(a.base_plan),pin(evidence/'publication.json')]
     plan['inputs']=list({p['path']:p for p in plan['inputs']}.values())
     with Path(a.output).open('x')as out:out.write(json.dumps(plan,indent=2,sort_keys=True)+'\n')
