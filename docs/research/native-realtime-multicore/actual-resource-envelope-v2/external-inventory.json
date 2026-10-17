@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/actual/diagnostic160-held450-authored-raw.jsonl",
+    "bytes": 691334,
+    "sha256": "35648204029767de8ca12948204dad5b6d59af55f3cfb1540a6f4f3ab569d94f"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/actual/diagnostic160-wall-authored-raw.jsonl",
+    "bytes": 727485,
+    "sha256": "3cb63ef164a1ffb4add992e568a6635de58d0783321434200ed9cfc2494119a5"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/actual/helpers.mjs",
+    "bytes": 322873,
+    "sha256": "65158caa09f19d703cf91be18d06582065f88b22c7fa2fe8cdd19832bb9d2c05"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/actual/result.json",
+    "bytes": 43711,
+    "sha256": "9b065cc894970faeb44dfc7550991d2e70a4db2831152b77afaca25463b0ff10"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/actual/tracking240-wall-authored-raw.jsonl",
+    "bytes": 1024501,
+    "sha256": "f2840d292e7a8cb5796f26da6147acbc0bec2ed98c3704a21f9e08a53a34f915"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/affinity-observations.jsonl",
+    "bytes": 294650,
+    "sha256": "0557f4ace0c8267faee66a8f8eab7bb92dcad1bfb032f5074587016ceeab4207"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/postseal-throughput.json",
+    "bytes": 21963,
+    "sha256": "fab972c88966beaf7774053ebcb9975fd0361b4afb747864b414d48a967f7a8a"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/receipt.json",
+    "bytes": 2973,
+    "sha256": "2151ae673c44f758028f3af1bf7d2475d9cbd5a63d723a48331bbd85dda72553"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/resource-samples.jsonl",
+    "bytes": 2762,
+    "sha256": "f73d570a2105a4108aaffb26699eeaf01e644b66c8ddcbeac676acbfc57d5d1c"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/stdout.log",
+    "bytes": 903,
+    "sha256": "f68b93b1e9a29c0791e392efad7b8a5e737e59db91416317efd7774419d7852e"
+  }
+]

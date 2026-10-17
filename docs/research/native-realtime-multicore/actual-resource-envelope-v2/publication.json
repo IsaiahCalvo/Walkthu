@@ -1,0 +1,61 @@
+{
+  "schema": "actual-owned-resource-envelope-v2-proof/v1",
+  "planSha256": "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c",
+  "status": "failed",
+  "runtimeSourceCommit": "f6a02d74",
+  "processingSha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "manifestSha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "rawGit": false,
+  "files": [
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/admission.json",
+      "bytes": 573,
+      "sha256": "f7cd5d10bbd5f318ff1474753ca019524cef43ca25b7bbbd72dc637bb3b7b87c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/affinity-observations.jsonl",
+      "bytes": 294650,
+      "sha256": "0557f4ace0c8267faee66a8f8eab7bb92dcad1bfb032f5074587016ceeab4207"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/affinity-summary.json",
+      "bytes": 1497,
+      "sha256": "cb7c32503d1e41c2d6eb615909484d35bf8b2e632ec6560fc18478fa221c07cd"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/external-inventory.json",
+      "bytes": 2539,
+      "sha256": "4c2f869b722d0f475ef4ccacb7f9dddf9ab1862b4f5173d1e412b1a7ca7c838c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/plan.json",
+      "bytes": 84021,
+      "sha256": "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/postseal-throughput.json",
+      "bytes": 21963,
+      "sha256": "fab972c88966beaf7774053ebcb9975fd0361b4afb747864b414d48a967f7a8a"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/receipt.json",
+      "bytes": 2973,
+      "sha256": "2151ae673c44f758028f3af1bf7d2475d9cbd5a63d723a48331bbd85dda72553"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/results.md",
+      "bytes": 2516,
+      "sha256": "2270776a6c2cc9ca1a37038eaf3c4b781663415205bdb13e7f68235450dd3cda"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/summary.json",
+      "bytes": 15235,
+      "sha256": "8ff4f73120f6e09d00fc991428f0e701284977ade6be063a0ab9f5bde61624c3"
+    },
+    {
+      "path": "docs/research/native-realtime-multicore/actual-resource-envelope-v2/terminal.json",
+      "bytes": 377,
+      "sha256": "0a8b3b1f8a982a92ac230a9e8fd19cdc297956f6df839a435903b604b422f8e9"
+    }
+  ]
+}

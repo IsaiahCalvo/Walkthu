@@ -1,0 +1,107 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "fb25ef545e0f3a92f7dec8fe71205ef285307d9336de499a1d4016c95d0add1c",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/startup-v2/run.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-plan-f820f0d8-80d8-4acc-9086-8301270fa8dd.json",
+    "/tmp/walkthu-native-realtime-budget-external/multicore-realtime-f820f0d8-80d8-4acc-9086-8301270fa8dd/actual"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 367112192,
+  "pid": 390090,
+  "exit_code": 1,
+  "affinity": {
+    "supervisor_and_initial_runner_affinity": [
+      3,
+      4
+    ],
+    "allowed_owned_task_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cpu_max": "800000 200000",
+    "quota_CPUs": 4,
+    "exclusive_core_claim": false,
+    "children_file_state": "unsupported",
+    "traversal_method": "bounded-proc-stat-ppid-index",
+    "samples": 13,
+    "persisted_observations": 605,
+    "task_observations": 604,
+    "owned_processes_observed": 11,
+    "observed_names": [
+      "MainThread",
+      "chrome-headless",
+      "esbuild",
+      "node",
+      "python3"
+    ],
+    "observed_masks": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "runner_inheritance": {
+      "pid": 390090,
+      "start_ticks": 17220375,
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "inherited_affinity": [
+        3,
+        4
+      ]
+    },
+    "maximum_sample_ms": 516.578666982241,
+    "last": {
+      "stage": "after-owned-cleanup",
+      "tasks": 1,
+      "resource_envelope_validated": true,
+      "sample_ms": 71.65504898875952
+    },
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only live observed owned tasks; processes ending between samples may be unobserved; offending observations appended before validation"
+  },
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 10.59540047502378,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11092148224,
+    "peak_memory_current_bytes": 13951889408,
+    "minimum_disk_free_bytes": 638291968,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 356679680,
+      "shmem": 8827834368,
+      "kernel": 1907634176,
+      "memory_current": 13951889408,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 638291968,
+      "conservative_bytes": 11092148224,
+      "stage": "running",
+      "monotonic_s": 172210.974168162,
+      "ordinal": 11
+    }
+  },
+  "remaining_groups": []
+}

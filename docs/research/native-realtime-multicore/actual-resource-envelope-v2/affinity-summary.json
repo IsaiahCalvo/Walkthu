@@ -1,0 +1,59 @@
+{
+  "schema": "actual-owned-executable-affinity-aggregate/v1",
+  "scope": "observed live task identities only; no inferred originalCPU3 affinity or internal mask-change cause",
+  "observations": 605,
+  "groups": [
+    {
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "affinity": [
+        3,
+        4
+      ],
+      "observations": 13
+    },
+    {
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "affinity": [
+        3,
+        4
+      ],
+      "observations": 118
+    },
+    {
+      "executable": "/workspace/scratch/indoor-runtime/node_modules/@esbuild/linux-x64/bin/esbuild",
+      "affinity": [
+        3,
+        4
+      ],
+      "observations": 63
+    },
+    {
+      "executable": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "affinity": [
+        3,
+        4
+      ],
+      "observations": 373
+    },
+    {
+      "executable": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "affinity": [
+        0,
+        1
+      ],
+      "observations": 35
+    },
+    {
+      "executable": null,
+      "affinity": [
+        3,
+        4
+      ],
+      "observations": 3
+    }
+  ],
+  "quotaCPUs": 4,
+  "exclusiveFiveCPUClaim": false,
+  "observerMaximumSampleMs": 516.578666982241,
+  "observerInstrumentationIsMaterialTimingConfound": true
+}

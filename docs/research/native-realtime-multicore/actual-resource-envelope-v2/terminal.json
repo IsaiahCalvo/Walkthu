@@ -1,0 +1,13 @@
+{
+  "status": "failed",
+  "toolExitCode": 1,
+  "elapsed_s": 10.59540047502378,
+  "sourceAndToolAndBodyPins": 329,
+  "source_unchanged": true,
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "noRescueReplay": true,
+  "runtimeAndAssetsUnchanged": true,
+  "affinityEnvelopeChecks": "passed",
+  "timingInterpretation": "instrumentation-confounded; no throughput conclusion"
+}
