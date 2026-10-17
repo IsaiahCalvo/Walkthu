@@ -60,6 +60,14 @@ def fresh_admission(manifest,proposal,now_epoch):
     for item in clearances:
         if item.get('current_and_prospective')!='CLEAR'or set(item.get('candidate_paths',[]))!=set(proposal_paths):
             raise ValueError('current-or-future-owner-dependency-held')
+    owned=manifest.get('owned_forecast_bytes');other=manifest.get('other_reserved_bytes');joint=manifest.get('joint_forecast_bytes')
+    if any(type(v)is not int for v in (owned,other,joint))or owned!=128*1024**2 or other<0 or joint!=owned+other:
+        raise ValueError('fresh-owned-plus-other-resource-forecast-required')
+    scopes=manifest.get('external_alias_scopes')
+    if not isinstance(scopes,list)or not 0<len(scopes)<=32:raise ValueError('fresh-explicit-external-alias-scopes-required')
+    for scope in scopes:
+        if not isinstance(scope.get('path'),str)or type(scope.get('max_depth'))is not int or not 0<=scope['max_depth']<=4:
+            raise ValueError('bounded-fresh-external-alias-scope-required')
     roots=manifest.get('active_source_roots',[])
     if not roots or len(roots)!=len(set(roots))or any(p in roots for p in proposal_paths):raise ValueError('active-checkout-cannot-be-candidate')
     if '/workspace/scratch/native-basalt-model-directory'not in roots:raise ValueError('current-new-native-checkout-must-be-active')

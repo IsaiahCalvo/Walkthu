@@ -7,7 +7,7 @@ from policy import GuardSchedule,metadata_stamp,body_facts,require_same_body_and
 ROOT=Path('/workspace/scratch/indoor-runtime');HERE=Path(__file__).resolve().parent;M=1024**2
 PROPOSAL_SHA='5a76aec3fd756cdf6903faa1af479bf3c44d99bcd0cdb1f433fa5716238f75c7'
 DATA={'.csv','.json','.jsonl','.bin','.npz','.npy','.pdf','.png','.jpg','.jpeg','.heic','.rgb','.zip','.wasm','.so','.a','.o','.apk','.mp4'}
-POLICY_SHA='13a1ff760dfadb45e2e73210e1b653a3725a062621c5a7dc47242ccf170304dd'
+POLICY_SHA='8343c04b2707c41ecf3fc071a09d547890ef1148592cd287d7a8a8be88551f9c'
 ACTIVE=[] # Filled only by explicit fresh root/owner capture, never an old static list.
 
 def under(value,prefix):return value==prefix or value.startswith(prefix+'/')
@@ -31,7 +31,7 @@ def main():
  q=argparse.ArgumentParser(description=__doc__);q.add_argument('--source-sha256',required=True);q.add_argument('--output',required=True);q.add_argument('--fresh-capture',required=True);q.add_argument('--fresh-capture-sha256',required=True);a=q.parse_args()
  assert hashlib.sha256(Path(__file__).read_bytes()).hexdigest()==a.source_sha256
  raw=(HERE/'proposal.json').read_bytes();assert hashlib.sha256(raw).hexdigest()==PROPOSAL_SHA;proposal=json.loads(raw);paths=[x['path']for x in proposal['selected']]
- capture_raw=Path(a.fresh_capture).read_bytes();assert len(capture_raw)<=262144 and hashlib.sha256(capture_raw).hexdigest()==a.fresh_capture_sha256;capture=json.loads(capture_raw);ACTIVE[:]=fresh_admission(capture,proposal['selected'],time.time())
+ capture_raw=Path(a.fresh_capture).read_bytes();assert len(capture_raw)<=262144 and hashlib.sha256(capture_raw).hexdigest()==a.fresh_capture_sha256;capture=json.loads(capture_raw);ACTIVE[:]=fresh_admission(capture,proposal['selected'],time.time());joint_forecast=capture['joint_forecast_bytes']
  resource.setrlimit(resource.RLIMIT_AS,(128*M,128*M));resource.setrlimit(resource.RLIMIT_FSIZE,(16*M,16*M));resource.setrlimit(resource.RLIMIT_CORE,(0,0));os.sched_setaffinity(0,{2});assert ctypes.CDLL(None).prctl(36,1,0,0,0)==0
  out=Path(a.output);assert str(out).startswith('/workspace/scratch/indoor-capacity-guest-v20-repair-external/')and not out.exists()and not any(x.is_symlink()for x in out.parents);out.mkdir(parents=True,mode=0o700)
  r={'schema':'walkthu-v20-readonly-fullguard/v2','status':'failed-or-unknown','source_sha256':a.source_sha256,'proposal_sha256':PROPOSAL_SHA,'actions':[],'external_actual_exit_and_wall_required':True,'no_reclamation_claim':True,'candidates':[],'groups':[],'samples':[],'git_commands':[],'fresh_capture_sha256':a.fresh_capture_sha256};base=None;last=0;child=None;manifest=None;schedule=GuardSchedule(START)
@@ -40,11 +40,11 @@ def main():
   if not schedule.due(force):return
   s=dict(x.split()for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines());e=dict(x.split()for x in Path('/sys/fs/cgroup/memory.events').read_text().splitlines());oom={k:int(e[k])for k in ('oom','oom_kill','oom_group_kill')};used=sum(int(s[k])for k in ('anon','shmem','kernel'));free={p:os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in ('/tmp','/workspace')}
   if base is None:base=oom
-  assert not any(oom.values())and oom==base and used+3072*M<15*1024**3,'joint3072forecast/OOM'
+  assert not any(oom.values())and oom==base and used+joint_forecast<15*1024**3,'fresh-joint-forecast/OOM'
   assert free['/tmp']>=512*M and free['/workspace']>=128*M,'diskfloor'
   assert sum(x.stat().st_size for x in out.iterdir()if x.is_file())<=16*M,'output16MiB'
   now=time.monotonic()
-  if now-last>=.5:r['samples'].append({'elapsed_s':now-START,'conservative_bytes':used,'joint_forecast_bytes':3072*M,'oom':oom,'free':free});last=now
+  if now-last>=.5:r['samples'].append({'elapsed_s':now-START,'conservative_bytes':used,'joint_forecast_bytes':joint_forecast,'oom':oom,'free':free});last=now
   assert hashlib.sha256((HERE/'proposal.json').read_bytes()).hexdigest()==PROPOSAL_SHA
   assert hashlib.sha256(Path(__file__).read_bytes()).hexdigest()==a.source_sha256,'audit-source-drift'
   assert Path(a.fresh_capture).read_bytes()==capture_raw,'fresh-capture-byte-drift'
@@ -155,7 +155,7 @@ def main():
      elif(p/'@walkthrough').is_dir()and not(p/'@walkthrough').is_symlink():
       for v in(p/'@walkthrough').iterdir():
        if v.is_symlink():add(v)
-  refs=json.loads((ROOT/'docs/research/indoor-capacity-v15/references.json').read_bytes())
+  refs={'external_source_alias_scan':capture['external_alias_scopes']} # Fresh scope, never silently reuse v15 scope definitions.
   for spec in refs['external_source_alias_scan']:
    stack=[(Path(spec['path']),0)];count=0
    while stack:
