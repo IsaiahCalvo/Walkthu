@@ -1,0 +1,121 @@
+{
+  "schema": "walkthu-isolated-full-gate-actual-evidence/v1",
+  "status": "passed",
+  "actual_tool_exit": 0,
+  "complete_Bash_time_s": 876.57,
+  "Bash_time_precision_s": 0.01,
+  "Bash_user_s": 1175.13,
+  "Bash_sys_s": 172.95,
+  "source_commit": "328b29674849493741e93f79d970af779ba2eedc",
+  "app_base": "925a146ba066188fd36c0774db77d75f67ca7be1",
+  "plan_sha256": "346944d0963cfaae24dce18b737f9e07fb92b0aef3a856201094a6575a93a0ad",
+  "receipt_sha256": "dd84233dc7a66f53944b6377e81090eb90daee306ef8486c4cccb9f6d54d8dbc",
+  "core_receipt_sha256": "1d9eb9718df590362ff5eaf0fc52e01b78316d427baa74fb2a4aa46624e2d0f8",
+  "core_log_sha256": "9df41fb5c58812e241170c6b661f7d0cd2d2e6a739f9ebedca956d4e3bb1c141",
+  "pre_post_source_and_dependency_bodies_held": true,
+  "source_files": 12283,
+  "dependency_files": 64826,
+  "full_unchanged_command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "worker_count": 1,
+  "node_heap_MiB": 2048,
+  "phase_results": {
+    "lint": "passed",
+    "shared": {
+      "files": 30,
+      "tests": 675,
+      "reported_duration_s": 10.17
+    },
+    "web": {
+      "files": 303,
+      "tests": 2343,
+      "reported_duration_s": 596.77
+    },
+    "mobile": {
+      "files": 45,
+      "tests": 577,
+      "reported_duration_s": 50.2
+    },
+    "bundle_audit_tests": 11,
+    "shared_web_mobile_typechecks": "passed",
+    "shared_build": "passed",
+    "genuine_Next_Turbopack_production_build": "passed",
+    "client_bundle_audit": "passed"
+  },
+  "core": {
+    "passed": true,
+    "full_verification": true,
+    "stage": "full",
+    "source_trees_unchanged": true,
+    "exit_code": 0,
+    "command_started": true,
+    "phase_within_caps": {
+      "preflight": true,
+      "execution": true,
+      "cleanup": true,
+      "postcheck": true
+    },
+    "cleanup_complete": true,
+    "remaining_after_cleanup": [],
+    "elapsed_s": 852.6726924290001,
+    "execution_elapsed_s": 852.124757174
+  },
+  "known_inner_pid_epoch_count": 276,
+  "known_inner_groups": {
+    "7312": true,
+    "7351": true
+  },
+  "all_known_inner_pid_epochs_absent": true,
+  "remaining_owned": {},
+  "independent_outer_epoch_absence": [
+    {
+      "pid": 7213,
+      "start_ticks": "103523",
+      "parent": 462,
+      "group": 7213,
+      "state": "S",
+      "same_epoch_absent": true
+    },
+    {
+      "pid": 7220,
+      "start_ticks": "103528",
+      "parent": 7213,
+      "group": 7220,
+      "state": "S",
+      "same_epoch_absent": true
+    },
+    {
+      "pid": 7221,
+      "start_ticks": "103528",
+      "parent": 7220,
+      "group": 7220,
+      "state": "R",
+      "same_epoch_absent": true
+    }
+  ],
+  "independent_outer_group_absence": {
+    "7213": true,
+    "7220": true
+  },
+  "resource_samples": 834,
+  "max_sample_gap_s": 16.931923451999864,
+  "max_conservative_bytes": 7949455360,
+  "min_tmp_free_bytes": 4298686464,
+  "min_workspace_free_bytes": 568463360,
+  "all_observed_OOM_counters_zero": true,
+  "guard_scope": "sampled cgroup anon+shmem+kernel15GiB, OOM3zero,tmp512MiB/workspace128MiB; actual shared observations are not isolated per-process memory attribution",
+  "old_artifact_policy": "Original dependencies/caches/.next/shared-dist/build-info unmodified; full checkout and all new output retained in tmp. No cutover/deletion/install.",
+  "evidence_limits": [
+    "Cloud installed-dependency/application verification only; no hardware/phone-accuracy claim.",
+    "Raw source-clock/frame metadata and physical tracking qualification require separate evidence.",
+    "Node MJS controls outside default Vitest include are not automatically rerun by this gate.",
+    "Resource/PID observations are sampled best effort, not a cgroup quota or global process proof.",
+    "SIGKILL/host loss can leave pending receipt and requires external recovery.",
+    "Complete Bash invocation-to-exit timing was independently returned by actual execution tool; no hardware/device/positioning accuracy inferred.",
+    "Earlier plans18fa/63e8 remain UNRUN; this346944 plan is the sole actual full attempt.",
+    "Observed compile21.4s/NextTypeScript31.9s are stage reporter values, not independent whole process timing."
+  ]
+}

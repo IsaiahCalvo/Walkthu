@@ -1,8 +1,10 @@
 # Isolated current full application gate
 
-Source preparation is complete; **the full gate is UNRUN**. This checkout starts
-at `925a146ba066188fd36c0774db77d75f67ca7be1`. Application/package source is
-unchanged. `run.py` invokes the unchanged checked-in application supervisor and
+**The full gate actually PASSED**, tool exit 0, complete Bash 876.57 s. Its held
+source was `328b29674849493741e93f79d970af779ba2eedc`, with unchanged application/
+package source from `925a146ba066188fd36c0774db77d75f67ca7be1`. See
+`actual-result.json` for the exact plan, receipt/log hashes and evidence limits.
+`run.py` invokes the unchanged checked-in application supervisor and
 its true `npm run verify:lint`: lint, all shared/web/mobile Vitest suites, bundle
 audit tests, all typechecks, shared/Next production builds and client audit.
 One Vitest worker and the 2048 MiB Node heap preserve all assertions/deadlines.
@@ -53,3 +55,25 @@ is retained; SIGKILL/host loss can leave a pending receipt requiring recovery.
 
 Root must inspect the final plan and grant execution separately. A released
 plan alone is not a test result or automatic permission for a retry.
+
+The sole actual full attempt used plan SHA-256
+`346944d0963cfaae24dce18b737f9e07fb92b0aef3a856201094a6575a93a0ad`.
+After the browser's actual pass and process cleanup, its future 4 GiB allowance
+was removed; the fresh plan retained own 3 GiB plus other 1 GiB. This was removal
+of an absent concurrent job, not a reduced own forecast. Both earlier plans
+`18fa5b66…` and `63e8b646…` stay unexecuted.
+
+Lint passed; shared 675/30 files, web 2343/303 files, mobile 577/45 files and all
+11 bundle-audit tests passed. All three typechecks, shared build, genuine default
+Next 16.2.10 Turbopack production build and client bundle audit passed. All
+12,283 tracked input bodies and 64,826 copied dependency bodies held before and
+after the command. The known 276 inner PID epochs, both inner process groups,
+and three independently observed outer epochs/groups were absent after return.
+All 834 resource samples had zero OOM counters; peak conservative memory was
+7,949,455,360 B, minimum tmp free 4,298,686,464 B and workspace 568,463,360 B.
+Maximum sample gap was 16.931923 s, explicitly best effort rather than continuous
+observation. No original outputs/caches/dependencies were changed or removed.
+
+This is application integration/build evidence. It does not establish physical
+device tracking, native APIs, positioning accuracy, or standalone Node MJS tests
+outside the default Vitest include. All old failed gates and artifacts remain.
