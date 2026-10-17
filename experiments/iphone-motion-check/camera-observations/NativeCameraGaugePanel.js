@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { NativeCameraObservationPanel } from './NativeCameraObservationPanel';
-import { createCameraGaugeController, cameraGaugePresentation } from './live-gauge-controller.mjs';
+import { createCameraGaugeController, cameraGaugePresentation, GEOMETRY_READBACK_PROFILE, PROVISIONAL_GEOMETRY_CAMERA_MODEL } from './live-gauge-controller.mjs';
 import processing from './live-gauge-processing.json';
 
 const declaration = Object.freeze({ protocol: 'walkthu-go-declared-processing-source/v1',
@@ -15,7 +15,7 @@ export function NativeCameraGaugePanel(props) {
   const latest = useRef(props); latest.current = props;
   const mounted = useRef(true), lastPaint = useRef(-Infinity), lastKind = useRef(null);
   const controller = useRef(null);
-  const makeController = () => createCameraGaugeController({ sessionKey: props.sessionKey,
+  const makeController = () => createCameraGaugeController({ sessionKey: props.sessionKey, model: PROVISIONAL_GEOMETRY_CAMERA_MODEL,
     onChange: event => {
       if (!mounted.current) return;
       const clock = performance.now();
@@ -55,7 +55,7 @@ export function NativeCameraGaugePanel(props) {
   useEffect(() => { controller.current.setActive(props.running && AppState.currentState === 'active'); }, [props.running]);
   const position = view?.position;
   return <View>
-    <NativeCameraObservationPanel {...props} {...callbacks.current} localProcessingDeclaration={declaration} />
+    <NativeCameraObservationPanel {...props} {...callbacks.current} localProcessingDeclaration={declaration} readbackProfile={GEOMETRY_READBACK_PROFILE} />
     {view && <View style={styles.detail} accessibilityLiveRegion="polite">
       <Text style={styles.title}>{position ? 'Relative camera geometry' : view.state === 'retired' ? view.reason === 'app-gauge-explicit-close' ? 'Camera geometry off' : 'Camera geometry lost' : view.state === 'unavailable' ? 'Camera geometry unavailable' : 'Waiting for camera geometry'}</Text>
       <Text style={styles.caption}>Uncalibrated · building position unknown</Text>

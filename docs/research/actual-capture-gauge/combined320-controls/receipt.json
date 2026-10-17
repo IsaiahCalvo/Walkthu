@@ -1,0 +1,26 @@
+{
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/iphone-motion-check/publisher-auth.test.js",
+    "experiments/iphone-motion-check/recording.test.js",
+    "experiments/iphone-motion-check/upload-core.test.js",
+    "experiments/iphone-motion-check/walkthrough-controls.test.js",
+    "experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+    "experiments/iphone-motion-check/camera-observations/local-source-lease.test.js",
+    "experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+    "experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs",
+    "experiments/iphone-motion-check/camera-observations/readback-profile.test.mjs"
+  ],
+  "elapsedSeconds": 3.5287247090000164,
+  "exitCode": 0,
+  "sourceCount": 110,
+  "sourceHeld": true,
+  "combinedSampledPeakBytes": 126054400,
+  "limitBytes": 536870912,
+  "violation": null,
+  "tapSha256": "e9e6aeb3bde43e6e65082d7d962c52d0d0deedc64e27637a998e4df6ea48bc82",
+  "limits": "Sampled process group RSS plus supervisor max RSS; gaps below .1s expected, not continuous; no native or React execution."
+}

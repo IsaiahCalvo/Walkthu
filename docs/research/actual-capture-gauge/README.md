@@ -105,3 +105,30 @@ Root review and a combined-source release qualification remain required before
 publishing. Any later pipeline/profile changes need a new frontend declaration
 and current source checks/export. The existing stable camera160 default and QR
 remain unchanged; usable native physical tracking is still unqualified.
+
+## Optional320 actual mount qualification
+
+After merging roote45cee0b, the optional geometry wrapper deliberately requests
+`geometry320-v1`. Its separately declared uncalibrated software-camera prior is
+320×240, K=[240,0,160;0,240,120;0,0,1] (exact2×160-profile first two rows), with
+unmeasured distortion and unknown physical camera axes. Ordinary observation
+pipeline/default controller remain160 and camera remains default OFF. The source
+manifest now includes `readback-profile.js` alongside current pipeline/local port
+and canonical frontend; the old160 declaration is preserved by its earlier commits.
+
+Combined87 actual controls PASS/tool0/full Bash3.61s, supervisor3.528724709s;
+all110 held source hashes match before/after. Sampled combined126,054,400B
+below512MiB. This includes prior77, the seven root readback controls, and three
+new controls for the doubled declared prior, real320 producer→real bootstrap/PnP
+with unchanged receipt/read provenance, and same-epoch wrong-grid withdrawal.
+Physical positions/units/up/floor/heading/native clocks remain unknown. These
+are authored or mocked-GL controls, not a successful phone walk.
+
+Distribution audit: the now-statically-imported ORB module requires its distinct
+Willow Garage2009 BSD notice from
+`experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt` (SHA-256
+`a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6`).
+The existing preparation script's prefix omits this notice. JSFeat's MIT text is
+identical across existing/new vendors. The root publisher must add the distinct
+ORB notice before distributing a new bundle; no publisher file is changed here.
+Current-source Metro export and compatible release artifact remain pending below.

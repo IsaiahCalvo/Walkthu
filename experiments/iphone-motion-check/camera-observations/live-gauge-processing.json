@@ -4,12 +4,17 @@
     {
       "root": "camera",
       "path": "pipeline.js",
-      "sha256": "04092c54467425de280d4d3cc15ea5599617928126566b11bd7eaf0e67276ff8"
+      "sha256": "49fd7d1ad22afdeeb4f5748594b70e62e084de3d022fe1a171d7776185e21386"
     },
     {
       "root": "camera",
       "path": "local-feature-port.js",
-      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+      "sha256": "e218ed0b85770bda709c25ba31cd79a576d7f1025826d570f431e93519451361"
+    },
+    {
+      "root": "camera",
+      "path": "readback-profile.js",
+      "sha256": "4661c5b740ffdd1b24ea92817cc4c455892908fcfa3a71d44e50497802ea08d4"
     },
     {
       "root": "frontend",
@@ -27,5 +32,5 @@
       "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
     }
   ],
-  "processingImplementationSha256": "7c991d22d4637d50e471d42c737d743c05565e613644d6455c58617866d34755"
+  "processingImplementationSha256": "38f16fd4bed4eb07f14a8b798ad12e6111a2f554efa11031d83728e334b0d6ab"
 }

@@ -10,6 +10,12 @@ export const PROVISIONAL_CAMERA_MODEL = Object.freeze({
 });
 
 
+export const GEOMETRY_READBACK_PROFILE = 'geometry320-v1';
+export const PROVISIONAL_GEOMETRY_CAMERA_MODEL = Object.freeze({
+  ...PROVISIONAL_CAMERA_MODEL, id: 'phone-lab-provisional-240px-320grid-not-calibrated',
+  width: 320, height: 240, K: Object.freeze([240, 0, 160, 0, 240, 120, 0, 0, 1]),
+});
+
 export function cameraGaugePresentation(event) {
   const matrix = event.cameraGauge?.worldFromCurrentCamera;
   const position = Array.isArray(matrix) && matrix.length === 16 && matrix.every(Number.isFinite)
