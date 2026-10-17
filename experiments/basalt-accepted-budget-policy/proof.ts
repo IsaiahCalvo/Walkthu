@@ -9,7 +9,7 @@ export type OwnedOptimizerProof=Readonly<{context:JsonRecord;registration:JsonRe
 export const canonical=(v:any):string=>JSON.stringify(v&&typeof v==='object'?(Array.isArray(v)?v.map(x=>JSON.parse(canonical(x))):Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(canonical(v[k]))]))):v);
 export const same=(a:unknown,b:unknown,reason:string)=>need(canonical(a)===canonical(b),reason);
 export function freeze<T>(v:T):T{if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
-const generation=(v:unknown)=>{need(clock(v)>0n,'positive-actual-generation');return v;};
+const generation=(v:unknown)=>{need(clock(v)>BigInt("0"),'positive-actual-generation');return v;};
 export async function createOwnedOptimizerProof(input:Readonly<{admission:unknown;files:unknown;processing:unknown;software:unknown;expectedMaximumIndex:7|15;scope:unknown;isCurrent:()=>boolean;crypto?:Crypto}>):Promise<OwnedOptimizerProof>{
  need(typeof input.isCurrent==='function','live-owner-check-required');const live=input.isCurrent;need(live()===true,'current-source-owner-required');
  const a=object(copyOwned(input.admission)),files=object(copyOwned(input.files),'calibration.json config.json'),p=object(copyOwned(input.processing),'id implementationSha256'),scope=object(copyOwned(input.scope),'source_clock clock_epoch frame_epoch');same(copyOwned(input.software),SOFTWARE,'exact-current-compiled-software');

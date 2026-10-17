@@ -88,7 +88,7 @@ try:
  import re
  counts={k:int(re.search(r'(?:#|ℹ)\s+'+k+r'\s+(\d+)',(OUT/'authored-controls.txt').read_text()).group(1))for k in ['tests','pass','fail']};r['authored_counts']=counts
  if counts!={'tests':49,'pass':49,'fail':0}:raise RuntimeError('exact49-controls-required')
- command('isolated-types',[plan['node'],'--max-old-space-size=384',plan['tsc'],'--noEmit','--strict','--skipLibCheck','--target','ES2022','--module','ESNext','--moduleResolution','Bundler','--lib','ES2022,DOM','--types','node',str(HERE/'policy.test.ts')],35)
+ command('isolated-types',[plan['node'],'--max-old-space-size=384',plan['tsc'],'--noEmit','--strict','--skipLibCheck','--target','ES2017','--module','ESNext','--moduleResolution','Bundler','--lib','ES2022,DOM','--types','node',str(HERE/'policy.test.ts')],35)
  r['status']='completed'
 except BaseException as error:r.update(status='failed',error={'type':type(error).__name__,'reason':str(error)[:400]})
 finally:
