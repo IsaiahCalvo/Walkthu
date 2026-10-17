@@ -1,0 +1,169 @@
+{
+  "schema": "walkthu-page-link-current-browser-source-review/v1",
+  "status": "source-only-browser-and-server-not-started",
+  "source_root": "/workspace/scratch/indoor-runtime",
+  "source_head": "cd7856890ac2510ad2b36cc5f2c511db14cf5b48",
+  "owned_output": "docs/research/page-link-current-browser/",
+  "skills_applied": [
+    "build-web-apps:frontend-testing-debugging",
+    "browser:control-browser"
+  ],
+  "browser_connection": "not-tested; no browser tool action performed",
+  "fixture": {
+    "route": "/dev/indoor-page-links/host",
+    "component": "actual WalkthroughViewer",
+    "pdf_pages": 2,
+    "png_pages": 1,
+    "customer_data": false,
+    "uploads": false,
+    "production_route": "notFound by design"
+  },
+  "prior_evidence": {
+    "scope": "historical actual Chromium functional pass only; source snapshot differs from current head",
+    "cases": 2,
+    "whole_s": 114.457609,
+    "cleanup_s": 0.7395,
+    "source": "completed-e4728c01",
+    "current_head_qualification": false
+  },
+  "necessary_new_browser_assertions": [
+    "intermediate real animated geometry rather than fixed wait and CSS duration",
+    "rail selection during entry before arrived, with actual DOM and no RAF substitution",
+    "pointer action outside 28px disc but inside 44px hit area",
+    "Done returns document.activeElement to exact original Link opener"
+  ],
+  "execution_held": true,
+  "setup_blockers": [
+    "Existing supervisor writes main apps/web/.next/dev and must not run unchanged during or after main output lease.",
+    "Existing real fixture is dev-only; production next start is not a valid substitute.",
+    "Isolated current source checkout must resolve real shared packages, Next config and existing tool dependencies without following aliases back to main .next.",
+    "Font/build dependencies and Browser connection must be admitted before browser launch; no downloads or customer environment files."
+  ],
+  "pins": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 2601,
+      "sha256": "025c4243caf4dc3315623600bb3c77cb892735258c0f2d06463882a729ff14d9"
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "bytes": 1564,
+      "sha256": "1f40cf466c1df2c7fd40d0686fc198aa0129c36237f55118685ff6b93de0c916"
+    },
+    {
+      "path": "apps/web/package.json",
+      "bytes": 2934,
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+    },
+    {
+      "path": "packages/shared/package.json",
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613"
+    },
+    {
+      "path": "apps/web/src/app/dev/indoor-page-links/host/page.tsx",
+      "bytes": 277,
+      "sha256": "d393cd4dd9aaa0c34fdf3435a0169f121198402bb0bc71bb17362b6e4948ca6d"
+    },
+    {
+      "path": "apps/web/src/components/dev/indoor-page-links/host-fixture.tsx",
+      "bytes": 2455,
+      "sha256": "1441ac7b82eee7aa1eedb93007e87bcd3f510bc2d3f077c90d56aec7b438caae"
+    },
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+      "bytes": 20075,
+      "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3"
+    },
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+      "bytes": 22769,
+      "sha256": "839352f028de25ae926d7b67d3f61c200ea90d3658783066353d73843e338466"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts",
+      "bytes": 8370,
+      "sha256": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus-view.tsx",
+      "bytes": 6992,
+      "sha256": "ff0a50e63d66d8d0f73240847017823ca48c1cf3c128b534e98037f79fc20b1f"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-focus.css",
+      "bytes": 5362,
+      "sha256": "5ffa22e3a8ba0c543cad5617da55667ebacaedeca44c03feaa2778b4c8b484e9"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/viewer-page-link-overlay.tsx",
+      "bytes": 4248,
+      "sha256": "8f3883f466b8c3bee32d8dc9e58e6ba4d96d9cb0abe8b2f8e688e370945128fc"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/page-link-picker.tsx",
+      "bytes": 8333,
+      "sha256": "5a8717dbafc2057de58d99ccbeb33d7ef986b370a6c73b33cb1134810aab9648"
+    },
+    {
+      "path": "apps/web/src/components/viewer/floor-rail.tsx",
+      "bytes": 8307,
+      "sha256": "ac8cfee3aa05877b0e7af4802c6bd95d240d30f1ed41d6d61353844022b62162"
+    },
+    {
+      "path": "apps/web/src/components/viewer/floor-rail-sheets-panel.tsx",
+      "bytes": 4149,
+      "sha256": "3090a0c1ec9b364476d2a5ef9df790f186c5ee0a25b640102ac45caa8a6843da"
+    },
+    {
+      "path": "experiments/page-link-owner-browser-check.cjs",
+      "bytes": 15011,
+      "sha256": "fc90723658685f0b51fbf7e5f19e6881860b0bdcfc80c3fede0c835522001c26"
+    },
+    {
+      "path": "scripts/check-indoor-session-viewer-browser.py",
+      "bytes": 10351,
+      "sha256": "a1d0e17ffc275ac6efff5242e154098103e04abf5ef726543c36cd64101c1bd3"
+    },
+    {
+      "path": "scripts/check-page-link-host-browser.cjs",
+      "bytes": 8243,
+      "sha256": "4194904fe1ef59fe8203baf7d172e80f167fd25f4e613fb30f822ca5b9c119f1"
+    },
+    {
+      "path": "scripts/check-page-link-focus-browser.cjs",
+      "bytes": 7969,
+      "sha256": "d233a4f4bb7671d57eed41af353f32b9e643ac9b94ad1b703aa36c39a1948c10"
+    },
+    {
+      "path": "docs/research/page-link-owner-browser-check/completed-e4728c01/README.md",
+      "bytes": 1661,
+      "sha256": "4b87f1019f47a7387dffce217834d833189bcfd1518f3fdbc923e480eaf4e306"
+    },
+    {
+      "path": "docs/research/page-link-owner-browser-check/completed-e4728c01/results.json",
+      "bytes": 5306,
+      "sha256": "9ab55c8a44d360b50a331c68a6696865fed79753dedd94ceb523f67bbd08b044"
+    },
+    {
+      "path": "apps/web/public/dev-page-link-fixtures/two-pages.pdf",
+      "bytes": 1260,
+      "sha256": "a768099eff37edc648b31c1ba868a279ed0f273c09fe30ef9ff88254da1956fe"
+    },
+    {
+      "path": "apps/web/public/dev-page-link-fixtures/image-page.png",
+      "bytes": 5281,
+      "sha256": "8305e09de3e20f59120f16e17d81a9426cb8fe84d3d13ad29c36041447fa3bd5"
+    },
+    {
+      "path": "node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/distDir.md",
+      "bytes": 780,
+      "sha256": "6cf560d999a9ee4e0305c50a55a86330e3261f6d66cd8d09e80b653a5ce14dc8"
+    },
+    {
+      "path": "node_modules/next/dist/docs/01-app/03-api-reference/06-cli/next.md",
+      "bytes": 26217,
+      "sha256": "5bde634bbc57d267620936f5ca66c26bbb9993b5fb780be8aef2969e828d15fd"
+    }
+  ]
+}
