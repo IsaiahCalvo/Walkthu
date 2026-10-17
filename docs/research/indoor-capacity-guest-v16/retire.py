@@ -82,6 +82,8 @@ def main():
                 except subprocess.TimeoutExpired:
                     guard()
                     if time.monotonic()-at >= cap: raise TimeoutError('owned command cap')
+            guard()
+            if time.monotonic()-at >= cap: raise TimeoutError('owned completion observed after command cap')
             if child.returncode: raise RuntimeError('normal command refused: '+stderr.decode(errors='replace')[:256])
             return stdout
         finally:
@@ -101,6 +103,15 @@ def main():
                     rows.append({'pid':int(p.name), 'ppid':int(fields[1]), 'pgid':int(fields[2]),
                                  'state':fields[0], 'start_ticks':fields[19]})
             except (OSError, ValueError, IndexError): pass
+        return rows
+    def group_states():
+        rows = []
+        for group in groups:
+            try:
+                os.killpg(group, 0); state = 'present'
+            except ProcessLookupError: state = 'absent'
+            except OSError: state = 'UNKNOWN'
+            rows.append({'pgid': group, 'state': state})
         return rows
     def git(*argv): return command(['git', '-C', str(ROOT), *argv])
     def tree(path):
@@ -179,6 +190,9 @@ def main():
             path = Path(c['path']); guard(); references()
             if aliases() != original_aliases: raise ValueError('dependency aliases changed')
             if stamp(path)[:3] != directories[c['path']]: raise ValueError('directory identity changed')
+            if command(['git','-C',str(path),'rev-parse','HEAD']).decode().strip() != c['head']: raise ValueError('HEAD changed before remove')
+            if command(['git','-C',str(path),'symbolic-ref','HEAD']).decode().strip() != c['retained_branch_ref']: raise ValueError('branch changed before remove')
+            if git('rev-parse', c['retained_branch_ref']).decode().strip() != c['head']: raise ValueError('retained ref changed before remove')
             if command(['git','-C',str(path),'status','--porcelain=v1','--ignored=matching','--untracked-files=all']): raise ValueError('source no longer clean')
             entry = {'path': str(path), 'head': c['head'], 'argv': ['git','-C',str(ROOT),'worktree','remove',str(path)], 'status':'started'}
             result['entries'].append(entry); save(); command(entry['argv'], 45)
@@ -198,12 +212,23 @@ def main():
         except BaseException as error:
             result.update(status='failed-or-held', final_guard_error=type(error).__name__+': '+str(error))
         result['final_owned'] = owned()
-        if result['final_owned']: result['status'] = 'failed-or-held'
+        result['final_groups'] = group_states()
+        if result['final_owned'] or any(g['state'] != 'absent' for g in result['final_groups']): result['status'] = 'failed-or-held'
         result['spaces_after'] = {p: os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in ('/workspace', '/tmp')}
         result['wall_before_publication_s'] = time.monotonic()-started; save()
-    print(json.dumps({'status':result['status'], 'receipt_sha256':sha((out/'receipt.json').read_bytes()),
-        'wall_s':time.monotonic()-started, 'entries':result['entries'], 'spaces_after':result['spaces_after']}), flush=True)
-    return 0 if result['status'] == 'passed' else 1
+    try:
+        guard()
+        if owned() or any(g['state'] != 'absent' for g in group_states()): raise RuntimeError('post-publication ownership unknown')
+        os.set_blocking(1, False)
+        body = (json.dumps({'status':result['status'], 'receipt_sha256':sha((out/'receipt.json').read_bytes()),
+            'wall_s':time.monotonic()-started, 'entries':result['entries'], 'spaces_after':result['spaces_after'],
+            'requires_actual_exit0_and_external_wall_within240s': True})+'\n').encode()
+        if len(body) > 8192 or os.write(1, body) != len(body): raise RuntimeError('terminal delivery failed')
+        guard()
+        if owned() or any(g['state'] != 'absent' for g in group_states()): raise RuntimeError('terminal ownership unknown')
+    except BaseException as error:
+        result.update(status='failed-or-held', terminal_error=type(error).__name__+': '+str(error)); save()
+    return 0 if result['status'] == 'passed' and time.monotonic()-started < 240 else 1
 
 
 if __name__ == '__main__': raise SystemExit(main())
