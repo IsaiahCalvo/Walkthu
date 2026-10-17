@@ -1,0 +1,84 @@
+{
+  "base_plan_path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/source-plan.json",
+  "base_plan_sha256": "cfc935fe7e1076eda1d84058f0082c21dc5b3bb30ab0a4f14761e671c6fda6f3",
+  "commands": [
+    {
+      "abort_on_failure": true,
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-controls.py"
+      ],
+      "cap_s": 30,
+      "label": "actual-independent-supervisor-controls3"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+      ],
+      "cap_s": 80,
+      "label": "actual-ROOT-current-module-es2022"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+        "{OUT}"
+      ],
+      "cap_s": 90,
+      "label": "actual-ROOT-scoped-production-lint"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+        "{OUT}"
+      ],
+      "cap_s": 240,
+      "label": "actual-ROOT-android-selector-metro"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=1024",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+      ],
+      "cap_s": 300,
+      "label": "actual-ROOT-full-mobile-types"
+    }
+  ],
+  "counts": {
+    "actual_production_android_metro_bundle": 1,
+    "android_runtime_executions": 0,
+    "current_module_es2022_scopes": 1,
+    "full_current_mobile_type_scopes": 1,
+    "new_actual_supervisor_controls": 3,
+    "reused_actual_cleanup_controls": 3,
+    "reused_actual_source_controls": 51,
+    "reused_actual_startup_controls": 3,
+    "scoped_production_lint_files": 54
+  },
+  "delta_path": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-delta.json",
+  "delta_sha256": "f2fdad822b6fe809785d3e958d3706de9024f99fe925739e504ad22ee52a0740",
+  "full_plan_bytes": 9034471,
+  "full_plan_path": "/workspace/scratch/native-basalt-current-app-closure-external/plans/61c24fbcf78e597c5e2831a4a1baba2308fa5e56fc74c984d71575edd16c7b56/completion-plan.json",
+  "full_plan_sha256": "61c24fbcf78e597c5e2831a4a1baba2308fa5e56fc74c984d71575edd16c7b56",
+  "input_bytes": 396178763,
+  "inputs": 26372,
+  "owned_rss_bytes": 1342177280,
+  "physical_estimate_bytes": 1610612736,
+  "proposed_minor_reserve_bytes": 2550136832,
+  "reconstruction": "Exact old-value-checked JSON edit application; every added/deleted/replaced field retained in Git delta. Canonical full plan is byte-for-byte reconstructible from Git base+delta. No second9MB tracked copy or tmp allocation.",
+  "schema": "native-basalt-current-app-completion-freeze/v1",
+  "whole_cap_s": 1000,
+  "work_cap_s": 970
+}
