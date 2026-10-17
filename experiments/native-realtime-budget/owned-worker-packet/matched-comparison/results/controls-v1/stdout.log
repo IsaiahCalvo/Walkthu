@@ -1,0 +1,111 @@
+TAP version 13
+# Subtest: fixed ABBA includes two original and two received cells per case
+ok 1 - fixed ABBA includes two original and two received cells per case
+  ---
+  duration_ms: 3.430342
+  type: 'test'
+  ...
+# Subtest: both declared exact software contexts admit only matching model bytes
+ok 2 - both declared exact software contexts admit only matching model bytes
+  ---
+  duration_ms: 2.971795
+  type: 'test'
+  ...
+# Subtest: wrong source epoch is rejected before input substitution
+ok 3 - wrong source epoch is rejected before input substitution
+  ---
+  duration_ms: 0.523479
+  type: 'test'
+  ...
+# Subtest: stale old processing owner cannot be bound to new Worker
+ok 4 - stale old processing owner cannot be bound to new Worker
+  ---
+  duration_ms: 0.317707
+  type: 'test'
+  ...
+# Subtest: binding preserves deeply frozen original and all non-owner source bytes
+ok 5 - binding preserves deeply frozen original and all non-owner source bytes
+  ---
+  duration_ms: 6.335865
+  type: 'test'
+  ...
+# Subtest: sample/counter/source/pixel mutations cannot hide behind owner exclusion
+ok 6 - sample/counter/source/pixel mutations cannot hide behind owner exclusion
+  ---
+  duration_ms: 1.85294
+  type: 'test'
+  ...
+# Subtest: missing captured profile is not reconstructed
+ok 7 - missing captured profile is not reconstructed
+  ---
+  duration_ms: 0.594689
+  type: 'test'
+  ...
+# Subtest: received clone keeps tree identity; original copy allocates a different tree with identical contents
+ok 8 - received clone keeps tree identity; original copy allocates a different tree with identical contents
+  ---
+  duration_ms: 1.294392
+  type: 'test'
+  ...
+# Subtest: normalization removes only independently validated fresh owner and version identity
+ok 9 - normalization removes only independently validated fresh owner and version identity
+  ---
+  duration_ms: 2.086709
+  type: 'test'
+  ...
+# Subtest: normalization preserves retained consumed clock and raw historical counters
+ok 10 - normalization preserves retained consumed clock and raw historical counters
+  ---
+  duration_ms: 1.597447
+  type: 'test'
+  ...
+# Subtest: foreign consumed evidence binding fails before dynamic fields can be removed
+ok 11 - foreign consumed evidence binding fails before dynamic fields can be removed
+  ---
+  duration_ms: 0.564724
+  type: 'test'
+  ...
+# Subtest: changed actual response context cannot be normalized into old owner
+ok 12 - changed actual response context cannot be normalized into old owner
+  ---
+  duration_ms: 3.119987
+  type: 'test'
+  ...
+# Subtest: RN validator projection changes exact one literal and no arbitrary trust flag
+ok 13 - RN validator projection changes exact one literal and no arbitrary trust flag
+  ---
+  duration_ms: 0.974508
+  type: 'test'
+  ...
+# Subtest: Worker phase durations stay within one realm and never subtract caller/source clocks
+ok 14 - Worker phase durations stay within one realm and never subtract caller/source clocks
+  ---
+  duration_ms: 0.693559
+  type: 'test'
+  ...
+# Subtest: unknown or mixed Worker time origins cannot generate timing comparisons
+ok 15 - unknown or mixed Worker time origins cannot generate timing comparisons
+  ---
+  duration_ms: 0.13289
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 266.806118
+test_absent_profile_has_no_fallback_model (test_seal_inputs.SealControls.test_absent_profile_has_no_fallback_model) ... ok
+test_changed_original_raw_log_fails_hash_admission (test_seal_inputs.SealControls.test_changed_original_raw_log_fails_hash_admission) ... ok
+test_exact_json_substring_preserved_not_reserialized (test_seal_inputs.SealControls.test_exact_json_substring_preserved_not_reserialized) ... ok
+test_incomplete_original_cleanup_remains_failed_admission (test_seal_inputs.SealControls.test_incomplete_original_cleanup_remains_failed_admission) ... ok
+test_missing_packet_never_reconstructed (test_seal_inputs.SealControls.test_missing_packet_never_reconstructed) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.011s
+
+OK
+AUTHORED_MATCHED_CONTROLS_EXPECTED node=15 python=5; no runtime qualification
