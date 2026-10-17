@@ -1,0 +1,108 @@
+{
+  "protocol": "walkthu-NDK-build-license-and-source-provenance/v1",
+  "NDK": {
+    "version": "27.1.12297006/r27b",
+    "archive_url": "https://dl.google.com/android/repository/android-ndk-r27b-linux.zip",
+    "archive_bytes": 663976775,
+    "archive_sha256": "33e16af1a6bbabe12cad54b2117085c07eab7e4fa67cdd831805f0e94fd826c1",
+    "publisher_SHA1": "6fc476b2e57d7c01ac0c95817746b927035b9749",
+    "acquisition_and_extraction_receipts": "Exact cached receipt metadata pinned in plan.extra_admitted_inputs, no archive download or re-extraction."
+  },
+  "source_license_summary": {
+    "original_JNI_CABI_context_batching": "MIT",
+    "Basalt_and_headers": "BSD-3-Clause; pinned upstream revisions remain in original THIRD-PARTY-NOTICES.md",
+    "Eigen": "MPL-2.0 plus per-file notices/source-distribution duties",
+    "Sophus_fmt_json_magic_enum": "MIT",
+    "cereal": "BSD-3-Clause",
+    "selected_FAST": "upstream BSD-style notice retained; no full OpenCV",
+    "NDK_Clang_libcxx": "LLVM/Android notices; retain NOTICE and NOTICE.toolchain and exact packaged c++_shared identity"
+  },
+  "exact_license_and_provenance_pins": {
+    "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/NOTICE": {
+      "bytes": 522923,
+      "sha256": "4d5224d1c0b54ffa88b0dc0088191638fdbb7227835095dfb98f7f66b416a323",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/NOTICE"
+    },
+    "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/NOTICE.toolchain": {
+      "bytes": 806124,
+      "sha256": "cbe3237be53c0a819f8df6aac5358fdee848eee3b6571b4e2ca20767ebd7465e",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/NOTICE.toolchain"
+    },
+    "/workspace/scratch/android-local-apk-delivery/ndk-acquisition.json": {
+      "bytes": 576,
+      "sha256": "6488281c328dbc12469e8b64f121a74e5ed6e7ae1aed22adb5cc6ef2c6ae08a7",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/ndk-acquisition.json"
+    },
+    "/workspace/scratch/android-local-apk-delivery/ndk-extraction.json": {
+      "bytes": 616,
+      "sha256": "0e82dae37a924d74914097e43de5a0a955ba96099be464cad09d9f6e66483b60",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/ndk-extraction.json"
+    },
+    "/workspace/scratch/android-local-apk-delivery/ndk-license.txt": {
+      "bytes": 16962,
+      "sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/ndk-license.txt"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/LICENSE": {
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/LICENSE"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.MINPACK": {
+      "bytes": 2193,
+      "sha256": "c87b7f8ee88f6195e91743820c00354833583aef091b72e2d4a49c8e28e798a0",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.MINPACK"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.APACHE": {
+      "bytes": 11362,
+      "sha256": "03379001a7b12a2ec997a25554247d985270b353c10d5bafee9ac8d6519820b7",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.APACHE"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.README": {
+      "bytes": 264,
+      "sha256": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.README"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.MPL2": {
+      "bytes": 16727,
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.MPL2"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.BSD": {
+      "bytes": 1517,
+      "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1/COPYING.BSD"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6/LICENSE.txt": {
+      "bytes": 1096,
+      "sha256": "22ba6b6434263aea3a4c80328257e8b23ff3148930d3ce8320cc1cb33e085c5d",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6/LICENSE.txt"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/LICENSE": {
+      "bytes": 1431,
+      "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/LICENSE"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/LICENSE.MIT": {
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/LICENSE.MIT"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/LICENSE": {
+      "bytes": 1542,
+      "sha256": "58604a126af6a671ea390ee3d5b3e42228aa59b2858fb7af1d5b20b31739ccbb",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/LICENSE"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/LICENSE": {
+      "bytes": 1080,
+      "sha256": "bd227b8a5586dc73012262abfc0fc4eb84c2a91ad3f93b3591f8148fe17324d3",
+      "realpath": "/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/LICENSE"
+    }
+  },
+  "upstream_notices": "Read-only Tracking THIRD-PARTY-NOTICES.md and cached Basalt/FAST notices are selected exact inherited pins.",
+  "limits": [
+    "Build/source metadata is not a full legal distribution audit.",
+    "No archive/toolchain/models/raw data/binary in Git.",
+    "Future APK must package exact libc++_shared.so, notices and required corresponding source/licensing material."
+  ]
+}

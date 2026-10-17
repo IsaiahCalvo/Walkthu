@@ -1,0 +1,61 @@
+{
+  "protocol": "walkthu-native-basalt-NDK-source-publication/v1",
+  "status": "source-prepared-no-compiler-or-ELF-execution",
+  "plan_sha256": "4861adce3d7a2fe358c2016b9eb1c2fc4f647ef2c9fa45318736ccb125bb5005",
+  "launch_argv": [
+    "timeout",
+    "--kill-after=10s",
+    "1820s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/run.py",
+    "4861adce3d7a2fe358c2016b9eb1c2fc4f647ef2c9fa45318736ccb125bb5005"
+  ],
+  "source_owner": "experiments/native-basalt-ndk-build/** only",
+  "math_TUs": 14,
+  "total_TUs": 22,
+  "compiled_objects": 0,
+  "actual_ELF_sha256": null,
+  "actual_source_receipt_sha256": null,
+  "source_checks": "AST/JSON/selected metadata and license hashes only; no imported build module, preprocessor or tests",
+  "files": {
+    "licenses.json": {
+      "bytes": 6453,
+      "sha256": "24b13ed40e72f01c00feb4970ef0c8e405838027c6d1cff11119539bb4ebf981"
+    },
+    "README.md": {
+      "bytes": 6829,
+      "sha256": "a9818577339be7b4ae01819101cebfcb013a7233bf342f04f24fecbe4a480eb4"
+    },
+    "inspector-source-port.json": {
+      "bytes": 5317,
+      "sha256": "e6aac9d2bd944edf310d62805e515d67818fc7f1ec0d8b62bf008f047c32d979"
+    },
+    "build.py": {
+      "bytes": 8563,
+      "sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726"
+    },
+    "plan.json": {
+      "bytes": 21086,
+      "sha256": "4861adce3d7a2fe358c2016b9eb1c2fc4f647ef2c9fa45318736ccb125bb5005"
+    },
+    "run.py": {
+      "bytes": 13205,
+      "sha256": "b5e5e02e25597e28dae9cb73ae13a7627d60093855c6cd5f5650c66f6a8bfd6a"
+    },
+    "supervisor-source-port.json": {
+      "bytes": 15046,
+      "sha256": "ea5554089b8aebd533c9c395f0eb6c5cada3f4d2c44a3e5cd8df0edaa0f80a20"
+    },
+    "inspect.py": {
+      "bytes": 5537,
+      "sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183"
+    }
+  },
+  "limits": [
+    "Original preparedJNI/CABI/11exports remain read-only.",
+    "GNU actualbuild and first8 validation are not NDK link/Android evidence.",
+    "Witness harness source and its unexecuted instrumented kernel unchanged.",
+    "No Service/app/package mounted by this source namespace."
+  ]
+}
