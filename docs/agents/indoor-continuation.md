@@ -13,123 +13,130 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 03:49 UTC
+## Current execution checkpoint — 2026-10-17 04:09 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
-tracking, the final app build and Android execution remain open. Continue code
-work without another owner walk or reminder.
+tracking, final app gates and Android execution remain open. Continue implementation
+without another owner walk, reminder, payment, customer upload or production merge.
+The stable Expo lab/QR, inbox, raw recordings, cached SDK/artifacts and quarantine
+remain unchanged. Browsing, annotations and page adjacency never relocate a person.
 
-Real GNU native estimator source-paced replay now PASSED: all601 measured320x240
-frames over30.001022825 source seconds,1205 timed calls and5986 paired IMU callbacks
-(11972 scalar records). Longest native call50.195970ms; longest submit+pump66.112718ms;
-queue high-water12 paired/24 scalar and one camera. Observed callback gap26.308570ms
-is retained, not described as phone acquisition. Actual runtime whole40.09s,
-consumer32.065283s, receipt768c92b6; owned groups absent/OOM0/all source guards held.
-Preparation initially failed on venv lexical-path handling before any decoded frame;
-that failure remains charged and preserved. Corrected preparation29.990s, thin driver
-build26.100s using21 exact verified new GNU objects plus one new driver, runtime40.100s
-and initial16.150s total112.340s. Full original GNU build381.860s is separate.
-ELF bbaec91d/2,001,200B; safe publicationfc328dfb under
-experiments/native-basalt-jni/results/GNU-601-source-paced-runtime-v1. Raw
-frames/poses/clocks stay external.
-This proves sustained software processing, not Android/camera transport, physical
-heading, full-rank geometry, or metric-map accuracy.
+Real GNU native source-paced replay PASSED all601 measured320x240 frames over
+30.001022825 source seconds:1205 calls,5986 paired IMU callbacks/11972 scalar records.
+Longest native call50.196ms; submit+pump66.113ms; queue12paired/24scalar/onecamera.
+Whole40.09s/consumer32.065s; receipt768c92b6, ELF bbaec91d/2,001,200B, publication
+fc328dfb. Preparation/build/runtime112.340s includes preserved16.150s failed setup;
+original full GNU build381.860s is separate. Software processing is proven, not
+Android acquisition, walking direction, geometry, metric-map accuracy or phone speed.
+Saved601 analysis actually PASS9.870s:595 converged,4warmup,2nonconverged; zero support
+loss. Strict rolling-four gives568conditional/33waiting, but independent frontend
+input is missing from ABI1, so all601geometry UNKNOWN and zero combined candidates.
+Five causal prefixes matched469 decisions. Never infer frontend witnesses from
+backend diagnostics or label this ELF as the different WASM build.
 
-Mounted capture source now has a commit-phase synchronous observer, owner-specific
-cleanup and exact selected-frame pairing. Constructor/render no longer installs
-parent callbacks. Fresh Node22 focused gate actually PASSED all86 mobile tests,
-full mobile types, strict10-file ESLint admission with zero errors/warnings, and
-all3 unchanged Python derivation controls. Inner elapsed20.200708/49.639300/
-18.714749/2.035548s; tool30073 actualexit0/source held/owned empty. Safe inventory
-294fffb5 in docs/research/native-camera-owned-mailbox/actual-focused-v4. Three
-earlier failed batches remain preserved, including a test that confused abandoned
-StrictMode cleanup with closing the current acquired owner. Corrected phase-aware
-instrumentation now verifies the current frame's ACK and live owner independently.
+The genuine Android NDK library ACTUALLY compiled all22 translation units including
+all14 estimator math units; actual1503source/header dependency union and31 link
+inputs were reconciled. Static eleven exports, SONAME, five allowed DT_NEEDED,
+16KiB layout, no TEXTREL and expected emulated TLS pass. ELF c500033c/1,901,696B at
+/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so.
+Actual terminal420.883s/exit0, receipt72005508, terminal0197f606, evidence96f1a4ab;
+proof experiments/native-basalt-ndk-build/results/actual-x86_64. Shared guards/source
+pins/OOM0/final owned groups held. IMPORTANT: arbitrary compiler descendants escaped
+the old RSS sampler's process-group view; full per-compiler4GiB enforcement is UNKNOWN.
+Do not upgrade that to a full resource-supervisor pass. Separate ownership-ledger
+correction has14 authored but UNRUN controls. Never rebuild math just to replace
+this truthful limitation. No ELF load, Android Service or Binder execution yet.
+Exact22 notices/1,397,821B manifest1efc694c and actual component bindingacdaff16
+cover1503+31 inputs with zero unmatched components; per-file legal certification
+remains incomplete. Ship the entire notice/source-availability bundle.
 
-Previous15-source processing97bf59e5/asset manifest16ecf68a were actually materialized
-and independently inspected: nine bodies9,206,061B, materialize3.633153s/exit0.
-Old assets/APK remain unchanged. Actual150 continuous-controller replay planebf0bfa1
-FAILED14.743s/tool91530exit1. All1377 pins held, owned groups absent/OOM0. All three
-cases retired on actual IMU loss before a steady run; held450ms falsifier was not
-reached. All150 scheduled opportunities remain accounted for:48 observed and102
-remaining. No buffer/camera/RPC guard was relaxed. Safe summary79cbdbd0 is under
-docs/research/native-camera-owned-mailbox/actual-realtime-v1.
+Actual Android capture retention repair keeps32 existing slots until ACK, counts
+real overflow and reports retain-pending-32/v1/capacity32. No extra raw queue or
+relaxed128raw/64derived/20ms limits. Production Kotlin81old+128new assertions pass
+58.092s. Current seven capture Kotlin sources also compile against real cached
+Android36/CameraX1.5.1/RN0.83.6/Expo APIs:54.959s compiler/58.692s total,66 class
+hashes,44pins held; receiptf1e79dc1/terminal2b5a3f8f, proof under
+experiments/retained-imu32/api-check/results/actual-v1. No stubs or phone execution.
 
-Sealed chronology identifies a concrete capture-side cause: pending ACK makes the
-old producer discard its accumulated batch after25ms, then discard on subsequent
-callbacks. Generated retained-window per-kind gaps were at most14.165ms, but17/23/19
-discarded records created51–61ms publication holes. Late worker results followed
-retirement. Same32 retention would require18/24/20 records in these windows; that
-capacity calculation is not a successful replay or downstream128-record proof.
+Consumed-IMU provenance independently compares actual Worker and RN contribution
+partitions by source policy/capacity and observation ordinals. Actual65controls pass
+4.651s; proof docs/research/native-retained-imu32/actual-source-controls. Current17
+processing sources SHA9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e;
+asset manifest8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65.
+Nine bodies9,208,694B actually materialized5.421s and root independently checked.
+Web capability expects PROCESSING SHA9d793e, not manifest8aa768. Old assets/APK and
+old failing producer remain immutable. Fresh focused app gate actually PASSED
+88mobile tests/fullmobiletypes/strict10-filelint/3Python derivations:23.010/35.730/
+22.151/2.745s, tool80051exit0,1326pins held; inventory529b8792. This does not replace
+failed whole verify:lint or qualify a current APK.
 
-Root implemented RetainedImuBatch in the actual Android View: retain the existing
-32 slots while ACK is pending, preserve25ms/16-record thresholds, count actual
-overflow, and drain on the next callback after ACK even after a full buffer.
-Payload explicitly reports retain-pending-32/v1 and capacity32. No extra consumer
-queue, expiry, stop-tail guarantee or relaxation of128raw/64derived/20ms limits.
-Actual production Kotlin compilation,81 old contract assertions and128 new buffer
-assertions PASS58.092s;18 source/tool pins held, three owned groups absent/OOM0.
-Publication2e97bf26 is under docs/research/native-retained-imu-source-review/actual-jvm-v1;
-independent source ACKba2130d9. View Android API compile and separately branded
-authored transport replay remain required. The old failing producer stays unchanged.
+Fresh retained32 authored continuous replay a7514728 actually FAILED15.550s/tool28767
+exit1; all150 opportunities accounted53observed+97unobserved,34published/ACKed,
+zero native source droppedSamples/droppedBatches. Source loss bug is repaired, but
+sustained transport is NOT qualified. Ordinary160 generated a real39.107/39.128ms
+IMU timestamp gap, exceeding20ms; queue was only28. Ordinary240 generated valid
+internal gaps but128 accepted raw records plus10 exceeded capacity before the next
+Worker completion. Held160 actually held451.416ms then retired UNKNOWN at132raw.
+All cleanup/source/OOM guards held; no candidate was published. Proof inventory
+a54b5423; sealed chronology526b3ea0 under docs/research/native-retained-imu32/chronology.
+Worker197.3ms included47.9pre/40originalFlow/63.7camera+pump/39.5post; Window206.6ms.
+Source-end span406.2ms is NOT full caller wall, so bridge attribution is UNKNOWN.
+Authored timer gaps do not prove physical Android sensor timestamp gaps. No blind
+retry, interpolation, cap relaxation or forged clocks. Optimize causal overhead or
+advance the faster native route while preserving these failures.
 
-Root's provisional pre-replay memory hold used the wrong forecast metric; before
-launch independent reread confirmed the unchanged watch forecasts anon+shmem+kernel,
-with memory.current recorded separately. No cap/reservation/guard was changed,
-and no cache eviction or deletion occurred.
+Native owner-bound async port now has genuine cancellation and bounded never-
+delivered inspect/create/submit/pump/close handling, immutable client/token admission,
+5s whole initialization and exact old-process exit before replacement. Revised core
+52 controls and route14 actually PASS in the same61.59s run that failed transitive
+types. Source/config correction removed ignored Vitest options and materialized four
+unchanged imported source files; both strict ES2022/ES2017 type scopes actually PASS
+40.25s, no runtime test rerun. Proofs final-core-route-types-failed and
+final-types-completed retain all failures. Current actual NativeTrackingProvider
+conditionally mounts the exclusive native session, no fake onEvent/position output
+and no user-entered proof hashes. Packaged manifest intentionally NULL until actual
+build/runtime admission, so unavailable option stays hidden. New selector/capability
+controls and refreshed owner-v2 Android API compile/Metro are NEXT, not proven.
 
-Retained32 decoder and new authored producer source are integrated as c5b8d254,
-with tests/replay still unexecuted. Consumed-source policy provenance is being
-completed; then the15-source processing hash and packaged assets must be rebound.
-The prior97bf/16ec package is not relabeled as covering this changed controller.
+Separately branded frontend-witness-v2 copies/hash-binds real frontend affine/key
+input BEFORE backend enqueue and preserves model/frame/capture/source clocks. A
+source review found/fixed joint witness+frame resolution substitution; actual model
+resolution is now independently joined. Old ABI1 stays immutable. First contract
+attempt FAILED19.960s before25C++/30TS controls: declared8MiB compiler file limit.
+Receipt4ccfed3f/source pins/cleanup held, no control success inferred. Explicit launcher
+repair now uses32MiB per-file, owned workspace TMPDIR and64MiB total output while
+retaining128MiB overlay/512MiB tmp reserves; the19.960s is charged inside180whole/
+170work on the corrected attempt. Source e40b182d/smoke a8395e50 awaits fresh lease.
+Prospective NDK v2 reuses nineteen exact actual old core objects plus three new glue
+units, never GNU/WASM objects; require successful55 control receipt and terminal,
+per-TU argv/dependency identity and actual static inspection before build admission.
 
-The native async adapter and owner-bound RN port are now integrated. Actual40 JS
-controls plus four verifier controls pass; strict ES2022 async and ES2017 port
-types pass in a separate37.80s completion against unchanged runtime bodies.
-Initial missing-launcher/preflight and type failures remain preserved. Publication
-fc353e20 covers the core only: UI leaves and owner-v2 Android API compilation are
-still unrun. The old234.280s API compilation proves the preceding owner API, not
-the revised immutable native lease. New route must mount in the actual provider
-after its own controls, without user-entered proof hashes or fake candidates.
+Minimal actual Android smoke source uses production Service/Client/Wire/extraction
+helpers and the real c500 library, separate debug package and eight fixed public
+frames. Root source-only5AST+9parser controls actually PASS0.403s, receipt30a207b6;
+an initial caller SyntaxError before any child is retained. Build, ELF load, Binder,
+actual process-exit and guest controls remain UNRUN. Agent is preparing cached
+JDK/Kotlin/Android36/D8/aapt2/apksigner build closure, shipping notices/public dataset
+attribution. Do not mistake source parser success for Android runtime proof.
 
-Saved native601 post-analysis actually passes9.870s, receipt65db6802/publication
-bc3df89f: all601 current/source-valid/finite, one initialization/world, zero support
-loss;595 converged, four warmup and two well-formed nonconverged optimizer states.
-Strict rolling-four source policy gives568 conditional and33 waiting, but missing
-independent frontend input keeps all601 geometry states UNKNOWN and every combined
-candidate/readiness estimate absent. Five causal-prefix checks match469 decisions.
-No kernel/GT rerun or heading/map promotion. Actual24 controls and final types pass
-with two failed type attempts charged:38.950s total. Separate frontend-witness-v2
-source is being implemented; oldABI1 and its sealed outputs remain immutable.
+Capacity plan docs/research/indoor-capacity-v15 has allseven lane CLEARs for five
+old duplicate source worktrees. Root selected only three large candidates (~564MiB)
+for fresh protected-original/hash/ref/status verification, then must publish explicit
+subset approval BEFORE ordinary non-force git worktree removal. Retain Git refs,
+all raw/data originals, root duplicate blobs,88dependency aliases, artifacts, caches,
+SDK, old APK and AVD/quarantine. No removal yet. Unreadable infrastructure process
+handles stay UNKNOWN, not a false global absence claim. Restore commands are pinned.
 
-The genuine exclusive NDK build685c8cc1 actually started03:43:23UTC, Activity
-session10837/outputUUIDa80ed8bc6930475f9143414f2b463b11. Prelaunch forecast and disk
-guards passed; real javac/header/configuration and all22 exact dependency preflights
-passed. Compilation is running; no final result inferred. Own4GiB+root256MiB only,
-CPU0/one compiler/1800whole1740work. All other compiler/tests/Metro/emulator/replays
-must stay held until actual terminal release. New exact22-file redistribution
-notice bundle1efc694c is prepared; its closure still needs the actual link result.
-Android smoke-APK/old-install investigation and current capture View API plans are
-source-only lanes; neither has executed. Preserve quarantine, clones and artifacts.
-
-Historical cached NDK strip is now actually reproduced: stripped libc++ bytes
-exactly equal the old APK member0a2c7afa, same BuildID734ab2ea and2487 dynamic rows.
-Actual comparison4.248453s/exit0, original files unchanged. This resolves static
-runtime identity only; no Android load/Service/Binder claim. Fresh NDK22-TU build
-685c8cc1 remains unexecuted pending exclusive resources and current ABI decision.
-
-Next executable lanes: (1) finish decoder provenance and the new retained32 authored
-transport controls/replay with unchanged guards, then actual View API compile;
-(2) finish native owner-scoped async
-port revision/race controls and mount the real app route; (3) expose a separate
-bounded frontend witness before backend enqueue. ABI1 discards independent frontend
-keys, so backend diagnostic rows must never masquerade as independent camera input.
-Keep ABI1 frozen; use a separately branded frontend-witness-v2 source/build target.
-Phone yaw remains distinct from walking direction. After source settles, run fresh
-whole verify:lint with the preserved Next output binding, then current artifact
-checks. V13 whole check still failed; focused passes do not replace it. Stable
-phone lab/QR/inbox and production remain unchanged. No paid service/build, required
-AI/survey, customer upload, new phone walk or production merge.
+Next executable work: corrected frontend55 contracts and conditional selector
+controls/types; selective native v2 build and real witness replay; current Android
+owner-v2 API/Metro then minimal APK/guest Service/Binder execution. Generic overhead
+source investigation continues in parallel, never relax guards to manufacture a pass.
+After app sources settle run fresh whole npm verify plus verify:lint and current APK
+checks. V13 whole FAILED1490.069s remains failed. Preserve root's existing .next
+symlink inode/target by normal rename into the prepared binding directory BEFORE a
+whole Next clean/build; use a fresh real output directory. No final handoff while
+useful authorized implementation remains. Commit/push reviewable changes, update
+Linear/PR evidence, and continue Goal execution.
 
 ## Earlier execution checkpoint — 2026-10-17 02:58 UTC
 
