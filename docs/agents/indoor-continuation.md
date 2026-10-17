@@ -13,52 +13,72 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 02:22 UTC
+## Current execution checkpoint — 2026-10-17 02:33 UTC
 
-Goal ACTIVE/UNFINISHED. Actual-viewer links remain delivered; sustained tracking
-is still being implemented and qualified. No app admission policy promoted.
+Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered. Sustained usable
+tracking remains open; no research admission policy was mounted as an app default.
 
-Full verify:lint V13 ACTUALLY FAILED after1490.069s: lint,624shared,2341web,
-502mobile,11Node checks and shared/web types PASS. Mobile types rejected one
-stale protocol-only test fixture missing two required generic fields. Root adds
-explicit null unknowns and types that fixture with the actual generic state;
-13focused tests and mobile types now PASS. Build/client audit were unexecuted.
-Whole receipt b04bd612/owned[]/OOM0, protected trees unchanged. Full rerun required,
-not inferred from the repair. See mounted-full-v13-actual.json.
+Full verify:lint V13 FAILED1490.069s after lint,624shared,2341web,502mobile,
+11Node tests and shared/web types PASS. Mobile types rejected one stale generic
+protocol fixture missing two required evidence fields. Root typed it with the
+actual generic state and explicit null unknowns;13focused tests and mobile types
+PASS. Production build/client audit were unexecuted; fresh whole verification
+still required. Whole receipt b04bd612/OOM0/owned[]/protected sources unchanged.
+See docs/research/indoor-final-integration/mounted-full-v13-actual.json.
 
-Actual native contract smoke v2 PASS20.597s:34 authored controls and7jobs,
-including javac JNI declarations plus actual x86_64/arm64 NDK objects emitting
-the thread-local reply helper. Receipt7bf543c7; publication103e6066. Root caught
-and fixed a cross-thread C ABI response lifetime race. Exact11-export linker
-whitelist blocks legacy entry points in source; full ELF verification not run.
-No linked estimator/Android/device execution is implied by object compilation.
+Actual native JNI contract v2 PASS20.597s:34 controls/7jobs, actual javac plus
+x86_64/arm64 NDK objects emitting thread-local reply helper. Receipt7bf543c7.
+Root found/fixed cross-thread C ABI response lifetime; exact11-export whitelist
+is source only pending full ELF. New GNU pipeline760b2cf6 now independently
+checks actual compiler dependency files against admitted per-TU preflight and
+checks returned context/processing/profile/continuity against frozen input.
+Source ACK ae29ed32. Dependency-only17controls+22GNU-M stage cd367f4c is LEASED
+under root admission93acf9ad/CPU0/180whole512MiB, no outcome inferred. Full14math
+build and fixed-first8 measured320x240/config15 execution remain UNRUN/HELD.
+No old archive reuse, silent480 resize, Android/WASM identity or hardware claim.
 
-Exact sealed906 v2 post ACTUALLY PASS49.755s/outer50.078,705 raw causal prefixes
-and all policy/engine/fix prefixes unchanged. Strict274 vs v2276 candidates,
-both stop at308 with293 sticky lost queries; ideal and wrong-second both166map
-queries. V2 fixed schedules[0,0,0,108] differ only because33 is newly eligible;
-there is no sustained-readiness extension. Source row308 diagnostic projection
-PASS1.617s: actual MAX_DAMPING nonconvergence,9trials/2accepted/7rejected,
-7exact public-subset restores. Do not infer293 later raw solves also failed.
-No threshold relaxation, physical accuracy or app default change.
+Exact longer906 v2 post PASS49.755s/outer50.078, all705raw causal prefixes and
+engine/fix prefixes. Strict274 vs v2276 candidates, both first loss308 and
+ideal/wrong-second both166map queries; no sustained-readiness extension. Row308
+projection confirms MAX_DAMPING9trials/2accepted/7rejected/7exact public-subset
+restores, not failure of every later raw solve. New chronological retirement
+witness requires exact sequential drain and persistent lifetime ledger/journal;
+actual authored controls PASS32.269s/13commands/9Python methods+76C++ assertions,
+OOM0/source held/owned[]. Receipt2c547319, publication423c137c. Real instrumented
+kernel/harness remains UNRUN; source integration continues in a disjoint lane.
 
-Next genuine native GNU core pipeline is executable but UNRUN:22 dependency
-preprocessor jobs, strict actual closure/CMake signature/link-map binding,
-14math TUs and a fixed first8camera measured320x240/config15 case. No old archive
-reuse or silent480 resize. GNU is separate from Android/WASM identities. Parent
-plan bb4e23b8, dependency aadf472c. Root will admit stages serially after current
-learned1374 single-pass support replay (v4 plan9aa3eb09,300s,CPU1). Its24 authored
-watchdog/storage controls ACTUALLY PASS39.357s, no reference/numerical reads.
-Actual1374 is RUNNING, no result inferred. Full gate is currently inactive.
+Learned exhaustive support actual1374 PASS35.718s/exit0/owned[]/OOM0, all original
+statuses/selections/counters/reference labels unchanged. 8430matched alternatives,
+4020groups/7804pairs;139pairs provided-reference separated, FOUR of40 accepted
+candidates contain such alternatives inside one transitive temporal component.
+Receipt0164fa91/publication5f78871a. References accessed only after prediction
+and support seals; physical truth/population FPR/historical score bits unknown.
+New conservative clique guard reuses exact original closed-interval overlap
+relation for every pair, no threshold/GT online; source being frozen, unrun.
 
-Retirement witness7796662f now requires each sequential frame's drain before
-next kernel call, monotonic lifetime ledger and bounded fail-closed journal;
-independent source ACK f9f4f462. Its authored controls and real instrumented
-kernel remain UNRUN. Carry-post source integration exposes original long research
-provider IDs separately from actual mobile emitter-compatible bounded IDs;
-no phone-yaw or rig orientation walking claim. Raw inputs/results remain local,
-stable lab/QR/inbox and production preserved. No owner walk, paid service/build,
-required AI/survey, merge or hourly reminder. Keep advancing authorized lanes.
+Lighter live observer9controls PASS5.940s. Actual150 replay ca8a FAILED9.019s:
+ordinary160/240 each1frame then actualcamera-gap, held1601frame+450ms hold reached
+then actual128raw-buffer retirement. All150opportunities retained:35observed,
+115unexecuted. Healthy observer max0.891ms/total5.699ms, no healthyproc/task/exe
+scan; final endpoint scan max206.832ms after cleanup. No steady-processing pass
+or matched-input speedup claim. All baselines unchanged/source gap screens held,
+ABI/Worker/browser/server disposed/owned[]/OOM0. Proof5acb9ec6/publicationcd593350.
+Next locally audit source opportunity/ACK ownership timing, never relax250/900.
+
+Carry helper→actualengine→viewer adapter now passes8authored seam controls,
+ES2017 boundary and ES2022 Node types plus source bundling32.263s/2.642s outer,
+source307pins/owned[]/OOM0. Original ES2017-all-Node failure retained; only check
+scope corrected. Source56d58e86/admission66551f02/bundle5e984074. Both unchanged
+research IDs and separate actual-mobile-version-compatible arm retain complete
+owner/frame/clock sidecars. All32616queries/14508prefix records/705raw comparisons
+remain UNRUN/HELD pending numerical lease. No walking/body/yaw/accuracy inference.
+
+Stable lab/QR/inbox/production/raw inputs/old APK/quarantine remain preserved.
+No owner walk, paid service/build, required AI/survey/customer upload, production
+merge or hourly reminder. Next execute GNU dependency→full core→fixed8 case,
+then separately branded existing480profile/verified new object reuse if useful;
+run carry post and clique comparison under separate admission, then unchanged
+whole app gate and current APK binding. Continue implementation, not report-only.
 
 ## Earlier execution checkpoint — 2026-10-17 01:48 UTC
 
