@@ -124,4 +124,12 @@ def main():
   try:full_guard();r['all_source_output_post_guard']=True;tick(True)
   except BaseException as e:r.update(status='failed',all_source_output_post_guard=False,post_error={'type':type(e).__name__,'reason':str(e)[:400]})
   save()
-if __name__=='__main__':main()
+ try:
+  tick(True)
+  terminal={'status':r['status'],'evidence_sha256':pin(out/'build-evidence.json')['sha256'],'post_publication_s_lower_bound':time.monotonic()-started,'actual_exit0_required':True,'Android_executed':False,'native_qualified':False}
+  print(json.dumps(terminal),flush=True);tick(True)
+ except BaseException as e:
+  r.update(status='failed',post_publication_error={'type':type(e).__name__,'reason':str(e)[:400]})
+  save();return 1
+ return 0 if r['status']=='passed-selective-NDK-v2-build-and-static-ELF-only'else 1
+if __name__=='__main__':raise SystemExit(main())

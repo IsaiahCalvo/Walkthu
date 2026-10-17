@@ -8,7 +8,7 @@
     "--plan",
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
     "--plan-sha256",
-    "ee01ef095730f37066b8ee9ed265177ce3f6ff09d5825898688a6ab640daf701",
+    "6ffa18192bdabda142e386d459e1d68c7abbd3ce3ea0edaac58f1dd02570e286",
     "--output",
     "/tmp/walkthu-frontend-v2-ndk-reuse-v1/build"
   ],
@@ -31,8 +31,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py",
-      "bytes": 11426,
-      "sha256": "2b2a537bdcad6459a5208925d2ae0490ecd9fc9ed689964ca515ce3eec1f6f23"
+      "bytes": 11974,
+      "sha256": "3eff475c83b0bb388ca8d456e4fddfe32b865dd4663065a246a72062d594b2e4"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/inspect.py",
@@ -42,7 +42,7 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
       "bytes": 185061,
-      "sha256": "ee01ef095730f37066b8ee9ed265177ce3f6ff09d5825898688a6ab640daf701"
+      "sha256": "6ffa18192bdabda142e386d459e1d68c7abbd3ce3ea0edaac58f1dd02570e286"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
@@ -103,7 +103,7 @@
   "own4096MiB_forecast_not_RSS_quota": true,
   "root256MiB_allowance": true,
   "output": "/tmp/walkthu-frontend-v2-ndk-reuse-v1",
-  "stage_plan_sha256": "ee01ef095730f37066b8ee9ed265177ce3f6ff09d5825898688a6ab640daf701",
+  "stage_plan_sha256": "6ffa18192bdabda142e386d459e1d68c7abbd3ce3ea0edaac58f1dd02570e286",
   "source_only": true,
   "owned_CPU": 0,
   "preimport_verified_launcher_required": true,
