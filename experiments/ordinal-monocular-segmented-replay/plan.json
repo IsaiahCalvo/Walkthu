@@ -1,0 +1,825 @@
+{
+  "schema": "walkthu-sealed-canonical601-segmented-pair/v1",
+  "JSON_is_execution_authorization": false,
+  "original_plan": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json",
+    "bytes": 416838,
+    "sha256": "f5cf889533e470978a4090b2bcab2906f9dfaa59f85404f2f40de70dddb2f5cd"
+  },
+  "journals": {
+    "empty": {
+      "bytes": 7558,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/empty.jsonl",
+      "private_rows_or_source_values_retained_external": true,
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/empty.jsonl",
+      "sha256": "74d3f65cd4efc41e289697d915b185472b93e1361e1c7ba452e68917b38ae811"
+    },
+    "frozen": {
+      "bytes": 15170,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/frozen.jsonl",
+      "private_rows_or_source_values_retained_external": true,
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/frozen.jsonl",
+      "sha256": "79d527872da14c4fac0d411f57af73578bf4c90d4b582af617c1d1220f2271d3"
+    },
+    "nominal": {
+      "bytes": 6649729,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl",
+      "private_rows_or_source_values_retained_external": true,
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl",
+      "sha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6"
+    },
+    "prefix": {
+      "bytes": 3709920,
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/prefix.jsonl",
+      "private_rows_or_source_values_retained_external": true,
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/prefix.jsonl",
+      "sha256": "b61128ef1e675b8ad5044f7dca3848198bc20642c729ceea00ab8ae4847fcc16"
+    }
+  },
+  "input_adapter_path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "cases": [
+    {
+      "name": "nominal",
+      "count": 601
+    },
+    {
+      "name": "prefix",
+      "count": 301
+    },
+    {
+      "name": "empty",
+      "count": 1
+    },
+    {
+      "name": "frozen",
+      "count": 2
+    }
+  ],
+  "profiles": [
+    "adjacent",
+    "windowed"
+  ],
+  "transactions_per_profile": 905,
+  "total_transactions": 1810,
+  "pins": {
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-extension/candidates.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-recovery/owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "bytes": 8448,
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-third-view/third-view.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-extension/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-extension/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-extension/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-extension/candidates.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-extension/candidates.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-extension/candidates.mjs",
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/LICENSE",
+      "bytes": 1094,
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/third-view.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8807,
+      "sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-tracking/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-tracking/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-tracking/LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 11800,
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/LICENSE",
+      "bytes": 283,
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/contract.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/contract.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo-v2/initializer.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo-v2/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-streaming-lineage/LICENSE": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-streaming-lineage/LICENSE",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-streaming-lineage/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-streaming-lineage/lineage.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-streaming-lineage/lineage.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/compare.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/compare.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/compare.mjs",
+      "bytes": 1107,
+      "sha256": "ddb0999fd435d7e004b50c7d305b79c9d2e58be30a5ee0f3905d01d5f8b9e265"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/proof.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/proof.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/proof.json",
+      "bytes": 11209,
+      "sha256": "839362e10f0d26af250d6e23a42ff835081bcc1701262ffb6aad6f3a45597e3e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/stderr.txt": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/stderr.txt",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/stdout.txt": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/stdout.txt",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/stdout.txt",
+      "bytes": 854,
+      "sha256": "5a290698606759bf993ad2774caac1bb4bfdb33132c8be5808f32f3beeb8a443"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/tool-receipt.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/tool-receipt.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls/tool-receipt.json",
+      "bytes": 433,
+      "sha256": "c05a805e41af70f9f2719d2c38fa529fa9c5ab84c4d89c57f58aff83ebdd7bec"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls-plan.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls-plan.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/controls-plan.json",
+      "bytes": 9767,
+      "sha256": "ffc01fed90d24f556b97ec5af74dcf0b8ebefda9c42ec9c054d60c68f12f1fb2"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/derive-public-source-failed-v1.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/derive-public-source-failed-v1.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/derive-public-source-failed-v1.py",
+      "bytes": 2700,
+      "sha256": "30d5af8eb6cd399b882dd6373404fe733f8a5e2a78a493d6275559a08f10d4cf"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/derive-public.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/derive-public.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/derive-public.py",
+      "bytes": 2702,
+      "sha256": "5f13689f08e97c06c0347defa950dfabae936cb899db820ebdfd2e63b257c64f"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/driver.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/driver.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/driver.mjs",
+      "bytes": 6284,
+      "sha256": "1f294862b7a53f691ff41e765c37fc60c90622ee6901a65691e5a73404122f4c"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze-controls.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze-controls.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze-controls.py",
+      "bytes": 1487,
+      "sha256": "fa26dcf767b67374bc69546e1e76a9f8bc1bfb3f65d28e83a3a717eed12da622"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze-public-controls.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze-public-controls.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze-public-controls.py",
+      "bytes": 1687,
+      "sha256": "17196b2cc345b5b942e57bfae2a7f83ffd7414baa20bb3ea773926b4abc2aa97"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/freeze.py",
+      "bytes": 5367,
+      "sha256": "5c66bd41a4ba0abe5e5280022f6ab7d35a34331bbd734f57bddbe70cd711b54e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/manager.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/manager.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/manager.mjs",
+      "bytes": 4864,
+      "sha256": "ffe9080946d872353c88d1b84d79fc967e450bb2800ebbf83f1848d933eb5653"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/manager.test.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/manager.test.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/manager.test.mjs",
+      "bytes": 5573,
+      "sha256": "a77d10368de2673e96974584d0c79798275df0c2aa21b3e131096f0392611c32"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/proof.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/proof.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/proof.json",
+      "bytes": 16661,
+      "sha256": "0b874bad6c955337e266e69d04458a19dc2695d126113d6878b072559b7101d2"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/stderr.txt": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/stderr.txt",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/stdout.txt": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/stdout.txt",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/stdout.txt",
+      "bytes": 1089,
+      "sha256": "fc69ca5a122f8852e3ff11e3e851bba80faa1950f3e564a0316e36018914c4ba"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/tool-receipt.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/tool-receipt.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/tool-receipt.json",
+      "bytes": 262,
+      "sha256": "914b0fb7772b16039696997ad1620adb5a08e075479ffa38a43dd235fbc7f8ed"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls-plan.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls-plan.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls-plan.json",
+      "bytes": 15197,
+      "sha256": "e24bb8f12dbbcb1081a29a691561b95ab7be187d8e6af219520eb9480b9129e3"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-derivation.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-derivation.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-derivation.json",
+      "bytes": 9587,
+      "sha256": "8bca5855f1a731a35ccb583c7631f7ef1cdd3ed9bda285f76beaf34aa8302ad0"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-manager.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-manager.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-manager.mjs",
+      "bytes": 4905,
+      "sha256": "97106a3c27997b632409d9f53a0f74da44b2247d9bfa6e74a3bcc426f7269eda"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public.test.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public.test.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public.test.mjs",
+      "bytes": 2315,
+      "sha256": "3713184a6a1e76cababf48cc6b3b46ead1e543650c3cadced18fa498a667c182"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run-controls.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run-controls.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run-controls.py",
+      "bytes": 4347,
+      "sha256": "de9d30885e9009ede130cb41dabc1b25e02caa2bf998b90100e89731c2d90d08"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run-public-controls.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run-public-controls.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run-public-controls.py",
+      "bytes": 4382,
+      "sha256": "d4ff9d65fbd37b7a2b0bc1ff665e9147d578ce15fba2435c65835ae770818d6f"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run.py": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run.py",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/run.py",
+      "bytes": 6758,
+      "sha256": "84624ee71072f4b55bd338aae24c098166c087a1f4ca0708c51c551a3f03c021"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/source-preparation.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/source-preparation.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/source-preparation.json",
+      "bytes": 356,
+      "sha256": "039c9ca6aab3a0843ab335b32ff4261fb6bd19c910a999c27fdef95892e3a892"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "bytes": 710,
+      "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8789,
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 15807,
+      "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/contract.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/contract.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/fixtures.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "bytes": 2507,
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo-v2/initializer.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo-v2/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-extension/candidates.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-extension/candidates.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-extension/candidates.mjs",
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-recovery/owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-recovery/owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-recovery/owner.mjs",
+      "bytes": 8448,
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-third-view/third-view.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8789,
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 17553,
+      "sha256": "aba43465b6b293bf6e9a6d624ee112b216d680c400885abab80ff6a2040768df"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/contract.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/contract.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo-v2/initializer.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo-v2/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-streaming-lineage/lineage.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-streaming-lineage/lineage.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/extractor-profile.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/extractor-profile.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/extractor-profile.mjs",
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/extractor.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/extractor.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/extractor.mjs",
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/matcher.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/matcher.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/matcher.mjs",
+      "bytes": 5118,
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-features/vendor/jsfeat-selected.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/backend/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/controls/proof.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/controls/proof.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/controls/proof.json",
+      "bytes": 12351,
+      "sha256": "ea6440b9cc80f40b4f18b77e58ffb97843aea6d63c449a7b265183021f38390c"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-extension/candidates.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-extension/candidates.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-extension/candidates.mjs",
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-recovery/owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-recovery/owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-recovery/owner.mjs",
+      "bytes": 8448,
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-third-view/third-view.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8807,
+      "sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 17553,
+      "sha256": "aba43465b6b293bf6e9a6d624ee112b216d680c400885abab80ff6a2040768df"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/contract.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/contract.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo-v2/initializer.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo-v2/linalg.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-streaming-lineage/lineage.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-streaming-lineage/lineage.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/extractor-profile.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/extractor-profile.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/extractor-profile.mjs",
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/extractor.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/extractor.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/extractor.mjs",
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/matcher.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/matcher.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/matcher.mjs",
+      "bytes": 5118,
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-features/vendor/jsfeat-selected.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/backend/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/derivation.json": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/derivation.json",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/public/derivation.json",
+      "bytes": 9612,
+      "sha256": "107a9966555c6ea53bac79c8390919a9ccf123c37cf4be9074fc9853616f6713"
+    },
+    "/tmp/walkthu-windowed-map/experiments/ordinal-streaming-lineage/lineage.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/extractor-profile.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/extractor.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/extractor.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/extractor.mjs",
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/matcher.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/matcher.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/matcher.mjs",
+      "bytes": 5118,
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "/tmp/walkthu-windowed-map/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "path": "/tmp/walkthu-windowed-map/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/tmp/walkthu-windowed-map/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8807,
+      "sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-streaming-lineage/lineage.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-streaming-lineage/lineage.mjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "bytes": 3695,
+      "sha256": "e36724c3da90866c6e2851cbd219f97d18b71bdc3c2773a547235b6a4784f610"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/plan.json",
+      "bytes": 416838,
+      "sha256": "f5cf889533e470978a4090b2bcab2906f9dfaa59f85404f2f40de70dddb2f5cd"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/completed-proof.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/completed-proof.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/completed-proof.json",
+      "bytes": 12310,
+      "sha256": "0340b130d1abbee05ca7ac055277be9a6a9458ca4cb4666e894e79eab7bf575d"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/external-inventory.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/external-inventory.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/results/actual905-v1/external-inventory.json",
+      "bytes": 14258,
+      "sha256": "e99e56e240467a4414e48e0f5b62eeff926de85a418602d67d6d2339147edbb3"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research64-plan.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research64-plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research64-plan.json",
+      "bytes": 416365,
+      "sha256": "5bf8f83af42fa2aeae4e1232a4e626b4799db3eb5c29ee24cc0f3e2e5dd2820d"
+    },
+    "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/empty.jsonl": {
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/empty.jsonl",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/empty.jsonl",
+      "bytes": 7558,
+      "sha256": "74d3f65cd4efc41e289697d915b185472b93e1361e1c7ba452e68917b38ae811"
+    },
+    "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/frozen.jsonl": {
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/frozen.jsonl",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/frozen.jsonl",
+      "bytes": 15170,
+      "sha256": "79d527872da14c4fac0d411f57af73578bf4c90d4b582af617c1d1220f2271d3"
+    },
+    "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl": {
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/nominal.jsonl",
+      "bytes": 6649729,
+      "sha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6"
+    },
+    "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/prefix.jsonl": {
+      "path": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/prefix.jsonl",
+      "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/prefix.jsonl",
+      "bytes": 3709920,
+      "sha256": "b61128ef1e675b8ad5044f7dca3848198bc20642c729ceea00ab8ae4847fcc16"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "actual_controls_proof": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-segmented-replay/public-controls/proof.json",
+  "actual_windowed16_proof": "/tmp/walkthu-windowed-map/experiments/ordinal-monocular-windowed-map/controls/proof.json",
+  "limits": {
+    "whole_seconds": 180,
+    "work_seconds": 150,
+    "cpu": [
+      2
+    ],
+    "own_bytes": 1073741824,
+    "other_bytes": 3221225472,
+    "unallocated_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360,
+    "output_bytes": 134217728
+  },
+  "epoch_policy": "Physical/source epoch, absolute source readOrdinal, receipt epoch/times, image frame, IDs and all raw clock fields unchanged. Only logical owner/requestId/requestSequence/skips explicitly derived, with complete original input sidecar.",
+  "reset_policy": "Exactly next read after consumed geometric lost; each source read once. Source/clock/lineage failure fatal. One active map, maximum601 segments; every later gauge unregistered.",
+  "exact_comparisons": "Original canonical default outputs through first loss; windowed first-segment phases/poses exact; fresh301 full normalized prefix independently for both policies.",
+  "scope": "Same sealed features+headers, no image decode/frontend rerun/GT/offset/threshold change. No concatenated world path or physical calibration/heading/accuracy claim.",
+  "complete_OS_stdlib_DSO_attestation": false
+}
