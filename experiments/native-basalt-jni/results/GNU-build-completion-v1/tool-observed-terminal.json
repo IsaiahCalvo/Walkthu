@@ -1,0 +1,13 @@
+{
+  "provenance": "Agent serialization of actual tool session32909 terminal stdout and actualexit0; not runner-created or byte-exact stream",
+  "actual_exit_code": 0,
+  "status": "passed-GNU-core-build-and-ELF-only",
+  "receipt_sha256": "b99f8244f551f9a3b27bfefec9670d4c8419f41b74686d7d12812310956eed4b",
+  "completion_post_publication_s_lower_bound": 7.955114480981138,
+  "cumulative_post_publication_s_lower_bound": 381.7451163470105,
+  "GNU_time_real_s_rounded": 8.06,
+  "conservative_completion_charge_s": 8.07,
+  "prior_cumulative_charge_s": 373.79,
+  "cumulative_charged_build_s": 381.86,
+  "actual_exit_tail_exact_duration_unknown": true
+}

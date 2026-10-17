@@ -1,0 +1,8 @@
+{
+  "schema": "walkthu-native-basalt-execution-admission/v1",
+  "released": true,
+  "stage_plan_sha256": "d035046947143a784f8f12677e0c80f44e77a077045a4cce94a09bd1807b5319",
+  "other_future_growth_bytes": 268435456,
+  "created_utc": "2026-10-17T02:50:36.624481+00:00",
+  "basis": "Root metadata/safety256MiB, all other compilation/replay/reference/Gradle/guest/full-gate lanes terminal and owned-empty. Exact old GNU compiled22objects/link and40LOAD revalidation plus one pinned Python ELF inspector only; no rebuild or executable loading. Prior373.790s preserved and add whole actual completion. Root independently read125line completion; old failedc8badbf5 and8byte libpthread stub retained."
+}

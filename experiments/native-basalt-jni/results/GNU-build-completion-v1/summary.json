@@ -1,0 +1,27 @@
+{
+  "status": "passed-GNU-core-build-and-ELF-only",
+  "original_failed_build_retained": true,
+  "parent_plan_sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+  "completion_plan_sha256": "d035046947143a784f8f12677e0c80f44e77a077045a4cce94a09bd1807b5319",
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "actual_objects_reused": 22,
+  "actual_math_objects_reused": 14,
+  "compiler_reruns": 0,
+  "linker_reruns": 0,
+  "all22_actual_depfiles_matched_admitted896_headers": true,
+  "exact_actual_link_inputs": 40,
+  "ELF": {
+    "bytes": 1936800,
+    "sha256": "f932aa71d3d383dc072816e5e0abf55b1a9cdc27b107faf0e4adb1f15031b0cc",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/walkthu_basalt_host"
+  },
+  "ELF_inspected_but_not_loaded": true,
+  "all3groups_absent": true,
+  "remaining_owned_children": [],
+  "cumulative_conservative_charged_s": 381.86,
+  "estimator_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "physical_accuracy": null
+}

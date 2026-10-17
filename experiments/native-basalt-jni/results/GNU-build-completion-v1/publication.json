@@ -1,0 +1,22 @@
+{
+  "actual-ELF-inspection.json": {
+    "sha256": "a245bd5926d0f053a04dfdc4c961a6d0b5e585aab836839322617fcde7c1f7a1",
+    "bytes": 8098
+  },
+  "receipt.json": {
+    "sha256": "b99f8244f551f9a3b27bfefec9670d4c8419f41b74686d7d12812310956eed4b",
+    "bytes": 38101
+  },
+  "root-admission.json": {
+    "sha256": "2886f0372ef0105054eccb3a39a73070c3eda5ad1816fe299b525d7bd159f0f2",
+    "bytes": 696
+  },
+  "summary.json": {
+    "sha256": "bd48ec716c4c21ffcd45fd893a362f1e3eadb645d29ea0354b8b78e602aa4445",
+    "bytes": 1042
+  },
+  "tool-observed-terminal.json": {
+    "sha256": "fca7e5dbeb156cfcea20f1c71e4db2088bd798dc68af0521eb26959f73e57a85",
+    "bytes": 647
+  }
+}
