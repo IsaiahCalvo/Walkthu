@@ -1,0 +1,33 @@
+{
+  "protocol": "walkthu-retirement-freezer-tool-observation/v1",
+  "plan_sha256": "9f782a7ea67478cfe70556ff676812c6a0c1726f0cf79ff2dd6fc6f6d02a3c6b",
+  "uuid": "4baa18dc00724028a92d48c901dd20ce",
+  "tool_session_id": 43012,
+  "actual_tool_exit_code": 0,
+  "stdout_terminal_status": "passed",
+  "stdout_receipt_sha256": "f3ea7b51c4dbc1369b81e46aeb9c0b7871bf6fd3395a2f5831f9b4ca0348f686",
+  "stdout_terminal_sha256": "fd77f2f73e7b4e8cd1d4d660a7e9f02f768b5ef49162ecd1f42e25e02c17288f",
+  "after_terminal_publication": {
+    "sample": {
+      "at_s": 1.9835404279874638,
+      "conservative_bytes": 10855809024,
+      "memory_current_bytes": 13942562816,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 618995712,
+      "overlay_free_bytes": 460230656,
+      "owned_rss_sum_bytes": 43659264
+    },
+    "owned": [],
+    "post_elapsed_s": 0.7663792459934484,
+    "whole_elapsed_s": 2.141270619991701
+  },
+  "whole_wall_through_actual_tool_exit_s": null,
+  "timing_limit": "postterminal checked wall is not independently measured outer-command whole wall; actual exit0 additionally mandatory and observed",
+  "post_tool_supervisor_and_child_PID_absence": {
+    "409268": true,
+    "409269": true
+  },
+  "compiler_or_kernel_executed": false,
+  "actual_input_case_GT_read": false
+}

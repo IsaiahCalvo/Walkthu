@@ -1,0 +1,40 @@
+{
+  "protocol": "walkthu-retirement-freezer-actual-publication/v1",
+  "status": "passed-authored-freezer-controls-only",
+  "source_commit_at_execution": "1eda4aca",
+  "executed_plan_sha256": "9f782a7ea67478cfe70556ff676812c6a0c1726f0cf79ff2dd6fc6f6d02a3c6b",
+  "external_output": "/tmp/walkthu-retirement-freezer-controls/4baa18dc00724028a92d48c901dd20ce",
+  "receipt_sha256": "f3ea7b51c4dbc1369b81e46aeb9c0b7871bf6fd3395a2f5831f9b4ca0348f686",
+  "terminal_sha256": "fd77f2f73e7b4e8cd1d4d660a7e9f02f768b5ef49162ecd1f42e25e02c17288f",
+  "actual_tool_exit_code": 0,
+  "all10_methods_required_and_passed": true,
+  "source_tool_pins_held": true,
+  "owned_after_terminal": [],
+  "safe_files": {
+    "aggregate.json": {
+      "bytes": 1172,
+      "sha256": "476849ab91a4543f153dc6c2362217f112bdace98c41ec0a83f12fc884174e7e"
+    },
+    "freezer-methods.txt": {
+      "bytes": 1299,
+      "sha256": "1f11b65e3937261a3b0d2b1c7c47596042a2a0625943a3ae574ee8e58a12f992"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 1287,
+      "sha256": "01322c17a816289791b5086cb54f3f1e9fdf3ac3e0fc0552502d00789bf07158"
+    },
+    "receipt.json": {
+      "bytes": 4056,
+      "sha256": "f3ea7b51c4dbc1369b81e46aeb9c0b7871bf6fd3395a2f5831f9b4ca0348f686"
+    },
+    "executed-plan.json": {
+      "bytes": 4034,
+      "sha256": "9f782a7ea67478cfe70556ff676812c6a0c1726f0cf79ff2dd6fc6f6d02a3c6b"
+    },
+    "terminal.json": {
+      "bytes": 824,
+      "sha256": "fd77f2f73e7b4e8cd1d4d660a7e9f02f768b5ef49162ecd1f42e25e02c17288f"
+    }
+  },
+  "raw_actual_case_data_copied": false
+}

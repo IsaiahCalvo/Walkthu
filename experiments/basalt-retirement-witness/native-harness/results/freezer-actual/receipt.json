@@ -1,0 +1,132 @@
+{
+  "schema": "walkthu-retirement-freezer-controls-execution-v1",
+  "status": "completed",
+  "plan_sha256": "9f782a7ea67478cfe70556ff676812c6a0c1726f0cf79ff2dd6fc6f6d02a3c6b",
+  "uuid": "4baa18dc00724028a92d48c901dd20ce",
+  "stages": [
+    {
+      "name": "freezer-methods",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_freeze_input.py"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 409269,
+      "exit_code": 0,
+      "authored_methods_completed": 10,
+      "wall_s": 0.6940032810089178,
+      "log_sha256": "1f11b65e3937261a3b0d2b1c7c47596042a2a0625943a3ae574ee8e58a12f992"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.06671363799250685,
+      "conservative_bytes": 10824540160,
+      "memory_current_bytes": 13911388160,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 619003904,
+      "overlay_free_bytes": 460230656
+    },
+    {
+      "at_s": 0.06705957499798387,
+      "conservative_bytes": 10824540160,
+      "memory_current_bytes": 13911388160,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 619003904,
+      "overlay_free_bytes": 460230656,
+      "owned_rss_sum_bytes": 12451840
+    },
+    {
+      "at_s": 0.27157403601449914,
+      "conservative_bytes": 10855510016,
+      "memory_current_bytes": 13942263808,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 619003904,
+      "overlay_free_bytes": 460230656,
+      "owned_rss_sum_bytes": 43311104
+    },
+    {
+      "at_s": 0.36334298900328577,
+      "conservative_bytes": 10855796736,
+      "memory_current_bytes": 13942657024,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 619003904,
+      "overlay_free_bytes": 460230656,
+      "owned_rss_sum_bytes": 55181312
+    },
+    {
+      "at_s": 1.429852895991644,
+      "conservative_bytes": 10855763968,
+      "memory_current_bytes": 13942566912,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 618999808,
+      "overlay_free_bytes": 460230656,
+      "owned_rss_sum_bytes": 43638784
+    },
+    {
+      "at_s": 1.585649229993578,
+      "conservative_bytes": 10855784448,
+      "memory_current_bytes": 13942566912,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 618999808,
+      "overlay_free_bytes": 460230656,
+      "owned_rss_sum_bytes": 43651072
+    }
+  ],
+  "phase_caps_s": {
+    "freezer-methods": 20
+  },
+  "whole_cap_s": 50,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "sealed_rows_read": false,
+  "controls_only": true,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Fresh concurrent forecast must be frozen in this plan and admitted by root. No runtime-performance qualification.",
+  "authored_methods_expected": 10,
+  "compiler_execution": false,
+  "actual_input_case_read": false,
+  "actual_affinity": [
+    1
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 134217728,
+    "conservative_plus_forecast_bytes": 11495628800,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 4296,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "controls_completed": 1,
+  "work_elapsed_s": 1.049237619008636,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.3255827219982166,
+  "outputs": {
+    "freezer-methods.txt": {
+      "bytes": 1299,
+      "sha256": "1f11b65e3937261a3b0d2b1c7c47596042a2a0625943a3ae574ee8e58a12f992"
+    }
+  },
+  "post_elapsed_s": 0.451150526991114,
+  "whole_elapsed_s": 1.82604258498759,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

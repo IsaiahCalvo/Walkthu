@@ -1,0 +1,15 @@
+test_body_drift_refused (test_freeze_input.FreezeInputControls.test_body_drift_refused) ... ok
+test_bool_ordinal_is_not_integer (test_freeze_input.FreezeInputControls.test_bool_ordinal_is_not_integer) ... ok
+test_duplicate_json_key_refused (test_freeze_input.FreezeInputControls.test_duplicate_json_key_refused) ... ok
+test_exact_frozen_reference_closure_without_kernel_claim (test_freeze_input.FreezeInputControls.test_exact_frozen_reference_closure_without_kernel_claim) ... ok
+test_gray_capacity_refused (test_freeze_input.FreezeInputControls.test_gray_capacity_refused) ... ok
+test_independent_wrong_case_hash_refused (test_freeze_input.FreezeInputControls.test_independent_wrong_case_hash_refused) ... ok
+test_missing_frame_not_silently_selected (test_freeze_input.FreezeInputControls.test_missing_frame_not_silently_selected) ... ok
+test_model_hash_cannot_be_invented_from_row (test_freeze_input.FreezeInputControls.test_model_hash_cannot_be_invented_from_row) ... ok
+test_paired_vector_bool_refused (test_freeze_input.FreezeInputControls.test_paired_vector_bool_refused) ... ok
+test_source_target_replay_refused (test_freeze_input.FreezeInputControls.test_source_target_replay_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK

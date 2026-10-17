@@ -1,0 +1,35 @@
+{
+  "status": "passed-authored-freezer-controls-only",
+  "commands_required": 1,
+  "commands_passed": 1,
+  "authored_methods_required": 10,
+  "authored_methods_passed": 10,
+  "unittest_reported_body_s": 0.014,
+  "stage_wall_s": 0.6940032810089178,
+  "checked_after_terminal_whole_s": 2.141270619991701,
+  "actual_tool_exit_code": 0,
+  "affinity": [
+    1
+  ],
+  "source_and_tool_pins_held": true,
+  "final_owned": [],
+  "original_residue": [],
+  "sampled_peak_owned_RSS_bytes": 55181312,
+  "maximum_OOM": 0,
+  "maximum_OOM_kill": 0,
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 134217728,
+    "conservative_plus_forecast_bytes": 11495628800,
+    "forecast_is_not_quota": true
+  },
+  "CPU1_released": true,
+  "compiled_native_harness": false,
+  "actual_case_kernel_GT_execution": false,
+  "limitations": [
+    "Authored filesystem/schema controls only; no real calibration/model/kernel correctness claim.",
+    "Prior core13commands76C++assertions unchanged; no new C++control/compiler/kernel run.",
+    "GNU reuse CMake remains unconfigured and candidate4TUs uncompiled.",
+    "Actual480/frame308 remains unsupported."
+  ]
+}
