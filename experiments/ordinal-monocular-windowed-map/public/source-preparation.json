@@ -1,0 +1,21 @@
+{
+  "stage": "source freeze only",
+  "first_attempt": {
+    "tool_exit": 1,
+    "completion_chunk": "517e44",
+    "error": "KeyError realpath: sealed inventory supplies path/bytes/SHA only",
+    "source_sha256": "29d07d55223925f3e52988cc3cef0fe025562d436ad287f42a0c3d1483c9c0ab",
+    "geometry_or_module_execution": false,
+    "plan_written": false
+  },
+  "repair": "Compare held sealed bytes/SHA and independently record current resolved path in runtime pins; historical inventory realpath remains unknown. No source or geometry gate weakened.",
+  "second_attempt": {
+    "tool_exit": 1,
+    "completion_chunk": "5e1ae6",
+    "error": "public-inverse: read_text normalized upstream vendor line endings",
+    "source_sha256": "5fe3731ae6a8e5829fce9c7209ea8f3b184b6850e9045f15b862de5b86dec801",
+    "geometry_or_module_execution": false,
+    "plan_written": false
+  },
+  "second_repair": "Decode raw source bytes without universal-newline conversion for exact inverse; original vendor and numeric bytes remain unchanged."
+}
