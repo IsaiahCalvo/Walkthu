@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -505,6 +505,57 @@ describe("Walkthrough viewer smoke", () => {
     expect(mocks.updateNodeAction).not.toHaveBeenCalled();
     fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
     expect(pageLinkOverlay().getByRole("button", { name: "Manage right connection to Page 2" })).toBeInTheDocument();
+  }, 10_000);
+
+  it("keeps link controls available when the sheet rail interrupts entry animation", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1280);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(800);
+    // Only the animation scheduler is controlled; storage, viewer hooks and clocks remain real.
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrame = 1;
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(callback => {
+      const id = nextFrame++; frames.set(id, callback); return id;
+    });
+    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(id => { frames.delete(id); });
+    const data = linkedFixture();
+    render(<WalkthroughViewer initialData={data} />);
+    const viewport = screen.getByTestId("viewer-viewport");
+    const canvasShell = viewport.parentElement!.parentElement!;
+    canvasShell.scrollLeft = 83;
+    const originalPage = document.querySelector<HTMLElement>('[data-page-key="floor-1:0"]')!;
+    const originalImages = screen.getAllByTestId("image-renderer");
+    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect({ x: 0, y: 0, width: 1280, height: 800 }));
+    vi.spyOn(originalPage, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect({ x: 96, y: 72, width: 720, height: 480 }));
+    const rail = within(screen.getByTestId("floor-rail"));
+    fireEvent.click(rail.getByRole("button", { name: "Expand sidebar" }));
+    const linkTool = viewerToolbar().getByRole("button", { name: "Link pages" });
+    linkTool.focus();
+    fireEvent.click(linkTool);
+    const focus = pageLinkOverlay().getByRole("region", { name: "Link pages around Page 1" });
+    expect(focus).toHaveAttribute("data-arrived", "false");
+    // Advance the first paint only; the second queued frame has not revealed edge controls.
+    act(() => {
+      const pending = [...frames.values()]; frames.clear();
+      pending.forEach(callback => callback(16));
+    });
+    expect(focus).toHaveAttribute("data-arrived", "false");
+    fireEvent.click(rail.getByRole("button", { name: "2 Sheet 2" }));
+    const nextFocus = pageLinkOverlay().getByRole("region", { name: "Link pages around Page 2" });
+    // This state controls CSS visibility and pointer access, not just whether buttons exist.
+    expect(nextFocus).toHaveAttribute("data-arrived", "true");
+    await waitFor(() => expect(pageLinkOverlay().getByRole("button", { name: "Connect page right" }).closest("[inert]")).toBeNull());
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Connect page right" }));
+    expect(pageLinkOverlay().getByRole("dialog", { name: "Link a page to the right" })).toBeInTheDocument();
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Close page picker" }));
+    canvasShell.scrollLeft = 404;
+    fireEvent.click(pageLinkOverlay().getByRole("button", { name: "Done" }));
+    expect(viewport).not.toHaveAttribute("inert");
+    expect(canvasShell.scrollLeft).toBe(83);
+    expect(document.querySelector('[data-page-key="floor-1:0"]')).toBe(originalPage);
+    expect(screen.getAllByTestId("image-renderer")[0]).toBe(originalImages[0]);
+    expect(document.activeElement).toBe(linkTool);
+    expect(mocks.createAnnotationAction).not.toHaveBeenCalled();
+    expect(mocks.updateNodeAction).not.toHaveBeenCalled();
   }, 10_000);
 
   it("exits on another tool, readonly transition and asset replacement without duplicating canvases", async () => {
