@@ -16,6 +16,7 @@ type TransformHarnessApi = {
   transformRef: MutableRefObject<ViewerTransform>;
   userMovedRef: MutableRefObject<boolean>;
   zoomDisplayStore: ReturnType<typeof useViewerTransformSession>["zoomDisplayStore"];
+  transformStore: ReturnType<typeof useViewerTransformSession>["transformStore"];
 };
 
 describe("useViewerTransformSession", () => {
@@ -43,6 +44,8 @@ describe("useViewerTransformSession", () => {
 
     const next = { tx: 12, ty: -8, scale: 2 };
     const scaleChanged = vi.fn();
+    const moved = vi.fn();
+    const unsubscribeTransform = latestTransformSession.current?.transformStore.subscribe(moved);
     const unsubscribe = latestTransformSession.current?.zoomDisplayStore.subscribe(scaleChanged);
     act(() => {
       latestTransformSession.current?.applyLiveTransform(next);
@@ -54,6 +57,7 @@ describe("useViewerTransformSession", () => {
     expect(latestTransformSession.current?.transformRef.current).toEqual(next);
     expect(latestTransformSession.current?.zoomDisplayStore.getScale()).toBe(2);
     expect(scaleChanged).toHaveBeenCalledTimes(1);
+    expect(moved).toHaveBeenCalledTimes(1);
     unsubscribe?.();
     expect(latestTransformSession.current?.userMovedRef.current).toBe(true);
     expect(screen.getByTestId("scale").textContent).toBe("1");
@@ -68,6 +72,10 @@ describe("useViewerTransformSession", () => {
     });
     expect(screen.getByTestId("scale").textContent).toBe("2");
     expect(latestTransformSession.current?.transform).toEqual(next);
+    expect(moved).toHaveBeenCalledTimes(1);
+    act(() => latestTransformSession.current?.applyLiveTransform({ ...next, ty: -28 }));
+    expect(moved).toHaveBeenCalledTimes(2);
+    unsubscribeTransform?.();
   });
 
   it("debounces persisted viewer session writes", () => {
@@ -113,6 +121,7 @@ function TransformHarness({
     userMovedRef,
     zoomLayerRef,
     zoomDisplayStore,
+    transformStore,
   } = useViewerTransformSession({
     initialViewerSession: null,
   });
@@ -124,8 +133,9 @@ function TransformHarness({
       transformRef,
       userMovedRef,
       zoomDisplayStore,
+      transformStore,
     });
-  }, [applyLiveTransform, onSession, transform, transformRef, userMovedRef, zoomDisplayStore]);
+  }, [applyLiveTransform, onSession, transform, transformRef, userMovedRef, zoomDisplayStore, transformStore]);
 
   return (
     <>

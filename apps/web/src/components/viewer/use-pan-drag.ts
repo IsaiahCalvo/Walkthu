@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { createPanMomentumRunner, createPanVelocityTracker } from "./panMomentum";
 
 export type PanDragLifecycle = {
@@ -14,7 +14,9 @@ export function usePanDrag(
   onPan: (dx: number, dy: number) => void,
   getPosition?: () => { left: number; top: number },
   lifecycle?: PanDragLifecycle,
-): void {
+): () => void {
+  const cancelMomentumRef = useRef<(() => void) | null>(null);
+  const cancelMomentum = useCallback(() => cancelMomentumRef.current?.(), []);
   useEffect(() => {
     const el = ref.current;
     if (!enabled || !el) return;
@@ -31,6 +33,7 @@ export function usePanDrag(
       },
     });
     function stop() { momentum.cancel(); }
+    cancelMomentumRef.current = stop;
     function down(event: PointerEvent) {
       if (event.button !== 0 || pointerId !== null) return;
       if ((event.target as Element | null)?.closest(
@@ -80,6 +83,7 @@ export function usePanDrag(
     window.addEventListener("blur", blur);
     return () => {
       blur();
+      cancelMomentumRef.current = null;
       el.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", finish);
@@ -90,4 +94,5 @@ export function usePanDrag(
       window.removeEventListener("blur", blur);
     };
   }, [ref, enabled, onPan, getPosition, lifecycle]);
+  return cancelMomentum;
 }

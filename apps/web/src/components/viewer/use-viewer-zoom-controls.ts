@@ -18,8 +18,7 @@ import {
   clampTransform,
   type ViewerTransform,
 } from "./viewer-transform";
-import { viewerMaximumScale } from "./viewer-scale-limits";
-import { getDocumentMinimumScale } from "./pdfZoomMath";
+import { viewerMaximumScale, viewerMinimumScale } from "./viewer-scale-limits";
 import { measureViewerPages, fitPageTransform } from "./viewer-fit";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 
@@ -79,8 +78,7 @@ export function useViewerZoomControls({
       const cy = ch / 2;
 
       const prev = transformRef.current;
-      const pages = measureViewerPages(viewport, prev);
-      const minimum = getDocumentMinimumScale({ viewportHeight: ch, viewportWidth: cw, pageHeights: pages.map(p => p.height), pageWidths: pages.map(p => p.width), pageGap: 16 });
+      const minimum = viewerMinimumScale(viewport, layerNaturalRef.current);
       const newScale = clamp(
         computeNext(zoomTargetRef?.current?.scale ?? prev.scale),
         Math.max(MIN_SCALE, minimum),

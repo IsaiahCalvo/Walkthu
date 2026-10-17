@@ -64,6 +64,20 @@ export function useViewerTransformSession({
     () => initialViewerSession?.transform ?? { tx: 0, ty: 0, scale: 1 },
   );
   const transformRef = useRef(transformState);
+  const transformListenersRef = useRef(new Set<() => void>());
+  const lastNotifiedTransformRef = useRef(transformState);
+  const transformStore = useMemo(() => ({
+    subscribe: (listener: () => void) => {
+      transformListenersRef.current.add(listener);
+      return () => { transformListenersRef.current.delete(listener); };
+    },
+  }), []);
+  const notifyTransform = useCallback((next: ViewerTransform) => {
+    const previous = lastNotifiedTransformRef.current;
+    if (previous.tx === next.tx && previous.ty === next.ty && previous.scale === next.scale) return;
+    lastNotifiedTransformRef.current = next;
+    for (const listener of transformListenersRef.current) listener();
+  }, []);
   const scaleListenersRef = useRef(new Set<() => void>());
   const zoomDisplayStore = useMemo(() => ({
     getScale: () => transformRef.current.scale,
@@ -122,6 +136,7 @@ export function useViewerTransformSession({
         layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
       }
       if (scaleChanged) for (const listener of scaleListenersRef.current) listener();
+      notifyTransform(next);
       if (transformSyncTimerRef.current !== null) {
         window.clearTimeout(transformSyncTimerRef.current);
       }
@@ -136,8 +151,10 @@ export function useViewerTransformSession({
         );
       }, scaleChanged ? 120 : TRANSFORM_REACT_SYNC_DELAY_MS);
     },
-    [setTransform],
+    [setTransform, notifyTransform],
   );
+
+  useEffect(() => notifyTransform(transformRef.current), [transformState, notifyTransform]);
 
   const animateToTransform = useCallback(
     (target: ViewerTransform, mode: "tween" | "chase" | "elastic" = "tween") => {
@@ -191,6 +208,8 @@ export function useViewerTransformSession({
       frame = requestAnimationFrame(tick);
     }, [applyLiveTransform, setTransform],
   );
+
+  const stopZoomGlide = useCallback(() => zoomAnimationRef.current?.(), []);
 
   useEffect(() => {
     return () => {
@@ -270,6 +289,8 @@ export function useViewerTransformSession({
     animateToTransform,
     zoomTargetRef,
     zoomDisplayStore,
+    transformStore,
+    stopZoomGlide,
     startPanFrameMonitor,
   };
 }

@@ -107,5 +107,5 @@ export function useViewerDragPan({
     left: -transformRef.current.tx,
     top: -transformRef.current.ty,
   }), [transformRef]);
-  usePanDrag(viewportRef, enabled, onPan, getPosition, spring);
+  return usePanDrag(viewportRef, enabled, onPan, getPosition, spring);
 }

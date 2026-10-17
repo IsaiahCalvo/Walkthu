@@ -36,6 +36,8 @@ import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
 import { useViewerEdgeNavigation } from "./use-viewer-edge-navigation";
+import { useViewerScrollSurface } from "./use-viewer-scroll-surface";
+import { SurveyViewportScrollbars } from "./survey/survey-viewport-scrollbars";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
@@ -149,10 +151,16 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     animateToTransform,
     zoomTargetRef,
     zoomDisplayStore,
+    transformStore,
+    stopZoomGlide,
     startPanFrameMonitor,
   } = useViewerTransformSession({
     initialViewerSession,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
+  });
+  const scrollerRef = useViewerScrollSurface({
+    viewportRef, layerNaturalRef, transformRef, transformStore,
+    applyLiveTransform, notifyViewerInteraction,
   });
   const pageOrder = useViewerPageOrder({ walkthroughId: initialData.id, initialOrder: initialData.pageOrder, initialRevision: initialData.pageOrderRevision, canEdit: mode === "edit" && isActive });
   const floorCount = initialData.floors.length;
@@ -262,7 +270,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
 
-  useViewerDragPan({
+  const stopPanGlide = useViewerDragPan({
     viewportRef,
     enabled: activeTool === "pan",
     transformRef,
@@ -424,6 +432,16 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       onDeleteRecording={handleDeleteRecording}
                     />
                   )}
+                </div>
+
+                <div className="survey-controls pointer-events-none absolute inset-y-0 left-0 right-12 hidden min-[601px]:block">
+                  <SurveyViewportScrollbars
+                    scrollerRef={scrollerRef}
+                    viewportRef={viewportRef}
+                    contentRef={zoomLayerRef}
+                    disabled={!isActive || isEmpty}
+                    onScrollbarGrab={() => { stopPanGlide(); stopZoomGlide(); }}
+                  />
                 </div>
 
                 {mode === "edit" && isActive ? (

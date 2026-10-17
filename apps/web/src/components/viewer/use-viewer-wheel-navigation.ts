@@ -15,10 +15,9 @@ import {
   normalizeWheelDelta,
   type ViewerTransform,
 } from "./viewer-transform";
-import { getDocumentMinimumScale, getWheelZoomScale } from "./pdfZoomMath";
-import { measureViewerPages } from "./viewer-fit";
+import { getWheelZoomScale } from "./pdfZoomMath";
 import { rubberScale, prefersReducedMotion } from "./elasticEdges";
-import { viewerMaximumScale } from "./viewer-scale-limits";
+import { viewerMaximumScale, viewerMinimumScale } from "./viewer-scale-limits";
 import { unresistedZoom } from "./zoom-resistance";
 
 type ViewerSize = {
@@ -150,8 +149,7 @@ export function useViewerWheelNavigation({
       const localY = cy - rect.top;
 
       const prev = transformRef.current;
-      const pages = measureViewerPages(viewport, prev);
-      const minimum = getDocumentMinimumScale({ viewportHeight: viewport.clientHeight, viewportWidth: viewport.clientWidth, pageHeights: pages.map(p => p.height), pageWidths: pages.map(p => p.width), pageGap: 16 });
+      const minimum = viewerMinimumScale(viewport, layerNaturalRef.current);
       const basis = pendingNotch ? zoomTargetRef?.current?.scale ?? prev.scale : prev.scale;
       pinchMinimum = Math.max(MIN_SCALE, minimum);
       const elastic = !pendingNotch && !prefersReducedMotion();

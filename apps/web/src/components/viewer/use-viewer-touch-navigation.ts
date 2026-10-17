@@ -2,10 +2,8 @@
 
 import { useEffect, type MutableRefObject, type RefObject } from "react";
 import { clamp, clampTransform, MIN_SCALE, type ViewerTransform } from "./viewer-transform";
-import { getDocumentMinimumScale } from "./pdfZoomMath";
-import { measureViewerPages } from "./viewer-fit";
 import { rubberScale, rubberBand, createOffsetSpring, inverseRubberBand, prefersReducedMotion } from "./elasticEdges";
-import { viewerMaximumScale } from "./viewer-scale-limits";
+import { viewerMaximumScale, viewerMinimumScale } from "./viewer-scale-limits";
 import { setViewerEdgeOffset } from "./viewer-edge-offset";
 import { unresistedZoom } from "./zoom-resistance";
 
@@ -49,8 +47,7 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, layerNatur
       const points = pair();
       if (!points || points.distance <= 0) return;
       const current = transformRef.current;
-      const pages = measureViewerPages(viewport!, current);
-      const minimum = getDocumentMinimumScale({ viewportWidth: viewport!.clientWidth, viewportHeight: viewport!.clientHeight, pageHeights: pages.map(p => p.height), pageWidths: pages.map(p => p.width), pageGap: 16 });
+      const minimum = viewerMinimumScale(viewport!, layerNaturalRef.current);
       const maximum = viewerMaximumScale();
       cancelAnimationFrame(edgeFrame);
       edgeFrame = 0;
