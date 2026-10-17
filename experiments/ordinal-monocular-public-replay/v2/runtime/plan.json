@@ -14,6 +14,16 @@
       "argv": [
         "/workspace/scratch/rgbd-odometry-venv/bin/python",
         "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/syntax.py",
+        "{OUT}"
+      ],
+      "cap_s": 15,
+      "label": "entrySyntax5"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
         "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/commands.py",
         "admission",
         "{OUT}"
@@ -405,9 +415,9 @@
       "sha256": "eb6cc1701431f48c78220f49ef1e28602d0154c9a76e6d0f822ab1d6d017c1c2"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/README.md": {
-      "bytes": 4670,
+      "bytes": 5236,
       "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/README.md",
-      "sha256": "240ebfbcbda752328d6320855abf977edb6b78e8ca8fbb44341812d1a9b422a7"
+      "sha256": "10630a53b8be232128a0ba767da8f802f271a5ad63d275adae04d2eadeb045bd"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/admission.json": {
       "bytes": 1657,
@@ -415,14 +425,14 @@
       "sha256": "a6ff0ad02564002f4cc41e32c22f9675618baaa7f15fd66d7249d097b3074e87"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/commands.py": {
-      "bytes": 10309,
+      "bytes": 10298,
       "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/commands.py",
-      "sha256": "1c7a2c07c3ca8bc0c66b4ddbc9c8a9ae42388895b4f26250a4cdd2f13a300055"
+      "sha256": "825d0b6f326a4352ce42795e8c247f9c35ef927eea23a21c88f7148d01e6d4e8"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/freeze.py": {
-      "bytes": 4567,
+      "bytes": 4675,
       "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/freeze.py",
-      "sha256": "574b67073632529189722f241daf164eeb27a34676df9b5907033539ddfdb355"
+      "sha256": "7df2222009670bb8db208f98b0385d393f77b8d9218a9ece276fc1f8b1194c8f"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/owner.py": {
       "bytes": 1905,
@@ -433,6 +443,11 @@
       "bytes": 2292,
       "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/prerequisites/pnp11-completed-proof.json",
       "sha256": "389f1fb15aee8e4882dbcf79d4cfe7ef66b5afc1a65de9f3b413d5c47c7dc627"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/syntax.py": {
+      "bytes": 2077,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/syntax.py",
+      "sha256": "a95afc67cc478d690c1703b150e9983f3180182f417d7020b8e57e12eb48d3ce"
     },
     "/tmp/walkthu-native-basalt-async/package.json": {
       "bytes": 1942,

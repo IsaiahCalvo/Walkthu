@@ -63,14 +63,14 @@ if mode=='replay':
  packet=checked_write(out/'runtime-input-plan.json',materialized);env={k:v for k,v in os.environ.items()if k not in ['NODE_OPTIONS','NODE_PATH','NODE_REPL_EXTERNAL_MODULE','PYTHONPATH','PYTHONHOME','LD_PRELOAD','LD_AUDIT']};env.update(NODE_OPTIONS='--max-old-space-size=192',NODE_DISABLE_COMPILE_CACHE='1',NODE_COMPILE_CACHE=env['TMPDIR']+'/node-cache',PYTHONPYCACHEPREFIX=env['TMPDIR']+'/python-cache',PYTHONDONTWRITEBYTECODE='1',OPENBLAS_NUM_THREADS='1',BLIS_NUM_THREADS='1',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',NUMEXPR_NUM_THREADS='1')
  node=plan['tools']['node']['path'];os.execve(node,[node,'--max-old-space-size=192',str(H/'driver.mjs'),packet['path'],packet['sha256'],str(out)],env)
 if mode!='denominators':raise ValueError('fixed-command')
- summary=json.loads((out/'summary.json').read_text())
- if summary['status']!='worker-complete-not-whole-proof'or summary['transactions']!=185 or summary['causalPrefix']is not True:raise ValueError('complete185-and-prefix-required')
- expected={'empty':1,'frozen':2,'prefix':61,'nominal':121}
- if len(summary['cases'])!=4 or {c['name']:c['transactions']for c in summary['cases']}!=expected:raise ValueError('all-four-denominators')
- safe=[]
- for case in summary['cases']:
-  if case['producerExit']!={'code':0,'signal':None}or len(case['rowsSha256'])!=case['transactions']or len(case['normalizedRowsSha256'])!=case['transactions']or sum(case['phases'].values())!=case['transactions']or sum(case['reasons'].values())!=case['transactions']:raise ValueError('actual-terminal-count-accounting')
-  if case['name']in ['empty','frozen']and case['poses']!=0:raise ValueError('negative-produced-pose')
-  safe.append({k:v for k,v in case.items()if k not in ['rowsSha256','normalizedRowsSha256']})
- result={'schema':'ordinal-public-v2-actual185-denominators/v1','transactions':185,'causal_prefix61':True,'cases':safe,'GT_opened':False,'metric_scale_up_or_walking_known':False,'source_capture_clock_borrowed_for_ordinal_receipts':False}
- pin=checked_write(out/'actual185-counts.json',result);print(json.dumps({'status':'all185-and-four-cases-counted','sha256':pin['sha256'],'transactions':185}),flush=True)
+summary=json.loads((out/'summary.json').read_text())
+if summary['status']!='worker-complete-not-whole-proof'or summary['transactions']!=185 or summary['causalPrefix']is not True:raise ValueError('complete185-and-prefix-required')
+expected={'empty':1,'frozen':2,'prefix':61,'nominal':121}
+if len(summary['cases'])!=4 or {c['name']:c['transactions']for c in summary['cases']}!=expected:raise ValueError('all-four-denominators')
+safe=[]
+for case in summary['cases']:
+ if case['producerExit']!={'code':0,'signal':None}or len(case['rowsSha256'])!=case['transactions']or len(case['normalizedRowsSha256'])!=case['transactions']or sum(case['phases'].values())!=case['transactions']or sum(case['reasons'].values())!=case['transactions']:raise ValueError('actual-terminal-count-accounting')
+ if case['name']in ['empty','frozen']and case['poses']!=0:raise ValueError('negative-produced-pose')
+ safe.append({k:v for k,v in case.items()if k not in ['rowsSha256','normalizedRowsSha256']})
+result={'schema':'ordinal-public-v2-actual185-denominators/v1','transactions':185,'causal_prefix61':True,'cases':safe,'GT_opened':False,'metric_scale_up_or_walking_known':False,'source_capture_clock_borrowed_for_ordinal_receipts':False}
+pin=checked_write(out/'actual185-counts.json',result);print(json.dumps({'status':'all185-and-four-cases-counted','sha256':pin['sha256'],'transactions':185}),flush=True)
