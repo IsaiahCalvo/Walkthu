@@ -1,0 +1,23 @@
+{
+  "schema": "native-basalt-auxiliary-default-test-move/v1",
+  "status": "source-only-unexecuted",
+  "mobile_default_include": "src/**/*.test.ts",
+  "new_default_file": "apps/mobile/src/features/capture/native-basalt-witness-auxiliary.test.ts",
+  "moved_case_count": 7,
+  "moved_names": [
+    "auxiliary waits actual active controller admission without binding inactive cleanup",
+    "auxiliary forwards genuine current scope magnetic and pressure observations separately",
+    "auxiliary withdraws immediately on inactive scope before a later batch",
+    "auxiliary old callbacks cannot enter a replacement source owner",
+    "auxiliary closes before pending asynchronous native retirement completes",
+    "auxiliary throwing consumer cannot block exact native cleanup",
+    "auxiliary StrictMode inactive setup does not bind the retired effect owner"
+  ],
+  "historical_manual_cases": 7,
+  "fixture_registers_cases": false,
+  "case_body_equality_after_one_strictmode_jsx_equivalence": true,
+  "original_cases_sha256": "a01442896c354d48f8583aca73c4597a1c02eb5a95e0b4a4dba40c1d61d2a06f",
+  "restored_new_cases_sha256": "a01442896c354d48f8583aca73c4597a1c02eb5a95e0b4a4dba40c1d61d2a06f",
+  "production_files_changed": [],
+  "runtime_or_node_executed": false
+}
