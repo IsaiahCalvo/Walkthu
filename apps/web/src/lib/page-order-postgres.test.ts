@@ -21,7 +21,7 @@ const page = (pageIndex: number) => ({
 const migration = readFileSync(
   join(
     fileURLToPath(new URL("../../../..", import.meta.url)),
-    "supabase/migrations/20261017213744_walkthrough_page_display_order.sql",
+    "supabase/migrations/20261017215856_walkthrough_page_display_order.sql",
   ),
   "utf8",
 );
