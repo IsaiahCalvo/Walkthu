@@ -1,0 +1,75 @@
+{
+  "status": "FAILED-full-mobile-types-fixture-shape",
+  "actual_tool_exit": 1,
+  "actual_exec_session": 63323,
+  "complete_external_Bash_real_s": 159.84,
+  "inner_command_observed_whole_s": 159.55663036400802,
+  "independent_observer_timing": "lower bound before caller receipt; complete external Bash is separate",
+  "source_commit": "947e13e92ac3601e37a7039ebce6cdb2a58b87ae",
+  "source_plan_sha256": "3e82772ec8b6dbdb3c9e8e112173cb30694e523d498b8d80ad2bac3e1a4c4311",
+  "final_all_input_guard_held": true,
+  "test_cases_passed": 15,
+  "original_two_full_gate_assertions_unchanged": true,
+  "production_scoped_lint": {
+    "files": 2,
+    "errors": 0,
+    "warnings": 0
+  },
+  "full_mobile_types_exit": 2,
+  "type_error_locations": [
+    "new test fixture34",
+    "new test fixture46"
+  ],
+  "type_error_cause": "new mock processFrame result omitted required reason:string",
+  "deadline_or_resource_failure": false,
+  "phases": [
+    {
+      "exit_code": 0,
+      "group": 503507,
+      "group_absent_after_exit": true,
+      "label": "focused-port15",
+      "status": "passed",
+      "wait4_maxrss_kib": 200588,
+      "wall_s": 6.105337477987632
+    },
+    {
+      "exit_code": 0,
+      "group": 503542,
+      "group_absent_after_exit": true,
+      "label": "production-rules-two-leaf-lint",
+      "status": "passed",
+      "wait4_maxrss_kib": 243392,
+      "wall_s": 22.640729394974187
+    },
+    {
+      "exit_code": 2,
+      "group": 503607,
+      "group_absent_after_exit": true,
+      "label": "full-mobile-types",
+      "status": "failed",
+      "wait4_maxrss_kib": 581864,
+      "wall_s": 57.20903250598349
+    }
+  ],
+  "fresh_post_groups": {
+    "503507": "absent",
+    "503542": "absent",
+    "503607": "absent",
+    "503397": "absent"
+  },
+  "actual_remaining_owned": [],
+  "oom3_final": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "samples": 139,
+  "sampled_peak_conservative_bytes": 11483426816,
+  "sampled_peak_owned_bytes": 660205568,
+  "min_tmp_free_bytes": 538030080,
+  "min_workspace_free_bytes": 657764352,
+  "max_resource_sample_gap_s": 2.779171366011724,
+  "sampling_scope": "best effort sampled, not continuous/quota",
+  "native_service_android_browser_executed": false,
+  "no_auto_retry": true
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-1c8ebcac4e1e4ca59992cf80f1146988/plan.json",
+    "bytes": 12409297,
+    "sha256": "3e82772ec8b6dbdb3c9e8e112173cb30694e523d498b8d80ad2bac3e1a4c4311"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-1c8ebcac4e1e4ca59992cf80f1146988/observe.py",
+    "bytes": 3008,
+    "sha256": "521dc188049bdb5c5faaef251f8597d43ce3feba820e5db80784c41446e05dfd"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-1c8ebcac4e1e4ca59992cf80f1146988/stdout.log",
+    "bytes": 237,
+    "sha256": "1a9fc94b4c09c1e3b673e17fc1f0948660216492c7340ff9bae4a34a30fbdee4"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/prepared-1c8ebcac4e1e4ca59992cf80f1146988/stderr-time.log",
+    "bytes": 33,
+    "sha256": "0d1bbcd867f266c68d8de7bc654b3802c71a4acec378d05a441495422835152f"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/resources.jsonl",
+    "bytes": 34518,
+    "sha256": "b56e98c93fa78c59a3c4fa8f4e8784909da054587a5d6140a59f60f1960a5a9d"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/post-write-observation.json",
+    "bytes": 469,
+    "sha256": "bde81d214d31fab1d517fcb4a462559d8746f34bd5e2ee60adec4ef1b4894cf8"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/focused-port15.stdout",
+    "bytes": 548,
+    "sha256": "0fede38be22a80677a6372a12520321df71c2181e2cbfa6a965d0201d42d6698"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/focused-port15.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/production-rules-two-leaf-lint.stdout",
+    "bytes": 288,
+    "sha256": "7bf20a5bfcbb46dadc2effdeabd9f7c23a0c0e9b7a1a4f5fa509a15040e70fd9"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/production-rules-two-leaf-lint.stderr",
+    "bytes": 257,
+    "sha256": "a6826b68d4250687b8a0284f23c12340b2d564db509c9541408f3fed50d0ad32"
+  },
+  {
+    "path": "/workspace/scratch/native-witness-compat-check-external/eb632c19-3972-41a6-994c-70eb890216c7/full-mobile-types.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

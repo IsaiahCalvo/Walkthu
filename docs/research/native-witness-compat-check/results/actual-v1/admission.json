@@ -1,0 +1,17 @@
+{
+  "released": true,
+  "plan_sha256": "3e82772ec8b6dbdb3c9e8e112173cb30694e523d498b8d80ad2bac3e1a4c4311",
+  "source_commit": "947e13e92ac3601e37a7039ebce6cdb2a58b87ae",
+  "other_future_growth_bytes": 1342177280,
+  "root_authority": "2026-10-17 explicit root GO focused15/lint/fulltypes; one attempt CPU1/180whole150work; no auto retry",
+  "fresh_resources": {
+    "conservative_bytes": 10887065600,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 538030080,
+    "workspace_free": 676372480
+  }
+}

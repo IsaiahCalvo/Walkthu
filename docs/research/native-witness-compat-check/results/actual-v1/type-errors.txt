@@ -1,0 +1,8 @@
+apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts(34,39): error TS2322: Type '{ processFrame: Mock<() => { state: "unknown"; featureCount: number; }>; reset: Mock<Procedure>; }' is not assignable to type 'IndoorCaptureProcessor'.
+  The types returned by 'processFrame(...)' are incompatible between these types.
+    Type '{ state: "unknown"; featureCount: number; }' is not assignable to type 'Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string; }> | Promise<Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string; }>>'.
+      Property 'reason' is missing in type '{ state: "unknown"; featureCount: number; }' but required in type 'Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string; }>'.
+apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts(46,39): error TS2322: Type '{ processFrame: Mock<() => { state: "unknown"; featureCount: number; }>; reset: Mock<Procedure>; }' is not assignable to type 'IndoorCaptureProcessor'.
+  The types returned by 'processFrame(...)' are incompatible between these types.
+    Type '{ state: "unknown"; featureCount: number; }' is not assignable to type 'Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string; }> | Promise<Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string; }>>'.
+      Property 'reason' is missing in type '{ state: "unknown"; featureCount: number; }' but required in type 'Readonly<{ state: "unknown" | "seeded" | "observed"; featureCount: number; reason: string; }>'.
