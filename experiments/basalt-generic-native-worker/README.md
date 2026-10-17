@@ -27,3 +27,5 @@ The mobile source selector exposes the new current-model path and the previous e
 `baseline-protocol-red.json` preserves the source counterexample: the actual cached4f baseline manifest says `walkthu-original-flow-native-worker-assets/v1`, while the old native verifier expected `walkthu-original-flow-assets/v1`. The narrow Kotlin protocol correction does not alter the old manifest or backend. Actual cached-manifest/wrong-protocol controls accompany it.
 
 Current browser execution, native API compilation of the new asset module, Metro export and APK inspection must be reported independently. The new materialized directory is not an APK. Native/WASI frontend numerical parity remains failed25/48. Physical calibration/accuracy, metric authority and target-device tracking remain unknown.
+
+The generic-only [startup IMU admission](STARTUP-IMU-ADMISSION.md) preserves an exact RN-observed unadmitted-history witness before the first retained window. Historical counters remain raw; later loss remains fatal. This new source has focused authored controls; previous packaged/browser evidence does not qualify its changed processing bytes.

@@ -1,14 +1,16 @@
 // Original MIT. Independent raw streams; no nearest-time pairing, extrapolation or timestamp rewrite.
 import { own, text, tuple, integer, ns, reported, freeze, array } from '../native-worker-vio/data.mjs';
+import {createImuLossAdmission} from './imu-loss-admission.mjs';
 export function createImuSynchronizer(profile) {
+ const lossAdmission=createImuLossAdmission(profile);
  let accel=[],gyro=[],raw=[],closed=false,lastOrdinal=-1,last={accelerometer:null,gyroscope:null},pending=null,gridLast=null,submitted=[],previousWatermark=null;
  const gap=ns(profile.interpolation.maxSourceGapNs),lag=ns(profile.interpolation.maxFirstLaterLagNs);
- const fail=reason=>{closed=true;throw Error(reason);};
+ const fail=reason=>{lossAdmission.close();closed=true;throw Error(reason);};
  function ingest(batch) {
   if(closed||pending)throw Error('imu-closed-or-transaction-outstanding');
   try {
    if(own(batch,'sessionEpoch')!==profile.sessionEpoch)throw Error('imu-session');
-   const diagnostics=own(batch,'nativeDiagnostics');for(const k of ['droppedSamples','droppedBatchesForUnacknowledgedImu'])if(reported(own(diagnostics,k),v=>ns(v))!==0n)throw Error('native-imu-loss-reset-required');
+   const proposedAdmission=lossAdmission.preview(batch);
    const samples=array(own(batch,'samples'),32);if(samples.length<1||raw.length+samples.length>128)throw Error('imu-source-buffer-cap-no-drop');
    // Validate the whole owned batch before committing any source order.
    const records=[],next={...last};let ordinal=lastOrdinal;
@@ -22,7 +24,7 @@ export function createImuSynchronizer(profile) {
     const evidence=freeze({kind,rawSensorTimestampNs:timestampNs,rawReceiptElapsedRealtimeNs:receiptElapsedRealtimeNs,registrationId,registrationEpoch,observationOrdinal,unit:s.unit,coordinateFrame:s.coordinateFrame,registrationEvidence:'api-reported-not-physical-attestation'});
     const record=freeze({evidence,kind,timestampNs,receiptElapsedRealtimeNs,values:tuple(own(s,'values'),3),registrationId,registrationEpoch,observationOrdinal,unit:s.unit,gravityIncluded:s.gravityIncluded,coordinateFrame:s.coordinateFrame,accuracyRaw:integer(own(s,'accuracyRaw'),-1,3)});records.push(record);
    }
-   last=next;lastOrdinal=ordinal;raw.push(...records);for(const r of records)(r.kind==='accelerometer'?accel:gyro).push(r);
+   lossAdmission.commit(proposedAdmission);last=next;lastOrdinal=ordinal;raw.push(...records);for(const r of records)(r.kind==='accelerometer'?accel:gyro).push(r);
    return freeze({stage:'owned-source-buffer-only',records:records.length,backendConsumed:false});
   }catch(e){return fail(e.message);}
  }
@@ -56,5 +58,5 @@ export function createImuSynchronizer(profile) {
   let anchor=null;for(const a of accel)if(ns(a.timestampNs)<=end)anchor=a;
   accel=accel.filter(r=>r===anchor||ns(r.timestampNs)>end);const keep=new Set([...accel,...gyro].map(r=>r.observationOrdinal));raw=raw.filter(r=>keep.has(r.observationOrdinal));pending=null;return result;
  }
- return Object.freeze({ingest,prepare,commit,hasInitialPastGrid(targetNs){const target=ns(targetNs);return gridLast!==null||accel.length>0&&gyro.some(g=>ns(g.timestampNs)>=ns(accel[0].timestampNs)&&ns(g.timestampNs)<=target);},close(){closed=true;pending=null;raw=[];accel=[];gyro=[];submitted=[];},snapshot:()=>freeze({closed,ownedRecords:raw.length,unconsumedGrid:submitted.length,pending:pending!==null,lastGridNs:gridLast?.toString()??null})});
+ return Object.freeze({observeStartupImu:batch=>{if(closed)throw Error('imu-closed-or-transaction-outstanding');return lossAdmission.observeStartup(batch);},imuLossState:()=>lossAdmission.snapshot(),importStartupWitness:value=>lossAdmission.importWitness(value),bindRuntimeOwner:value=>lossAdmission.bindRuntimeOwner(value),imuLossAdmission:()=>lossAdmission.evidence(),ingest,prepare,commit,hasInitialPastGrid(targetNs){const target=ns(targetNs);return gridLast!==null||accel.length>0&&gyro.some(g=>ns(g.timestampNs)>=ns(accel[0].timestampNs)&&ns(g.timestampNs)<=target);},close(){lossAdmission.close();closed=true;pending=null;raw=[];accel=[];gyro=[];submitted=[];},snapshot:()=>freeze({closed,ownedRecords:raw.length,unconsumedGrid:submitted.length,pending:pending!==null,lastGridNs:gridLast?.toString()??null})});
 }

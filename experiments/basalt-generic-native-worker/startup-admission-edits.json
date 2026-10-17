@@ -1,0 +1,172 @@
+{
+  "input.mjs": [
+    {
+      "before": "import { ownConditionalCandidate }",
+      "after": "import {createImuLossAdmission} from './imu-loss-admission.mjs';\nimport { ownConditionalCandidate }",
+      "occurrences": 1
+    },
+    {
+      "before": " const retire=reason=>",
+      "after": " const lossAdmission=createImuLossAdmission(profile);\n const retire=reason=>",
+      "occurrences": 1
+    },
+    {
+      "before": "for(const key of ['droppedSamples','droppedBatchesForUnacknowledgedImu'])if(reported(own(own(owned,'nativeDiagnostics'),key),ns)!==0n)throw Error('native-imu-loss-reset-required');",
+      "after": "const proposedAdmission=lossAdmission.preview(owned);",
+      "occurrences": 1
+    },
+    {
+      "before": "    lastOrdinal=ordinal;",
+      "after": "    lossAdmission.commit(proposedAdmission);lastOrdinal=ordinal;",
+      "occurrences": 1
+    },
+    {
+      "before": "  acceptImu(batch) {",
+      "after": "  observeStartupImu:batch=>lossAdmission.observeStartup(batch),\n  imuLossAdmission:()=>lossAdmission.evidence(),\n  acceptImu(batch) {",
+      "occurrences": 1
+    },
+    {
+      "before": "rawImuBatches:queued};",
+      "after": "rawImuBatches:queued,imuStartupWitness:lossAdmission.startupWitness()};",
+      "occurrences": 1
+    },
+    {
+      "before": "const retire=reason=>{closed=true;",
+      "after": "const retire=reason=>{lossAdmission.close();closed=true;",
+      "occurrences": 1
+    },
+    {
+      "before": "observeStartupImu:batch=>lossAdmission.observeStartup(batch),",
+      "after": "observeStartupImu:batch=>{if(closed)throw Error('native-adapter-closed');return lossAdmission.observeStartup(batch);},\n  imuLossState:()=>lossAdmission.snapshot(),",
+      "occurrences": 1
+    },
+    {
+      "before": "close(){closed=true;",
+      "after": "close(){lossAdmission.close();closed=true;",
+      "occurrences": 1
+    },
+    {
+      "before": "  imuLossAdmission:()=>lossAdmission.evidence(),",
+      "after": "  bindRuntimeOwner:value=>lossAdmission.bindRuntimeOwner(value),\n  imuLossAdmission:()=>lossAdmission.evidence(),",
+      "occurrences": 1
+    },
+    {
+      "before": "imuStartupWitness:lossAdmission.startupWitness()};",
+      "after": "imuStartupWitness:lossAdmission.startupWitness(),imuStartupOwner:lossAdmission.runtimeOwner()};",
+      "occurrences": 1
+    }
+  ],
+  "imu.mjs": [
+    {
+      "before": "export function createImuSynchronizer(profile) {",
+      "after": "import {createImuLossAdmission} from './imu-loss-admission.mjs';\nexport function createImuSynchronizer(profile) {\n const lossAdmission=createImuLossAdmission(profile);",
+      "occurrences": 1
+    },
+    {
+      "before": "const diagnostics=own(batch,'nativeDiagnostics');for(const k of ['droppedSamples','droppedBatchesForUnacknowledgedImu'])if(reported(own(diagnostics,k),v=>ns(v))!==0n)throw Error('native-imu-loss-reset-required');",
+      "after": "const proposedAdmission=lossAdmission.preview(batch);",
+      "occurrences": 1
+    },
+    {
+      "before": "   last=next;",
+      "after": "   lossAdmission.commit(proposedAdmission);last=next;",
+      "occurrences": 1
+    },
+    {
+      "before": "return Object.freeze({ingest,prepare,commit,",
+      "after": "return Object.freeze({observeStartupImu:batch=>lossAdmission.observeStartup(batch),importStartupWitness:value=>lossAdmission.importWitness(value),imuLossAdmission:()=>lossAdmission.evidence(),ingest,prepare,commit,",
+      "occurrences": 1
+    },
+    {
+      "before": "const fail=reason=>{closed=true;",
+      "after": "const fail=reason=>{lossAdmission.close();closed=true;",
+      "occurrences": 1
+    },
+    {
+      "before": "observeStartupImu:batch=>lossAdmission.observeStartup(batch),",
+      "after": "observeStartupImu:batch=>{if(closed)throw Error('imu-closed-or-transaction-outstanding');return lossAdmission.observeStartup(batch);},imuLossState:()=>lossAdmission.snapshot(),",
+      "occurrences": 1
+    },
+    {
+      "before": "close(){closed=true;",
+      "after": "close(){lossAdmission.close();closed=true;",
+      "occurrences": 1
+    },
+    {
+      "before": "imuLossAdmission:()=>lossAdmission.evidence(),",
+      "after": "bindRuntimeOwner:value=>lossAdmission.bindRuntimeOwner(value),imuLossAdmission:()=>lossAdmission.evidence(),",
+      "occurrences": 1
+    }
+  ],
+  "controller.mjs": [
+    {
+      "before": "import {ownSoftwareContext} from './software-context.mjs';",
+      "after": "import {ownSoftwareContext} from './software-context.mjs';\nimport {assertImuLossAdmissionEqual} from './imu-loss-admission.mjs';",
+      "occurrences": 1
+    },
+    {
+      "before": "if(phase!=='ready'){startupImu+=batch.samples.length;",
+      "after": "if(phase!=='ready'){if(input&&mirror){input.observeStartupImu(batch);mirror.observeStartupImu(batch);}startupImu+=batch.samples.length;",
+      "occurrences": 1
+    },
+    {
+      "before": "else mirror.ingest(accepted.ownedBatch);checkWaiter();",
+      "after": "else{mirror.ingest(accepted.ownedBatch);assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());}checkWaiter();",
+      "occurrences": 1
+    },
+    {
+      "before": "    const contribution=mirror.commit(",
+      "after": "    assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());assertImuLossAdmissionEqual(input.imuLossAdmission(),owned.backend.imuLossAdmission);\n    const contribution=mirror.commit(",
+      "occurrences": 1
+    },
+    {
+      "before": "const source=freeze({genericSoftwareContext:softwareContext,",
+      "after": "const source=freeze({imuLossAdmission:input.imuLossAdmission(),genericSoftwareContext:softwareContext,",
+      "occurrences": 1
+    },
+    {
+      "before": "completedFrames:completed,observations,",
+      "after": "completedFrames:completed,observations,imuLossAdmission:input?.imuLossAdmission()??null,startupImuWitnessState:input?.imuLossState()??null,",
+      "occurrences": 1
+    },
+    {
+      "before": "softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired)",
+      "after": "softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired){input.bindRuntimeOwner(softwareContext);mirror.bindRuntimeOwner(softwareContext);}if(!retired)",
+      "occurrences": 1
+    }
+  ],
+  "pipeline.mjs": [
+    {
+      "before": "   for(const batch of input.rawImuBatches)imu.ingest(batch);",
+      "after": "   if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);else if(JSON.stringify(input.imuStartupWitness??null)!==JSON.stringify(imu.imuLossAdmission()?.startupWitness??null))throw Error('native-imu-startup-witness-replacement');\n   for(const batch of input.rawImuBatches)imu.ingest(batch);",
+      "occurrences": 1
+    },
+    {
+      "before": "backend:{genericSoftwareContext,actualConsumedNs:",
+      "after": "backend:{imuLossAdmission:imu.imuLossAdmission(),genericSoftwareContext,actualConsumedNs:",
+      "occurrences": 1
+    },
+    {
+      "before": " const imu=createImuSynchronizer(profile);",
+      "after": " const imu=createImuSynchronizer(profile);imu.bindRuntimeOwner(genericSoftwareContext);",
+      "occurrences": 1
+    },
+    {
+      "before": "if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);",
+      "after": "if(input.imuStartupWitness!=null&&JSON.stringify(input.imuStartupOwner)!==JSON.stringify(genericSoftwareContext))throw Error('native-imu-startup-runtime-owner');\n   if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);",
+      "occurrences": 1
+    }
+  ],
+  "controller.d.mts": [
+    {
+      "before": "genericSoftwareContext:Readonly<Record<string,unknown>>}",
+      "after": "genericSoftwareContext:Readonly<Record<string,unknown>>;imuLossAdmission:Readonly<Record<string,unknown>>}",
+      "occurrences": 1
+    },
+    {
+      "before": "completedFrames:number;observations:",
+      "after": "completedFrames:number;imuLossAdmission:Readonly<Record<string,unknown>>|null;startupImuWitnessState:Readonly<Record<string,unknown>>|null;observations:",
+      "occurrences": 1
+    }
+  ]
+}

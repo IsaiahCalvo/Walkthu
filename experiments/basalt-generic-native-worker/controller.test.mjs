@@ -8,16 +8,17 @@ import {createOriginalFlowNativeController} from './controller.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
 import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
 import {createNativeProfile} from '../native-worker-vio/profile.mjs';
-import {createImuSynchronizer} from '../native-worker-vio/imu.mjs';
+import {createImuSynchronizer} from './imu.mjs';
 import {prior,declaration,frame,initial,batch,sample,stamp} from '../native-worker-vio/fixtures.mjs';
 const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return{promise,resolve,reject};};
 const flush=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
 function setup({createGate,processGate,disposeGate,count=42,maxFeatureCount=80,mutate}={}){
  let profile=createNativeProfile(prior(),declaration(),'{}'),now=0,calls=0,disposals=0,creates=0;
  const actualImu=createImuSynchronizer(profile),seen=[],candidates=[],states=[];
- const port={softwareContext:authoredSoftwareContext(profile),async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
-  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{genericSoftwareContext:port.softwareContext,actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
+ const port={softwareContext:authoredSoftwareContext(profile),async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;if(packet.sequence===0)actualImu.importStartupWitness(packet.imuStartupWitness??null);for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
+  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{imuLossAdmission:actualImu.imuLossAdmission(),genericSoftwareContext:port.softwareContext,actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
   async dispose(){disposals++;if(disposeGate)return disposeGate.promise;return{disposed:true};}};
+ actualImu.bindRuntimeOwner(port.softwareContext);
  const factory={protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,async create(p){creates++;assert.deepEqual(p.files,profile.files);if(createGate)await createGate.promise;return port;}};
  const controller=createOriginalFlowNativeController({factory,deriveProfile:()=>profile,maxFeatureCount,nowMs:()=>now,onState:s=>states.push(s),onCandidate:(c,s)=>candidates.push({c,s})});
  const at=ms=>{const f=structuredClone(frame(profile));f.token='authored-frame-'+ms;f.sourceClock.value=stamp(ms);f.receiptClock.value=stamp(ms+1);f.metadataQualification.scope.sourceClock.value=stamp(ms);return f;};
@@ -71,3 +72,14 @@ test('startup owner or clock epoch changes cannot borrow the pending factory',as
 test('after the first actual backend call a251ms camera gap still retires without a second call',async()=>{const s=setup();await s.ready();s.controller.processImu(initial());await s.controller.processFrame(s.at(10));assert.equal(s.calls,1);await assert.rejects(s.controller.processFrame(s.at(261)));await s.controller.close();assert.equal(s.calls,1);});
 test('malformed fulfilled init context retires and disposes the actual returned Worker port',async()=>{const s=setup();s.port.softwareContext.creationContext.clock_epoch='foreign';await s.controller.processFrame(s.at(0));await flush();await s.controller.close();assert.equal(s.controller.snapshot().phase,'failed');assert.equal(s.disposals,1);assert.equal(s.calls,0);});
 test('response context replacement fails before consumption or completed-frame publication',async()=>{const s=setup({mutate:r=>{r.backend.genericSoftwareContext=structuredClone(r.backend.genericSoftwareContext);r.backend.genericSoftwareContext.creationContext.owner_binding='foreign';}});await s.ready();s.controller.processImu(initial());await assert.rejects(s.controller.processFrame(s.at(10)),/owner-changed/);await s.controller.close();assert.equal(s.controller.snapshot().completedFrames,0);});
+
+// Actual live failure counters, authored clocks/rows: startup is explicitly unadmitted.
+test('latest explicit unadmitted startup counters62/36 admit one exact first retained window',async()=>{
+ const gate=deferred(),s=setup({createGate:gate});await s.controller.processFrame(s.at(0));
+ const history=initial();history.nativeDiagnostics.droppedSamples.value='62';history.nativeDiagnostics.droppedBatchesForUnacknowledgedImu.value='36';s.controller.processImu(history);
+ gate.resolve();await flush();const retained=initial();for(const row of retained.samples){row.timestampNs=(BigInt(row.timestampNs)+20000000n).toString();row.receiptElapsedRealtimeNs=(BigInt(row.receiptElapsedRealtimeNs)+20000000n).toString();row.observationOrdinal.value+=8;}
+ retained.nativeDiagnostics=structuredClone(history.nativeDiagnostics);
+ assert.doesNotThrow(()=>s.controller.processImu(retained));await s.controller.processFrame(s.at(30));assert.equal(s.calls,1);assert.equal(s.controller.snapshot().completedFrames,1);await s.controller.close();
+});
+
+test('Worker baseline mismatch withdraws before any consumption publication',async()=>{const s=setup({mutate:r=>{r.backend.imuLossAdmission=structuredClone(r.backend.imuLossAdmission);r.backend.imuLossAdmission.rawCounterBaseline.droppedSamples='1';}});await s.ready();s.controller.processImu(initial());await assert.rejects(s.controller.processFrame(s.at(10)),/admission-mismatch/);assert.equal(s.controller.snapshot().completedFrames,0);assert.equal(s.candidates.at(-1).c,null);await s.controller.close();});

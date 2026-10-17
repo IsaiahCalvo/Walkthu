@@ -5,6 +5,7 @@ import {createImuSynchronizer} from './imu.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
 import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
 import {ownSoftwareContext} from './software-context.mjs';
+import {assertImuLossAdmissionEqual} from './imu-loss-admission.mjs';
 /** One current source/world. Reset retires permanently; ACK remains owned by the
  * real capture controller, not this local source-buffer/Worker completion port. */
 export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=()=>performance.now(),maxFeatureCount=80,onState=()=>{},onCandidate=()=>{}}){
@@ -13,7 +14,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
  let phase='waiting-model',reason='current-native-model-required',generation=0,profile=null,input=null,mirror=null,port=null,initialization=null,creationFailed=false;
  let backendAdmitted=false,softwareContext=null;
  let retired=false,failure=false,flight=null,backendFlight=null,closing=null,waiter=null,deferred=[],startupFrames=0,startupImu=0,completed=0,observations=null,lastClock=null,lastFrame=null,lastReceipt=null;
- const snapshot=()=>freeze({protocol:PROTOCOL,phase,reason,generation,startupFramesNotAdmitted:startupFrames,startupImuRecordsUnknown:startupImu,completedFrames:completed,observations,nativeQualified:false,metricPose:null,geometricVerification:null,numericalParity:'failed',lineagePolicy:ARTIFACTS.lineagePolicy});
+ const snapshot=()=>freeze({protocol:PROTOCOL,phase,reason,generation,startupFramesNotAdmitted:startupFrames,startupImuRecordsUnknown:startupImu,completedFrames:completed,observations,imuLossAdmission:input?.imuLossAdmission()??null,startupImuWitnessState:input?.imuLossState()??null,nativeQualified:false,metricPose:null,geometricVerification:null,numericalParity:'failed',lineagePolicy:ARTIFACTS.lineagePolicy});
  const notify=()=>{try{onState(snapshot());}catch{}};
  const candidate=(value,source)=>{try{onCandidate(value,source);}catch{}};
  const increment=value=>{if(!Number.isSafeInteger(value+1))throw Error('native-flow-counter-overflow');return value+1;};
@@ -55,7 +56,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
    if(!profile){
     let current;try{current=inspect(frame);}catch{startupFrames=increment(startupFrames);reason=modelReason(frame);notify();return unknown(reason);}
     profile=current;input=createOriginalFlowInputAdapter({profile,deriveProfile});mirror=createImuSynchronizer(profile);phase='initializing';reason='native-flow-startup-source-unadmitted';startupFrames=increment(startupFrames);notify();
-    initialization=Promise.resolve().then(()=>retired?null:factory.create(profile)).then(value=>{if(value===null&&retired)return;if(!value||typeof value.process!=='function'||typeof value.dispose!=='function')throw Error('native-flow-session-port');port=value;softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired){phase='ready';reason='native-flow-ready-awaiting-current-source';notify();}}).catch(()=>{creationFailed=port===null;fail();});
+    initialization=Promise.resolve().then(()=>retired?null:factory.create(profile)).then(value=>{if(value===null&&retired)return;if(!value||typeof value.process!=='function'||typeof value.dispose!=='function')throw Error('native-flow-session-port');port=value;softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired){input.bindRuntimeOwner(softwareContext);mirror.bindRuntimeOwner(softwareContext);}if(!retired){phase='ready';reason='native-flow-ready-awaiting-current-source';notify();}}).catch(()=>{creationFailed=port===null;fail();});
     void initialization.catch(()=>{creationFailed=true;fail();});return unknown(reason);
    }
    inspect(frame);
@@ -74,12 +75,13 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
     const owned=copyData({sequence:result.sequence,nativeQualified:result.nativeQualified,metricPose:result.metricPose,diagnostic:result.diagnostic,backend:result.backend},131072);
     if(owned.diagnostic?.frontendProcessed!==true||owned.backend?.resetRequired===true)throw Error('native-flow-source-not-processed');
     ownSoftwareContext(owned.backend.genericSoftwareContext,profile,softwareContext);
+    assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());assertImuLossAdmissionEqual(input.imuLossAdmission(),owned.backend.imuLossAdmission);
     const contribution=mirror.commit(owned.backend.actualConsumedNs);
     for(const key of ['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources'])if(JSON.stringify(contribution[key])!==JSON.stringify(owned.backend[key]))throw Error('native-flow-consumption-mismatch');
     input.complete(owned);for(const batch of deferred)mirror.ingest(batch);deferred=[];
     const d=owned.diagnostic;if(!['unknown','seeded','observed'].includes(d.state)||!Number.isSafeInteger(d.observations)||d.observations<0||d.observations>512)throw Error('native-flow-result-count');
     completed=increment(completed);observations=d.observations;
-    const source=freeze({genericSoftwareContext:softwareContext,protocol:'original-flow-native-source-evidence/v1',captureId:frame.token,rawCameraFrameId:frame.frameId,rawCameraFrameEpoch:frame.frameEpoch,rawCameraSourceClock:copyData(frame.sourceClock),rawCameraReceiptClock:copyData(frame.receiptClock),metadataScope:profile.cameraScope,profileRestartKey:profile.cameraRestartKey,actualBackendConsumedNs:owned.backend.actualConsumedNs,backendConsumedGridTimes:contribution.backendConsumedGridTimes,contributingNativeSources:contribution.contributingNativeSources,consumptionMeaning:'dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop',sourceToHostMapping:null,nativeQualified:false});
+    const source=freeze({imuLossAdmission:input.imuLossAdmission(),genericSoftwareContext:softwareContext,protocol:'original-flow-native-source-evidence/v1',captureId:frame.token,rawCameraFrameId:frame.frameId,rawCameraFrameEpoch:frame.frameEpoch,rawCameraSourceClock:copyData(frame.sourceClock),rawCameraReceiptClock:copyData(frame.receiptClock),metadataScope:profile.cameraScope,profileRestartKey:profile.cameraRestartKey,actualBackendConsumedNs:owned.backend.actualConsumedNs,backendConsumedGridTimes:contribution.backendConsumedGridTimes,contributingNativeSources:contribution.contributingNativeSources,consumptionMeaning:'dependencies-of-actual-consumed-derived-grid-not-raw-ABI-pop',sourceToHostMapping:null,nativeQualified:false});
     candidate(owned.backend.conditionalCandidate??null,source);reason='actual-original-flow-completed-unqualified';notify();
     // Legacy UI contract caps its display count at80. Never truncate backend data
     // or label its unknown sentinel as an actual zero-feature observation.
@@ -91,8 +93,8 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
   processImu(batch){
    if(retired)throw Error('native-flow-fresh-source-required');
    if(!Array.isArray(batch?.samples)||batch.samples.length<1||batch.samples.length>32){fail();throw Error('native-flow-batch-cap');}
-   if(phase!=='ready'){startupImu+=batch.samples.length;if(!Number.isSafeInteger(startupImu)){fail();throw Error('native-flow-counter-overflow');}notify();return;}
-   try{const accepted=input.acceptImu(batch);if(mirror.snapshot().pending)deferred.push(accepted.ownedBatch);else mirror.ingest(accepted.ownedBatch);checkWaiter();}catch(error){fail();throw error;}
+   if(phase!=='ready'){if(input&&mirror){input.observeStartupImu(batch);mirror.observeStartupImu(batch);}startupImu+=batch.samples.length;if(!Number.isSafeInteger(startupImu)){fail();throw Error('native-flow-counter-overflow');}notify();return;}
+   try{const accepted=input.acceptImu(batch);if(mirror.snapshot().pending)deferred.push(accepted.ownedBatch);else{mirror.ingest(accepted.ownedBatch);assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());}checkWaiter();}catch(error){fail();throw error;}
   },
   processFrame(frame){if(retired) return Promise.reject(Error('native-flow-fresh-source-required'));if(flight){fail();return Promise.reject(Error('native-flow-one-frame-in-flight'));}
    const promise=runFrame(frame);flight=promise;void promise.finally(()=>{if(flight===promise)flight=null;}).catch(()=>{});return promise;
