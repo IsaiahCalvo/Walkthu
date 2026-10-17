@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-native-basalt-guest-independent-source-review/v1",
+  "status": "SOURCE_ACK",
+  "reviewed_commit": "b1712dca1e5363b846b42ab6fe206fb53ee706fa",
+  "prior_findings_artifact": "initial-ee90685a.json",
+  "resolved_findings": [
+    {
+      "id": "missing-final-logcat-retention",
+      "fix": "Independent bounded raw logcat extraction is in retention finally, including journal failure. Nonzero/empty/over-cap/unknown logcat denies new disk cleanup; external saved bytes/hash are required by cleanup."
+    },
+    {
+      "id": "outer-runtime-group-not-independently-absent",
+      "fix": "Generated outer captures actual outer PID/start and inner unshare PID/start/PG. Deletion requires old outer and inner PID identity absent and inner PG absent, independently of inner leaders, before inventory and again before unlink. Missing/unknown/live holds."
+    }
+  ],
+  "reviewed_properties": [
+    "Exact overlay anchor counts and source hashes preserve original runtime/SDK identity while separating fresh workspace output from original SDK/quarantine.",
+    "Only full six-file independent sparse copy enabled: fsync and inode/device alias rejection; no thin backing or original modification admitted.",
+    "Separate workspace128/tmp512 guards and mandatory post-copy shared-memory forecast precede QEMU. Full prospective output/copy growth still requires fresh admission.",
+    "Private journal bytes preserved externally and joined to guest SHA/length and instrumentation digest if available. Parser/app failure still reaches retention, denied/unknown journal keeps disks.",
+    "Cleanup scope is exactly new recorded private root/avd. Root inode/device/owner, per-file regular/single-link/same-device ownership, source postcheck, retained log hashes and owned process/group absence are required. Symlinks, foreign members, unknown evidence deny deletion.",
+    "No automatic cleanup enabled; separate actual future receipt hashes and explicit command required. Original SDK/AVD/quarantine/APK/raw/cache paths never enter deletion inventory."
+  ],
+  "limits": [
+    "Read-only source and selected small Git-byte verification only; no project import, controls, binder/overlay execution, real disk or SDK hashes, copy, compiler, adb, emulator or cleanup execution.",
+    "Twenty authored source/fake-ADB/tiny-owned-file controls are UNRUN by reviewer and are not Android evidence.",
+    "Historical434 SDK expected entries still require fresh full input admission. Guest runtime remains future and no hardware/capture/physical/geometry qualification follows.",
+    "Read-only bind and exact copy guarantees remain unexecuted source requirements; wall/publication/actual tool exit and cleanup results must be retained separately."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-android-smoke/guest/prepare_workspace_runtime.py": {
+      "bytes": 16488,
+      "sha256": "d156b14b92d024edb61bd5c0060b4dfa367324c0a15f70ab8bdeec55016b1271"
+    },
+    "experiments/native-basalt-android-smoke/guest/collector.py": {
+      "bytes": 4702,
+      "sha256": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6"
+    },
+    "experiments/native-basalt-android-smoke/guest/cleanup_new_avd.py": {
+      "bytes": 10631,
+      "sha256": "5a1762aa7d4048b7e0f704f8397f5a921e2eb8f6d4ee23cb5a4f05171c5cc08b"
+    },
+    "experiments/native-basalt-android-smoke/guest/bind.py": {
+      "bytes": 6907,
+      "sha256": "8bb957d372134680a2acce1e3264c01c2ee514de64266cb1eab1787e00c8d050"
+    },
+    "experiments/native-basalt-android-smoke/guest/guest_controls.py": {
+      "bytes": 12475,
+      "sha256": "1152857a1828786006f46b0f6af589ae15d3eaf68f61b6292bb8e3d5e60ab631"
+    },
+    "experiments/native-basalt-android-smoke/guest/PLAN.md": {
+      "bytes": 13534,
+      "sha256": "9eb16827f0ca6e83b4720f68b9b7ce9f25f8d57ac1d658e904d9fb30a694a2ec"
+    }
+  }
+}
