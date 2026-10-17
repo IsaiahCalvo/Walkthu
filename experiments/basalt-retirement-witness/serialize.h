@@ -25,7 +25,7 @@ inline Json valuesJson(const Values& v) {
   result["source_reason"]=v.reasonPresent&&!v.reasonTruncated&&v.reasonBytes<=v.reason.size()?Json(std::string(v.reason.data(),v.reasonBytes)):Json(nullptr);
   result["reason_truncated"]=v.reasonTruncated;return result;
 }
-inline Json serialize(const Binding& b,const Frame& f,bool broken,Fault fault=Fault::None) {
+inline Json serialize(const Binding& b,const Frame& f,const Ledger& ledger,bool broken,Fault fault=Fault::None) {
   Json trials=Json::array(),linearizations=Json::array();
   for(size_t k=0;k<16;++k){
     if(f.linearizationPresent[k])linearizations.push_back({{"iteration",k},{"values",valuesJson(f.linearizations[k])}});
@@ -48,7 +48,18 @@ inline Json serialize(const Binding& b,const Frame& f,bool broken,Fault fault=Fa
     {"calibration_sha256",b.calibrationSha256},{"config_sha256",b.configSha256},{"processing_sha256",b.processingSha256},{"image_processing_identity",b.processingIdentity},
     {"source_clock",b.sourceClock},{"clock_epoch",b.clockEpoch},{"frame_epoch",b.frameEpoch},
     {"target_ns",f.targetNs>=0?Json(std::to_string(f.targetNs)):Json(nullptr)},
-    {"frame_sequence",std::to_string(f.sequence)},{"observed_events",f.eventCount},
+    {"frame_sequence",std::to_string(f.sequence)},{"observed_events",f.eventCount},{"drain_confirmed",f.drained},
+    {"drain_semantics","ownership-transferred-to-caller-not-durable-write-attestation"},
+    {"chronological_drain_complete",f.sequence>0&&!broken&&ledger.framesCompleted==ledger.framesDrained&&(!f.sequence||f.drained)},
+    {"lifetime",Json{{"callbacks_observed",std::to_string(ledger.callbacksObserved)},
+      {"frames_started",std::to_string(ledger.framesStarted)},{"frames_completed",std::to_string(ledger.framesCompleted)},
+      {"frames_drained",std::to_string(ledger.framesDrained)},{"last_drained_sequence",std::to_string(ledger.lastDrainedSequence)},
+      {"linearizations",std::to_string(ledger.linearizations)},{"regularized_subsolves",std::to_string(ledger.regularizedSubsolves)},
+      {"trial_outcomes",std::to_string(ledger.trialOutcomes)},{"accepted_trials",std::to_string(ledger.acceptedTrials)},
+      {"restored_trials",std::to_string(ledger.restoredTrials)},{"source_converged_frames",std::to_string(ledger.sourceConvergedFrames)},
+      {"source_terminated_unconverged_frames",std::to_string(ledger.sourceTerminatedUnconvergedFrames)},
+      {"source_unterminated_frames",std::to_string(ledger.sourceUnterminatedFrames)},{"fault_observations",std::to_string(ledger.faultObservations)},
+      {"missed_drain_attempts",std::to_string(ledger.missedDrainAttempts)},{"counter_overflow",ledger.counterOverflow},{"retired",ledger.retired}}},
     {"optimizer_attempted",f.attempted},{"reset_before",valuesJson(f.resetBefore)},
     {"solver_begin",valuesJson(f.solverBegin)},{"linearizations",linearizations},{"trials",trials},
     {"finish",f.finishSeen?valuesJson(f.finish):Json(nullptr)},
@@ -67,5 +78,5 @@ inline Json serialize(const Binding& b,const Frame& f,bool broken,Fault fault=Fa
     {"full_frame_rollback",false},{"physical_accuracy",nullptr},{"same_world_recovery",nullptr},
     {"provider_recovery_authorized",false},{"eligibility_decision",nullptr}};
 }
-inline Json serialize(const Collector& c) {return serialize(c.binding(),c.frame(),c.broken(),c.firstFault());}
+inline Json serialize(const Collector& c) {return serialize(c.binding(),c.frame(),c.ledger(),c.broken(),c.firstFault());}
 } // namespace walkthu_retirement

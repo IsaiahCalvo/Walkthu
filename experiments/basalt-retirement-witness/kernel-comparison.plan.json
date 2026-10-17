@@ -66,5 +66,14 @@
     "model/source authority",
     "automatic provider reentry",
     "canonical/JNI sources"
-  ]
+  ],
+  "chronological_witness_archive": {
+    "implementation": "journal.h and drainCompletedWitness",
+    "before_next_real_frame": "require successful record(actualEmittedTarget) for every emission starting at first created lifetime",
+    "never_skip": "include all waiting/no-optimizer/converged/nonconverged/fatal outputs; no selection by verdict",
+    "ledger": "all completed/drained frame sequences and cumulative event/trial/subsolve counts preserved",
+    "output_cap_bytes": 134217728,
+    "overflow_or_missing_archive": "fail witness/run, preserve prefix and final ledger; no reset/rebind/retry to recover qualification",
+    "real_frame308": "not executed/planned from descriptor alone; requires newly frozen full chronological input generator or exact tape from initial creation through at least309 emissions, not a reconstructed row. Small20-frame module comparison is a prerequisite, not evidence for308."
+  }
 }

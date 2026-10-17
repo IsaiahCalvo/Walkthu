@@ -3,23 +3,25 @@
   "release": false,
   "status": "source-only-no-control-execution-lease",
   "source_sha256": {
-    "prepare.py": "3e0aeb6c7749c04c1eaceefe05baf6b401a424a3218ebb49dbdc12ca96eaf26e",
+    "prepare.py": "4a688989624798734f257345db39839ee081d862e054a60a680c00ff2281b820",
     "witness_abi.h": "acb927ed3a3348573df115065651f8a472a4355e0ead9bc5fa48035de2ddd8b9",
-    "collector.h": "b5e5a2d694d0febbe71e12827b094a3a4aeba32d883c23f65311190a9f227ce7",
-    "bridge.h": "ef3a105cf388a1fbec44b1ff58fc84ea0cb4d5cf6337e1a89309be983108045e",
-    "bridge.cpp": "0385688a61219a6015061a8cbf0c6201bb006ee632b452246330e67e90e674b4",
-    "serialize.h": "0ab59274d8c693d1766694e40c2151d2042d39ffa52441ed586d789d139d8788",
+    "collector.h": "c2ff550af80340ceab6b76977224afd27ae33152c1520a6edec2dfee57af578e",
+    "bridge.h": "ca98e86553bcdaa620e06d927b81de3c41efe1aef4125922c4d201eeb77a399a",
+    "bridge.cpp": "0c0707f0f74e873a02cd23b072aa28ae9d3681ada34765ed91bdcbcc13435cc3",
+    "serialize.h": "289d5ca5f692ef9f3ae1f1db7fe015c704a684fe43b6941b505fc8e072b6b7ee",
     "test_source.py": "2a237cbe9246af9b00d342e4ebfd6412c83e7e8529d2857d726b9a68cba16b47",
-    "test_collector.cc": "7afc8126a195fa906c51b61fd7a32f88bae612277368527dafb827e00d48442c",
-    "test_serialize.cc": "5cf51748f7e17bb8d83f6f77c2beefad61f6ac4cf30bf0f2282109033e105543",
-    "test_bridge.cc": "7b8530d8ca64a5b91e5ef0ca0818398ed9ac921479a3d774a4d953d0de5f5f82",
-    "README.md": "e5527355e570f457cde7ee2846a3a0462293515110184047632994da91b79032",
+    "test_collector.cc": "94b8859fac32563bf133b0dc19f3418f47710619a8f9503d9e58be33bae25530",
+    "test_serialize.cc": "d426209cdee1655e65a8bf96ae75f558c84c01dbd39e09e611f88b2d207a7442",
+    "test_bridge.cc": "06c61dede2230c5b9f20950b778757478eb493ccd0fc69c1192b3d76d18c4153",
+    "README.md": "25f2954c912a4d8f95eeb0d8851a578d88c82461ae64540c8aaf465b266eb1f9",
     "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
     "retirement.patch": "157e441818bf736c092cc16dcb6ad7ff8b386707c551da71a124cb93d5a0f35a",
     "source-derivation.json": "ef589ffb4d6b96cffe73fa787cd95c43d32f1ce2c9dfb55845c4439e2e038e21",
     "LICENSE.basalt": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
     ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
-    "known-trigger.json": "76fb7f805704e00e907897aba50bc9f4466e4b5c3bd0f0c0049ee45c8a6fedc6"
+    "known-trigger.json": "76fb7f805704e00e907897aba50bc9f4466e4b5c3bd0f0c0049ee45c8a6fedc6",
+    "journal.h": "830110eff9d850128a2fecf1f907ed1b340bd5f9dc442c628bd7805aef4321d1",
+    "test_journal.cc": "2d63cb719a8b17593487b34efa1f1f2d466bacdc8c87bafe0c7dc1b3dd9af2e4"
   },
   "canonical_estimator": {
     "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
@@ -89,6 +91,32 @@
     ],
     [
       "${FRESH_OUTPUT}/serialize"
+    ],
+    [
+      "/usr/bin/c++",
+      "-std=c++17",
+      "-O0",
+      "-g0",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-pthread",
+      "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+      "test_journal.cc",
+      "bridge.cpp",
+      "-o",
+      "${FRESH_OUTPUT}/journal"
+    ],
+    [
+      "${FRESH_OUTPUT}/journal"
+    ],
+    [
+      "${FRESH_OUTPUT}/journal",
+      "write-failure"
+    ],
+    [
+      "${FRESH_OUTPUT}/journal",
+      "budget"
     ]
   ],
   "future_control_bounds": {
@@ -113,10 +141,11 @@
   },
   "controls": {
     "python_methods": 9,
-    "collector_assertions_authored": 30,
-    "serializer_assertions_authored": 6,
+    "collector_assertions_authored": 38,
+    "serializer_assertions_authored": 7,
     "bridge_scenarios": 3,
-    "executed": false
+    "executed": false,
+    "journal_scenarios": 3
   },
   "mandatory_actual_pass": [
     "all commands exit0",
@@ -124,5 +153,16 @@
     "all source pins before/after identical",
     "actual resource guard/cleanup/receipt/terminal and no owned processes"
   ],
-  "compile_or_runtime_claim": false
+  "compile_or_runtime_claim": false,
+  "causal_retention_contract": {
+    "subsolve_bound": "3 per trial, not per frame/lifetime",
+    "trials_bound": "loaded max+1, at most16 per frame",
+    "in_memory_history": "one bounded current frame only",
+    "drain": "every completed frame in strict sequence, before any next source frame",
+    "lifetime_ledger": "monotonic, survives frame rotation and diagnostic retirement, no reset/rebind",
+    "missed_drain": "sticky fault and preserved unread frame, no overwrite",
+    "archive": "synchronous journal write/flush with byte cap; failure halts harness, caller still must actually dispose kernel",
+    "new_authored_case": "309 chronological frames, synthetic final9/2/7 fatal pattern, no measured trial reconstruction",
+    "executed": false
+  }
 }

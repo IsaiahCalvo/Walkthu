@@ -13,5 +13,6 @@ int main(){
   int owner;Binding b{&owner,1,1,1,1,7,std::string(64,'a'),std::string(64,'b'),std::string(64,'c'),std::string(64,'d'),std::string(64,'e'),"authored-processing-v1","authored-clock","clock-one","frame-one"};
   Collector c(b);j=serialize(c);need(j["complete"]==false&&j["gradient"].is_null()&&j["conditioning"].is_null()&&j["undamped_rank"].is_null()&&j["eligibility_decision"].is_null()&&j["provider_recovery_authorized"]==false);
   need(j["graph_identity"].is_null()&&j["marginal_prior_identity"].is_null());
-  std::cout<<"6 authored serializer checks passed\n";
+  need(j["lifetime"]["frames_drained"]=="0"&&j["chronological_drain_complete"]==false&&j["drain_confirmed"]==false);
+  std::cout<<"7 authored serializer checks passed\n";
 }

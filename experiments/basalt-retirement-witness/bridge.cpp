@@ -19,16 +19,32 @@ bool bindActualWitness(const Binding& binding) {
   if(active||boundOnce||unbound.load()||callbackFaults.load()||!valid(binding))return false;
   active=std::make_unique<Collector>(binding);boundOnce=true;return true;
 }
-bool copyCurrentWitness(const void* owner,uint64_t generation,Binding& binding,Frame& destination,bool& broken,Fault& firstFault) {
+bool copyCurrentWitness(const void* owner,uint64_t generation,Binding& binding,Frame& destination,Ledger& ledger,bool& broken,Fault& firstFault) {
   std::lock_guard<std::mutex> lock(mutex);
   if(!active||active->binding().owner!=owner||active->binding().sourceGeneration!=generation)return false;
-  if(callbackFaults.load())active->fault();
-  binding=active->binding();destination=active->frame();broken=active->broken();firstFault=active->firstFault();return true;
+  if(callbackFaults.load()&&!active->broken())active->fault();
+  binding=active->binding();destination=active->frame();ledger=active->ledger();broken=active->broken();firstFault=active->firstFault();return true;
+}
+bool drainCompletedWitness(const void* owner,uint64_t generation,uint64_t expectedSequence,
+    Binding& binding,Frame& destination,Ledger& ledger,bool& broken,Fault& firstFault) {
+  std::lock_guard<std::mutex> lock(mutex);
+  if(!active||active->binding().owner!=owner||active->binding().sourceGeneration!=generation)return false;
+  if(callbackFaults.load()&&!active->broken())active->fault();
+  const bool drained=active->drainCompleted(expectedSequence,destination);
+  binding=active->binding();ledger=active->ledger();broken=active->broken();firstFault=active->firstFault();
+  return drained;
+}
+bool faultActualWitness(const void* owner,uint64_t generation,Fault fault) noexcept {
+  try {
+    std::lock_guard<std::mutex> lock(mutex);
+    if(!active||active->binding().owner!=owner||active->binding().sourceGeneration!=generation)return false;
+    active->fault(fault);return true;
+  }catch(...){increment(callbackFaults);return false;}
 }
 bool retireActualWitness(const void* owner,uint64_t generation) {
   std::lock_guard<std::mutex> lock(mutex);
   if(!active||active->binding().owner!=owner||active->binding().sourceGeneration!=generation)return false;
-  active->retire();active.reset();return true;
+  return active->retire(); // Keep the bounded final frame/ledger until this module is destroyed.
 }
 uint64_t unboundCallbackCount() noexcept {return unbound.load();}
 }

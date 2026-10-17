@@ -21,7 +21,7 @@ inline bool valid(const Binding& b) {
     digest(b.configSha256)&&digest(b.processingSha256)&&!b.processingIdentity.empty()&&b.processingIdentity.size()<=256&&!b.sourceClock.empty()&&b.sourceClock.size()<=256&&
     !b.clockEpoch.empty()&&b.clockEpoch.size()<=256&&!b.frameEpoch.empty()&&b.frameEpoch.size()<=256;
 }
-enum class Fault : uint8_t { None, Integrity, BindingOrLifetime, EventOverflow, SolveOverflow, TrialOverflow, ReasonOverflow, SequenceOverflow };
+enum class Fault : uint8_t { None, Integrity, BindingOrLifetime, EventOverflow, SolveOverflow, TrialOverflow, ReasonOverflow, SequenceOverflow, UndrainedFrame, DrainMismatch, LedgerOverflow, RetiredUndrained, JournalFailure };
 enum class Origin : uint8_t { Unavailable, NoOptimizerAttempt,
   PreoptimizationCurrentFrame, AcceptedCurrentFrame };
 // Fixed upper bounds: 16 trials, 3 regularized solves each, and at most 180 events/frame.
@@ -33,9 +33,16 @@ struct Trial {
   std::array<Values,3> factors{}, solves{};
   Values evaluation{}, outcome{};
 };
+struct Ledger {
+  uint64_t callbacksObserved=0,framesStarted=0,framesCompleted=0,framesDrained=0,
+    linearizations=0,regularizedSubsolves=0,trialOutcomes=0,acceptedTrials=0,restoredTrials=0,
+    sourceConvergedFrames=0,sourceTerminatedUnconvergedFrames=0,sourceUnterminatedFrames=0,
+    faultObservations=0,missedDrainAttempts=0,lastDrainedSequence=0;
+  bool counterOverflow=false,retired=false;
+};
 struct Frame {
   int64_t targetNs=-1; uint64_t sequence=0, eventCount=0;
-  bool ended=false, complete=false, attempted=false, finishSeen=false,
+  bool ended=false, complete=false, drained=false, attempted=false, finishSeen=false,
     preMarginalizeSeen=false, resetBeforeSeen=false, scalarNonfiniteObserved=false,
     allReturnedRestoresPublicEqual=true;
   uint32_t trials=0, accepted=0, restored=0;
@@ -51,7 +58,7 @@ struct Frame {
   bool gradientAvailable=false, conditioningAvailable=false, fullRankAvailable=false;
 };
 class Collector {
-  Binding binding_; Frame frame_; bool broken_=false,retired_=false; Fault fault_=Fault::None;
+  Binding binding_; Frame frame_; Ledger ledger_; bool broken_=false,retired_=false; Fault fault_=Fault::None;
   int64_t lastTarget_=-1; uint64_t nextSequence_=1;
   const Integer& field(const Values& v,I f) const {return v.integers[size_t(f)];}
   bool equals(const Values& v,I f,int64_t x) const {const auto& q=field(v,f);return q.present&&q.value==x;}
@@ -63,23 +70,50 @@ class Collector {
       if(!number(v,f)) return false;
     return true;
   }
-  void fail(Fault fault=Fault::Integrity) noexcept {if(fault_==Fault::None)fault_=fault;broken_=true;frame_.complete=false;}
+  void fail(Fault fault=Fault::Integrity) noexcept {
+    if(fault_==Fault::None)fault_=fault;
+    if(ledger_.faultObservations!=std::numeric_limits<uint64_t>::max())++ledger_.faultObservations;
+    else ledger_.counterOverflow=true;
+    broken_=true;frame_.complete=false;
+  }
+  bool count(uint64_t& counter) noexcept {
+    if(counter==std::numeric_limits<uint64_t>::max()){ledger_.counterOverflow=true;fail(Fault::LedgerOverflow);return false;}
+    ++counter;return true;
+  }
  public:
   explicit Collector(const Binding& binding):binding_(binding),broken_(!valid(binding)),fault_(broken_?Fault::BindingOrLifetime:Fault::None) {}
   const Binding& binding() const noexcept {return binding_;}
   const Frame& frame() const noexcept {return frame_;}
+  const Ledger& ledger() const noexcept {return ledger_;}
   bool broken() const noexcept {return broken_;}
   Fault firstFault() const noexcept {return fault_;}
-  void fault() noexcept {fail();}
-  void retire() noexcept {retired_=true;}
+  void fault(Fault fault=Fault::Integrity) noexcept {fail(fault);}
+  bool retire() noexcept {
+    if(retired_)return false;
+    if(frame_.sequence&&!frame_.drained)fail(Fault::RetiredUndrained);
+    retired_=true;ledger_.retired=true;return true;
+  }
+  bool drainCompleted(uint64_t expectedSequence,Frame& destination) noexcept {
+    destination=Frame{};
+    if(broken_||retired_||!frame_.complete||!frame_.ended||frame_.drained||
+       expectedSequence!=frame_.sequence||ledger_.lastDrainedSequence+1!=expectedSequence){fail(Fault::DrainMismatch);return false;}
+    if(!count(ledger_.framesDrained))return false;
+    ledger_.lastDrainedSequence=expectedSequence;frame_.drained=true;
+    destination=frame_;return true;
+  }
   void observe(const Observation& o) noexcept {
+    if(!count(ledger_.callbacksObserved))return;
     if(broken_||retired_||o.owner!=binding_.owner||o.sourceGeneration!=binding_.sourceGeneration||o.targetNs<0){fail(Fault::BindingOrLifetime);return;}
     const Values& v=o.values;
     for(const auto& n:v.numbers) if((!n.present&&n.finite)||(n.present&&n.finite!=bool(std::isfinite(n.value)))){fail();return;}
     if(v.reasonTruncated||v.reasonBytes>v.reason.size()){fail(Fault::ReasonOverflow);return;}
-    if(nextSequence_==std::numeric_limits<uint64_t>::max()){fail(Fault::SequenceOverflow);return;}
     if(o.phase==Phase::FrameBegin) {
+      if(nextSequence_==std::numeric_limits<uint64_t>::max()){fail(Fault::SequenceOverflow);return;}
+      if(frame_.sequence&&frame_.ended&&!frame_.drained){
+        count(ledger_.missedDrainAttempts);fail(Fault::UndrainedFrame);return;
+      }
       if((frame_.sequence&&!frame_.ended)||o.targetNs<=lastTarget_||nextSequence_==std::numeric_limits<uint64_t>::max()||o.iteration!=-1||o.subsolve!=-1){fail();return;}
+      if(!count(ledger_.framesStarted))return;
       frame_=Frame{};frame_.sequence=nextSequence_++;frame_.targetNs=o.targetNs;
       frame_.eventCount=1;return;
     }
@@ -102,6 +136,9 @@ class Collector {
          !equals(v,I::Iterations,frame_.trials)||!equals(v,I::Rejected,frame_.restored)||
          !boolean(v,I::Converged)||!boolean(v,I::Terminated)||!v.reasonPresent||!number(v,N::Lambda)||!number(v,N::Vee)){fail();return;}
       for(uint32_t k=0;k<frame_.trials;k++) if(!frame_.records[k].outcomeSeen){fail();return;}
+      if(equals(v,I::Converged,1)){if(!count(ledger_.sourceConvergedFrames))return;}
+      else if(equals(v,I::Terminated,1)){if(!count(ledger_.sourceTerminatedUnconvergedFrames))return;}
+      else if(!count(ledger_.sourceUnterminatedFrames))return;
       frame_.finishSeen=true;frame_.finish=v;return;
     }
     if(o.phase==Phase::PreMarginalize) {
@@ -116,6 +153,7 @@ class Collector {
     if(o.phase==Phase::PostMarginalize) {
       if(!frame_.preMarginalizeSeen){fail();return;}
       for(auto f:{I::StateCount,I::PoseCount,I::LandmarkCount,I::ObservationCount})if(!field(v,f).present||field(v,f).value<0){fail();return;}
+      if(!count(ledger_.framesCompleted))return;
       frame_.postMarginalize=v;frame_.ended=true;frame_.complete=!broken_;lastTarget_=o.targetNs;return;
     }
     if(o.iteration>binding_.configuredMaximumIndex){fail(Fault::TrialOverflow);return;}
@@ -123,6 +161,7 @@ class Collector {
     if(o.phase==Phase::Linearization) {
       if(uint32_t(o.iteration)!=frame_.trials||frame_.factorPending||frame_.linearizationPresent[size_t(o.iteration)]||
          (frame_.trials&&!frame_.records[frame_.trials-1].accepted)||!boolean(v,I::LinearizationValid)||!number(v,N::BaseCost)){fail();return;}
+      if(!count(ledger_.linearizations))return;
       frame_.currentLinearization=o.iteration;frame_.linearizationPresent[size_t(o.iteration)]=true;
       frame_.linearizations[size_t(o.iteration)]=v;return;
     }
@@ -139,6 +178,7 @@ class Collector {
     }
     if(o.phase==Phase::Solve) {
       if(!frame_.factorPending||t.subsolves>=3||o.subsolve!=int32_t(t.subsolves)||!boolean(v,I::IncrementFinite)||!field(v,I::SolveInfo).present||!field(v,I::IncrementSize).present){fail();return;}
+      if(!count(ledger_.regularizedSubsolves))return;
       t.solves[t.subsolves++]=v;frame_.factorPending=false;return;
     }
     if(o.phase==Phase::TrialEvaluated) {
@@ -151,6 +191,8 @@ class Collector {
       const bool accepted=o.phase==Phase::AcceptedUpdated;
       if(!t.evaluated||t.outcomeSeen||!equals(t.evaluation,I::StepSuccessful,accepted?1:0)||!number(v,N::Lambda)||!number(v,N::Vee)){fail();return;}
       if(!accepted&&(!boolean(v,I::RestoreSnapshotComplete)||!boolean(v,I::RestoreSnapshotEqual))){fail();return;}
+      if(!count(ledger_.trialOutcomes))return;
+      if(accepted){if(!count(ledger_.acceptedTrials))return;}else if(!count(ledger_.restoredTrials))return;
       t.outcomeSeen=true;t.accepted=accepted;t.outcome=v;
       if(accepted){++frame_.accepted;frame_.lastAcceptedIteration=o.iteration;frame_.lastAcceptedTrialObjective=t.evaluation.numbers[size_t(N::TrialTotalCost)];}
       else {++frame_.restored;frame_.allReturnedRestoresPublicEqual=frame_.allReturnedRestoresPublicEqual&&

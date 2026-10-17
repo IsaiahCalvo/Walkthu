@@ -99,7 +99,7 @@ def main():
     (args.output/'sqrt_keypoint_vio.cpp').write_text(changed)
     (args.output/'retirement.patch').write_text(''.join(difflib.unified_diff(
         original.splitlines(True),changed.splitlines(True),fromfile='pinned529a/sqrt_keypoint_vio.cpp',tofile='retirement-witness/sqrt_keypoint_vio.cpp',n=0)))
-    for name in ['witness_abi.h','collector.h','bridge.h','bridge.cpp','serialize.h']:
+    for name in ['witness_abi.h','collector.h','bridge.h','bridge.cpp','serialize.h','journal.h']:
         (args.output/name).write_bytes((HERE/name).read_bytes())
     (args.output/'source-derivation.json').write_text(json.dumps(proof,indent=2)+'\n')
 
