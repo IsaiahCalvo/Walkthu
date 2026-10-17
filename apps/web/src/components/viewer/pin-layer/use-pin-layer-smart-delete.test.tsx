@@ -25,9 +25,10 @@ vi.mock("@/app/actions/annotation-actions", () => ({
   deleteAnnotationAction: vi.fn(),
 }));
 
-vi.mock("@/lib/walkthrough-events", () => ({
-  dispatchWalkthroughEvent: vi.fn(),
-}));
+vi.mock("@/lib/walkthrough-events", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/walkthrough-events")>();
+  return { ...actual, dispatchWalkthroughEvent: vi.fn(actual.dispatchWalkthroughEvent) };
+});
 
 afterEach(() => {
   cleanup();
@@ -35,6 +36,21 @@ afterEach(() => {
 });
 
 describe("usePinLayerSmartDelete", () => {
+  it("routes erased nodes through the owning viewer's content confirmation", () => {
+    const dispatch = vi.fn();
+    renderHook(() => usePinLayerSmartDelete({
+      walkthroughId: "walk-1",
+      nodes: [{ id: "node-1", floor_id: "floor-1", title: "Content node", pageIndex: 0, xPct: 0.5, yPct: 0.5, updated_at: "2026-10-16T00:00:00Z" }],
+      nodeMedia: {}, nodeAudio: {}, nodeNotes: {},
+      nodeContentAudit: { "node-1": { mediaCount: 0, audioCount: 0, hasNotes: true } },
+      nodeContentAuditComplete: true, state: INITIAL_PIN_STATE, dispatch,
+    }), { wrapper: ({ children }) => <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>{children}</ViewerActiveStateProvider> });
+    act(() => dispatchWalkthroughEvent("walkthrough.nodes.erase.requested", { walkthroughId: "another-walk", nodeIds: ["node-1"] }));
+    expect(dispatch).not.toHaveBeenCalled();
+    act(() => dispatchWalkthroughEvent("walkthrough.nodes.erase.requested", { walkthroughId: "walk-1", nodeIds: ["node-1"] }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "DELETE_DIALOG_OPENED", pinId: "node-1" });
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+  });
   it("does not give an unscoped or mismatched viewer delete ownership", () => {
     const unscopedDispatch = vi.fn<Dispatch<PinLayerAction>>();
     const mismatchedDispatch = vi.fn<Dispatch<PinLayerAction>>();

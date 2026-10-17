@@ -81,6 +81,7 @@ export function WalkthroughViewerCanvasLayer({
     >
       <div
         ref={zoomLayerRef}
+        data-viewer-zoom-layer=""
         style={{
           position: "absolute",
           top: 0,

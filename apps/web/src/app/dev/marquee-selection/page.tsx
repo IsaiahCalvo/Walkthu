@@ -19,7 +19,7 @@ function safeRunId(value: string | string[] | undefined) {
   return slug ? `dev-marquee-${slug}` : "dev-marquee";
 }
 
-function buildFixture(id: string): WalkthroughDetails {
+function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
   return {
     id,
     name: "Marquee Selection Harness",
@@ -37,12 +37,12 @@ function buildFixture(id: string): WalkthroughDetails {
           {
             id: "asset-1",
             kind: "floor_plan",
-            format: "png",
+            format: pdf ? "pdf" : "png",
             storage_path: "dev/marquee-fixture.svg",
             original_filename: "marquee-fixture.svg",
             width: 960,
             height: 640,
-            signedUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(floorSvg)}`,
+            signedUrl: pdf ? "/api/dev/embedpdf-sample/file" : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(floorSvg)}`,
           },
         ],
       },
@@ -125,7 +125,10 @@ function buildFixture(id: string): WalkthroughDetails {
     nodeAudio: {},
     globalMedia: [],
     nodeNotes: {},
-    walkthroughNotes: null,
+    walkthroughNotes: { id: "dev-notes", node_id: null, floor_id: null, walkthrough_id: id, input_kind: "typed", updated_at: "2026-06-04T00:00:00.000Z", text: JSON.stringify({ type: "doc", content: [
+      { type: "paragraph", content: [{ type: "text", text: "Annotation parity notes" }] },
+      { type: "drawingCanvas", attrs: { width: 480, height: 240, dataUrl: null } },
+    ] }) },
     activeRecording: null,
     latestCompletedRecording: null,
     hasCleanedTranscript: false,
@@ -137,7 +140,7 @@ function buildFixture(id: string): WalkthroughDetails {
 export default async function MarqueeSelectionDevPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string | string[] | undefined }>;
+  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string }>;
 }) {
   if (process.env.NODE_ENV === "production") {
     notFound();
@@ -146,8 +149,8 @@ export default async function MarqueeSelectionDevPage({
   const query = await searchParams;
   return (
     <WalkthroughViewer
-      initialData={buildFixture(safeRunId(query.run))}
-      mode="readonly"
+      initialData={buildFixture(safeRunId(query.run), query.pdf === "1")}
+      mode={query.edit === "1" ? "edit" : "readonly"}
     />
   );
 }

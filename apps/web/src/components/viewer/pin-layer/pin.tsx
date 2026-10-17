@@ -106,7 +106,7 @@ export function Pin({
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
   // React-tracked hover so we can compose `transform` inline. Tailwind hover
-  // utilities can't combine with the inline counter-scale (same property,
+  // utilities can't combine with the inline placement transform (same property,
   // last write wins).
   const [isHovered, setIsHovered] = useState(false);
   const [intrinsicPageRotation, setIntrinsicPageRotation] =
@@ -285,17 +285,8 @@ export function Pin({
   // the box-shadow inline so the chosen halo always wins.
   const dragClass = isDragging ? PIN_DRAG_CLASS : "";
 
-  // Sub-linear counter-scale: identity on zoom-out (zoom <= 1) so the pin
-  // shrinks proportionally with the floor plan (user-confirmed good); on
-  // zoom-in (zoom > 1) divide by sqrt(zoom) so the pin grows by sqrt(zoom)
-  // on screen instead of full zoom. Hover layers a 1.15x scale on top of
-  // that. Visual screen size = 22 * (hover ? 1.15 : 1) * (zoom <= 1 ? zoom
-  // : sqrt(zoom)). Examples: zoom=0.5 → 11px; zoom=1 → 22px; zoom=2 → 31px;
-  // zoom=4 → 44px; zoom=8 → 62px (vs. fully proportional 176px).
-  const safeZoom = Math.max(zoom, 0.01);
-  const zoomCompensation = safeZoom > 1 ? 1 / Math.sqrt(safeZoom) : 1;
-  const hoverFactor = isHovered && !isDragging ? 1.15 : 1;
-  const composedScale = hoverFactor * zoomCompensation;
+  // Survey markers share the page transform with every other annotation.
+  const composedScale = isHovered && !isDragging ? 1.15 : 1;
   const composedTransform = `translate(-50%, -50%) scale(${composedScale})`;
 
   const isFullbleed =

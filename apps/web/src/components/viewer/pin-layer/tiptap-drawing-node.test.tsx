@@ -103,9 +103,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  cleanup();
 });
 
 function getCanvas(container: HTMLElement): HTMLCanvasElement {
@@ -171,6 +171,19 @@ describe("DrawingCanvasView — stroke → debounced bake", () => {
 });
 
 describe("DrawingCanvasView — tool change reconfigures ctx", () => {
+  it("saves a completed stroke even when the tool changes before the save timer", () => {
+    const updateAttributes = vi.fn();
+    const { container } = render(<DrawingCanvasView {...({ node: makeNode(), updateAttributes } as unknown as NodeViewProps)} />);
+    const canvas = getCanvas(container);
+    act(() => {
+      firePointer(canvas, "down", { offsetX: 5, offsetY: 5 });
+      firePointer(canvas, "up", { offsetX: 25, offsetY: 25 });
+    });
+    fireEvent.click(container.querySelector('[data-tool="eraser"]')!);
+    act(() => { vi.advanceTimersByTime(251); });
+    expect(updateAttributes).toHaveBeenCalledWith({ dataUrl: SMALL_PNG_DATAURL });
+    expect(canvas.style.cursor).not.toContain("crosshair");
+  });
   it("Test 2: switching pen → highlighter sets fat lineWidth + alpha on next pointerdown", () => {
     const updateAttributes = vi.fn();
     const node = makeNode();
@@ -209,7 +222,22 @@ describe("DrawingCanvasView — tool change reconfigures ctx", () => {
     });
     expect(ctxStub.lineWidth).toBe(12);
     expect(ctxStub.globalAlpha).toBeCloseTo(0.4, 5);
-    expect(ctxStub.globalCompositeOperation).toBe("source-over");
+    expect(ctxStub.globalCompositeOperation).toBe("multiply");
+  });
+});
+
+describe("DrawingCanvasView — per-tool opacity", () => {
+  it("applies pen opacity and restores it after using the highlighter", () => {
+    const { container } = render(<DrawingCanvasView {...({ node: makeNode(), updateAttributes: vi.fn() } as unknown as NodeViewProps)} />);
+    const opacityInput = container.querySelector('[data-tool-input="opacity"]')!;
+    act(() => { fireEvent.change(opacityInput, { target: { value: "65" } }); });
+    const canvas = getCanvas(container);
+    act(() => { firePointer(canvas, "down", { offsetX: 20, offsetY: 20 }); firePointer(canvas, "up", { offsetX: 20, offsetY: 20 }); });
+    expect(ctxStub.globalAlpha).toBeCloseTo(0.65);
+    act(() => { fireEvent.click(container.querySelector('[data-tool="highlighter"]')!); });
+    expect((opacityInput as HTMLInputElement).value).toBe("40");
+    act(() => { fireEvent.click(container.querySelector('[data-tool="pen"]')!); });
+    expect((opacityInput as HTMLInputElement).value).toBe("65");
   });
 });
 

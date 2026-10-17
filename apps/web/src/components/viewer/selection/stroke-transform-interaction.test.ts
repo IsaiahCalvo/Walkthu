@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { strokeHitRegions } from "./stroke-transform-interaction";
 
 describe("strokeHitRegions", () => {
+  it("lets clicks inside text select the whole text box", () => {
+    const points = [{ xPct: 0.1, yPct: 0.2 }, { xPct: 0.5, yPct: 0.2 }, { xPct: 0.5, yPct: 0.4 }, { xPct: 0.1, yPct: 0.4 }, { xPct: 0.1, yPct: 0.2 }];
+    expect(strokeHitRegions({ points, color: "#000000", opacity: 1, widthPx: 1, text: { kind: "text", value: "Editable", fontSizePx: 16 } }, 1000, 500, 0.5)).toEqual([{ index: 0, left: 100, top: 100, width: 400, height: 100, angleDeg: 0 }]);
+  });
+  it("keeps the full visible width of zoomed thick ink clickable", () => {
+    const regions = strokeHitRegions({ points: [{ xPct: 0.1, yPct: 0.5 }, { xPct: 0.9, yPct: 0.5 }], color: "#000000", opacity: 1, widthPx: 20 }, 1000, 500, 0.25);
+    expect(regions[0]?.height).toBe(20);
+  });
   it("creates disjoint targets for every centerline segment", () => {
     const regions = strokeHitRegions(
       {

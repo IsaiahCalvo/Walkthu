@@ -1,0 +1,37 @@
+<!--
+  Shapes group glyph. 2026-09-07 polish pass: redrawn from the supplied filled
+  artwork as stroke-based work on the house 24-unit grid.
+
+  Why: the filled version painted ~2x the ink of its top-toolbar neighbours
+  (109.7 px2 vs Draw 48.8 / Text 54.2, measured at 1x), it touched all four
+  edges of its box (100% fill, zero optical margin, so it read bigger AND
+  heavier than everything beside it), and it carried two different line weights
+  inside itself — 2.0-unit rings on the circle and square against ~1.6 on the
+  triangle's diagonals.
+
+  Now: one stroke weight, and since 2026-09-16 that weight is the house 1.5.
+  It was 1.7 for a while, tuned to match Pan when Pan rendered at 20px and
+  this glyph rendered at 18px. The whole row now renders at ONE size, so the
+  compensation became a visible 13% weight difference instead of a match, and
+  the owner's rule is one stroke weight across the set. Artwork inset to a ~1.7-unit optical margin (ink
+  envelope 20.6/24 = 86%): a composite of three small forms carries more
+  internal white space than a single glyph, so it may run slightly larger than
+  the 83% single-form reference (the owner's text-box icon) without reading
+  bigger. Sub-form sizing follows the overshoot rule — the circle's outer
+  diameter (9.78) is ~3% larger than the square's (9.5) so the two look the same
+  size, and the triangle is widest of the three (11.0) because a pointed form
+  reads smallest of all. Composition (circle top-left, square right, triangle
+  bottom) is the owner's, unchanged.
+
+  2026-09-16 (desktop sweep): the square's rx is 0.88, a ninth of its 7.9-unit
+  side — ICON_CORNER_RADIUS_RATIO in src/Icons.jsx, the one corner-radius RATIO
+  the set is drawn to. It was a flat 1, which on this small a square came out at
+  1/7.9 and made it rounder than every other box in the set. Owner ruling of this
+  pass: one corner-radius ratio across the set.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+     stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="6.7" cy="6.7" r="4.16"/>
+  <rect x="13.55" y="4.75" width="7.9" height="7.9" rx="0.88"/>
+  <path d="M11 14.2 15.75 21.45 6.25 21.45Z"/>
+</svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { StrokePoint } from "./stroke-path";
 import type { LiveStroke } from "./stroke-layer-model";
 
@@ -10,9 +10,15 @@ export function useLiveStrokeState(
   // The active in-progress stroke. Single one at a time; pointerup commits.
   const [liveStroke, setLiveStroke] = useState<LiveStroke | null>(null);
   const liveStrokeRef = useRef<LiveStroke | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const cancelFrame = useCallback(() => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+  }, []);
+  useEffect(() => cancelFrame, [cancelFrame]);
 
   const handleStrokeStart = useCallback((start: LiveStroke) => {
-    liveStrokeRef.current = start;
+    liveStrokeRef.current = { ...start, points: [...start.points] };
     setLiveStroke(start);
   }, []);
 
@@ -20,14 +26,17 @@ export function useLiveStrokeState(
     (point: StrokePoint, pointerId: number) => {
       const previous = liveStrokeRef.current;
       if (!previous || previous.pointerId !== pointerId) return;
-      const next = {
-        ...previous,
-        points: previous.shapeTool
-          ? [previous.points[0]!, point]
-          : [...previous.points, point],
-      };
-      liveStrokeRef.current = next;
-      setLiveStroke(next);
+      const last = previous.points[previous.points.length - 1];
+      if (last?.xPct === point.xPct && last?.yPct === point.yPct) return;
+      if (previous.shapeTool) previous.points = [previous.points[0]!, point];
+      else previous.points.push(point);
+      if (frameRef.current === null) {
+        frameRef.current = requestAnimationFrame(() => {
+          frameRef.current = null;
+          const current = liveStrokeRef.current;
+          setLiveStroke(current ? { ...current, points: [...current.points] } : null);
+        });
+      }
     },
     [],
   );
@@ -39,6 +48,7 @@ export function useLiveStrokeState(
     ) => {
       const previous = liveStrokeRef.current;
       if (!previous || previous.pointerId !== pointerId) return;
+      cancelFrame();
       liveStrokeRef.current = null;
       setLiveStroke(null);
       const finished = finalize ? finalize(previous) : previous;
@@ -46,14 +56,15 @@ export function useLiveStrokeState(
         void onStrokeFinalized(finished);
       }
     },
-    [onStrokeFinalized],
+    [onStrokeFinalized, cancelFrame],
   );
 
   const handleStrokeCancel = useCallback((pointerId: number) => {
     if (liveStrokeRef.current?.pointerId !== pointerId) return;
+    cancelFrame();
     liveStrokeRef.current = null;
     setLiveStroke(null);
-  }, []);
+  }, [cancelFrame]);
 
   return {
     liveStroke,

@@ -97,6 +97,28 @@ function renderActions(state = callbacks()) {
 }
 
 describe("useStrokeAnnotationActions", () => {
+  it("keeps rapid strokes visible and saves each in order while the first request is pending", async () => {
+    let resolveFirst!: (value: unknown) => void;
+    createAnnotationAction.mockImplementationOnce(() => new Promise(resolve => { resolveFirst = resolve; }));
+    const saved = (id: string) => ({ ok: true, annotation: { id, walkthroughId, floorId, pageIndex: 0, kind: "pen", stroke: previous, revision: 1, updatedAt: "2026-10-16T00:00:00Z" } });
+    createAnnotationAction.mockResolvedValueOnce(saved(secondAnnotationId));
+    const { result, state } = renderActions();
+    const stroke = { pageKey: `${floorId}:0`, floorId, pageIndex: 0, kind: "pen" as const, points: previous.points, pointerId: 7 };
+    let first!: Promise<void>, second!: Promise<void>;
+    await act(async () => {
+      first = result.current.handleStrokeFinalized(stroke);
+      second = result.current.handleStrokeFinalized({ ...stroke, pointerId: 8 });
+      await Promise.resolve();
+    });
+    expect(new Set(state.addOptimisticAnnotation.mock.calls.map(call => call[0].id)).size).toBe(2);
+    expect(createAnnotationAction).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      resolveFirst(saved(annotationId));
+      await Promise.all([first, second]);
+    });
+    expect(createAnnotationAction).toHaveBeenCalledTimes(2);
+    expect(state.replaceOptimisticAnnotation.mock.calls.map(call => call[1].id)).toEqual([annotationId, secondAnnotationId]);
+  });
   beforeEach(() => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});

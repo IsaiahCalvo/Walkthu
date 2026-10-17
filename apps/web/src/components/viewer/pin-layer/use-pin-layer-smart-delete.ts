@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type Dispatch } from "react";
 import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type {
   MediaRecord,
   NodeContentAudit,
@@ -171,6 +171,15 @@ export function usePinLayerSmartDelete({
     },
     [deleteAnnotationsNow, deletePinsNow, dispatch, getNodeContentDetails],
   );
+
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return addWalkthroughEventListener("walkthrough.nodes.erase.requested", ({ detail }) => {
+      if (detail.walkthroughId !== walkthroughId) return;
+      const ids = detail.nodeIds.filter(id => nodes.some(node => node.id === id));
+      if (ids.length) handleDeleteSelection(ids, []);
+    });
+  }, [ownsActiveViewer, walkthroughId, nodes, handleDeleteSelection]);
 
   useEffect(() => {
     if (!ownsActiveViewer) return;

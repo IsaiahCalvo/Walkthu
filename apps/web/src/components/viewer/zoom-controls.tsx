@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 import { RailDivider } from "./zoom-control-primitives";
 import { ZoomFitMenu } from "./zoom-fit-menu";
 import { ZoomPageControl } from "./zoom-page-control";
@@ -14,6 +16,7 @@ export {
 
 type Props = {
   scale: number;
+  scaleStore?: { getScale: () => number; subscribe: (listener: () => void) => () => void };
   zoomMode: ZoomMode;
   activePageNumber: number;
   pageCount: number;
@@ -30,6 +33,7 @@ type Props = {
 
 export function ZoomControls({
   scale,
+  scaleStore,
   zoomMode,
   activePageNumber,
   pageCount,
@@ -43,7 +47,8 @@ export function ZoomControls({
   placement = "floating",
   railOpen = true,
 }: Props) {
-  const percentValue = Math.round(scale * 100);
+  const shownScale = useSyncExternalStore(scaleStore?.subscribe ?? subscribeStaticScale, scaleStore?.getScale ?? (() => scale), () => scale);
+  const percentValue = Math.round(shownScale * 100);
 
   return (
     <div
@@ -88,3 +93,5 @@ export function ZoomControls({
     </div>
   );
 }
+
+function subscribeStaticScale() { return () => {}; }

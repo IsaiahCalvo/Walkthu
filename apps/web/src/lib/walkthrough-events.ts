@@ -110,6 +110,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
+  "walkthrough.nodes.erase.requested": { walkthroughId: string; nodeIds: string[] };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;

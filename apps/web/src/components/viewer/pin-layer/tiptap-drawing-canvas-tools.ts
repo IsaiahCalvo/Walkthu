@@ -1,22 +1,6 @@
-// ============================================================================
-// Phase 03.5-07 (D-13, D-16b, D-17) — Drawing canvas tool configuration.
-//
-// Pure tool-logic helpers separated from the React NodeView so the per-tool
-// canvas state (lineWidth / strokeStyle / globalAlpha / globalCompositeOperation)
-// can be unit-tested without spinning up jsdom + ProseMirror + ReactNodeView.
-//
-// Tool semantics (locked by D-13 + D-17):
-//   - "pen":         hairline (2px), solid, source-over, ignores opacity slider.
-//   - "highlighter": fat (12px), source-over, alpha = clamp(opacityPct/100, 0.1, 1);
-//                    at the 40% default this reads as a real-world highlighter.
-//   - "eraser":      destination-out (clears prior strokes), 16px nib, alpha=1.
-//
-// The NodeView calls `configureContext(ctx, tool, color, opacity)` once per
-// pointerdown — every subsequent pointermove only does `ctx.lineTo + stroke`.
-// The eraser ignores `color` because destination-out doesn't blend; we still
-// require the param for a uniform signature so the NodeView can call it
-// unconditionally.
-// ============================================================================
+// Notes use Survey's round pen, multiply highlighter and circular eraser.
+// Input paints bounded segments; the NodeView composites translucent gestures
+// once so crossing or retracing the same stroke never darkens its own ink.
 
 export type DrawTool = "pen" | "highlighter" | "eraser";
 
@@ -24,7 +8,7 @@ export type ToolConfig = {
   lineWidth: number;
   strokeStyle: string;
   globalAlpha: number;
-  globalCompositeOperation: "source-over" | "destination-out";
+  globalCompositeOperation: "source-over" | "multiply" | "destination-out";
 };
 
 /** Pen line thickness (px). 2 reads as a fine inking pen at 480x240 canvas size. */
@@ -62,7 +46,7 @@ export function configureContext(
   if (tool === "pen") {
     ctx.lineWidth = PEN_LINE_WIDTH;
     ctx.strokeStyle = color;
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = Math.max(0.1, Math.min(1, opacityPct / 100));
     ctx.globalCompositeOperation = "source-over";
     return;
   }
@@ -72,7 +56,7 @@ export function configureContext(
     ctx.strokeStyle = color;
     const clamped = Math.max(HIGHLIGHTER_MIN_ALPHA, Math.min(1, opacityPct / 100));
     ctx.globalAlpha = clamped;
-    ctx.globalCompositeOperation = "source-over";
+    ctx.globalCompositeOperation = "multiply";
     return;
   }
 
@@ -88,13 +72,18 @@ export function configureContext(
  * AFTER `configureContext`, so the path inherits the freshly-configured
  * lineWidth / strokeStyle / globalAlpha / compositeOp.
  */
+const lastPoint = new WeakMap<CanvasRenderingContext2D, { x: number; y: number }>();
+
 export function beginStrokeAt(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
 ): void {
+  lastPoint.set(ctx, { x, y });
   ctx.beginPath();
   ctx.moveTo(x, y);
+  ctx.lineTo(x + 0.001, y);
+  ctx.stroke();
 }
 
 /**
@@ -106,6 +95,10 @@ export function applyStrokeAt(
   x: number,
   y: number,
 ): void {
+  const previous = lastPoint.get(ctx) ?? { x, y };
+  ctx.beginPath();
+  ctx.moveTo(previous.x, previous.y);
   ctx.lineTo(x, y);
   ctx.stroke();
+  lastPoint.set(ctx, { x, y });
 }

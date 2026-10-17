@@ -4,7 +4,6 @@ import { useEffect, type Dispatch, type MutableRefObject, type RefObject, type S
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
 import {
-  MAX_SCALE,
   MIN_SCALE,
   PINCH_DELTA_THRESHOLD,
   WHEEL_PAN_SPEED,
@@ -16,6 +15,11 @@ import {
   normalizeWheelDelta,
   type ViewerTransform,
 } from "./viewer-transform";
+import { getDocumentMinimumScale, getWheelZoomScale } from "./pdfZoomMath";
+import { measureViewerPages } from "./viewer-fit";
+import { rubberScale, prefersReducedMotion } from "./elasticEdges";
+import { viewerMaximumScale } from "./viewer-scale-limits";
+import { unresistedZoom } from "./zoom-resistance";
 
 type ViewerSize = {
   w: number;
@@ -51,6 +55,8 @@ type UseViewerWheelNavigationArgs = {
   setZoomMode: Dispatch<SetStateAction<ZoomMode>>;
   notifyViewerInteraction: () => void;
   debugLogs?: boolean;
+  animateToTransform?: (next: ViewerTransform, mode?: "tween" | "chase" | "elastic") => void;
+  zoomTargetRef?: MutableRefObject<ViewerTransform | null>;
 };
 
 function roundMetric(value: number): number {
@@ -70,12 +76,19 @@ export function useViewerWheelNavigation({
   setZoomMode,
   notifyViewerInteraction,
   debugLogs = false,
+  animateToTransform,
+  zoomTargetRef,
 }: UseViewerWheelNavigationArgs) {
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
 
     let pendingFactor = 1;
+    let pendingNotch = false;
+    let rawPinchScale: number | null = null;
+    let pinchMinimum = MIN_SCALE;
+    let pinchSettleTimer: ReturnType<typeof setTimeout> | null = null;
+    let pinchAnchor = { x: 0, y: 0 };
     let pendingClientX = 0;
     let pendingClientY = 0;
     let pendingEventAt = 0;
@@ -137,7 +150,14 @@ export function useViewerWheelNavigation({
       const localY = cy - rect.top;
 
       const prev = transformRef.current;
-      const newScale = clamp(prev.scale * factor, MIN_SCALE, MAX_SCALE);
+      const pages = measureViewerPages(viewport, prev);
+      const minimum = getDocumentMinimumScale({ viewportHeight: viewport.clientHeight, viewportWidth: viewport.clientWidth, pageHeights: pages.map(p => p.height), pageWidths: pages.map(p => p.width), pageGap: 16 });
+      const basis = pendingNotch ? zoomTargetRef?.current?.scale ?? prev.scale : prev.scale;
+      pinchMinimum = Math.max(MIN_SCALE, minimum);
+      const elastic = !pendingNotch && !prefersReducedMotion();
+      if (elastic) rawPinchScale = (rawPinchScale ?? unresistedZoom(prev.scale, pinchMinimum, viewerMaximumScale())) * factor;
+      const newScale = elastic ? rubberScale(rawPinchScale!, pinchMinimum, viewerMaximumScale()) : clamp(basis * factor, pinchMinimum, viewerMaximumScale());
+      pinchAnchor = { x: localX, y: localY };
       if (newScale !== prev.scale) {
         const docX = (localX - prev.tx) / prev.scale;
         const docY = (localY - prev.ty) / prev.scale;
@@ -167,7 +187,8 @@ export function useViewerWheelNavigation({
             viewportH: vh,
           });
         }
-        applyLiveTransform(next);
+        if (pendingNotch && animateToTransform) animateToTransform(next, "chase");
+        else applyLiveTransform(next);
         const now = performance.now();
         const previousSampleAt = zoomPerfRef.current.lastAt || now;
         const elapsedMs = Math.max(1, now - previousSampleAt);
@@ -203,6 +224,18 @@ export function useViewerWheelNavigation({
         }
       }
       setZoomMode("custom");
+    };
+
+    const settlePinch = () => {
+      pinchSettleTimer = null;
+      if (zoomRafId !== null) { cancelAnimationFrame(zoomRafId); applyPending(); }
+      rawPinchScale = null;
+      const previous = transformRef.current;
+      const scale = clamp(previous.scale, pinchMinimum, viewerMaximumScale());
+      if (scale === previous.scale) return;
+      const next = clampTransform({ scale, tx: pinchAnchor.x - (pinchAnchor.x - previous.tx) * scale / previous.scale, ty: pinchAnchor.y - (pinchAnchor.y - previous.ty) * scale / previous.scale }, el.clientWidth, el.clientHeight, layerNaturalRef.current.w, layerNaturalRef.current.h);
+      if (animateToTransform) animateToTransform(next, "elastic");
+      else applyLiveTransform(next);
     };
 
     const applyPanPending = () => {
@@ -258,14 +291,18 @@ export function useViewerWheelNavigation({
     };
 
     const onWheel = (event: WheelEvent) => {
+      if (event.defaultPrevented) return;
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();
         notifyViewerInteraction();
-        const isPinch = Math.abs(event.deltaY) < PINCH_DELTA_THRESHOLD;
+        const isPinch = event.deltaMode === 0 && Math.abs(event.deltaY) < PINCH_DELTA_THRESHOLD;
         const sensitivity = isPinch
           ? WHEEL_ZOOM_SENSITIVITY_PINCH
           : WHEEL_ZOOM_SENSITIVITY_MOUSE;
-        const eventFactor = Math.exp(-event.deltaY * sensitivity);
+        const eventFactor = getWheelZoomScale(1, { deltaY: event.deltaY, deltaMode: event.deltaMode, viewportHeight: el.clientHeight, minimumScale: 0, maximumScale: Number.POSITIVE_INFINITY, maximumDelta: 1000 }) as number;
+        pendingNotch = !isPinch && rawPinchScale === null;
+        if (pinchSettleTimer) clearTimeout(pinchSettleTimer);
+        if (!pendingNotch) pinchSettleTimer = setTimeout(settlePinch, 110);
         if (debugLogs) {
           console.log("[zoom:wheel]", {
             mode: "zoom",
@@ -329,6 +366,7 @@ export function useViewerWheelNavigation({
       if (panRafId !== null) cancelAnimationFrame(panRafId);
       if (zoomIdleTimer !== null) window.clearTimeout(zoomIdleTimer);
       if (zoomFrameRafId !== null) cancelAnimationFrame(zoomFrameRafId);
+      if (pinchSettleTimer) clearTimeout(pinchSettleTimer);
     };
   }, [
     applyLiveTransform,
@@ -343,5 +381,7 @@ export function useViewerWheelNavigation({
     viewportRef,
     viewportSizeRef,
     zoomPerfRef,
+    animateToTransform,
+    zoomTargetRef,
   ]);
 }

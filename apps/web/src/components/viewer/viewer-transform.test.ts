@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_SCALE,
+  MAX_SETTLED_RASTER_SCALE,
   WHEEL_DELTA_LINE_PX,
   clamp,
   clampTransform,
@@ -19,7 +19,7 @@ describe("viewer transform model", () => {
     expect(rasterTargetForDisplayScale(0.5)).toBe(2.2);
     expect(rasterTargetForDisplayScale(1)).toBe(2.2);
     expect(rasterTargetForDisplayScale(3)).toBe(3);
-    expect(rasterTargetForDisplayScale(99)).toBe(MAX_SCALE);
+    expect(rasterTargetForDisplayScale(99)).toBe(MAX_SETTLED_RASTER_SCALE);
   });
 
   it("normalizes wheel deltas from pixel, line, and page modes", () => {

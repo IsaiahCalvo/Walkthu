@@ -2,6 +2,7 @@
 
 import { useCallback, type MutableRefObject, type RefObject } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
+import { useViewerPanSpring } from "./use-viewer-pan-spring";
 import { usePanDrag } from "./use-pan-drag";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
 import type { ViewerPanFrameMonitor } from "./use-viewer-wheel-navigation";
@@ -46,6 +47,7 @@ export function useViewerDragPan({
   notifyViewerInteraction,
   debugLogs = false,
 }: UseViewerDragPanArgs) {
+  const spring = useViewerPanSpring({ viewportRef, transformRef, layerNaturalRef, applyLiveTransform });
   const onPan = useCallback((dx: number, dy: number) => {
     notifyViewerInteraction();
     startPanFrameMonitor();
@@ -72,7 +74,7 @@ export function useViewerDragPan({
         viewportH: vh,
       });
     }
-    applyLiveTransform(next);
+    if (!spring.pan(dx, dy)) applyLiveTransform(next);
     const now = performance.now();
     const elapsedMs = Math.max(1, now - (scrollPerfRef.current.lastAt || now));
     scrollPerfRef.current.lastAt = now;
@@ -90,6 +92,7 @@ export function useViewerDragPan({
     });
   }, [
     applyLiveTransform,
+    spring,
     debugLogs,
     layerNaturalRef,
     notifyViewerInteraction,
@@ -100,5 +103,9 @@ export function useViewerDragPan({
     viewportSizeRef,
   ]);
 
-  usePanDrag(viewportRef, enabled, onPan);
+  const getPosition = useCallback(() => ({
+    left: -transformRef.current.tx,
+    top: -transformRef.current.ty,
+  }), [transformRef]);
+  usePanDrag(viewportRef, enabled, onPan, getPosition, spring);
 }

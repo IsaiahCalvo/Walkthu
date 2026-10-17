@@ -15,7 +15,9 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
+  useId,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -54,10 +56,7 @@ import {
 } from "../selection/stroke-transform-interaction";
 import {
   canonicalGeometry,
-  eraseStrokeGeometry,
   outlineGeometryToSvgPath,
-  strokeGeometryPoints,
-  type StrokeGeometry,
 } from "./geometry-eraser";
 import {
   pointsToSvgPath,
@@ -100,12 +99,14 @@ import {
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
-  isPartialErasePageWithinBudget,
-  strokeInkPaddingPx,
-  strokeIntersectsEraserBounds,
-  strokePointBounds,
   type PartialEraserDrag,
 } from "./use-eraser-drag";
+
+import { eraserCursor } from "../eraser-cursor";
+import { useEraserCursor } from "../use-eraser-cursor";
+import { createErasePreview } from "./erase-preview";
+import { nodesTouchedByEraser } from "./eraser-hit";
+import { planErase, type ErasePlan, type ErasePlanInput } from "./erase-plan";
 
 // Re-export the server-side row shape so consumers don't have to know two types.
 export type AnnotationRecord = ServerAnnotationRecord;
@@ -248,7 +249,6 @@ export function StrokeLayer({
 
   const {
     handleStrokeFinalized,
-    handleEraseAnnotation,
     handleStrokeUpdated,
     handlePartialErase,
     mutationError,
@@ -447,7 +447,7 @@ export function StrokeLayer({
             pageIndex={pageIndex}
             pageKey={pageKey}
             activeTool={activeTool}
-            canMutate={ownsActiveViewer && !mutationBusy && !historyBusy}
+            canMutate={ownsActiveViewer && !historyBusy && (!mutationBusy || isDrawingTool(activeTool) || isShapeTool(activeTool) || activeTool === "text" || activeTool === "callout")}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={strokeStyles.pen}
@@ -463,7 +463,7 @@ export function StrokeLayer({
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
             onTextCreate={(stroke) => void handleStrokeFinalized(stroke)}
-            onEraseAnnotation={handleEraseAnnotation}
+            onEraseNodes={nodeIds => dispatchWalkthroughEvent("walkthrough.nodes.erase.requested", { walkthroughId, nodeIds })}
             onUpdateAnnotation={handleStrokeUpdated}
             onPartialErase={handlePartialErase}
             onPartialEraseRejected={reportPartialEraseRejected}
@@ -503,12 +503,12 @@ type PageStrokeOverlayProps = {
   ) => void;
   onStrokeCancel: (pointerId: number) => void;
   onTextCreate: (stroke: LiveStroke) => void;
-  onEraseAnnotation: (annotation: ServerAnnotationRecord) => void;
+  onEraseNodes?: (nodeIds: string[]) => void;
   onUpdateAnnotation: (
     annotation: ServerAnnotationRecord,
     stroke: AnnotationStroke,
   ) => void;
-  onPartialErase: (changes: SavedStrokeMutation[]) => void;
+  onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
   onPartialEraseRejected: () => void;
   onSelectAnnotation: (annotationId: string) => void;
   onClearSelection: () => void;
@@ -519,7 +519,7 @@ type PageStrokeOverlayProps = {
   }) => void;
 };
 
-function PageStrokeOverlay({
+export function PageStrokeOverlay({
   floorId,
   pageIndex,
   pageKey,
@@ -538,7 +538,7 @@ function PageStrokeOverlay({
   onStrokeEnd,
   onStrokeCancel,
   onTextCreate,
-  onEraseAnnotation,
+  onEraseNodes,
   onUpdateAnnotation,
   onPartialErase,
   onPartialEraseRejected,
@@ -558,14 +558,13 @@ function PageStrokeOverlay({
   });
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [visualScreenToLocalScale, setVisualScreenToLocalScale] = useState(1);
-  const [erasePreview, setErasePreview] = useState<
-    ReadonlyMap<string, StrokeGeometry | "deleted">
-  >(new Map());
-  const erasePreviewRef = useRef<
-    ReadonlyMap<string, StrokeGeometry | "deleted">
-  >(new Map());
-  const eraseBudgetRejectedRef = useRef(false);
-  const eraseDragRef = useRef<PartialEraserDrag | null>(null);
+  const maskId = useId().replace(/:/g, "");
+  const maskRef = useRef<SVGGElement | null>(null);
+  const previewRef = useRef<ReturnType<typeof createErasePreview> | null>(null);
+  const eraseDragRef = useRef<(PartialEraserDrag & { pointerId: number }) | null>(null);
+  const eraseJobRef = useRef<Worker | null>(null);
+  const eraseGenerationRef = useRef(0);
+  const [erasePlanning, setErasePlanning] = useState(false);
   const [transformSession, setTransformSession] =
     useState<TransformSession | null>(null);
   const [transformPreview, setTransformPreview] = useState<{
@@ -574,6 +573,7 @@ function PageStrokeOverlay({
   } | null>(null);
   const [shapeConstrain, setShapeConstrain] = useState(false);
   const [textDraft, setTextDraft] = useState<{
+    annotationId?: string;
     kind: "text" | "callout";
     xPct: number;
     yPct: number;
@@ -584,13 +584,13 @@ function PageStrokeOverlay({
   const isShapeToolActive = isShapeTool(activeTool);
   const isTextToolActive = activeTool === "text" || activeTool === "callout";
   const isEraserTool = activeTool === "eraser";
+  useEraserCursor(svgRef, isEraserTool, eraserRadiusPx);
   const isSelectTool = activeTool === "select";
-  const partialEraserActive = isEraserTool && eraserMode === "partial";
   const interactive =
     canMutate &&
-    (isDrawingToolActive || isShapeToolActive || isTextToolActive || partialEraserActive);
+    (isDrawingToolActive || isShapeToolActive || isTextToolActive || isEraserTool);
   const rootPointerEvents =
-    canMutate && isNearViewport && interactive ? "auto" : "none";
+    canMutate && !erasePlanning && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
 
   useEffect(() => {
@@ -682,68 +682,74 @@ function PageStrokeOverlay({
     [pageRect.h, pageRect.w],
   );
 
-  const previewPartialErase = useCallback(
-    (points: StrokePoint[]) => {
-      const svg = svgRef.current;
-      if (!svg || pageRect.w <= 0 || pageRect.h <= 0) return;
-      const screenToPageScale = screenToLocalScale(svg);
-      const next = new Map<string, StrokeGeometry | "deleted">();
-      const localRadius = eraserRadiusPx * screenToPageScale;
-      const bounds = strokePointBounds(points);
-      if (!bounds) return;
-      if (!isPartialErasePageWithinBudget(annotations)) {
-        eraseBudgetRejectedRef.current = true;
-        erasePreviewRef.current = new Map();
-        setErasePreview(new Map());
-        return;
-      }
-      const candidates = annotations.filter((annotation) => {
-        if (annotation.stroke.text) return false;
-        const inkRadius =
-          strokeInkPaddingPx(annotation.stroke) * screenToPageScale;
-        return strokeIntersectsEraserBounds(
-          annotation.stroke,
-          bounds,
-          (localRadius + inkRadius) / pageRect.w,
-          (localRadius + inkRadius) / pageRect.h,
-        );
-      });
-      const totalPoints = candidates.reduce(
-        (count, annotation) =>
-          count + strokeGeometryPoints(annotation.stroke).length,
-        0,
-      );
-      if (candidates.length > 8 || totalPoints > 1_000) {
-        eraseBudgetRejectedRef.current = true;
-        erasePreviewRef.current = new Map();
-        setErasePreview(new Map());
-        return;
-      }
-      eraseBudgetRejectedRef.current = false;
-      for (const annotation of candidates) {
-        if (annotation.id.startsWith("optimistic-")) continue;
-        const result = eraseStrokeGeometry({
-          stroke: annotation.stroke,
-          eraserPoints: points,
-          pageWidth: pageRect.w,
-          pageHeight: pageRect.h,
-          eraserRadiusPx,
-          screenToPageScale,
-        });
-        if (result.kind === "rejected") {
-          eraseBudgetRejectedRef.current = true;
-          erasePreviewRef.current = new Map();
-          setErasePreview(new Map());
-          return;
-        }
-        if (result.kind === "updated") next.set(annotation.id, result.geometry);
-        else if (result.kind === "deleted") next.set(annotation.id, "deleted");
-      }
-      erasePreviewRef.current = next;
-      setErasePreview(next);
-    },
-    [annotations, eraserRadiusPx, pageRect.h, pageRect.w],
-  );
+  const clearErasePreview = useCallback(() => {
+    previewRef.current?.clear();
+    previewRef.current = null;
+  }, []);
+
+  useEffect(() => () => {
+    eraseGenerationRef.current++;
+    eraseJobRef.current?.terminate();
+    clearErasePreview();
+  }, [clearErasePreview]);
+  useEffect(() => {
+    if (canMutate) return;
+    eraseGenerationRef.current++;
+    eraseJobRef.current?.terminate();
+    eraseJobRef.current = null;
+    eraseDragRef.current = null;
+    clearErasePreview();
+    // A terminated worker cannot send its completion callback.
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) setErasePlanning(false); });
+    return () => { cancelled = true; };
+  }, [canMutate, clearErasePreview]);
+
+  const finishErase = useCallback(async (drag: PartialEraserDrag) => {
+    if (drag.rejected) {
+      clearErasePreview();
+      onPartialEraseRejected();
+      return;
+    }
+    const generation = ++eraseGenerationRef.current;
+    const nodeIds = onEraseNodes && svgRef.current ? nodesTouchedByEraser(svgRef.current, drag.points, eraserRadiusPx) : [];
+    setErasePlanning(true);
+    const input: ErasePlanInput = {
+      annotations, points: drag.points, pageWidth: pageRect.w, pageHeight: pageRect.h,
+      radius: eraserRadiusPx, screenToPageScale: 1, mode: eraserMode,
+    };
+    let result: ErasePlan;
+    if (typeof Worker === "undefined") {
+      // Test/older-browser fallback still computes only after release.
+      await new Promise(resolve => setTimeout(resolve, 0));
+      result = planErase(input);
+    } else {
+      result = await new Promise<ErasePlan>(resolve => {
+        const worker = new Worker(new URL("./eraser-worker.ts", import.meta.url), { type: "module" });
+        eraseJobRef.current = worker;
+        const finish = (plan: ErasePlan) => {
+          clearTimeout(timeout);
+          worker.terminate();
+          eraseJobRef.current = null;
+          resolve(plan);
+        };
+        const timeout = setTimeout(() => finish({ ok: false }), 15000);
+        worker.onmessage = (event: MessageEvent<ErasePlan>) => finish(event.data);
+        worker.onerror = () => finish({ ok: false });
+        worker.postMessage(input);
+      }).catch(() => ({ ok: false } as const));
+    }
+    if (generation !== eraseGenerationRef.current) return;
+    if (!result.ok) onPartialEraseRejected();
+    else {
+      // Optimistic geometry takes ownership in the same React paint that
+      // removes the temporary mask; no original-ink flash on release.
+      if (result.changes.length) void onPartialErase(result.changes);
+      if (nodeIds.length) onEraseNodes?.(nodeIds);
+    }
+    clearErasePreview();
+    setErasePlanning(false);
+  }, [annotations, pageRect, eraserRadiusPx, eraserMode, clearErasePreview, onPartialErase, onPartialEraseRejected, onEraseNodes]);
 
   const beginTransform = useCallback(
     (
@@ -758,7 +764,7 @@ function PageStrokeOverlay({
         annotation.stroke,
         pageRect.w,
         pageRect.h,
-        visualScreenToLocalScale,
+        1,
       );
       if (!point || !bbox) return;
       event.preventDefault();
@@ -786,14 +792,13 @@ function PageStrokeOverlay({
       onSelectAnnotation,
       pageRect.h,
       pageRect.w,
-      visualScreenToLocalScale,
     ],
   );
 
   const handlePointerDown = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
-      if (!canMutate) return;
-      if (partialEraserActive) {
+      if (!canMutate || erasePlanning || e.button !== 0 || eraseDragRef.current) return;
+      if (isEraserTool) {
         const point = eventToPercent(e);
         if (!point) return;
         e.preventDefault();
@@ -802,10 +807,12 @@ function PageStrokeOverlay({
         } catch {
           // Capture can fail in synthetic environments.
         }
-        const drag = beginPartialEraserDrag(point);
+        const drag = { ...beginPartialEraserDrag(point), pointerId: e.pointerId };
         eraseDragRef.current = drag;
-        eraseBudgetRejectedRef.current = false;
-        previewPartialErase(drag.points);
+        if (svgRef.current && maskRef.current) {
+          previewRef.current = createErasePreview(svgRef.current, maskRef.current, maskId, annotations, pageRect.w, pageRect.h, eraserRadiusPx, eraserMode);
+          previewRef.current.append(point);
+        }
         return;
       }
       if (isTextToolActive) {
@@ -877,10 +884,15 @@ function PageStrokeOverlay({
       isShapeToolActive,
       isTextToolActive,
       onStrokeStart,
-      partialEraserActive,
+      isEraserTool,
+      erasePlanning,
+      annotations,
+      maskId,
+      pageRect,
+      eraserRadiusPx,
+      eraserMode,
       pageIndex,
       pageKey,
-      previewPartialErase,
     ],
   );
 
@@ -888,17 +900,15 @@ function PageStrokeOverlay({
     (e: ReactPointerEvent<SVGSVGElement>) => {
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
-        const point = eventToPercent(e);
-        if (!point) return;
-        const nextDrag = advancePartialEraserDrag(eraseDrag, point);
-        eraseDragRef.current = nextDrag;
-        if (nextDrag.rejected) {
-          eraseBudgetRejectedRef.current = true;
-          erasePreviewRef.current = new Map();
-          setErasePreview(new Map());
-          return;
+        if (eraseDrag.pointerId !== e.pointerId) return;
+        const samples = e.nativeEvent.getCoalescedEvents?.() ?? [];
+        for (const sample of samples.length ? samples : [e]) {
+          const point = eventToPercent(sample as ReactPointerEvent<SVGSVGElement>);
+          if (!point) continue;
+          const next = advancePartialEraserDrag(eraseDragRef.current!, point);
+          eraseDragRef.current = { ...next, pointerId: e.pointerId };
+          if (!next.rejected) previewRef.current?.append(point);
         }
-        previewPartialErase(nextDrag.points);
         return;
       }
       if (transformSession && e.pointerId === transformSession.pointerId) {
@@ -947,7 +957,11 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      onStrokePoint(point, e.pointerId);
+      const samples = e.nativeEvent.getCoalescedEvents?.() ?? [];
+      for (const sample of samples.length ? samples : [e]) {
+        const next = eventToPercent(sample as ReactPointerEvent<SVGSVGElement>);
+        if (next) onStrokePoint(next, e.pointerId);
+      }
     },
     [
       eventToPercent,
@@ -956,7 +970,6 @@ function PageStrokeOverlay({
       pageKey,
       pageRect.h,
       pageRect.w,
-      previewPartialErase,
       transformSession,
     ],
   );
@@ -965,27 +978,13 @@ function PageStrokeOverlay({
     (e: ReactPointerEvent<SVGSVGElement>) => {
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
-        const preview = erasePreviewRef.current;
-        const wasRejected =
-          eraseDrag.rejected || eraseBudgetRejectedRef.current;
+        if (eraseDrag.pointerId !== e.pointerId) return;
+        const end = eventToPercent(e);
+        const finished = end ? advancePartialEraserDrag(eraseDrag, end) : eraseDrag;
+        if (end && !finished.rejected) previewRef.current?.append(end);
         eraseDragRef.current = null;
-        erasePreviewRef.current = new Map();
-        eraseBudgetRejectedRef.current = false;
-        setErasePreview(new Map());
-        if (wasRejected) {
-          onPartialEraseRejected();
-        } else if (preview.size > 0) {
-          const changes: SavedStrokeMutation[] = [];
-          for (const annotation of annotations) {
-            const erased = preview.get(annotation.id);
-            if (!erased) continue;
-            changes.push({
-              annotation,
-              stroke: erased === "deleted" ? null : erased,
-            });
-          }
-          if (changes.length > 0) void onPartialErase(changes);
-        }
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+        void finishErase(finished);
         return;
       }
       if (transformSession && e.pointerId === transformSession.pointerId) {
@@ -1040,14 +1039,16 @@ function PageStrokeOverlay({
         });
         return;
       }
+      const finalPoint = eventToPercent(e);
+      if (finalPoint) onStrokePoint(finalPoint, e.pointerId);
       onStrokeEnd(e.pointerId);
     },
     [
       liveStroke,
       annotations,
-      onPartialErase,
-      onPartialEraseRejected,
+      finishErase,
       onStrokeEnd,
+      onStrokePoint,
       onUpdateAnnotation,
       transformPreview,
       transformSession,
@@ -1062,16 +1063,15 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      if (eraseDragRef.current && eraseDragRef.current.pointerId !== event.pointerId) return;
       eraseDragRef.current = null;
-      erasePreviewRef.current = new Map();
-      eraseBudgetRejectedRef.current = false;
-      setErasePreview(new Map());
+      clearErasePreview();
       setTransformSession(null);
       setTransformPreview(null);
       setShapeConstrain(false);
       if (liveStroke) onStrokeCancel(event.pointerId);
     },
-    [liveStroke, onStrokeCancel],
+    [liveStroke, onStrokeCancel, clearErasePreview],
   );
 
   // Live-stroke style — pulled per-tool so the in-progress path looks like
@@ -1094,6 +1094,42 @@ function PageStrokeOverlay({
           lineStyle: penStyle.lineStyle ?? "solid",
         })
       : null;
+  const settleGesture = useEffectEvent(() => {
+    const erase = eraseDragRef.current;
+    eraseDragRef.current = null;
+    if (erase) void finishErase(erase);
+    if (liveStroke) onStrokeEnd(liveStroke.pointerId, stroke => {
+      if (!stroke.shapeTool) return stroke;
+      return liveShapeStroke ? { ...stroke, shapeStroke: liveShapeStroke } : null;
+    });
+  });
+  useEffect(() => {
+    const svg = svgRef.current;
+    const layer = svg?.closest('[data-viewer-zoom-layer]');
+    const viewport = svg?.closest('[data-testid="viewer-viewport"]');
+    if (!svg) return;
+    let scale = screenToLocalScale(svg);
+    const measure = () => {
+      const next = screenToLocalScale(svg);
+      if (Math.abs(next - scale) > 0.00001) {
+        settleGesture();
+        scale = next;
+      }
+    };
+    const wheel = (event: Event) => {
+      if ((event as WheelEvent).ctrlKey || (event as WheelEvent).metaKey) settleGesture();
+    };
+    const observer = new MutationObserver(measure);
+    if (layer) observer.observe(layer, { attributes: true, attributeFilter: ["style"] });
+    viewport?.addEventListener("wheel", wheel, { capture: true, passive: true });
+    window.addEventListener("blur", settleGesture);
+    return () => {
+      observer.disconnect();
+      viewport?.removeEventListener("wheel", wheel, { capture: true });
+      window.removeEventListener("blur", settleGesture);
+    };
+  }, []);
+  useEffect(() => { settleGesture(); }, [activeTool]);
   const selectedAnnotation = annotations.find((annotation) =>
     selectedAnnotationIds.has(annotation.id),
   );
@@ -1107,7 +1143,7 @@ function PageStrokeOverlay({
         selectedStroke,
         pageRect.w,
         pageRect.h,
-        visualScreenToLocalScale,
+        1,
       )
       : null;
 
@@ -1115,6 +1151,14 @@ function PageStrokeOverlay({
     if (!textDraft) return;
     const value = textDraft.value.trim();
     if (!value || pageRect.w <= 0 || pageRect.h <= 0) {
+      setTextDraft(null);
+      return;
+    }
+    if (textDraft.annotationId) {
+      const annotation = annotations.find(candidate => candidate.id === textDraft.annotationId);
+      if (annotation?.stroke.text && annotation.stroke.text.value !== value) {
+        onUpdateAnnotation(annotation, { ...annotation.stroke, text: { ...annotation.stroke.text, value } });
+      }
       setTextDraft(null);
       return;
     }
@@ -1154,7 +1198,7 @@ function PageStrokeOverlay({
       },
     });
     setTextDraft(null);
-  }, [floorId, onTextCreate, pageIndex, pageKey, pageRect.h, pageRect.w, textDraft, textStyle]);
+  }, [floorId, onTextCreate, onUpdateAnnotation, annotations, pageIndex, pageKey, pageRect.h, pageRect.w, textDraft, textStyle]);
   const selectedResizeCorners = selectedBBox
     ? visibleResizeCorners({
         bbox: selectedBBox,
@@ -1162,74 +1206,24 @@ function PageStrokeOverlay({
       })
     : [];
 
-  return (
-    <>
-      <svg
-        ref={svgRef}
-        data-stroke-layer-page={pageKey}
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          // Drawing tools own pointer events on this layer; eraser too (so the
-          // SVG receives the click on a path). Otherwise pass through to
-          // PinLayer / smart-delete.
-          pointerEvents: rootPointerEvents,
-          // Pen/highlighter: crosshair cursor matches place-node UX.
-          cursor:
-            isDrawingToolActive || isShapeToolActive || isTextToolActive || partialEraserActive
-              ? "crosshair"
-              : isEraserTool
-                ? "pointer"
-                : "default",
-          // Interaction sits above the full-page pin overlay (z-50), while
-          // imported PDF annotations remain authoritative above us (z-60).
-          zIndex:
-            canMutate &&
-            (isDrawingToolActive ||
-              isShapeToolActive ||
-              isTextToolActive ||
-              isEraserTool ||
-              isSelectTool)
-              ? 55
-              : 5,
-        }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        onClick={
-          isSelectTool
-            ? (e) => {
-                if (e.target === e.currentTarget) onClearSelection();
-              }
-            : undefined
-        }
-        // touch-action: none so the browser doesn't treat the pen-drag as
-        // a scroll/pan gesture on touch devices.
-        // (CSS touch-action; the inline style key uses kebab via a stringly
-        // assignment below to avoid TS typing on the React style object.)
-      >
-        {/* Saved and preview ink. Narrow HTML hit regions own selection/deletion. */}
-        {shouldPaintAnnotations
+  // Live pointer frames must not rebuild every saved path on a dense page.
+  const savedInk = useMemo(() => (
+shouldPaintAnnotations
           ? annotations.map((a) => {
-              const erased = erasePreview.get(a.id);
-              if (erased === "deleted") return null;
               const stroke =
                 transformPreview?.annotationId === a.id
                   ? transformPreview.stroke
                   : a.stroke;
-              const geometry = erased?.geometry ?? canonicalGeometry(stroke);
+              const geometry = canonicalGeometry(stroke);
               if (stroke.text && geometry?.type === "centerline") {
                 const boxPoints = geometry.segments[0] ?? [];
                 const xs = boxPoints.map((point) => point.xPct * pageRect.w);
                 const ys = boxPoints.map((point) => point.yPct * pageRect.h);
                 if (xs.length === 0 || ys.length === 0) return null;
-                const left = Math.min(...xs);
-                const top = Math.min(...ys);
-                const width = Math.max(1, Math.max(...xs) - left);
-                const height = Math.max(1, Math.max(...ys) - top);
+                const left = xs[0]!, top = ys[0]!;
+                const width = Math.max(1, Math.hypot(xs[1]! - left, ys[1]! - top));
+                const height = Math.max(1, Math.hypot(xs[3]! - left, ys[3]! - top));
+                const angle = Math.atan2(ys[1]! - top, xs[1]! - left) * 180 / Math.PI;
                 return (
                   <g
                     key={a.id}
@@ -1237,6 +1231,7 @@ function PageStrokeOverlay({
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
                     data-annotation-stroke-width={stroke.widthPx}
                     pointerEvents="none"
+                    transform={`rotate(${angle} ${left} ${top})`}
                   >
                     {stroke.text.kind === "callout" ? (
                       <rect
@@ -1248,7 +1243,6 @@ function PageStrokeOverlay({
                         fill="rgba(255,255,255,0.92)"
                         stroke={stroke.color}
                         strokeWidth={1}
-                        vectorEffect="non-scaling-stroke"
                       />
                     ) : null}
                     <foreignObject x={left} y={top} width={width} height={height}>
@@ -1306,17 +1300,64 @@ function PageStrokeOverlay({
                   fill={outline ? stroke.color : "none"}
                   fillOpacity={outline ? stroke.opacity : undefined}
                   fillRule={outline ? "evenodd" : undefined}
-                  // Non-scaling stroke keeps the visual width steady regardless of
-                  // the outer zoom transform — matches how the user expects ink to
-                  // look at any zoom level.
-                  vectorEffect="non-scaling-stroke"
                   style={{
                     pointerEvents: "none",
+                    mixBlendMode: a.kind === "highlighter" ? "multiply" : undefined,
                   }}
                 />
               );
             })
-          : null}
+          : null
+  ), [annotations, pageRect.w, pageRect.h, shouldPaintAnnotations, transformPreview]);
+
+  return (
+    <>
+      <svg
+        ref={svgRef}
+        data-stroke-layer-page={pageKey}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          // The stroke surface owns drawing and erase gestures above pins.
+          pointerEvents: rootPointerEvents,
+          cursor: isEraserTool
+            ? eraserCursor(eraserRadiusPx / visualScreenToLocalScale)
+            : isDrawingToolActive || isShapeToolActive || isTextToolActive ? "crosshair" : "default",
+          touchAction: interactive ? "none" : undefined,
+          // Interaction sits above the full-page pin overlay (z-50), while
+          // imported PDF annotations remain authoritative above us (z-60).
+          zIndex:
+            canMutate &&
+            (isDrawingToolActive ||
+              isShapeToolActive ||
+              isTextToolActive ||
+              isEraserTool ||
+              isSelectTool)
+              ? 55
+              : 5,
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onClick={
+          isSelectTool
+            ? (e) => {
+                if (e.target === e.currentTarget) onClearSelection();
+              }
+            : undefined
+        }
+      >
+        {/* Saved and preview ink. Narrow HTML hit regions own selection/deletion. */}
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={pageRect.w} height={pageRect.h} style={{ maskType: "luminance" }}>
+            <rect width={pageRect.w} height={pageRect.h} fill="white" />
+            <g ref={maskRef} />
+          </mask>
+        </defs>
+        {savedInk}
 
         {isSelectTool && canMutate && selectedAnnotation && selectedBBox ? (
           <g data-stroke-selection={selectedAnnotation.id} pointerEvents="none">
@@ -1369,8 +1410,8 @@ function PageStrokeOverlay({
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
-            vectorEffect="non-scaling-stroke"
             pointerEvents="none"
+            style={{ mixBlendMode: liveStroke.kind === "highlighter" ? "multiply" : undefined }}
           />
         ) : null}
 
@@ -1425,11 +1466,10 @@ function PageStrokeOverlay({
 
       {shouldPaintAnnotations &&
       canMutate &&
-      (isSelectTool || (isEraserTool && eraserMode === "entire"))
+      isSelectTool
         ? annotations.flatMap((annotation) => {
             if (
-              annotation.id.startsWith("optimistic-") ||
-              erasePreview.get(annotation.id) === "deleted"
+              annotation.id.startsWith("optimistic-")
             ) {
               return [];
             }
@@ -1453,7 +1493,7 @@ function PageStrokeOverlay({
                   width: region.width,
                   height: region.height,
                   transform: `rotate(${region.angleDeg}deg)`,
-                  transformOrigin: "0 50%",
+                  transformOrigin: annotation.stroke.text ? "0 0" : "0 50%",
                   cursor: isSelectTool ? "move" : "pointer",
                   pointerEvents: "auto",
                   zIndex: 56,
@@ -1463,6 +1503,14 @@ function PageStrokeOverlay({
                     ? (event) => beginTransform(event, annotation, "move")
                     : undefined
                 }
+                onDoubleClick={event => {
+                  if (!annotation.stroke.text || !isSelectTool) return;
+                  event.stopPropagation();
+                  setTransformSession(null);
+                  setTransformPreview(null);
+                  const points = annotation.stroke.points;
+                  setTextDraft({ annotationId: annotation.id, kind: annotation.stroke.text.kind, xPct: Math.min(...points.map(p => p.xPct)), yPct: Math.min(...points.map(p => p.yPct)), value: annotation.stroke.text.value });
+                }}
                 onPointerMove={(event) =>
                   handlePointerMove(
                     event as unknown as ReactPointerEvent<SVGSVGElement>,
@@ -1477,14 +1525,6 @@ function PageStrokeOverlay({
                   handlePointerCancel(
                     event as unknown as ReactPointerEvent<SVGSVGElement>,
                   )
-                }
-                onClick={
-                  isEraserTool
-                    ? (event) => {
-                        event.stopPropagation();
-                        onEraseAnnotation(annotation);
-                      }
-                    : undefined
                 }
               />
             ));

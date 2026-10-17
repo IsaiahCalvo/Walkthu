@@ -24,12 +24,6 @@ export const DRAWING_TOOL_BTN_CLASS =
 export const DRAWING_TOOL_BTN_ACTIVE_CLASS =
   "bg-[var(--accent)] text-white hover:bg-[var(--accent)]";
 
-// Native <input type="color"> + <input type="range"> get a small consistent
-// box. Per CONTEXT "Discretion": native pickers chosen over a custom swatch
-// grid — simpler, accessible, no third-party dep.
-export const DRAWING_COLOR_INPUT_CLASS =
-  "h-5 w-5 cursor-pointer rounded border border-[var(--divider-on-surface-quiet)]";
-
 export const DRAWING_OPACITY_INPUT_CLASS = "h-1 w-20 cursor-pointer";
 
 // The <canvas> itself. White background so pen strokes read clearly.

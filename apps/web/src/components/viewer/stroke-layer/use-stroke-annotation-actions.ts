@@ -77,6 +77,7 @@ export function useStrokeAnnotationActions({
   const localMutationGate = useAnnotationMutationGate();
   const gate = mutationGate ?? localMutationGate;
   const [mutationBusy, setMutationBusy] = useState(false);
+  const createQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   const requireActiveViewer = useCallback(() => {
     if (ownsActiveViewer) return true;
@@ -115,6 +116,7 @@ export function useStrokeAnnotationActions({
 
       const commit = async () => {
         if (!gate.tryAcquire()) {
+          removeOptimisticAnnotation(tempId);
           setMutationError({
             message: "Another annotation change is still saving. Try again.",
             retryable: false,
@@ -169,7 +171,12 @@ export function useStrokeAnnotationActions({
           pageKey: stroke.pageKey,
         });
       };
-      await commit();
+      // Show each completed stroke immediately while earlier strokes save.
+      // Serial writes preserve revision/history ordering without blocking ink.
+      addOptimisticAnnotation(optimisticRecord);
+      const queued = createQueueRef.current.then(commit, commit);
+      createQueueRef.current = queued;
+      await queued;
     },
     [
       addOptimisticAnnotation,

@@ -15,6 +15,7 @@ type TransformHarnessApi = {
   transform: ViewerTransform;
   transformRef: MutableRefObject<ViewerTransform>;
   userMovedRef: MutableRefObject<boolean>;
+  zoomDisplayStore: ReturnType<typeof useViewerTransformSession>["zoomDisplayStore"];
 };
 
 describe("useViewerTransformSession", () => {
@@ -41,6 +42,8 @@ describe("useViewerTransformSession", () => {
     );
 
     const next = { tx: 12, ty: -8, scale: 2 };
+    const scaleChanged = vi.fn();
+    const unsubscribe = latestTransformSession.current?.zoomDisplayStore.subscribe(scaleChanged);
     act(() => {
       latestTransformSession.current?.applyLiveTransform(next);
     });
@@ -49,11 +52,14 @@ describe("useViewerTransformSession", () => {
       "translate(12px, -8px) scale(2)",
     );
     expect(latestTransformSession.current?.transformRef.current).toEqual(next);
+    expect(latestTransformSession.current?.zoomDisplayStore.getScale()).toBe(2);
+    expect(scaleChanged).toHaveBeenCalledTimes(1);
+    unsubscribe?.();
     expect(latestTransformSession.current?.userMovedRef.current).toBe(true);
     expect(screen.getByTestId("scale").textContent).toBe("1");
 
     act(() => {
-      vi.advanceTimersByTime(799);
+      vi.advanceTimersByTime(119);
     });
     expect(screen.getByTestId("scale").textContent).toBe("1");
 
@@ -106,6 +112,7 @@ function TransformHarness({
     transformRef,
     userMovedRef,
     zoomLayerRef,
+    zoomDisplayStore,
   } = useViewerTransformSession({
     initialViewerSession: null,
   });
@@ -116,8 +123,9 @@ function TransformHarness({
       transform,
       transformRef,
       userMovedRef,
+      zoomDisplayStore,
     });
-  }, [applyLiveTransform, onSession, transform, transformRef, userMovedRef]);
+  }, [applyLiveTransform, onSession, transform, transformRef, userMovedRef, zoomDisplayStore]);
 
   return (
     <>

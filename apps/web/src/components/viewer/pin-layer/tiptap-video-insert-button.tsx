@@ -1,3 +1,4 @@
+import { SurveyIcon } from "../survey/SurveyIcon";
 import { useEffect, useRef, useState } from "react";
 import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import type { Editor } from "@tiptap/react";
@@ -63,7 +64,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
           popoverOpen ? TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS : ""
         }`}
       >
-        ▶
+        <SurveyIcon name="video" size={16} />
       </button>
       {popoverOpen && (
         <div

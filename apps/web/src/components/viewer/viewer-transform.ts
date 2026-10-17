@@ -1,17 +1,17 @@
 export type ViewerTransform = { tx: number; ty: number; scale: number };
 
-export const MIN_SCALE = 0.25;
-export const MAX_SCALE = 14;
-export const MAX_SETTLED_RASTER_SCALE = MAX_SCALE;
+export const MIN_SCALE = 0.01;
+export const MAX_SCALE = 40;
+export const MAX_SETTLED_RASTER_SCALE = 14;
 export const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.00145;
 export const WHEEL_ZOOM_SENSITIVITY_PINCH = 0.0125;
 export const PINCH_DELTA_THRESHOLD = 50;
 export const PAGE_LAYOUT_SCALE = 1;
 export const RASTERIZE_SETTLE_MS = 180;
 export const LOW_ZOOM_DETAIL_RASTER_SCALE = 2.2;
-export const WHEEL_PAN_SPEED = 1.35;
-export const WHEEL_SHIFT_PAN_SPEED = 1.6;
-export const WHEEL_DELTA_LINE_PX = 40;
+export const WHEEL_PAN_SPEED = 1;
+export const WHEEL_SHIFT_PAN_SPEED = 1;
+export const WHEEL_DELTA_LINE_PX = 16;
 
 const DOM_DELTA_LINE = 1;
 const DOM_DELTA_PAGE = 2;

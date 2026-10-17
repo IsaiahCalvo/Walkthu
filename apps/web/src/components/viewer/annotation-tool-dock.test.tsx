@@ -19,20 +19,19 @@ describe("AnnotationToolDock", () => {
     render(<AnnotationToolDock activeTool="pen" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Color" }));
-    fireEvent.click(screen.getByRole("option", { name: "#FF3737" }));
-    expect(store.getState().pen.color).toBe("#ff3737");
+    fireEvent.click(screen.getByRole("button", { name: "#FF0000" }));
+    expect(store.getState().pen.color).toBe("#FF0000");
 
     fireEvent.click(screen.getByRole("button", { name: "Width presets" }));
     fireEvent.click(screen.getByRole("option", { name: "6" }));
     expect(store.getState().pen.widthPx).toBe(6);
 
-    fireEvent.input(screen.getByRole("slider", { name: "Opacity" }), {
-      target: { value: "55" },
-    });
-    expect(store.getState().pen.opacity).toBe(0.55);
+    fireEvent.click(screen.getByRole("button", { name: "Color" }));
+    fireEvent.keyDown(screen.getByRole("slider", { name: "Opacity" }), { key: "ArrowLeft" });
+    expect(store.getState().pen.opacity).toBeLessThan(1);
 
     fireEvent.change(
-      screen.getByRole("spinbutton", { name: "Opacity percentage" }),
+      screen.getByRole("textbox", { name: "Opacity percentage" }),
       { target: { value: "65" } },
     );
     expect(store.getState().pen.opacity).toBe(0.65);

@@ -15,6 +15,18 @@ const start = {
 };
 
 describe("useLiveStrokeState cancel", () => {
+  it("preserves a rapid stroke released before the next animation frame", () => {
+    const finalized = vi.fn();
+    const { result } = renderHook(() => useLiveStrokeState(finalized));
+    act(() => result.current.handleStrokeStart(start));
+    act(() => {
+      for (let i = 1; i <= 100; i++) result.current.handleStrokePoint({ xPct: i / 100, yPct: 0.4 }, 7);
+      result.current.handleStrokeEnd(7);
+    });
+    expect(finalized).toHaveBeenCalledTimes(1);
+    expect(finalized.mock.calls[0]![0].points).toHaveLength(101);
+    expect(finalized.mock.calls[0]![0].points.at(-1)).toEqual({ xPct: 1, yPct: 0.4 });
+  });
   it("discards pointercancel without finalizing or saving", () => {
     const finalized = vi.fn();
     const { result } = renderHook(() => useLiveStrokeState(finalized));

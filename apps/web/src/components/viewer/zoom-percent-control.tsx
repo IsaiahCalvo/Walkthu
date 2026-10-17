@@ -84,12 +84,14 @@ export function ZoomPercentControl({
           />
         </span>
       ) : (
-        <span
-          onDoubleClick={beginPercentEdit}
+        <button
+          type="button"
+          aria-label="Edit zoom percentage"
+          onClick={beginPercentEdit}
           className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
         >
           {percentLabel}
-        </span>
+        </button>
       )}
       <button
         type="button"

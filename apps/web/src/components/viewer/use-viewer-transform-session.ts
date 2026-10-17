@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -21,6 +22,8 @@ import {
   type ViewerSessionSnapshot,
 } from "./viewer-session";
 import type { ViewerPanFrameMonitor } from "./use-viewer-wheel-navigation";
+import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from "./zoomGlide";
+import { prefersReducedMotion, easeInOutSine, ELASTIC_ZOOM_EASE_MS } from "./elasticEdges";
 
 type ViewerSize = {
   w: number;
@@ -61,6 +64,18 @@ export function useViewerTransformSession({
     () => initialViewerSession?.transform ?? { tx: 0, ty: 0, scale: 1 },
   );
   const transformRef = useRef(transformState);
+  const scaleListenersRef = useRef(new Set<() => void>());
+  const zoomDisplayStore = useMemo(() => ({
+    getScale: () => transformRef.current.scale,
+    subscribe: (listener: () => void) => {
+      scaleListenersRef.current.add(listener);
+      return () => { scaleListenersRef.current.delete(listener); };
+    },
+  }), []);
+  const zoomTargetRef = useRef<ViewerTransform | null>(null);
+  const zoomAnimationRef = useRef<(() => void) | null>(null);
+  const elasticReturnRef = useRef(false);
+  const zoomGlideRef = useRef<ReturnType<typeof createZoomGlide> | null>(null);
   const transformSyncTimerRef = useRef<number | null>(null);
   const userMovedRef = useRef(Boolean(initialViewerSession?.transform));
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -98,12 +113,15 @@ export function useViewerTransformSession({
   // keep this delayed sync for session persistence and page navigation.
   const applyLiveTransform = useCallback(
     (next: ViewerTransform) => {
+      if (!elasticReturnRef.current || next.scale !== transformRef.current.scale) zoomAnimationRef.current?.();
+      const scaleChanged = next.scale !== transformRef.current.scale;
       transformRef.current = next;
       userMovedRef.current = true;
       const layer = zoomLayerRef.current;
       if (layer) {
         layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
       }
+      if (scaleChanged) for (const listener of scaleListenersRef.current) listener();
       if (transformSyncTimerRef.current !== null) {
         window.clearTimeout(transformSyncTimerRef.current);
       }
@@ -116,13 +134,67 @@ export function useViewerTransformSession({
             ? prev
             : next,
         );
-      }, TRANSFORM_REACT_SYNC_DELAY_MS);
+      }, scaleChanged ? 120 : TRANSFORM_REACT_SYNC_DELAY_MS);
     },
     [setTransform],
   );
 
+  const animateToTransform = useCallback(
+    (target: ViewerTransform, mode: "tween" | "chase" | "elastic" = "tween") => {
+      if (prefersReducedMotion()) { applyLiveTransform(target); setTransform(target); return; }
+      const now = performance.now();
+      const elastic = mode === "elastic";
+      const glideMode = mode === "chase" ? "chase" : "tween";
+      let glide = createZoomGlide({ from: transformRef.current.scale, to: target.scale, now, mode: glideMode });
+      // Retarget from the displayed value, keeping Survey's continuous glide.
+      const previous = zoomGlideRef.current;
+      if (!elastic && previous && zoomTargetRef.current) glide = retargetZoomGlide(previous, { to: target.scale, now, mode: glideMode });
+      zoomAnimationRef.current?.();
+      const from = transformRef.current;
+      zoomTargetRef.current = target;
+      elasticReturnRef.current = elastic;
+      let frame = 0;
+      let lastWritten = from, offsetX = 0, offsetY = 0;
+      const cancel = () => {
+        cancelAnimationFrame(frame);
+        zoomAnimationRef.current = null;
+        zoomTargetRef.current = null;
+        zoomGlideRef.current = null;
+        elasticReturnRef.current = false;
+      };
+      const tick = (at: number) => {
+        if (elastic) {
+          offsetX += transformRef.current.tx - lastWritten.tx;
+          offsetY += transformRef.current.ty - lastWritten.ty;
+          const progress = Math.min(1, Math.max(0, (at - now) / ELASTIC_ZOOM_EASE_MS));
+          glide = { ...glide, shown: from.scale * Math.exp(Math.log(target.scale / from.scale) * easeInOutSine(progress)), done: progress >= 1 };
+        } else glide = stepZoomGlide(glide, at);
+        const fraction = target.scale === from.scale ? 1 : (glide.shown - from.scale) / (target.scale - from.scale);
+        zoomAnimationRef.current = null;
+        lastWritten = {
+          tx: from.tx + (target.tx - from.tx) * fraction + offsetX,
+          ty: from.ty + (target.ty - from.ty) * fraction + offsetY,
+          scale: glide.shown,
+        };
+        applyLiveTransform(lastWritten);
+        zoomGlideRef.current = glide;
+        if (glide.done) {
+          setTransform(lastWritten);
+          cancel();
+        }
+        else {
+          zoomAnimationRef.current = cancel;
+          frame = requestAnimationFrame(tick);
+        }
+      };
+      zoomAnimationRef.current = cancel;
+      frame = requestAnimationFrame(tick);
+    }, [applyLiveTransform, setTransform],
+  );
+
   useEffect(() => {
     return () => {
+      zoomAnimationRef.current?.();
       if (transformSyncTimerRef.current !== null) {
         window.clearTimeout(transformSyncTimerRef.current);
       }
@@ -195,6 +267,9 @@ export function useViewerTransformSession({
     zoomPerfRef,
     scrollPerfRef,
     applyLiveTransform,
+    animateToTransform,
+    zoomTargetRef,
+    zoomDisplayStore,
     startPanFrameMonitor,
   };
 }

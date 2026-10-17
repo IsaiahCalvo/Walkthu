@@ -26,6 +26,7 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
+import { SurveyIcon } from "./survey/SurveyIcon";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import {
@@ -141,132 +142,15 @@ function lineAttrs() {
   };
 }
 
-function MaskedToolIcon({
-  src,
-  className = "h-5 w-5",
-}: {
-  src: string;
-  className?: string;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`block bg-current ${className}`}
-      style={{
-        mask: `url('${src}') center / contain no-repeat`,
-        maskMode: "alpha",
-        WebkitMask: `url('${src}') center / contain no-repeat`,
-      }}
-    />
-  );
-}
-
 export function ViewerToolIcon({ icon }: { icon: IconName }) {
-  const stroke = lineAttrs();
-
-  switch (icon) {
-    case "survey-select":
-      return (
-        <MaskedToolIcon
-          src="/survey-icons/selection-cursor-rounded.svg"
-          className="h-4 w-4"
-        />
-      );
-    case "survey-pan":
-      return (
-        <MaskedToolIcon
-          src="/survey-icons/pan-hand-closed.svg"
-          className="h-4 w-[14px]"
-        />
-      );
-    case "record-node":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <circle
-            cx="12"
-            cy="12"
-            r="7.2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <circle cx="12" cy="12" r="3.4" fill="currentColor" />
-        </svg>
-      );
-    case "survey-pen":
-      return (
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="h-5 w-5"
-          style={{
-            transform:
-              "matrix(1, 0, 0, 1, 0, -0.298866) rotate(630deg) scaleY(-1)",
-          }}
-        >
-          <path
-            d="M.75,17.5A.751.751,0,0,1,0,16.75V12.569a.755.755,0,0,1,.22-.53L11.461.8a2.72,2.72,0,0,1,3.848,0L16.7,2.191a2.72,2.72,0,0,1,0,3.848L5.462,17.28a.747.747,0,0,1-.531.22ZM1.5,12.879V16h3.12l7.91-7.91L9.41,4.97ZM13.591,7.03l2.051-2.051a1.223,1.223,0,0,0,0-1.727L14.249,1.858a1.222,1.222,0,0,0-1.727,0L10.47,3.91Z"
-            fill="currentColor"
-            transform="translate(3.25 3.25)"
-          />
-        </svg>
-      );
-    case "survey-highlighter":
-      return <MaskedToolIcon src="/survey-icons/highlighter-tool.svg" />;
-    case "survey-eraser-ccw":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <g transform="rotate(270 12 12)">
-            <g transform="rotate(-45 12 12)">
-              <rect x="7" y="4" width="10" height="16" rx="2" {...stroke} />
-              <line x1="7" y1="10" x2="17" y2="10" {...stroke} />
-            </g>
-          </g>
-        </svg>
-      );
-    case "shape-line":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <line x1="5" y1="19" x2="19" y2="5" {...stroke} />
-        </svg>
-      );
-    case "shape-arrow":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <line x1="5" y1="19" x2="19" y2="5" {...stroke} />
-          <path d="M12 5h7v7" {...stroke} />
-        </svg>
-      );
-    case "shape-rect":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" {...stroke} />
-        </svg>
-      );
-    case "shape-ellipse":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <circle cx="12" cy="12" r="10" {...stroke} />
-        </svg>
-      );
-    case "survey-text":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <polyline points="4 7 4 4 20 4 20 7" {...stroke} />
-          <line x1="9" y1="20" x2="15" y2="20" {...stroke} />
-          <line x1="12" y1="4" x2="12" y2="20" {...stroke} />
-        </svg>
-      );
-    case "survey-callout":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-          <rect x="4" y="5" width="14" height="11" rx="1.5" {...stroke} />
-          <path d="m18 13 3 3-3.2.2" {...stroke} />
-          <line x1="7" y1="9" x2="15" y2="9" {...stroke} />
-          <line x1="7" y1="12" x2="13" y2="12" {...stroke} />
-        </svg>
-      );
-  }
+  const names: Record<IconName, string> = {
+    "survey-select": "select", "survey-pan": "pan", "record-node": "record-node",
+    "survey-pen": "pen", "survey-highlighter": "highlighter", "survey-eraser-ccw": "eraser",
+    "shape-line": "line", "shape-arrow": "arrow", "shape-rect": "rect", "shape-ellipse": "ellipse",
+    "survey-text": "text", "survey-callout": "callout",
+  };
+  if (icon === "record-node") return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>;
+  return <SurveyIcon name={names[icon]} size={20} />;
 }
 
 // SHARE-01 — Tools available in readonly share-link view. Owner-only mutation
@@ -503,7 +387,7 @@ export function ViewerToolbar({
                     onClick={() => handleClick(drawTool.id)}
                     className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <ViewerToolIcon icon="survey-pen" />
+                    <SurveyIcon name="drawGroup" size={20} />
                   </button>
                 </ToolButtonTooltip>
                 <ToolButtonTooltip label="Shapes">
@@ -514,7 +398,7 @@ export function ViewerToolbar({
                     onClick={() => handleClick(shapeTool.id)}
                     className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <ViewerToolIcon icon="shape-rect" />
+                    <SurveyIcon name="shapes" size={20} />
                   </button>
                 </ToolButtonTooltip>
                 <ToolButtonTooltip label="Text">
@@ -525,7 +409,7 @@ export function ViewerToolbar({
                     onClick={() => handleClick(textTool.id)}
                     className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <ViewerToolIcon icon="survey-text" />
+                    <SurveyIcon name="scanText" size={20} />
                   </button>
                 </ToolButtonTooltip>
                 {activeTool === "pen" ||

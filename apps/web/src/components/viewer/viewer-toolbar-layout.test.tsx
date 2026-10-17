@@ -92,19 +92,19 @@ describe("ViewerToolbar Survey layout", () => {
         .getByRole("button", { name: "Draw tools" })
         .querySelector("path")
         ?.getAttribute("d"),
-    ).toContain("M.75,17.5");
+    ).toContain("M12 3H5");
     expect(
       screen
         .getByRole("button", { name: "Shape tools" })
-        .querySelector("rect")
-        ?.getAttribute("width"),
-    ).toBe("18");
+        .querySelector("span[aria-hidden='true']")
+        ?.getAttribute("style"),
+    ).toContain("/survey-icons/shapes.svg");
     expect(
       screen
         .getByRole("button", { name: "Text tools" })
-        .querySelector("polyline")
-        ?.getAttribute("points"),
-    ).toBe("4 7 4 4 20 4 20 7");
+        .querySelector("path")
+        ?.getAttribute("d"),
+    ).toContain("M3 7V5a2");
     expect(
       screen.getByRole("button", {
         name: /current tool is pinned|pin current tool/i,

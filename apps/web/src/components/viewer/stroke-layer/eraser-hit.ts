@@ -1,0 +1,60 @@
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import { canonicalGeometry } from "./geometry-eraser";
+import type { StrokePoint } from "./stroke-path";
+
+type Point = { x: number; y: number };
+function distanceToSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+function segmentsTouch(a: Point, b: Point, c: Point, d: Point, radius: number): boolean {
+  const cross = (p: Point, q: Point, r: Point) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return true;
+  return Math.min(distanceToSegment(a, c, d), distanceToSegment(b, c, d), distanceToSegment(c, a, b), distanceToSegment(d, a, b)) <= radius;
+}
+function inside(p: Point, ring: Point[]): boolean {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i]!, b = ring[j]!;
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+}
+export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoint[], radius: number, width: number, height: number): boolean {
+  const geometry = canonicalGeometry(stroke);
+  if (!geometry || !points.length) return false;
+  const pixel = (p: StrokePoint) => ({ x: p.xPct * width, y: p.yPct * height });
+  const sweep = points.map(pixel);
+  const paths = (geometry.type === "centerline" ? geometry.segments : geometry.polygons.flat()).map(path => path.map(pixel));
+  const polygons = geometry.type === "outline" ? geometry.polygons.map(polygon => polygon.map(ring => ring.map(pixel))) : [];
+  const tolerance = radius + (geometry.type === "centerline" && !stroke.text ? stroke.widthPx / 2 : 0);
+  for (let i = 0; i < sweep.length; i++) {
+    const a = sweep[Math.max(0, i - 1)]!, b = sweep[i]!;
+    if (stroke.text && paths[0] && (inside(a, paths[0]) || inside(b, paths[0]))) return true;
+    if (polygons.some(polygon => inside(a, polygon[0]!) && !polygon.slice(1).some(ring => inside(a, ring)))) return true;
+    for (const path of paths) {
+      for (let j = 0; j < path.length; j++) {
+        const start = j === 0 && geometry.type === "outline" ? path[path.length - 1]! : path[Math.max(0, j - 1)]!;
+        if (segmentsTouch(a, b, start, path[j]!, tolerance)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function nodesTouchedByEraser(svg: SVGSVGElement, points: StrokePoint[], radius: number): string[] {
+  const page = svg.getBoundingClientRect();
+  if (!page.width || !page.height) return [];
+  const screenRadius = radius * page.width / (svg.clientWidth || page.width);
+  const unit = (value: number) => Math.max(0, Math.min(1, value));
+  return Array.from(svg.parentElement?.querySelectorAll<HTMLElement>('[data-pin-id][role="button"]') ?? []).flatMap(node => {
+    const box = node.getBoundingClientRect();
+    if (!box.width || !box.height) return [];
+    const left = unit((box.left - page.left) / page.width), right = unit((box.right - page.left) / page.width);
+    const top = unit((box.top - page.top) / page.height), bottom = unit((box.bottom - page.top) / page.height);
+    const corners = [{ xPct: left, yPct: top }, { xPct: right, yPct: top }, { xPct: right, yPct: bottom }, { xPct: left, yPct: bottom }, { xPct: left, yPct: top }];
+    const hit = eraserTouchesStroke({ points: corners, color: "#000000", widthPx: 1, opacity: 1, text: { kind: "text", value: "Node", fontSizePx: 12 } }, points, screenRadius, page.width, page.height);
+    return hit && node.dataset.pinId ? [node.dataset.pinId] : [];
+  });
+}

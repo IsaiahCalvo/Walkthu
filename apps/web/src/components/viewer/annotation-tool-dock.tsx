@@ -9,6 +9,7 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
+import { SurveyColorControl } from "./survey/survey-color-control";
 import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
@@ -16,11 +17,6 @@ type AnnotationToolDockProps = {
   placement?: "floating" | "command-bar";
 };
 
-const COLORS = [
-  "transparent", "#ff3737", "#ec3f83", "#e13cff", "#7d35ee", "#1515d9",
-  "#2e7de9", "#55dce9", "#74ee95", "#69ef4b", "#a9f444", "#fff340",
-  "#f68a32", "#ffffff", "#858585", "#000000",
-] as const;
 const WIDTHS = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 32, 50] as const;
 
 function useDismiss(
@@ -74,114 +70,8 @@ function ColorControl({
   onChange: (patch: Partial<StrokeToolStyle>) => void;
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
 }) {
-  const [open, setOpen] = useState(false);
-  const [hex, setHex] = useState(style.color.replace("#", ""));
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-
-  const applyHex = () => {
-    if (/^[0-9a-f]{6}$/i.test(hex)) {
-      onChange({ color: `#${hex.toLowerCase()}` });
-    } else {
-      setHex(style.color.replace("#", ""));
-    }
-  };
-
-  return (
-    <div ref={ref} className="relative flex">
-      <button
-        type="button"
-        aria-label="Color"
-        aria-expanded={open}
-        onClick={() => {
-          if (!open) setHex(style.color.replace("#", ""));
-          setOpen((value) => !value);
-        }}
-        className="flex h-9 w-9 items-center justify-center rounded-sm hover:bg-[var(--bg-elev-2)]"
-      >
-        <span
-          className="h-6 w-6 rounded-full border border-white/35 shadow-[inset_0_0_0_2px_rgba(0,0,0,0.2)]"
-          style={{ background: style.color, opacity: style.opacity }}
-        />
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-[258px] p-3">
-          <div className="mb-2 text-[12px] font-semibold text-white">Color</div>
-          <div role="listbox" aria-label="Preset colors" className="grid grid-cols-8 gap-1.5">
-            {COLORS.map((color) => (
-              <button
-                key={color}
-                type="button"
-                role="option"
-                aria-label={color === "transparent" ? "Transparent" : color.toUpperCase()}
-                aria-selected={style.color.toLowerCase() === color}
-                onClick={() =>
-                  color === "transparent"
-                    ? onChange({ opacity: 0.1 })
-                    : onChange({ color, opacity: Math.max(style.opacity, 0.1) })
-                }
-                className="h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2"
-                style={{
-                  background:
-                    color === "transparent"
-                      ? "repeating-conic-gradient(#777 0 25%,#eee 0 50%) 50%/8px 8px"
-                      : color,
-                }}
-              />
-            ))}
-          </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-[#aeb6c3]">
-            <span>OPACITY</span>
-            <input
-              type="range"
-              min={10}
-              max={100}
-              value={Math.round(style.opacity * 100)}
-              aria-label="Opacity"
-              onInput={(event) =>
-                onChange({ opacity: Number(event.currentTarget.value) / 100 })
-              }
-              className="h-1 flex-1 cursor-pointer accent-[#d3a83f]"
-            />
-            <span className="w-8 text-right tabular-nums text-white">
-              {Math.round(style.opacity * 100)}%
-            </span>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <label className="flex h-8 flex-1 items-center rounded border border-[#303744] bg-[#181c24] px-2 text-xs text-[#8d96a6]">
-              #
-              <input
-                value={hex}
-                aria-label="Color hex value"
-                maxLength={6}
-                onChange={(event) => setHex(event.target.value)}
-                onBlur={applyHex}
-                onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-                className="min-w-0 flex-1 bg-transparent pl-1 font-mono text-white outline-none"
-              />
-            </label>
-            <label className="flex h-8 w-[74px] items-center rounded border border-[#303744] bg-[#181c24] px-2 text-xs text-white">
-              <input
-                type="number"
-                min={10}
-                max={100}
-                value={Math.round(style.opacity * 100)}
-                aria-label="Opacity percentage"
-                onChange={(event) =>
-                  onChange({
-                    opacity:
-                      Math.min(100, Math.max(10, Number(event.target.value))) / 100,
-                  })
-                }
-                className="w-10 bg-transparent text-right outline-none"
-              />
-              <span className="ml-1 text-[#8d96a6]">%</span>
-            </label>
-          </div>
-        </Popover>
-      ) : null}
-    </div>
-  );
+  return <SurveyColorControl color={style.color} opacity={style.opacity}
+    onChange={(color, opacity) => onChange({ color, opacity })} above={placement !== "command-bar"} />;
 }
 
 function WidthControl({

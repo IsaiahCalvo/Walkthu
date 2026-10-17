@@ -46,7 +46,19 @@ export function strokeHitRegions(
   }
   const geometry = canonicalGeometry(stroke);
   if (!geometry) return [];
-  const hitHeight = Math.max(stroke.widthPx, 10) * screenToLocal;
+  const hitHeight = Math.max(stroke.widthPx, 10 * screenToLocal);
+  if (stroke.text && geometry.type === "centerline") {
+    const box = geometry.segments[0];
+    if (!box || box.length < 4) return [];
+    const origin = box[0]!, right = box[1]!, bottom = box[3]!;
+    const dx = (right.xPct - origin.xPct) * pageWidth;
+    const dy = (right.yPct - origin.yPct) * pageHeight;
+    return [{
+      index: 0, left: origin.xPct * pageWidth, top: origin.yPct * pageHeight,
+      width: Math.hypot(dx, dy), height: Math.hypot((bottom.xPct - origin.xPct) * pageWidth, (bottom.yPct - origin.yPct) * pageHeight),
+      angleDeg: Math.atan2(dy, dx) * 180 / Math.PI,
+    }];
+  }
   const chains =
     geometry.type === "centerline"
       ? geometry.segments.map((points) => ({ points, closed: false }))

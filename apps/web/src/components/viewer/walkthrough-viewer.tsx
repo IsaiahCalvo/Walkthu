@@ -31,6 +31,8 @@ import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
+import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
+import { useViewerEdgeNavigation } from "./use-viewer-edge-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
@@ -141,6 +143,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     zoomPerfRef,
     scrollPerfRef,
     applyLiveTransform,
+    animateToTransform,
+    zoomTargetRef,
+    zoomDisplayStore,
     startPanFrameMonitor,
   } = useViewerTransformSession({
     initialViewerSession,
@@ -207,6 +212,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     onFitWidth,
     onFitHeight,
   } = useViewerZoomControls({
+    zoomMode,
+    isActive,
+    activePageKey,
+    animateToTransform,
+    zoomTargetRef,
     viewportRef,
     transformRef,
     layerNaturalRef,
@@ -218,6 +228,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
 
   useViewerWheelNavigation({
+    animateToTransform,
+    zoomTargetRef,
     viewportRef,
     transformRef,
     viewportSizeRef,
@@ -245,6 +257,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     notifyViewerInteraction,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
+
+  useViewerTouchNavigation({ viewportRef, transformRef, layerNaturalRef, applyLiveTransform, animateToTransform, notifyViewerInteraction, setZoomMode });
+  useViewerEdgeNavigation({ viewportRef, zoomLayerRef, transformRef, layerNaturalRef, applyLiveTransform });
 
   return (
     <ViewerActiveStateProvider
@@ -329,6 +344,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  data-viewer-tool={activeTool}
+                  style={{ touchAction: "none" }}
                   className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
@@ -361,6 +378,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       pinSidebarRootId={pinSidebarRootId}
                       railControls={
                         <ZoomControls
+                          scaleStore={zoomDisplayStore}
                           scale={transform.scale}
                           zoomMode={zoomMode}
                           activePageNumber={activeSheetEntry?.sheetNumber ?? 1}

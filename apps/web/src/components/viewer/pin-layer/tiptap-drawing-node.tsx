@@ -1,44 +1,7 @@
 "use client";
 
-// ============================================================================
-// Phase 03.5-07 (D-13, D-16b, D-17) — Custom drawing canvas TipTap NodeView.
-//
-// Goal (D-13): pen / highlighter / eraser drawing inside the editor with
-// strokes persisting through the existing `upsertNodeNotesAction` save path.
-// The drawing extension (`radans/tiptap-drawio-extension`) is the OFF-by-default
-// flag-on path (D-12); this NodeView is the real ship vehicle.
-//
-// Persistence model — RASTER BAKE-IN (Phase 03.5 v1):
-//
-//   On `pointerup` after a 250ms debounce settle (Pitfall 4), `canvas.toDataURL("image/png")`
-//   is committed to `node.attrs.dataUrl`. The dataURL flows through the editor's
-//   JSON content blob into `notes.text` like every other attr — no new server
-//   action, no new column. Vector edit-after-place is explicitly deferred per
-//   CONTEXT "Deferred Ideas".
-//
-// Tool config (D-13):
-//   - Pen:         2px, solid, source-over.
-//   - Highlighter: 12px, source-over with alpha = clamp(opacityPct/100, 0.1, 1)
-//                  → at the 40% default it reads as a real-world highlighter (D-16b/D-17).
-//   - Eraser:      16px, destination-out.
-//
-// Tool UI (D-17): tool buttons + native <input type="color"> + native <input type="range">
-// for opacity live INSIDE the NodeView wrapper (per RESEARCH A3 — per-NodeView
-// local state is sufficient). The toolbar's Draw loadout reduces to just a
-// Done button (Plan 07 supersedes Plan 03's placeholder controls — see
-// PLAN-CHECK note 3).
-//
-// Defaults (D-17): tool=pen, color=#fde047 (yellow), opacity=40.
-//
-// DoS gate: `MAX_DATAURL_BYTES = 200_000` (~200KB). A 480x240 raster fits
-// comfortably under this cap; pathologically huge bakes get rejected with a
-// `[draw:bake-rejected]` warn. Mitigates RESEARCH "Security Domain" → drawing
-// canvas dataURL DoS.
-//
-// Diagnostic seams (Phase 03.5 D-19 / feedback_debug_when_asking_test.md):
-//   [draw:tool-changed], [draw:stroke-start], [draw:stroke-end],
-//   [draw:bake], [draw:bake-rejected]. Plan 10 strips at phase close.
-// ============================================================================
+// Raster notes drawings retain their existing document format. Pointer input
+// paints directly; only completed gestures serialize back into the editor.
 
 import { Node } from "@tiptap/core";
 import {
@@ -54,16 +17,20 @@ import {
   applyStrokeAt,
   HIGHLIGHTER_DEFAULT_COLOR,
   HIGHLIGHTER_DEFAULT_OPACITY_PCT,
+  ERASER_LINE_WIDTH,
 } from "./tiptap-drawing-canvas-tools";
 import {
   DRAWING_WRAPPER_CLASS,
   DRAWING_TOOLROW_CLASS,
   DRAWING_TOOL_BTN_CLASS,
   DRAWING_TOOL_BTN_ACTIVE_CLASS,
-  DRAWING_COLOR_INPUT_CLASS,
   DRAWING_OPACITY_INPUT_CLASS,
   DRAWING_CANVAS_CLASS,
 } from "./tiptap-drawing-styles";
+import { SurveyIcon } from "../survey/SurveyIcon";
+import { SurveyColorControl } from "../survey/survey-color-control";
+import { eraserCursor } from "../eraser-cursor";
+import { useEraserCursor } from "../use-eraser-cursor";
 
 /**
  * Hard cap on the raster bake-in payload (PNG dataURL string length).
@@ -83,12 +50,17 @@ export const MAX_STROKE_COUNT = 500;
 export function DrawingCanvasView({
   node,
   updateAttributes,
+  editor,
 }: NodeViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const highlighterRef = useRef<HTMLCanvasElement>(null);
   // Per-NodeView local tool state (RESEARCH A3). Defaults locked from D-17.
   const [tool, setTool] = useState<DrawTool>("pen");
-  const [color, setColor] = useState<string>(HIGHLIGHTER_DEFAULT_COLOR);
-  const [opacity, setOpacity] = useState<number>(HIGHLIGHTER_DEFAULT_OPACITY_PCT);
+  useEraserCursor(canvasRef, tool === "eraser", ERASER_LINE_WIDTH / 2);
+  const [color, setColor] = useState<string>("#000000");
+  const colorsRef = useRef({ pen: "#000000", highlighter: HIGHLIGHTER_DEFAULT_COLOR });
+  const [opacity, setOpacity] = useState<number>(100);
+  const opacitiesRef = useRef({ pen: 100, highlighter: HIGHLIGHTER_DEFAULT_OPACITY_PCT });
   // Stroke counter for the DoS gate. Doesn't trigger re-render — kept in a
   // ref so it survives effect re-runs without resetting.
   const strokeCountRef = useRef(0);
@@ -97,95 +69,143 @@ export function DrawingCanvasView({
   const height = (node.attrs.height as number | null) ?? 240;
   const persistedDataUrl = (node.attrs.dataUrl as string | null) ?? null;
 
-  // Restore persisted strokes on mount + whenever the persisted dataUrl
-  // changes (e.g. external content sync from popup ↔ sidebar). The
-  // `Image.onload` callback paints the raster onto the freshly-mounted canvas.
+  const configRef = useRef({ tool, color, opacity });
+  const updateRef = useRef(updateAttributes);
+  const emittedRef = useRef<string | null>(null);
+  const drawingRef = useRef(false);
+  const dirtyRef = useRef(false);
+  const restoringRef = useRef(false);
+  useEffect(() => { configRef.current = { tool, color, opacity }; }, [tool, color, opacity]);
+  useEffect(() => { updateRef.current = updateAttributes; }, [updateAttributes]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    if (persistedDataUrl === emittedRef.current) {
+      emittedRef.current = null;
+      return;
+    }
+    emittedRef.current = null;
+    let cancelled = false;
     if (!persistedDataUrl) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
-    const img = new Image();
-    img.onload = () => {
+    const image = new Image();
+    restoringRef.current = true;
+    image.onload = () => {
+      if (!cancelled) restoringRef.current = false;
+      // Never replay an older raster over a gesture made during image decode.
+      if (cancelled || drawingRef.current || dirtyRef.current) return;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(image, 0, 0);
     };
-    img.src = persistedDataUrl;
+    image.onerror = () => { if (!cancelled) restoringRef.current = false; };
+    image.src = persistedDataUrl;
+    return () => { cancelled = true; restoringRef.current = false; };
   }, [persistedDataUrl]);
 
-  // Pointer event wiring. Re-wires whenever tool/color/opacity changes so the
-  // closure captures the freshest config. The `bake()` debounce timer is
-  // also scoped per effect-run; on tool change the in-flight timer is
-  // cleared and a fresh one starts on the next pointerup.
   useEffect(() => {
-    const canvasMaybe = canvasRef.current;
-    if (!canvasMaybe) return;
-    const ctx2d = canvasMaybe.getContext("2d");
-    if (!ctx2d) return;
-    // Re-bind into non-null `const`s so the closures below don't have to
-    // re-narrow ref + getContext on every call (TS narrowing is lost across
-    // closure boundaries — function declarations create a fresh closure).
-    const canvas: HTMLCanvasElement = canvasMaybe;
-    const ctx: CanvasRenderingContext2D = ctx2d;
-
-    let drawing = false;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    let pointerId: number | null = null;
+    let inkContext = ctx;
+    let highlightContext: CanvasRenderingContext2D | null = null;
     let bakeTimer: ReturnType<typeof setTimeout> | null = null;
-
     function bake() {
-      const dataUrl = canvas.toDataURL("image/png");
-      if (dataUrl.length > MAX_DATAURL_BYTES) {
-        return;
-      }
-      updateAttributes({ dataUrl });
+      if (!dirtyRef.current || drawingRef.current) return;
+      const dataUrl = canvas!.toDataURL("image/png");
+      if (typeof dataUrl !== "string" || dataUrl.length > MAX_DATAURL_BYTES) return;
+      emittedRef.current = dataUrl;
+      dirtyRef.current = false;
+      updateRef.current({ dataUrl });
     }
-
-    function down(e: PointerEvent) {
-      if (strokeCountRef.current >= MAX_STROKE_COUNT) {
-        return;
-      }
-      drawing = true;
-      configureContext(ctx, tool, color, opacity);
-      beginStrokeAt(ctx, e.offsetX, e.offsetY);
+    function point(event: PointerEvent) {
+      const rect = canvas!.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0
+        ? { x: (event.clientX - rect.left) * canvas!.width / rect.width, y: (event.clientY - rect.top) * canvas!.height / rect.height }
+        : { x: event.offsetX, y: event.offsetY };
     }
-
-    function move(e: PointerEvent) {
-      if (!drawing) return;
-      applyStrokeAt(ctx, e.offsetX, e.offsetY);
-    }
-
-    function up() {
-      if (!drawing) return;
-      drawing = false;
-      strokeCountRef.current += 1;
+    function down(event: PointerEvent) {
+      if (editor && !editor.isEditable) return;
+      if (restoringRef.current) return;
+      if ((event.button !== undefined && event.button !== 0) || pointerId !== null || strokeCountRef.current >= MAX_STROKE_COUNT) return;
       if (bakeTimer) clearTimeout(bakeTimer);
-      // Pitfall 4: bake on pointerup AFTER a 250ms idle settle. Pointermove
-      // never bakes — it only paints to the visible canvas (cheap).
+      pointerId = event.pointerId;
+      drawingRef.current = true;
+      dirtyRef.current = true;
+      event.preventDefault();
+      canvas!.setPointerCapture?.(event.pointerId);
+      const config = configRef.current;
+      configureContext(ctx!, config.tool, config.color, config.opacity);
+      const overlay = highlighterRef.current;
+      const overlayContext = overlay?.getContext("2d");
+      highlightContext = config.tool !== "eraser" && (config.tool === "highlighter" || config.opacity < 100) && overlayContext !== ctx ? overlayContext ?? null : null;
+      inkContext = highlightContext ?? ctx!;
+      if (highlightContext && overlay) {
+        highlightContext.clearRect(0, 0, overlay.width, overlay.height);
+        configureContext(highlightContext, config.tool, config.color, 100);
+        highlightContext.globalCompositeOperation = "source-over";
+        overlay.style.opacity = String(ctx!.globalAlpha);
+        overlay.style.mixBlendMode = config.tool === "highlighter" ? "multiply" : "normal";
+      }
+      const p = point(event);
+      beginStrokeAt(inkContext, p.x, p.y);
+    }
+    function move(event: PointerEvent) {
+      if (!drawingRef.current || pointerId !== event.pointerId) return;
+      const samples = event.getCoalescedEvents?.() ?? [];
+      for (const sample of samples.length ? samples : [event]) {
+        const p = point(sample);
+        applyStrokeAt(inkContext!, p.x, p.y);
+      }
+    }
+    function up(event?: PointerEvent) {
+      if (!drawingRef.current || (event && pointerId !== event.pointerId)) return;
+      if (event?.type === "pointerup") move(event);
+      if (highlightContext && highlighterRef.current) {
+        // One alpha composite per gesture prevents darker joints and retraces
+        // for translucent pen ink as well as the highlighter.
+        ctx!.drawImage(highlighterRef.current, 0, 0);
+        highlightContext.clearRect(0, 0, canvas!.width, canvas!.height);
+        highlightContext = null;
+      }
+      drawingRef.current = false;
+      const id = pointerId;
+      pointerId = null;
+      if (id !== null && canvas!.hasPointerCapture?.(id)) canvas!.releasePointerCapture(id);
+      strokeCountRef.current++;
+      if (bakeTimer) clearTimeout(bakeTimer);
       bakeTimer = setTimeout(bake, 250);
     }
-
+    function blur() { up(); bake(); }
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerup", up);
-    // Pointerleave doubles as pointerup so a stroke ending outside the canvas
-    // still settles. Without this, dragging off the edge leaves `drawing=true`
-    // and the next pointermove inside the canvas extends the stale path.
-    canvas.addEventListener("pointerleave", up);
-
+    canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("lostpointercapture", up);
+    window.addEventListener("blur", blur);
     return () => {
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
-      canvas.removeEventListener("pointerleave", up);
+      canvas.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("lostpointercapture", up);
+      window.removeEventListener("blur", blur);
+      up();
       if (bakeTimer) clearTimeout(bakeTimer);
+      bake();
     };
-  }, [tool, color, opacity, updateAttributes]);
+  }, [editor]);
 
   function handleToolChange(next: DrawTool) {
+    if (tool !== "eraser") { colorsRef.current[tool] = color; opacitiesRef.current[tool] = opacity; }
     setTool(next);
+    if (next !== "eraser") { setColor(colorsRef.current[next]); setOpacity(opacitiesRef.current[next]); }
   }
 
   return (
@@ -205,7 +225,7 @@ export function DrawingCanvasView({
             tool === "pen" ? DRAWING_TOOL_BTN_ACTIVE_CLASS : ""
           }`}
         >
-          ✎
+          <SurveyIcon name="pen" size={16} />
         </button>
         <button
           type="button"
@@ -218,7 +238,7 @@ export function DrawingCanvasView({
             tool === "highlighter" ? DRAWING_TOOL_BTN_ACTIVE_CLASS : ""
           }`}
         >
-          ▬
+          <SurveyIcon name="highlighter" size={16} />
         </button>
         <button
           type="button"
@@ -231,22 +251,15 @@ export function DrawingCanvasView({
             tool === "eraser" ? DRAWING_TOOL_BTN_ACTIVE_CLASS : ""
           }`}
         >
-          ⌫
+          <SurveyIcon name="eraser" size={16} />
         </button>
-        <input
-          type="color"
-          data-tool-input="color"
-          aria-label="Stroke color"
-          title="Stroke color"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          className={DRAWING_COLOR_INPUT_CLASS}
-        />
+        <SurveyColorControl color={color} opacity={opacity / 100} label="Stroke color"
+          onChange={(nextColor, nextOpacity) => { setColor(nextColor); setOpacity(Math.round(nextOpacity * 100)); }} />
         <input
           type="range"
           data-tool-input="opacity"
           aria-label="Stroke opacity"
-          title="Stroke opacity (highlighter)"
+          title="Stroke opacity"
           min={10}
           max={100}
           value={opacity}
@@ -257,13 +270,23 @@ export function DrawingCanvasView({
           {opacity}%
         </span>
       </div>
+      <div style={{ position: "relative", width, maxWidth: "100%" }}>
       <canvas
         ref={canvasRef}
         width={width}
         height={height}
         className={DRAWING_CANVAS_CLASS}
+        style={{ maxWidth: "100%", height: "auto", cursor: tool === "eraser" ? eraserCursor(ERASER_LINE_WIDTH / 2) : "crosshair" }}
         data-testid="drawing-canvas"
       />
+      <canvas
+        ref={highlighterRef}
+        width={width}
+        height={height}
+        aria-hidden="true"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", mixBlendMode: "multiply" }}
+      />
+      </div>
     </NodeViewWrapper>
   );
 }

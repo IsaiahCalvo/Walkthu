@@ -1,5 +1,6 @@
 "use client";
 
+import { SurveyIcon } from "../survey/SurveyIcon";
 import { useEffect, useRef, type Dispatch } from "react";
 import type { Editor } from "@tiptap/react";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
@@ -134,7 +135,7 @@ export function TipTapToolbar({
             onClick={() => imageFileInputRef.current?.click()}
             className={TIPTAP_TOOLBAR_BTN_CLASS}
           >
-            🖼
+            <SurveyIcon name="image" size={16} />
           </button>
           <input
             ref={imageFileInputRef}
@@ -167,7 +168,7 @@ export function TipTapToolbar({
           className={dispatch ? TIPTAP_TOOLBAR_BTN_CLASS : TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
           disabled={!dispatch}
         >
-          ✎
+          <SurveyIcon name="pen" size={16} />
         </button>
       )}
     </div>

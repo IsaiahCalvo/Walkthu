@@ -1,93 +1,93 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { createPanMomentumRunner, createPanVelocityTracker } from "./panMomentum";
 
-/**
- * Plan 02-23 — click-and-drag pan on a virtual-canvas viewport.
- *
- * Drawboard / Adobe / Figma-style: user holds the left mouse button down on
- * the viewport and drags; the consumer's transform `tx / ty` track the
- * cursor delta 1:1. Releases on mouseup. Skips the gesture if the mousedown
- * lands on an interactive child (button / input / anchor / textarea / select
- * / anything marked `data-no-pan`) so React's click handlers still fire.
- *
- * History:
- *   - Plan 02-10 — initial registration; mutated `el.scrollLeft / scrollTop`
- *     on a native scroll container. SSR-safe via useEffect.
- *   - Plan 02-23 (THIS PLAN) — viewer became a virtual canvas (transform on a
- *     zoom layer, no native scroll). Hook now drives a transform setter the
- *     consumer owns. The `enabled` flag stays — Phase 3 will disable pan
- *     during `place-node` tool to free the click for pin placement.
- *
- * Hook signature is intentionally minimal: the consumer hands us the
- * viewport ref (still used for mousedown attach + skip-on-interactive
- * targeting) and the setter that updates the transform's translate. Cursor
- * anchoring during zoom is the consumer's responsibility — this hook ONLY
- * handles pan-drag.
- */
+export type PanDragLifecycle = {
+  start: () => void;
+  release: (vx: number, vy: number) => { vx: number; vy: number };
+};
+
 export function usePanDrag(
   ref: RefObject<HTMLElement | null>,
   enabled: boolean,
   onPan: (dx: number, dy: number) => void,
+  getPosition?: () => { left: number; top: number },
+  lifecycle?: PanDragLifecycle,
 ): void {
   useEffect(() => {
-    if (!enabled) return;
     const el = ref.current;
-    if (!el) return;
-
-    let active = false;
-    let lastX = 0;
-    let lastY = 0;
-    let prevBodyCursor = "";
-
-    function onMouseDown(e: MouseEvent) {
-      // Left-click only.
-      if (e.button !== 0) return;
-      // Don't swallow clicks on interactive children — let React handle them.
-      const target = e.target as Element | null;
-      if (
-        target &&
-        target.closest(
-          "button, input, a, textarea, select, [data-no-pan]",
-        )
-      ) {
-        return;
-      }
-      active = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      prevBodyCursor = document.body.style.cursor;
+    if (!enabled || !el) return;
+    let pointerId: number | null = null;
+    let previousCursor = "";
+    const position = { left: 0, top: 0 };
+    const tracker = createPanVelocityTracker();
+    const momentum = createPanMomentumRunner({
+      getScroll: () => getPosition?.() ?? position,
+      scrollBy: (dx: number, dy: number) => {
+        position.left += dx;
+        position.top += dy;
+        onPan(-dx, -dy);
+      },
+    });
+    function stop() { momentum.cancel(); }
+    function down(event: PointerEvent) {
+      if (event.button !== 0 || pointerId !== null) return;
+      if ((event.target as Element | null)?.closest(
+        "button, input, a, textarea, select, [contenteditable=true], [data-no-pan]",
+      )) return;
+      stop();
+      lifecycle?.start();
+      pointerId = event.pointerId;
+      tracker.start(event.clientX, event.clientY, event.timeStamp);
+      previousCursor = document.body.style.cursor;
       document.body.style.cursor = "grabbing";
-      window.addEventListener("mousemove", onMouseMove);
-      window.addEventListener("mouseup", onMouseUp);
+      el!.setPointerCapture?.(event.pointerId);
+      event.preventDefault();
     }
-
-    function onMouseMove(e: MouseEvent) {
-      if (!active) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      // Drag the canvas under the cursor: a rightward mouse move shifts
-      // content right, so tx grows by dx (1:1 with cursor delta).
-      onPan(dx, dy);
+    function move(event: PointerEvent) {
+      if (pointerId !== event.pointerId) return;
+      const samples = event.getCoalescedEvents?.() ?? [];
+      for (const sample of samples.length ? samples : [event]) {
+        const { dx, dy } = tracker.move(sample.clientX, sample.clientY, sample.timeStamp);
+        position.left -= dx;
+        position.top -= dy;
+        onPan(dx, dy);
+      }
     }
-
-    function onMouseUp() {
-      if (!active) return;
-      active = false;
-      document.body.style.cursor = prevBodyCursor;
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+    function finish(event?: PointerEvent) {
+      if (pointerId === null || (event && event.pointerId !== pointerId)) return;
+      const id = pointerId;
+      pointerId = null;
+      document.body.style.cursor = previousCursor;
+      if (el!.hasPointerCapture?.(id)) el!.releasePointerCapture(id);
+      if (event?.type === "pointerup") {
+        const speed = tracker.release(event.timeStamp);
+        const released = lifecycle?.release(speed.vx, speed.vy) ?? speed;
+        momentum.start(released.vx, released.vy);
+      } else { tracker.reset(); lifecycle?.release(0, 0); }
     }
-
-    el.addEventListener("mousedown", onMouseDown);
+    function blur() { finish(); stop(); }
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    el.addEventListener("wheel", stop, { passive: true });
+    // Toolbar zoom/fit presses live outside the viewport. Stop the coast at
+    // intent time, before its next frame can cancel the new zoom animation.
+    document.addEventListener("pointerdown", stop, true);
+    window.addEventListener("keydown", stop, true);
+    window.addEventListener("blur", blur);
     return () => {
-      el.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
-      // If the hook unmounts mid-drag, restore the body cursor.
-      if (active) document.body.style.cursor = prevBodyCursor;
+      blur();
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      el.removeEventListener("wheel", stop);
+      document.removeEventListener("pointerdown", stop, true);
+      window.removeEventListener("keydown", stop, true);
+      window.removeEventListener("blur", blur);
     };
-  }, [ref, enabled, onPan]);
+  }, [ref, enabled, onPan, getPosition, lifecycle]);
 }

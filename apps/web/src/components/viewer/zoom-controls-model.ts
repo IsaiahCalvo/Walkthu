@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { MIN_SCALE, MAX_SCALE } from "./viewer-transform";
 
 export type ZoomMode = "custom" | "fit-page" | "fit-width" | "fit-height";
 export type FitMode = Exclude<ZoomMode, "custom">;
@@ -9,8 +10,8 @@ export const FIT_OPTIONS: Array<{ id: FitMode; label: string }> = [
   { id: "fit-height", label: "Fit Height" },
 ];
 
-export const MIN_ZOOM_PERCENT = 25;
-export const MAX_ZOOM_PERCENT = 1400;
+export const MIN_ZOOM_PERCENT = MIN_SCALE * 100;
+export const MAX_ZOOM_PERCENT = MAX_SCALE * 100;
 
 export function getFitLabel(zoomMode: ZoomMode) {
   return FIT_OPTIONS.find((option) => option.id === zoomMode)?.label ?? "Fit Page";
