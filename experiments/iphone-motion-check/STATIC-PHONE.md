@@ -6,7 +6,7 @@ Run `npm run phone:prepare-static` from this isolated experiment to export plain
 
 Stable experience URL: `exps://walkthu-phone-lab.vercel.app/manifest.json`. The website is `https://walkthu-phone-lab.vercel.app`. Verify the assigned domain after deployment. The preparation script accepts a different verified HTTPS origin when necessary.
 
-Current hosting status: v0.4.0 READY, deployment `dpl_GiiXMTYBwTcvNkKtp8RcFZhnknbU`; stable alias and byte-identical QR confirmed. Public manifest, new bundle, retained v0.3 bundle and landing page passed exact HTTP/hash checks. See [current publication evidence](../../docs/research/phone-camera-release.md). The owner opened the original recorder; the new optional camera path has not been physically qualified. Initial hosting evidence remains in VALIDATION.md.
+Current hosting status: v0.5.0 READY, deployment `dpl_DVMiWSb4iJGyJwKvqmV5JRwWzxG3`; stable alias and byte-identical QR confirmed. This version moves optional camera geometry into a guarded local WebView realm. Current plus retained0.4/0.3 launch assets, manifest/protocol/no-store headers, landing and QR pass exact HTTP/hash checks. See [publication evidence](../../docs/research/phone-worker-release050/README.md). Physical Go camera/worker operation and tracking accuracy remain unqualified. Initial hosting evidence remains in VALIDATION.md.
 
 Before handing over the QR, remotely check the manifest returns HTTP 200, `expo-protocol-version: 0`, JSON, a UUID, runtime `exposdk:57.0.0`, and a reachable launch asset whose SHA-256 matches the exported file. Verify the landing page and QR are public without a Vercel sign-in. These checks establish hosting correctness, not a successful physical iPhone launch.
 
@@ -20,7 +20,7 @@ key before copying it. This keeps an already-fetched older manifest usable durin
 the update. Do this **after** preparation clears/recreates the generated directory.
 Verify the existing QR PNG remains byte-identical, and upload only the closed
 static file list (no recordings, source workspace, credentials or customer files).
-The optional camera release uses manifest version 0.4.0 with the same runtime,
+The current optional camera release uses manifest version 0.5.0 with the same runtime,
 scope, experience URL and QR; physical camera support remains unqualified.
 Preparation prepends the camera module's MIT and the pinned frontend's required
 notices as JavaScript comments. Record both the raw export hash and the served

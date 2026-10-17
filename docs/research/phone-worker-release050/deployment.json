@@ -1,0 +1,20 @@
+{
+  "project": "walkthu-phone-lab",
+  "projectId": "prj_DCBe23PEJ715PUmqNo5AOFhEcMGk",
+  "deploymentId": "dpl_DVMiWSb4iJGyJwKvqmV5JRwWzxG3",
+  "readyState": "READY",
+  "deploymentUrl": "https://walkthu-phone-eu6isgyr7-isaiahcalvo123-5536s-projects.vercel.app",
+  "stableUrl": "https://walkthu-phone-lab.vercel.app",
+  "version": "0.5.0",
+  "updateId": "889a05e1-4a8f-45b2-940e-98773bfbea7f",
+  "reviewSha256": "249fbb06e027b5a89d5f24de767224b0a048114418aae525467a02efbd2f91c9",
+  "servedBundleSha256": "248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e",
+  "rawBundleSha256": "8e418f6783ab3a05fb75306a3b464d806b6e074e1f0550b584e8f7f750b29f6f",
+  "closedFiles": 7,
+  "totalBytes": 3249748,
+  "plan": "hobby",
+  "rootVerifiedLocalHashesAndNoticePrefix": true,
+  "qrUnchanged": true,
+  "nativeLaunchQualified": false,
+  "trackingAccuracyQualified": false
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "walkthu-public-worker050-http/v1",
+  "deploymentId": "dpl_DVMiWSb4iJGyJwKvqmV5JRwWzxG3",
+  "origin": "https://walkthu-phone-lab.vercel.app",
+  "reviewSha256": "249fbb06e027b5a89d5f24de767224b0a048114418aae525467a02efbd2f91c9",
+  "servedFileCount": 6,
+  "closedDeploymentFiles": 7,
+  "results": [
+    {
+      "file": "bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js",
+      "url": "https://walkthu-phone-lab.vercel.app/bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js",
+      "status": 200,
+      "bytes": 1039694,
+      "expectedBytes": 1039694,
+      "sha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+      "expectedSha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=31536000, immutable",
+        "expo-protocol-version": null,
+        "expo-sfv-version": null
+      },
+      "pass": true
+    },
+    {
+      "file": "bundles/248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e.js",
+      "url": "https://walkthu-phone-lab.vercel.app/bundles/248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e.js",
+      "status": 200,
+      "bytes": 1227254,
+      "expectedBytes": 1227254,
+      "sha256": "248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e",
+      "expectedSha256": "248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e",
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=31536000, immutable",
+        "expo-protocol-version": null,
+        "expo-sfv-version": null
+      },
+      "pass": true
+    },
+    {
+      "file": "bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js",
+      "url": "https://walkthu-phone-lab.vercel.app/bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js",
+      "status": 200,
+      "bytes": 976518,
+      "expectedBytes": 976518,
+      "sha256": "9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f",
+      "expectedSha256": "9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f",
+      "headers": {
+        "content-type": "application/javascript; charset=utf-8",
+        "cache-control": "public, max-age=31536000, immutable",
+        "expo-protocol-version": null,
+        "expo-sfv-version": null
+      },
+      "pass": true
+    },
+    {
+      "file": "index.html",
+      "url": "https://walkthu-phone-lab.vercel.app/",
+      "status": 200,
+      "bytes": 1461,
+      "expectedBytes": 1461,
+      "sha256": "ac9c26d0a9a67a7a82bab526fad61edae56a13dbecd46031b210015442291528",
+      "expectedSha256": "ac9c26d0a9a67a7a82bab526fad61edae56a13dbecd46031b210015442291528",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "expo-protocol-version": null,
+        "expo-sfv-version": null
+      },
+      "pass": true
+    },
+    {
+      "file": "manifest.json",
+      "url": "https://walkthu-phone-lab.vercel.app/manifest.json",
+      "status": 200,
+      "bytes": 675,
+      "expectedBytes": 675,
+      "sha256": "f11f896b19828fb991c71d45f1328b85122fba332aec12eec421008e9cf7a555",
+      "expectedSha256": "f11f896b19828fb991c71d45f1328b85122fba332aec12eec421008e9cf7a555",
+      "headers": {
+        "content-type": "application/expo+json; charset=utf-8",
+        "cache-control": "no-store, max-age=0",
+        "expo-protocol-version": "0",
+        "expo-sfv-version": "0"
+      },
+      "pass": true,
+      "runtime": "exposdk:57.0.0",
+      "updateId": "889a05e1-4a8f-45b2-940e-98773bfbea7f",
+      "scope": "@anonymous/walkthu-motion-check-selfhosted"
+    },
+    {
+      "file": "phone-qr.png",
+      "url": "https://walkthu-phone-lab.vercel.app/phone-qr.png",
+      "status": 200,
+      "bytes": 3373,
+      "expectedBytes": 3373,
+      "sha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+      "expectedSha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+      "headers": {
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "expo-protocol-version": null,
+        "expo-sfv-version": null
+      },
+      "pass": true
+    }
+  ],
+  "elapsedSeconds": 0.6191539110004669,
+  "pass": true,
+  "limits": [
+    "Public hosting bytes/headers only; no Expo Go native launch, camera operation, device speed or tracking accuracy qualification.",
+    "Dedicated Hobby phone lab only; no production Walkthu merge, source/customer document/recording upload or inbox changes."
+  ]
+}
