@@ -1,0 +1,27 @@
+✔ exact mutually unique descriptors produce sorted candidate IDs only (7.465777ms)
+✔ absolute 64 boundary passes; 65 abstains despite passing ratio (5.396678ms)
+✔ ratio equality .75 abstains; strictly lower ratio passes (7.589018ms)
+✔ one-neighbour and empty inputs abstain even for an exact match (13.208086ms)
+✔ duplicate descriptors and zero second distance cannot fail open through 0/0 (1.807471ms)
+✔ a nonzero tied best distance also abstains (0.342722ms)
+✔ mutual check prevents two queries claiming one descriptor (0.296467ms)
+✔ reverse ratio ambiguity rejects an otherwise qualified forward match (0.518278ms)
+✔ duplicate descriptors do not suppress unrelated unambiguous candidates (1.269183ms)
+✔ input permutations have byte-identical output ordering and diagnostics (2.333416ms)
+✔ accepted IDs include 0 and MAX_SAFE_INTEGER without numeric coercion (0.44186ms)
+✔ source mutations cannot modify the frozen scalar-only output or policy (1.741341ms)
+✔ both sides reject duplicate/unsafe/coerced IDs (6.423799ms)
+✔ descriptor bytes require exactly 32 ordinary integer bytes (3.397325ms)
+✔ records/arrays reject extra fields, symbols, holes and custom prototypes (2.570026ms)
+✔ accessor fields are rejected without invoking getters (2.139569ms)
+✔ throwing reflection traps return invalid input without partial candidates (0.348826ms)
+✔ exact 80-record bound executes all matches; 81 refuses (22.065309ms)
+✔ frozen ordinary and null-prototype data records remain accepted (0.613412ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.917675
