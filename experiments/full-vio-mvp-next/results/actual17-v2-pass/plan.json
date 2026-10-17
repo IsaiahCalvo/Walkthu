@@ -1,0 +1,119 @@
+{
+  "schema": "walkthu-full-vio-safe-failure-collector-controls/v1",
+  "JSON_is_execution_authorization": false,
+  "root_source_commit": "8cc49c1a2b0124e82c88579715a3cc049cf095cf",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next",
+    "-p",
+    "test_collector.py",
+    "-v"
+  ],
+  "pins": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derivation.json": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derivation.json",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derivation.json",
+      "bytes": 1449,
+      "sha256": "7621994a9d33be3a3586bb63201aafba03ce4c4026483a0da1e4e2811d61e1f1"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derive.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derive.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derive.py",
+      "bytes": 1757,
+      "sha256": "a4320bcad7fb8d753ebc98ce0009d50dee3df5355292941b6b9e6f46b7dae6ac"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/dual_collector.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/dual_collector.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/dual_collector.py",
+      "bytes": 4670,
+      "sha256": "8536fe53efcd14239d5a7b6d41f7d918139f2332b00fde2208c8cbcb9cb0475c"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/failure_observation.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/failure_observation.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/failure_observation.py",
+      "bytes": 4237,
+      "sha256": "63c1bd6ce0156ecc22a0e2c29f898f3ada1f1de6ef028f78502213032fade6c4"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/freeze.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/freeze.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/freeze.py",
+      "bytes": 1908,
+      "sha256": "216fb8ab228a77a229c56cf5a4224f9a8e53a08eae3443827a3a677d6473055c"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run.py",
+      "bytes": 4036,
+      "sha256": "15313aeb5f39a7e5cf955f45ae1902b070ebebfc02802738add5fec28af3fdeb"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/test_collector.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/test_collector.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/test_collector.py",
+      "bytes": 8130,
+      "sha256": "d000f66e9f93821ed41cba5766c69ba0ce6a071fb643634574161d82a8ab607a"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/CloudSmoke.kt": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/CloudSmoke.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/CloudSmoke.kt",
+      "bytes": 7566,
+      "sha256": "e3febcb3158070df5b8857f3a16bfcaec92e1c67542f3fb62c6eb02035a66e2c"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/native_smoke.py": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/native_smoke.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/native_smoke.py",
+      "bytes": 3425,
+      "sha256": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt",
+      "bytes": 13012,
+      "sha256": "4e4f7c3a13a830169a584626754c8ee5b2f02c650f2b935a0bc0ad4187557c9e"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/dual_collector.py": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/dual_collector.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/dual_collector.py",
+      "bytes": 4328,
+      "sha256": "b6b4482baef7dbbd1fc1ddaa47b3729f45f423188ffa085a2715f02e77d873ed"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/dual-abi1-instrumentation.log": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/dual-abi1-instrumentation.log",
+      "realpath": "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/dual-abi1-instrumentation.log",
+      "bytes": 298,
+      "sha256": "491a954b82d63c96985e3d0f3df2a685767b9ca0628ba1bdef1e862c4665ba52"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/dual-direct_v2-instrumentation.log": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/dual-direct_v2-instrumentation.log",
+      "realpath": "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/dual-direct_v2-instrumentation.log",
+      "bytes": 429,
+      "sha256": "ed600d2e067d50871b36d1d2205654a906b8f24c13f4539bedcde0e8736e35ea"
+    }
+  },
+  "controls": 17,
+  "actual_retained_failures": 2,
+  "limits": {
+    "whole_seconds": 60,
+    "work_seconds": 50,
+    "cpu": [
+      2
+    ],
+    "own_bytes": 536870912,
+    "other_bytes": 3221225472,
+    "unallocated_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360
+  },
+  "scope": "Safe failed-marker collector wrapper only. Original success parsers/command order/phase deadlines unchanged. No Android/SDK/compiler/guest/native/GT/pixels execution; completed returns are not proved JNI entries.",
+  "full_OS_stdlib_DSO_attestation": false
+}

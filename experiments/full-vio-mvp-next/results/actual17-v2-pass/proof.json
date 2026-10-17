@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-full-vio-safe-collector-authored-and-retained-actual/v1",
+  "status": "pass",
+  "plan_sha256": "c3aad335ce61f1a4f10ecefa357cc218d7e28561cf724e91c98ece5ba69e3d79",
+  "source_tool_input_pre_post_held": true,
+  "pin_count": 14,
+  "child_epoch": {
+    "pid": 28014,
+    "start_ticks": 405175,
+    "process_group": 28014
+  },
+  "child_exit": 0,
+  "timed_out": false,
+  "child_group_absent": true,
+  "supervisor_elapsed_seconds": 0.5267060149999452,
+  "summed_own_rss_highwater_upper_bytes": 56410112,
+  "limits": {
+    "whole_seconds": 60,
+    "work_seconds": 50,
+    "cpu": [
+      2
+    ],
+    "own_bytes": 536870912,
+    "other_bytes": 3221225472,
+    "unallocated_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360
+  },
+  "baseline_shared_memory_bytes": 8190685184,
+  "conservative_admission_bytes": 13022523392,
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "94755341da064b2d662ae50eb4d56c9a44a9a51f2d5bc5eb494920cc1d9c098b",
+  "outer_Bash_identity": "unknown-not-recorded",
+  "actual_Android_or_estimator_executed": false,
+  "nativeRuntimeQualified": false,
+  "evidence_limits": [
+    "Whole Bash timing must be separately recorded.",
+    "RSS high-water sum is supervisor plus maximum child, not global peak.",
+    "No full OS/stdlib/DSO attestation.",
+    "Retained failed instrumentation is audited; no APK, guest or hardware rerun."
+  ]
+}

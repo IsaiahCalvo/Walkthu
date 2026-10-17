@@ -1,0 +1,22 @@
+test_absent_lifecycle_fields_remain_unknown (test_collector.Controls.test_absent_lifecycle_fields_remain_unknown) ... ok
+test_actual_retained_abi1_failure_keeps_connect_scope (test_collector.Controls.test_actual_retained_abi1_failure_keeps_connect_scope) ... ok
+test_actual_retained_direct_failure_preserved_without_inventing_entry_or_level1 (test_collector.Controls.test_actual_retained_direct_failure_preserved_without_inventing_entry_or_level1) ... ok
+test_actual_two_failures_keep_both_safe_observations_and_existing_order (test_collector.Controls.test_actual_two_failures_keep_both_safe_observations_and_existing_order) ... ok
+test_bounded_inputs_and_wrong_variant (test_collector.Controls.test_bounded_inputs_and_wrong_variant) ... ok
+test_command_exception_cannot_reuse_prior_instrumentation (test_collector.Controls.test_command_exception_cannot_reuse_prior_instrumentation) ... ok
+test_counters_canonical_finite_and_bounded (test_collector.Controls.test_counters_canonical_finite_and_bounded) ... ok
+test_current_detailed_stage_and_nonzero_transport_remain_only_observations (test_collector.Controls.test_current_detailed_stage_and_nonzero_transport_remain_only_observations) ... ok
+test_duplicate_code_and_pass_code_fail_closed (test_collector.Controls.test_duplicate_code_and_pass_code_fail_closed) ... ok
+test_duplicate_field_is_unknown (test_collector.Controls.test_duplicate_field_is_unknown) ... ok
+test_exact_inverse_preserves_original_success_parsers (test_collector.Controls.test_exact_inverse_preserves_original_success_parsers) ... ok
+test_impossible_counter_and_destroy_relationships_are_unknown (test_collector.Controls.test_impossible_counter_and_destroy_relationships_are_unknown) ... ok
+test_package_and_unknown_options_cannot_launch_commands (test_collector.Controls.test_package_and_unknown_options_cannot_launch_commands) ... ok
+test_success_marker_cannot_be_a_failed_marker_or_level1 (test_collector.Controls.test_success_marker_cannot_be_a_failed_marker_or_level1) ... ok
+test_unknown_class_never_publishes_arbitrary_text (test_collector.Controls.test_unknown_class_never_publishes_arbitrary_text) ... ok
+test_unknown_fields_and_framework_messages_stay_external (test_collector.Controls.test_unknown_fields_and_framework_messages_stay_external) ... ok
+test_unknown_stage_never_publishes_arbitrary_text (test_collector.Controls.test_unknown_stage_never_publishes_arbitrary_text) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.004s
+
+OK
