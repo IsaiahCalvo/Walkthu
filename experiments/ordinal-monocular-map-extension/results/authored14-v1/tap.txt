@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: triangulates analytic depth without giving a point pose authority
+ok 1 - triangulates analytic depth without giving a point pose authority
+  ---
+  duration_ms: 15.752821
+  type: 'test'
+  ...
+# Subtest: rotated known camera preserves the common map frame
+ok 2 - rotated known camera preserves the common map frame
+  ---
+  duration_ms: 1.516417
+  type: 'test'
+  ...
+# Subtest: uniform gauge change preserves pixels and scales geometry only
+ok 3 - uniform gauge change preserves pixels and scales geometry only
+  ---
+  duration_ms: 0.816195
+  type: 'test'
+  ...
+# Subtest: same camera center cannot create depth, including pure rotation
+ok 4 - same camera center cannot create depth, including pure rotation
+  ---
+  duration_ms: 4.096615
+  type: 'test'
+  ...
+# Subtest: far almost-parallel rays abstain rather than inventing finite depth
+ok 5 - far almost-parallel rays abstain rather than inventing finite depth
+  ---
+  duration_ms: 0.984118
+  type: 'test'
+  ...
+# Subtest: behind-camera intersection and inconsistent vertical match are rejected
+ok 6 - behind-camera intersection and inconsistent vertical match are rejected
+  ---
+  duration_ms: 1.192252
+  type: 'test'
+  ...
+# Subtest: every mixed-cohort observation remains in the denominator
+ok 7 - every mixed-cohort observation remains in the denominator
+  ---
+  duration_ms: 2.399541
+  type: 'test'
+  ...
+# Subtest: malformed data fails the entire call
+ok 8 - malformed data fails the entire call
+  ---
+  duration_ms: 7.470933
+  type: 'test'
+  ...
+# Subtest: nonfinite, reflected and nonorthogonal poses fail before geometry
+ok 9 - nonfinite, reflected and nonorthogonal poses fail before geometry
+  ---
+  duration_ms: 1.416895
+  type: 'test'
+  ...
+# Subtest: outputs own their arrays and freeze data without modifying caller values
+ok 10 - outputs own their arrays and freeze data without modifying caller values
+  ---
+  duration_ms: 1.687365
+  type: 'test'
+  ...
+# Subtest: a translated out-of-plane gauge transform preserves two nonidentity cameras
+ok 11 - a translated out-of-plane gauge transform preserves two nonidentity cameras
+  ---
+  duration_ms: 0.563788
+  type: 'test'
+  ...
+# Subtest: empty and exact80 cohorts keep complete denominators
+ok 12 - empty and exact80 cohorts keep complete denominators
+  ---
+  duration_ms: 12.010092
+  type: 'test'
+  ...
+# Subtest: nonfinite bearing arithmetic fails the call without a geometric verdict
+ok 13 - nonfinite bearing arithmetic fails the call without a geometric verdict
+  ---
+  duration_ms: 0.42393
+  type: 'test'
+  ...
+# Subtest: distinct IDs cannot duplicate either view pixel as independent evidence
+ok 14 - distinct IDs cannot duplicate either view pixel as independent evidence
+  ---
+  duration_ms: 0.956226
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 706.161047

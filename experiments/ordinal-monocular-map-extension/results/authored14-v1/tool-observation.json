@@ -1,0 +1,31 @@
+{
+  "status": "passed-authored-geometry-only",
+  "actual_tool_session": 47393,
+  "actual_tool_exit": 0,
+  "actual_Bash_time_p_s": {"real": 3.32, "user": 2.56, "sys": 1.84},
+  "Bash_reported_precision_s": 0.01,
+  "terminal_chunk": "3f23ad",
+  "controls": 14,
+  "skipped": 0,
+  "runtime_cap_s": 30,
+  "test_cap_s": 20,
+  "own_growth_forecast_bytes": 134217728,
+  "other_source_growth_forecast_bytes": 268435456,
+  "source_pre_post_held": true,
+  "remaining_owned_group": [],
+  "evidence_limits": [
+    "Resource and process checks are finite samples, not global process enumeration or a RAM reservation.",
+    "The runner interval excludes source hashing, postchecks and publication; Bash time covers the complete runner invocation.",
+    "No map insertion, third-view verification, images, source authority or phone tracking was executed."
+  ],
+  "earlier_attempt": {
+    "actual_tool_exit": 1,
+    "actual_tool_chunk": "c90ebf",
+    "actual_Bash_time_p_s": {"real": 0.05, "user": 0.04, "sys": 0.01},
+    "failure": "Python one-off observer SyntaxError: else1 instead of else 1",
+    "tests_executed": 0,
+    "data_or_reference_opened": false,
+    "only_prior_shell_action": "Created empty /workspace/scratch/map-extension-check-v1 directory",
+    "correction": "Separate readable check.py runner; new output directory; no geometry or test change to hide a test failure"
+  }
+}

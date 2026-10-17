@@ -1,0 +1,66 @@
+{
+  "status": "passed",
+  "source_pins": {
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-map-extension/check.py": "9dc7cef66a72e5478e93f19bb364332d124183ecc096e6b55b28ddf0230d1dfe",
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-map-extension/candidates.mjs": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-map-extension/candidates.test.mjs": "51b088565e1985fc55bdfff781e65270ed1c2d634c8f0606a6a8aa0363ffeb69",
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo/contract.mjs": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+  },
+  "argv": [
+    "taskset",
+    "-c",
+    "3",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--test",
+    "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-map-extension/candidates.test.mjs"
+  ],
+  "test_returncode": 0,
+  "failure_class": null,
+  "prelaunch_through_wait_cleanup_s": 1.4391880779876374,
+  "counts": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "before": {
+    "conservative": 10728800256,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 538714112,
+    "workspace_free": 963440640
+  },
+  "after": {
+    "conservative": 10729713664,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 538714112,
+    "workspace_free": 963436544
+  },
+  "sample_count": 4,
+  "source_held": true,
+  "observed_child_identities": [
+    {
+      "pid": 487924,
+      "start_ticks": 19491899,
+      "state": "Z"
+    },
+    {
+      "pid": 487930,
+      "start_ticks": 19491963,
+      "state": "R"
+    }
+  ],
+  "remaining_process_group": [],
+  "scope": "authored pure geometry; not map insertion, images or physical tracking"
+}
