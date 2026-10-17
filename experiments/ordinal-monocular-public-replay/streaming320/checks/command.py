@@ -28,7 +28,7 @@ if mode == 'tests':
     env = {key: value for key, value in os.environ.items() if key not in remove}
     env.update(NODE_DISABLE_COMPILE_CACHE='1', NODE_COMPILE_CACHE=env['TMPDIR'] + '/node-cache',
                PYTHONDONTWRITEBYTECODE='1', PYTHONPYCACHEPREFIX=env['TMPDIR'] + '/python-cache')
-    os.execve(NODE, [NODE, '--max-old-space-size=128', '--test', '--test-concurrency=1',
+    os.execve(NODE, [NODE, '--max-old-space-size=64', '--test', '--test-concurrency=1',
                     '--test-reporter=tap', str(H / 'adapter.test.mjs'), str(H / 'binding.test.mjs')], env)
 if mode != 'counts':
     raise ValueError('fixed-source-binding-action')

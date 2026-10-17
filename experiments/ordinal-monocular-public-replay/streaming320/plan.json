@@ -2565,7 +2565,7 @@
     "root_execution_lease": null,
     "root_reviewed_runtime_supervisor": null
   },
-  "processing_sha256": "8f0b51988f0bbcdb88beb66c9f879bedb0735e24511a7b2843b810508183c4bd",
+  "processing_sha256": "c05d25bedcf47b2b165a6111b9d9fa010532d590b64c01f9454b0e1416bd5ade",
   "producer_path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/producer.py",
   "public320_input_counts_are_not_geometric_pose_qualification": true,
   "public_backend_path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-streaming-tracking/tracker.mjs",
@@ -3108,10 +3108,10 @@
       "sha256": "a64d223d4ac0323f31a1b2c3811f7bd213feec0d51e67f99da1bb31e30e64d97"
     },
     {
-      "bytes": 5164,
+      "bytes": 5501,
       "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/reference.py",
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/reference.py",
-      "sha256": "d6b9126943fb35acae7b9e60da84628385acc2d103f0f1e5761bfceae457b30b"
+      "sha256": "1d23c96f667c6d34650934d7c4a2077e8b844ddcfbf09293b7b6ebaae77cbb6d"
     },
     {
       "bytes": 323,
@@ -3159,7 +3159,7 @@
       "bytes": 41933,
       "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/processing.json",
       "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/processing.json",
-      "sha256": "241cb2fffe88777ddb44729056fdc1c25709c91f3ca6cad5b6c7df5f041b2119"
+      "sha256": "8a53cd041f1d718ee59610c7bdbc9fc3df0453e7d412475016437f5eab0033e1"
     }
   ],
   "source_selection": "FIRST121 chronological cam0, no initial-stationary skip",

@@ -4,9 +4,12 @@ import hashlib,json,pathlib
 from evidence import pinned
 H=pathlib.Path(__file__).resolve().parent
 def document(pin):
- p=pathlib.Path(pin['path']);pinned(p,pin)
- if p.stat().st_size>4*1024**2:raise ValueError('bounded-metadata-proof')
- return json.loads(p.read_bytes())
+ p=pathlib.Path(pin['path']);body=p.read_bytes()
+ # Genuine historical Mono manifest has path/bytes/SHA, not a retained realpath.
+ # Current whole-stage realpaths are independently frozen by the supervisor.
+ if len(body)>4*1024**2 or len(body)!=pin['bytes'] or hashlib.sha256(body).hexdigest()!=pin['sha256']:raise ValueError('bounded-exact-metadata-proof')
+ if 'realpath'in pin and str(p.resolve())!=pin['realpath']:raise ValueError('provided-metadata-realpath')
+ return json.loads(body)
 def qualify_reference11(ref_pin):
  # Genuine Mono completed-proof format; no synthetic root schema or diagnostic-derived admission.
  ref=document(ref_pin)
