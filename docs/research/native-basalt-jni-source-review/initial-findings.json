@@ -1,0 +1,163 @@
+{
+  "schema": "walkthu-native-basalt-jni-independent-source-findings-v1",
+  "status": "source-blocker",
+  "created_utc": "2026-10-17T01:51:03Z",
+  "source_commit": "68095f11ec327e330c36a5be1238e8667ee4c674",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-jni/CMakeLists.txt",
+      "bytes": 4007,
+      "sha256": "677453f2152a5f48ff0b104ba468ac2cc0344eb288ec47621c1af82c9a20d866"
+    },
+    {
+      "path": "experiments/native-basalt-jni/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "experiments/native-basalt-jni/README.md",
+      "bytes": 4135,
+      "sha256": "5b8f3c7e796b71e565892c261f1a50f7d46acb316f1bc344cc5e49ad0581d595"
+    },
+    {
+      "path": "experiments/native-basalt-jni/THIRD-PARTY-NOTICES.md",
+      "bytes": 1213,
+      "sha256": "026e482fe15a8ddbd391a012fc2895bb5d4a0014f12059515c34117f0ba24d3e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/cached-inputs.json",
+      "bytes": 7289,
+      "sha256": "10fca7f6b92e1c3427fc8c12d5c9426a7340c79e5c259c294a4cacd95d8e3419"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/contract.cpp",
+      "bytes": 5087,
+      "sha256": "04dd7c0693bb88503ff6d9e286428a640633e62152615702e34193f87f717552"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/model_syntax.cpp",
+      "bytes": 206,
+      "sha256": "57a360c0d291387766be80d128d5625bef3dcd9d494a2171746dd4d3911cba30"
+    },
+    {
+      "path": "experiments/native-basalt-jni/freeze.py",
+      "bytes": 3956,
+      "sha256": "9b4361cd1234342febb3678b120efb46889921482af93bab859cbb6d255c24bf"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/batch.h",
+      "bytes": 1819,
+      "sha256": "3196981f2ff50c37f95cc438030f1c96320feb16e235da9fa07d3bf90fef05e6"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/contract.hpp",
+      "bytes": 2477,
+      "sha256": "5770f7ba230de9cdc4cd711e6f4043eb609d6fde41c482157aae59709b04ebf9"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/model_store.hpp",
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/native_context_adapter.h",
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/sha256.hpp",
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepare.py",
+      "bytes": 3865,
+      "sha256": "5ebdbd7536694fe9789ba6e1009230b03c454b9b940c86cf220200a29f114d16"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/backend.cpp",
+      "bytes": 27659,
+      "sha256": "29bdf9e5dbcd7ac14e8a8f342362b5d0e4265cf4d0398463c9fb036f1dc8ff87"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/derivation.json",
+      "bytes": 7650,
+      "sha256": "2395b3481ac0047532b859d0396b99b9b7c9a0e2c9e9cefc7c4578d538957dbf"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/frontend.cpp",
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/inputs.cmake",
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/residual_integration.h",
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke-plan.json",
+      "bytes": 45816,
+      "sha256": "c59f6da5e9d1aca69a71dbf30fc27e6e5470caaae6f0f474d53a9950495dffb9"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke.py",
+      "bytes": 7662,
+      "sha256": "616a6501266fca0fdd799ddbabd2e30201c3eba463c598988d8237a79c7bb875"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/NativeBatch.java",
+      "bytes": 1135,
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/backend_batch.inc",
+      "bytes": 5596,
+      "sha256": "aa41f72f6363e1f88728f37fc318a9c5b86b9cfb5ee6ef2964e092ba61071ac2"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/frontend_batch.inc",
+      "bytes": 1043,
+      "sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/jni.cpp",
+      "bytes": 5609,
+      "sha256": "03e9d48b0ca3aab5be4103d6f2806155ce48bc5b364f7bb4b83a04c6449e3b6c"
+    }
+  ],
+  "smoke_plan_sha256": "c59f6da5e9d1aca69a71dbf30fc27e6e5470caaae6f0f474d53a9950495dffb9",
+  "blocking_findings": [
+    {
+      "id": "jni-zero-handle-failure-keeps-owner-active",
+      "path": "experiments/native-basalt-jni/src/jni.cpp",
+      "line": 31,
+      "evidence": "error() invokes wb_reject only if(handle). submit/pump/close/creation reject h==0 before reaching C ABI, then catch calls error(...,0), which skips poisoning. A later call with current valid owner1 (or create before any owner exists) can continue despite the failed-contract lifetime promise.",
+      "source_only_reproduction": "Create valid owner1; invoke NativeBatch.pump(0,...). Catch expected IllegalStateException. Invoke next valid operation using owner1: source leaves Contract active, so owner() still passes. No reproduction executed.",
+      "requested_fix": "Poison through wb_reject for codec errors even when handle0, preserving pending JVM exceptions; authored zero-handle rejection coverage."
+    }
+  ],
+  "earlier_draft_findings_resolved_in_this_freeze": [
+    "ModelStore computes declared hashes from its private calibration/config copies, not caller C ABI pointers.",
+    "JNI create failures explicitly poison even before native claim; Contract claim rejects failed/closed state.",
+    "Missing C ABI reply poisons Contract under nativeMutex via replyAvailable.",
+    "JNI reply allocation/copy pending exceptions now throw into rejection, so unknown delivery does not remain active."
+  ],
+  "execution": {
+    "tests": false,
+    "compiler": false,
+    "JNI_Java_or_Android_execution": false,
+    "backend": false,
+    "raw_data": false,
+    "NDK_or_tool_body_rehash": false
+  },
+  "limits": [
+    "Draft/final source inspection only; no native execution or Service mount qualification.",
+    "Prospective smoke controls/object compiles remain unexecuted in this review.",
+    "Private secondary process enforcement, actual capture adapter calibration/provenance, actual runtime artifact and physical position quality remain unknown."
+  ]
+}
