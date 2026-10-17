@@ -1,0 +1,32 @@
+{
+  "protocol": "walkthu-runtime-strip-tool-observation/v1",
+  "source_commit_at_execution": "2a9ff8e8",
+  "plan_sha256": "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a",
+  "tool_session_id": 95247,
+  "actual_tool_exit_code": 0,
+  "receipt_sha256": "24a3c555d2f071bc97ecc4e55fd79241ce59355098e762456cb295e3e7af706a",
+  "terminal_sha256": "4e2e63b417d185ba6c110fe9b2b366c5097207efec2c49ee08b37026752af747",
+  "stdout_terminal_status": "passed",
+  "after_terminal_publication": {
+    "sample": {
+      "at_s": 4.071975633996772,
+      "conservative_bytes": 10864582656,
+      "memory_current_bytes": 13950861312,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 507432960,
+      "owned_rss_sum_bytes": 43724800
+    },
+    "owned": [],
+    "post_elapsed_s": 0.9309923810069449,
+    "whole_elapsed_s": 4.248453439999139
+  },
+  "whole_wall_through_actual_tool_exit_s": null,
+  "timing_scope": "Actual matching stdout terminal+tool exit0; checked postterminal time is not independently measured wholewall through exit.",
+  "post_tool_supervisor_child_PID_absence": {
+    "413733": true,
+    "413744": true
+  },
+  "binary_bodies_copied_to_Git": false
+}

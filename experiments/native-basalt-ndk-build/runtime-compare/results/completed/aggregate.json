@@ -1,0 +1,40 @@
+{
+  "status": "passed-single-historical-transform-byte-identity-comparison",
+  "exact_bytes_equal": true,
+  "APK_and_NDK_stripped_bytes": 1252080,
+  "APK_and_NDK_stripped_sha256": "0a2c7afa35b183fdd5a3cb20e2080ad54cbea06c2a4f0bc8f122cb7d1e9e0b9f",
+  "source_NDK_bytes": 1617608,
+  "source_NDK_sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+  "common_build_ID": [
+    "734ab2eaa203afbb89147d313e46146617bd1a2c"
+  ],
+  "dynamic_symbol_rows_each": 2487,
+  "dynamic_symbol_rows_only_either_side": 0,
+  "source_and_both_stripped_dynamic_symbols_equal": true,
+  "original_archive_and_runtime_held": true,
+  "source_and_tool_pins_held": true,
+  "actual_tool_exit_code": 0,
+  "final_owned": [],
+  "affinity": [
+    1
+  ],
+  "checked_after_terminal_wall_s": 4.248453439999139,
+  "comparison_child_stage_s": 1.3078182679892052,
+  "sampled_peak_owned_RSS_bytes": 57090048,
+  "maximum_oom": 0,
+  "maximum_oom_kill": 0,
+  "output_bytes": 4936473,
+  "admission": {
+    "analysis_forecast_bytes": 268435456,
+    "concurrent_forecast_bytes": 1342177280,
+    "conservative_plus_forecast_bytes": 12445892608,
+    "forecast_is_not_quota": true
+  },
+  "CPU1_released": true,
+  "limits": [
+    "Only one prospectively logged --strip-unneeded transform; no alternate flags fitted.",
+    "Confirms stored oldAPK runtime is exact stripped form of cachedNDKinput.",
+    "No new.so build, ELFload, newAPKpackaging selection, Android/Service/thread-isolation/physical qualification.",
+    "Historical raw-size mismatch metadata is retained; this later bytecomparison explains it without relabeling the earlier metadata-only scope."
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "protocol": "walkthu-native-runtime-strip-comparison-plan/v1",
+  "status": "frozen-source-only-awaiting-root-small-resource-lease",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "consumer_root": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare",
+  "cpu": 1,
+  "apk": {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk",
+    "bytes": 58695471,
+    "sha256": "41ee745902d2d35be042714bc0618a05da66c232d5563ab2de680912186a5178"
+  },
+  "NDK_runtime": {
+    "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+    "bytes": 1617608,
+    "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383"
+  },
+  "member": {
+    "name": "lib/x86_64/libc++_shared.so",
+    "bytes": 1252080,
+    "CRC32": 789073520,
+    "max_read_bytes": 2097152
+  },
+  "strip": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip",
+  "readelf": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf",
+  "historical_strip_flags": [
+    "--strip-unneeded",
+    "-o",
+    "fresh-output",
+    "fresh-owned-source-copy"
+  ],
+  "flag_source": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/source-evidence.json",
+    "bytes": 2871,
+    "sha256": "93c949a05fec841a992d37ad9dc401de5ebd0dfac379e2f02f01f64b80165843",
+    "realpath": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/source-evidence.json"
+  },
+  "phase_caps_s": {
+    "runtime-comparison": 22
+  },
+  "whole_cap_s": 40,
+  "work_cap_s": 25,
+  "cleanup_cap_s": 5,
+  "post_cap_s": 10,
+  "outer_timeout_s": 40,
+  "outer_kill_after_s": 5,
+  "hard_external_whole_cap_s": 45,
+  "outer_AS_bytes": 134217728,
+  "analysis_additional_forecast_bytes": 268435456,
+  "concurrent_forecast_bytes": 1342177280,
+  "forecast_note": "Own256MiB engineering summedRSS estimate plus root1.25GiB other-future-growth estimate. Fresh sharedconservative<15GiB/OOM0/disk guards mandatory; forecasts notquota.",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/run-controls.py",
+      "bytes": 11378,
+      "sha256": "b6e12845a1ae7479f01e1ddaadf079e09fef9e90fe9b56bee60f8c5d3d344c69",
+      "realpath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/run-controls.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/run.py",
+      "bytes": 12083,
+      "sha256": "b2606b27acd7e15111dbc158d9869f2ccb82516b7ea881988e1262fb5bac9e20",
+      "realpath": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/run.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/compare.py",
+      "bytes": 4285,
+      "sha256": "7b05d428a54fdd2b15fcd434ce88fdc79e9bcafe23b276f2dfb20b6a3a6be514",
+      "realpath": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/compare.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/source-evidence.json",
+      "bytes": 2871,
+      "sha256": "93c949a05fec841a992d37ad9dc401de5ebd0dfac379e2f02f01f64b80165843",
+      "realpath": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/source-evidence.json"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/supervisor-source-port.json",
+      "bytes": 12117,
+      "sha256": "9446e0bb7e15bbda8a20274fe438814363011bdedf57af6a3f76ddeabaa59b9b",
+      "realpath": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/supervisor-source-port.json"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip",
+      "bytes": 5842656,
+      "sha256": "3616ad8fd65e33fb878ce718edaaee78f013dac969839cf66330162c77e959e5",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf",
+      "bytes": 7130416,
+      "sha256": "9034e65c92eb97bf174524f19d826f4251a803c256cb4c097c8fd24542318483",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readobj"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk",
+      "bytes": 58695471,
+      "sha256": "41ee745902d2d35be042714bc0618a05da66c232d5563ab2de680912186a5178",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+      "bytes": 1617608,
+      "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+      "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so"
+    }
+  ],
+  "tool_stat": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "st_dev": 27,
+      "st_ino": 9223372036854862023,
+      "st_size": 30894944,
+      "st_mtime_ns": 1791399883000000000
+    }
+  },
+  "commands": [
+    {
+      "name": "runtime-comparison",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/compare.py",
+        "{plan}",
+        "{output}/comparison"
+      ],
+      "cap_s": 22,
+      "AS_bytes": 268435456
+    }
+  ],
+  "guard": {
+    "shared_limit_bytes": 16106127360,
+    "owned_summed_RSS_bytes": 268435456,
+    "poll_s": 0.5,
+    "OOM0": true,
+    "tmp_reserve_bytes": 536870912,
+    "overlay_reserve_bytes": 134217728,
+    "workspace_output_cap_bytes": 8388608,
+    "subreaper_all_state_owned_cleanup": true
+  },
+  "outputs": "Only fresh workspace-owned APKmember/NDKcopy/strippedcopy+boundedreadelftext/metadata; originalAPKruntimetools read-only, no/tmpfallback. Binaryoutputs externalonly.",
+  "completion": "Actualstrip/readelfexit0,wholearchive+NDKsourcehashbeforeafter,comparisonreceipt+mandatoryterminalhash+actualouterexit0+owned0; equalityseparatefromcompletedcomparison. NoService/Android/ABIexecutionclaim.",
+  "no_fitting": "Exactlyonehistoricalflagsequence; nofallbackalternatives or source selection basedonequality."
+}

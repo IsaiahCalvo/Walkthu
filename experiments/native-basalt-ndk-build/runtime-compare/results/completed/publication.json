@@ -1,0 +1,37 @@
+{
+  "protocol": "walkthu-native-runtime-strip-actual-publication/v1",
+  "status": "passed-single-historical-transform-byte-identity-comparison",
+  "source_commit": "2a9ff8e8",
+  "plan_sha256": "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a",
+  "uuid": "bf4383b5352c4a69add779aa44f61ae3",
+  "external_output": "/workspace/scratch/native-basalt-runtime-compare-external/bf4383b5352c4a69add779aa44f61ae3",
+  "safe_files": {
+    "aggregate.json": {
+      "bytes": 1641,
+      "sha256": "ce5747ae654860906dba0041aa83a7e061ce14dc21d06447ae8a602f2020f7b8"
+    },
+    "comparison.json": {
+      "bytes": 2212,
+      "sha256": "c5a869918204f8c7b0430ae1347c93b6b8b4779775fab56a560a7b00976662b6"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 1216,
+      "sha256": "6408d9c23289c039efea9d3dc499e8d1befe5e82f26af45112ab711aa022ae16"
+    },
+    "receipt.json": {
+      "bytes": 4771,
+      "sha256": "24a3c555d2f071bc97ecc4e55fd79241ce59355098e762456cb295e3e7af706a"
+    },
+    "executed-plan.json": {
+      "bytes": 7834,
+      "sha256": "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a"
+    },
+    "terminal.json": {
+      "bytes": 833,
+      "sha256": "4e2e63b417d185ba6c110fe9b2b366c5097207efec2c49ee08b37026752af747"
+    }
+  },
+  "original_data_mutated": false,
+  "binaries_readelf_symbol_bodies_in_Git": false,
+  "runtime_identity_scope": "Stored APK bytes under exact historical transform; mapped/runtime/Service identities remain unqualified."
+}

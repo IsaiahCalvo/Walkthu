@@ -1,0 +1,24 @@
+{
+  "protocol": "walkthu-native-runtime-strip-terminal/v1",
+  "status": "passed",
+  "receipt_path": "/workspace/scratch/native-basalt-runtime-compare-external/bf4383b5352c4a69add779aa44f61ae3/receipt.json",
+  "receipt_sha256": "24a3c555d2f071bc97ecc4e55fd79241ce59355098e762456cb295e3e7af706a",
+  "after_receipt_publication": {
+    "sample": {
+      "at_s": 3.915691908012377,
+      "conservative_bytes": 10864574464,
+      "memory_current_bytes": 13950861312,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 507437056,
+      "owned_rss_sum_bytes": 43724800
+    },
+    "owned": [],
+    "post_elapsed_s": 0.7535431529977359,
+    "whole_elapsed_s": 4.071004585013725
+  },
+  "terminal_file_required": true,
+  "exit0_required": true,
+  "stdout_matching_terminal_hash_required": true
+}

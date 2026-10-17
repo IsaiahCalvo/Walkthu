@@ -1,0 +1,59 @@
+{
+  "protocol": "walkthu-cached-runtime-strip-comparison/v1",
+  "status": "compared-byte-identical",
+  "single_prospectively_selected_flags": [
+    "--strip-unneeded",
+    "-o",
+    "fresh-output",
+    "fresh-input-copy"
+  ],
+  "original_archive_unchanged": true,
+  "original_NDK_runtime_unchanged": true,
+  "ELF_loaded": false,
+  "Android_executed": false,
+  "files": {
+    "APK-libc++_shared.so": {
+      "bytes": 1252080,
+      "sha256": "0a2c7afa35b183fdd5a3cb20e2080ad54cbea06c2a4f0bc8f122cb7d1e9e0b9f"
+    },
+    "NDK-libc++_shared.so": {
+      "bytes": 1617608,
+      "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383"
+    },
+    "NDK-stripped-libc++_shared.so": {
+      "bytes": 1252080,
+      "sha256": "0a2c7afa35b183fdd5a3cb20e2080ad54cbea06c2a4f0bc8f122cb7d1e9e0b9f"
+    }
+  },
+  "source_runtime": {
+    "build_ids": [
+      "734ab2eaa203afbb89147d313e46146617bd1a2c"
+    ],
+    "dynamic_symbol_rows": 2487,
+    "dynamic_symbols_sha256": "3cb5802aaa163f7d3a19f5750d9f14c0a5144efcf08119f3e3b4a97d293ea0e3",
+    "readelf_stdout_sha256": "5914d232e7036f69789dadc4a8aa7c14fd8faa47202310afc2852df63623d2f9"
+  },
+  "APK_runtime": {
+    "build_ids": [
+      "734ab2eaa203afbb89147d313e46146617bd1a2c"
+    ],
+    "dynamic_symbol_rows": 2487,
+    "dynamic_symbols_sha256": "3cb5802aaa163f7d3a19f5750d9f14c0a5144efcf08119f3e3b4a97d293ea0e3",
+    "readelf_stdout_sha256": "5914d232e7036f69789dadc4a8aa7c14fd8faa47202310afc2852df63623d2f9"
+  },
+  "stripped_runtime": {
+    "build_ids": [
+      "734ab2eaa203afbb89147d313e46146617bd1a2c"
+    ],
+    "dynamic_symbol_rows": 2487,
+    "dynamic_symbols_sha256": "3cb5802aaa163f7d3a19f5750d9f14c0a5144efcf08119f3e3b4a97d293ea0e3",
+    "readelf_stdout_sha256": "5914d232e7036f69789dadc4a8aa7c14fd8faa47202310afc2852df63623d2f9"
+  },
+  "exact_bytes_equal": true,
+  "build_IDs_equal": true,
+  "dynamic_symbols_equal": true,
+  "dynamic_symbols_only_in_APK": 0,
+  "dynamic_symbols_only_in_stripped": 0,
+  "unstripped_to_stripped_dynamic_symbols_equal": true,
+  "scope": "Stored APK runtime vs one exact historical transform of cached NDK bytes; no future packaging selection, mapped-page identity, Service/ABI/hardware execution qualification."
+}

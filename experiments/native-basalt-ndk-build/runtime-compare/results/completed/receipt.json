@@ -1,0 +1,144 @@
+{
+  "schema": "walkthu-native-runtime-strip-execution/v1",
+  "status": "completed",
+  "plan_sha256": "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a",
+  "uuid": "bf4383b5352c4a69add779aa44f61ae3",
+  "stages": [
+    {
+      "name": "runtime-comparison",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-compare/compare.py",
+        "fdedb53a3cf727a8c91efbb2c3c55a181f7ac4a4c74409dea8c497756c48313a",
+        "/workspace/scratch/native-basalt-runtime-compare-external/bf4383b5352c4a69add779aa44f61ae3/comparison"
+      ],
+      "cap_s": 22,
+      "status": "passed",
+      "pid": 413744,
+      "exit_code": 0,
+      "wall_s": 1.3078182679892052,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 1.022063557000365,
+      "conservative_bytes": 10835279872,
+      "memory_current_bytes": 13921837056,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 512385024
+    },
+    {
+      "at_s": 1.0230586449906696,
+      "conservative_bytes": 10835279872,
+      "memory_current_bytes": 13921837056,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 512385024,
+      "owned_rss_sum_bytes": 19607552
+    },
+    {
+      "at_s": 1.5724931500153616,
+      "conservative_bytes": 10860224512,
+      "memory_current_bytes": 13946785792,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 512385024,
+      "owned_rss_sum_bytes": 43388928
+    },
+    {
+      "at_s": 1.6901743249909487,
+      "conservative_bytes": 10859532288,
+      "memory_current_bytes": 13945946112,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 512385024,
+      "owned_rss_sum_bytes": 57090048
+    },
+    {
+      "at_s": 2.3988267249951605,
+      "conservative_bytes": 10879025152,
+      "memory_current_bytes": 13965250560,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 507441152,
+      "owned_rss_sum_bytes": 43302912
+    },
+    {
+      "at_s": 3.6416961530048866,
+      "conservative_bytes": 10864750592,
+      "memory_current_bytes": 13950898176,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 507441152,
+      "owned_rss_sum_bytes": 43724800
+    },
+    {
+      "at_s": 3.753436667000642,
+      "conservative_bytes": 10864635904,
+      "memory_current_bytes": 13950631936,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 604372992,
+      "overlay_free_bytes": 507441152,
+      "owned_rss_sum_bytes": 43724800
+    }
+  ],
+  "phase_caps_s": {
+    "runtime-comparison": 22
+  },
+  "whole_cap_s": 40,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "sealed_rows_read": false,
+  "controls_only": false,
+  "binary_transform_only": true,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    1
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 268435456,
+    "concurrent_forecast_bytes": 1342177280,
+    "conservative_plus_forecast_bytes": 12445892608,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 4936473,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "comparison": {
+    "path": "/workspace/scratch/native-basalt-runtime-compare-external/bf4383b5352c4a69add779aa44f61ae3/comparison/comparison.json",
+    "sha256": "c5a869918204f8c7b0430ae1347c93b6b8b4779775fab56a560a7b00976662b6",
+    "status": "compared-byte-identical",
+    "bytes_equal": true
+  },
+  "binary_comparison_only": true,
+  "work_elapsed_s": 2.992262339015724,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.3251266459992621,
+  "outputs": {
+    "runtime-comparison.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "post_elapsed_s": 0.5952667990059126,
+  "whole_elapsed_s": 3.912728766008513,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}
