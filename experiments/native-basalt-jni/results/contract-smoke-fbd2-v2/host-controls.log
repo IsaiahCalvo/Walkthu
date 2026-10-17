@@ -1,0 +1,35 @@
+ok 1 - SHA256 empty
+ok 2 - SHA256 abc
+ok 3 - SHA256 multiblock
+ok 4 - foreign-thread response cannot invalidate borrowed bytes
+ok 5 - exact declared scope
+ok 6 - foreign clock
+ok 7 - foreign clock epoch
+ok 8 - foreign frame epoch
+ok 9 - exact int64 above Double domain
+ok 10 - maximum int64 retained
+ok 11 - foreign handle
+ok 12 - second create requires process
+ok 13 - null nonempty IMU
+ok 14 - empty IMU pump allowed
+ok 15 - oversize batch
+ok 16 - rollback IMU
+ok 17 - duplicate IMU
+ok 18 - nonfinite acceleration
+ok 19 - nonfinite gyro
+ok 20 - declared model mismatch
+ok 21 - truncated gray
+ok 22 - stride under width
+ok 23 - padded stride exact extent
+ok 24 - negative frame time
+ok 25 - ordinal must be current
+ok 26 - unknown source-valid enum
+ok 27 - embedded capture control
+ok 28 - foreign worker thread
+ok 29 - forked process cannot borrow owner
+ok 30 - committed source timestamps cannot be replayed
+ok 31 - poison cannot recover
+ok 32 - precreate codec failure seals process
+ok 33 - missing reply poisons fresh and active C boundary owners
+ok 34 - zero-handle codec failure always reaches poisoning handler
+authored_contract_checks=34 estimator_executed=false native_qualified=false

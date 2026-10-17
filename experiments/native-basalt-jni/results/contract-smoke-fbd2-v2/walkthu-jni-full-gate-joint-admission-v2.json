@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-jni-full-gate-joint-admission/v1",
+  "source_commit": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "full_gate_plan_sha256": "4e85202042243d6fa00934f8b3832285ce0132b6445addb8cb2ec6c7898bf5f8",
+  "jni_smoke_plan_sha256": "ac94c77c2dc45010ba12dc049146e77d48aac4437f1554380da00e15b11904b7",
+  "first_full_gate_conservative": 10788806656,
+  "fresh_conservative": 11261222912,
+  "combined_forecast": 14815338496,
+  "limit": 16106127360,
+  "jni_additional_forecast": 536870912,
+  "additional_safety": 268435456,
+  "full_gate_CPU": [
+    1,
+    4
+  ],
+  "jni_CPU": [
+    0
+  ],
+  "cpu_quota": "800000 200000",
+  "oom_events": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "free_bytes": {
+    "/tmp": 620392448,
+    "/workspace": 386404352
+  },
+  "monotonic_s": 172977.144530013,
+  "authorization": "Root exact second smoke only:34 authored controls and7 serial compile-only jobs; first smoke passed and released. No other numerical/Gradle/guest work. Full gate remains source-frozen."
+}

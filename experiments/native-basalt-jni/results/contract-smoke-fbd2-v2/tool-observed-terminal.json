@@ -1,0 +1,22 @@
+{
+  "provenance": "Agent serialization of actual tool-observed terminal fields and exit; not byte-exact stdout or a runner-created terminal artifact",
+  "tool_session": 38321,
+  "actual_tool_exit": 0,
+  "source_at_launch": "fbd2f24b",
+  "plan_sha256": "ac94c77c2dc45010ba12dc049146e77d48aac4437f1554380da00e15b11904b7",
+  "status": "passed-authored-contracts-and-NDK-objects-not-tracking",
+  "receipt_sha256": "7bf543c73f68475178c9ba8051e28775cd38ebed9949903a5e35f4a6a7a69b24",
+  "post_publication_s_lower_bound": 20.59701572000631,
+  "after_receipt_resource_sample": {
+    "at_s": 20.596909840009175,
+    "conservative_bytes": 11454300160,
+    "current_bytes": 14563950592,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "within_cap": true,
+  "tracking": false,
+  "exact_process_exit_tail_measured": false,
+  "independent_outer_timeout_s": 185,
+  "outer_kill_after_s": 5
+}

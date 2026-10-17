@@ -1,0 +1,220 @@
+{
+  "schema": "walkthu-native-jni-reply-lifetime-source-review-v1",
+  "status": "source-ack-only",
+  "created_utc": "2026-10-17T02:00:07Z",
+  "source_commit": "fbd2f24b69eaa2915d7158c1913b2256904d38be",
+  "race_delta_commit": "92cc38ec",
+  "historical_source_ack": "d089ce2d / d1c4ce0b",
+  "historical_actual_33_control_scope": "Owner reports d1 smoke exit0; not rerun/independently validated here and does not qualify changed TLS/export source.",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-jni/CMakeLists.txt",
+      "bytes": 4199,
+      "sha256": "8990bdc527bf167ca4814572f81e9749259f736d8c572b1f88546d687457a743"
+    },
+    {
+      "path": "experiments/native-basalt-jni/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "experiments/native-basalt-jni/README.md",
+      "bytes": 5377,
+      "sha256": "8efb8173cc57a869ac96ed01594b8d6f8a9b89859cf2a202becb421bcfc29254"
+    },
+    {
+      "path": "experiments/native-basalt-jni/THIRD-PARTY-NOTICES.md",
+      "bytes": 1213,
+      "sha256": "026e482fe15a8ddbd391a012fc2895bb5d4a0014f12059515c34117f0ba24d3e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/cached-inputs.json",
+      "bytes": 7289,
+      "sha256": "10fca7f6b92e1c3427fc8c12d5c9426a7340c79e5c259c294a4cacd95d8e3419"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/contract.cpp",
+      "bytes": 6240,
+      "sha256": "8353a8180ec29e112079fa399cf2f936dc92761f8d2a80abf9565e8bd011fab3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/model_syntax.cpp",
+      "bytes": 526,
+      "sha256": "fd4da2895b4f78249c066c04111163f27acb1231cd760b13e457c1dc10839b57"
+    },
+    {
+      "path": "experiments/native-basalt-jni/freeze.py",
+      "bytes": 4008,
+      "sha256": "a43b81179e9cbe918e3bf93745148339732cd530a3512f8169f890d662137a83"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/batch.h",
+      "bytes": 1903,
+      "sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/contract.hpp",
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/exports.map",
+      "bytes": 397,
+      "sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/model_store.hpp",
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/native_context_adapter.h",
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/reply_buffer.hpp",
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/sha256.hpp",
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepare.py",
+      "bytes": 3865,
+      "sha256": "5ebdbd7536694fe9789ba6e1009230b03c454b9b940c86cf220200a29f114d16"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/backend.cpp",
+      "bytes": 27683,
+      "sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/derivation.json",
+      "bytes": 7650,
+      "sha256": "3595c26eebba153e9c1e9eb487d3b93ac7408f74d9625c4ec1385a78e0bc5499"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/frontend.cpp",
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/inputs.cmake",
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/residual_integration.h",
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke-plan.json",
+      "bytes": 46502,
+      "sha256": "ac94c77c2dc45010ba12dc049146e77d48aac4437f1554380da00e15b11904b7"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke.py",
+      "bytes": 8098,
+      "sha256": "6f1e2f5476f187909afa8676ae799fbbdcae90919c39098b356140852ce8b1fe"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/NativeBatch.java",
+      "bytes": 1135,
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/backend_batch.inc",
+      "bytes": 5620,
+      "sha256": "d9b5d49de3f09990b16d550dfca5a2d84de7620a45a58be3766b1dd30983d9c3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/frontend_batch.inc",
+      "bytes": 1043,
+      "sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/jni.cpp",
+      "bytes": 5540,
+      "sha256": "2e60c78b3c7a1bca4505c4fdaa98176b85857584bd5b8419117692b4d9a3cd99"
+    }
+  ],
+  "new_plan_sha256": "ac94c77c2dc45010ba12dc049146e77d48aac4437f1554380da00e15b11904b7",
+  "prospective_commands": 7,
+  "prospective_authored_controls": 34,
+  "reversible_glue": [
+    {
+      "target": "backend.cpp",
+      "original_source_sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c",
+      "exact_reverse": true
+    },
+    {
+      "target": "frontend.cpp",
+      "original_source_sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13",
+      "exact_reverse": true
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "global-response-overwritten-after-mutex-unlock",
+      "original_counterexample": "A valid wb_* call returns a pointer into process-global nativeReply. After nativeMutex unlocks, another C ABI thread fails its owner check and overwrites/reallocates the same string while JNI copies the first bytes. JNI codecMutex does not serialize direct foreign C ABI callers. Root supplied this stronger counterexample beyond prior supported same-worker C ABI review scope.",
+      "resolution": "All boundedNative replies now publish through actual wb::publishReply, which owns a static thread_local std::string. Local response is copied under nativeMutex, then moved into caller-thread storage; another thread publishes/frees only its own TLS. Same-thread next response or thread exit remains the explicit invalidation boundary.",
+      "authored_control": "Original8192-byte borrowed reply retained across another thread publishing16384-byte failure+join, then checked before same-thread replacement; actual common helper used. Unrun by reviewer.",
+      "references": [
+        "include/reply_buffer.hpp:10",
+        "src/backend_batch.inc:27",
+        "controls/contract.cpp:17",
+        "README.md:57"
+      ]
+    },
+    {
+      "id": "legacy-exports-bypass-native-contract",
+      "original_counterexample": "Default-visibility full SHARED link would also export retained legacy walkthu_call/alloc and frontend ABI symbols, bypassing current Contract/nativeMutex intended ingress.",
+      "resolution": "Full CMake target now requires an exact version-script allowlist: six wb_* and five Java JNI symbols, local:* for everything else, with LINK_DEPENDS on the map. Source establishes intended export restriction; actual full-linked dynsym remains unmeasured.",
+      "allowed_exports": [
+        "wb_create",
+        "wb_submit",
+        "wb_pump",
+        "wb_close",
+        "wb_creation",
+        "wb_reject",
+        "Java_org_walkthu_nativebasalt_NativeBatch_create",
+        "Java_org_walkthu_nativebasalt_NativeBatch_submit",
+        "Java_org_walkthu_nativebasalt_NativeBatch_pump",
+        "Java_org_walkthu_nativebasalt_NativeBatch_close",
+        "Java_org_walkthu_nativebasalt_NativeBatch_creation"
+      ],
+      "references": [
+        "CMakeLists.txt:71",
+        "include/exports.map:1"
+      ]
+    },
+    {
+      "id": "NDK-compile-only-TLS-not-instantiated",
+      "resolution": "Model/context compile-only unit now makes a real call to publishReply for both prospective NDK targets; this is code emission, not estimator linkage or execution.",
+      "references": [
+        "controls/model_syntax.cpp:8"
+      ]
+    }
+  ],
+  "unchanged_invariant_summary": "No solver/frontend math, original consumed callback, model snapshot/source scope guard, exact jlong/direct-buffer ingress, poison lifetime, null/zero-handle handling or physical unknown fields are changed by the correction. Prepared glue reverses to same canonical source metadata hashes.",
+  "blockers": [],
+  "execution": {
+    "tests": false,
+    "compiler": false,
+    "NDK_or_tool_body_rehash": false,
+    "backend_or_Android": false,
+    "raw_data": false,
+    "service_mount": false
+  },
+  "limits": [
+    "Independent SOURCE ACK only, exact fbd2 snapshot/new plan. No implicit runtime equivalence with d1 actual result.",
+    "34 controls/seven compile jobs remain future/owner execution scope, not claimed executed by reviewer.",
+    "Actual full shared-library link/dynsym export closure, Android loader/TLS behavior, Service death isolation and native capture qualification remain future requirements.",
+    "Borrowed reply bytes must be copied on their owning thread before its next ABI response or exit; cross-thread ownership transfer is not qualified."
+  ]
+}

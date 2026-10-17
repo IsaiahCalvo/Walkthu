@@ -1,0 +1,63 @@
+{
+  "schema": "walkthu-native-jni-contract-publication/v2",
+  "source_at_launch": "fbd2f24b",
+  "artifacts": {
+    "README.md": {
+      "bytes": 659,
+      "sha256": "a2eeeb36bb79c73b1a187edcaa5720f15ee238a7e1dc75d847d25f1aca5e53bd"
+    },
+    "arm64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "arm64-model.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host-control-compile.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host-controls.log": {
+      "bytes": 1195,
+      "sha256": "8c5a98aa7ce39802d809bd0bced286904aca2cf9a9f37aea8a349944d3c169ec"
+    },
+    "java-declarations.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "org_walkthu_nativebasalt_NativeBatch.h": {
+      "bytes": 1731,
+      "sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74"
+    },
+    "receipt.json": {
+      "bytes": 18907,
+      "sha256": "7bf543c73f68475178c9ba8051e28775cd38ebed9949903a5e35f4a6a7a69b24"
+    },
+    "reply-lifetime-delta.json": {
+      "bytes": 9741,
+      "sha256": "d4d8b6ca39e793c61521d6c315de805f7b87f22ed0ab1b7bd085d47792664ca7"
+    },
+    "smoke-plan.json": {
+      "bytes": 46502,
+      "sha256": "ac94c77c2dc45010ba12dc049146e77d48aac4437f1554380da00e15b11904b7"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 866,
+      "sha256": "cec4dd85979cbe90e1232b9681fe2414b8e9778b73bb3746d584ab2a8f30e463"
+    },
+    "walkthu-jni-full-gate-joint-admission-v2.json": {
+      "bytes": 1083,
+      "sha256": "bc139fd26d0ac68aad34a070c404f09d003990c2ed4eb4a3d2f040f5bf3f5021"
+    },
+    "x86_64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86_64-model.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "manifest_excludes_itself": true
+}
