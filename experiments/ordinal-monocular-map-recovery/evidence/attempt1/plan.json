@@ -49,12 +49,12 @@
       "sha256": "a24ba0715445cb81a7713651db8b8d3d207a5e95214f1a8bd1dfb38c2525275f"
     },
     "experiments/ordinal-monocular-map-recovery/owner.mjs": {
-      "bytes": 8141,
-      "sha256": "80ba9acdb6783ad0704aafde47ca2a0af573492ac6ac1341edc7ab1525445504"
+      "bytes": 8142,
+      "sha256": "9dc88346c4c21a0291fc5a8ca9c4d42b2f0e4edb165d27c6501d379d8d5e4c91"
     },
     "experiments/ordinal-monocular-map-recovery/owner.test.mjs": {
-      "bytes": 7941,
-      "sha256": "4f13630a8809e89d6755efb4333e42ed188b242d6c9f4545058b378b4702d45e"
+      "bytes": 9101,
+      "sha256": "97195941c6cfa1afc25ac2094df407bbd4f332ef21f8797dbc0d2898671ec0e4"
     },
     "experiments/ordinal-monocular-map-recovery/tracker-original.sha256": {
       "bytes": 65,

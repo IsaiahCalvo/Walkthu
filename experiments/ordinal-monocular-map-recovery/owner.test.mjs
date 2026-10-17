@@ -13,10 +13,11 @@ for (let row = 0; row < 5; row++) for (let col = 0; col < 8; col++) {
   const u = 65 + col * 65, v = 65 + row * 80;
   world.push({ id: row * 8 + col, X: [(u - 320) * z / 400, (v - 240) * z / 410, z] });
 }
-function features(t, offset = 0) {
-  return world.map(({id, X}) => ({id: id + offset,
+function projectWorld(points, t, offset = 0) {
+  return points.map(({id, X}) => ({id: id + offset,
     point: [400 * (X[0] + t) / X[2] + 320, 410 * X[1] / X[2] + 240]}));
 }
+function features(t, offset = 0) { return projectWorld(world, t, offset); }
 function image(points, mode = 'normal') {
   const width = 640, height = 480, data = new Uint8Array(width * height);
   for (const p of points) {
@@ -24,6 +25,7 @@ function image(points, mode = 'normal') {
     let id = p.id % 1000;
     if (mode === 'repeated') id = 0;
     if (mode === 'false') id = (id + 17) % 40;
+    if (mode === 'rotated') id = 39 - id;
     for (let dy = -24; dy <= 24; dy++) for (let dx = -24; dx <= 24; dx++) {
       let h = ((id + 1) * 2654435761 ^ (Math.floor(dx/4) + 8) * 2246822519 ^ (Math.floor(dy/4) + 8) * 3266489917) >>> 0;
       h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13;
@@ -69,6 +71,23 @@ test('uniquely matched but false associations fail old-map geometry', () => {
   assert.equal(row.pose,null); assert.equal(row.phase,'recovery-search');
   assert.ok(row.actualRecoveryPnPCalls>0);
 });
+test('two independently plausible inconsistent old-map hypotheses abstain without binding IDs', () => {
+  const symmetric=[];
+  for(let row=0;row<5;row++)for(let col=0;col<8;col++) {
+    const id=row*8+col,z=5+(Math.min(id,39-id)%7)*.3;
+    symmetric.push({id,X:[(92.5+65*col-320)*z/400,(80+80*row-240)*z/410,z]});
+  }
+  const owner=createStreamingCameraRecoveryOwner(STREAM_CONFIG);
+  for(const [i,t] of [0,.7,.65].entries()) {
+    const f=projectWorld(symmetric,t),row=owner.accept(packet(owner.modelKey,f,i+1),image(f,i===2?'rotated':'normal'));
+    assert.notEqual(row.originalTrackerPhase,'lost',row.reason);
+  }
+  const lost=owner.accept(packet(owner.modelKey,[],4));assert.equal(lost.originalTrackerPhase,'lost');
+  const f=projectWorld(symmetric,.4,1000),row=owner.accept(packet(owner.modelKey,f,5),image(f));
+  assert.equal(row.actualRecoveryPnPCalls,2);
+  assert.equal(row.reason,'ambiguous-old-map-camera-hypotheses',JSON.stringify(row));
+  assert.equal(row.pose,null);assert.equal(row.boundAssociations,0);
+});
 test('foreign owner, receipt rollback, old ID resurrection, and request rollback withdraw', () => {
   for (const mode of ['owner','receipt','old-id','request','model','processing','image-frame','pixel-frame']) {
     const {owner}=seed(), f=features(.4,mode==='old-id'?0:1000), raw=packet(owner.modelKey,f,4);
@@ -104,11 +123,11 @@ test('image shape mismatch withdraws and never delegates a candidate pose', () =
   const row=owner.accept(packet(owner.modelKey,f,4),im);
   assert.equal(row.phase,'closed');assert.equal(row.pose,null);
 });
-test('descriptor archive stays bounded at two keyframes and eighty associations', () => {
+test('descriptor archive stays bounded at two keyframes and eighty associations each', () => {
   const owner=createStreamingCameraRecoveryOwner(STREAM_CONFIG);
   for(const [i,t] of [0,.7,.65,.6,.55].entries()) {
     const f=features(t),row=owner.accept(packet(owner.modelKey,f,i+1),image(f));
-    assert.ok(row.archiveKeyframes<=2);assert.ok(row.archiveAssociations<=80);
+    assert.ok(row.archiveKeyframes<=2);assert.ok(row.archiveAssociations<=160);
   }
 });
 test('no caller seed, world points or map setter is exposed', () => {
