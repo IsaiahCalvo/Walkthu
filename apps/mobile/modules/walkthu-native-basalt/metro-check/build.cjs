@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
 // Calls the installed actual Metro API. It does not evaluate the output or start Android.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {createPhaseJournal}=require('./phase-journal.cjs');
+let journal=null;
 const root='/workspace/scratch/indoor-runtime',project=path.join(root,'apps/mobile');
 async function main(){
  const output=path.resolve(process.argv[2]);
  if(!output.startsWith('/workspace/scratch/native-basalt-current-app-closure-external/'))throw Error('owned-output-required');
- const Metro=require('metro');
- const config=require(path.join(project,'metro.config.cjs'));
+ journal=createPhaseJournal(output);journal.mark('before-metro-import');
+ const Metro=require('metro');journal.mark('metro-imported');
+ const config=require(path.join(project,'metro.config.cjs'));journal.mark('production-config-loaded');
+ config.reporter=journal.reporter(config.reporter);
  const cryptoPackagePath=require.resolve('crypto-js/package.json');
  const cryptoPackage=JSON.parse(fs.readFileSync(cryptoPackagePath,'utf8'));
  const mobilePackage=JSON.parse(fs.readFileSync(path.join(project,'package.json'),'utf8'));
@@ -44,9 +48,12 @@ async function main(){
  fs.mkdirSync(config.fileMapCacheDirectory,{recursive:true});
  let completed=0,total=0;
  const bundlePath=path.join(output,'native-selector.android.bundle');
+ journal.mark('before-run-build');
  const result=await Metro.runBuild(config,{entry:path.join(__dirname,'entry.ts'),platform:'android',dev:false,minify:false,
   sourceMap:false,bundleOut:bundlePath,unstable_transformProfile:'hermes-stable',
-  onProgress(done,count){if(!Number.isSafeInteger(done)||!Number.isSafeInteger(count)||done<0||count<done)throw Error('metro-progress-invalid');completed=done;total=count;}});
+  onBegin(){journal.mark('graph-begin');},onComplete(){journal.mark('graph-complete-before-save');},
+  onProgress(done,count){journal.progress(done,count);completed=done;total=count;}});
+ journal.mark('run-build-returned-after-end');
  const bytes=fs.readFileSync(bundlePath);
  if(bytes.length===0||bytes.length>16*1024*1024||typeof result.code!=='string'||Buffer.byteLength(result.code)!==bytes.length)throw Error('actual-metro-output-bound');
  const text=bytes.toString('utf8');
@@ -56,6 +63,7 @@ async function main(){
  const summary={cryptoResolution,cryptoPackage:{version:cryptoPackage.version,browserCrypto:cryptoPackage.browser.crypto},schema:'native-basalt-metro-bundle/v1',status:'passed',bundle:{bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')},
   completed,total,dependencyInstallationWatchRoots:actualDependencyRoots,dependencyPackageManifestsChecked:visibility.packages.length,productionProjectRoot:project,entry:__filename.replace(/build.cjs$/,'entry.ts'),watch:false,maxWorkers:1,sharedCacheWrites:false,resolverObservation:'delegates-unchanged-production-resolution; only records actual CryptoJS core Node-crypto result',
   runtimeEvaluated:false,nativeServiceStarted:false,elfLoaded:false,androidQualified:false,packagedNativeRuntimeManifest:'absent-unavailable'};
+ journal.mark('bundle-and-resolver-guards-passed');
  fs.writeFileSync(path.join(output,'metro-summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary));
 }
-main().catch(error=>{console.error(error.stack||String(error));process.exitCode=1;});
+main().catch(error=>{try{journal?.mark('host-failed');}catch{/* Original failure is still reported. */}console.error(error.stack||String(error));process.exitCode=1;});
