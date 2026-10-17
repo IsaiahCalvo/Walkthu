@@ -1,0 +1,44 @@
+{
+  "schema": "heading-controls-actual-tool-observation/v1",
+  "exec_session": 26985,
+  "actual_tool_exit": 0,
+  "terminal": {
+    "status": "passed",
+    "actual_inner_exit": 0,
+    "publisher_exit": 0,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "whole_cap_s": 90,
+    "postpublication_wall_s_lower_bound": 15.055034819000866,
+    "publication": {
+      "receipt": "/workspace/scratch/native-basalt-carry-heading-external/controls-v1/owner/receipt.json",
+      "sha256": "5d17c92f4a9ba3d5af4e094ab4b0961cf83b80921dd124aa258928efca137620",
+      "inner_receipt_verified": true,
+      "job_passed": true
+    },
+    "phase_observations": {
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 12.39910015501664,
+        "deadline_s_from_start": 70.0,
+        "within_declared_phase": true
+      },
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 13.6861753250123,
+        "deadline_s_from_start": 19.610861202992965,
+        "within_declared_phase": true
+      }
+    }
+  },
+  "independent_bash_whole_wall_s": null,
+  "wall_limit": "Owner monotonic lower-bound and phase observations retained; a separate Bash whole-wall stopwatch was not captured.",
+  "estimator_or_reference_access": false
+}

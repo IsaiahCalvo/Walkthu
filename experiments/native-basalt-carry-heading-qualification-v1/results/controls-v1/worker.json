@@ -1,0 +1,79 @@
+{
+  "schema": "walkthu-GNU-carry-heading-worker/v1",
+  "stage": "controls",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "strict-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "commonjs",
+        "--moduleResolution",
+        "node",
+        "--esModuleInterop",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/heading.ts",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/experiment.ts",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/heading.test.ts"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 473990,
+      "observed_wall_s": 7.671545240009436
+    },
+    {
+      "name": "bundle",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/heading.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--format=cjs",
+        "--outfile=/workspace/scratch/native-basalt-carry-heading-external/controls-v1/tests.cjs",
+        "--metafile=/workspace/scratch/native-basalt-carry-heading-external/controls-v1/bundle.meta.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 474038,
+      "observed_wall_s": 0.12209320001420565
+    },
+    {
+      "name": "node-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "--test",
+        "--test-concurrency=1",
+        "/workspace/scratch/native-basalt-carry-heading-external/controls-v1/tests.cjs"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 474041,
+      "observed_wall_s": 1.7400319640000816
+    }
+  ],
+  "estimator_executed": false,
+  "reference_oracle_access_started": false,
+  "reference_metric_access_started": false,
+  "GT_orientation_parsed_or_used": false,
+  "physical_up_qualified": false,
+  "physical_floor_qualified": false,
+  "actual_bundle_inputs": 5,
+  "authored_tests": 18
+}

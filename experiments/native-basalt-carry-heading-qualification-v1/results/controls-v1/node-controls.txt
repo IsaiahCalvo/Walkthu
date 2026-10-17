@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: camera optical+Z rotates camera-to-IMU then IMU-to-world
+ok 1 - camera optical+Z rotates camera-to-IMU then IMU-to-world
+  ---
+  duration_ms: 5.084022
+  type: 'test'
+  ...
+# Subtest: body yaw rotates the optical axis in world, not inverse
+ok 2 - body yaw rotates the optical axis in world, not inverse
+  ---
+  duration_ms: 0.552287
+  type: 'test'
+  ...
+# Subtest: extrinsic direction is active camera-to-IMU
+ok 3 - extrinsic direction is active camera-to-IMU
+  ---
+  duration_ms: 0.265789
+  type: 'test'
+  ...
+# Subtest: quaternion signs cannot alter projected heading or integrated map
+ok 4 - quaternion signs cannot alter projected heading or integrated map
+  ---
+  duration_ms: 124.528244
+  type: 'test'
+  ...
+# Subtest: nonfinite and nonunit source quaternion cannot become a heading
+ok 5 - nonfinite and nonunit source quaternion cannot become a heading
+  ---
+  duration_ms: 0.596088
+  type: 'test'
+  ...
+# Subtest: model-vertical optical projection is unknown, never zero yaw
+ok 6 - model-vertical optical projection is unknown, never zero yaw
+  ---
+  duration_ms: 0.171529
+  type: 'test'
+  ...
+# Subtest: projection epsilon is predeclared and does not renormalize a vertical axis to horizontal
+ok 7 - projection epsilon is predeclared and does not renormalize a vertical axis to horizontal
+  ---
+  duration_ms: 2.300245
+  type: 'test'
+  ...
+# Subtest: actual shipped two-fix map supplies same-distance steps at fixed scale
+ok 8 - actual shipped two-fix map supplies same-distance steps at fixed scale
+  ---
+  duration_ms: 72.624755
+  type: 'test'
+  ...
+# Subtest: in-place camera turning fabricates no translation
+ok 9 - in-place camera turning fabricates no translation
+  ---
+  duration_ms: 89.468467
+  type: 'test'
+  ...
+# Subtest: walking while camera pans exposes camera direction versus travel direction
+ok 10 - walking while camera pans exposes camera direction versus travel direction
+  ---
+  duration_ms: 93.068277
+  type: 'test'
+  ...
+# Subtest: future source/camera changes cannot alter sealed-prefix records
+ok 11 - future source/camera changes cannot alter sealed-prefix records
+  ---
+  duration_ms: 103.169466
+  type: 'test'
+  ...
+# Subtest: missing current orientation loses all later baseline coverage without rejoining
+ok 12 - missing current orientation loses all later baseline coverage without rejoining
+  ---
+  duration_ms: 228.496673
+  type: 'test'
+  ...
+# Subtest: stale source target is terminal and preserves earlier records
+ok 13 - stale source target is terminal and preserves earlier records
+  ---
+  duration_ms: 100.378918
+  type: 'test'
+  ...
+# Subtest: changed source clock/frame/owner cannot silently rebase
+ok 14 - changed source clock/frame/owner cannot silently rebase
+  ---
+  duration_ms: 237.241675
+  type: 'test'
+  ...
+# Subtest: missing VIO interval is unknown rather than zero-distance or skip
+ok 15 - missing VIO interval is unknown rather than zero-distance or skip
+  ---
+  duration_ms: 74.677181
+  type: 'test'
+  ...
+# Subtest: map/source scaled distance disagreement cannot be laundered into heading drift
+ok 16 - map/source scaled distance disagreement cannot be laundered into heading drift
+  ---
+  duration_ms: 59.07097
+  type: 'test'
+  ...
+# Subtest: unknown optical projection at second fix never activates the baseline
+ok 17 - unknown optical projection at second fix never activates the baseline
+  ---
+  duration_ms: 63.687402
+  type: 'test'
+  ...
+# Subtest: the shipped engine still rejects added oracle orientation fields
+ok 18 - the shipped engine still rejects added oracle orientation fields
+  ---
+  duration_ms: 13.44147
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1564.085627
