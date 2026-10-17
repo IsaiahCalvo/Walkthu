@@ -1,0 +1,20 @@
+{
+  "schema": "longer20Hz-failed-raw-storage-relocation/v1",
+  "scope": "append-only current file identity; historical receipt/publication remain immutable",
+  "rootAuthorizedRelocation": true,
+  "historicalLogicalPath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-nominal601/raw.jsonl",
+  "historicallyRecordedRealpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-nominal601/raw.jsonl",
+  "currentRealpath": "/workspace/scratch/indoor-retained-public-replay-20261017/failed601-004c02a3-raw.jsonl",
+  "aliasIsSymlink": true,
+  "bytes": 55278553,
+  "sha256": "ea73a1e09d729cf9d5e4a738f5f47181db7e8efe86e16a790a55228d4205a6af",
+  "currentModeOctal": "0o600",
+  "currentMtimeNs": "1792197185989119779",
+  "sourceOfModeMtimePreservationClaim": "parent relocation message; no independent pre-move stat captured here",
+  "currentFileBodyVerified": true,
+  "numericalContentParsed": false,
+  "oldFailedVerdictUnchanged": true,
+  "future781PlanRequiresThisRawRealpath": false,
+  "futureRawSourceOrModelChange": false,
+  "checkSeconds": 0.24207305000163615
+}
