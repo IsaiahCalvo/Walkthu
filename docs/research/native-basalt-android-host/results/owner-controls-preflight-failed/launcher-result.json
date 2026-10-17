@@ -1,0 +1,14 @@
+{
+  "status": "failed-before-controlled-launch",
+  "failure": "caller selected unavailable /usr/bin/time instead of Bash time -p",
+  "controlled_command_started": false,
+  "controlled_exit_code": null,
+  "timeout_started": false,
+  "source_plan_sha256": "bf9b12ac5710cdb14e5d71670aafbd991b4755b939b01caee4b1e8f36e550338",
+  "caller_publication_failed": true,
+  "caller_publication_reason": "missing outer.time after absent time executable",
+  "actual_outer_duration_s": null,
+  "stderr": "/bin/bash: line 1: /usr/bin/time: No such file or directory\n",
+  "stdout": "",
+  "no_test_or_api_pass_claim": true
+}

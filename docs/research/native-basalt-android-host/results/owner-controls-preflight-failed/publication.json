@@ -1,0 +1,25 @@
+{
+  "schema": "native-owner-controls-failed-publication/v1",
+  "artifacts": {
+    "caller-result.json": {
+      "bytes": 359,
+      "sha256": "cc3863516e8b39a6f821532247b24358bb78ae3126d4788412cea4a60e90dede"
+    },
+    "launcher-result.json": {
+      "bytes": 607,
+      "sha256": "0f91bc2292dee2aa730f73453ecff4cd2103fa1466773ad00b505847652d9409"
+    },
+    "post-write-observation.json": {
+      "bytes": 373,
+      "sha256": "a8f08df9b7f192ec20f586d72d4fc3fd40e4df8a6227cda1b83659326ab80cf6"
+    },
+    "receipt.json": {
+      "bytes": 1434,
+      "sha256": "d7d7f7056a12a8509e04e0ce85673b7932c169515705f89f745448f6eaba1e1b"
+    },
+    "summary.json": {
+      "bytes": 796,
+      "sha256": "f898ff6c8d5a7177c6d7317a2943705118e2e6f8e521dab4f1b0035dcbe68efc"
+    }
+  }
+}

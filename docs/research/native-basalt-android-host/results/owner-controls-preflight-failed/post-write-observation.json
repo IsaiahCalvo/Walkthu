@@ -1,0 +1,17 @@
+{
+  "actual_exit0_still_required": true,
+  "observation": {
+    "group_absence": {},
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10857103360,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 415764480,
+      "tmp_free": 586846208
+    },
+    "wall_s": 115.85169704802684
+  },
+  "receipt_write_completed": true,
+  "status": "failed"
+}

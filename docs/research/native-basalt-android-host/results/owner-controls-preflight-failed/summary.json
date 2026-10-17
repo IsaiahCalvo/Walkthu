@@ -1,0 +1,19 @@
+{
+  "status": "failed",
+  "source_commit": "0f4f5db7",
+  "plan_sha256": "bf9b12ac5710cdb14e5d71670aafbd991b4755b939b01caee4b1e8f36e550338",
+  "actual_outer_s": 117.18,
+  "actual_exit": 124,
+  "runtime_receipt_id": "8a215edc-00f1-45f7-bf73-7399ad751595",
+  "error": "work-cap",
+  "final_error": "outer-signal:15",
+  "executed_control_count": 0,
+  "planned_typescript_controls": 40,
+  "typescript_scopes_executed": 0,
+  "remaining_owned": [],
+  "source_prepost_and_final_held": "UNKNOWN; incomplete preflight/final verification",
+  "oom": 0,
+  "api_compile_and_native_execution": false,
+  "cause_scope": "inherited full proc/resource scan after each of2054 hashes; no Node phase admitted",
+  "earlier_caller_failure": "absent /usr/bin/time; no controlled command started; outer duration missing"
+}

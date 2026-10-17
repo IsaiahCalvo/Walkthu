@@ -1,0 +1,49 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "work-cap",
+  "final_before_publication": {
+    "group_absence": {},
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10860044288,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 415875072,
+      "tmp_free": 586850304
+    },
+    "wall_s": 115.38305882900022
+  },
+  "final_error": "outer-signal:15",
+  "final_resources": {
+    "conservative_bytes": 10864615424,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 415940608,
+    "tmp_free": 586854400
+  },
+  "group_absence": {},
+  "id": "8a215edc-00f1-45f7-bf73-7399ad751595",
+  "initial_resources": {
+    "conservative_bytes": 10853797888,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 416215040,
+    "tmp_free": 586854400
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 17334272,
+  "phases": [],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-owner-source-controls-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11061141504,
+  "source_plan_sha256": "bf9b12ac5710cdb14e5d71670aafbd991b4755b939b01caee4b1e8f36e550338",
+  "status": "failed",
+  "wall_s_lower_bound": 115.38305882900022
+}
