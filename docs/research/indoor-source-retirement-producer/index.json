@@ -5,6 +5,54 @@
       "bytes": 5246,
       "sha256": "9ac57d6c8c50a5233c4bb984378f2cb2986e0898c8ff31d2de0c64ab4c201e1f"
     },
+    "actual-fixtures-v1/actual-tool.json": {
+      "bytes": 3483,
+      "sha256": "35f62f905e281c3f304a369eaa708d91eb6654e08039215622af1f629af790c6"
+    },
+    "actual-fixtures-v1/controls.json": {
+      "bytes": 4392,
+      "sha256": "0d16e1e6d9f55fc62f45df99e71526de05971e376bca600619567a4b0fa08e44"
+    },
+    "actual-fixtures-v1/plan.json": {
+      "bytes": 962,
+      "sha256": "f745abb5a9bd3e49d2854bb2be88583daa6213f12f611122569d3e572620ce04"
+    },
+    "actual-fixtures-v1/stderr-time.txt": {
+      "bytes": 29,
+      "sha256": "90cfcb2f11836c0a1bfb38bb760a1dfa9156fc668eb2855c51bc49d68f6e9edc"
+    },
+    "actual-fixtures-v1/stdout.txt": {
+      "bytes": 243,
+      "sha256": "ca4e3020ed9eb971a548895ec218dce7b92a0cba7024dbb17aa0e3745997d315"
+    },
+    "actual-fixtures-v1/summary.json": {
+      "bytes": 1133,
+      "sha256": "7d96c73beb782d4a5c15e9d3d76bc9be5dd613df814cbcf127d0bb21a010791f"
+    },
+    "actual-fixtures-v2/actual-tool.json": {
+      "bytes": 3482,
+      "sha256": "ce76139202fe11ac4f0e58fdbd02bb499a83382aa34c01c99d09dba4dce05274"
+    },
+    "actual-fixtures-v2/controls.json": {
+      "bytes": 2849,
+      "sha256": "0ebf606484fba321808fa7bd1d14fa657dad874264b116d672d6c99a7615111e"
+    },
+    "actual-fixtures-v2/plan.json": {
+      "bytes": 962,
+      "sha256": "dd6f51f6118705ce0aea64f2fd31c363a67bbfb973b0e2723c6291a6b857a291"
+    },
+    "actual-fixtures-v2/stderr-time.txt": {
+      "bytes": 29,
+      "sha256": "85effb41a2273e6041b55a524008991206e78d1048fee8b3c20cdb8d93cb392a"
+    },
+    "actual-fixtures-v2/stdout.txt": {
+      "bytes": 243,
+      "sha256": "317fed12090eab047939dfd9bdc2eb2cc40e5d5bae7d73f7f6c0ebd93f5eca73"
+    },
+    "actual-fixtures-v2/summary.json": {
+      "bytes": 1687,
+      "sha256": "dde9d6b32c267aecfbc2e70f3505d041b73ab391c7f87cf368b63931df7f44b1"
+    },
     "additional-audit-metadata.json": {
       "bytes": 4419,
       "sha256": "75a4dbe59699350b05179dc1cb12980b3298119aed8b7a5c7e39b38d35d0099c"
@@ -19,7 +67,7 @@
     },
     "projection-control-plan.json": {
       "bytes": 962,
-      "sha256": "8394d657951e4d86296089d9c7c1a79474c303b9635af1254cf269c76917cd15"
+      "sha256": "dd6f51f6118705ce0aea64f2fd31c363a67bbfb973b0e2723c6291a6b857a291"
     },
     "projection-implementation.md": {
       "bytes": 3210,
@@ -50,8 +98,8 @@
       "sha256": "97739441ce095780fbf403de84bc0b59503c7623e3e39e52f4a9bc3469f07da5"
     },
     "test_projection.py": {
-      "bytes": 6034,
-      "sha256": "ac7be2cba53a88cfd215a35b3643a960779cbaa48ab36d7e2b7ae15fb5e6b32a"
+      "bytes": 6070,
+      "sha256": "65fe921884f4ebc7dc24209dd498f2fffb093cc07654e8f620b6ce7f933c5a1b"
     },
     "ui-candidate-metadata.json": {
       "bytes": 7710,
@@ -68,6 +116,6 @@
   },
   "observed_reclaimed_bytes": 0,
   "schema": "walkthu-source-capacity-source-only-index/v1",
-  "status": "READ-ONLY-candidates-and-UNRUN-exact-file-helper-fixtures",
-  "tests_executed": false
+  "status": "SIX-ACTUAL-fixtures-pass-no-live-manifest-or-retirement",
+  "tests_executed": true
 }

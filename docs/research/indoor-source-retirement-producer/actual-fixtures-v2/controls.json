@@ -1,0 +1,60 @@
+{
+  "clock_scope": "Partial after Python imports through control/receipt preparation; complete external Bash observation required.",
+  "errors": 0,
+  "failures": 0,
+  "live_candidate_scans_or_projection_executed": false,
+  "partial_body_s": 1.9095651300158352,
+  "resources_after": {
+    "OOM": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "measured_memory_bytes": 10884435968,
+    "tmp_free_bytes": 538030080,
+    "workspace_free_bytes": 610279424
+  },
+  "resources_before": {
+    "OOM": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "measured_memory_bytes": 10882347008,
+    "tmp_free_bytes": 538030080,
+    "workspace_free_bytes": 610287616
+  },
+  "schema": "walkthu-exact-projection-six-controls-result/v1",
+  "source_post": {
+    "projection.py": {
+      "bytes": 11118,
+      "sha256": "38d9714ff459aa4a40c259fde7edb40637e9aa331156ee520ef18e2580b6f70d"
+    },
+    "run_projection_controls.py": {
+      "bytes": 4233,
+      "sha256": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756"
+    },
+    "test_projection.py": {
+      "bytes": 6070,
+      "sha256": "65fe921884f4ebc7dc24209dd498f2fffb093cc07654e8f620b6ce7f933c5a1b"
+    }
+  },
+  "source_pre": {
+    "projection.py": {
+      "bytes": 11118,
+      "sha256": "38d9714ff459aa4a40c259fde7edb40637e9aa331156ee520ef18e2580b6f70d"
+    },
+    "run_projection_controls.py": {
+      "bytes": 4233,
+      "sha256": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756"
+    },
+    "test_projection.py": {
+      "bytes": 6070,
+      "sha256": "65fe921884f4ebc7dc24209dd498f2fffb093cc07654e8f620b6ce7f933c5a1b"
+    }
+  },
+  "source_pre_post_held": true,
+  "status": "passed",
+  "test_output": "test_captured_change_restores_modified_source_without_deleting_it (bounded_projection_tests.Controls.test_captured_change_restores_modified_source_without_deleting_it) ... ok\ntest_changed_ref_approval_and_insufficient_qualified_capacity_refuse (bounded_projection_tests.Controls.test_changed_ref_approval_and_insufficient_qualified_capacity_refuse) ... ok\ntest_concurrent_source_change_before_capture_refuses (bounded_projection_tests.Controls.test_concurrent_source_change_before_capture_refuses) ... ok\ntest_exact_restore_preserves_index_ref_adjacent_ignored_and_alias (bounded_projection_tests.Controls.test_exact_restore_preserves_index_ref_adjacent_ignored_and_alias) ... ok\ntest_partial_failure_rolls_back_only_retired_source (bounded_projection_tests.Controls.test_partial_failure_rolls_back_only_retired_source) ... ok\ntest_symlink_and_hardlink_refuse_without_following_target (bounded_projection_tests.Controls.test_symlink_and_hardlink_refuse_without_following_target) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 1.862s\n\nOK\n",
+  "tests_run": 6
+}

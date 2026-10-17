@@ -1,0 +1,53 @@
+{
+  "Bash_time_p_Python_real_s": [
+    2.14
+  ],
+  "OOM_after": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "OOM_before": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "actual_controls": 6,
+  "complete_external_Bash_s": 2.157730408012867,
+  "errors": 0,
+  "files": {
+    "actual-tool.json": {
+      "bytes": 3482,
+      "sha256": "ce76139202fe11ac4f0e58fdbd02bb499a83382aa34c01c99d09dba4dce05274"
+    },
+    "controls.json": {
+      "bytes": 2849,
+      "sha256": "0ebf606484fba321808fa7bd1d14fa657dad874264b116d672d6c99a7615111e"
+    },
+    "plan.json": {
+      "bytes": 962,
+      "sha256": "dd6f51f6118705ce0aea64f2fd31c363a67bbfb973b0e2723c6291a6b857a291"
+    },
+    "stderr-time.txt": {
+      "bytes": 29,
+      "sha256": "85effb41a2273e6041b55a524008991206e78d1048fee8b3c20cdb8d93cb392a"
+    },
+    "stdout.txt": {
+      "bytes": 243,
+      "sha256": "317fed12090eab047939dfd9bdc2eb2cc40e5d5bae7d73f7f6c0ebd93f5eca73"
+    }
+  },
+  "known_PID_absent": true,
+  "known_identity": {
+    "group": 507113,
+    "pid": 507113,
+    "start_ticks": "19881997"
+  },
+  "known_process_group_absent": true,
+  "live_scan_or_projection": false,
+  "next_task": "Fresh bounded root-approved explicit real source qualification only; then root review exact whitelist and actual browser capacity before separate action.",
+  "passed": 6,
+  "scope_limit": "Synthetic fixtures qualify exact helper paths exercised; no actual whitelist/owner/process/alias or reclaim qualification exists. Resource enforcement sampled; arbitrary concurrent writers not locked.",
+  "source_pre_post_held": true,
+  "status": "ACTUAL-PASS-six-synthetic-filesystem-Git-fixtures-only"
+}
