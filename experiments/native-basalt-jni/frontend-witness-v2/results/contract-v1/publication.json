@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-noncircular-publication/v1",
+  "self_excluded": true,
+  "leaves": {
+    "host-control-compile.log": {
+      "bytes": 237,
+      "sha256": "62701fde032829a2dddf402fb5352292c4070fca6f1f64590154d3c1a8d8a25b"
+    },
+    "independent-source-review.json": {
+      "bytes": 8561,
+      "sha256": "ee41b29015f30d4e0c371c949a4e67e80f64ad2b4373cf4da67d441db6bc3e81"
+    },
+    "java-declarations.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prepare-v2-sources.log": {
+      "bytes": 102,
+      "sha256": "15aec823e91b7070047bff497767d6b04b9b38c814a322a6d47aa899eb865c72"
+    },
+    "receipt.json": {
+      "bytes": 13403,
+      "sha256": "4ccfed3f0e9d41590bf3019529963f13f0a5a5c69997950bd4b70af1e24ca8fc"
+    },
+    "root-admission.json": {
+      "bytes": 370,
+      "sha256": "993dea0b90058d59df480b70be3cd6ef67ce4ba1fbf8660bddf824e83fe3353b"
+    },
+    "summary.json": {
+      "bytes": 2032,
+      "sha256": "106b3b3effb01fe2ef1be875d770eb39f898dd5a3e9046eead63096b5aed370b"
+    }
+  }
+}

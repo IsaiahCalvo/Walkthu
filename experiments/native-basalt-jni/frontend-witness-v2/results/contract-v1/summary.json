@@ -1,0 +1,64 @@
+{
+  "schema": "walkthu-native-frontend-v2-contract-actual/v1",
+  "status": "FAILED",
+  "source_commit": "64aa2984",
+  "source_plan_sha256": "b367791d4de33b0b5f3daab67787ce8c09c3bc6f4e15f494fbd2d859f4b0d910",
+  "plan_sha256": "354387ec9c0988f927141beddbf1effa0ac1dd6d1aa45dda6eb1b92a13e6c45e",
+  "actual_tool_session": 42413,
+  "actual_tool_exit": 1,
+  "tool_time_p_real_s": 19.95,
+  "charged_actual_wall_s": 19.96,
+  "terminal_observed": {
+    "status": "failed",
+    "receipt_sha256": "4ccfed3f0e9d41590bf3019529963f13f0a5a5c69997950bd4b70af1e24ca8fc",
+    "post_publication_s_lower_bound": 19.844068095000694,
+    "after_receipt_resource_sample": {
+      "at_s": 19.84396809199825,
+      "conservative_bytes": 10929233920,
+      "current_bytes": 14058115072,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    "within_cap": true,
+    "tracking": false,
+    "admission": "receipt pass plus matching terminal plus actual exit0 required"
+  },
+  "observation_provenance": "serialized actual tool terminal and time-p output; not runner-created terminal file or byte-exact PTY capture",
+  "passed_jobs": [
+    "prepare-v2-sources",
+    "java-declarations"
+  ],
+  "failed_job": "host-control-compile",
+  "actual_child_exit": 4,
+  "actual_failure": "declared 8MiB RLIMIT_FSIZE reached by cc1plus; compiler reports File size limit exceeded",
+  "CPP_controls_executed": 0,
+  "TS_controls_executed": 0,
+  "later_jobs_unexecuted": 9,
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "final_groups": [
+    {
+      "pgid": 425398,
+      "absent": true
+    },
+    {
+      "pgid": 425399,
+      "absent": true
+    },
+    {
+      "pgid": 425413,
+      "absent": true
+    }
+  ],
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "OOM_increase": false,
+  "estimator_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "retry_executed": false
+}

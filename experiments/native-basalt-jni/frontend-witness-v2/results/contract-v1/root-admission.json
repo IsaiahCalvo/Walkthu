@@ -1,0 +1,8 @@
+{
+  "schema": "walkthu-root-native-v2-contract-release/v1",
+  "released": true,
+  "source_plan_sha256": "354387ec9c0988f927141beddbf1effa0ac1dd6d1aa45dda6eb1b92a13e6c45e",
+  "other_future_growth_bytes": 1610612736,
+  "meaning": "JS types512MiB+root256MiB+safety256MiB+prospective smallcontrols512MiB; no fullcompile/guest/replay",
+  "issuedAtUnix": 1792209712.1204934
+}

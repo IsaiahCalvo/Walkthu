@@ -1,0 +1,453 @@
+{
+  "schema": "walkthu-native-jni-contract-smoke/v1",
+  "status": "failed",
+  "phases": [
+    {
+      "name": "prepare-v2-sources",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/prepare.py",
+        "--output",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/prepared"
+      ],
+      "pid": 425398,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 425398,
+        "absent": true
+      },
+      "wall_s": 0.8322602499974892,
+      "log_sha256": "15aec823e91b7070047bff497767d6b04b9b38c814a322a6d47aa899eb865c72"
+    },
+    {
+      "name": "java-declarations",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx128m",
+        "-J-XX:MaxMetaspaceSize=128m",
+        "-J-XX:CompressedClassSpaceSize=64m",
+        "-J-XX:ReservedCodeCacheSize=64m",
+        "-J-XX:+UseSerialGC",
+        "-J-XX:ActiveProcessorCount=1",
+        "-h",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1",
+        "-d",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/NativeBatchV2.java"
+      ],
+      "pid": 425399,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 425399,
+        "absent": true
+      },
+      "wall_s": 2.5291460259759333,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "host-control-compile",
+      "status": "started",
+      "cap_s": 160,
+      "argv": [
+        "/usr/bin/c++",
+        "-std=c++17",
+        "-O0",
+        "-pthread",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/prepared/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/prepared",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/controls.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/contract-controls",
+        "-ldl",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v1/host-controls.d"
+      ],
+      "pid": 425413,
+      "exit_code": 4,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 425413,
+        "absent": true
+      },
+      "wall_s": 9.040119485987816,
+      "log_sha256": "62701fde032829a2dddf402fb5352292c4070fca6f1f64590154d3c1a8d8a25b"
+    }
+  ],
+  "backend_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "whole_cap_s": 180,
+  "memory": [
+    {
+      "at_s": 4.802648515993496,
+      "conservative_bytes": 10928787456,
+      "current_bytes": 14047502336,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 4.895217114011757,
+      "conservative_bytes": 10929172480,
+      "current_bytes": 14047764480,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 4.902725105988793,
+      "conservative_bytes": 10929410048,
+      "current_bytes": 14048137216,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 5.738483571010875,
+      "conservative_bytes": 10929434624,
+      "current_bytes": 14048010240,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 5.746929365006508,
+      "conservative_bytes": 10929659904,
+      "current_bytes": 14048419840,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 6.24995437299367,
+      "conservative_bytes": 10948112384,
+      "current_bytes": 14076088320,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 6.751415261998773,
+      "conservative_bytes": 10961252352,
+      "current_bytes": 14089252864,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 7.273934374999953,
+      "conservative_bytes": 10966769664,
+      "current_bytes": 14094712832,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.271046865003882,
+      "conservative_bytes": 10929483776,
+      "current_bytes": 14057394176,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.281653991987696,
+      "conservative_bytes": 10929729536,
+      "current_bytes": 14057803776,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.782921737001743,
+      "conservative_bytes": 10988408832,
+      "current_bytes": 14116589568,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 9.28408265800681,
+      "conservative_bytes": 11027492864,
+      "current_bytes": 14155558912,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 9.785494379000738,
+      "conservative_bytes": 11060289536,
+      "current_bytes": 14188326912,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 10.305095132993301,
+      "conservative_bytes": 11090468864,
+      "current_bytes": 14218698752,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 10.807070248003583,
+      "conservative_bytes": 11122524160,
+      "current_bytes": 14250418176,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 11.308605108992197,
+      "conservative_bytes": 11156922368,
+      "current_bytes": 14285021184,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 11.814090283005498,
+      "conservative_bytes": 11191353344,
+      "current_bytes": 14319362048,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 12.329355032008607,
+      "conservative_bytes": 11227668480,
+      "current_bytes": 14355537920,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 12.833677935996093,
+      "conservative_bytes": 11232522240,
+      "current_bytes": 14360514560,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 13.334893051011022,
+      "conservative_bytes": 11254595584,
+      "current_bytes": 14382534656,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 13.836254166002618,
+      "conservative_bytes": 11265941504,
+      "current_bytes": 14393806848,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 14.36193327899673,
+      "conservative_bytes": 11275632640,
+      "current_bytes": 14403457024,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 14.86874395000632,
+      "conservative_bytes": 11286269952,
+      "current_bytes": 14414204928,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 15.370363780995831,
+      "conservative_bytes": 11297841152,
+      "current_bytes": 14425595904,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 15.871438228990883,
+      "conservative_bytes": 11307892736,
+      "current_bytes": 14435819520,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 16.372720176004805,
+      "conservative_bytes": 11320115200,
+      "current_bytes": 14448091136,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 19.83967554400442,
+      "conservative_bytes": 10929233920,
+      "current_bytes": 14058127360,
+      "oom": 0,
+      "oom_kill": 0
+    }
+  ],
+  "elapsed_s_lower_bound": 19.842466208996484,
+  "actual_affinity": [
+    0
+  ],
+  "source_pre_guard": true,
+  "ownership": {
+    "linux_child_subreaper": true,
+    "owner_pid": 425391,
+    "historical_pid1_zombies_claimed": false
+  },
+  "error": {
+    "type": "RuntimeError",
+    "reason": "actual-command-failed:host-control-compile"
+  },
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "final_groups": [
+    {
+      "pgid": 425398,
+      "absent": true
+    },
+    {
+      "pgid": 425399,
+      "absent": true
+    },
+    {
+      "pgid": 425413,
+      "absent": true
+    }
+  ],
+  "source_post_guard": true,
+  "after_cleanup_resource_sample": {
+    "at_s": 19.83967554400442,
+    "conservative_bytes": 10929233920,
+    "current_bytes": 14058127360,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "outputs": {
+    "java-declarations.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prepare-v2-sources.log": {
+      "bytes": 102,
+      "sha256": "15aec823e91b7070047bff497767d6b04b9b38c814a322a6d47aa899eb865c72"
+    },
+    "org_walkthu_nativebasalt_NativeBatchV2.h": {
+      "bytes": 1757,
+      "sha256": "a6b0de1eac323386b716a18df056ece44b74d4d96ac25649a8e0280932b65289"
+    },
+    "host-control-compile.log": {
+      "bytes": 237,
+      "sha256": "62701fde032829a2dddf402fb5352292c4070fca6f1f64590154d3c1a8d8a25b"
+    },
+    "prepared/frontend.cpp": {
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e"
+    },
+    "prepared/contract.hpp": {
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868"
+    },
+    "prepared/model_store.hpp": {
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    "prepared/residual_integration.h": {
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4"
+    },
+    "prepared/witness.hpp": {
+      "bytes": 4797,
+      "sha256": "1fc5b6856d15515bd52369100709373182f7271c3236fae819653e54bf0f0c4d"
+    },
+    "prepared/batch.h": {
+      "bytes": 445,
+      "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac"
+    },
+    "prepared/exports.map": {
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081"
+    },
+    "prepared/batch_v2.h": {
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe"
+    },
+    "prepared/backend.cpp": {
+      "bytes": 28508,
+      "sha256": "e20c9c2ba1188b000f55999fcb65e5f0b36ad0cd2340dd7e61b46205a8e16072"
+    },
+    "prepared/derivation.json": {
+      "bytes": 6763,
+      "sha256": "4a8cd9bfdf0781ea19ef15990f86e7663bf7adddf823c3cd5ba04a546da45def"
+    },
+    "prepared/reply_buffer.hpp": {
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3"
+    },
+    "prepared/jni_v2.cpp": {
+      "bytes": 5552,
+      "sha256": "fe10fbde5e11f817f6a79af674d2bfed149b075c538733cbf0b1f93629acd0db"
+    },
+    "prepared/sha256.hpp": {
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    "prepared/native_context_adapter.h": {
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    },
+    "prepared/inputs.cmake": {
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d"
+    },
+    "org/walkthu/nativebasalt/NativeBatchV2.class": {
+      "bytes": 524,
+      "sha256": "576d4dd3418b7065f57ff35def2d11a12b738796c9bb9a328ab6a0455f99afce"
+    },
+    "prepared/include/contract.hpp": {
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868"
+    },
+    "prepared/include/model_store.hpp": {
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    "prepared/include/batch.h": {
+      "bytes": 445,
+      "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac"
+    },
+    "prepared/include/exports.map": {
+      "bytes": 384,
+      "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081"
+    },
+    "prepared/include/batch_v2.h": {
+      "bytes": 1928,
+      "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe"
+    },
+    "prepared/include/reply_buffer.hpp": {
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3"
+    },
+    "prepared/include/sha256.hpp": {
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    "prepared/include/native_context_adapter.h": {
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    }
+  }
+}
