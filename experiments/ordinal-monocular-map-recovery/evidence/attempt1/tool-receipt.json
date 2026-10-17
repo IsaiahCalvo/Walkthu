@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-actual-tool-receipt/v1",
+  "source_commit": "a9841044",
+  "execution_cell_chunk": "ab6654",
+  "session_id": 84178,
+  "completion_chunk": "f1c27b",
+  "tool_exit_code": 0,
+  "whole_bash_time_p_seconds": {
+    "real": 15.09,
+    "user": 11.93,
+    "sys": 2.99
+  },
+  "outer_wrapper_pid_identity": "UNKNOWN-not-recorded",
+  "child_group_evidence": "proof.json records genuine supervised child identity and group absence",
+  "plan_sha256": "bf99da24d4b1b3f17ec607711828f2626a63f802ca9e65351013b126f7457587",
+  "proof_sha256": "3a9a43afcbe245cd521b8f2bceb8a4440ab6d30c96195ba7a3d4408e757d9093"
+}

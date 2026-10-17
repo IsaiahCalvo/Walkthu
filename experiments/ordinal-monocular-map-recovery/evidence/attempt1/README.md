@@ -1,16 +1,29 @@
-# Source-frozen controls, runtime not yet authorized
+# Actual authored old-map recovery controls
 
-Original plan21aed4db is UNRUN and preserved as `unrun-plan-21aed4db.json`.
-Before any execution, the parent required the intended two keyframes of eighty
-associations each, replacing the initially declared equal forty-entry split.
-This source-only capacity correction adds an authored contradictory-keyframe
-geometry control. It is not a result-dependent threshold adjustment. Existing
-nine canonical tracker controls and numerical policy/math remain unchanged.
+Sourcea9841044, exact planbf99da24: ACTUAL21/21 PASS, tool0, whole Bash
+`time -p`15.09s. Node21 tests13.514152169s; supervisor15.018972416s excludes
+Python imports. All88 source pins held pre/post. ChildPID10117/start135215,
+PG10117 absent after wait; all three OOM counters remained zero. Summed child
+and supervisor RSS high-water478,498,816B within512MiB; conservative admission
+11,820,986,368B below strict15GiB. No global sampled peak claim. Outer Bash PID
+identity was not recorded and remains UNKNOWN; no metadata-only rerun.
 
-Plan6d702885 is also UNRUN and preserved. A pre-runtime audit found stale current-source
-labelling in snapshots; current-source and consumed-source are now separate, with
-explicit assertions. No pose was replayed and no runtime evidence preceded this fix.
+Original plan21aed4db and revisions6d702885/92c4edd9 are UNRUN and retained.
+Capacity was corrected before execution to the required two keyframes of eighty
+associations each. A pre-runtime source audit separated current/consumed source;
+then a genuine160-association fixture closed the capacity-test gap. None of these
+source-only revisions followed runtime results or altered numerical gates.
 
-Current plan92c4edd9 has 88 pins, CPU2, own512MiB +other4GiB, strict15GiB shared
-memory admission, 50s test work/55s supervisor/60s Bash outer bound. Actual checks
-remain UNRUN until a separate root GO after the other source/runtime lease ends.
+The actual tests exercise analytic nonplanar bootstrap, privately retained real
+map points, checksummed upstream ORB from authored raster patches, descriptor
+matching, unchanged fixed-map PnP, and fresh-ID binding only after acceptance.
+A later request genuinely uses bound-ID PnP. Unique false matches, repeated
+textures, conflicting independently plausible keyframes, planar input, foreign
+source/model/processing/frames, receipt/request rollback, old-ID resurrection,
+reentry and close fail closed. The original nine tracker controls and exact
+numerical-body inverse pass. No caller map/seed/pose setter is exposed.
+
+These are authored geometry and patch fixtures, not real camera photometry,
+source acquisition attestation, metric/floor/walking direction or device/runtime
+qualification. No public/private trace was loaded, no product App was mounted,
+and full npm verification remains the parent's separate gate.
