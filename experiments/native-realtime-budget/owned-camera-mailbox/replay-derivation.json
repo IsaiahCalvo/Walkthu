@@ -1,0 +1,99 @@
+{
+  "schema": "owned-camera-replay-mechanical-derivation/v1",
+  "status": "source-prepared-unexecuted",
+  "original": "experiments/native-realtime-budget/startup-v2/run.cjs",
+  "originalSha256": "74a487634fd5d7251763563c12eddd4dab201b31642f0ab042d453063c7c8915",
+  "derived": "experiments/native-realtime-budget/owned-camera-mailbox/run.cjs",
+  "derivedSha256": "be8f88e5a5625a73873f63b5fcdfcab497539ff718c83676eec89fe3acc13e39",
+  "reverseByteIdentical": true,
+  "edits": [
+    {
+      "label": "explicit frozen current application source root",
+      "old": "const ROOT=path.resolve(__dirname,'../../..'),[planFile,output]=process.argv.slice(2),plan=JSON.parse(fs.readFileSync(planFile)),sha=",
+      "new": "const [planFile,output]=process.argv.slice(2),plan=JSON.parse(fs.readFileSync(planFile)),ROOT=path.resolve(plan.sourceRoot),BUDGET=path.join(ROOT,'experiments/native-realtime-budget'),sha="
+    },
+    {
+      "label": "separate result identity and ACK meaning",
+      "old": "schema:'authored-native-realtime-budget-result/v1'",
+      "new": "schema:'authored-native-owned-camera-realtime-result/v1',cameraScheduling:'owned-latest',nativePacketAckMeaning:'independent-JS-owned-packet-publication-release-only'"
+    },
+    {
+      "label": "unchanged original verdict",
+      "old": "path.join(__dirname,'verdict.mjs')",
+      "new": "path.join(BUDGET,'startup-v2/verdict.mjs')"
+    },
+    {
+      "label": "unchanged final cleanup reducer",
+      "old": "path.join(__dirname,'../cleanup.mjs')",
+      "new": "path.join(BUDGET,'cleanup.mjs')"
+    },
+    {
+      "label": "separate ownership counters",
+      "old": "sourceErrors:[]};",
+      "new": "sourceErrors:[],ownershipCopies:0,selectedFramePairings:0};"
+    },
+    {
+      "label": "explicit actual source request lifetime",
+      "old": "let endProduction;",
+      "new": "let endProduction;let pendingReplies=new Map();"
+    },
+    {
+      "label": "actual per-arrival source-owned admission and disposal",
+      "old": "maxFeatureCount:512},reset()",
+      "new": "maxFeatureCount:512},cameraOwnership:{protocol:'walkthu-owned-latest-camera/v1',admitFrame(packet){const key=flow.admitOwnedCameraFrame(packet);record({kind:'actual-per-arrival-model-admission',captureResultFrameNumber:packet.captureResultFrameNumber,frameId:packet.frameId,sourceClock:packet.sourceClock,profileKeySha256:key===null?null:sha(key)});return key;},async dispose(){const value=await flow.close();if(value?.disposed!==true)throw Error('owned-camera-actual-disposal-unconfirmed');}},reset()"
+    },
+    {
+      "label": "independently track selected callback lifetime and exact frame",
+      "old": "async processFrame(packet){entry.processorCalls++;frame=packet;",
+      "new": "processFrame(packet){return track((async()=>{entry.processorCalls++;entry.selectedFramePairings++;record({kind:'actual-selected-processing-frame',captureResultFrameNumber:packet.captureResultFrameNumber,frameId:packet.frameId,sourceClock:packet.sourceClock,transportToken:packet.token});frame=packet;"
+    },
+    {
+      "label": "selected callback actual fulfillment lifetime",
+      "old": "finally{if(frame===packet)frame=null;}}};",
+      "new": "finally{if(frame===packet)frame=null;}})());}};"
+    },
+    {
+      "label": "actual mobile capture adapter opt in and pre-ACK journal",
+      "old": "requestPermission:async()=>({granted:true}),processor,outputProfile:",
+      "new": "requestPermission:async()=>({granted:true}),processor,frameScheduling:'owned-latest',onOwnedCameraFrame(packet,sequence){entry.ownershipCopies++;record({kind:'actual-independent-camera-packet-owned',sequence,captureResultFrameNumber:packet.captureResultFrameNumber,frameId:packet.frameId,sourceClock:packet.sourceClock,receiptClock:packet.receiptClock,transportToken:packet.token,pixelBase64Sha256:sha(packet.pixelsBase64),pixelBase64Characters:packet.pixelsBase64.length});},outputProfile:"
+    },
+    {
+      "label": "actual mailbox diagnostic counters",
+      "old": "metricPose:s.metricPose};",
+      "new": "metricPose:s.metricPose,frameMailbox:s.frameMailbox??null};"
+    },
+    {
+      "label": "unchanged authored wall-clock producer",
+      "old": "path.join(__dirname,'../producer-worker.mjs')",
+      "new": "path.join(BUDGET,'producer-worker.mjs')"
+    },
+    {
+      "label": "retain owned source request map for cleanup proof",
+      "old": "let requestSerial=0;const pendingReplies=new Map();",
+      "new": "let requestSerial=0;"
+    },
+    {
+      "label": "track actual native publication ACK promises separately",
+      "old": "acknowledgeFrame:async token=>producer.acknowledgeFrame(token),acknowledgeImu:async token=>producer.acknowledgeImu(token)",
+      "new": "acknowledgeFrame:token=>track(producer.acknowledgeFrame(token)),acknowledgeImu:token=>track(producer.acknowledgeImu(token))"
+    },
+    {
+      "label": "new route must actually own packets and quiesce in addition to unchanged verdict",
+      "old": "Object.assign(entry,assessRealtimeCase(entry,spec,plan));entry.status='awaiting-cleanup';",
+      "new": "entry.finalMailbox=capture.snapshot().frameMailbox??null;entry.ownedCleanupVerified=entry.finalMailbox?.phase==='retired'&&entry.finalMailbox.retainedFrames===0&&entry.finalMailbox.ackInFlight===false&&jobs.size===0&&pendingReplies.size===0;Object.assign(entry,assessRealtimeCase(entry,spec,plan));entry.checksPassed=entry.checksPassed&&entry.ownershipCopies>0&&entry.finalMailbox!==null&&entry.ownedCleanupVerified;entry.status='awaiting-cleanup';"
+    },
+    {
+      "label": "actual post-retirement mailbox and source lifetime assertion",
+      "old": "['close-binding',async()=>",
+      "new": "['verify-mailbox-quiescent',async()=>{await Promise.resolve();const state=capture?.snapshot().frameMailbox;entry.finalMailbox=state??null;entry.pendingSourceRepliesAtCleanup=pendingReplies.size;if(state&&(state.phase!=='retired'||state.retainedFrames!==0||state.ackInFlight)||pendingReplies.size)throw Error('owned-camera-or-source-work-not-quiescent');}],\n     ['close-binding',async()=>"
+    }
+  ],
+  "unchanged": [
+    "source producer and source clock",
+    "all three cases/counts/timing/positive/negative verdict gates",
+    "Worker/kernel modules and math",
+    "actual native geometry/model admission",
+    "strict provider/quality policy",
+    "RPC/init/raw IMU/source-gap caps"
+  ]
+}
