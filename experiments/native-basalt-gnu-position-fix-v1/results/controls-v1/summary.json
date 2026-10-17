@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-position-fix-controls-summary/v1",
+  "status": "passed",
+  "strict_types": true,
+  "node_authored_controls": 13,
+  "python_authored_controls": 4,
+  "source_unchanged": true,
+  "actual_tool_exit": 0,
+  "actual_bash_wall_s": 21.68,
+  "whole_cap_s": 90,
+  "final_owned": [],
+  "oom_values": [
+    0
+  ],
+  "oom_kill_values": [
+    0
+  ],
+  "max_conservative_forecast_bytes": 14418362368,
+  "min_tmp_free_bytes": 539725824,
+  "min_source_free_bytes": 1109630976,
+  "real_reference_access": false,
+  "real_source_rows_read": false,
+  "actual_stage": "held-capacity",
+  "prospective_actual_output_cap_bytes": 33554432,
+  "future_guest_bytes": 1067028480,
+  "remaining_metro_bytes": 16777216,
+  "capacity_observation": {
+    "workspace_free": 1109409792,
+    "required_output_guest_metro": 1117360128,
+    "deficit_bytes": 7950336
+  }
+}

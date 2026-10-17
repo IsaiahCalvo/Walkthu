@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "packages/shared/src/indoor/registration.ts": {
+      "bytes": 5347,
+      "imports": [],
+      "format": "esm"
+    },
+    "packages/shared/src/indoor/engine.ts": {
+      "bytes": 29154,
+      "imports": [
+        {
+          "path": "packages/shared/src/indoor/registration.ts",
+          "kind": "import-statement",
+          "original": "./registration"
+        }
+      ],
+      "format": "esm"
+    },
+    "../generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts": {
+      "bytes": 9824,
+      "imports": [
+        {
+          "path": "packages/shared/src/indoor/engine.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine"
+        }
+      ],
+      "format": "esm"
+    },
+    "../generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.test.ts": {
+      "bytes": 4706,
+      "imports": [
+        {
+          "path": "node:test",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts",
+          "kind": "import-statement",
+          "original": "./position-fix"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../native-basalt-gnu-position-fix-external/controls-v1/tests.cjs": {
+      "imports": [
+        {
+          "path": "node:test",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "../generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.test.ts",
+      "inputs": {
+        "../generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.test.ts": {
+          "bytesInOutput": 5949
+        },
+        "packages/shared/src/indoor/registration.ts": {
+          "bytesInOutput": 4357
+        },
+        "packages/shared/src/indoor/engine.ts": {
+          "bytesInOutput": 26352
+        },
+        "../generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts": {
+          "bytesInOutput": 7507
+        }
+      },
+      "bytes": 45716
+    }
+  }
+}

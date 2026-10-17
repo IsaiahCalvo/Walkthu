@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: first eligible and second source chord are causal and truth independent
+ok 1 - first eligible and second source chord are causal and truth independent
+  ---
+  duration_ms: 7.203032
+  type: 'test'
+  ...
+# Subtest: future source changes cannot move the earlier selected pair
+ok 2 - future source changes cannot move the earlier selected pair
+  ---
+  duration_ms: 9.829116
+  type: 'test'
+  ...
+# Subtest: unknown source gap before second fix is terminal without reseeding
+ok 3 - unknown source gap before second fix is terminal without reseeding
+  ---
+  duration_ms: 1.544781
+  type: 'test'
+  ...
+# Subtest: strict unknown plane refuses before the oracle callback
+ok 4 - strict unknown plane refuses before the oracle callback
+  ---
+  duration_ms: 1.410372
+  type: 'test'
+  ...
+# Subtest: two position values never create unknown-plane or floor authority
+ok 5 - two position values never create unknown-plane or floor authority
+  ---
+  duration_ms: 56.097958
+  type: 'test'
+  ...
+# Subtest: actual engine learns authored rotation and scale from positions only
+ok 6 - actual engine learns authored rotation and scale from positions only
+  ---
+  duration_ms: 82.834242
+  type: 'test'
+  ...
+# Subtest: wrong second position is an explicit error counterexample rather than a passing negative
+ok 7 - wrong second position is an explicit error counterexample rather than a passing negative
+  ---
+  duration_ms: 159.708627
+  type: 'test'
+  ...
+# Subtest: a third fix or GT orientation field is rejected
+ok 8 - a third fix or GT orientation field is rejected
+  ---
+  duration_ms: 2.487617
+  type: 'test'
+  ...
+# Subtest: fixed reference page cannot recenter itself using later trajectory
+ok 9 - fixed reference page cannot recenter itself using later trajectory
+  ---
+  duration_ms: 2.279964
+  type: 'test'
+  ...
+# Subtest: later source loss withdraws the experiment instead of reanchoring
+ok 10 - later source loss withdraws the experiment instead of reanchoring
+  ---
+  duration_ms: 16.710479
+  type: 'test'
+  ...
+# Subtest: missing second tap remains unknown with exactly one emitted manual fix
+ok 11 - missing second tap remains unknown with exactly one emitted manual fix
+  ---
+  duration_ms: 119.387283
+  type: 'test'
+  ...
+# Subtest: late second tap does not borrow a later provider pose
+ok 12 - late second tap does not borrow a later provider pose
+  ---
+  duration_ms: 112.217164
+  type: 'test'
+  ...
+# Subtest: coincident page positions do not create registration from source motion alone
+ok 13 - coincident page positions do not create registration from source motion alone
+  ---
+  duration_ms: 49.603575
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 936.756015

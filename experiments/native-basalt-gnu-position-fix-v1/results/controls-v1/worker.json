@@ -1,0 +1,98 @@
+{
+  "schema": "walkthu-GNU-position-fix-worker/v1",
+  "stage": "controls",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "strict-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "commonjs",
+        "--moduleResolution",
+        "node",
+        "--esModuleInterop",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/experiment.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.test.ts"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 456415,
+      "observed_wall_s": 10.530711284984136
+    },
+    {
+      "name": "bundle",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--format=cjs",
+        "--outfile=/workspace/scratch/native-basalt-gnu-position-fix-external/controls-v1/tests.cjs",
+        "--metafile=/workspace/scratch/native-basalt-gnu-position-fix-external/controls-v1/bundle.meta.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 456425,
+      "observed_wall_s": 0.1387997000128962
+    },
+    {
+      "name": "node-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "--test",
+        "--test-concurrency=1",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/controls-v1/tests.cjs"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 456428,
+      "observed_wall_s": 1.0919928810035344
+    },
+    {
+      "name": "python-controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1",
+        "-p",
+        "test_reference_positions.py",
+        "-v"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 456441,
+      "observed_wall_s": 0.22349530397332273
+    }
+  ],
+  "estimator_executed": false,
+  "reference_oracle_access_started": false,
+  "reference_metric_access_started": false,
+  "GT_orientation_parsed_or_used": false,
+  "physical_up_qualified": false,
+  "physical_floor_qualified": false,
+  "actual_bundle_inputs": 4,
+  "authored_tests": 17
+}

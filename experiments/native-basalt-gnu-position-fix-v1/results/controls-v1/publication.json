@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-position-fix-publication/v1",
+  "scope": "authored-controls-only-no-real-source-or-GT",
+  "leaves": [
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/REPORT.md",
+      "bytes": 862,
+      "sha256": "ba448750688f62a800543d9f4e2af313dca340d4e597cfe321f0019da209d9a7"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/bundle.meta.json",
+      "bytes": 2504,
+      "sha256": "3e9a9a542db440a45cdb904277f64617b42e90bfc3f1eeeea6abb7a875138e12"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/node-controls.txt",
+      "bytes": 2759,
+      "sha256": "368346457da1b1ce831636f0029a9fede2c2ffcdf5a13f0a1b1430e01fca0393"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/outer-receipt.json",
+      "bytes": 14599,
+      "sha256": "f1257ac40c7e89aea165ccccda930b7461883ad0326d32ab06fcac3d84bb68cc"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/python-controls.txt",
+      "bytes": 656,
+      "sha256": "188a4150f4eb49e681078a3a1e8e6e5e84615b051c8a6abdae2a77696feb8521"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/strict-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/summary.json",
+      "bytes": 853,
+      "sha256": "9cd93f5927325cc567086089855355cfdc99956144b6a53524a433c5529a7bcd"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/tool-terminal.json",
+      "bytes": 1194,
+      "sha256": "fe1135b86815fef213ca0c919c4296d6504b709200b1bde7890a9c357f3d6b83"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/controls-v1/worker.json",
+      "bytes": 3222,
+      "sha256": "553964572f054d066bbf20beb9167ed22f749632611ece61a07618dd40585c68"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-position-fix-tool-observation/v1",
+  "stage": "controls",
+  "source_commit": "76d33503",
+  "expected_plan_sha256": "f70f75c5e5b9b982f4cbb74037ee3cff751c1bf82455b611358d96cc11497067",
+  "actual_tool_exit": 0,
+  "actual_bash_wall_s": 21.68,
+  "session": 76402,
+  "outer_status": "passed",
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "publication": {
+    "receipt": "/workspace/scratch/native-basalt-gnu-position-fix-external/controls-v1/owner/receipt.json",
+    "sha256": "f1257ac40c7e89aea165ccccda930b7461883ad0326d32ab06fcac3d84bb68cc"
+  },
+  "phase_observations": {
+    "work": {
+      "completion_observed_s_from_start": 15.312347015977139,
+      "deadline_s_from_start": 70.0,
+      "actual_child_exit": 0,
+      "within_declared_phase": true
+    },
+    "publication": {
+      "completion_observed_s_from_start": 18.342842921992997,
+      "deadline_s_from_start": 24.221748031995958,
+      "actual_child_exit": 0,
+      "within_declared_phase": true
+    }
+  },
+  "postpublication_wall_s_lower_bound": 21.5882423229923,
+  "reference_oracle_access_started": false,
+  "reference_metric_access_started": false,
+  "estimator_executed": false
+}
