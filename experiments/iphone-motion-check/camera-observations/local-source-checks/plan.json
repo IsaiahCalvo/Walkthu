@@ -1,0 +1,45 @@
+{
+  "protocol": "walkthu-camera-local-source-eight-controls/v1",
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=64",
+    "--test",
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js"
+  ],
+  "output": "/workspace/scratch/local-source-eight-e5e32607-b933-4523-8279-9305d544d09e",
+  "pins": {
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.js",
+      "bytes": 1483,
+      "sha256": "5cbfe645d8eabf3c090bebf00d79124c585e7d31184cc42ae0330096ea3fe2ef"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js",
+      "bytes": 3312,
+      "sha256": "54d4e6dd4182acd360a24b3d940caee8b9cd6cbd4fc9feb1af7472ee97ced4b1"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+      "bytes": 6855,
+      "sha256": "8e706a3742afecdb49d8474465b5c56577acd5c41b7f3f78a5ab1f2c987e7179"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/run.py": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/run.py",
+      "bytes": 6415,
+      "sha256": "4be73395e84cfc448132bc3946879a7c3082dd55d37940c81c0de06fcf010ec4"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "limits": {
+    "whole_s": 30,
+    "test_s": 20,
+    "own_sampled_RSS_bytes": 268435456,
+    "conservative_other_growth_bytes": 3489660928,
+    "test_count": 8
+  },
+  "evidence_limit": "No React render/JSX parsing/native camera/phone execution; optional Panel source is guarded but not imported."
+}

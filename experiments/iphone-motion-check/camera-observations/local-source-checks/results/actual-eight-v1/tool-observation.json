@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "exec_session": 33908,
+  "terminal_chunk": "bf2795",
+  "tool_exit": 0,
+  "full_Bash_time_p_seconds": 2.0,
+  "timing_precision_seconds": 0.01,
+  "source_commit": "39d8163949ef1dd19f2a6766e1b9ea3d6645f44a",
+  "receipt_sha256": "c1856b8684e77eefc708447969e312300321d099d74607b42f4e7999cb0d5f81",
+  "limits": "Original eight authored lifecycle tests only. No React/native execution. Later independent async cleanup/withdrawal gaps remain unfixed in this source. Outer wrapper PID/start was not captured live and remains UNKNOWN."
+}

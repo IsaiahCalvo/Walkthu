@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: construction handoff precedes first read and disposal withdraws first
+ok 1 - construction handoff precedes first read and disposal withdraws first
+  ---
+  duration_ms: 4.620789
+  type: 'test'
+  ...
+# Subtest: old callbacks and cleanup cannot act on a replacement lease
+ok 2 - old callbacks and cleanup cannot act on a replacement lease
+  ---
+  duration_ms: 0.354218
+  type: 'test'
+  ...
+# Subtest: consumer exceptions withdraw without escaping into the camera recorder
+ok 3 - consumer exceptions withdraw without escaping into the camera recorder
+  ---
+  duration_ms: 0.747531
+  type: 'test'
+  ...
+# Subtest: failed source attachment prevents delivery
+ok 4 - failed source attachment prevents delivery
+  ---
+  duration_ms: 1.437842
+  type: 'test'
+  ...
+# Subtest: asynchronous attachment is refused and rejection is consumed
+ok 5 - asynchronous attachment is refused and rejection is consumed
+  ---
+  duration_ms: 0.644613
+  type: 'test'
+  ...
+# Subtest: asynchronous delivery withdraws before another read
+ok 6 - asynchronous delivery withdraws before another read
+  ---
+  duration_ms: 2.192067
+  type: 'test'
+  ...
+# Subtest: reentrant delivery retires exactly this lease
+ok 7 - reentrant delivery retires exactly this lease
+  ---
+  duration_ms: 10.286219
+  type: 'test'
+  ...
+# Subtest: existing feature-only callback remains supported without source listener
+ok 8 - existing feature-only callback remains supported without source listener
+  ---
+  duration_ms: 1.182022
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 521.360132
