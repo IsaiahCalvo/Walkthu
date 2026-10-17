@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "status": "source-ack",
+  "source_commit": "3152ce08",
+  "source_pins": {
+    "analysis-cli.ts": {
+      "bytes": 8803,
+      "sha256": "4eeca51e735540012e7c54ca405d0bb623895fab17d69634b6112dcb0de57c1e"
+    },
+    "analysis-v1/run.py": {
+      "bytes": 7739,
+      "sha256": "2994afdc16a63b89f185abab94464b84264a54bdf0604623d47ea51dc266c38d"
+    },
+    "analysis-v1/freeze.py": {
+      "bytes": 5634,
+      "sha256": "1355feb1366615c8ad63b26231f55e57661c7f0abfe265d03cbfa2a0aa7a2fb8"
+    },
+    "analysis-v1/plan.json": {
+      "bytes": 410384,
+      "sha256": "1b3b54e04cdb11d2c5a8a5afc8972862e675f864ca5242c473f6c9bd105fd2f0"
+    },
+    "analysis-v1/sealed-analysis-plan.json": {
+      "bytes": 409365,
+      "sha256": "55ffbbe53e99aa74f801c0eb4b17cef691c91712a38407fbedbf672609930c5b"
+    }
+  },
+  "scope": "Small source and frozen plans only; no runtime receipts/protocol/public vectors/GT bodies read",
+  "verified": [
+    "Current runtime actual tool terminal publication path+SHA joins independently pinned runtime outer receipt before saved rows",
+    "Runtime actual inner/publisher exits, cleanup, final owned and observed positive whole<=300 required",
+    "Node22 strict CLI/core types before admitted esbuild bundle and actual saved-file analysis",
+    "Pinned1326 source/helper/runtime identities checked before and after; bundle imported-input membership checked",
+    "Original180=155+10+10+5 owner and actual observed per-child45/15/120 caps remain fail-closed",
+    "Full601 raw cursor remains independent of permanently retired gate; no policy revival",
+    "469 fixed prefix decisions and10 fixed carry scenarios retained",
+    "Canonical5-key raw rows remain private and partial until full601/close/footer/EOF/postguards",
+    "Summary/raw/decisions/completion seal hashes bind output; external owner/tool exit still mandatory"
+  ],
+  "limits": {
+    "reviewer_execution_tests_compiler": false,
+    "actual_postanalysis_proof_yet_required": true,
+    "reviewer_saved_protocol_raw_GT_read": false,
+    "new_hardware_or_physical_authority": false,
+    "root_runner_inputs809_separate_terminal_join_correction_still_required": true
+  },
+  "remaining_source_blocker_in_scope": null
+}
