@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "actual_outer_s": 61.59,
+  "actual_exit": 1,
+  "source_plan_sha256": "77889679f73453408e35199b88ff669a43c420e3d527fce4ed4ab67d03206ff1",
+  "revised_core_controls_passed": 52,
+  "route_controls_passed": 14,
+  "es2022_types": "failed:obsolete minWorkers option +sparse missing transitive auxiliary source types",
+  "es2017_types": "unexecuted",
+  "source_final_held": true,
+  "remaining_owned": [],
+  "all3groups_absent": true,
+  "oom": 0,
+  "owned_peak_bytes": 398843904,
+  "actual_native_or_api_execution": false
+}

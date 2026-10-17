@@ -1,0 +1,44 @@
+{
+  "artifacts": {
+    "caller-result.json": {
+      "bytes": 355,
+      "sha256": "0116d68ab0da82249af533e97b346d974ae8f49e5f3cd263a889a34136786047"
+    },
+    "native-route14.stderr": {
+      "bytes": 164,
+      "sha256": "869c917a4cc805305143da043806d41659d784d146fb70bae6b461048f69aee8"
+    },
+    "native-route14.stdout": {
+      "bytes": 222,
+      "sha256": "4ea6f43c90ab701cf6d998bfb3a4a44dc4074ec6a7aa99fb0a2c68561892ea8b"
+    },
+    "post-write-observation.json": {
+      "bytes": 443,
+      "sha256": "c14c054ed581110b3def2f072b0bedbdfc531223689d80d937d587f88a4ccbd2"
+    },
+    "receipt.json": {
+      "bytes": 3401,
+      "sha256": "0570012b53feec44430b9747b881975782ef8729389ff860171d0c879dfc3e5c"
+    },
+    "revised-core52.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "revised-core52.stdout": {
+      "bytes": 219,
+      "sha256": "08d19174698ca0e097cd853dfb1404cfcd7d6a4d75a10386841f1c83aeb2b042"
+    },
+    "strict-es2022-core-route-types.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-es2022-core-route-types.stdout": {
+      "bytes": 1357,
+      "sha256": "56a3c320fa8a038d6de015467687c6f02b8f3902f48b2a1137549024f5b8f5f4"
+    },
+    "summary.json": {
+      "bytes": 541,
+      "sha256": "656222b9273c3e57beddd074319d48c1bae9e042cc78da590980ce37d3a4a471"
+    }
+  }
+}
