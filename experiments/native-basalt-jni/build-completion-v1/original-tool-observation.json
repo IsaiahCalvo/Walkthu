@@ -1,0 +1,12 @@
+{
+  "provenance": "Agent serialization of actual tool session47541 terminal stdout and actualexit1, not runner-created or byte-exact stream",
+  "actual_exit_code": 1,
+  "receipt_sha256": "c8badbf59fe3cd7d7c865e87580dbbc3cd53ae7985e7f248ba72f0289a48b898",
+  "terminal_status": "failed",
+  "post_publication_s_lower_bound": 317.65262388202245,
+  "cumulative_post_publication_s_lower_bound": 373.6626251670241,
+  "GNU_time_real_s_rounded": 317.77,
+  "conservative_attempt_charge_s": 317.78,
+  "prior_dependency_charge_s": 56.01,
+  "prior_cumulative_charge_s": 373.79
+}

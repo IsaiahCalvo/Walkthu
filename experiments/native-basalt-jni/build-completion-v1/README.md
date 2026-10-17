@@ -1,0 +1,7 @@
+# GNU linked-image completion v1
+
+The first genuine GNU build compiled all 22 translation units (including all 14 math units) and linked successfully. Its actual 22 retained compiler depfiles matched the measured 896-header dependency closure. The stage then FAILED link-input admission on the one missing candidate: the 8-byte installed libpthread.a compatibility archive. The failed receipt and original linked image remain immutable.
+
+This separately frozen stage binds all 40 actual link LOAD inputs, all 22 objects/depfiles, actual compile commands and map, actual ELF, old source/tool candidates and measured headers. It checks source/header/artifact identities before and after and invokes only the existing frozen ELF inspector on the existing image. No compiler, linker, fixture preparation or estimator is rerun. The old failed build costs317.780 seconds conservatively; with56.010 dependency cost,373.790 seconds precede this completion. All observed completion cost remains charged toward the original1800-second full-build budget.
+
+CPU0;120 seconds whole/110 work;512MiB additional resident forecast (unmeasured, not quota);512MiB child virtual bound (not RSS);.5-second best-effort15GiB shared conservative/OOM guard;32MiB output;overlay128MiB/tmp512MiB reserves. Actual terminal/exit and post-publication guard are mandatory. Exact root admission required; source plan released:false. This is GNU/Linux build+ELF evidence only, not Android loading, numerical execution, geometry/physical accuracy or tracking qualification.
