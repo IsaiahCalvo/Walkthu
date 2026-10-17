@@ -5,6 +5,8 @@ import { IndoorSessionJournal, IndoorTrackingEngine, IndoorTranslationDirection,
 import { createWebXRProvider } from "./webxr-provider";
 import { appendNativeAuxiliaryBatch } from "./native-auxiliary-decoder";
 import { createNativeViewerProvider } from "./native-provider";
+import { createBrowserGaugeController } from "./browser-gauge/controller";
+import type { BrowserGaugeController, BrowserGaugeState } from "./browser-gauge/types";
 import { createCameraObservations } from "./camera-observations";
 import { createBrowserMotionObservations } from "./browser-motion-observations";
 import type { VisualFeatureResult } from "../../../../../../experiments/visual-features/tracker.js";
@@ -53,6 +55,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [motionRunning, setMotionRunning] = useState(false);
   const [observationsStarting, setObservationsStarting] = useState(false);
   const [featureSummary, setFeatureSummary] = useState<{ state: string; count: number } | null>(null);
+  const [browserGaugeState, setBrowserGaugeState] = useState<BrowserGaugeState | null>(null);
+  const browserGauge = useRef<BrowserGaugeController | null>(null);
   const [marker, setMarker] = useState<{ left: number; top: number } | null>(null);
   const direction = useRef<TranslationDirection | null>(null);
   const [movement, setMovement] = useState<{ left: number; top: number; angleDeg: number } | null>(null);
@@ -65,10 +69,10 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const level = useRef<string | null>(null);
   const sequence = useRef(0);
   const mounted = useRef(false);
-  const receiving = useRef({ enabled, readOnly: archiveScope?.readOnly !== false });
+  const receiving = useRef({ enabled, readOnly: archiveScope?.readOnly !== false, ownerId: archiveScope?.ownerId, walkthroughId: archiveScope?.walkthroughId });
   // Page-link focus hides interactions, not the physical source. Ownership changes
   // still retire ingress at commit before a queued native message can arrive.
-  useLayoutEffect(() => { receiving.current = { enabled, readOnly: archiveScope?.readOnly !== false }; }, [enabled, archiveScope?.readOnly]);
+  useLayoutEffect(() => { receiving.current = { enabled, readOnly: archiveScope?.readOnly !== false, ownerId: archiveScope?.ownerId, walkthroughId: archiveScope?.walkthroughId }; }, [enabled, archiveScope?.readOnly, archiveScope?.ownerId, archiveScope?.walkthroughId]);
   const currentAssets = useRef(assetIds);
   useEffect(() => { currentAssets.current = assetIds; }, [assetIds]);
   const now = () => Math.max(0, performance.now() - session.origin);
@@ -93,6 +97,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       setNativeHostAvailable(nativeProvider.current?.available() ?? false);
       setObservationsRunning(observations.current?.isRunning() ?? false);
       setMotionRunning(motion.current?.isRunning() ?? false);
+      setBrowserGaugeState(browserGauge.current?.snapshot() ?? null);
       const features = latestFeatures.current;
       setFeatureSummary(features ? { state: features.state,
         count: features.state === "seeded" ? features.quality.seeded : features.quality.retained } : null);
@@ -100,7 +105,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       setMarker(viewportRef.current && next.pageEstimate ?
         trackingMarkerInViewport(viewportRef.current, currentAssets.current, next.pageEstimate) : null);
     }, 200);
-    return () => { mounted.current = false; window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); };
+    return () => { mounted.current = false; browserGauge.current?.close(); window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); };
   }, [session, viewportRef]);
 
   useLayoutEffect(() => {
@@ -116,6 +121,29 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     return () => { native.dispose(); if (nativeProvider.current === native) nativeProvider.current = null;
       if (provider.current === native) provider.current = null; };
   }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, send, appendRecording]);
+
+  useLayoutEffect(() => {
+    const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
+    setBrowserGaugeState(null);
+    if (!enabled || archiveScope?.readOnly !== false || !ownerId || !walkthroughId) return;
+    const owner = Object.freeze({ ownerId, walkthroughId, sessionId: session.id, ownerEpoch: `browser-gauge-${crypto.randomUUID()}` });
+    const controller = createBrowserGaugeController({ owner, nowPerformance: () => performance.now(),
+      isCurrent: () => mounted.current && receiving.current.enabled && !receiving.current.readOnly &&
+        receiving.current.ownerId === ownerId && receiving.current.walkthroughId === walkthroughId,
+      onChange: state => { if (mounted.current && browserGauge.current === controller) setBrowserGaugeState(state); } });
+    browserGauge.current = controller;
+    controller.setPhysicalLevel(level.current);
+    return () => {
+      if (browserGauge.current === controller) browserGauge.current = null;
+      controller.close(); void observations.current?.stop(); observations.current = null; latestFeatures.current = null;
+    };
+  }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session]);
+
+  const browserAssets = useRef(assetIds);
+  useLayoutEffect(() => {
+    if (JSON.stringify(browserAssets.current) !== JSON.stringify(assetIds)) browserGauge.current?.resetRegistration();
+    browserAssets.current = assetIds;
+  }, [assetIds]);
 
   useEffect(() => {
     if (!enabled || suspended) onFixingChange(false);
@@ -155,13 +183,25 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
 
   async function startObservations() {
     if (!enabled || suspended || observationsStarting || snapshot.mode !== "tracking") return;
+    const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
+    const currentCapture = () => mounted.current && receiving.current.enabled &&
+      receiving.current.ownerId === ownerId && receiving.current.walkthroughId === walkthroughId &&
+      (ownerId === undefined || !receiving.current.readOnly);
     if (!observations.current) observations.current = createCameraObservations({ nowSessionMs: now,
+      outputProfile: browserGauge.current ? "tracking320-v1" : "bounded640-v1",
+      onSource: source => { if (currentCapture()) browserGauge.current?.captureSource(source); },
+      onFeatureFrame: (frame, features) => { if (currentCapture()) browserGauge.current?.deliver(frame, features); },
       timeOriginPerformanceMs: session.origin,
-      onEvent: event => { if (mounted.current) {
-        if (event.cameraObservation.status && event.cameraObservation.status.status !== "available") latestFeatures.current = null;
+      onEvent: event => { if (currentCapture()) {
+        const status = event.cameraObservation.status;
+        if (status && status.status !== "available") {
+          latestFeatures.current = null;
+          if (["camera-duplicate-presentation-frame", "camera-frame-dropped-backpressure"].includes(status.reason)) browserGauge.current?.invalidateCurrent(status.reason);
+          else browserGauge.current?.sourceLost(status.reason);
+        }
         send(event);
       } },
-      onFeatures: features => { if (mounted.current) latestFeatures.current = features; } });
+      onFeatures: features => { if (currentCapture()) latestFeatures.current = features; } });
     if (!motion.current) motion.current = createBrowserMotionObservations({ nowSessionMs: now,
       onEvent: event => { if (mounted.current) send(event); } });
     latestFeatures.current = null;
@@ -181,7 +221,13 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     const bound = physicalLevels?.bindings[`${page.documentId}:${page.pageIndex}`];
     if (bound && bound.id !== physicalFloorId) { setFixNotice(`This sheet is assigned to ${bound.label}. Choose that level or review the sheet level in Link.`); return; }
     const result = send({ ...envelope(), kind: "confirm-location", page, physicalFloorId });
-    if (result.accepted) { level.current = physicalFloorId; setFixing(false); setDifferentLevel(false); setFixNotice(null); }
+    if (result.accepted) {
+      level.current = physicalFloorId;
+      browserGauge.current?.setPhysicalLevel(physicalFloorId);
+      const fixedCamera = browserGauge.current?.confirmHere(page, `${session.id}:browser-fix:${++sequence.current}`) ?? false;
+      setFixing(false); setDifferentLevel(false);
+      setFixNotice(browserGauge.current && !fixedCamera ? "Location saved. A recent camera sample was unavailable for alignment." : null);
+    }
   }
 
   function saveLocalSession() {
@@ -202,8 +248,13 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     snapshot.registrationProgress === "needs-first-fix" ? "Camera motion ready. Confirm where you are now." :
       snapshot.registrationProgress === "needs-separated-fix" ? "Move, then confirm a second position on the same page." :
         snapshot.state === "awaiting-registration" ? "Camera position cannot be aligned yet. Confirm your position manually." : null : null;
+  const browserPoint = browserGaugeState?.point;
+  const browserMarker = browserPoint && viewportRef.current ? trackingMarkerInViewport(viewportRef.current, assetIds, browserPoint) : null;
   if (!enabled || suspended) return null;
   return <>
+    {browserMarker && browserPoint && <div aria-label="Recent experimental camera estimate" title="Recent camera estimate · accuracy unknown"
+      className="pointer-events-none absolute z-30 h-5 w-5 rounded-full border-2 border-dashed border-amber-200 bg-amber-500/70"
+      style={{ left: browserMarker.left, top: browserMarker.top, transform: "translate(-50%, -50%)" }} />}
     {marker && snapshot.pageEstimate && assetIds[snapshot.pageEstimate.documentId] === snapshot.pageEstimate.assetId && <div aria-label="Experimental estimated location" className="pointer-events-none absolute z-30 h-5 w-5 rounded-full border-2 border-dashed border-white bg-blue-500 shadow-lg"
       style={{ left: marker.left, top: marker.top, transform: "translate(-50%, -50%)" }} />}
     {!activeFixing && movement && snapshot.pageEstimate && assetIds[snapshot.pageEstimate.documentId] === snapshot.pageEstimate.assetId && <div
@@ -241,6 +292,13 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
           <button type="button" onClick={() => { void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); latestFeatures.current = null; setFixing(false); send({ ...envelope(), kind: "tracking-control", action: snapshot.mode === "paused" ? "resume" : "pause" }); }}
             className="min-h-10 rounded-lg border border-white/15 px-2">{snapshot.mode === "paused" ? "Resume" : "Pause"}</button>
         </div>
+        {browserGaugeState && observationsRunning && <p className="text-[var(--text-muted)]" role="status">
+          {browserGaugeState.point ? "Recent camera estimate · accuracy unknown" :
+            browserGaugeState.anchorCount > 0 ? `${browserGaugeState.anchorCount}/3 camera alignment points. Move, then confirm your position again.` :
+              browserGaugeState.canConfirmCurrent ? "Recent camera motion ready. Confirm where you are for alignment." :
+                "Camera alignment waiting. Manual locations remain available."}
+        </p>}
+        {fixNotice && <p className="text-[var(--text-muted)]">{fixNotice}</p>}
         <SessionArchiveControls archive={archive} fallbackTail={saveLocalSession} />
         {snapshot.signalStatus.vio?.status !== "unsupported" && <p className="text-[var(--text-muted)]">Experimental camera motion. Images stay on this device.</p>}
         {snapshot.localPose?.timeBasis === "receipt-only" && <p className="text-[var(--text-muted)]">Source timing unavailable; receipt age only.</p>}
@@ -253,7 +311,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
           <p className="text-[var(--text-muted)]">{snapshot.signalStatus.camera?.status === "denied" ? "Camera permission was denied." :
             snapshot.signalStatus.camera?.status === "failed" || snapshot.signalStatus.camera?.status === "unsupported" ? "Camera observations are unavailable." :
             observationsRunning && featureSummary && featureSummary.state !== "unknown" ? `${featureSummary.count} image points ${featureSummary.state === "tracked" ? "tracked" : "found"}. Position remains unavailable.` :
-            "Camera check does not estimate position. Images stay local."}</p>
+            browserGauge.current ? "Experimental camera alignment. Images stay local." : "Camera check does not estimate position. Images stay local."}</p>
           {snapshot.signalStatus.acceleration && <p className="text-[var(--text-muted)]">{
             snapshot.signalStatus.acceleration.status === "denied" ? "Motion permission denied." :
             snapshot.signalStatus.acceleration.status === "unsupported" ? "Motion unavailable on this browser." :

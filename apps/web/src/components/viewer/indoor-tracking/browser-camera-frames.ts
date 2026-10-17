@@ -96,7 +96,18 @@ export type BrowserCameraFrameStatus = {
   acquisitionTiming: "unknown" | "source-reported-unqualified";
   stats: BrowserCameraFrameStats;
 };
+/** Independently captured before a frame reaches any consumer. */
+export type BrowserCameraSource = Readonly<{
+  protocol: "walkthu-browser-camera-source/v1";
+  epoch: string; frameId: string; imageTransformId: string;
+  width: number; height: number; sourceWidth: number; sourceHeight: number;
+  pixelTransform: BrowserCameraFrame["pixelTransform"];
+  receiptClockId: "browser-performance-receipt"; receiptClockDomain: "dom-performance";
+  ordinalOrigin: "browser-callback-sequence-minus-one";
+}>;
 export type BrowserCameraFrameOptions = {
+  onSource?(source: BrowserCameraSource): void;
+  outputProfile?: "bounded640-v1" | "tracking320-v1";
   onFrame(frame: BrowserCameraFrame): void | Promise<void>;
   onStatus(status: BrowserCameraFrameStatus): void;
   nowSessionMs(): number;
@@ -142,7 +153,7 @@ export function createBrowserCameraFrames(options: BrowserCameraFrameOptions) {
     stream: BrowserCameraStream; track: BrowserCameraTrack; video: BrowserCameraVideo; canvas: BrowserCameraCanvas;
     context: ReturnType<BrowserCameraCanvas["getContext"]>; disposed: boolean; epoch: number; frame: number;
     session: number; handle: number | null; mode: BrowserCameraFrame["timingMode"];
-    geometry: string | null; camera: string | null; lastMedia: number | null; lastCapture: number | null;
+    geometry: string | null; camera: string | null; publishedScope: string | null; lastMedia: number | null; lastCapture: number | null;
     lastCallback: number | null; lastPresented: number | null;
     mute(): void; unmute(): void; ended(): void; visibility(): void; resize(): void;
   };
@@ -260,9 +271,11 @@ export function createBrowserCameraFrames(options: BrowserCameraFrameOptions) {
     if (capture !== null) record.lastCapture = capture;
     if (presented !== null) record.lastPresented = presented;
     if (busy !== null) { stats.droppedBackpressure++; status("unknown", "camera-frame-dropped-backpressure", record); return; }
-    const scale = Math.min(1, 640 / sw, 480 / sh);
-    const width = Math.max(1, Math.min(640, Math.ceil(sw * scale)));
-    const height = Math.max(1, Math.min(480, Math.ceil(sh * scale)));
+    const maxWidth = options.outputProfile === "tracking320-v1" ? 320 : 640;
+    const maxHeight = options.outputProfile === "tracking320-v1" ? 240 : 480;
+    const scale = Math.min(1, maxWidth / sw, maxHeight / sh);
+    const width = Math.max(1, Math.min(maxWidth, Math.ceil(sw * scale)));
+    const height = Math.max(1, Math.min(maxHeight, Math.ceil(sh * scale)));
     const translateX = (width - sw * scale) / 2; const translateY = (height - sh * scale) / 2;
     if (record.canvas.width !== width) record.canvas.width = width;
     if (record.canvas.height !== height) record.canvas.height = height;
@@ -276,11 +289,23 @@ export function createBrowserCameraFrames(options: BrowserCameraFrameOptions) {
     const presentationTime = nonnegative(metadata.presentationTime); const expectedDisplayTime = nonnegative(metadata.expectedDisplayTime);
     const receiveTime = nonnegative(metadata.receiveTime);
     const screenAngle = env.screenAngle?.();
+    const imageTransformId = JSON.stringify([sw, sh, width, height, scale, translateX, translateY]);
+    const scopeKey = JSON.stringify([epoch(record), imageTransformId]);
+    if (record.publishedScope !== scopeKey) {
+      record.publishedScope = scopeKey;
+      options.onSource?.(Object.freeze({ protocol: "walkthu-browser-camera-source/v1", epoch: epoch(record),
+        frameId: `browser-presented-camera-pixels:${instance}:${record.session}`, imageTransformId,
+        width, height, sourceWidth: sw, sourceHeight: sh,
+        pixelTransform: Object.freeze({ scale, translateX, translateY, convention: "source-video-pixels-to-output-pixels", padding: "transparent-letterbox" }),
+        receiptClockId: "browser-performance-receipt", receiptClockDomain: "dom-performance",
+        ordinalOrigin: "browser-callback-sequence-minus-one" }));
+      if (active !== record || record.disposed) return;
+    }
     consume(record, {
       width, height, stride: width * 4, format: "rgba8", colorSpace: "browser-canvas-srgb", data: new Uint8Array(pixels),
       sourceWidth: sw, sourceHeight: sh, frameId: `browser-presented-camera-pixels:${instance}:${record.session}`, epoch: epoch(record),
       callbackFrameId: `${epoch(record)}:callback-${record.frame}`, callbackSequence: record.frame,
-      imageTransformId: JSON.stringify([sw, sh, width, height, scale, translateX, translateY]), nativeFrameId: null,
+      imageTransformId, nativeFrameId: null,
       pixelTransform: { scale, translateX, translateY, convention: "source-video-pixels-to-output-pixels", padding: "transparent-letterbox" },
       orientation: { basis: "browser-presented-video-pixels", rotationAppliedDegrees: 0, mirrorApplied: false,
         screenAngleDegrees: finite(screenAngle) ? screenAngle : null, physicalSensorToPresentedRotation: null },
@@ -337,7 +362,7 @@ export function createBrowserCameraFrames(options: BrowserCameraFrameOptions) {
         record = { stream, track, video, canvas, context: null, disposed: false, epoch: 0, frame: 0,
           session: sessionSequence, handle: null, mode: typeof video.requestVideoFrameCallback === "function" &&
             typeof video.cancelVideoFrameCallback === "function" ? "video-frame-callback" : "animation-frame-fallback",
-          geometry: null, camera: null, lastMedia: null, lastCapture: null, lastCallback: null, lastPresented: null,
+          geometry: null, camera: null, publishedScope: null, lastMedia: null, lastCapture: null, lastCallback: null, lastPresented: null,
           mute: () => {}, unmute: () => {}, ended: () => {}, visibility: () => {}, resize: () => {} };
         const current = record; active = current;
         current.mute = () => invalidate(current, "camera-track-muted");

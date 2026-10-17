@@ -2,7 +2,7 @@ import type { IndoorTrackingEvent } from "@walkthrough/shared";
 import { VisualFeatureTracker, type VisualFeatureResult } from "../../../../../../experiments/visual-features/tracker.js";
 import { FeatureObservationAdapter, type FeatureObservationResult } from "../../../../../../experiments/visual-features/feature-observations.js";
 import { createBrowserCameraFrames, type BrowserCameraFrame, type BrowserCameraFrameOptions,
-  type BrowserCameraFrameStatus } from "./browser-camera-frames";
+  type BrowserCameraFrameStatus, type BrowserCameraSource } from "./browser-camera-frames";
 
 export type CameraObservationEvent = Extract<IndoorTrackingEvent, { kind: "signal-status" }> & {
   cameraObservation: {
@@ -23,10 +23,14 @@ export type CameraObservationEvent = Extract<IndoorTrackingEvent, { kind: "signa
     walkingHeadingRad: null;
   };
 };
+export type CameraObservationSource = BrowserCameraSource & Readonly<{ featureStreamId: string }>;
 export type CameraObservationOptions = Pick<BrowserCameraFrameOptions,
-  "nowSessionMs" | "timeOriginPerformanceMs" | "environment"> & {
+  "nowSessionMs" | "timeOriginPerformanceMs" | "environment" | "outputProfile"> & {
   onEvent(event: CameraObservationEvent): void;
+  onSource?(source: CameraObservationSource): void;
   onFeatures?(features: VisualFeatureResult): void;
+  /** Synchronous local handoff after every actual frontend/identity ingestion; never pixels. */
+  onFeatureFrame?(frame: Omit<BrowserCameraFrame, "data">, observations: FeatureObservationResult): void;
 };
 
 /** Local, opt-in feature capture. Pixel buffers never enter the engine, journal or network. */
@@ -45,6 +49,10 @@ export function createCameraObservations(options: CameraObservationOptions) {
     return { streamId: session.adapter.snapshot().streamId, retiredFeatureIds: session.adapter.reset(), reason };
   }
   const source = createBrowserCameraFrames({ ...options,
+    onSource(scope) {
+      const currentSession = session;
+      if (currentSession) options.onSource?.(Object.freeze({ ...scope, featureStreamId: currentSession.adapter.snapshot().streamId }));
+    },
     onStatus(status) {
       const featureContinuity = status.status !== "available" ? retire(status.reason) : null;
       const current = session?.latestFeatures?.provenance?.epoch === status.epoch ? session.latestFeatures : null;
@@ -85,7 +93,13 @@ export function createCameraObservations(options: CameraObservationOptions) {
             extrinsics, raw, stats, callbackClock, receiveClock, expectedDisplayClock, presentedFramesSemantics },
           metricPose: null, walkingHeadingRad: null } });
       // A synchronous journal/UI consumer can stop or restart capture while handling this event.
-      if (session === currentSession) options.onFeatures?.(features);
+      if (session === currentSession) {
+        options.onFeatures?.(features);
+        // Keep the full original source-clock/frame sidecar separate from the solver protocol.
+        const { data: _pixels, ...provenance } = frame;
+        void _pixels;
+        if (session === currentSession) options.onFeatureFrame?.(provenance, featureObservations);
+      }
     },
   });
   return {
