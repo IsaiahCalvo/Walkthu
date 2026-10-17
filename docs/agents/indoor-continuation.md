@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 03:33 UTC
+## Current execution checkpoint — 2026-10-17 03:44 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
 tracking, the final app build and Android execution remain open. Continue code
@@ -30,7 +30,8 @@ that failure remains charged and preserved. Corrected preparation29.990s, thin d
 build26.100s using21 exact verified new GNU objects plus one new driver, runtime40.100s
 and initial16.150s total112.340s. Full original GNU build381.860s is separate.
 ELF bbaec91d/2,001,200B; safe publicationfc328dfb under
-docs/research/native-basalt-jni/long-profile-v1. Raw frames/poses/clocks stay external.
+experiments/native-basalt-jni/results/GNU-601-source-paced-runtime-v1. Raw
+frames/poses/clocks stay external.
 This proves sustained software processing, not Android/camera transport, physical
 heading, full-rank geometry, or metric-map accuracy.
 
@@ -48,9 +49,34 @@ instrumentation now verifies the current frame's ACK and live owner independentl
 Current15-source processing97bf59e5/asset manifest16ecf68a were actually materialized
 and independently inspected: nine bodies9,206,061B, materialize3.633153s/exit0.
 Old assets/APK remain unchanged. Actual150 continuous-controller replay planebf0bfa1
-is frozen but HELD at fresh memory admission:13,946,294,272 current +2.75GiB own
-+512MiB minor exceeds the conservative15GiB cap. No replay process launched;
-do not shrink reservations or convert held into failed numerical throughput.
+FAILED14.743s/tool91530exit1. All1377 pins held, owned groups absent/OOM0. All three
+cases retired on actual IMU loss before a steady run; held450ms falsifier was not
+reached. All150 scheduled opportunities remain accounted for:48 observed and102
+remaining. No buffer/camera/RPC guard was relaxed. Safe summary79cbdbd0 is under
+docs/research/native-camera-owned-mailbox/actual-realtime-v1.
+
+Sealed chronology identifies a concrete capture-side cause: pending ACK makes the
+old producer discard its accumulated batch after25ms, then discard on subsequent
+callbacks. Generated retained-window per-kind gaps were at most14.165ms, but17/23/19
+discarded records created51–61ms publication holes. Late worker results followed
+retirement. Same32 retention would require18/24/20 records in these windows; that
+capacity calculation is not a successful replay or downstream128-record proof.
+
+Root implemented RetainedImuBatch in the actual Android View: retain the existing
+32 slots while ACK is pending, preserve25ms/16-record thresholds, count actual
+overflow, and drain on the next callback after ACK even after a full buffer.
+Payload explicitly reports retain-pending-32/v1 and capacity32. No extra consumer
+queue, expiry, stop-tail guarantee or relaxation of128raw/64derived/20ms limits.
+Actual production Kotlin compilation,81 old contract assertions and128 new buffer
+assertions PASS58.092s;18 source/tool pins held, three owned groups absent/OOM0.
+Publication2e97bf26 is under docs/research/native-retained-imu-source-review/actual-jvm-v1;
+independent source ACKba2130d9. View Android API compile and separately branded
+authored transport replay remain required. The old failing producer stays unchanged.
+
+Root's provisional pre-replay memory hold used the wrong forecast metric; before
+launch independent reread confirmed the unchanged watch forecasts anon+shmem+kernel,
+with memory.current recorded separately. No cap/reservation/guard was changed,
+and no cache eviction or deletion occurred.
 
 Historical cached NDK strip is now actually reproduced: stripped libc++ bytes
 exactly equal the old APK member0a2c7afa, same BuildID734ab2ea and2487 dynamic rows.
@@ -58,8 +84,9 @@ Actual comparison4.248453s/exit0, original files unchanged. This resolves static
 runtime identity only; no Android load/Service/Binder claim. Fresh NDK22-TU build
 685c8cc1 remains unexecuted pending exclusive resources and current ABI decision.
 
-Next executable lanes: (1) safely release reclaimable file pages and run the exact
-actual150 mailbox plan with unchanged guards; (2) finish native owner-scoped async
+Next executable lanes: (1) finish decoder provenance and the new retained32 authored
+transport controls/replay with unchanged guards, then actual View API compile;
+(2) finish native owner-scoped async
 port revision/race controls and mount the real app route; (3) expose a separate
 bounded frontend witness before backend enqueue. ABI1 discards independent frontend
 keys, so backend diagnostic rows must never masquerade as independent camera input.
