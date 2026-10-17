@@ -1,0 +1,56 @@
+{
+  "schema": "continuous-public-source-controls-v1",
+  "wholeSeconds": 15,
+  "workSeconds": 10,
+  "ownRssBytes": 268435456,
+  "otherReservationBytes": 6442450944,
+  "outputBytes": 262144,
+  "cpu": [
+    3
+  ],
+  "realDataRead": false,
+  "pins": [
+    {
+      "path": "experiments/ordinal-monocular-continuous-replay/comparison.mjs",
+      "absolute": false,
+      "sha256": "ef6409cd3449b2ba99bdeadbe068d393206794f807930575581bcb1cd5eeb29a",
+      "bytes": 1059
+    },
+    {
+      "path": "experiments/ordinal-monocular-continuous-replay/driver.mjs",
+      "absolute": false,
+      "sha256": "d5b9d59cc9b32b4145ed98c5c2f9bb9a2feff1ffc7334886c2d457655e6f7617",
+      "bytes": 9461
+    },
+    {
+      "path": "experiments/ordinal-monocular-continuous-replay/producer.py",
+      "absolute": false,
+      "sha256": "12dfe58c61ea2e33dfdbe4409a535feb64740c799d180881bcdf8c3f932f99fa",
+      "bytes": 3843
+    },
+    {
+      "path": "experiments/ordinal-monocular-continuous-replay/source-controls.test.mjs",
+      "absolute": false,
+      "sha256": "95f8f9f8749b5da9fc4deab3f00b282575a1ddd14019cad3fe60f442a0ddbbfd",
+      "bytes": 3273
+    },
+    {
+      "path": "experiments/ordinal-monocular-continuous-replay/source-controls.py",
+      "absolute": false,
+      "sha256": "7270f7f4b5b8fb2e97a9d978d4d020eedfe2fb18ef7c33eb1b4e1c62640ddfe7",
+      "bytes": 6275
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-frontend-diagnostics/producer201.py",
+      "absolute": true,
+      "sha256": "772f9dcb89e2bd7a9ff60964ecd63a5ca7fa87f1b69b25aa5a824afa41b19edf",
+      "bytes": 3809
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "absolute": true,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "bytes": 125989464
+    }
+  ]
+}
