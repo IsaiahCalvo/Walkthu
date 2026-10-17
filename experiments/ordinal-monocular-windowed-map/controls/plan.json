@@ -178,7 +178,7 @@
     },
     "experiments/ordinal-monocular-windowed-map/controls/run.py": {
       "bytes": 4369,
-      "sha256": "d65ce9406d9c02f03935e1e2885bf0d399b86ff7c12a1e6f4b9d97e3bf401389"
+      "sha256": "99a53dc076223ebb5e5d8d86b646fd9c80d5e77cb2941dc7d9e5c3d6d6f767a9"
     },
     "experiments/ordinal-monocular-windowed-map/derivation.json": {
       "bytes": 13733,
@@ -222,11 +222,12 @@
     "test_work_seconds": 50,
     "supervisor_seconds": 55,
     "own_mib": 512,
-    "other_mib": 1536,
+    "other_mib": 5120,
     "unallocated_shared_floor_mib": 1024,
     "cpu": [
       2
     ],
     "strict_shared_gib": 15
-  }
+  },
+  "resource_revision": "Parent GO requires other5GiB for active root/app/browser/partial lanes; test/numerical source unchanged, prior plan55461e73 unrun."
 }

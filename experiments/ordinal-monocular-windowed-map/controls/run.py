@@ -19,7 +19,7 @@ pre=hashes(plan)
 if pre!=plan['inputs']:raise RuntimeError('source-pre-guard')
 node=Path(plan['node']);node_pre=digest(node)
 if node_pre!=plan['node_sha256']:raise RuntimeError('node-pre-guard')
-baseline=int(Path('/sys/fs/cgroup/memory.current').read_text());other=1536*1024**2;own=512*1024**2;floor=1024**3
+baseline=int(Path('/sys/fs/cgroup/memory.current').read_text());other=5120*1024**2;own=512*1024**2;floor=1024**3
 if baseline+other+own+floor>=15*1024**3:raise RuntimeError('conservative-shared-memory-admission')
 tmp=os.statvfs('/tmp');ws=os.statvfs('/workspace')
 tmpfree=tmp.f_bavail*tmp.f_frsize;wsfree=ws.f_bavail*ws.f_frsize
