@@ -1,0 +1,20 @@
+{
+  "schema": "low-support12-305-outer-observer/v1",
+  "self": {
+    "pid": 20838,
+    "start": "300981",
+    "pgid": 20838
+  },
+  "command": [
+    "bash",
+    "-c",
+    "time -p timeout -k 5s 170s \"$1\" -B \"$2\" \"$3\" \"$4\"",
+    "low-support12-305",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/tmp/indoor-partial-policy/experiments/ordinal-monocular-low-support/run.py",
+    "/tmp/indoor-partial-policy/experiments/ordinal-monocular-low-support/plan.json",
+    "4b663d7d363c448ae22aa3dfb8fb41b7d0a0ada19cb5372b6605be4d6daab6ca"
+  ],
+  "plan_sha256": "4b663d7d363c448ae22aa3dfb8fb41b7d0a0ada19cb5372b6605be4d6daab6ca",
+  "scope": "After observer stdlib imports through outer Bash exit and result publication; Bash time -p invocation-to-exit separately recorded."
+}

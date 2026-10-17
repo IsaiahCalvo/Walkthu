@@ -1,0 +1,800 @@
+{
+  "error": null,
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7458369536,
+    "memory_current": 7459508224,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4210622464,
+    "workspace_free": 552198144
+  },
+  "group_absence": {
+    "20844": true
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7453372416,
+    "memory_current": 7454687232,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4215410688,
+    "workspace_free": 552198144
+  },
+  "known": [
+    {
+      "pgid": 20844,
+      "pid": 20844,
+      "ppid": 20843,
+      "rss": 0,
+      "start": "301026"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 4294967296,
+    "output_cap_bytes": 33554432,
+    "own_forecast_bytes": 1073741824,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 175,
+    "work_seconds": 150,
+    "workspace_reserve_bytes": 134217728
+  },
+  "max_sample_gap_s": 0.2699533810000503,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c",
+  "outer_chain": [
+    {
+      "pgid": 20842,
+      "pid": 20842,
+      "ppid": 20841,
+      "rss": 655360,
+      "start": "300992"
+    },
+    {
+      "pgid": 20841,
+      "pid": 20841,
+      "ppid": 20838,
+      "rss": 1703936,
+      "start": "300992"
+    },
+    {
+      "pgid": 20838,
+      "pid": 20838,
+      "ppid": 462,
+      "rss": 11141120,
+      "start": "300981"
+    }
+  ],
+  "owned_peak_rss": 132743168,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/tmp/indoor-partial-policy/experiments/ordinal-monocular-low-support/driver.mjs",
+        "/tmp/indoor-partial-policy/experiments/ordinal-monocular-low-support/plan.json",
+        "4b663d7d363c448ae22aa3dfb8fb41b7d0a0ada19cb5372b6605be4d6daab6ca",
+        "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c"
+      ],
+      "elapsed_s": 4.811104555999918,
+      "exit": 0
+    }
+  ],
+  "plan_sha256": "4b663d7d363c448ae22aa3dfb8fb41b7d0a0ada19cb5372b6605be4d6daab6ca",
+  "remaining_owned": [],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7453982720,
+      "memory_current": 7455346688,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 39469056,
+      "since_entry_s": 0.2545743760001642,
+      "tmp_free": 4215406592,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7479164928,
+      "memory_current": 7480446976,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 100556800,
+      "since_entry_s": 0.4644482640001115,
+      "tmp_free": 4215349248,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7488675840,
+      "memory_current": 7490056192,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 109854720,
+      "since_entry_s": 0.672603898000034,
+      "tmp_free": 4215066624,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7485218816,
+      "memory_current": 7486603264,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 106065920,
+      "since_entry_s": 0.891937228000188,
+      "tmp_free": 4214620160,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7487234048,
+      "memory_current": 7488520192,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 107819008,
+      "since_entry_s": 1.1049265250003373,
+      "tmp_free": 4214222848,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7491551232,
+      "memory_current": 7492755456,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 111075328,
+      "since_entry_s": 1.3225500120001925,
+      "tmp_free": 4213727232,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7496634368,
+      "memory_current": 7497916416,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 116088832,
+      "since_entry_s": 1.539292635000038,
+      "tmp_free": 4213567488,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7497105408,
+      "memory_current": 7498403840,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 116449280,
+      "since_entry_s": 1.8092460160000883,
+      "tmp_free": 4213522432,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7497949184,
+      "memory_current": 7499264000,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 117399552,
+      "since_entry_s": 2.0436012380000648,
+      "tmp_free": 4213489664,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7498510336,
+      "memory_current": 7499784192,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 117792768,
+      "since_entry_s": 2.252883079000185,
+      "tmp_free": 4213424128,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7498657792,
+      "memory_current": 7499939840,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118075392,
+      "since_entry_s": 2.474751718000334,
+      "tmp_free": 4213379072,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7499005952,
+      "memory_current": 7500201984,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118337536,
+      "since_entry_s": 2.6859631250003986,
+      "tmp_free": 4213252096,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7499771904,
+      "memory_current": 7501234176,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118706176,
+      "since_entry_s": 2.899704124999971,
+      "tmp_free": 4212846592,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7500128256,
+      "memory_current": 7501369344,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 118951936,
+      "since_entry_s": 3.119201037000039,
+      "tmp_free": 4212797440,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7501578240,
+      "memory_current": 7502807040,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 120393728,
+      "since_entry_s": 3.338571638000303,
+      "tmp_free": 4212752384,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7500890112,
+      "memory_current": 7501697024,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119664640,
+      "since_entry_s": 3.553761023000334,
+      "tmp_free": 4212736000,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7500763136,
+      "memory_current": 7501717504,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119545856,
+      "since_entry_s": 3.7714243230002467,
+      "tmp_free": 4212719616,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7502245888,
+      "memory_current": 7503306752,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 120950784,
+      "since_entry_s": 3.9924824740000986,
+      "tmp_free": 4212703232,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7501090816,
+      "memory_current": 7501897728,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119697408,
+      "since_entry_s": 4.2078786570000375,
+      "tmp_free": 4212666368,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7501234176,
+      "memory_current": 7502110720,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 119525376,
+      "since_entry_s": 4.42202106700006,
+      "tmp_free": 4212314112,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7505022976,
+      "memory_current": 7505858560,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 122650624,
+      "since_entry_s": 4.635911630999999,
+      "tmp_free": 4211650560,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7516463104,
+      "memory_current": 7517392896,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 132743168,
+      "since_entry_s": 4.847450245000346,
+      "tmp_free": 4210933760,
+      "workspace_free": 552198144
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7458238464,
+      "memory_current": 7459078144,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 25337856,
+      "since_entry_s": 5.0610829669999475,
+      "tmp_free": 4210622464,
+      "workspace_free": 552198144
+    }
+  ],
+  "schema": "walkthu-low-support12-305-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 20842,
+    "pid": 20843,
+    "ppid": 20842,
+    "rss": 11534336,
+    "start": "300993"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": true,
+  "source_runtime_s": 5.504371514000013,
+  "status": "passed",
+  "summary": {
+    "cases": [
+      {
+        "belowCanonicalPoses": 0,
+        "bindingTransactions": 201,
+        "case": "nominal",
+        "counters": {
+          "acceptedRequests": 176,
+          "actualPnPCalls": 4,
+          "insertedLandmarks": 1,
+          "landmarks": 45,
+          "pendingLandmarks": 0,
+          "phase": "lost",
+          "prunedAbsentLandmarks": 3,
+          "reason": "pnp-insufficient-image-spread",
+          "receivedCalls": 201,
+          "successfulPnPFrames": 3
+        },
+        "firstPose": 172,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "lost": 26,
+          "provisional-seed": 1,
+          "tracking": 3,
+          "waiting": 171
+        },
+        "poses": 3,
+        "reasons": {
+          "conditional-streaming-camera-map": 3,
+          "essential-support-insufficient": 2,
+          "homography-dominant": 24,
+          "insufficient-image-spread": 26,
+          "owned-seed-awaiting-new-current-PnP": 1,
+          "pnp-insufficient-image-spread": 26,
+          "rotation-explains-motion": 115,
+          "waiting-for-common-chronological-anchor": 2,
+          "waiting-for-current-features": 2
+        },
+        "selected": [
+          {
+            "counts": null,
+            "featureCount": 0,
+            "frontendReason": "source-context-seeded",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 50,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-common-chronological-anchor",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 55,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "rotation-explains-motion",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 58,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 156,
+            "reason": "insufficient-image-spread",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 58,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 157,
+            "reason": "insufficient-image-spread",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 19,
+            "frontendReason": "individual-correspondences-cohort-retention-low",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 158,
+            "reason": "waiting-for-current-features",
+            "sourceState": "partial-observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 60,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 159,
+            "reason": "waiting-for-common-chronological-anchor",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 60,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 160,
+            "reason": "rotation-explains-motion",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 55,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 197,
+            "reason": "pnp-insufficient-image-spread",
+            "sourceState": "observed",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 175,
+              "finalInliers": null,
+              "matches": 22,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "counts": null,
+            "featureCount": 57,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 198,
+            "reason": "pnp-insufficient-image-spread",
+            "sourceState": "observed",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 175,
+              "finalInliers": null,
+              "matches": 22,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "counts": null,
+            "featureCount": 24,
+            "frontendReason": "individual-correspondences-cohort-retention-low",
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 199,
+            "reason": "pnp-insufficient-image-spread",
+            "sourceState": "partial-observed",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 175,
+              "finalInliers": null,
+              "matches": 22,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          },
+          {
+            "counts": null,
+            "featureCount": 58,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "lost",
+            "poseAvailable": false,
+            "readOrdinal": 200,
+            "reason": "pnp-insufficient-image-spread",
+            "sourceState": "observed",
+            "support": {
+              "accepted": false,
+              "belowCanonicalSupportCount": true,
+              "effectiveReadOrdinal": 175,
+              "finalInliers": null,
+              "matches": 22,
+              "qualification": "support-count-comparison-only-not-parallel-canonical-replay"
+            }
+          }
+        ],
+        "sourceInputParity": 201,
+        "transactions": 201,
+        "unchangedBaselinePrefix": 175
+      },
+      {
+        "belowCanonicalPoses": 0,
+        "bindingTransactions": 101,
+        "case": "prefix",
+        "counters": {
+          "acceptedRequests": 101,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "rotation-explains-motion",
+          "receivedCalls": 101,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 101,
+        "phases": {
+          "waiting": 101
+        },
+        "poses": 0,
+        "reasons": {
+          "rotation-explains-motion": 99,
+          "waiting-for-common-chronological-anchor": 1,
+          "waiting-for-current-features": 1
+        },
+        "selected": [
+          {
+            "counts": null,
+            "featureCount": 0,
+            "frontendReason": "source-context-seeded",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 50,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-common-chronological-anchor",
+            "sourceState": "observed",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 55,
+            "frontendReason": "pixel-correspondences-only",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 2,
+            "reason": "rotation-explains-motion",
+            "sourceState": "observed",
+            "support": null
+          }
+        ],
+        "sourceInputParity": 101,
+        "transactions": 101,
+        "unchangedBaselinePrefix": 0
+      },
+      {
+        "belowCanonicalPoses": 0,
+        "bindingTransactions": 1,
+        "case": "empty",
+        "counters": {
+          "acceptedRequests": 1,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 1,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 1
+        },
+        "poses": 0,
+        "reasons": {
+          "waiting-for-current-features": 1
+        },
+        "selected": [
+          {
+            "counts": null,
+            "featureCount": 0,
+            "frontendReason": "insufficient-seed-features",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "unknown",
+            "support": null
+          }
+        ],
+        "sourceInputParity": 1,
+        "transactions": 1,
+        "unchangedBaselinePrefix": 0
+      },
+      {
+        "belowCanonicalPoses": 0,
+        "bindingTransactions": 2,
+        "case": "frozen",
+        "counters": {
+          "acceptedRequests": 2,
+          "actualPnPCalls": 0,
+          "insertedLandmarks": 0,
+          "landmarks": 0,
+          "pendingLandmarks": 0,
+          "phase": "waiting",
+          "prunedAbsentLandmarks": 0,
+          "reason": "waiting-for-current-features",
+          "receivedCalls": 2,
+          "successfulPnPFrames": 0
+        },
+        "firstPose": null,
+        "freshPrefixEqual": 0,
+        "phases": {
+          "waiting": 2
+        },
+        "poses": 0,
+        "reasons": {
+          "waiting-for-current-features": 2
+        },
+        "selected": [
+          {
+            "counts": null,
+            "featureCount": 0,
+            "frontendReason": "source-context-seeded",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 0,
+            "reason": "waiting-for-current-features",
+            "sourceState": "seeded",
+            "support": null
+          },
+          {
+            "counts": null,
+            "featureCount": 0,
+            "frontendReason": "repeated-pixels-capture-freshness-unknown",
+            "mapMaintenance": null,
+            "phase": "waiting",
+            "poseAvailable": false,
+            "readOrdinal": 1,
+            "reason": "waiting-for-current-features",
+            "sourceState": "unknown",
+            "support": null
+          }
+        ],
+        "sourceInputParity": 2,
+        "transactions": 2,
+        "unchangedBaselinePrefix": 0
+      }
+    ],
+    "geometryExecuted": true,
+    "imageDecodeExecuted": false,
+    "journalBytes": 4766416,
+    "schema": "walkthu-low-support12-sealed305-result/v1",
+    "status": "worker-complete-not-whole-proof",
+    "transactions": 305
+  }
+}

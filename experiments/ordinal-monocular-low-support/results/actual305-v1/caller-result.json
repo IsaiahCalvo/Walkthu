@@ -1,0 +1,16 @@
+{
+  "schema": "low-support12-305-outer-observer/v1",
+  "outer_bash": {
+    "pid": 20841,
+    "start": "300992",
+    "pgid": 20841
+  },
+  "outer_bash_epoch_remaining": false,
+  "exit_code": 0,
+  "elapsed_s": 5.658274714000072,
+  "stdout_bytes": 231,
+  "stderr_bytes": 29,
+  "plan_sha256": "4b663d7d363c448ae22aa3dfb8fb41b7d0a0ada19cb5372b6605be4d6daab6ca",
+  "stdout_sha256": "e0eb7e1b781c6745de6d4cc4c867d0bb2cdc325b9de4c29f89fc77246c7f4982",
+  "stderr_sha256": "62407e9706f01bee4b1c83c36750cb47f349eb6300c915d853a376f01e237e10"
+}
