@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-page-link-TMP-dependency-copy-observation/v1",
+  "status": "passed",
+  "actual_tool_exit": 0,
+  "actual_tool_chunk": "4b4f19",
+  "whole_Bash_time_s": 20.766,
+  "Bash_time_precision_s": 0.001,
+  "helper_sha256": "4ab4a679c9dd95c3e8ea3f8276862c589afad2adb605c89db3b8ef6e24c81651",
+  "actual_copy_receipt": {
+    "schema": "walkthu-isolated-installed-copy/v1",
+    "status": "passed",
+    "regular_files": 64826,
+    "bytes": 1537783532,
+    "manifest_sha256": "b94bae38fbb7deac01422418669affd779375fada199e1ce61bd477c3f054fdf",
+    "aliases": {
+      "/tmp/walkthu-page-link-delivery-v6/node_modules/@walkthrough/web": "/tmp/walkthu-page-link-delivery-v6/apps/web",
+      "/tmp/walkthu-page-link-delivery-v6/node_modules/@walkthrough/mobile": "/tmp/walkthu-page-link-delivery-v6/apps/mobile",
+      "/tmp/walkthu-page-link-delivery-v6/node_modules/@walkthrough/shared": "/tmp/walkthu-page-link-delivery-v6/packages/shared",
+      "/tmp/walkthu-page-link-delivery-v6/apps/web/node_modules/@walkthrough/web": "/tmp/walkthu-page-link-delivery-v6/apps/web",
+      "/tmp/walkthu-page-link-delivery-v6/apps/web/node_modules/@walkthrough/mobile": "/tmp/walkthu-page-link-delivery-v6/apps/mobile",
+      "/tmp/walkthu-page-link-delivery-v6/apps/web/node_modules/@walkthrough/shared": "/tmp/walkthu-page-link-delivery-v6/packages/shared",
+      "/tmp/walkthu-page-link-delivery-v6/apps/mobile/node_modules/@walkthrough/web": "/tmp/walkthu-page-link-delivery-v6/apps/web",
+      "/tmp/walkthu-page-link-delivery-v6/apps/mobile/node_modules/@walkthrough/mobile": "/tmp/walkthu-page-link-delivery-v6/apps/mobile",
+      "/tmp/walkthu-page-link-delivery-v6/apps/mobile/node_modules/@walkthrough/shared": "/tmp/walkthu-page-link-delivery-v6/packages/shared",
+      "/tmp/walkthu-page-link-delivery-v6/packages/shared/node_modules/@walkthrough/web": "/tmp/walkthu-page-link-delivery-v6/apps/web",
+      "/tmp/walkthu-page-link-delivery-v6/packages/shared/node_modules/@walkthrough/mobile": "/tmp/walkthu-page-link-delivery-v6/apps/mobile",
+      "/tmp/walkthu-page-link-delivery-v6/packages/shared/node_modules/@walkthrough/shared": "/tmp/walkthu-page-link-delivery-v6/packages/shared"
+    },
+    "omitted_generated_cache_count": 6,
+    "elapsed_s": 20.663528754000026
+  },
+  "receipt_sha256": "f0cdf2dfe68965d7fe8845b6c46737013d134f2a38815a3a7622681212a74795",
+  "dependency_link_count": 82,
+  "dependency_links_sha256": "d5f2333053c7c8860614f6bd03f9c04b77cb094160824add5929b6d7b97f8e9f",
+  "scope": "four explicitly authorized installed dependency dirs only; no install/download/hardlinks/originalwrites;6originalVitecaches excluded and retained; source/target everyregularbodySHA+distinctinode/sourceprepost matched; ownsymlinks stayinside actualTurbopackroot",
+  "limits": "dependency preparation only; no Next/Turbopack/browser run or physical qualification; copying consumes realTMP/shmem capacity and new admission follows"
+}

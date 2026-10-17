@@ -25,11 +25,11 @@ def main():
     node={'path':str(NODE),'realpath':str(NODE),'bytes':124827920,'sha256':'fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48'}
     python={'path':str(PYTHON),'realpath':str(PYTHON),'bytes':30894944,'sha256':'fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7'}
     tools=[node,python,pin(OWNER)]
-    for base,names in [(MAIN/'node_modules/next',['package.json','dist/bin/next']),
+    for base,names in [(ROOT/'node_modules/next',['package.json','dist/bin/next']),
        (Path('/workspace/Survey/node_modules/playwright'),['package.json','index.js']),
        (Path('/workspace/Survey/node_modules/playwright-core'),['package.json','index.js','browsers.json']),
-       (MAIN/'node_modules/react',['package.json']), (MAIN/'node_modules/react-dom',['package.json']),
-       (MAIN/'node_modules/react-pdf',['package.json']), (MAIN/'node_modules/pdfjs-dist',['package.json'])]:
+       (ROOT/'node_modules/react',['package.json']), (ROOT/'node_modules/react-dom',['package.json']),
+       (ROOT/'node_modules/react-pdf',['package.json']), (ROOT/'node_modules/pdfjs-dist',['package.json'])]:
         for name in names:tools.append(pin(base/name))
     st=CHROMIUM.stat();nonce=str(uuid.uuid4())
     v={'schema':'walkthu-page-link-current-browser-execution/v1','status':'source-frozen-runtime-unexecuted-held',
@@ -45,12 +45,15 @@ def main():
        'own_growth_bytes':4*1024**3,'other_growth_required':True,'joint_memory_ceiling_bytes':15*1024**3,
        'memory_basis':'anon+shmem+kernel plus own and explicitly supplied other growth; best-effort sampling, no OS reservation',
        'next_output_cap_bytes':384*M,'external_output_cap_bytes':128*M,'workspace_admission_free_bytes':672*M,
-       'workspace_live_reserve_bytes':128*M,'tmp_free_floor_bytes':512*M,'resource_watch_s':.5,
+       'workspace_live_reserve_bytes':128*M,'tmp_free_floor_bytes':512*M,'source_output_filesystem':'separate TMP','protected_main_free_floor_bytes':128*M,'resource_watch_s':.5,
        'expected_cases':2,'node_heap_MiB':{'next':1536,'driver':384},'address_space_quota':None,
-       'dependency_strategy':'fresh symlink farms only, existing installed packages; local @walkthrough/shared and web overrides; no copies/installs/cache purge',
-       'bundler':'documented next dev --webpack, unchanged Next config; default isolated .next/dev',
+       'dependency_strategy':'independent same-byte installed dependency COPY inside actual unchanged Turbopack root; full regular body/stat and link pre/post guards; no install/cache purge',
+       'dependency_manifest':pin('/tmp/walkthu-page-link-dependencies-v6/dependencies.json'),'dependency_links':pin('/tmp/walkthu-page-link-dependencies-v6/dependency-links.json'),
+       'inherited_public_network_variables':['HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','http_proxy','https_proxy','all_proxy','no_proxy','SSL_CERT_FILE','SSL_CERT_DIR','NODE_EXTRA_CA_CERTS','REQUESTS_CA_BUNDLE','CURL_CA_BUNDLE'],
+       'server_network_policy':'Owner authorizes actual free official Google font GETs as build dependencies; normal inherited proxy/CA preserved in least-needed child env. JS denial preload removed for actual default Turbopack native fetching. This is not an OS network sandbox and native requests are not exhaustively observed. Browser policy remains exact loopback GET/HEAD only; no customer data/credentials injected.',
+       'bundler':'actual default next dev Turbopack, unchanged Next config/root; fresh local dependency bodies and .next/dev',
        'browser_transport':'requires explicit recorded Browser connection/reachability or parent-authorized cloud Playwright decision before execution',
-       'tool_closure_limit':'Node/Python/owner and selected package metadata/entrypoints pinned; remaining installed transitive package bodies trusted read-only cache, not a whole-package body audit',
+       'tool_closure_limit':'Node/Python/owner selected entries and all copied regular dependency bodies/identities plus exact symlink manifest pinned; Playwright transitive bodies and external libc/browser ancillary libraries remain trusted environment, not whole-system attestation',
        'forbidden':['main output writes','customer assets or credentials','uploads or browser HTTP mutations','SVG demo substitution','app source/CSS/RAF replacement','native/physical/performance qualification']}
     write_json(target,v)
     print(json.dumps({'plan':str(target),'sha256':pin(target)['sha256'],'source_files':len(sources),'source_bytes':sum(p['bytes'] for p in sources),'tool_bodies_read_in_preparation':'small package/source only; no Node/Python/Chromium binary hash'}))

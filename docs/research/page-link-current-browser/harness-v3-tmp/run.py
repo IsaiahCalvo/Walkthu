@@ -41,11 +41,11 @@ def main():
         used=sum(int(s[k]) for k in ('anon','shmem','kernel'))
         return {'anon_shmem_kernel':used,'forecast':used+plan['own_growth_bytes']+a.other_growth_bytes,
             'other_growth_bytes':a.other_growth_bytes,'reserve_basis':a.reserve_basis,'tmp_free':free(Path('/tmp')),
-            'source_free':free(root),'output_free':free(external),'next_bytes':generated,'external_bytes':outputs,
+            'source_free':free(root),'output_free':free(external),'protected_workspace_free':free(Path(plan['protected_main'])),'next_bytes':generated,'external_bytes':outputs,
             **{k:int(e.get(k,0)) for k in ('oom','oom_kill','oom_group_kill')}}
     def guard(s,baseline,admission=False,prebootstrap=False):
         required=(384+128+128+32)*M if admission else 128*M
-        if s['forecast']>=15*1024**3 or s['tmp_free']<512*M or s['source_free']<required or s['output_free']<required:raise ValueError('fresh joint 15GiB/tmp512/workspace admission failed')
+        if s['forecast']>=15*1024**3 or s['protected_workspace_free']<128*M or s['tmp_free']<512*M or s['source_free']<required or s['output_free']<required:raise ValueError('fresh joint 15GiB/tmp512/workspace admission failed')
         if baseline is not None and any(s[k]!=baseline[k] for k in ('oom','oom_kill','oom_group_kill')):raise ValueError('actual OOM delta')
     owner.guard=guard
     pub=(H/'publish.py').read_bytes()
@@ -53,7 +53,8 @@ def main():
     publisher='PLAN_PATH='+repr(str(Path(a.plan).absolute()))+'\nPLAN_SHA='+repr(a.sha256)+'\n'+pub.decode()
     # Explicit allowlist avoids inherited customer/service credentials, preload
     # options and caches. Python owner paths remain authenticated in the plan.
-    env={'PATH':str(Path(plan['node']['path']).parent)+':/usr/bin:/bin','LANG':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1',
+    network_env={k:os.environ[k] for k in plan['inherited_public_network_variables'] if k in os.environ}
+    env={**network_env,'PATH':str(Path(plan['node']['path']).parent)+':/usr/bin:/bin','LANG':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1',
          'PAGE_LINK_BROWSER_TRANSPORT_DECISION':a.browser_transport_decision}
     os.environ.clear();os.environ.update(env)
     argv=[plan['python']['path'],'-B',str(H/'worker.py'),'--plan',str(Path(a.plan).absolute()),'--sha256',a.sha256]

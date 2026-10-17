@@ -12,23 +12,6 @@ def identity(p):
         return {'pid':p.pid,'start_ticks':f[19],'group':int(f[2])}
     except FileNotFoundError:return {'pid':p.pid,'start_ticks':None,'group':None,'identity':'not-observed'}
 
-def install_links(root,source):
-    """Link installed tools; override workspace aliases to THIS source checkout."""
-    def farm(target,original):
-        if target.exists():raise ValueError('fresh dependency farm required')
-        target.mkdir(parents=True)
-        for p in original.iterdir():
-            if p.name.startswith('.') or p.name=='@walkthrough':continue
-            (target/p.name).symlink_to(p,target_is_directory=p.is_dir())
-        scope=target/'@walkthrough';scope.mkdir()
-        for name,p in [('shared',root/'packages/shared'),('web',root/'apps/web')]:
-            (scope/name).symlink_to(p,target_is_directory=True)
-    farm(root/'node_modules',source/'node_modules')
-    farm(root/'apps/web/node_modules',source/'apps/web/node_modules')
-    # No default package/cache output may point at the protected main checkout.
-    for base in (root/'node_modules',root/'apps/web/node_modules'):
-        if (base/'@walkthrough/shared').resolve()!=root/'packages/shared':raise ValueError('workspace source alias escaped')
-
 def main():
     q=argparse.ArgumentParser();q.add_argument('--plan',required=True);q.add_argument('--sha256',required=True);a=q.parse_args()
     plan=load_plan(a.plan,a.sha256);root=Path(plan['source_root']);external=Path(plan['external_root']);out=external/'worker'
@@ -48,21 +31,23 @@ def main():
         resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(128*M,128*M))
     try:
         verify_sources(plan);check_git()
-        if (root/'apps/web/.next').exists() or (root/'node_modules').exists() or (root/'apps/web/node_modules').exists():raise ValueError('one-shot checkout/output freshness required; preserve any previous attempt')
+        if (root/'apps/web/.next').exists():raise ValueError('one-shot generated-output freshness required; preserve any previous attempt')
         browser_path=Path(plan['chromium_metadata']['path']);st=browser_path.stat()
         if any(getattr(st,k)!=v for k,v in plan['chromium_metadata']['stat'].items()):raise ValueError('reviewed browser metadata drift before body hash')
         browser_before=pin(browser_path)
         head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True,timeout=10).strip()
-        install_links(root,Path(plan['protected_main']))
+        # Actual default Turbopack requires the pinned same-byte dependency copy
+        # inside this unchanged project's root; never symlink to main packages.
+        if not (root/'node_modules/next/dist/bin/next').is_file():raise ValueError('owned same-byte dependency copy missing')
         # No copied dependencies, SDKs, fonts or browser caches; no install command.
-        env={'PATH':str(Path(plan['node']['path']).parent)+':/usr/bin:/bin','LANG':'C.UTF-8','HOME':str(home),
+        network_env={k:os.environ[k] for k in plan['inherited_public_network_variables'] if k in os.environ}
+        env={**network_env,'PATH':str(Path(plan['node']['path']).parent)+':/usr/bin:/bin','LANG':'C.UTF-8','HOME':str(home),
             'TMPDIR':str(tmp),'TMP':str(tmp),'TEMP':str(tmp),'XDG_CACHE_HOME':str(cache),
             'NODE_COMPILE_CACHE':str(cache/'node'),'NEXT_TELEMETRY_DISABLED':'1','CI':'1',
             'NEXT_PUBLIC_SUPABASE_URL':'http://127.0.0.1:54321','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY':'sb_publishable_local_ui_fixture',
-            'NODE_OPTIONS':'--max-old-space-size=1536 --require='+str(H/'deny-external-network.cjs'),'NODE_ENV':'development',
-            'PAGE_LINK_NETWORK_REFUSAL_LOG':str(out/'server-network-refusals.jsonl')}
+            'NODE_OPTIONS':'--max-old-space-size=1536','NODE_ENV':'development'}
         with socket.socket() as s:s.bind(('127.0.0.1',3067))
-        argv=[plan['node']['path'],str(root/'node_modules/next/dist/bin/next'),'dev','--webpack','--port','3067','--hostname','127.0.0.1']
+        argv=[plan['node']['path'],str(root/'node_modules/next/dist/bin/next'),'dev','--port','3067','--hostname','127.0.0.1']
         with (out/'server.log').open('xb') as log:
             server=subprocess.Popen(argv,cwd=root/'apps/web',env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=child_limits)
         processes.append(server);commands.append({'kind':'next-server','argv':argv,'identity':identity(server),'actual_exit':None})
@@ -82,7 +67,7 @@ def main():
         ready_observed=time.monotonic()
         if ready_observed>=ready_end:raise TimeoutError('late readiness observation')
         commands[0]['readiness_observed_s']=ready_observed-ready_start
-        browser_env={**env,'NODE_OPTIONS':'--max-old-space-size=384 --require='+str(H/'deny-external-network.cjs'),'WALKTHU_PLAYWRIGHT_MODULE':plan['playwright_module'],
+        browser_env={**env,'NODE_OPTIONS':'--max-old-space-size=384','WALKTHU_PLAYWRIGHT_MODULE':plan['playwright_module'],
             'WALKTHU_CHROMIUM_EXECUTABLE':str(browser_path)}
         argv=[plan['node']['path'],str(H/'scenario.cjs'),str(out/'browser')]
         tool_start=time.monotonic();tool_end=min(tool_start+210,WORK_END-25)
@@ -114,9 +99,10 @@ def main():
         'source_unchanged':after,'source_head':head,'app_base':plan['app_base'],'elapsed_s':time.monotonic()-START,'commands':commands,
         'cleanup':cleanup,'remaining_owned':cleanup['remaining'],'failure':failure,'browser_results':browser_results,
         'chromium_before':browser_before,'chromium_after':browser_after,'browser_passed_cases':2 if passed else 0,
-        'network_guard':'harness preloaded in Next/driver and inherited normal workers; Node net/tls/DNS, not OS/native-addon sandbox',
+        'server_network_policy':plan['server_network_policy'],
+        'network_variables_present':[k for k in plan['inherited_public_network_variables'] if k in os.environ],
         'server_network_refusals':pin(out/'server-network-refusals.jsonl') if (out/'server-network-refusals.jsonl').exists() else None,
-        'fonts':'genuine Next dev fallback on blocked font request; no font/application/CSS substitution',
+        'fonts':'genuine Next/default Turbopack official font fetch or explicit genuine fallback; inspect actual server log/emitted files, no font/application/CSS substitution',
         'browser_transport_decision':os.environ.get('PAGE_LINK_BROWSER_TRANSPORT_DECISION'),
         'limits':{'no_customer_assets':True,'no_uploads':True,'no_native_or_physical_qualification':True,'browser_binary_expected_sha_before_runtime':None}}
     p=out/'receipt.json';write_json(p,receipt)

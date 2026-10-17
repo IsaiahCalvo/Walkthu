@@ -21,6 +21,7 @@ def load_plan(path,sha):
 
 def verify_sources(plan):
     for item in plan['source_pins']+plan['tool_pins']:verify(item)
+    verify_dependencies(plan)
     root=Path(plan['source_root'])
     for directory in (root,root/'apps/web'):
         if any(directory.glob('.env*')):raise ValueError('customer environment file present')
@@ -47,3 +48,22 @@ def output_size(root,*,browser_ephemera=False):
             elif stat.S_ISSOCK(s.st_mode) and browser_ephemera and 'tmp' in p.relative_to(root).parts:continue
             elif not stat.S_ISDIR(s.st_mode):raise ValueError('output special file')
     return total
+
+
+def verify_dependencies(plan):
+    item=plan['dependency_manifest'];verify(item)
+    root=Path(plan['source_root']);manifest=json.loads(Path(item['path']).read_bytes())
+    for entry in manifest['files']:
+        p=Path(entry['target'])
+        if not p.is_relative_to(root) or p.is_symlink():raise ValueError('owned dependency file path')
+        st=p.stat()
+        if any(getattr(st,k)!=v for k,v in entry['stat'].items()):raise ValueError('owned dependency identity drift')
+        actual=pin(p)
+        if actual['bytes']!=entry['bytes'] or actual['sha256']!=entry['sha256']:raise ValueError('owned dependency body drift')
+    for name,target in manifest['aliases'].items():
+        p=Path(name)
+        if not p.is_relative_to(root) or str(p.resolve(strict=True))!=target:raise ValueError('owned workspace alias drift')
+    verify(plan['dependency_links'])
+    for link in json.loads(Path(plan['dependency_links']['path']).read_bytes()):
+        p=Path(link['path'])
+        if not p.is_relative_to(root) or not p.is_symlink() or os.readlink(p)!=link['raw'] or str(p.resolve(strict=True))!=link['target']:raise ValueError('owned dependency symlink drift')

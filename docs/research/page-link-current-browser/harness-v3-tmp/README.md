@@ -1,3 +1,15 @@
+# Current attempt: version6 / actual default Turbopack
+
+Version5 actually served the genuine host and launched Chromium, but pdfjs5.4.296 failed in the harness-selected webpack dev eval scope before Link interactions. Its complete failure, real framework-overlay screenshot, 60s canvas timeout, source/tool pre/post guards and empty cleanup remain preserved. No portrait/animation/hit/focus success is claimed.
+
+Version6 uses actual default `next dev` Turbopack with the unchanged application config/root. The owner explicitly authorized a fresh independent copy of the installed dependency bodies within this root, because documented Turbopack resolution excludes external linked packages. Actual preparation copied64,826 regular files/1,537,783,532B with every original/target SHA equal, distinct inodes, source pre/post identity unchanged and only internal owned symlinks. No package manager, download, hardlinks, original writes or prior-cache removal occurred. Six original generated Vite caches were omitted and retained. This is baseline disk/shmem usage, so fresh admission follows copying. The external body manifest and82 exact symlinks are pinned and checked before/after runtime/publication.
+
+The owner also explicitly authorized normal **free official Google font GETs as build dependencies** with inherited proxy/CA configuration. This is a deliberate policy change from the prior JS refusal preload: actual Turbopack native font fetching may bypass that JS layer, so version6 removes it and preserves only standard proxy/CA variables in the otherwise minimal synthetic child environment. It does not claim an OS network sandbox, exhaustive native request observation or successful fonts before execution. Inspect actual logs/emitted files for success or genuine Next fallback. No font/application/CSS replacement or customer data/credentials. Browser request policy remains exact loopback GET/HEAD only. Historical12 guard controls qualify the previous guard source, not this changed server network policy.
+
+Application/shared/witness/fixture bytes and browser assertions are unchanged. Next heap1536MiB/driver384MiB, CPU3, own4GiB plus current explicit root-other growth, whole420s (360work+30cleanup+20publication+10tail), Next384MiB/external128MiB output caps, source/output TMP672MiB admission, live128MiB TMP reserve, tmp512MiB floor, protected workspace128MiB floor, strict15GiB conservative joint forecast and all3 OOM counters remain. Real owner terminal, full Bash time, actual exit, publication and cleanup must agree. Fresh new plan/owner GO required; no warmed retry or lowered assertions.
+
+## Historical preparation and v3-v5 context
+
 # Fresh TMP actual-viewer attempt
 
 This version preserves the previous workspace-only plans and all prior evidence. The restored runtime has a separate empty `/tmp` filesystem with approximately 9GB available, while `/workspace` has approximately 609MB. The new source checkout, `.next/dev`, browser profile, dependency link farms and external outputs all reside under `/tmp`. No prior output/cache/source is deleted or projected.
