@@ -1,0 +1,18 @@
+{
+  "complete_postterminal_inventory_now_saved": true,
+  "first_copy_attempt": "partial-safe8files604e379f; halted on exact namespace hash mismatch; no claim of completecopy",
+  "late_log_bindings": {
+    "namespace.log": {
+      "final_stdout_bytes": 247,
+      "final_stdout_sha256": "9106bd425ae228695abf2d3675d09bd696cc1f33355c5adf99969998a566686a",
+      "original_prefix_bytes": 0,
+      "original_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_receipt_rewritten": false,
+      "postterminal_bytes": 247,
+      "postterminal_sha256": "9106bd425ae228695abf2d3675d09bd696cc1f33355c5adf99969998a566686a",
+      "scope": "one-source-emitted-final-stdout-append-only"
+    }
+  },
+  "original_receipt_unchanged": true,
+  "schema": "walkthu-exact-postterminal-log-binding/v1"
+}

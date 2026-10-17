@@ -1,0 +1,21 @@
+{
+  "AST_files": 2,
+  "AS_bytes": 134217728,
+  "CPU": 0,
+  "actual_pid": 460050,
+  "authored_methods": 8,
+  "elapsed_s": 0.3057434169750195,
+  "errors": 0,
+  "failures": 0,
+  "other_reserved_bytes": 2281701376,
+  "real_disk_cleanup_or_guest": false,
+  "remaining_owned": [],
+  "schema": "walkthu-new-only-final-namespace-cleanup-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "cleanup_final_namespace.py": "d75e3edddabc7c0804910acb0cbd5efae9cfedc9751f8184b6d86af1afd59af8",
+    "cleanup_namespace_controls.py": "5e995c3dd54316aa3a26e3f96d8adb3b3abd35294d4aacebe95d1c03ee959dbc"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 30
+}

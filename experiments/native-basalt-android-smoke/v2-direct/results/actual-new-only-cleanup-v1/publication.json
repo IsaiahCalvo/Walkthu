@@ -1,0 +1,22 @@
+{
+  "actual_elapsed_s": 8.74685878699529,
+  "actual_exit": 0,
+  "actual_terminal_chunk": "883729",
+  "actual_tool_session": 23294,
+  "files": {
+    "new-only-cleanup-proof.json": {
+      "bytes": 6041,
+      "sha256": "d67b27c7288cc8759671ff4c37b79032e1b3cb5375fe1a41aab7e960521ac229"
+    },
+    "receipt.json": {
+      "bytes": 2273,
+      "sha256": "7e30005ea22cb623e1933086110b55a382d16e9e4d026eb57aa9f641db228c8e"
+    }
+  },
+  "late_namespace_exception_scope": "exact original hashed prefix plus exact single known final source stdout JSON newline; full final bytes retained",
+  "new_AVD_removed": true,
+  "original_SDK_AVD_quarantine_cache_raw_or_receipt_modified": false,
+  "private_journal_state": "instrumentation-not-attempted; none inferred empty",
+  "root_failure_tool_observation_sha256": "c5369e90cbebf983d01f3566e97d2093822f4a4bb36d9b0620d7ed9f4b558b28",
+  "schema": "walkthu-new-only-cleanup-publication/v1"
+}

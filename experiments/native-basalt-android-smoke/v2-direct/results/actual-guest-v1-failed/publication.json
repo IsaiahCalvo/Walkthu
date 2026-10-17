@@ -1,0 +1,69 @@
+{
+  "Bash_time_p": {
+    "real_s": 36.19,
+    "sys_s": 23.54,
+    "user_s": 10.28
+  },
+  "Level1_proof_produced": false,
+  "actual_terminal_chunk": "9aebfa",
+  "actual_tool_exit": 1,
+  "actual_tool_session": 71468,
+  "actual_whole_s": 36.24086551499204,
+  "admission_actual_status": "passed-before-exec",
+  "admission_verified_files": 474,
+  "cause_evidence": "Actual emulator hasSufficientDiskSpace check failed and emulator exited1 before boot; old58MB installation cause remainsUNKNOWN",
+  "files": {
+    "adb-server.log": {
+      "bytes": 655,
+      "sha256": "8ee706abdb47648eceea4f3f4852ff9472fceaedf057c4c8e2cb9b499bbdc70e"
+    },
+    "admission.json": {
+      "bytes": 319,
+      "sha256": "6b53bbfddeb7410bb75589216763a92abc14d1a80d9a37759a852517c15dce0d"
+    },
+    "caller-output.log": {
+      "bytes": 221,
+      "sha256": "93f5394005ddc4baceb735f4131f14090591ac27fb1e87bf75560e45a53d021d"
+    },
+    "caller-receipt.json": {
+      "bytes": 2680,
+      "sha256": "280b97e7d9cdaf45493fc3a4dd55941b59f4d3d36a497ac2bc06a76677193eb5"
+    },
+    "connect-1.log": {
+      "bytes": 58,
+      "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43"
+    },
+    "emulator.log": {
+      "bytes": 1092,
+      "sha256": "6c9986e2254168071aafedae0730099514b37987d8d740ea1700d77eae30198f"
+    },
+    "namespace.log": {
+      "bytes": 247,
+      "sha256": "9106bd425ae228695abf2d3675d09bd696cc1f33355c5adf99969998a566686a"
+    },
+    "outer.json": {
+      "bytes": 2638,
+      "sha256": "d9e5506ed8678a15ec62be31303ca7645dbc4f97a86aa14160710d8dcdb56f78"
+    },
+    "post-terminal-log-binding.json": {
+      "bytes": 829,
+      "sha256": "c4175971c2455460a84fc0a11f1fc3416e261ddc3b99ef35316cb8f4e9fe5ad1"
+    },
+    "receipt.json": {
+      "bytes": 7524,
+      "sha256": "e3fe034c1c46c4854161f74367e03bdb159e19ce0fca3071cd73992b50219ff8"
+    },
+    "tool-observation.json": {
+      "bytes": 1333,
+      "sha256": "c5369e90cbebf983d01f3566e97d2093822f4a4bb36d9b0620d7ed9f4b558b28"
+    }
+  },
+  "native_or_instrumentation_executed": false,
+  "new_AVD_teardown_not_yet_performed": true,
+  "original_source_post_status": "forensic-files-and-peer-chain-verified",
+  "original_source_verified_files": 22,
+  "postterminal_log_binding_required": true,
+  "private_or_customer_trace_accessed": false,
+  "schema": "walkthu-dual-guest-actual-failure-publication/v1",
+  "status": "actual-emulator-preflight-failed-before-boot-install-instrumentation"
+}

@@ -1,0 +1,13 @@
+test_exact_prefix_plus_one_source_terminal_line (cleanup_namespace_controls.Controls.test_exact_prefix_plus_one_source_terminal_line) ... ok
+test_extra_append_rejected (cleanup_namespace_controls.Controls.test_extra_append_rejected) ... ok
+test_foreign_status_or_added_fields_rejected (cleanup_namespace_controls.Controls.test_foreign_status_or_added_fields_rejected) ... ok
+test_foreign_terminal_receipt_rejected (cleanup_namespace_controls.Controls.test_foreign_terminal_receipt_rejected) ... ok
+test_no_final_newline_rejected (cleanup_namespace_controls.Controls.test_no_final_newline_rejected) ... ok
+test_nonfinite_or_outside_actual_whole_rejected (cleanup_namespace_controls.Controls.test_nonfinite_or_outside_actual_whole_rejected) ... ok
+test_original_cleanup_ast_and_scope_guards_preserved (cleanup_namespace_controls.Controls.test_original_cleanup_ast_and_scope_guards_preserved) ... ok
+test_truncated_prefix_rejected (cleanup_namespace_controls.Controls.test_truncated_prefix_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.072s
+
+OK

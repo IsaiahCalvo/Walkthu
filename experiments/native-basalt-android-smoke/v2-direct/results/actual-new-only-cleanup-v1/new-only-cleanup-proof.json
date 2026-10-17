@@ -1,0 +1,198 @@
+{
+  "completed_late_logs": {
+    "namespace.log": {
+      "final_stdout_bytes": 247,
+      "final_stdout_sha256": "9106bd425ae228695abf2d3675d09bd696cc1f33355c5adf99969998a566686a",
+      "original_prefix_bytes": 0,
+      "original_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_receipt_rewritten": false,
+      "postterminal_bytes": 247,
+      "postterminal_sha256": "9106bd425ae228695abf2d3675d09bd696cc1f33355c5adf99969998a566686a",
+      "scope": "one-source-emitted-final-stdout-append-only"
+    }
+  },
+  "directories": [
+    "avd/WalkthuCloud35.avd"
+  ],
+  "elapsed_s_lower_bound": 8.567217812000308,
+  "existing_SDK_AVD_quarantine_cache_or_raw_source_in_scope": false,
+  "files": [
+    {
+      "allocated_bytes": 4096,
+      "bytes": 206,
+      "path": "avd/WalkthuCloud35.ini",
+      "sha256": "54523de1a9582b7be0fefb75e4b5b8e0e6efefeebd30ba53156ed0686a7fcd04",
+      "stamp": [
+        27,
+        284335,
+        206,
+        1792217020381735952,
+        1792217020381735952
+      ]
+    },
+    {
+      "allocated_bytes": 61440,
+      "bytes": 18874368,
+      "path": "avd/WalkthuCloud35.avd/encryptionkey.img",
+      "sha256": "522bd0b6a2c92e37de465059bb9487bb9597a9aae032b469a8ebe0b38146d8c3",
+      "stamp": [
+        27,
+        284330,
+        18874368,
+        1792217018239245134,
+        1792217018239245134
+      ]
+    },
+    {
+      "allocated_bytes": 36864,
+      "bytes": 67108864,
+      "path": "avd/WalkthuCloud35.avd/cache.img",
+      "sha256": "f7054a97ac31acbfbe2ba2b21ccbe2390a8f794e44c36b02c1b8ed2ed2ced806",
+      "stamp": [
+        27,
+        284332,
+        67108864,
+        1792217018523001040,
+        1792217018523001040
+      ]
+    },
+    {
+      "allocated_bytes": 657477632,
+      "bytes": 664731648,
+      "path": "avd/WalkthuCloud35.avd/userdata-qemu.img.qcow2",
+      "sha256": "9bcd6456d44101062468a5bdcb48c2a682ba1685cbfbb05baff59d1b39e57b78",
+      "stamp": [
+        27,
+        284318,
+        664731648,
+        1792217015669800364,
+        1792217015669800364
+      ]
+    },
+    {
+      "allocated_bytes": 540672,
+      "bytes": 2031616,
+      "path": "avd/WalkthuCloud35.avd/encryptionkey.img.qcow2",
+      "sha256": "9a144e07994b705ba64854b814b9ef51f7e57241d35fcfaf3a9291b04c263272",
+      "stamp": [
+        27,
+        284329,
+        2031616,
+        1792217018171016271,
+        1792217018171016271
+      ]
+    },
+    {
+      "allocated_bytes": 4096,
+      "bytes": 564,
+      "path": "avd/WalkthuCloud35.avd/config.ini",
+      "sha256": "b7346679a85b84f0df9f5cc0528247e0ebba3c40530384c78b9da8aee07cee3e",
+      "stamp": [
+        27,
+        284334,
+        564,
+        1792217020379796338,
+        1792217020379796338
+      ]
+    },
+    {
+      "allocated_bytes": 4096,
+      "bytes": 1,
+      "path": "avd/WalkthuCloud35.avd/qemu-version.txt",
+      "sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+      "stamp": [
+        27,
+        284340,
+        1,
+        1792217020611505236,
+        1792217020611505236
+      ]
+    },
+    {
+      "allocated_bytes": 12288,
+      "bytes": 196616,
+      "path": "avd/WalkthuCloud35.avd/cache.img.qcow2",
+      "sha256": "f772f3d1dbe9ea97b756901db483d31003cf2f69d79457fb983e75ca93491662",
+      "stamp": [
+        27,
+        284331,
+        196616,
+        1792217018365784962,
+        1792217018365784962
+      ]
+    },
+    {
+      "allocated_bytes": 2072576,
+      "bytes": 6356992,
+      "path": "avd/WalkthuCloud35.avd/userdata-qemu.img",
+      "sha256": "686e872867548b54e7b12e4e161ddc1c3d16312ae51e0e3c203e5deb92ba82d5",
+      "stamp": [
+        27,
+        284328,
+        6356992,
+        1792217018121881650,
+        1792217018121881650
+      ]
+    },
+    {
+      "allocated_bytes": 4096,
+      "bytes": 392,
+      "path": "avd/WalkthuCloud35.avd/emu-launch-params.txt",
+      "sha256": "e2e8754633fee8b362d36b8dff398d0c3d89953add04e0c6673dff76c01b5bdb",
+      "stamp": [
+        27,
+        284339,
+        392,
+        1792217020490315206,
+        1792217020490315206
+      ]
+    }
+  ],
+  "foreign_process_FD_visibility": "not-claimed; exact-owned-groups-absent-and-new0700-root-scope",
+  "only_deletion_root": "avd",
+  "outer_sha256": "d9e5506ed8678a15ec62be31303ca7645dbc4f97a86aa14160710d8dcdb56f78",
+  "raw_contents_in_receipt": false,
+  "receipt_sha256": "e3fe034c1c46c4854161f74367e03bdb159e19ce0fca3071cd73992b50219ff8",
+  "removed": [
+    "avd/WalkthuCloud35.ini",
+    "avd/WalkthuCloud35.avd/encryptionkey.img",
+    "avd/WalkthuCloud35.avd/cache.img",
+    "avd/WalkthuCloud35.avd/userdata-qemu.img.qcow2",
+    "avd/WalkthuCloud35.avd/encryptionkey.img.qcow2",
+    "avd/WalkthuCloud35.avd/config.ini",
+    "avd/WalkthuCloud35.avd/qemu-version.txt",
+    "avd/WalkthuCloud35.avd/cache.img.qcow2",
+    "avd/WalkthuCloud35.avd/userdata-qemu.img",
+    "avd/WalkthuCloud35.avd/emu-launch-params.txt"
+  ],
+  "retained": {
+    "adb-server.log": {
+      "bytes": 655,
+      "sha256": "8ee706abdb47648eceea4f3f4852ff9472fceaedf057c4c8e2cb9b499bbdc70e"
+    },
+    "connect-1.log": {
+      "bytes": 58,
+      "sha256": "5f99a22ed25c069df40d9218b781eb1272d85b4882d02e4ca6d0db6fa29c0d43"
+    },
+    "emulator.log": {
+      "bytes": 1092,
+      "sha256": "6c9986e2254168071aafedae0730099514b37987d8d740ea1700d77eae30198f"
+    },
+    "namespace.log": {
+      "bytes": 247,
+      "sha256": "9106bd425ae228695abf2d3675d09bd696cc1f33355c5adf99969998a566686a"
+    }
+  },
+  "root_identity": {
+    "cleanup_relative_path": "avd",
+    "device": 27,
+    "inode": 284310,
+    "method": "NEW-workspace-independent-six-file-sparse-copy",
+    "owner_uid": 1000,
+    "run_id": "dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14",
+    "run_root": "/workspace/scratch/native-basalt-android-smoke-guest-dff4f70e9b644aaabdf6785ed09bfa87/dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14"
+  },
+  "run_id": "dual-native-smoke-996c6a06c0ea41ba8d2761cdd4594d14",
+  "schema": "walkthu-new-workspace-AVD-cleanup/v1",
+  "status": "removed-only-owned-new-AVD-retained-raw-logs"
+}
