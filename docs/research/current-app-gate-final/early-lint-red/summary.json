@@ -1,0 +1,34 @@
+{
+  "status": "failed",
+  "actualToolExit": 1,
+  "actualESLintExit": 1,
+  "sourceHead": "2c4c0dc3ab0413b4e13256e4ecaff86ac6419264",
+  "webTree": "39b1a4743f56aa2f9aaf78f8abca7d6186bc0440",
+  "sourcePrePostHeld": true,
+  "sourceToolConfigPins": 42,
+  "changedFiles": 36,
+  "actualSeconds": 18.43298968199997,
+  "errors": 6,
+  "warnings": 64,
+  "logBytes": 15373,
+  "outputFileLimitBytes": 262144,
+  "fileLimitHit": false,
+  "peakOwnRss": 435474432,
+  "peakConservative": 8516939776,
+  "samples": 119,
+  "maximumSampleGap": 0.4379221769995638,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "knownEpochsAbsent": {
+    "31431": true
+  },
+  "groupsAbsent": {
+    "31431": true
+  },
+  "externalOutput": "/tmp/walkthu-current-web-lint-01e0157e-53fa-491d-ba88-4b54398107f0",
+  "receiptSha256": "715f79d1b121d8777891aa57258291f7acc71ff0dba196ef8c0252b36a7d2664",
+  "scope": "Actual changed web TS/JS/MJS/CJS ESLint only. Not types/build/full verification. Installed closure not wholly rehashed; exact entry/source/config pinned. Outer wrapper PID/start epoch unknown."
+}

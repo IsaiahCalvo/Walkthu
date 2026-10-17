@@ -1,6 +1,9 @@
 # Current application gate preparation
 
-SOURCE ONLY. No current-head types/lint/full verification has run in this lane.
+An early actual current-head lint check FAILED:6 errors and64 warnings in18.44s.
+`early-lint-red/` preserves exact selected files, commands, source/config/tool pins,
+log and resource receipt. Source was held; no rule or vendor code was changed.
+No current-head typecheck/full verification has run in this lane.
 The previous full PASS at application925a146b is historical and does not cover
 new browser Worker code. Current source ownership and active browser runtime
 were inspected before preparation; the browser's heavy lease must finish first.
@@ -39,3 +42,10 @@ explicitly AFTER browser postchecks, without rewriting its historical manifest.
 Both original and linked installed file bodies must hold before/after the gate;
 any dependency write is a real guard failure. This is a proposal, not an executed
 materialization or a claim that source inventories are independent inodes.
+
+The early actual errors are two `no-array-constructor` diagnostics in copied
+JSFEAT vendor code and four React effect/ref diagnostics in the camera panel.
+Root and source owner received exact lines. Preserve original third-party bodies/
+licenses and fix the real panel lifecycle; a green numerical/browser control
+does not erase this lint failure. Types/full gate still await browser lease release
+and the corrected final source freeze.
