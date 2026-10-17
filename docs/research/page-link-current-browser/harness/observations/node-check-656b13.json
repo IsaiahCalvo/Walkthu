@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-current-page-link-browser-parser-observation/v1",
+  "status": "parent-reported-actual-scoped-parser-pass",
+  "observer": "root; actual tool observation supplied through collaboration message",
+  "tool_id": "656b13",
+  "actual_tool_exit": 0,
+  "wall_s_reported_by_parent": 0.186136754,
+  "command_argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--check",
+    "/workspace/scratch/page-link-current-browser/docs/research/page-link-current-browser/harness/scenario.cjs"
+  ],
+  "cwd": "/workspace/scratch/page-link-current-browser",
+  "scenario_current_small_body_pin_verified_by_this_recorder": {
+    "path": "/workspace/scratch/page-link-current-browser/docs/research/page-link-current-browser/harness/scenario.cjs",
+    "realpath": "/workspace/scratch/page-link-current-browser/docs/research/page-link-current-browser/harness/scenario.cjs",
+    "bytes": 16613,
+    "sha256": "192e11eea63f988eca78cd3fa24d3a93662d76459cef8dff08c18fd76dacea5e"
+  },
+  "node_binary_identity": {
+    "bytes": 124827920,
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "node_identity_provenance": "Exact prior measured/frozen Node22 digest used by the parent parser command; this documentation step did not rehash or execute the Node binary.",
+  "execution_plan": {
+    "path": "/workspace/scratch/page-link-current-browser/docs/research/page-link-current-browser/harness/execution-plan-v2.json",
+    "sha256": "3b219736eb7b72e915293ff647c9f0a296ebd2575f5f680a819a0b849216a11b",
+    "changed": false
+  },
+  "scope": {
+    "javascript_syntax": "passed",
+    "module_imports": "not_executed",
+    "application_modules": "not_executed",
+    "Next_server": "not_started",
+    "browser": "not_started",
+    "dependency_creation": "none",
+    "isolated_Next_output_creation": "none"
+  },
+  "historical_statements": "The source-preparation.json and README syntax-UNRUN statements describe their earlier preparation snapshot. This new observation supersedes only JavaScript syntax status; all module/server/browser assertions remain unexecuted.",
+  "limits": [
+    "Parent supplied actual exit and wall; recorder did not rerun the command.",
+    "No standalone cleanup/resource/OOM qualification is inferred from parser exit.",
+    "No transitive npm body audit, application load, rendered behavior or performance pass is claimed."
+  ],
+  "harness_body_or_plan_rewrites": false
+}
