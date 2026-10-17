@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 06:26 UTC
+## Current execution checkpoint — 2026-10-17 06:36 UTC
 
 Goal ACTIVE/UNFINISHED. Actual current app Metro PASSED224.605s under the
 unchanged240s cap:1163 modules,6,093,414B bundle, SHA256
@@ -47,7 +47,17 @@ floor remains distinguished from unknown exact installed source equivalence.
 No guard bypass or absent-userdata512MiB fiction. Independent review caught and
 fixed a real initial512/perchunk128MiB copier reserve mismatch; old copier stays
 unchanged. New bind5ea71704 updates both initial/postcopy forecasts and requires
-independently supplied expected plan SHA. No new guest execution yet.
+independently supplied expected plan SHA. One genuine NEW guest is now RUNNING, tool session64293, caller466502 and Bash
+466505/start18906958/PG466505. Exact plan
+f487aab5bca3a0f0a3ba3ac80f0142852c483b91ccbce73c83059677242469a9;
+source binding566d11d6. External bound root is native-basalt-android-smoke-external/
+RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound; caller evidence
+.../dual-guest-caller-240ec8f3fec9408ea5cfa3c3ef41e098. Actual476 source/tool/
+434-SDK checks passed17.488264s. Real tmpfs/new copy succeeded and vendor disk
+preflight passed. ADB shell responds, but boot_completed remains unset at415s;
+NO boot/install/JNI/L1 proof yet. Latest shared memory14,125,404,160B/OOM0.
+Guest retains original1800s boot/900install/900smoke/3990+20 whole bounds.
+All other tests/builds are HELD until this exclusive guest lease ends.
 
 Source capacity v19 ACTUALLY PASSED21.170247s/240/tool0: exactly four inactive
 clean duplicate source worktrees normally retired after full body/ref/root-copy/
@@ -64,12 +74,20 @@ tsc aborted at128MiB V8 heap with no TS diagnostic; overall tool1/sourceheld/
 OOM0/owned groups absent. Do not call it a types pass. Full project types remain
 needed. Producer/controller/qualifier integration proceeds isolated; current
 model20 and its defaults/body remain unchanged. Physical up, translation to the
-selected IMU, synchronization and estimator admission stay unknown/false. A
-second isolated product lane fixes chooser options falsely offered on iOS/stock
-ExpoGo and emits request-scoped unsupported without changing manual position.
+selected IMU, synchronization and estimator admission stay unknown/false. The capability-aware chooser is now source7581a08b, independently source-ACKed:
+actual optional module getters gate choices and exact request-scoped unsupported
+preserves manual position. Sixteen new cases remain UNRUN. Seven auxiliary
+lifecycle regressions now moved to default mobile test scope (fixture registers
+zero tests); production code unchanged, extraction still requires actual checks.
+Producer/controller/qualifier branch037b2478/fd376bc4 remains isolated/unmerged
+until guest terminal. Two source review defects fixed there: capabilities API
+query outside its declared read bracket, and failed-frame factory binding reentry.
+Twenty-eight new integration cases remain UNRUN; old34 passed separately.
+An additive learned-revisit lane is implementing post-seal provided-reference
+positive proxy labels over all1374 queries, not claiming physical ground truth or
+recall from only selected candidate pairs. No cached-reference reread/replay yet.
 
-Next: exact NEW RAM bind/source review/fresh exclusive admission → actual dual
-Android guest → genuine L1 → production Service L2 → package/current APK. Then
+Next: finish actual exclusive dual Android guest → genuine L1 → production Service L2 → package/current APK. Then
 combined app checks and fresh whole npm verify:lint v18 with exclusive Next output
 ownership. Genuine ARM64 full-source crossbuild remains ready but unexecuted.
 Two-position registration actual22.82s and its limits below remain current.
