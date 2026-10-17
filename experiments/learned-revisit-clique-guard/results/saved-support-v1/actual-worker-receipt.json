@@ -1,0 +1,11 @@
+{
+  "aggregate_sha256": "8026182ab0015fa73b8998a20efa9e6cd52cdd8964bc14aa559e7171b667ea24",
+  "all_queries": 1374,
+  "child_exit": 0,
+  "guard_decisions_sha256": "69ccbd24ed1b7cfdd05ceb46761d6b2b77602150e36c9e4e615c985e27a27871",
+  "original_classifier_rewritten": false,
+  "reference_labels_read": false,
+  "source_unchanged": true,
+  "status": "passed",
+  "wall_lower_bound_before_publication_s": 2.64245501201367
+}

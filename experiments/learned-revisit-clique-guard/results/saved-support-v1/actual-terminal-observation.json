@@ -1,0 +1,43 @@
+{
+  "actual_tool_exit": 0,
+  "evidence_origin": "JSON terminal captured in exec/write_stdin tool transcript; reserialized without semantic changes",
+  "terminal": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 4.0700161090062466,
+        "deadline_s_from_start": 6.98538800701499,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 2.931658643006813,
+        "deadline_s_from_start": 50.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 5.299483892013086,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/learned-revisit-clique-guard-output-v1/supervision-7a0fd0d5-0583-4b24-b8be-756b92e94478/receipt.json",
+      "sha256": "b41a3de134ff1d9a638f452b74fd5f8b437b79dfb7912393272991b54d9eda08"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 60
+  },
+  "tool_session_id": 13889
+}

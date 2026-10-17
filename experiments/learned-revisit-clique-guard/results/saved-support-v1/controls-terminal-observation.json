@@ -1,0 +1,46 @@
+{
+  "actual_tool_exit": 0,
+  "evidence_origin": "JSON terminal captured in exec/write_stdin tool transcript; reserialized without semantic changes",
+  "terminal": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "full_gate_inactive_declared_by_root": true,
+    "full_gate_remaining_growth_reserve_bytes": 0,
+    "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 1.924898826982826,
+        "deadline_s_from_start": 4.821615776978433,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 0.7642512539750896,
+        "deadline_s_from_start": 50.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 3.1952726419840474,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/supervision/receipt.json",
+      "sha256": "7f0bbd40038ecceddbb8923e56bcb7be7c870f0f47475787ce3a5c7758c66307"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 60
+  },
+  "tool_session_id": 12179
+}

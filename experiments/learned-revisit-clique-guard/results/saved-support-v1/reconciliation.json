@@ -1,0 +1,38 @@
+{
+  "actual_guard_decisions_sha256": "69ccbd24ed1b7cfdd05ceb46761d6b2b77602150e36c9e4e615c985e27a27871",
+  "all_queries": 1374,
+  "automatic_fix_authorized": false,
+  "controls_count": 24,
+  "new_dtw_calls": 0,
+  "new_reference_access": false,
+  "old_classifier_unchanged": true,
+  "old_false_candidates_fixed": null,
+  "physical_revisit_qualified": false,
+  "resources": {
+    "actual": {
+      "guard_bytes": 16106127360,
+      "min_source_free_bytes": 497352704,
+      "min_tmp_free_bytes": 628908032,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "os_hard_quota_claimed": false,
+      "peak_projected_anon_shmem_kernel_growth_bytes": 11795656704,
+      "sample_period_s": 0.5
+    },
+    "controls": {
+      "guard_bytes": 16106127360,
+      "min_source_free_bytes": 498343936,
+      "min_tmp_free_bytes": 628916224,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "os_hard_quota_claimed": false,
+      "peak_projected_anon_shmem_kernel_growth_bytes": 11764858880,
+      "sample_period_s": 0.5
+    }
+  },
+  "schema": "walkthu-clique-guard-actual-reconciliation-v1",
+  "source_commit": "d8ff9ee8",
+  "source_frozen_before_candidate_level_reference_join": true,
+  "source_pins_currently_equal_frozen_plans": true,
+  "training_alternatives": 171
+}

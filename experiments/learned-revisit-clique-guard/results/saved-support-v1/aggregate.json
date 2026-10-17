@@ -1,0 +1,29 @@
+{
+  "all_queries": 1374,
+  "automatic_fix_authorized": false,
+  "candidate_guard_confidences": {
+    "retained": 30,
+    "withdrawn": 10
+  },
+  "extra_dtw_calls": 0,
+  "guard_confidences": {
+    "original-abstention": 1334,
+    "retained": 30,
+    "withdrawn": 10
+  },
+  "guard_decisions_sealed_before_any_new_labels": true,
+  "guard_decisions_sha256": "69ccbd24ed1b7cfdd05ceb46761d6b2b77602150e36c9e4e615c985e27a27871",
+  "old_false_candidates_fixed": null,
+  "original_predictions_sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c",
+  "original_statuses": {
+    "ambiguous": 277,
+    "candidate": 40,
+    "low_information": 950,
+    "no_match": 107
+  },
+  "original_support_sha256": "8a2b1ff70d22c786ca0f247891d056071e08fc20d097e68d63a14ce93fba7866",
+  "physical_revisit_qualified": false,
+  "policy_is_development_research_not_heldout_validation": true,
+  "reference_labels_read": false,
+  "schema": "walkthu-original-temporal-overlap-clique-v1"
+}

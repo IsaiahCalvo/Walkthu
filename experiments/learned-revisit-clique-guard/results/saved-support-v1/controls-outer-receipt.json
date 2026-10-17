@@ -1,0 +1,114 @@
+{
+  "budgets_s": {
+    "cleanup": 6,
+    "publication": 3,
+    "tail": 1,
+    "work": 50
+  },
+  "expected_plan_sha256": "b39336398f185f18c9092dc513988e3eb8e743d4a5ab63ebea4cc71c8bb22c69",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "726165e9fffccc7060eb78da6dd0f7d32b46c9ac12505f22504c1879e6ad9dad",
+  "inner_receipt": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/supervision/controls-worker.json",
+  "inner_receipt_sha256": "e74f01b1044cd55428f937258ff486060c55c7f6e9a9b15f0df2eab0e4ecd241",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 0.7642512539750896,
+      "deadline_s_from_start": 50.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 1.821611347986618,
+  "resource_samples": [
+    {
+      "anon": 45752320,
+      "anon_shmem_kernel": 10809163776,
+      "forecast": 11748687872,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+      "kernel": 1926221824,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "own_root_safety_growth_bytes": 939524096,
+      "shmem": 8837189632,
+      "source_free": 498450432,
+      "tmp_free": 628936704
+    },
+    {
+      "anon": 45785088,
+      "anon_shmem_kernel": 10809405440,
+      "forecast": 11748929536,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+      "kernel": 1926430720,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "own_root_safety_growth_bytes": 939524096,
+      "shmem": 8837189632,
+      "source_free": 498450432,
+      "tmp_free": 628936704
+    },
+    {
+      "anon": 50733056,
+      "anon_shmem_kernel": 10814324736,
+      "forecast": 11753848832,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+      "kernel": 1926389760,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 628924416,
+      "own_root_safety_growth_bytes": 939524096,
+      "shmem": 8837201920,
+      "source_free": 498450432,
+      "tmp_free": 628924416
+    },
+    {
+      "anon": 61505536,
+      "anon_shmem_kernel": 10825334784,
+      "forecast": 11764858880,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+      "kernel": 1926623232,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 628920320,
+      "own_root_safety_growth_bytes": 939524096,
+      "shmem": 8837206016,
+      "source_free": 498343936,
+      "tmp_free": 628920320
+    },
+    {
+      "anon": 46592000,
+      "anon_shmem_kernel": 10810097664,
+      "forecast": 11749621760,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+      "kernel": 1926295552,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 628916224,
+      "own_root_safety_growth_bytes": 939524096,
+      "shmem": 8837210112,
+      "source_free": 498343936,
+      "tmp_free": 628916224
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

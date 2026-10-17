@@ -1,0 +1,33 @@
+{
+  "authored_fixtures_only": true,
+  "child_exit": 0,
+  "expected_tests": 24,
+  "full_gate_inactive_declared_by_root": true,
+  "full_gate_remaining_growth_reserve_bytes": 0,
+  "full_gate_reserve_basis": "root-current-all-heavy-terminal-clique-controls",
+  "raw_or_reference_execution": false,
+  "schema": "walkthu-magnetic-support24-controls-worker-v1",
+  "source_unchanged": true,
+  "status": "passed",
+  "steps": [
+    {
+      "actual_exit": 0,
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/learned-revisit-clique-guard",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "expected_tests": 24,
+      "log_sha256": "eead7cf21a739eaac2fe7a2f909fb5580750be316d2caec976b1467e7e00cab1",
+      "pid": 404040,
+      "status": "completed"
+    }
+  ]
+}

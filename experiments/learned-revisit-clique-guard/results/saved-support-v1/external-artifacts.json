@@ -1,0 +1,90 @@
+{
+  "artifacts": [
+    {
+      "bytes": 14,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/.gitignore",
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+    },
+    {
+      "bytes": 12,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/outer-one-shot.claim",
+      "sha256": "9cda8527ce534aa40aabde080e52d790e01a2b38fcced36f5c940a794d3429c1"
+    },
+    {
+      "bytes": 3385,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/supervision/controls-0.log",
+      "sha256": "eead7cf21a739eaac2fe7a2f909fb5580750be316d2caec976b1467e7e00cab1"
+    },
+    {
+      "bytes": 892,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/supervision/controls-worker.json",
+      "sha256": "e74f01b1044cd55428f937258ff486060c55c7f6e9a9b15f0df2eab0e4ecd241"
+    },
+    {
+      "bytes": 236,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/supervision/inner.log",
+      "sha256": "726165e9fffccc7060eb78da6dd0f7d32b46c9ac12505f22504c1879e6ad9dad"
+    },
+    {
+      "bytes": 3768,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/tmp/walkthu-learned-support-v4-controls-388aa10f-03fb-4b54-a1e1-f8358109b69e/supervision/receipt.json",
+      "sha256": "7f0bbd40038ecceddbb8923e56bcb7be7c870f0f47475787ce3a5c7758c66307"
+    },
+    {
+      "bytes": 14,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/.gitignore",
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+    },
+    {
+      "bytes": 976,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/aggregate.json",
+      "sha256": "8026182ab0015fa73b8998a20efa9e6cd52cdd8964bc14aa559e7171b667ea24"
+    },
+    {
+      "bytes": 956480,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/guard-decisions.jsonl",
+      "sha256": "69ccbd24ed1b7cfdd05ceb46761d6b2b77602150e36c9e4e615c985e27a27871"
+    },
+    {
+      "bytes": 65,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/one-shot.claim",
+      "sha256": "fc960a46f98546d396d3fed7ab5636b970756a265676720fa538b9635d4fe8fa"
+    },
+    {
+      "bytes": 49,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/outer-one-shot.claim",
+      "sha256": "66a5e76c2015346074929a0d8c048f8752cc67a6f37bfe8c83881c3fa2090d59"
+    },
+    {
+      "bytes": 418,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/receipt.json",
+      "sha256": "a66d5a4efed27be9cbbd9e8f35cfe182b9b53cd82d107874150dfcb4bd776ab7"
+    },
+    {
+      "bytes": 196,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/supervision-7a0fd0d5-0583-4b24-b8be-756b92e94478/inner.log",
+      "sha256": "52e49a9dca2126643bebaa18bca6403adc472bce4ace30252638e340a2029a60"
+    },
+    {
+      "bytes": 4241,
+      "inventory_entry_is_opaque_hash_only": true,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/supervision-7a0fd0d5-0583-4b24-b8be-756b92e94478/receipt.json",
+      "sha256": "b41a3de134ff1d9a638f452b74fd5f8b437b79dfb7912393272991b54d9eda08"
+    }
+  ],
+  "raw_decision_rows_not_published": true,
+  "schema": "walkthu-clique-guard-external-artifacts-v1"
+}

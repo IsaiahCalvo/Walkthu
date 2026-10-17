@@ -1,0 +1,133 @@
+{
+  "budgets_s": {
+    "cleanup": 6,
+    "publication": 3,
+    "tail": 1,
+    "work": 50
+  },
+  "expected_plan_sha256": "bb71a2b5a7f8d37655109e909fbe991919cc261a8411f283bb3a0530d4269fe0",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "52e49a9dca2126643bebaa18bca6403adc472bce4ace30252638e340a2029a60",
+  "inner_receipt": "/workspace/scratch/learned-revisit-clique-guard-output-v1/receipt.json",
+  "inner_receipt_sha256": "a66d5a4efed27be9cbbd9e8f35cfe182b9b53cd82d107874150dfcb4bd776ab7",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 2.931658643006813,
+      "deadline_s_from_start": 50.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 3.985384489991702,
+  "resource_samples": [
+    {
+      "forecast": 11748372480,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "source_free": 498339840,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11748622336,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "source_free": 498339840,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11753529344,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 498323456,
+      "source_free": 498323456,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11763429376,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 498319360,
+      "source_free": 498319360,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11771957248,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 498319360,
+      "source_free": 498319360,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11780444160,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 498319360,
+      "source_free": 498319360,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11789176832,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 498319360,
+      "source_free": 498319360,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11795656704,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 498319360,
+      "source_free": 498319360,
+      "tmp_free": 628908032
+    },
+    {
+      "forecast": 11749572608,
+      "full_gate_inactive_declared_by_root": true,
+      "full_gate_remaining_growth_reserve_bytes": 0,
+      "full_gate_reserve_basis": "root-current-saved-support-only-lease",
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 497352704,
+      "source_free": 497352704,
+      "tmp_free": 628908032
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

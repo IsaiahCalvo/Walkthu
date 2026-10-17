@@ -1,0 +1,72 @@
+{
+  "artifacts": [
+    {
+      "bytes": 3155,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/REPORT.md",
+      "sha256": "513ee86a878c8c3350affea0e7bc21c62105099a31b0ddef6fad99ae6e64e83c"
+    },
+    {
+      "bytes": 196,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/actual-inner.log",
+      "sha256": "52e49a9dca2126643bebaa18bca6403adc472bce4ace30252638e340a2029a60"
+    },
+    {
+      "bytes": 4241,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/actual-outer-receipt.json",
+      "sha256": "b41a3de134ff1d9a638f452b74fd5f8b437b79dfb7912393272991b54d9eda08"
+    },
+    {
+      "bytes": 1373,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/actual-terminal-observation.json",
+      "sha256": "5a595eb207b4857e6c0f6b181c146f83cb88d479a20d091fe92ca31d8b76e2e9"
+    },
+    {
+      "bytes": 418,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/actual-worker-receipt.json",
+      "sha256": "a66d5a4efed27be9cbbd9e8f35cfe182b9b53cd82d107874150dfcb4bd776ab7"
+    },
+    {
+      "bytes": 976,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/aggregate.json",
+      "sha256": "8026182ab0015fa73b8998a20efa9e6cd52cdd8964bc14aa559e7171b667ea24"
+    },
+    {
+      "bytes": 3385,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/controls-authored.log",
+      "sha256": "eead7cf21a739eaac2fe7a2f909fb5580750be316d2caec976b1467e7e00cab1"
+    },
+    {
+      "bytes": 236,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/controls-inner.log",
+      "sha256": "726165e9fffccc7060eb78da6dd0f7d32b46c9ac12505f22504c1879e6ad9dad"
+    },
+    {
+      "bytes": 3768,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/controls-outer-receipt.json",
+      "sha256": "7f0bbd40038ecceddbb8923e56bcb7be7c870f0f47475787ce3a5c7758c66307"
+    },
+    {
+      "bytes": 1540,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/controls-terminal-observation.json",
+      "sha256": "eea6c8c3c215686e317d3d3db4b2537db509929d21ad778c879ccdc45231be2d"
+    },
+    {
+      "bytes": 892,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/controls-worker.json",
+      "sha256": "e74f01b1044cd55428f937258ff486060c55c7f6e9a9b15f0df2eab0e4ecd241"
+    },
+    {
+      "bytes": 3991,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/external-artifacts.json",
+      "sha256": "4abbe0c4419c1e730cab7bb4c0f8f479f23be1326cb4d314db5b77db828d73df"
+    },
+    {
+      "bytes": 1264,
+      "path": "experiments/learned-revisit-clique-guard/results/saved-support-v1/reconciliation.json",
+      "sha256": "18b507936e3b8181b244acac0290a470d2c450c3b3bbd0b57d9b120029db7b5a"
+    }
+  ],
+  "excludes_self": true,
+  "schema": "walkthu-clique-guard-actual-publication-v1",
+  "source_commit": "d8ff9ee8"
+}

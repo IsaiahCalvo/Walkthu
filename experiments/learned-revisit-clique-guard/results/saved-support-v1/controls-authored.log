@@ -1,0 +1,29 @@
+test_complete_three_way_clique_retains_software_hypothesis (test_guard.CliqueControls.test_complete_three_way_clique_retains_software_hypothesis) ... ok
+test_duplicate_or_foreign_alternative_is_unknown (test_guard.CliqueControls.test_duplicate_or_foreign_alternative_is_unknown) ... ok
+test_equality_is_original_overlap_not_new_strict_threshold (test_guard.CliqueControls.test_equality_is_original_overlap_not_new_strict_threshold) ... ok
+test_future_training_or_cutoff_is_unknown (test_guard.CliqueControls.test_future_training_or_cutoff_is_unknown) ... ok
+test_inputs_remain_immutable (test_guard.CliqueControls.test_inputs_remain_immutable) ... ok
+test_malformed_boolean_or_float_clock_is_unknown (test_guard.CliqueControls.test_malformed_boolean_or_float_clock_is_unknown) ... ok
+test_missing_groups_or_winner_is_unknown (test_guard.CliqueControls.test_missing_groups_or_winner_is_unknown) ... ok
+test_missing_or_nonboolean_completeness_is_unknown (test_guard.CliqueControls.test_missing_or_nonboolean_completeness_is_unknown) ... ok
+test_mixed_clock_scope_is_unknown (test_guard.CliqueControls.test_mixed_clock_scope_is_unknown) ... ok
+test_one_microsecond_nonoverlap_is_not_silently_tolerated (test_guard.CliqueControls.test_one_microsecond_nonoverlap_is_not_silently_tolerated) ... ok
+test_original_30second_eligibility_boundary_is_inclusive (test_guard.CliqueControls.test_original_30second_eligibility_boundary_is_inclusive) ... ok
+test_original_abstentions_never_revive (test_guard.CliqueControls.test_original_abstentions_never_revive) ... ok
+test_reference_and_feature_fields_are_not_inputs (test_guard.CliqueControls.test_reference_and_feature_fields_are_not_inputs) ... ok
+test_reordered_group_does_not_invent_source_order (test_guard.CliqueControls.test_reordered_group_does_not_invent_source_order) ... ok
+test_singleton_is_vacuous_clique_not_spatial_truth (test_guard.CliqueControls.test_singleton_is_vacuous_clique_not_spatial_truth) ... ok
+test_transitive_abc_chain_withdraws_without_rewriting_original (test_guard.CliqueControls.test_transitive_abc_chain_withdraws_without_rewriting_original) ... ok
+test_two_original_components_cannot_be_laundered_as_candidate (test_guard.CliqueControls.test_two_original_components_cannot_be_laundered_as_candidate) ... ok
+test_unknown_status_cannot_create_confidence (test_guard.CliqueControls.test_unknown_status_cannot_create_confidence) ... ok
+test_actual_ordered_relation_fixture_withdraws_original_candidate (test_saved_support.SavedSupportControls.test_actual_ordered_relation_fixture_withdraws_original_candidate) ... ok
+test_fabricated_overlap_edge_rejected (test_saved_support.SavedSupportControls.test_fabricated_overlap_edge_rejected) ... ok
+test_missing_result_cannot_shrink_query_denominator (test_saved_support.SavedSupportControls.test_missing_result_cannot_shrink_query_denominator) ... ok
+test_missing_reverse_direction_cannot_claim_complete (test_saved_support.SavedSupportControls.test_missing_reverse_direction_cannot_claim_complete) ... ok
+test_unqueried_low_information_is_preserved (test_saved_support.SavedSupportControls.test_unqueried_low_information_is_preserved) ... ok
+test_whole_support_hash_mismatch_refuses (test_saved_support.SavedSupportControls.test_whole_support_hash_mismatch_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.004s
+
+OK
