@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-learned-revisit-ambiguity-support-task-v1",
+  "status": "implementation-proposal-not-executable-yet",
+  "new_future_namespace": "experiments/learned-revisit-ambiguity-support",
+  "old_matcher_source_sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+  "old_policy_sha256": "c6facdd12ad80ae76b925c8da757f0e48312cf042c0c993c735edd1448ebbb54",
+  "cached_input_identities_from_existing_manifest": {
+    "ms25.csv": "a83c295e2f266e915e25fab58e739ea3393707c1807d412cd5c91dec42d6da0c",
+    "groundtruth_2012-01-08.csv": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941"
+  },
+  "fixed_policy": {
+    "distance_threshold_ut": 1.5,
+    "dtw_band": 4,
+    "window_samples": 16,
+    "sample_min_interval_us": 500000,
+    "stride_samples": 4,
+    "training": "same frozen first source-time half;171 actual retained informative windows",
+    "minimum_fullwindow_separation_us": 30000000,
+    "reference_negative_distance_m": 8,
+    "maximum_reference_gap_us": 100000,
+    "automatic_fix_authorized": false,
+    "place_uniqueness": null
+  },
+  "phases": [
+    {
+      "id": "authored-controls",
+      "work": "Chain-connected temporal aliases, disconnected groups, direction/tie preservation, complete statuses, seal-before-label, unknown reference, immutable history, bounded observer failure."
+    },
+    {
+      "id": "same-causal-predictions-plus-readonly-support",
+      "work": "Load exact old source bytes. Two asserted reversible hooks copy primitive query/training IDs: after each already computed forward/reverse choice, and before grouping/winner selection. Each direction is actual finite distance or explicit pruned/not-computed with null distance; no extra DTW invocation. Retain original chosen direction/distance, group IDs and overlap edges. Preserve every1374 query/all171 references; no observer data feeds matching."
+    },
+    {
+      "id": "seal-and-verify-old-parity",
+      "work": "Require exact old diagnostic counts/statuses and actual index immutability, then seal all alternative support metadata before any label read. Existing old sealed winners may be compared without claiming historical pair files existed before that run."
+    },
+    {
+      "id": "provided-reference-dispersion",
+      "work": "Use unchanged reference adapter/full-window envelope availability. For each single-temporal-component candidate, report whether two matching alternatives have fully available envelopes separated>=8m. Any missing required support stays unknown. Keep all-query negative/abstention denominators and no positive-revisit inference."
+    },
+    {
+      "id": "aggregate-and-postguards",
+      "work": "Publish status/component-size/branch counts and reference-diverse/unknown counts; all raw times/scores/coordinates/vectors stay external. Preserve failed/incomplete cases and old37 result."
+    }
+  ],
+  "bounds": {
+    "whole_s": 300,
+    "work_s": 280,
+    "cleanup_publication_reserve_s": 20,
+    "single_cpu": true,
+    "address_space_gib": 2,
+    "source_signal_rows_max": 300000,
+    "reference_rows_max": 1000000,
+    "all_query_count": 1374,
+    "training_count": 171,
+    "alternative_metadata_rows_max": 500000,
+    "output_total_mib": 64,
+    "output_file_mib": 32,
+    "external_files_max": 32,
+    "authored_controls_s": 60
+  },
+  "falsifiable_outcomes": [
+    "If none of40 candidates contains a reference-diverse temporal component, this mechanism did not explain the saved false-place failures; do not tune grouping to force a result.",
+    "If some do, report a mechanism counterexample, not a new independent FPR or physically qualified veto.",
+    "Any old-matcher aggregate/index or exact current-output winner/direction/status drift fails admission before labels."
+  ],
+  "required_before_future_run": [
+    "Implement/test new observer and typed diagnostic in its own namespace; old evaluator/app unchanged.",
+    "Freeze source/policy/input identities and independent source review of the observer reversal; ordinary resource handoff.",
+    "No runtime or raw body access is authorized by this document."
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "walkthu-learned-revisit-next-evidence-source-review-v1",
+  "status": "source-and-cached-metadata-only",
+  "source_root_head": "f77bec814e8ad31eed0518684afc63425a88f497",
+  "source_and_metadata_pins": {
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/nclt-magnetic-reference/acquisition.json": "cf68a63e43c60b2b009f95fd1bae78b49ca507df81607d37c2e8c6a4cd96612f",
+    "experiments/nclt-magnetic-reference/source-evidence.json": "baa53bea888eed885fc0ee8a212caa64765d8cf97593b11e5d11d6282a408b8a",
+    "experiments/learned-revisit-reference-labels/CACHED-RESULTS.md": "6cce97a6e9afdf8f9909af894ef76ca2e7d63f986fc0d720a407be659ea4dc6a",
+    "experiments/learned-revisit-reference-labels/cached-policy.json": "c6facdd12ad80ae76b925c8da757f0e48312cf042c0c993c735edd1448ebbb54",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "experiments/learned-revisit-reference-labels/results/cached-actual/aggregate.json": "393a887b719d3a5ffcccd06cd013c8a4bc687f826518142e59cfa58dafafda4e",
+    "experiments/learned-revisit-reference-labels/results/cached-actual/external-artifacts.json": "8a22351467beb832f533f9073662a77d0b25d966bcea3253392b66b5fce64dd7",
+    "docs/research/learned-revisit-label-source-review.md": "de9596b2e3f10d0fb8eab8c48257e679d2c8259406b357d30ae0d2fd88fa7034",
+    "docs/research/dense-magnetic-pose-results.md": "9059c0c3ca38aee710ec1736ed4118ba80f5dbbc1fb85e347dbf1b8a4ca29f8a",
+    "experiments/learned-revisit-qualification/README.md": "95cd8c812f64b1b7c2a825e15e493661bd1ca6250b4b13a04c5c474c0636e4f0"
+  },
+  "cached_primary_paper_text": {
+    "path": "/tmp/walkthu-nclt-source/nclt_paper.txt",
+    "sha256": "70f2078fde1bb742e1f56e15d3a29f678c4bde87ba139bb587f88495286c4d42",
+    "source_pdf_recorded_sha256": "53f3f84dbbba756cbc085e1bb46477355b87df4c6d109b012b993a68250e7c94",
+    "pdf_or_dataset_fresh_rehash": false
+  },
+  "existing_facts": {
+    "heldout_queries": 1374,
+    "retained_training": 171,
+    "candidate": 40,
+    "ambiguous": 277,
+    "no_match": 107,
+    "low_information": 950,
+    "nominal_reference_negative_queries": 1127,
+    "false_candidates_on_nominal_negatives": 37,
+    "unknown_reference_coverage": 22,
+    "not_established_negative": 225,
+    "candidate_outputs_not_proven_true_revisits": 3,
+    "physical_population_FPR": null
+  },
+  "structural_finding": {
+    "source": "experiments/nclt-magnetic-reference/engine.py:163-172",
+    "rule": "Thresholded old matches form connected components of overlapping old time windows; one component yields candidate/minimum DTW.",
+    "demonstrator_intervals_relative_s": [
+      [
+        0,
+        8
+      ],
+      [
+        6,
+        14
+      ],
+      [
+        12,
+        20
+      ]
+    ],
+    "consequence": "One temporal component can contain nonoverlapping alternatives; its endpoints may be different places. Time-component uniqueness does not prove place uniqueness.",
+    "actual_37_attribution": "unknown: saved metadata discarded the full alternative support/group membership",
+    "app_bug_confirmed": false
+  },
+  "candidate_next_task": "freeze-and-instrument-all-match-support-then-label-reference-dispersion",
+  "rejected_shortcut": {
+    "name": "use raw cached RTK as guaranteed8m negative truth",
+    "reason": "Primary paper\u00a76 reports multipath error>10m; Table7 mode2/3 encodes fix availability not integer-RTK/fixed solution or bounded error; gps_rtk_err uses the same graph.1Hz support cannot meet existing100ms fullwindow policy without new assumptions.",
+    "archive_member_metadata_only": {
+      "gps_rtk.csv": 1012606,
+      "gps_rtk_err.csv": 360823
+    },
+    "RTK_body_extracted_or_read": false
+  },
+  "limits_preserved": [
+    "NCLT same known robot route, correlated windows and shared instruments; no independent population trials.",
+    "IPIN sparse endpoints cannot supply full-window path negatives or guaranteed interpolation.",
+    "BROAD finite-reference diameter0.571780m yields no8m distant-negative support; missing rows remain unknown.",
+    "Existing37 false candidates and0/1297 exact joins are not relabeled.",
+    "No new walk, survey, paid tool, download, threshold tuning, heldout training, raw publication or automatic correction."
+  ],
+  "execution": {
+    "new_matcher_or_labeler": false,
+    "raw_vectors_images_trajectory_or_GT_read": false,
+    "dataset_archive_opened": false,
+    "new_data_download": false
+  }
+}
