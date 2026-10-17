@@ -1,0 +1,56 @@
+{
+  "schema": "accepted-budget-v2-source-publication/v1",
+  "status": "passed-74-authored-reversible-ports-ES2017-types-sourcebundle",
+  "actualToolExitCode": 0,
+  "planSha256": "20fd7500edb8fb9506c0997cdc8d5f03a4e2120d6f6d66625750b9b0602a7ce5",
+  "checkedPostterminalSeconds": 15.474375903984765,
+  "controls": {
+    "tests": 74,
+    "pass": 74,
+    "fail": 0
+  },
+  "sourceHeld": true,
+  "finalOwned": [],
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "9d2f385a45e95e83c096031296cdbb034155122a069b9174d9929b55dfebaf01",
+    "terminal_sha256": "9e5201802099e9e20907b86e1ab782d044d5bf123504f250c1a98d3fb0984265"
+  },
+  "savedRowsRead": false,
+  "GTRead": false,
+  "WASMOrEstimator": false,
+  "initial73Pass1ReasonFailurePreserved": true,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 97,
+      "sha256": "42d590038636fd954780216720e9c850eff06ed419950a281fa37ae7dd9aa369"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bundle-v2-source-only.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 14187,
+      "sha256": "23ba3ff0de2efe7351c76c20916d8a23a6ff6975ac6ef8752bb831e6e97ecdd8"
+    },
+    "receipt.json": {
+      "bytes": 13032,
+      "sha256": "9d2f385a45e95e83c096031296cdbb034155122a069b9174d9929b55dfebaf01"
+    },
+    "executed-plan.json": {
+      "bytes": 11478,
+      "sha256": "20fd7500edb8fb9506c0997cdc8d5f03a4e2120d6f6d66625750b9b0602a7ce5"
+    },
+    "terminal.json": {
+      "bytes": 818,
+      "sha256": "9e5201802099e9e20907b86e1ab782d044d5bf123504f250c1a98d3fb0984265"
+    }
+  }
+}

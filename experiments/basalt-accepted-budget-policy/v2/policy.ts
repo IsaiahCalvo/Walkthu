@@ -37,7 +37,7 @@ export async function createAcceptedBudgetPolicy(options:PolicyOptions){
     need(JSON.stringify(d)===before,'original-packet-never-rewritten');
     if(own.state==='lost'||q.status==='failed'||q.status==='incompatible'||(ever&&!q.eligible)){retire();return last=result('lost',own.state==='lost'?own.reason:q.reason,old,own,q);}
     if(q.eligible){ever=true;return last=result('conditional','all-current-policy-and-model-gates-admitted',old,own,q);}
-    return last=result('waiting',q.reason??own.reason,old,own,q);
+    return last=result('waiting',own.reason==='optimizer-ineligible-current-source'?own.reason:q.reason??own.reason,old,own,q);
    }catch(error){retire();return last=result('lost',error instanceof Error?error.message:'invalid-current-emission',old,own);}
   },
   close(){retire();last=result('lost','owner-closed',last.strictVerdict,last.policyVerdict,last.modelQuality);},snapshot:()=>last,

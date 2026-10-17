@@ -129,8 +129,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/derivation.json",
-      "bytes": 7004,
-      "sha256": "f97aceaee6160c733469f2e076e530e5495b86fcc605363ab69b84ac98c7a457"
+      "bytes": 7665,
+      "sha256": "86c3fbf448234b95b617f504a5d62c0e0f684b643bc4aed6c97d7cdde27c6222"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/fixtures.ts",
@@ -149,8 +149,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/policy.ts",
-      "bytes": 6656,
-      "sha256": "242005af681541a11efe806fee8a71de5da8ac47ea6e26f2671f077d143fa977"
+      "bytes": 6718,
+      "sha256": "19f8adfe63650b2a9060abce35686c7e5a3e764c30a5cc7a7054e23cce1e6201"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/proof.ts",
