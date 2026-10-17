@@ -1,0 +1,8 @@
+/*
+!/*/
+/experiments/
+!/experiments/*/
+/experiments/iphone-motion-check/
+!/experiments/iphone-motion-check/*/
+/experiments/iphone-motion-check/camera-observations/
+/experiments/visual-features/

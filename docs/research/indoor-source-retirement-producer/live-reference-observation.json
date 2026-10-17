@@ -1,0 +1,42 @@
+{
+  "actions": [],
+  "candidate": "/workspace/scratch/indoor-go-producer-scope",
+  "checked_live_processes": 8,
+  "elapsed_s": 0.3078250960097648,
+  "global_absence_claimed": false,
+  "matches": [
+    {
+      "classification": "current-readonly-inspector",
+      "kind": "cmdline",
+      "pid": 503947,
+      "start_ticks": "19814131",
+      "uid": 1000
+    }
+  ],
+  "schema": "walkthu-producer-bounded-live-reference-observation/v1",
+  "source_or_raw_bodies_read": false,
+  "unreadable_scopes": [
+    {
+      "fields": [
+        "cwd",
+        "exe",
+        "fd",
+        "maps"
+      ],
+      "pid": 221,
+      "start_ticks": "1612",
+      "uid": 0
+    },
+    {
+      "fields": [
+        "cwd",
+        "exe",
+        "fd",
+        "maps"
+      ],
+      "pid": 274,
+      "start_ticks": "1647",
+      "uid": 0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "candidate_or_old10_scan": false,
+  "methods": 6,
+  "reviewed_actual_logic": [
+    "Clock checked before every due decision, including skipped expensive samples and exact240s refusal.",
+    "Observed deep-check gaps recorded explicitly instead of asserting0.5s continuous coverage.",
+    "Same body with changed device/inode/mode/link/UID/size/mtime/ctime fails the shared actual join.",
+    "Git nonzero versus late zero retains exact exit/wall/stderr hash; no Git process runs in these controls.",
+    "Fresh owner/ref/resource/alias declarations missing/stale or including an active candidate refuse.",
+    "Actual proposed audit source reversibility/AST and mandatory postfacts join are inspected as text, not executed."
+  ],
+  "runtime_qualification": false,
+  "status": "SOURCE-ONLY-review-no-controls-executed"
+}

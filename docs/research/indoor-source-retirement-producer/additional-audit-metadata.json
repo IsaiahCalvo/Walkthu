@@ -1,0 +1,172 @@
+{
+  "actions": [],
+  "candidates": [
+    {
+      "allocated_regular_bytes": 5287936,
+      "binary_or_data_artifact_paths_not_read": [],
+      "candidate": "/workspace/scratch/page-link-mvp-audit",
+      "directories_metadata_only": 32,
+      "hardlinked_regular_paths": [],
+      "ignored_entries_not_descended": [
+        {
+          "allocated_bytes": 0,
+          "bytes": 55,
+          "device": 27,
+          "inode": 825561,
+          "kind": "symlink",
+          "literal_target": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+          "mode": 41471,
+          "nlink": 1,
+          "path": "apps/web/node_modules",
+          "uid": 1000
+        },
+        {
+          "allocated_bytes": 0,
+          "bytes": 46,
+          "device": 27,
+          "inode": 825560,
+          "kind": "symlink",
+          "literal_target": "/workspace/scratch/indoor-runtime/node_modules",
+          "mode": 41471,
+          "nlink": 1,
+          "path": "node_modules",
+          "uid": 1000
+        }
+      ],
+      "largest_allocations": [
+        [
+          "apps/web",
+          4001792
+        ],
+        [
+          "package-lock.json",
+          688128
+        ],
+        [
+          "docs/research",
+          536576
+        ],
+        [
+          "App Description.txt",
+          16384
+        ],
+        [
+          "README.md",
+          8192
+        ],
+        [
+          "design-qa.md",
+          8192
+        ],
+        [
+          "vercel.json",
+          4096
+        ],
+        [
+          "AGENTS.md",
+          4096
+        ],
+        [
+          "package.json",
+          4096
+        ],
+        [
+          "CLAUDE.md",
+          4096
+        ]
+      ],
+      "logical_regular_bytes": 4108517,
+      "metadata_digest": "2387f6a263455d38f57a5e731af5f0c36b94dfbe8f12e581a53da3d4ca781c55",
+      "other_aliases": [],
+      "protected_named_directories_not_descended": [],
+      "regular_files": 551,
+      "special_paths": []
+    },
+    {
+      "allocated_regular_bytes": 219131904,
+      "binary_or_data_artifact_paths_not_read": [
+        {
+          "allocated_bytes": 4595712,
+          "bytes": 4626775,
+          "path": "apps/web/public/embedpdf/pdfium.wasm"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 1260,
+          "path": "apps/web/public/dev-page-link-fixtures/two-pages.pdf"
+        }
+      ],
+      "candidate": "/workspace/scratch/indoor-original-flow-mount-audit",
+      "directories_metadata_only": 691,
+      "hardlinked_regular_paths": [],
+      "ignored_entries_not_descended": [
+        {
+          "allocated_bytes": 36864,
+          "bytes": 32768,
+          "device": 27,
+          "inode": 859096,
+          "kind": "directory",
+          "mode": 16832,
+          "nlink": 741,
+          "path": "node_modules",
+          "uid": 1000
+        }
+      ],
+      "largest_allocations": [
+        [
+          "apps/mobile",
+          108322816
+        ],
+        [
+          "experiments/basalt-frontend-pipeline",
+          28958720
+        ],
+        [
+          "apps/web",
+          13500416
+        ],
+        [
+          "docs/research",
+          8417280
+        ],
+        [
+          "experiments/basalt-browser-frontend",
+          7680000
+        ],
+        [
+          "experiments/native-worker-vio",
+          5132288
+        ],
+        [
+          "experiments/android-local-apk",
+          5025792
+        ],
+        [
+          "experiments/basalt-original-native-profile",
+          3620864
+        ],
+        [
+          ".planning/phases",
+          3108864
+        ],
+        [
+          "experiments/openvins-calibration",
+          2772992
+        ]
+      ],
+      "logical_regular_bytes": 205169798,
+      "metadata_digest": "273b197c49ebe4840c6dde9cdb6c72cb0e718f39305641eb900c1a88b06d6f13",
+      "other_aliases": [],
+      "protected_named_directories_not_descended": [
+        "experiments/basalt-frontend-pipeline/lifecycle/results/build",
+        "experiments/basalt-geometric-residual-observer/geometric-quality/mono/results/build"
+      ],
+      "regular_files": 6223,
+      "special_paths": []
+    }
+  ],
+  "elapsed_s": 0.7701166119950358,
+  "observed_reclaimed_bytes": 0,
+  "schema": "walkthu-two-more-SOURCE-audit-targeted-metadata/v1",
+  "scope": "Only two newly authorized checkouts; exact ignored entries and protected named directories never traversed, symlink targets not read, no file bodies read."
+}

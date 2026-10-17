@@ -1,0 +1,48 @@
+{
+  "AS_bytes": 67108864,
+  "candidate_scans_or_audit_main_or_retirement_authorized": false,
+  "cpu": 2,
+  "expected_methods": 6,
+  "inputs": {
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/PLAN.json": {
+      "bytes": 2677,
+      "sha256": "1fb524740eef927ed1ed727f26d1497b40ccb9f541dbcde830de2d86351dc408"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/README.md": {
+      "bytes": 2745,
+      "sha256": "20022e9665fd0224fd582402ca1d267435471bc0e27c78ebc826ebb0a3bbc654"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/audit.py": {
+      "bytes": 19542,
+      "sha256": "1938ee49fcce708b8b20228a9a1e218c8b524192640bbcf9d380d4595019e49c"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/findings.json": {
+      "bytes": 1781,
+      "sha256": "2c759c6ad1698a9c6eeef42125eb2eb94ea652a31cbf100e8863655a1d8b1855"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/policy.py": {
+      "bytes": 5054,
+      "sha256": "8343c04b2707c41ecf3fc071a09d547890ef1148592cd287d7a8a8be88551f9c"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/source-derivation.json": {
+      "bytes": 29078,
+      "sha256": "aa4edc02b53b128549a35ca8b7072091f487d5d3204516676cee61434ef9e26a"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/test_policy.py": {
+      "bytes": 5022,
+      "sha256": "488336b1a049be2c3fc34e19f12d06966fb4d41f08ad6eee5b98ff47bc8aa091"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/run_v20_policy.py": {
+      "bytes": 6098,
+      "sha256": "910a60e5a52a407133c77dffd6f68fc174e8f7049e76d5e55799a8dbd7006d1b"
+    }
+  },
+  "other_forecast_bytes": 268435456,
+  "output_cap_bytes": 1048576,
+  "schema": "walkthu-v20-six-pure64-control-plan/v1",
+  "status": "UNRELEASED-source-reviewed-no-tests-executed",
+  "tmp_floor_bytes": 536870912,
+  "whole_observation": "Complete external Bash invocation and actual tool0 required; owner body clock is explicitly partial.",
+  "whole_s": 20,
+  "workspace_floor_bytes": 134217728
+}

@@ -1,0 +1,458 @@
+{
+  "actions": [],
+  "candidates": [
+    {
+      "binary_or_artifact_entries_excluded_from_capacity": [
+        {
+          "allocated_bytes": 122880,
+          "bytes": 119390,
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 3647,
+          "path": "apps/web/public/icon-192.png"
+        },
+        {
+          "allocated_bytes": 16384,
+          "bytes": 13834,
+          "path": "apps/web/public/icon-512.png"
+        },
+        {
+          "allocated_bytes": 16384,
+          "bytes": 14548,
+          "path": "apps/web/public/highlighter-icon.png"
+        },
+        {
+          "allocated_bytes": 4595712,
+          "bytes": 4626775,
+          "path": "apps/web/public/embedpdf/pdfium.wasm"
+        },
+        {
+          "allocated_bytes": 8192,
+          "bytes": 5281,
+          "path": "apps/web/public/dev-page-link-fixtures/image-page.png"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 1260,
+          "path": "apps/web/public/dev-page-link-fixtures/two-pages.pdf"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 3367,
+          "path": "apps/web/src/app/apple-icon.png"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 750,
+          "path": "apps/web/src/app/favicon.ico"
+        },
+        {
+          "allocated_bytes": 40960,
+          "bytes": 38955,
+          "path": "apps/mobile/assets/app-icon-1024.png"
+        },
+        {
+          "allocated_bytes": 57344,
+          "bytes": 55879,
+          "path": "docs/research/page-link-host/picker-desktop.png"
+        },
+        {
+          "allocated_bytes": 32768,
+          "bytes": 30801,
+          "path": "docs/research/page-link-host/picker-mobile.png"
+        },
+        {
+          "allocated_bytes": 36864,
+          "bytes": 34319,
+          "path": "docs/research/page-link-host/linked-desktop.png"
+        },
+        {
+          "allocated_bytes": 45056,
+          "bytes": 44104,
+          "path": "docs/research/page-link-focus/review-1280.png"
+        },
+        {
+          "allocated_bytes": 73728,
+          "bytes": 72642,
+          "path": "docs/research/page-link-focus/selected-desktop.png"
+        },
+        {
+          "allocated_bytes": 36864,
+          "bytes": 34066,
+          "path": "docs/research/page-link-focus/review-390.png"
+        },
+        {
+          "allocated_bytes": 65536,
+          "bytes": 63516,
+          "path": "docs/research/page-link-focus/picker-1280.png"
+        },
+        {
+          "allocated_bytes": 1568768,
+          "bytes": 1565240,
+          "path": "docs/research/page-link-focus/selected-reference.png"
+        },
+        {
+          "allocated_bytes": 36864,
+          "bytes": 34562,
+          "path": "docs/research/page-link-focus/picker-390.png"
+        },
+        {
+          "allocated_bytes": 61440,
+          "bytes": 59610,
+          "path": "docs/research/indoor-runtime/tracking-desktop.png"
+        },
+        {
+          "allocated_bytes": 40960,
+          "bytes": 36905,
+          "path": "docs/research/indoor-runtime/tracking-mobile.png"
+        },
+        {
+          "allocated_bytes": 40960,
+          "bytes": 37482,
+          "path": "docs/research/camera-observation/camera-check-mobile.png"
+        }
+      ],
+      "candidate": "/workspace/scratch/indoor-native-viewer",
+      "extensions_allocated_bytes": {
+        ".7-license": 4096,
+        ".c": 8192,
+        ".cc": 4096,
+        ".cjs": 856064,
+        ".claim": 8192,
+        ".cmake": 4096,
+        ".cpp": 221184,
+        ".css": 65536,
+        ".d": 430080,
+        ".diff": 69632,
+        ".gradle": 32768,
+        ".h": 77824,
+        ".hpp": 4096,
+        ".html": 151552,
+        ".inc": 20480,
+        ".js": 212992,
+        ".json": 31297536,
+        ".kt": 176128,
+        ".license": 45056,
+        ".log": 847872,
+        ".md": 6475776,
+        ".mjs": 1806336,
+        ".mts": 12288,
+        ".patch": 81920,
+        ".py": 3010560,
+        ".sh": 8192,
+        ".snap": 4096,
+        ".source": 417792,
+        ".sql": 1028096,
+        ".svg": 98304,
+        ".toml": 16384,
+        ".ts": 6197248,
+        ".tsx": 2678784,
+        ".txt": 290816,
+        ".xml": 16384,
+        ".yaml": 4096,
+        ".yml": 28672,
+        "<none>": 372736
+      },
+      "hardlinked_paths": [],
+      "ignored_entries_not_traversed": [
+        {
+          "allocated_bytes": 4096,
+          "bytes": 4096,
+          "device": 27,
+          "inode": 1708308,
+          "kind": "directory",
+          "mode": 16832,
+          "path": "apps/mobile/node_modules",
+          "uid": 1000
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 4096,
+          "device": 27,
+          "inode": 1707775,
+          "kind": "directory",
+          "mode": 16832,
+          "path": "apps/web/node_modules",
+          "uid": 1000
+        },
+        {
+          "allocated_bytes": 495616,
+          "bytes": 491888,
+          "device": 27,
+          "inode": 1640868,
+          "kind": "regular",
+          "mode": 33152,
+          "path": "apps/web/tsconfig.tsbuildinfo",
+          "uid": 1000
+        },
+        {
+          "allocated_bytes": 0,
+          "bytes": 46,
+          "device": 27,
+          "inode": 1640862,
+          "kind": "symlink",
+          "literal_target": "/workspace/scratch/indoor-runtime/node_modules",
+          "mode": 41471,
+          "path": "node_modules",
+          "uid": 1000
+        }
+      ],
+      "metadata_digest": "6b6a73f70d4dcbb2de9e007d9c24514f94a1f14084b3166dfe544705cbabd9a4",
+      "metadata_directories": 325,
+      "nominal_nonbinary_allocated_bytes": 57085952,
+      "nominal_nonbinary_logical_bytes": 50263816,
+      "nominal_nonbinary_source_files": 3070,
+      "other_symlinks": [],
+      "protected_directories_not_traversed": [
+        "experiments/motion-private-cadence/results",
+        "experiments/basalt-incremental-support/results",
+        "experiments/basalt-browser-frontend/results",
+        "experiments/openvins-innovation-diagnostics/results",
+        "experiments/basalt-lowres-grid/results",
+        "experiments/activity-eligibility/results",
+        "experiments/basalt-device-envelope/results",
+        "experiments/android-camera-calibration/results",
+        "experiments/basalt-vio-wasm/results",
+        "experiments/basalt-wasm/results",
+        "experiments/jsfeat-basalt-replay/results",
+        "experiments/openvins-calibration/results",
+        "experiments/jsfeat-replenishment/results",
+        "experiments/go-vio-capture-contract/results",
+        "experiments/jsfeat-device-profiles/results",
+        "experiments/basalt-continuity/results",
+        "experiments/learned-revisit-qualification/results",
+        "experiments/basalt-vio-incremental/results",
+        "experiments/basalt-carry-controls/results",
+        "experiments/android-local-apk/results",
+        "experiments/public-worker-vio/results",
+        "experiments/go-vio-runtime/results",
+        "experiments/basalt-runtime/results",
+        "experiments/basalt-runtime/authored/results",
+        "experiments/monocular-odometry-v2/results",
+        "experiments/go-webview-vio-bridge/results",
+        "experiments/native-worker-vio/results",
+        "experiments/rgbd-odometry-v2/results",
+        "experiments/monocular-odometry/results",
+        "experiments/basalt-vio-reactor/results",
+        "experiments/camera-metadata-priors/results",
+        "experiments/basalt-vio-browser/results",
+        "experiments/motion-20hz-admission/results",
+        "experiments/basalt-public-replay/results",
+        "experiments/rgbd-odometry/results",
+        "experiments/basalt-support-observer/results",
+        "apps/mobile/modules/walkthu-camera-handoff/api-check/results",
+        "apps/mobile/modules/walkthu-arcore-pose/api-check/results",
+        "apps/mobile/modules/walkthu-indoor-capture/results"
+      ],
+      "special": [],
+      "whole_checkout_retirement": "HELD-real-ignored-caches-present"
+    },
+    {
+      "binary_or_artifact_entries_excluded_from_capacity": [
+        {
+          "allocated_bytes": 122880,
+          "bytes": 119390,
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 3647,
+          "path": "apps/web/public/icon-192.png"
+        },
+        {
+          "allocated_bytes": 16384,
+          "bytes": 13834,
+          "path": "apps/web/public/icon-512.png"
+        },
+        {
+          "allocated_bytes": 16384,
+          "bytes": 14548,
+          "path": "apps/web/public/highlighter-icon.png"
+        },
+        {
+          "allocated_bytes": 4595712,
+          "bytes": 4626775,
+          "path": "apps/web/public/embedpdf/pdfium.wasm"
+        },
+        {
+          "allocated_bytes": 8192,
+          "bytes": 5281,
+          "path": "apps/web/public/dev-page-link-fixtures/image-page.png"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 1260,
+          "path": "apps/web/public/dev-page-link-fixtures/two-pages.pdf"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 3367,
+          "path": "apps/web/src/app/apple-icon.png"
+        },
+        {
+          "allocated_bytes": 4096,
+          "bytes": 750,
+          "path": "apps/web/src/app/favicon.ico"
+        },
+        {
+          "allocated_bytes": 40960,
+          "bytes": 38955,
+          "path": "apps/mobile/assets/app-icon-1024.png"
+        },
+        {
+          "allocated_bytes": 57344,
+          "bytes": 55879,
+          "path": "docs/research/page-link-host/picker-desktop.png"
+        },
+        {
+          "allocated_bytes": 32768,
+          "bytes": 30801,
+          "path": "docs/research/page-link-host/picker-mobile.png"
+        },
+        {
+          "allocated_bytes": 36864,
+          "bytes": 34319,
+          "path": "docs/research/page-link-host/linked-desktop.png"
+        },
+        {
+          "allocated_bytes": 45056,
+          "bytes": 44104,
+          "path": "docs/research/page-link-focus/review-1280.png"
+        },
+        {
+          "allocated_bytes": 73728,
+          "bytes": 72642,
+          "path": "docs/research/page-link-focus/selected-desktop.png"
+        },
+        {
+          "allocated_bytes": 36864,
+          "bytes": 34066,
+          "path": "docs/research/page-link-focus/review-390.png"
+        },
+        {
+          "allocated_bytes": 65536,
+          "bytes": 63516,
+          "path": "docs/research/page-link-focus/picker-1280.png"
+        },
+        {
+          "allocated_bytes": 1568768,
+          "bytes": 1565240,
+          "path": "docs/research/page-link-focus/selected-reference.png"
+        },
+        {
+          "allocated_bytes": 36864,
+          "bytes": 34562,
+          "path": "docs/research/page-link-focus/picker-390.png"
+        },
+        {
+          "allocated_bytes": 61440,
+          "bytes": 59610,
+          "path": "docs/research/indoor-runtime/tracking-desktop.png"
+        },
+        {
+          "allocated_bytes": 40960,
+          "bytes": 36905,
+          "path": "docs/research/indoor-runtime/tracking-mobile.png"
+        },
+        {
+          "allocated_bytes": 40960,
+          "bytes": 37482,
+          "path": "docs/research/camera-observation/camera-check-mobile.png"
+        }
+      ],
+      "candidate": "/workspace/scratch/indoor-viewer-browser-motion",
+      "extensions_allocated_bytes": {
+        ".7-license": 4096,
+        ".c": 8192,
+        ".cc": 4096,
+        ".cjs": 389120,
+        ".cpp": 139264,
+        ".css": 65536,
+        ".h": 32768,
+        ".html": 151552,
+        ".inc": 16384,
+        ".js": 204800,
+        ".json": 2764800,
+        ".license": 16384,
+        ".log": 348160,
+        ".md": 5193728,
+        ".mjs": 1482752,
+        ".patch": 49152,
+        ".py": 1310720,
+        ".sh": 8192,
+        ".snap": 4096,
+        ".source": 204800,
+        ".sql": 1028096,
+        ".svg": 98304,
+        ".toml": 16384,
+        ".ts": 5320704,
+        ".tsx": 2527232,
+        ".txt": 249856,
+        ".yaml": 4096,
+        ".yml": 12288,
+        "<none>": 266240
+      },
+      "hardlinked_paths": [],
+      "ignored_entries_not_traversed": [
+        {
+          "allocated_bytes": 4096,
+          "bytes": 4096,
+          "device": 27,
+          "inode": 1228918,
+          "kind": "directory",
+          "mode": 16832,
+          "path": "apps/web/node_modules",
+          "uid": 1000
+        },
+        {
+          "allocated_bytes": 0,
+          "bytes": 46,
+          "device": 27,
+          "inode": 1228889,
+          "kind": "symlink",
+          "literal_target": "/workspace/scratch/indoor-runtime/node_modules",
+          "mode": 41471,
+          "path": "node_modules",
+          "uid": 1000
+        }
+      ],
+      "metadata_digest": "85ebb678abbb0ce001bda89acb2779a91740fc5aa26476bee306ca52d53bdb06",
+      "metadata_directories": 205,
+      "nominal_nonbinary_allocated_bytes": 21921792,
+      "nominal_nonbinary_logical_bytes": 17488452,
+      "nominal_nonbinary_source_files": 1972,
+      "other_symlinks": [],
+      "protected_directories_not_traversed": [
+        "experiments/basalt-lowres-grid/results",
+        "experiments/activity-eligibility/results",
+        "experiments/basalt-device-envelope/results",
+        "experiments/basalt-vio-wasm/results",
+        "experiments/basalt-wasm/results",
+        "experiments/jsfeat-basalt-replay/results",
+        "experiments/go-vio-capture-contract/results",
+        "experiments/jsfeat-device-profiles/results",
+        "experiments/basalt-continuity/results",
+        "experiments/basalt-vio-incremental/results",
+        "experiments/basalt-carry-controls/results",
+        "experiments/go-vio-runtime/results",
+        "experiments/basalt-runtime/results",
+        "experiments/basalt-runtime/authored/results",
+        "experiments/monocular-odometry-v2/results",
+        "experiments/rgbd-odometry-v2/results",
+        "experiments/monocular-odometry/results",
+        "experiments/basalt-vio-browser/results",
+        "experiments/basalt-public-replay/results",
+        "experiments/rgbd-odometry/results"
+      ],
+      "special": [],
+      "whole_checkout_retirement": "HELD-real-ignored-caches-present"
+    }
+  ],
+  "elapsed_s": 0.46264098401297815,
+  "observed_reclaimed_bytes": 0,
+  "oldv20_indoor_original_flow_native_not_scanned": true,
+  "schema": "walkthu-two-viewer-SOURCE-targeted-metadata/v1",
+  "scope": "Only native-viewer and viewer-browser-motion. Ignored/cache/raw/results/build/SDK/AVD directories not traversed; symlink targets and file bodies not read. Binary/compiled/font/image/media/archive extensions excluded from nominal source capacity."
+}

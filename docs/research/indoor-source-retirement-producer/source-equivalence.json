@@ -1,0 +1,2022 @@
+{
+  "ROOT_head_pre_post": "25d923d9e23cf45a3fa839c0c151607a8c08b353",
+  "actions": [],
+  "aliases": [],
+  "allocated_regular_bytes": 1613824,
+  "body_scope": "Only77 materialized tracked project source/config/license files; no SDK/AVD/cache/raw/artifact body read.",
+  "candidate": "/workspace/scratch/indoor-go-producer-scope",
+  "candidate_head": "5afbb9b1b8b93afdd9c67bfdc5266e7927c23a2d",
+  "clean_status_pre_post": true,
+  "elapsed_s": 0.3338794250157662,
+  "holds": [],
+  "logical_bytes": 1424032,
+  "observed_reclaimed_bytes": 0,
+  "ordinary_files": 77,
+  "retained_branch": "refs/heads/feat/go-producer-scope",
+  "schema": "walkthu-producer-SOURCE-equivalence/v1",
+  "special": [],
+  "verified": [
+    {
+      "ROOT_metadata": [
+        27,
+        556693,
+        33152,
+        1,
+        1000,
+        16326,
+        1792120878545484363,
+        1792120878545484363
+      ],
+      "blob": "54ee4482e483079b26caeb32cb00feb6d49ca08c",
+      "bytes": 16326,
+      "candidate_metadata": [
+        27,
+        431162,
+        33152,
+        1,
+        1000,
+        16326,
+        1792226307777021823,
+        1792226307777021823
+      ],
+      "path": "App Description.txt",
+      "sha256": "712ef269c0a048f669be7f053b0f415c610bcf8486da7d73f165ccf941987f78"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557884,
+        33152,
+        1,
+        1000,
+        687560,
+        1792206614628875266,
+        1792206614628875266
+      ],
+      "blob": "a731be588b0a64a5f0eeddc829f82d13167551c2",
+      "bytes": 687560,
+      "candidate_metadata": [
+        27,
+        431250,
+        33152,
+        1,
+        1000,
+        687560,
+        1792226307997012281,
+        1792226307997012281
+      ],
+      "path": "package-lock.json",
+      "sha256": "817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        558018,
+        33152,
+        1,
+        1000,
+        296,
+        1792120879037463110,
+        1792120879037463110
+      ],
+      "blob": "3e415ce5dab7d153b871327ac4b29a58ca93ddf7",
+      "bytes": 296,
+      "candidate_metadata": [
+        27,
+        431252,
+        33152,
+        1,
+        1000,
+        296,
+        1792226308005011933,
+        1792226308005011933
+      ],
+      "path": "vercel.json",
+      "sha256": "5a32c3e8bc61f2b8de68385577044910df0ce2bf8db20da16e395f19dc5ee31f"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        556695,
+        33152,
+        1,
+        1000,
+        6655,
+        1792120878545484363,
+        1792120878545484363
+      ],
+      "blob": "300d0a41f38b55fec763d27e92a1139b87c015f6",
+      "bytes": 6655,
+      "candidate_metadata": [
+        27,
+        431164,
+        33152,
+        1,
+        1000,
+        6655,
+        1792226307785021475,
+        1792226307785021475
+      ],
+      "path": "README.md",
+      "sha256": "c130768b1f97191967963f7059eb1a2b190adf0ca80522c2dd166863fe221982"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557671,
+        33152,
+        1,
+        1000,
+        5447,
+        1792122772331518575,
+        1792122772331518575
+      ],
+      "blob": "3a1b49e89ef631269c2d853aebce941753d71bbf",
+      "bytes": 5447,
+      "candidate_metadata": [
+        27,
+        431166,
+        33152,
+        1,
+        1000,
+        5447,
+        1792226307789021303,
+        1792226307789021303
+      ],
+      "path": "design-qa.md",
+      "sha256": "1ad12e850d3524b0736114cb05a4b76294e585f07cba2310ba6fd5807cdb4200"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        556692,
+        33152,
+        1,
+        1000,
+        2601,
+        1792120878545484363,
+        1792120878545484363
+      ],
+      "blob": "b4f99f3ac78b1a3f714847b3652d9da3d028216f",
+      "bytes": 2601,
+      "candidate_metadata": [
+        27,
+        431161,
+        33152,
+        1,
+        1000,
+        2601,
+        1792226307777021823,
+        1792226307777021823
+      ],
+      "path": "AGENTS.md",
+      "sha256": "025c4243caf4dc3315623600bb3c77cb892735258c0f2d06463882a729ff14d9"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557885,
+        33152,
+        1,
+        1000,
+        1942,
+        1792120879013464147,
+        1792120879013464147
+      ],
+      "blob": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "bytes": 1942,
+      "candidate_metadata": [
+        27,
+        431251,
+        33152,
+        1,
+        1000,
+        1942,
+        1792226308001012107,
+        1792226308001012107
+      ],
+      "path": "package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        556694,
+        33152,
+        1,
+        1000,
+        458,
+        1792120878545484363,
+        1792120878545484363
+      ],
+      "blob": "36da0b0b01f765c11072a5366369962688394d57",
+      "bytes": 458,
+      "candidate_metadata": [
+        27,
+        431163,
+        33152,
+        1,
+        1000,
+        458,
+        1792226307781021650,
+        1792226307781021650
+      ],
+      "path": "CLAUDE.md",
+      "sha256": "285b7a1c8d302f637c6e7a2b70e83a0c6b8d22f80244fc3e50ea8997b7094e1a"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        570383,
+        33152,
+        1,
+        1000,
+        456,
+        1792155411061717728,
+        1792155411061717728
+      ],
+      "blob": "84b2df7e68e170ae33de2333308d5326101a5501",
+      "bytes": 456,
+      "candidate_metadata": [
+        27,
+        431159,
+        33152,
+        1,
+        1000,
+        456,
+        1792226307773021996,
+        1792226307773021996
+      ],
+      "path": ".gitattributes",
+      "sha256": "cab0883f49d0f693e7866eb12dc16d0f7ed9666b02c40d0ae6c15b2689f0dbdc"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        556523,
+        33152,
+        1,
+        1000,
+        1055,
+        1792160330091330777,
+        1792160330091330777
+      ],
+      "blob": "6839344e5b3de614feb9d05df4539b44b3350050",
+      "bytes": 1055,
+      "candidate_metadata": [
+        27,
+        431160,
+        33152,
+        1,
+        1000,
+        1055,
+        1792226307773021996,
+        1792226307773021996
+      ],
+      "path": ".gitignore",
+      "sha256": "81efdf6f6d98279279b1cdad2f294b1e5fc20dc814f1d4f2d0277bb59fd6d02f"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557670,
+        33152,
+        1,
+        1000,
+        1209,
+        1792120878897681021,
+        1792120878897681021
+      ],
+      "blob": "6ab0a492407a69c9e02408bf27a33e94e813f0f7",
+      "bytes": 1209,
+      "candidate_metadata": [
+        27,
+        431165,
+        33152,
+        1,
+        1000,
+        1209,
+        1792226307785021475,
+        1792226307785021475
+      ],
+      "path": "builder.config.json",
+      "sha256": "40ddad520902397684272a984c3bf60bad1d20efbf5780f892886a36b097527d"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        561740,
+        33152,
+        1,
+        1000,
+        15011,
+        1792168793085407073,
+        1792168793085407073
+      ],
+      "blob": "bfbaa5ef2ef9c5fcba70d8d57fd619aefedc3031",
+      "bytes": 15011,
+      "candidate_metadata": [
+        27,
+        431216,
+        33152,
+        1,
+        1000,
+        15011,
+        1792226307921015577,
+        1792226307921015577
+      ],
+      "path": "experiments/page-link-owner-browser-check.cjs",
+      "sha256": "fc90723658685f0b51fbf7e5f19e6881860b0bdcfc80c3fede0c835522001c26"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557831,
+        33152,
+        1,
+        1000,
+        452,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "c8163acc12f9e4a4e2824d1b27dfe53bb7860a20",
+      "bytes": 452,
+      "candidate_metadata": [
+        27,
+        431208,
+        33152,
+        1,
+        1000,
+        452,
+        1792226307905016270,
+        1792226307905016270
+      ],
+      "path": "experiments/iphone-motion-check/run-test.sh",
+      "sha256": "c43e5a362c33506cc14b887975adbb54b13a931def479586acd63a31c5b838fb"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557834,
+        33152,
+        1,
+        1000,
+        3246,
+        1792120878997464837,
+        1792120878997464837
+      ],
+      "blob": "da7977143741907d190d94d45404f8e94fce1fa6",
+      "bytes": 3246,
+      "candidate_metadata": [
+        27,
+        431212,
+        33152,
+        1,
+        1000,
+        3246,
+        1792226307913015924,
+        1792226307913015924
+      ],
+      "path": "experiments/iphone-motion-check/upload-core.test.js",
+      "sha256": "39b9ff2c4401404b20d57b47c964aaa64320f2d5ed7c556a62836ac8db32cf0d"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557822,
+        33152,
+        1,
+        1000,
+        263441,
+        1792125695165089363,
+        1792125695165089363
+      ],
+      "blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+      "bytes": 263441,
+      "candidate_metadata": [
+        27,
+        431198,
+        33152,
+        1,
+        1000,
+        263441,
+        1792226307885017138,
+        1792226307885017138
+      ],
+      "path": "experiments/iphone-motion-check/package-lock.json",
+      "sha256": "786b2ae6f23754bae7ee4f0948be5d0a3b9202235d5211a6eb250684da8b1f42"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557815,
+        33152,
+        1,
+        1000,
+        748,
+        1792120878991952419,
+        1792120878991952419
+      ],
+      "blob": "429f1fd118884da8e175459bd7798473f2b6dc0e",
+      "bytes": 748,
+      "candidate_metadata": [
+        27,
+        431176,
+        33152,
+        1,
+        1000,
+        748,
+        1792226307817020087,
+        1792226307817020087
+      ],
+      "path": "experiments/iphone-motion-check/app.json",
+      "sha256": "6d44f0dc5fdea8cb84c98947a204980418ba1cbc3b329feaacac5ef56ec6f41b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557827,
+        33152,
+        1,
+        1000,
+        1653,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "8f408b158d64fbfa64e84412e45c74ebe55d05e1",
+      "bytes": 1653,
+      "candidate_metadata": [
+        27,
+        431203,
+        33152,
+        1,
+        1000,
+        1653,
+        1792226307897016618,
+        1792226307897016618
+      ],
+      "path": "experiments/iphone-motion-check/publisher-auth.test.js",
+      "sha256": "77065c6f31c35cb8d4f35ac5c660972afbc450f1368fb93fb27042f8f0e28c48"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563598,
+        33152,
+        1,
+        1000,
+        549,
+        1792125695145717664,
+        1792125695145717664
+      ],
+      "blob": "898644f2814136ec736d3f71cffc90555791ed18",
+      "bytes": 549,
+      "candidate_metadata": [
+        27,
+        431197,
+        33152,
+        1,
+        1000,
+        549,
+        1792226307873017658,
+        1792226307873017658
+      ],
+      "path": "experiments/iphone-motion-check/metro.config.js",
+      "sha256": "2e1265e870164dff1c6aa7bfe9d4e7508962eae1d265fc7ece474bcb31c669d3"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557830,
+        33152,
+        1,
+        1000,
+        887,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "96b67e3eae071df4f96c2b356143fdfce8dd2d45",
+      "bytes": 887,
+      "candidate_metadata": [
+        27,
+        431207,
+        33152,
+        1,
+        1000,
+        887,
+        1792226307905016270,
+        1792226307905016270
+      ],
+      "path": "experiments/iphone-motion-check/run-test.cjs",
+      "sha256": "bc7ab53a1af72405614a736f73c50b80a766f8b6cec44a98faef15f047d3ebae"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557825,
+        33152,
+        1,
+        1000,
+        4582,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "73ad59f88611f03b63a17c09b4ab2fbf49a9969e",
+      "bytes": 4582,
+      "candidate_metadata": [
+        27,
+        431201,
+        33152,
+        1,
+        1000,
+        4582,
+        1792226307893016791,
+        1792226307893016791
+      ],
+      "path": "experiments/iphone-motion-check/publish-phone-update.mjs",
+      "sha256": "261972242c1458ec6bd8ff59c9da4185a0e5f08109e283a39db00818e2a548ee"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557812,
+        33152,
+        1,
+        1000,
+        8722,
+        1792120878991952419,
+        1792120878991952419
+      ],
+      "blob": "a2cfd8daa900fd6cb2eac55dd1260ba890be5737",
+      "bytes": 8722,
+      "candidate_metadata": [
+        27,
+        431173,
+        33152,
+        1,
+        1000,
+        8722,
+        1792226307809020435,
+        1792226307809020435
+      ],
+      "path": "experiments/iphone-motion-check/README.md",
+      "sha256": "eef7cd23f69e47122734d86e66357ac0505a29b5aa422ae6aee0ffa4f37a863a"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557833,
+        33152,
+        1,
+        1000,
+        4522,
+        1792120878997464837,
+        1792120878997464837
+      ],
+      "blob": "b00be10efdde0803e20835f6c5052c844a231ab3",
+      "bytes": 4522,
+      "candidate_metadata": [
+        27,
+        431211,
+        33152,
+        1,
+        1000,
+        4522,
+        1792226307909016098,
+        1792226307909016098
+      ],
+      "path": "experiments/iphone-motion-check/upload-core.js",
+      "sha256": "39fdc03c36b66d324da53aa23e631899c29cbea28ed3b965d13950c8c94f9aa0"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557828,
+        33152,
+        1,
+        1000,
+        1664,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "0c0eb36de9551163d547903b4fb5868e99e020d8",
+      "bytes": 1664,
+      "candidate_metadata": [
+        27,
+        431204,
+        33152,
+        1,
+        1000,
+        1664,
+        1792226307897016618,
+        1792226307897016618
+      ],
+      "path": "experiments/iphone-motion-check/recording.js",
+      "sha256": "e217d66980b34987e8e6e430f39a4e7540903b271213af052294c53d85b73972"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557837,
+        33152,
+        1,
+        1000,
+        3236,
+        1792120878997464837,
+        1792120878997464837
+      ],
+      "blob": "05100d31f47ba7fe91e76e6e673d72c9a21ba8a5",
+      "bytes": 3236,
+      "candidate_metadata": [
+        27,
+        431215,
+        33152,
+        1,
+        1000,
+        3236,
+        1792226307917015750,
+        1792226307917015750
+      ],
+      "path": "experiments/iphone-motion-check/walkthrough-controls.test.js",
+      "sha256": "79cac5deae4c06879f20966c36cb5fe6869e69aff34a452e7f63f69111a12fa4"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557836,
+        33152,
+        1,
+        1000,
+        1481,
+        1792120878997464837,
+        1792120878997464837
+      ],
+      "blob": "ed9ab063d7f22368aa760a84c6c6913db20a5653",
+      "bytes": 1481,
+      "candidate_metadata": [
+        27,
+        431214,
+        33152,
+        1,
+        1000,
+        1481,
+        1792226307913015924,
+        1792226307913015924
+      ],
+      "path": "experiments/iphone-motion-check/walkthrough-controls.js",
+      "sha256": "5cda36f93a9ee1ea9fcda277cf75e4df071d7a28dbc67aff55a0aa6400a304d0"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557814,
+        33152,
+        1,
+        1000,
+        7185,
+        1792120878991952419,
+        1792120878991952419
+      ],
+      "blob": "bd43b85f3dae186b43640213615765ac44c5138b",
+      "bytes": 7185,
+      "candidate_metadata": [
+        27,
+        431175,
+        33152,
+        1,
+        1000,
+        7185,
+        1792226307813020261,
+        1792226307813020261
+      ],
+      "path": "experiments/iphone-motion-check/VALIDATION.md",
+      "sha256": "39f74e31820cfdc060b1b14ae7edce10fba7d167ddd7e89599e2639520074fb3"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557835,
+        33152,
+        1,
+        1000,
+        1375,
+        1792120878997464837,
+        1792120878997464837
+      ],
+      "blob": "ef8026178dd9d982900f8349b9664ed59ea29e85",
+      "bytes": 1375,
+      "candidate_metadata": [
+        27,
+        431213,
+        33152,
+        1,
+        1000,
+        1375,
+        1792226307913015924,
+        1792226307913015924
+      ],
+      "path": "experiments/iphone-motion-check/upload.js",
+      "sha256": "43526a7ea099c4af40a190681b8bbb401496abbf86c6f460d664110da286243b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557813,
+        33152,
+        1,
+        1000,
+        5489,
+        1792127168304508142,
+        1792127168304508142
+      ],
+      "blob": "d3bb59437a30508ca849314225be6241c6c14ac8",
+      "bytes": 5489,
+      "candidate_metadata": [
+        27,
+        431174,
+        33152,
+        1,
+        1000,
+        5489,
+        1792226307813020261,
+        1792226307813020261
+      ],
+      "path": "experiments/iphone-motion-check/STATIC-PHONE.md",
+      "sha256": "9285aaec265b1b4d6afbad45bfd0cfc47afa6ea95a2b69c786baf07e72337ccb"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557829,
+        33152,
+        1,
+        1000,
+        1284,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "a2fd7c5cdc2db2bd4c528172d32ba2c9c8be5f50",
+      "bytes": 1284,
+      "candidate_metadata": [
+        27,
+        431206,
+        33152,
+        1,
+        1000,
+        1284,
+        1792226307901016444,
+        1792226307901016444
+      ],
+      "path": "experiments/iphone-motion-check/recording.test.js",
+      "sha256": "3f4359155b388f264daeaaf26fb6f800da9aeca3a172289e7bb49a36c572a378"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557824,
+        33152,
+        1,
+        1000,
+        5469,
+        1792126433757110962,
+        1792126433757110962
+      ],
+      "blob": "e35d416a702993782cface3dc2217146a26eac5f",
+      "bytes": 5469,
+      "candidate_metadata": [
+        27,
+        431200,
+        33152,
+        1,
+        1000,
+        5469,
+        1792226307889016965,
+        1792226307889016965
+      ],
+      "path": "experiments/iphone-motion-check/prepare-static-phone.mjs",
+      "sha256": "2a0431ca2705e60dfcbf9b0ba722124243b093fdc4110bb97e8b68e9d89c9c54"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557810,
+        33152,
+        1,
+        1000,
+        23388,
+        1792126162088844211,
+        1792126162088844211
+      ],
+      "blob": "21083e9b747f907dd2e20067ed7d14c34fe60b73",
+      "bytes": 23388,
+      "candidate_metadata": [
+        27,
+        431170,
+        33152,
+        1,
+        1000,
+        23388,
+        1792226307805020609,
+        1792226307805020609
+      ],
+      "path": "experiments/iphone-motion-check/App.js",
+      "sha256": "c3b30a249eccf9ba0a5c4f49928f38f65b12db025b4415a937a9528d74afe227"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557823,
+        33152,
+        1,
+        1000,
+        1241,
+        1792125695169089190,
+        1792125695169089190
+      ],
+      "blob": "ca179c6e6a8244826f782a8e7c228251c8cb9567",
+      "bytes": 1241,
+      "candidate_metadata": [
+        27,
+        431199,
+        33152,
+        1,
+        1000,
+        1241,
+        1792226307885017138,
+        1792226307885017138
+      ],
+      "path": "experiments/iphone-motion-check/package.json",
+      "sha256": "41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557832,
+        33152,
+        1,
+        1000,
+        267,
+        1792120878997464837,
+        1792120878997464837
+      ],
+      "blob": "678a3254aa6446d66774d512ae57be2d72e20e96",
+      "bytes": 267,
+      "candidate_metadata": [
+        27,
+        431210,
+        33152,
+        1,
+        1000,
+        267,
+        1792226307909016098,
+        1792226307909016098
+      ],
+      "path": "experiments/iphone-motion-check/upload-config.js",
+      "sha256": "39a2f1b35334368157086500cee6ba827a95c400c2013d3c2a672d6e04456916"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557811,
+        33152,
+        1,
+        1000,
+        4811,
+        1792120878991952419,
+        1792120878991952419
+      ],
+      "blob": "2b36be1eb44e0952176f75f46904eabfaa99b0da",
+      "bytes": 4811,
+      "candidate_metadata": [
+        27,
+        431172,
+        33152,
+        1,
+        1000,
+        4811,
+        1792226307809020435,
+        1792226307809020435
+      ],
+      "path": "experiments/iphone-motion-check/CLOUD-AUTH.md",
+      "sha256": "7fca3202beccb7f4d83dfea48a5889ecb15792ceba1ed9626b67aad5a47d8807"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557826,
+        33152,
+        1,
+        1000,
+        506,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "3521cea36a40667a686ab900a0734012631868ef",
+      "bytes": 506,
+      "candidate_metadata": [
+        27,
+        431202,
+        33152,
+        1,
+        1000,
+        506,
+        1792226307893016791,
+        1792226307893016791
+      ],
+      "path": "experiments/iphone-motion-check/publisher-auth.cjs",
+      "sha256": "ec08307add4403ce1f3d9119237f2361cf1950b155e70f107e643cc7b855e707"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557821,
+        33152,
+        1,
+        1000,
+        99,
+        1792120878993880219,
+        1792120878993880219
+      ],
+      "blob": "8f76389f5564c1aef7c2c53f5deddba5a421d3e1",
+      "bytes": 99,
+      "candidate_metadata": [
+        27,
+        431196,
+        33152,
+        1,
+        1000,
+        99,
+        1792226307869017832,
+        1792226307869017832
+      ],
+      "path": "experiments/iphone-motion-check/index.js",
+      "sha256": "af10e01cf5fa6d399a83829926cc80d935c1dca8fb01313ab7cb54aab84c028b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        557809,
+        33152,
+        1,
+        1000,
+        90,
+        1792120878990300828,
+        1792120878990300828
+      ],
+      "blob": "71a7736d545c384f17533434fc28319800df2aff",
+      "bytes": 90,
+      "candidate_metadata": [
+        27,
+        431169,
+        33152,
+        1,
+        1000,
+        90,
+        1792226307805020609,
+        1792226307805020609
+      ],
+      "path": "experiments/iphone-motion-check/.gitignore",
+      "sha256": "817a331344a25861e302b079bec1c5a7795acbb8ee00185f3f45beaca02bc087"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563568,
+        33152,
+        1,
+        1000,
+        1515,
+        1792125695142479497,
+        1792125695142479497
+      ],
+      "blob": "525d1ca754b72fa3bf7c44406d616bd10e2b6ebd",
+      "bytes": 1515,
+      "candidate_metadata": [
+        27,
+        431187,
+        33152,
+        1,
+        1000,
+        1515,
+        1792226307849018699,
+        1792226307849018699
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/protocol.md",
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        529867,
+        33152,
+        1,
+        1000,
+        6220,
+        1792220900125353503,
+        1792220900125353503
+      ],
+      "blob": "b88b0bac584de228bd024082af97fc82e1178e31",
+      "bytes": 6220,
+      "candidate_metadata": [
+        27,
+        431180,
+        33152,
+        1,
+        1000,
+        6220,
+        1792226307826690446,
+        1792226307826690446
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+      "sha256": "8fad635551c2ef0631882a11f5e3d3f9f85fc979b7c78a2ccbd960c29655cb7e"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564963,
+        33152,
+        1,
+        1000,
+        1077,
+        1792126413985564822,
+        1792126413985564822
+      ],
+      "blob": "e63df1554481b202229126e08eed8a5162127e98",
+      "bytes": 1077,
+      "candidate_metadata": [
+        27,
+        431179,
+        33152,
+        1,
+        1000,
+        1077,
+        1792226307826690446,
+        1792226307826690446
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        529937,
+        33152,
+        1,
+        1000,
+        5310,
+        1792220900209349928,
+        1792220900209349928
+      ],
+      "blob": "516f0f8559b87bea8706cf35c404299064f3bcb8",
+      "bytes": 5310,
+      "candidate_metadata": [
+        27,
+        431183,
+        33152,
+        1,
+        1000,
+        5310,
+        1792226307833019394,
+        1792226307833019394
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+      "sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563565,
+        33152,
+        1,
+        1000,
+        4515,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "213690571056ce52b2663b6736dc793e88ac73a7",
+      "bytes": 4515,
+      "candidate_metadata": [
+        27,
+        431181,
+        33152,
+        1,
+        1000,
+        4515,
+        1792226307829019567,
+        1792226307829019567
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/README.md",
+      "sha256": "e6ede80403f031ca50ce4f64124a436d940d5ce2a113cd6e10817e8324158a48"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        529824,
+        33152,
+        1,
+        1000,
+        6018,
+        1792220900209349928,
+        1792220900209349928
+      ],
+      "blob": "2c898b88d1863c1018d10bfaf68695172a2e61ae",
+      "bytes": 6018,
+      "candidate_metadata": [
+        27,
+        431182,
+        33152,
+        1,
+        1000,
+        6018,
+        1792226307829019567,
+        1792226307829019567
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        529869,
+        33152,
+        1,
+        1000,
+        27700,
+        1792226652662071029,
+        1792226652662071029
+      ],
+      "blob": "acaac00540399e6d39c4784944511e9d05e895cc",
+      "bytes": 27700,
+      "candidate_metadata": [
+        27,
+        431185,
+        33152,
+        1,
+        1000,
+        27700,
+        1792226340923585051,
+        1792226340923585051
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+      "sha256": "61007e40a7b0d638fcc262e86e2e7ab4a67ba7bdf9cf14d190c35dadc89b015c"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        529868,
+        33152,
+        1,
+        1000,
+        12837,
+        1792226652658071203,
+        1792226652658071203
+      ],
+      "blob": "add0043cceeef96d5ce19af1f27a9e3018e33cbd",
+      "bytes": 12837,
+      "candidate_metadata": [
+        27,
+        431184,
+        33152,
+        1,
+        1000,
+        12837,
+        1792226340611598568,
+        1792226340611598568
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "sha256": "fef14291f52638983495f77e30849b7bbc9ede545f4c9a5074d9c1a3b88bb32d"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564734,
+        33152,
+        1,
+        1000,
+        2821,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "32de206b68194ec883ae3b7ce41edfce20e52dbe",
+      "bytes": 2821,
+      "candidate_metadata": [
+        27,
+        431189,
+        33152,
+        1,
+        1000,
+        2821,
+        1792226307853018526,
+        1792226307853018526
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/status.js",
+      "sha256": "e1d1da60f6971ff5ffa56186c054fc4ecb697ec68c17f1707a055a2e28be442e"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564733,
+        33152,
+        1,
+        1000,
+        532,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "f51eb73e6e3a79fd8953c529c94717ce97ed3daa",
+      "bytes": 532,
+      "candidate_metadata": [
+        27,
+        431188,
+        33152,
+        1,
+        1000,
+        532,
+        1792226307853018526,
+        1792226307853018526
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/session-callbacks.js",
+      "sha256": "d7b76ef3a6841495c238fc091087f060e19f7d4d56052bc4a244a261b1708769"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563547,
+        33152,
+        1,
+        1000,
+        2868,
+        1792126162088844211,
+        1792126162088844211
+      ],
+      "blob": "86b6a2264d21b122b06a5874c0bb49ba4675f508",
+      "bytes": 2868,
+      "candidate_metadata": [
+        27,
+        431178,
+        33152,
+        1,
+        1000,
+        2868,
+        1792226307821019914,
+        1792226307821019914
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/CameraObservationPanel.js",
+      "sha256": "118aab28b7f7b54bc8fe11802fdf4c9e80b0f5882e9ea5024f80c6d10fc854f1"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563591,
+        33152,
+        1,
+        1000,
+        559,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "aaae7433d77f9087ed699658724a0f7efa3b3399",
+      "bytes": 559,
+      "candidate_metadata": [
+        27,
+        431192,
+        33152,
+        1,
+        1000,
+        559,
+        1792226307861018179,
+        1792226307861018179
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/validation/ios-export.txt",
+      "sha256": "71de9bd3ac8c3315eeb8482421967e4ccd7403d7eab625b3290f9654dbd6e73d"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563583,
+        33152,
+        1,
+        1000,
+        2057,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "5a7c93c1eb22d51bc11ab15c2d1ca75b7309e6aa",
+      "bytes": 2057,
+      "candidate_metadata": [
+        27,
+        431191,
+        33152,
+        1,
+        1000,
+        2057,
+        1792226307857018353,
+        1792226307857018353
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/validation/camera-tests.txt",
+      "sha256": "5c1d6e4bdd513a770693cec2d520ac6fc530665f80ec7659a270dd1c1a61581b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563593,
+        33152,
+        1,
+        1000,
+        4564,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "771d8c6a707bfc79ca647182c7f0174fa56f8903",
+      "bytes": 4564,
+      "candidate_metadata": [
+        27,
+        431193,
+        33152,
+        1,
+        1000,
+        4564,
+        1792226307865018006,
+        1792226307865018006
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/validation/manifest.json",
+      "sha256": "0f960a62dc7a4b5fc520fbebef98791cbeac6380bfe759bba0f375caf92c47d1"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563594,
+        33152,
+        1,
+        1000,
+        1795,
+        1792126162092844037,
+        1792126162092844037
+      ],
+      "blob": "14cacf2fcdf44f92a1bb35fd64517bcb0e7747b1",
+      "bytes": 1795,
+      "candidate_metadata": [
+        27,
+        431194,
+        33152,
+        1,
+        1000,
+        1795,
+        1792226307865018006,
+        1792226307865018006
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/validation/recorder-tests.txt",
+      "sha256": "4c7f52f088b5f78bd4abbb1bf1af5361e240ebef359f119801950072bc685695"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        563597,
+        33152,
+        1,
+        1000,
+        80,
+        1792125695145717664,
+        1792125695145717664
+      ],
+      "blob": "d083c9e060fa7e3b8bbf6dbc8b8638a9d83fe28f",
+      "bytes": 80,
+      "candidate_metadata": [
+        27,
+        431195,
+        33152,
+        1,
+        1000,
+        80,
+        1792226307865018006,
+        1792226307865018006
+      ],
+      "path": "experiments/iphone-motion-check/camera-observations/validation/sdk-check.txt",
+      "sha256": "28adcc05dfc4b32af564b8765a9b02b663448cfb9640eefa9b9a48494f703f91"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564649,
+        33152,
+        1,
+        1000,
+        2868,
+        1792124785327236828,
+        1792124785327236828
+      ],
+      "blob": "c3428c00a6f624b1dcde52edb8a0c44ee94f1b19",
+      "bytes": 2868,
+      "candidate_metadata": [
+        27,
+        431227,
+        33152,
+        1,
+        1000,
+        2868,
+        1792226307937014883,
+        1792226307937014883
+      ],
+      "path": "experiments/visual-features/protocol.md",
+      "sha256": "aaa77d1e6bd5f0913c7f8e75d1bf9389249b15c7e16089847fa21dbff2445435"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564657,
+        33152,
+        1,
+        1000,
+        3406,
+        1792124785328937409,
+        1792124785328937409
+      ],
+      "blob": "9d7c43bf226aae8cb8282d9b58ac9eab920454f3",
+      "bytes": 3406,
+      "candidate_metadata": [
+        27,
+        431229,
+        33152,
+        1,
+        1000,
+        3406,
+        1792226307945014536,
+        1792226307945014536
+      ],
+      "path": "experiments/visual-features/tracker.d.ts",
+      "sha256": "1ff3c9c78c2a0bf7f96c1d7756374d9c8eb6ea71a4d5550ecad31330727ad42d"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564655,
+        33152,
+        1,
+        1000,
+        1077,
+        1792124785328858211,
+        1792124785328858211
+      ],
+      "blob": "e63df1554481b202229126e08eed8a5162127e98",
+      "bytes": 1077,
+      "candidate_metadata": [
+        27,
+        431219,
+        33152,
+        1,
+        1000,
+        1077,
+        1792226307925015403,
+        1792226307925015403
+      ],
+      "path": "experiments/visual-features/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564651,
+        33152,
+        1,
+        1000,
+        9683,
+        1792125019333871543,
+        1792125019333871543
+      ],
+      "blob": "073156bfc8cad60993373ef36d308a11e9075280",
+      "bytes": 9683,
+      "candidate_metadata": [
+        27,
+        431230,
+        33152,
+        1,
+        1000,
+        9683,
+        1792226307945014536,
+        1792226307945014536
+      ],
+      "path": "experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564656,
+        33152,
+        1,
+        1000,
+        3602,
+        1792125019351660088,
+        1792125019351660088
+      ],
+      "blob": "f08d2a24f035624299932f6f25a03f6847a9aec5",
+      "bytes": 3602,
+      "candidate_metadata": [
+        27,
+        431220,
+        33152,
+        1,
+        1000,
+        3602,
+        1792226307925015403,
+        1792226307925015403
+      ],
+      "path": "experiments/visual-features/README.md",
+      "sha256": "e23177cae693e1b3e87418603ad41a2714e3990e7933a66a5fc6b3e14ba0282b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        568564,
+        33152,
+        1,
+        1000,
+        23980,
+        1792128981038878972,
+        1792128981038878972
+      ],
+      "blob": "56406a6065aab29dff4313826d7f8916ca6e684f",
+      "bytes": 23980,
+      "candidate_metadata": [
+        27,
+        431225,
+        33152,
+        1,
+        1000,
+        23980,
+        1792226307933015057,
+        1792226307933015057
+      ],
+      "path": "experiments/visual-features/feature-observations.test.js",
+      "sha256": "4fafff3feef0db7cbba8d1659c7d8d17ff24bada52fdb9276773aed9a4ecec56"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564652,
+        33152,
+        1,
+        1000,
+        1085,
+        1792124785328040002,
+        1792124785328040002
+      ],
+      "blob": "63c1e5830e49b8dd86ccde7c2a9dec4263a8b6ee",
+      "bytes": 1085,
+      "candidate_metadata": [
+        27,
+        431248,
+        33152,
+        1,
+        1000,
+        1085,
+        1792226307985012800,
+        1792226307985012800
+      ],
+      "path": "experiments/visual-features/verify-sources.js",
+      "sha256": "61d89616d27655fb94797931f2e7542a9e865db30cdd959003419f2f4e4ba176"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        568514,
+        33152,
+        1,
+        1000,
+        13617,
+        1792128981034879145,
+        1792128981034879145
+      ],
+      "blob": "652dae0fc1c8fc6200974c60231806223bdc7f77",
+      "bytes": 13617,
+      "candidate_metadata": [
+        27,
+        431223,
+        33152,
+        1,
+        1000,
+        13617,
+        1792226307933015057,
+        1792226307933015057
+      ],
+      "path": "experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        568506,
+        33152,
+        1,
+        1000,
+        2933,
+        1792128981034879145,
+        1792128981034879145
+      ],
+      "blob": "5f8db199c5c563ae7c3a30f916abec2a8161bb39",
+      "bytes": 2933,
+      "candidate_metadata": [
+        27,
+        431222,
+        33152,
+        1,
+        1000,
+        2933,
+        1792226307929015229,
+        1792226307929015229
+      ],
+      "path": "experiments/visual-features/feature-observations.d.ts",
+      "sha256": "dcacaad07c44823bb3354d1fece2618c5aa3f91b4b56e787118733fb55ac2297"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564653,
+        33152,
+        1,
+        1000,
+        15150,
+        1792125019339255367,
+        1792125019339255367
+      ],
+      "blob": "c152da2d38282350f2ad6d405a7b9cf3c0b8da11",
+      "bytes": 15150,
+      "candidate_metadata": [
+        27,
+        431228,
+        33152,
+        1,
+        1000,
+        15150,
+        1792226307941014709,
+        1792226307941014709
+      ],
+      "path": "experiments/visual-features/test-tracker.js",
+      "sha256": "cd6d67e449d1e15c9ea5a2bfacc980398ea4fc28ed80bf30cb0a292ab4801d9c"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564650,
+        33152,
+        1,
+        1000,
+        168,
+        1792124785327307849,
+        1792124785327307849
+      ],
+      "blob": "4579fb1050ac86d384b859949f15cc35c5abace4",
+      "bytes": 168,
+      "candidate_metadata": [
+        27,
+        431226,
+        33152,
+        1,
+        1000,
+        168,
+        1792226307937014883,
+        1792226307937014883
+      ],
+      "path": "experiments/visual-features/package.json",
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564654,
+        33152,
+        1,
+        1000,
+        1916,
+        1792125269351538078,
+        1792125269351538078
+      ],
+      "blob": "87e906e1aa5c5f822729f047dad787557ac1d355",
+      "bytes": 1916,
+      "candidate_metadata": [
+        27,
+        431221,
+        33152,
+        1,
+        1000,
+        1916,
+        1792226307929015229,
+        1792226307929015229
+      ],
+      "path": "experiments/visual-features/authored-results.json",
+      "sha256": "327b3147f1d9818b8b981472f9634df44dcdf8a9e3f79d6c05bfb99188a2c092"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564642,
+        33152,
+        1,
+        1000,
+        1077,
+        1792124785325573428,
+        1792124785325573428
+      ],
+      "blob": "d3a024dbff7b8ba01a5192219fa8c675760f7985",
+      "bytes": 1077,
+      "candidate_metadata": [
+        27,
+        431232,
+        33152,
+        1,
+        1000,
+        1077,
+        1792226307953014189,
+        1792226307953014189
+      ],
+      "path": "experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564646,
+        33152,
+        1,
+        1000,
+        1772,
+        1792124785326957872,
+        1792124785326957872
+      ],
+      "blob": "5e32d88b47cedcaa860a1f1feaee1ec30411edb6",
+      "bytes": 1772,
+      "candidate_metadata": [
+        27,
+        431234,
+        33152,
+        1,
+        1000,
+        1772,
+        1792226307958463696,
+        1792226307958463696
+      ],
+      "path": "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564647,
+        33152,
+        1,
+        1000,
+        2086,
+        1792124785327011675,
+        1792124785327011675
+      ],
+      "blob": "76be6a77e3812bfd4ab28396bfe33ce91b80a4fd",
+      "bytes": 2086,
+      "candidate_metadata": [
+        27,
+        431235,
+        33152,
+        1,
+        1000,
+        2086,
+        1792226307958463696,
+        1792226307958463696
+      ],
+      "path": "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564648,
+        33152,
+        1,
+        1000,
+        85279,
+        1792124785327123666,
+        1792124785327123666
+      ],
+      "blob": "481dee2b12635fbf22cc3bd1c5bcd24700ed9d05",
+      "bytes": 85279,
+      "candidate_metadata": [
+        27,
+        431236,
+        33152,
+        1,
+        1000,
+        85279,
+        1792226307961013841,
+        1792226307961013841
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564638,
+        33152,
+        1,
+        1000,
+        127,
+        1792124785323671623,
+        1792124785323671623
+      ],
+      "blob": "86526d039285a4a9a802bf22295a63f176ec37c7",
+      "bytes": 127,
+      "candidate_metadata": [
+        27,
+        431237,
+        33152,
+        1,
+        1000,
+        127,
+        1792226307965013669,
+        1792226307965013669
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat.js.txt",
+      "sha256": "9a5935c62394287e7d0a9bb4eb9c38e373740d6397bd8aafddb2141224522538"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564637,
+        33152,
+        1,
+        1000,
+        2479,
+        1792124785323584498,
+        1792124785323584498
+      ],
+      "blob": "3bbe170e9e8e276f79b37e160178a8740af0107a",
+      "bytes": 2479,
+      "candidate_metadata": [
+        27,
+        431238,
+        33152,
+        1,
+        1000,
+        2479,
+        1792226307965013669,
+        1792226307965013669
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat_cache.js.txt",
+      "sha256": "1756bd112e5367b45506356bc3eedd2d6920a62108a5ca8d5577c6ba23cb3d4a"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564643,
+        33152,
+        1,
+        1000,
+        421,
+        1792124785325602677,
+        1792124785325602677
+      ],
+      "blob": "0ee0507f6e492ca312d605a225cf96673acfb273",
+      "bytes": 421,
+      "candidate_metadata": [
+        27,
+        431239,
+        33152,
+        1,
+        1000,
+        421,
+        1792226307969013495,
+        1792226307969013495
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat_export.js.txt",
+      "sha256": "148a6c2806b49935f4675646a79bb8802a0fa09b79b317e360f29fa2f22f477b"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564641,
+        33152,
+        1,
+        1000,
+        10464,
+        1792124785325471987,
+        1792124785325471987
+      ],
+      "blob": "5689439a423a531523562e7b0eb0e918b47d908a",
+      "bytes": 10464,
+      "candidate_metadata": [
+        27,
+        431241,
+        33152,
+        1,
+        1000,
+        10464,
+        1792226307969013495,
+        1792226307969013495
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat_fast_corners.js.txt",
+      "sha256": "5765381b23a3fb84905346e3e28583ca2976af20c0db29c1f1c6fc59ab8f4508"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564639,
+        33152,
+        1,
+        1000,
+        53802,
+        1792124785323955968,
+        1792124785323955968
+      ],
+      "blob": "5462684fcbd7c6a7f7d4ceef0033b9339fac4fdf",
+      "bytes": 53802,
+      "candidate_metadata": [
+        27,
+        431242,
+        33152,
+        1,
+        1000,
+        53802,
+        1792226307973013321,
+        1792226307973013321
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat_imgproc.js.txt",
+      "sha256": "67359f010458ab08c9fe0a55ee466fa32c3963202addc2507c7cc76d6484b65f"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564644,
+        33152,
+        1,
+        1000,
+        10735,
+        1792124785325635463,
+        1792124785325635463
+      ],
+      "blob": "85730d29c14a87f804378e5dfe54ba38be5c96bb",
+      "bytes": 10735,
+      "candidate_metadata": [
+        27,
+        431245,
+        33152,
+        1,
+        1000,
+        10735,
+        1792226307977013148,
+        1792226307977013148
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat_optical_flow_lk.js.txt",
+      "sha256": "32ec74fa3bbb384a1edb54f2a0f61de488761cc771bed80b5e62c0de98300289"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564640,
+        33152,
+        1,
+        1000,
+        7245,
+        1792124785325131145,
+        1792124785325131145
+      ],
+      "blob": "c7cbbcc73df1a4dc4eed98505f06a69c735a932c",
+      "bytes": 7245,
+      "candidate_metadata": [
+        27,
+        431246,
+        33152,
+        1,
+        1000,
+        7245,
+        1792226307977013148,
+        1792226307977013148
+      ],
+      "path": "experiments/visual-features/vendor/jsfeat_struct.js.txt",
+      "sha256": "91f74a2c323811c9a98a0b0927799b37ebfe704e9e02c0e783774c37560d8c5a"
+    },
+    {
+      "ROOT_metadata": [
+        27,
+        564645,
+        33152,
+        1,
+        1000,
+        3189,
+        1792124785326895658,
+        1792124785326895658
+      ],
+      "blob": "3d89dfbf2363ccb81857dbdae85d4ab16c336984",
+      "bytes": 3189,
+      "candidate_metadata": [
+        27,
+        431247,
+        33152,
+        1,
+        1000,
+        3189,
+        1792226307981012974,
+        1792226307981012974
+      ],
+      "path": "experiments/visual-features/vendor/sources.json",
+      "sha256": "18ea6f6d17cd95f22bb12b2590f0394c95b189a825fb46eed16acf876fbd3697"
+    }
+  ]
+}
