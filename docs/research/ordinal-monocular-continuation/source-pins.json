@@ -1,0 +1,84 @@
+{
+  "schema": "walkthu-ordinal-monocular-continuation-source/v1",
+  "source_only": true,
+  "actual_module_tests_compiler_data_camera_executions": 0,
+  "sources": [
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vo.cpp",
+      "bytes": 44550,
+      "sha256": "06af5e118307827038d03a39250a6f24913638b6c57cb3dc0c7e5dd952fe31b7",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "src/vi_estimator/sqrt_keypoint_vo.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/sqrt_keypoint_vo.h",
+      "bytes": 8293,
+      "sha256": "b2f9f270275374e38d71f7c44dc9fba9b9450635a3770f112e517db631dd4557",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "include/basalt/vi_estimator/sqrt_keypoint_vo.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/ba_base.h",
+      "bytes": 6215,
+      "sha256": "4cab57e494fdb04d8a6c72bfc0e2046d5cfc11a2a02895cbaafbafd16a37add2",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "include/basalt/vi_estimator/ba_base.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+      "bytes": 20581,
+      "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "src/vi_estimator/ba_base.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/landmark_database.h",
+      "bytes": 4603,
+      "sha256": "9f25d3b004d20226839a9520f0958c99be62a0173d3bf5c2ac8da77607537b84",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "include/basalt/vi_estimator/landmark_database.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+      "bytes": 7544,
+      "sha256": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "src/vi_estimator/landmark_database.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/optical_flow/optical_flow.h",
+      "bytes": 2880,
+      "sha256": "8510a2b64f05c5ee2870b1fbf7763e47dbeb8978e8c87c23fc037d33d4589696",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "include/basalt/optical_flow/optical_flow.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/vio_estimator.h",
+      "bytes": 4845,
+      "sha256": "48ca1e3bc8fabc7378ddd8c3b913dca93ea12cba104192145b019c16599ac754",
+      "source_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "primary_relative_path": "include/basalt/vi_estimator/vio_estimator.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/camera/stereographic_param.hpp",
+      "bytes": 5306,
+      "sha256": "40dd83abed765c4a6a3e3f9ab5ed87e7c8d052a249bb15a76cfcbe19f8bdb65f",
+      "source_revision": "aa441ba3e51050c47ba1902537792a2e4db7e43d",
+      "primary_relative_path": "include/basalt/camera/stereographic_param.hpp"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry/odometry.py",
+      "bytes": 14247,
+      "sha256": "0f16d9637cf262832be9eef18fa2e2ecbf75390166da2ad9e2ca5a290e726c53",
+      "source_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "primary_relative_path": "experiments/monocular-odometry/odometry.py"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry-v2/estimator.py",
+      "bytes": 8559,
+      "sha256": "dbda19315e01166eba766ad7536c7a04af1e5ba499cd231b4562abfd48aa1110",
+      "source_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "primary_relative_path": "experiments/monocular-odometry-v2/estimator.py"
+    }
+  ]
+}
