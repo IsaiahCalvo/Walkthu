@@ -66,6 +66,7 @@ def publication(index_pin, observed_pin, binding, label, publisher_sources):
         need(index['files'][key+'.json'] == binding[key], 'published-proof-triplet-exact-bytes')
     need(level1.read(index['files']['binding.json']) == binding, 'published-binding-exact-content')
     need(observed.get('schema') == 'walkthu-native-v2-android-proof-publisher-tool/v1' and
+         observed.get('status') == 'passed-observed-publisher-terminal' and
          type(observed.get('actual_tool_exit')) is int and observed['actual_tool_exit'] == 0 and
          observed.get('publication_sha256') == index_pin['sha256'] and
          observed.get('publication_path') == index_pin['path'] and observed.get('source_pre_post_held') is True and

@@ -125,11 +125,13 @@ class PackageAdmissionRefusals(unittest.TestCase):
             files['binding.json'] = write('binding.json', binding)
             index = write('publication.json', {'schema': 'walkthu-native-v2-android-proof-publication/v1',
                 'level': 'production-Service-Level2', 'files': files, 'raw_contents_in_publication': False})
-            observation = write('observation.json', {'schema': 'walkthu-native-v2-android-proof-publisher-tool/v1',
-                'actual_tool_exit': 1, 'publication_path': index['path'], 'publication_sha256': index['sha256'],
-                'source_pre_post_held': True, 'final_owned': [], 'remaining_groups': []})
-            with self.assertRaisesRegex(ValueError, 'actual-publisher-exit'):
-                admission.publication(index, observation, binding, 'production-Service-Level2', {})
+            for exit_code, status in [(1, 'passed-observed-publisher-terminal'), (0, 'failed-or-unknown')]:
+                observation = write('observation.json', {'schema': 'walkthu-native-v2-android-proof-publisher-tool/v1',
+                    'status': status, 'actual_tool_exit': exit_code, 'publication_path': index['path'],
+                    'publication_sha256': index['sha256'], 'source_pre_post_held': True,
+                    'final_owned': [], 'remaining_groups': []})
+                with self.subTest(exit=exit_code, status=status), self.assertRaisesRegex(ValueError, 'actual-publisher-exit'):
+                    admission.publication(index, observation, binding, 'production-Service-Level2', {})
 
 
 if __name__ == '__main__':
