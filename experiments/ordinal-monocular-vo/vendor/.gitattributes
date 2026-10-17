@@ -1,0 +1,2 @@
+# Preserve exact upstream CRLF/trailing spaces for the recorded byte-range derivation.
+jsfeat-linalg.cjs -text -whitespace

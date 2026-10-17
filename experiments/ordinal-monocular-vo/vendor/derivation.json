@@ -1,0 +1,28 @@
+{
+  "protocol": "walkthu-selected-jsfeat-linalg-source/v1",
+  "upstream": "https://github.com/inspirit/jsfeat/blob/4c7b336bbeeb26e6cd4cdf3c7d414abe273846f3/build/jsfeat.js",
+  "source_path": "/tmp/walkthu-camera-motion-source/jsfeat.js",
+  "source_sha256": "2c5a39cb5eb3baea9052dc17d1dfb377ae38008707a90ffcf9c9e376154d138b",
+  "source_bytes": 229358,
+  "ranges_zero_based_half_open": [
+    [
+      0,
+      9850
+    ],
+    [
+      28301,
+      36835
+    ],
+    [
+      36904,
+      62157
+    ]
+  ],
+  "source_bytes_changed": false,
+  "append_ascii": "\nmodule.exports = jsfeat;\n",
+  "selected_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+  "selected_bytes": 43665,
+  "license_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+  "omitted": "image/LK/motion models/detection; only struct/cache/matmath/linalg",
+  "executed": false
+}

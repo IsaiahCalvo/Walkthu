@@ -1,0 +1,85 @@
+{
+  "protocol": "walkthu-ordinal-monocular-source-freeze/v1",
+  "scope": "source-only; no numerical module import or authored control executed",
+  "files": [
+    {
+      "path": "experiments/ordinal-monocular-vo/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/README.md",
+      "bytes": 8725,
+      "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/contract.test.mjs",
+      "bytes": 5138,
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/controls-plan.json",
+      "bytes": 1362,
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/fixtures.mjs",
+      "bytes": 2507,
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/initializer.mjs",
+      "bytes": 14781,
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "bytes": 5964,
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/.gitattributes",
+      "bytes": 123,
+      "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/derivation.json",
+      "bytes": 891,
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    }
+  ],
+  "source_bytes": 97545,
+  "tool": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "22.23.3",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "provenance": "previously verified parent tool identity; no large tool rehash during active guest",
+    "fresh_reverification_required_before_execution": true
+  },
+  "authored_control_methods": 37,
+  "actual_controls_executed": 0,
+  "actual_numerical_execution": false,
+  "model20_modified": false,
+  "app_mounted": false,
+  "future_reference_required": "separately admitted fixed authored OpenCV comparison before actual VO seed port"
+}

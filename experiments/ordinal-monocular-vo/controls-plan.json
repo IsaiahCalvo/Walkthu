@@ -1,0 +1,33 @@
+{
+  "protocol": "walkthu-ordinal-monocular-authored-controls-plan/v1",
+  "released": false,
+  "scope": "37 authored controls only; no camera, data, OpenCV, Basalt core, SDK, compiler or app mount",
+  "cwd": "/workspace/scratch/indoor-native-gnu-raw-adapter",
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/ordinal-monocular-vo/contract.test.mjs",
+    "experiments/ordinal-monocular-vo/initializer.test.mjs"
+  ],
+  "cpu_affinity": [1],
+  "whole_cap_s": 60,
+  "execution_cap_s": 50,
+  "own_forecast_bytes": 268435456,
+  "rlimit_cpu_s": 50,
+  "rlimit_fsize_bytes": 8388608,
+  "max_output_bytes": 16777216,
+  "shared_conservative_cap_bytes": 16106127360,
+  "tmp_reserve_bytes": 536870912,
+  "workspace_reserve_bytes": 134217728,
+  "output_prefix": "/workspace/scratch/ordinal-monocular-vo-external/",
+  "required_before_execution": [
+    "root resource lease and fresh joint forecast including actual other work",
+    "exact source/license/tool pins and source pre/post verification",
+    "explicit owned WORKSPACE TMPDIR, NODE_COMPILE_CACHE and output directory",
+    "owned child identities, observed tool exit, actual whole time and cleanup evidence"
+  ],
+  "no_actual_execution_yet": true
+}
