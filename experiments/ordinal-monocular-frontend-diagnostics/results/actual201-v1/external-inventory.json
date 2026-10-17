@@ -1,0 +1,48 @@
+{
+  "files": [
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/diagnostics.jsonl",
+      "bytes": 146490,
+      "sha256": "44658bee470080a908198ba729c8b70215bf4df70c4544a3ad52b7c0afce8468",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/launch.json",
+      "bytes": 781,
+      "sha256": "49eb348c2a6a48668967532039de3d07413e99b79bcb52ffd7c738c0fd04b050",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/receipt.json",
+      "bytes": 17092,
+      "sha256": "c1e275583659de34fc2aa07da02bf5754500487d975b9edabf5c40a32f2507cd",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-frontend-diagnostics-366662ae-8371-4e98-b362-f2e849f47ed8/summary.json",
+      "bytes": 577,
+      "sha256": "9de23842c6b2e97f460ec48d5ecc58208e4bd87480a61089acdab62e4b9addd3",
+      "raw_coordinates": false
+    }
+  ],
+  "none_deleted": true,
+  "raw_source_images_and_sealed_baseline_remain_external_and_unchanged": true
+}

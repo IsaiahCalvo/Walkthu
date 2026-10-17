@@ -1,0 +1,399 @@
+{
+  "selected": [
+    {
+      "readOrdinal": 0,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 0,
+        "operation": "accept",
+        "state": "seeded",
+        "reason": "source-seeded",
+        "inputReadAttempt": 0,
+        "inputState": "seeded",
+        "inputReason": "source-context-seeded",
+        "quality": {
+          "seeded": 51,
+          "previous": 0,
+          "forwardAccepted": 0,
+          "retained": 0,
+          "retainedRatio": null
+        },
+        "observations": 0,
+        "retired": 0,
+        "continuityResetReasons": [
+          "source-context-change",
+          "source-seeded"
+        ],
+        "lineage": {
+          "continued": 0,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "af0c9b9870138bf92d09a2ca731f2627ba73a35c3879b6e8e7ee9147247b266b",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "0a38df7ee77254622016754797123914e93baef7e6542c61ad8a1cb4f97d9c10"
+    },
+    {
+      "readOrdinal": 1,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 1,
+        "operation": "accept",
+        "state": "observed",
+        "reason": "current-pixel-observations-only",
+        "inputReadAttempt": 1,
+        "inputState": "tracked",
+        "inputReason": "pixel-correspondences-only",
+        "quality": {
+          "seeded": 0,
+          "previous": 51,
+          "forwardAccepted": 51,
+          "retained": 50,
+          "retainedRatio": 0.9803921568627451
+        },
+        "observations": 50,
+        "retired": 0,
+        "continuityResetReasons": [],
+        "lineage": {
+          "continued": 0,
+          "new": 50,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "97a3ef3856d214e7da3605d05de7abe978a9a82b08ccaa28b215e17d5ecb3529",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "fac5a67cb250e6c83c966de2dc69aa91ee565dcb7af3ed2c18c7202c01f759a5"
+    },
+    {
+      "readOrdinal": 158,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 158,
+        "operation": "accept",
+        "state": "unknown",
+        "reason": "source-unknown",
+        "inputReadAttempt": 158,
+        "inputState": "unknown",
+        "inputReason": "insufficient-consistent-tracks",
+        "quality": {
+          "seeded": 0,
+          "previous": 41,
+          "forwardAccepted": 40,
+          "retained": 16,
+          "retainedRatio": 0.3902439024390244
+        },
+        "observations": 0,
+        "retired": 41,
+        "continuityResetReasons": [
+          "source-unknown"
+        ],
+        "lineage": {
+          "continued": 0,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "643f54c0218e5ef2e94792f15f8027fb91f98c6db98d97bd7275ea711fde4764",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "dbabd9212a17474b302d6990f51a696aec5d8b572aa2d208157ec799c427e3c2"
+    },
+    {
+      "readOrdinal": 175,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 175,
+        "operation": "accept",
+        "state": "unknown",
+        "reason": "source-unknown",
+        "inputReadAttempt": 175,
+        "inputState": "unknown",
+        "inputReason": "insufficient-consistent-tracks",
+        "quality": {
+          "seeded": 0,
+          "previous": 63,
+          "forwardAccepted": 54,
+          "retained": 24,
+          "retainedRatio": 0.38095238095238093
+        },
+        "observations": 0,
+        "retired": 63,
+        "continuityResetReasons": [
+          "source-unknown"
+        ],
+        "lineage": {
+          "continued": 0,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "96bb909dd0d3eb7109548fc75857e9d0c18ffd63f4407f81c281dd565e5bd62a",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "4426fc65da18699aeefc07fad18cdd2d2817fb4d524ddc1e71cf485eeb5bf853"
+    },
+    {
+      "readOrdinal": 191,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 191,
+        "operation": "accept",
+        "state": "unknown",
+        "reason": "source-unknown",
+        "inputReadAttempt": 191,
+        "inputState": "unknown",
+        "inputReason": "insufficient-consistent-tracks",
+        "quality": {
+          "seeded": 0,
+          "previous": 29,
+          "forwardAccepted": 27,
+          "retained": 5,
+          "retainedRatio": 0.1724137931034483
+        },
+        "observations": 0,
+        "retired": 29,
+        "continuityResetReasons": [
+          "source-unknown"
+        ],
+        "lineage": {
+          "continued": 0,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "0d5024c8cfcd1d92cab56b233b630e28b7bceb6f6fc08b52adf80b8e7683b9a5",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "911737f0e63045ae0e471b19cc0a2a8dafddb2c35a7c582acfe6ac6cc40aa4e3"
+    },
+    {
+      "readOrdinal": 193,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 193,
+        "operation": "accept",
+        "state": "observed",
+        "reason": "current-pixel-observations-only",
+        "inputReadAttempt": 193,
+        "inputState": "tracked",
+        "inputReason": "pixel-correspondences-only",
+        "quality": {
+          "seeded": 0,
+          "previous": 52,
+          "forwardAccepted": 52,
+          "retained": 51,
+          "retainedRatio": 0.9807692307692307
+        },
+        "observations": 51,
+        "retired": 0,
+        "continuityResetReasons": [],
+        "lineage": {
+          "continued": 0,
+          "new": 51,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "2cdeec58b4ad4e3259de94d3a387713170059653417da31cf51059bcab1bed30",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "f2395aed5ec9ddfad9ee6a90baa470570b6ccf13a555bf272825abdc315e8e0f"
+    },
+    {
+      "readOrdinal": 197,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 197,
+        "operation": "accept",
+        "state": "observed",
+        "reason": "current-pixel-observations-only",
+        "inputReadAttempt": 197,
+        "inputState": "tracked",
+        "inputReason": "pixel-correspondences-only",
+        "quality": {
+          "seeded": 0,
+          "previous": 42,
+          "forwardAccepted": 41,
+          "retained": 40,
+          "retainedRatio": 0.9523809523809523
+        },
+        "observations": 40,
+        "retired": 2,
+        "continuityResetReasons": [],
+        "lineage": {
+          "continued": 40,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "2b79d8ad7402d2dcff0bc4fde8ecbca11a2de4c714419be358adac0557153083",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "68aab7b9e01da909e3693ef5b7cf10a2076b5b58e1d09dfdaa3bcfa52f3b8391"
+    },
+    {
+      "readOrdinal": 198,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 198,
+        "operation": "accept",
+        "state": "observed",
+        "reason": "current-pixel-observations-only",
+        "inputReadAttempt": 198,
+        "inputState": "tracked",
+        "inputReason": "pixel-correspondences-only",
+        "quality": {
+          "seeded": 0,
+          "previous": 40,
+          "forwardAccepted": 40,
+          "retained": 39,
+          "retainedRatio": 0.975
+        },
+        "observations": 39,
+        "retired": 1,
+        "continuityResetReasons": [],
+        "lineage": {
+          "continued": 39,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "720009c54b7cd4531286377d18bd403bc309e3ea9059c8f99b25865e11529ae0",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "247659583f1d3abafb499ca3d9a59d2d2292d5703b9d9d9b2c4fadee4ea9e6c9"
+    },
+    {
+      "readOrdinal": 199,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 199,
+        "operation": "accept",
+        "state": "unknown",
+        "reason": "source-unknown",
+        "inputReadAttempt": 199,
+        "inputState": "unknown",
+        "inputReason": "insufficient-consistent-tracks",
+        "quality": {
+          "seeded": 0,
+          "previous": 39,
+          "forwardAccepted": 39,
+          "retained": 18,
+          "retainedRatio": 0.46153846153846156
+        },
+        "observations": 0,
+        "retired": 39,
+        "continuityResetReasons": [
+          "source-unknown"
+        ],
+        "lineage": {
+          "continued": 0,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "9b5da6e53a2a0a2d141ffc9738c95b0919196a25144ddd26e1254b7a5fe5be51",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "7a0c01c2f5fc614d4ec6a0864653b7ff8c97b3a6595d148991cef658bc6ff57b"
+    },
+    {
+      "readOrdinal": 200,
+      "diagnostic": {
+        "protocol": "walkthu-feature-adapter-diagnostic/v1",
+        "sequence": 200,
+        "operation": "accept",
+        "state": "seeded",
+        "reason": "source-seeded",
+        "inputReadAttempt": 200,
+        "inputState": "seeded",
+        "inputReason": "features-reseeded",
+        "quality": {
+          "seeded": 71,
+          "previous": 0,
+          "forwardAccepted": 0,
+          "retained": 0,
+          "retainedRatio": null
+        },
+        "observations": 0,
+        "retired": 0,
+        "continuityResetReasons": [
+          "source-seeded"
+        ],
+        "lineage": {
+          "continued": 0,
+          "new": 0,
+          "unknown": 0
+        },
+        "status": "observed",
+        "error": null
+      },
+      "localPortSha256": "47d2afb564cb352eeb82a3c07151290431993d67bf90cf1c631997abf344673a",
+      "sealedLocalPortParity": true,
+      "sealedPixelSourceParity": true,
+      "pixelsSha256": "396714ace4954a55bface2764fa60a7cf55e5add2fed7f6f3e33e0fabd134816"
+    }
+  ],
+  "all_unknown": [
+    {
+      "readOrdinal": 158,
+      "seeded": 0,
+      "previous": 41,
+      "forwardAccepted": 40,
+      "retained": 16,
+      "retainedRatio": 0.3902439024390244,
+      "reason": "insufficient-consistent-tracks",
+      "retired": 41
+    },
+    {
+      "readOrdinal": 175,
+      "seeded": 0,
+      "previous": 63,
+      "forwardAccepted": 54,
+      "retained": 24,
+      "retainedRatio": 0.38095238095238093,
+      "reason": "insufficient-consistent-tracks",
+      "retired": 63
+    },
+    {
+      "readOrdinal": 191,
+      "seeded": 0,
+      "previous": 29,
+      "forwardAccepted": 27,
+      "retained": 5,
+      "retainedRatio": 0.1724137931034483,
+      "reason": "insufficient-consistent-tracks",
+      "retired": 29
+    },
+    {
+      "readOrdinal": 199,
+      "seeded": 0,
+      "previous": 39,
+      "forwardAccepted": 39,
+      "retained": 18,
+      "retainedRatio": 0.46153846153846156,
+      "reason": "insufficient-consistent-tracks",
+      "retired": 39
+    }
+  ]
+}

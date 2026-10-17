@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-first201-actual-tool/v1",
+  "actual_tool_exit": 0,
+  "launch_tool_id": "945865",
+  "terminal_tool_id": "399510",
+  "tool_session": 96121,
+  "actual_full_bash_time_s": 11.56,
+  "actual_user_cpu_s": 6.48,
+  "actual_system_cpu_s": 1.31,
+  "versions": {
+    "python": "3.12.14",
+    "node": "v22.23.3",
+    "actual_version_tool": "cc0f41"
+  },
+  "syntax_only_tool": "c10d1b",
+  "source_plan_sha256": "5f2cfb1cbb9feb2facfdf226767937651fd40140fe7284f3811d6a347eeba2ca",
+  "command": "time -p timeout --signal=TERM --kill-after=5s 90s taskset -c 3 /workspace/scratch/rgbd-odometry-venv/bin/python -B experiments/ordinal-monocular-frontend-diagnostics/run.py /workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-frontend-diagnostics/plan.json 5f2cfb1cbb9feb2facfdf226767937651fd40140fe7284f3811d6a347eeba2ca",
+  "working_directory": "/workspace/scratch/indoor-basalt-generic-native-worker",
+  "receipt_sha256": "c1e275583659de34fc2aa07da02bf5754500487d975b9edabf5c40a32f2507cd",
+  "outer_shell_pid_epoch": null,
+  "outer_shell_pid_epoch_scope": "Not captured at launch; UNKNOWN. No rerun solely for metadata. Bash tool completed0 and its full reserved time is recorded; child and supervisor epochs independently checked below."
+}
