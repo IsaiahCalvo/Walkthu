@@ -32,6 +32,17 @@ def group_absent(pid):
         return True
 
 
+def old_process_absent(identity):
+    pid, ticks = identity.get('pid'), identity.get('start_ticks')
+    if type(pid) is not int or pid <= 1 or not isinstance(ticks, str) or not ticks.isascii() or not ticks.isdecimal():
+        raise ValueError('exact-recorded-process-start-identity-required')
+    try:
+        raw = (pathlib.Path('/proc') / str(pid) / 'stat').read_text()
+    except FileNotFoundError:
+        return True
+    return raw[raw.rfind(')') + 2:].split()[19] != ticks
+
+
 def stamp(value):
     return value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns
 
@@ -74,6 +85,12 @@ def main():
             or receipt.get('original_source_post_guest', {}).get('status') != 'forensic-files-and-peer-chain-verified'):
         raise ValueError('completed-source-and-process-cleanup-evidence-required')
     leaders = receipt['cleanup']['leaders']
+    inner = outer.get('inner_runtime_process_group', {})
+    if (inner.get('PID_namespace') != 'same-host-PID-namespace-user-mount-net-only'
+            or inner.get('process_group') != inner.get('pid')
+            or not old_process_absent(inner) or not group_absent(inner['process_group'])
+            or not old_process_absent(outer.get('outer_runtime_process', {}))):
+        raise ValueError('exact-outer-and-inner-runtime-absence-required')
     if any(type(p.get('exit')) is not int or not group_absent(p['pid']) for p in leaders):
         raise ValueError('all-owned-process-groups-must-be-absent')
     retained = {}
@@ -104,6 +121,12 @@ def main():
         if (journal is None or journal['sha256'] != raw.get('host_sha256')
                 or journal['bytes'] != raw.get('observed_bytes') or raw.get('guest_hash_verified') is not True):
             raise ValueError('exact-journal-external-retention-required')
+        logcat = raw.get('logcat', {})
+        saved_logcat = retained.get('native-private-logcat.log')
+        if (logcat.get('status') != 'saved-exact-bounded-logcat' or logcat.get('exit') != 0
+                or saved_logcat is None or saved_logcat['sha256'] != logcat.get('sha256')
+                or saved_logcat['bytes'] != logcat.get('bytes') or saved_logcat['bytes'] <= 0):
+            raise ValueError('independent-bounded-logcat-retention-required')
     elif raw.get('status') != 'instrumentation-not-attempted':
         raise ValueError('unknown-retention-state')
     avd = root / 'avd'
@@ -141,6 +164,9 @@ def main():
             raise ValueError('completion-metadata-changed')
         if any(not group_absent(p['pid']) for p in leaders):
             raise ValueError('owned-group-reappeared')
+        if (not old_process_absent(inner) or not group_absent(inner['process_group'])
+                or not old_process_absent(outer['outer_runtime_process'])):
+            raise ValueError('outer-or-inner-runtime-reappeared')
         for item in files:
             guard()
             path = root / item['path']

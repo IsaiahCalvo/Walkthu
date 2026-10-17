@@ -32,6 +32,10 @@ class RetentionControls(unittest.TestCase):
         if label == 'native-private-journal':
             self.assertTrue(kwargs.get('raw_bytes'))
             return {'exit': 0, 'bytes': self.body}
+        if label == 'native-private-logcat':
+            self.assertTrue(kwargs.get('raw_bytes'))
+            self.assertEqual(kwargs.get('timeout_seconds'), 30)
+            return {'exit': 0, 'bytes': b'authored-logcat-control\n'}
         self.assertEqual(label, 'native-private-journal-guest-hash')
         return {'exit': 0, 'text': self.digest + '  ' + collector.JOURNAL}
 
@@ -53,6 +57,7 @@ class RetentionControls(unittest.TestCase):
     def test_wrong_guest_digest_holds_disk(self):
         def fake(argv, label, **kwargs):
             if label == 'native-private-journal': return {'exit': 0, 'bytes': self.body}
+            if label == 'native-private-logcat': return {'exit': 0, 'bytes': b'authored-logcat-control\n'}
             return {'exit': 0, 'text': 'd' * 64 + '  ' + collector.JOURNAL}
         self.assertFalse(collector.retain(fake, [], collector.PACKAGE)['new_disk_cleanup_eligible'])
 
@@ -63,6 +68,23 @@ class RetentionControls(unittest.TestCase):
 
     def test_wrong_package_is_refused(self):
         with self.assertRaises(ValueError): collector.retain(self.command, [], 'foreign.package')
+
+    def test_logcat_attempted_even_when_journal_denied(self):
+        attempted = []
+        def fake(argv, label, **kwargs):
+            attempted.append(label)
+            if label == 'native-private-journal': return {'exit': 13, 'bytes': b'authored-denial'}
+            return {'exit': 0, 'bytes': b'authored-logcat-on-denial\n'}
+        value = collector.retain(fake, [], collector.PACKAGE)
+        self.assertEqual(attempted, ['native-private-journal', 'native-private-logcat'])
+        self.assertEqual(value['logcat']['status'], 'saved-exact-bounded-logcat')
+        self.assertFalse(value['new_disk_cleanup_eligible'])
+
+    def test_logcat_failure_holds_otherwise_saved_journal(self):
+        def fake(argv, label, **kwargs):
+            if label == 'native-private-logcat': return {'exit': 13, 'bytes': b'authored-denial'}
+            return self.command(argv, label, **kwargs)
+        self.assertFalse(collector.retain(fake, [], collector.PACKAGE)['new_disk_cleanup_eligible'])
 
 
 class SourceOverlayControls(unittest.TestCase):
@@ -88,6 +110,8 @@ class SourceOverlayControls(unittest.TestCase):
             self.assertIn('new_disk_cleanup_eligible', run)
             self.assertIn('raw_bytes=False, return_observation=False', run)
             self.assertIn('Fresh post-copy guest memory forecast does not fit', run)
+            self.assertIn("outer['inner_runtime_process_group']", run)
+            self.assertIn("outer['outer_runtime_process']", run)
             self.assertNotIn("['mount', '-t', 'tmpfs'", run)
             self.assertIn("sdk = EXTERNAL / 'sdk'", admission)
             self.assertIn("os.statvfs(OUTPUT_ROOT.parent)", admission)
@@ -110,17 +134,23 @@ class NewOnlyCleanupControls(unittest.TestCase):
         self.original.write_bytes(b'original-preserved')
         journal = b'{"authored-control":true}\n'
         (self.root / 'native-private-journal.log').write_bytes(journal)
+        logcat = b'authored-logcat-control\n'
+        (self.root / 'native-private-logcat.log').write_bytes(logcat)
         self.outer = {'status': 'failed', 'sources_unchanged': True, 'adopted_cleanup_error': None,
                       'inner_group_cleanup': {'cleanup_failed_or_unknown': False},
+                      'inner_runtime_process_group': {'pid': 1073741824, 'process_group': 1073741824, 'start_ticks': '1',
+                          'PID_namespace': 'same-host-PID-namespace-user-mount-net-only'},
+                      'outer_runtime_process': {'pid': 1073741825, 'start_ticks': '1'},
                       'new_workspace_identity': {'run_root': str(self.root), 'run_id': self.root.name,
                           'device': self.root.stat().st_dev, 'inode': self.root.stat().st_ino,
                           'owner_uid': os.getuid(), 'cleanup_relative_path': 'avd',
                           'method': 'NEW-workspace-independent-six-file-sparse-copy'}}
         self.receipt = {'status': 'failed', 'sources_unchanged': True, 'cleanup': {'error': None, 'leaders': []},
                         'original_source_post_guest': {'status': 'forensic-files-and-peer-chain-verified'},
-                        'avd_storage': {'path': str(self.avd)}, 'log_hashes': {'native-private-journal.log': sha(journal)},
+                        'avd_storage': {'path': str(self.avd)}, 'log_hashes': {'native-private-journal.log': sha(journal), 'native-private-logcat.log': sha(logcat)},
                         'raw_retention': {'status': 'saved-exact-private-journal', 'new_disk_cleanup_eligible': True,
-                            'host_sha256': sha(journal), 'observed_bytes': len(journal), 'guest_hash_verified': True}}
+                            'host_sha256': sha(journal), 'observed_bytes': len(journal), 'guest_hash_verified': True,
+                            'logcat': {'status': 'saved-exact-bounded-logcat', 'exit': 0, 'bytes': len(logcat), 'sha256': sha(logcat)}}}
 
     def invoke(self):
         outer = json.dumps(self.outer).encode()
@@ -168,6 +198,27 @@ class NewOnlyCleanupControls(unittest.TestCase):
         self.receipt['cleanup']['leaders'] = [{'pid': 12345, 'exit': 0}]
         with patch.object(cleanup_new_avd, 'group_absent', lambda _: False):
             with self.assertRaises(ValueError): self.invoke()
+        self.assertTrue(self.disk.exists())
+
+    def test_missing_inner_runtime_identity_holds_disk(self):
+        del self.outer['inner_runtime_process_group']
+        with self.assertRaises(ValueError): self.invoke()
+        self.assertTrue(self.disk.exists())
+
+    def test_live_inner_runtime_group_holds_disk(self):
+        with patch.object(cleanup_new_avd, 'group_absent', lambda _: False):
+            with self.assertRaises(ValueError): self.invoke()
+        self.assertTrue(self.disk.exists())
+
+    def test_live_outer_runtime_process_holds_disk(self):
+        raw = pathlib.Path('/proc/self/stat').read_text()
+        self.outer['outer_runtime_process'] = {'pid': os.getpid(), 'start_ticks': raw[raw.rfind(')') + 2:].split()[19]}
+        with self.assertRaises(ValueError): self.invoke()
+        self.assertTrue(self.disk.exists())
+
+    def test_missing_logcat_proof_holds_disk(self):
+        del self.receipt['raw_retention']['logcat']
+        with self.assertRaises(ValueError): self.invoke()
         self.assertTrue(self.disk.exists())
 
 

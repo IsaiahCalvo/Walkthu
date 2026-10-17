@@ -61,3 +61,21 @@ def retain(command, device, package, expected_digest=None):
         # Keep raw text out of failure strings too. The exact command logs remain external.
         result['failure_class'] = type(error).__name__
         return result
+    finally:
+        # Independently attempt Android logs even when private journal extraction
+        # fails. Only exact external bytes/hash metadata enter the receipt.
+        try:
+            logs = command(device + ['logcat', '-d', '-t', '1500', '-v', 'threadtime'],
+                           'native-private-logcat', allow_failure=True, timeout_seconds=30,
+                           raw_bytes=True, return_observation=True)
+            body = logs['bytes']
+            saved = logs['exit'] == 0 and 0 < len(body) <= 8 * 1024 ** 2
+            result['logcat'] = {'status': 'saved-exact-bounded-logcat' if saved else 'failed-or-unknown',
+                                'external_log': 'native-private-logcat.log', 'exit': logs['exit'],
+                                'bytes': len(body), 'sha256': hashlib.sha256(body).hexdigest()}
+            if not saved:
+                result['new_disk_cleanup_eligible'] = False
+        except BaseException as error:
+            result['logcat'] = {'status': 'failed-or-unknown', 'failure_class': type(error).__name__,
+                                'external_log': 'native-private-logcat.log'}
+            result['new_disk_cleanup_eligible'] = False
