@@ -1,0 +1,12 @@
+{
+  "status": "source-only-unexecuted",
+  "original_prepare_ram_sha256": "cbb0c84cbe55a33708ee52e95cd1f3b71dfd7e067e6557c97456264aaa77969a",
+  "original_prepare_ram_modified": false,
+  "generated_failed_runtime_modified": false,
+  "SDK_or_AVD_bodies_read": false,
+  "runtime_outer_s": 3870,
+  "original_caller_s": 3990,
+  "SDK_postguard_s": 60,
+  "fresh_copy_s": 30,
+  "final_reserve_s": 30
+}
