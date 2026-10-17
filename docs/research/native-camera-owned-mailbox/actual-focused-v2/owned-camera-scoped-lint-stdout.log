@@ -1,0 +1,39 @@
+{"kind":"actual-eslint-target-admission","admission":[{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts","ignored":false},{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.test.ts","ignored":false},{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx","ignored":false},{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx","ignored":false},{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts","ignored":false},{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.mjs","ignored":false},{"file":"/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs","ignored":false},{"file":"/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.mjs","ignored":false},{"file":"/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.test.mjs","ignored":false}]}
+Pages directory cannot be found at /workspace/scratch/indoor-runtime/pages or /workspace/scratch/indoor-runtime/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.
+
+/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx
+  56:71  error    Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx:56:71
+  54 |   const controller = useMemo(() => {
+  55 |     const controllerId = sourceScopeId;
+> 56 |     const next: IndoorCaptureController = new IndoorCaptureController({ available: NativeView !== null,
+     |                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |       requestPermission: () => Camera.requestCameraPermissionsAsync(), processor, outputProfile, frameScheduling,
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 58 |       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 59 |       onChange: snapshot => {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 60 |         const report = snapshot.nativeDiagnostics.status;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 61 |         const admitted = snapshot.active && report?.envelopeAccepted === true && report.generation === snapshot.generation && report.sessionEpoch !== null;
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 62 |         try { sourceCallback.current?.(Object.freeze({ controllerId, generation: snapshot.generation, nativeSessionEpoch: admitted ? report!.sessionEpoch : null, active: admitted })); }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 63 |         catch { /* Optional journal admission cannot alter capture or ACK ownership. */ }
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 64 |         setRendered({ owner: next, snapshot });
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 65 |       } });
+     | ^^^^^^^^^^ Cannot access ref value during render
+  66 |     return next;
+  67 |   }, [processor, NativeView, outputProfile, frameScheduling, sourceScopeId]);
+  68 |   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();  react-hooks/refs
+  78:7   warning  React Hook useMemo has a missing dependency: 'snapshot.frameMailbox'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  react-hooks/exhaustive-deps
+
+✖ 2 problems (1 error, 1 warning)
+
+{"kind":"actual-eslint-summary","files":9,"errors":1,"warnings":1}

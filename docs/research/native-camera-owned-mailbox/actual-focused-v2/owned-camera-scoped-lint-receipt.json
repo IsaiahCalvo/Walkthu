@@ -1,0 +1,58 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "e33f55ebe8db6e02dacbf795af2bd24566ece1124cadd0aef5a988c512a20591",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=384",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-camera-mailbox/focused-lint.cjs",
+    "/workspace/scratch/indoor-runtime",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 452689920,
+  "pid": 412778,
+  "exit_code": 1,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 18.103576463996433,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11220324352,
+    "peak_memory_current_bytes": 14283485184,
+    "minimum_disk_free_bytes": 604594176,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 418914304,
+      "shmem": 8861532160,
+      "kernel": 1939877888,
+      "memory_current": 14283485184,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 604594176,
+      "conservative_bytes": 11220324352,
+      "stage": "running",
+      "monotonic_s": 177445.88835972,
+      "ordinal": 33
+    }
+  },
+  "remaining_groups": []
+}

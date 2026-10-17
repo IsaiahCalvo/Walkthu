@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "7f191cbf9068959ba2e065feeafb41cbeaf6713ac58df3be4224a355e73703c2",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+    "--noEmit",
+    "--project",
+    "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 452689920,
+  "pid": 412610,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 28.8329837990168,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11346518016,
+    "peak_memory_current_bytes": 14392422400,
+    "minimum_disk_free_bytes": 604610560,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 349728768,
+      "shmem": 8861515776,
+      "kernel": 1945415680,
+      "memory_current": 14223269888,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 604610560,
+      "conservative_bytes": 11156660224,
+      "stage": "running",
+      "monotonic_s": 177426.638125362,
+      "ordinal": 53
+    }
+  },
+  "remaining_groups": []
+}

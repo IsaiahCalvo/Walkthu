@@ -1,0 +1,65 @@
+{
+  "status": "failed-at-scoped-lint",
+  "runtime": "actual Node22v22.23.3",
+  "mobileTests": {
+    "passed": 82,
+    "elapsedSeconds": 16.188
+  },
+  "mobileTypes": {
+    "passed": true,
+    "elapsedSeconds": 28.833
+  },
+  "lint": {
+    "all9TargetPathsNotIgnored": true,
+    "errors": 1,
+    "warnings": 1,
+    "reason": "React refs captured through render-created constructor callback; frameMailbox dependency warning"
+  },
+  "derivation": "unexecuted in stopped batch",
+  "sourceBeforeAfterHeld": true,
+  "ownedRemaining": [],
+  "inventory": [
+    {
+      "path": "/tmp/walkthu-root-owned-camera-focused-actual-v2.json",
+      "bytes": 1750,
+      "sha256": "f73cdd0716a18fed86296319c4d19ae029afd63f072e17e82e01c3609cd853ba",
+      "savedAs": "overall.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/receipt.json",
+      "bytes": 1649,
+      "sha256": "63744b0f61cddc507ede3b26340191518750957d7c2ac45a97abcfad1a5cc83e",
+      "savedAs": "owned-camera-mobile-tests-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/stdout.log",
+      "bytes": 235,
+      "sha256": "37d3ec53d26ba17e3bef1c2c2c64e77560e0f4dd9c6da8f11f68e5effd3de9d5",
+      "savedAs": "owned-camera-mobile-tests-stdout.log"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/receipt.json",
+      "bytes": 1433,
+      "sha256": "82f7c6d6cdf43b00ba3af4ec691764de82b8a44ee8c753ef6e2935796da72abd",
+      "savedAs": "owned-camera-mobile-types-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "savedAs": "owned-camera-mobile-types-stdout.log"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-scoped-lint-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/receipt.json",
+      "bytes": 2361,
+      "sha256": "a7a5639e3a856925e2d8a4060e65cfe7fd7028b4370e3f79d8abb83f44ebc8d2",
+      "savedAs": "owned-camera-scoped-lint-receipt.json"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-scoped-lint-09ee7cd0-9000-49fd-a652-5dc6c5e696b8/stdout.log",
+      "bytes": 7478,
+      "sha256": "32cce4c9217045612a75c2e7fd5671af0008f39ab72781f044794e74372004a5",
+      "savedAs": "owned-camera-scoped-lint-stdout.log"
+    }
+  ]
+}

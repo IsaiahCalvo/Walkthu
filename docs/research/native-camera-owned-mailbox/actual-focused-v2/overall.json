@@ -1,0 +1,36 @@
+{
+  "schema": "root-owned-camera-focused-execution-v2",
+  "plan": "/tmp/walkthu-native-realtime-budget-external/owned-camera-focused-09ee7cd0-9000-49fd-a652-5dc6c5e696b8.json",
+  "planSha256": "533f32db0fe5c54f689bca56f22df6632eeb5b87f35f812f65f4394eb936c738",
+  "startedUtc": "2026-10-17T03:12:58Z",
+  "baselineConservativeBytes": 10834903040,
+  "forecastBytes": 12177080320,
+  "otherActiveNumericJobs": [],
+  "stages": [
+    {
+      "stage": "mobile-tests",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 16.302406103990506,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-tests-09ee7cd0-9000-49fd-a652-5dc6c5e696b8",
+      "planSha256": "ff0dc3518910f42dfa25bdc362749a647e4a6f98e573846d0583ff98e564f6ca",
+      "receiptSha256": "63744b0f61cddc507ede3b26340191518750957d7c2ac45a97abcfad1a5cc83e"
+    },
+    {
+      "stage": "mobile-types",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 29.175885648000985,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-mobile-types-09ee7cd0-9000-49fd-a652-5dc6c5e696b8",
+      "planSha256": "7f191cbf9068959ba2e065feeafb41cbeaf6713ac58df3be4224a355e73703c2",
+      "receiptSha256": "82f7c6d6cdf43b00ba3af4ec691764de82b8a44ee8c753ef6e2935796da72abd"
+    },
+    {
+      "stage": "scoped-lint",
+      "actualToolChildExitCode": 1,
+      "observedWallSeconds": 18.269336293975357,
+      "output": "/tmp/walkthu-native-realtime-budget-external/owned-camera-scoped-lint-09ee7cd0-9000-49fd-a652-5dc6c5e696b8",
+      "planSha256": "e33f55ebe8db6e02dacbf795af2bd24566ece1124cadd0aef5a988c512a20591",
+      "receiptSha256": "a7a5639e3a856925e2d8a4060e65cfe7fd7028b4370e3f79d8abb83f44ebc8d2"
+    }
+  ],
+  "status": "failed"
+}
