@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-owned-camera-plan-session-source-review/v1",
+  "status": "SOURCE-ACK-after-exception-withdrawal-fix",
+  "reviewer": "monocular_odometry",
+  "source_only": true,
+  "root_fix_commit": "a2e15d52",
+  "pins": {
+    "session": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/session.mjs",
+      "bytes": 7977,
+      "sha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466"
+    },
+    "README": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/README.md",
+      "bytes": 1894,
+      "sha256": "bed3e2cedca9b5fc67c51103c486104518b5300eaa65ff289ced2c0af1d5735e"
+    },
+    "tracker": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 11800,
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    "frame_owner": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8789,
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    "registration": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "bytes": 11367,
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    }
+  },
+  "resolved_finding": {
+    "id": "exception-withdrawal",
+    "priority": 2,
+    "historical_session_sha256": "c0cb9b83d2f45b0efe6404a7e16712717e07317f57de9696af7df33fe87cab2d",
+    "historical_lines": [
+      65,
+      85
+    ],
+    "issue": "accept had finally but no catch. Unexpected tracker exceptions could clear latest only while earlier anchors/registration remained live.",
+    "source_counterexample": "Raw Proxy ownKeys throws an Error whose message getter throws that same Error; frame-owner and tracker catch each inspect error.message.slice, so the error may escape into session finally. Source-traced only; no execution by reviewer.",
+    "fix_lines": [
+      85,
+      90
+    ],
+    "resolved_in_source": "Fixed catch never inspects thrown value. It sets closed=true and clears latest/anchors/registration/page with fixed reason BEFORE tracker.close(); close exception is contained; explicit unknown/null return follows.",
+    "runtime_test_status": "No tests run by reviewer. Parent-authored eighth seam control and future37 batch are not borrowed as actual proof."
+  },
+  "otherwise_reviewed": [
+    "Actual tracker is internally instantiated; no caller pose/position/world/map/verified setter exists.",
+    "Camera position comes from actual internal current PnP worldFromCurrentCamera translation. World key binds current scope/model and actual bootstrap seed identity.",
+    "Confirmation is exact private latest identity, expires before every input and is consumed on a valid tap. Prebootstrap confirmations cannot attach to later poses.",
+    "Explicit user level selection is separate from page browsing; changed or unknown level clears latest/anchors/mapping. It is not sensor-derived floor recognition.",
+    "Three confirmations require distinct fix IDs, strictly later same-world source sequences and exact same document/asset/page index/size. Inconsistent/degenerate three-fix math remains unknown.",
+    "Ordinary failed/lost/retired tracker outputs clear all registration state, no reseed or registration-induced source revival.",
+    "UsedFixIds survives registration resets but successful confirmations require distinct actual accepted frame events;4096-frame tracker cap bounds it to at most4096 IDs. No unbounded pose/event journal is stored.",
+    "Pure projection never refits future data. Out-of-plane future points return unknown/null point. The stored fixed basis may later project a same-world in-plane point conditionally; this is not recovery of lost tracking or a new fit.",
+    "Unknown capture/native fields and receipt-only provenance remain unaltered. Confirmation token proves only latest same-realm software event."
+  ],
+  "reentrancy_limits": [
+    "accept busy latch closes and withdraws on reentrant input; tracker/full frame-owner have independent guards.",
+    "confirmHere does not take busy latch. Untrusted reads precede exact-current ticket/level/world checks and committed data is copied primitives. No stale or foreign-ticket commit bypass was established in this read; descriptor/lifecycle tests remain separate."
+  ],
+  "evidence_limits": [
+    "No ROOT/session/math edits; only this new metadata review written.",
+    "No module import, test or numerical execution and no raw pixel/pose/GT/data reads.",
+    "Source ACK is not runtime, whole-app or numerical qualification. Prior resource-failed29 attempt remains failed despite all numerical controls passing.",
+    "UI must bind a genuine explicit consent event to the latest token. The token alone establishes no physical consent, actual acquisition, native identity, source-clock freshness, phone calibration, physical up/floor, walking direction, metric scale or hardware accuracy."
+  ]
+}
