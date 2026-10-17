@@ -18,7 +18,7 @@ before categories/reference and independently hash-checks the provided reference
 The corrected22-control actual receipt6f3dbb0b… and actual tool69890e38… are
 pinned, parsed from authenticated bytes and joined before worker execution.
 The original failed controls attempt remains historical. These22 controls do
-not test this new supervisor. Fourteen NEW authored receipt/output/late-return
+not test this new supervisor. Fifteen NEW authored receipt/output/late-return
 controls are prepared in test_contract.py and UNRUN. They use only authored
 fixtures, never the qualification worker or cached input/reference bodies.
 
@@ -86,14 +86,20 @@ joint resource grant; no execution lease is embedded in the plan.
 
 ```sh
 time -p python -B experiments/learned-revisit-positive-execution-v1/run.py \
-  --execute --stage controls --plan experiments/learned-revisit-positive-execution-v1/execution-plan.json \
+  --execute --stage controls --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v2.json \
   --sha256 PLAN_SHA --other-growth-bytes ROOT_BYTES --reserve-basis ROOT_BASIS
 
 time -p python -B experiments/learned-revisit-positive-execution-v1/run.py \
-  --execute --stage actual --plan experiments/learned-revisit-positive-execution-v1/execution-plan.json \
+  --execute --stage actual --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v2.json \
   --sha256 PLAN_SHA --other-growth-bytes ROOT_BYTES --reserve-basis ROOT_BASIS
 ```
 
 All proxy outputs and partial evidence stay external. Git publication is only
 safe aggregate counts/hashes plus sanitized ownership/exit/source evidence.
 Provided NCLT data retain ODbL1.0/DbCL1.0; code is MIT and does not relicense data.
+
+The original source e3c1a832 / plan73e17217 remains UNRUN historical evidence.
+Source review found that assigning owner.PUBLISH alone does not replace a
+function's captured default argument. V2 explicitly passes publisher=owner.PUBLISH
+into supervise; an authored mechanical binding regression prevents the old
+publisher from silently skipping this namespace's final postguards.

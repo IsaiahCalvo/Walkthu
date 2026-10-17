@@ -94,7 +94,7 @@ def main():
     argv = [plan['interpreter']['path'], '-B', str(H/('inner.py' if a.stage == 'actual' else 'control_inner.py')),
         '--plan', str(Path(a.plan).absolute()), '--sha256', a.sha256]
     result = owner.supervise(argv, owner_output, a.sha256, started=START,
-        budgets=tuple(stage['budgets_s']), probe=probe)
+        budgets=tuple(stage['budgets_s']), probe=probe, publisher=owner.PUBLISH)
     os.set_blocking(sys.stdout.fileno(), False)
     body = (json.dumps(result, sort_keys=True)+'\n').encode()
     try:

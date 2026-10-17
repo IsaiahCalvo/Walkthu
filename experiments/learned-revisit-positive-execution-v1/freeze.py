@@ -22,7 +22,7 @@ def small(path, expected=None):
     return dict(path=str(p),realpath=str(p.resolve()),bytes=len(raw),sha256=sha),raw
 
 def main():
-    output=H/'execution-plan.json'
+    output=H/'execution-plan-v2.json'
     if output.exists():raise ValueError('separate-version-required-no-frozen-plan-overwrite')
     worker_plan,raw=small(WORKER/'plan.json',PLAN_SHA);p=json.loads(raw)
     source={}
@@ -42,7 +42,7 @@ def main():
     paths={f.name:str(f)for f in H.iterdir()if f.is_file()}
     tests=ast.parse((H/'test_contract.py').read_text())
     count=sum(isinstance(n,ast.FunctionDef)and n.name.startswith('test_')for n in ast.walk(tests))
-    if count!=14:raise ValueError('exact14-authored-methods')
+    if count!=15:raise ValueError('exact15-authored-methods')
     parent=Path(p['output_parent']);nonce=str(uuid.uuid4())
     actual_owner=str(parent/('positive-supervision-'+nonce)/'owner')
     controls_owner=str(parent/('positive-controls-supervision-'+str(uuid.uuid4()))/'owner')

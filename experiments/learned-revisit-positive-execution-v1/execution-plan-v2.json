@@ -1,0 +1,291 @@
+{
+  "actual_tool_exit_terminal_receipt_owned_clear_all_required": true,
+  "authored_controls": 15,
+  "cohort": {
+    "all_query_statuses_retained": true,
+    "dataset": "NCLT2012-01-08",
+    "independent_heldout_validation": false,
+    "maximum_causal_pair_evaluations": 234954,
+    "queries": 1374,
+    "source_selection_uses_reference": false,
+    "training": 171
+  },
+  "combined_output_cap_bytes": 8388608,
+  "compiled_worker_cache_bypass": true,
+  "controls_receipt": {
+    "bytes": 1055,
+    "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/receipt.json",
+    "realpath": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/receipt.json",
+    "sha256": "6f3dbb0b6693da70b470ab4ff0ae6556fc0dcd17a36f55d14116a2cf29bbb920"
+  },
+  "controls_tool": {
+    "bytes": 1141,
+    "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/actual-tool-observation.json",
+    "realpath": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/actual-tool-observation.json",
+    "sha256": "69890e381bf06d93a749f779cee8d44ee980f47438df4dd58d17ce211d7e65e3"
+  },
+  "entry_sha256": "a3f94ed3e573281d436a630d3b9ef5c0cedc785444a806676d0ff408befe76cb",
+  "interpreter": {
+    "bytes": 30894944,
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+  },
+  "interpreter_body_freshly_hashed_during_preparation": false,
+  "output_admission_bytes": 142606336,
+  "owner": {
+    "bytes": 16953,
+    "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+    "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+  },
+  "owner_output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-supervision-c3c46003-29d0-451f-b04b-6140b73bb77d/owner",
+  "per_file_cap_bytes": 1048576,
+  "publisher_sha256": "398b184e17eb87ce3cf7c97f4a9d40b56dc662059595e1e16ee027fe5397eadf",
+  "reference_and_cached_bodies_opened_during_preparation": false,
+  "released": false,
+  "schema": "learned-revisit-positive-owned-execution-plan/v1",
+  "shared_limit_bytes": 16106127360,
+  "source_floor_bytes": 134217728,
+  "source_pins": [
+    {
+      "bytes": 7733,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/inner.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/inner.py",
+      "sha256": "da37f7a121cfc5bc17637bf9af46b8bf45a1d1478976951561c4d9cd0b406e1c"
+    },
+    {
+      "bytes": 4532,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/freeze.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/freeze.py",
+      "sha256": "597a745ab0bf75fedf634c9382e0792d4357facf1504ff5c739965960416ef3f"
+    },
+    {
+      "bytes": 2944,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/control_inner.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/control_inner.py",
+      "sha256": "dac39bcd81415afdbb15347776f3ce717f77139321c2f61e458dad92a4e9a1c1"
+    },
+    {
+      "bytes": 4685,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/contract.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/contract.py",
+      "sha256": "0e889eb47e07a541dca708e40e0d01a0b06ae71b286044acb01c8b67eec30ba4"
+    },
+    {
+      "bytes": 1218,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/LICENSE",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/LICENSE",
+      "sha256": "55639120344016640db6d53e4a8d5223431ae1dd2f187a2d1bedc516d1b3fa33"
+    },
+    {
+      "bytes": 6690,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/README.md",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/README.md",
+      "sha256": "fe42555f8cb9de06a8ff2da37a1b29d02c9e5b1c4fd26e421045396f83e34999"
+    },
+    {
+      "bytes": 5281,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/test_contract.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/test_contract.py",
+      "sha256": "97ba6401ff91ebd4eb04f004970f2f5a636916d290af20b47d182b2e9deeff1b"
+    },
+    {
+      "bytes": 3501,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/publish.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/publish.py",
+      "sha256": "398b184e17eb87ce3cf7c97f4a9d40b56dc662059595e1e16ee027fe5397eadf"
+    },
+    {
+      "bytes": 6196,
+      "path": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/run.py",
+      "realpath": "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/run.py",
+      "sha256": "a3f94ed3e573281d436a630d3b9ef5c0cedc785444a806676d0ff408befe76cb"
+    },
+    {
+      "bytes": 5906,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/coverage.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/coverage.py",
+      "sha256": "380a7216a1c5b8416d270ad3e8a4ed4be7a9b9280b50e41041087aa92a66a563"
+    },
+    {
+      "bytes": 12333,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/positive_proxy.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/positive_proxy.py",
+      "sha256": "2de7a25fd12b2bde177a1315fb4244cc05c5d07352cb93af630351d2a4a32fcf"
+    },
+    {
+      "bytes": 9706,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/worker.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/worker.py",
+      "sha256": "a927b1d6322bf520e4d049f28eb907b93475366222bbd79a10f3c06cbc180098"
+    },
+    {
+      "bytes": 911,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py",
+      "sha256": "ff690fc39cbd863959b5806277bea61308e282f8b2ef9d29f81d9e5c599012a0"
+    },
+    {
+      "bytes": 12875,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py",
+      "sha256": "f5b4120833ada3473af4a33b8b71ea2c64c55eb44f305008fd802a3f67e0eeb0"
+    },
+    {
+      "bytes": 11505,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/README.md",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/README.md",
+      "sha256": "6f447962f7530964bb59d55487147d57b249020e308a8d84bbdeb4b8c36d9104"
+    },
+    {
+      "bytes": 1234,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/LICENSE",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/LICENSE",
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    {
+      "bytes": 6657,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/ordered_curve.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/ordered_curve.py",
+      "sha256": "2ce910ad8fc2740e8c3bb5f1e6da42109ba0a5226ed5d9e77f759798edf62218"
+    },
+    {
+      "bytes": 7849,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/controls_owner.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/controls_owner.py",
+      "sha256": "9c7221a809222ed8c89791bbc6fee127b3e21e56085a096a313494249cac781f"
+    },
+    {
+      "bytes": 8507,
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-false-positive-v2/guard.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-false-positive-v2/guard.py",
+      "sha256": "a5f37f4bcbbfe5accadbc5720d4c6678dad289cd8aca30a68f147803a106a82b"
+    },
+    {
+      "bytes": 9172,
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-false-positive-v2/offline_join.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-false-positive-v2/offline_join.py",
+      "sha256": "13394ff3cd47fddb3139bb18c3887d128e81e1c5970aa8549870e6bfe86dc741"
+    },
+    {
+      "bytes": 14766,
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-reference-labels/reference_labels.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-reference-labels/reference_labels.py",
+      "sha256": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+    },
+    {
+      "bytes": 3185,
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/evaluation.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/evaluation.py",
+      "sha256": "bc48885238ba644f9efc8563f06b3efd575575db268f22deb9e248e08ce1983a"
+    },
+    {
+      "bytes": 8148,
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/pair_audit.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/pair_audit.py",
+      "sha256": "b6019e5b3e707948b8ac36187353c076c7b6e7c9584fce542451b313cf9d48ba"
+    },
+    {
+      "bytes": 9325,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/plan.json",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/plan.json",
+      "sha256": "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e"
+    },
+    {
+      "bytes": 16953,
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+    },
+    {
+      "bytes": 1055,
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/receipt.json",
+      "realpath": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/receipt.json",
+      "sha256": "6f3dbb0b6693da70b470ab4ff0ae6556fc0dcd17a36f55d14116a2cf29bbb920"
+    },
+    {
+      "bytes": 1141,
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/actual-tool-observation.json",
+      "realpath": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-fa8be6ea-70e0-4c35-bc3d-51495959a078/actual-tool-observation.json",
+      "sha256": "69890e381bf06d93a749f779cee8d44ee980f47438df4dd58d17ce211d7e65e3"
+    }
+  ],
+  "stages": {
+    "actual": {
+      "AS_bytes": 2147483648,
+      "budgets_s": [
+        160,
+        10,
+        6,
+        4
+      ],
+      "forecast_bytes": 3355443200,
+      "owner_output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-supervision-c3c46003-29d0-451f-b04b-6140b73bb77d/owner"
+    },
+    "controls": {
+      "AS_bytes": 536870912,
+      "budgets_s": [
+        35,
+        10,
+        10,
+        5
+      ],
+      "forecast_bytes": 536870912,
+      "owner_output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-controls-supervision-80b92f42-f716-4fec-a6a8-cf14e2951bcc/owner"
+    }
+  },
+  "status": "SOURCE-ONLY-NO-DATA-OR-WRAPPER-CONTROLS-EXECUTED",
+  "tmp_floor_bytes": 536870912,
+  "unchanged_input_pins": {
+    "new_decisions": {
+      "bytes": 491978,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-output-v1/decisions.jsonl",
+      "sha256": "768859fd9a895291fbbb319412940fd4cc5eea0d694e4672636f8f7711afb6c6"
+    },
+    "new_observation": {
+      "bytes": 3777,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-metadata-observation-v1/receipt.json",
+      "sha256": "9c263299b8b280a098e29d6f71e5b591abd9e4177824744aad198742f4d94dd6"
+    },
+    "new_seal": {
+      "bytes": 617,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-output-v1/completion-seal.json",
+      "sha256": "9ce2c5142e6500a380658e6bc6253180fac14ff0702db523ef2054c444dc2812"
+    },
+    "new_tool": {
+      "bytes": 1105,
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/learned-revisit-false-positive-v2/results/metadata-v1/tool-observation.json",
+      "sha256": "d8a1954708695bdde4448f4534be3bef052b332b40fd1a7a540afcf728d4fbad"
+    },
+    "old_categories": {
+      "bytes": 211241,
+      "path": "/workspace/scratch/learned-revisit-clique-offline-join-output-v1/offline-label-join.jsonl",
+      "sha256": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a"
+    },
+    "old_predictions": {
+      "bytes": 336956,
+      "path": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/predictions.json",
+      "sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+    }
+  },
+  "unchanged_provided_reference": {
+    "bytes": 115860468,
+    "path": "/tmp/walkthu-nclt-20120108/groundtruth_2012-01-08.csv",
+    "sha256": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941"
+  },
+  "watch_s": 0.5,
+  "worker": {
+    "bytes": 9706,
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/worker.py",
+    "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/worker.py",
+    "sha256": "a927b1d6322bf520e4d049f28eb907b93475366222bbd79a10f3c06cbc180098"
+  },
+  "worker_output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-c3c46003-29d0-451f-b04b-6140b73bb77d",
+  "worker_plan": {
+    "bytes": 9325,
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/plan.json",
+    "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/plan.json",
+    "sha256": "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e"
+  }
+}

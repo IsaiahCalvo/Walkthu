@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Authored data only. Never imports the immutable qualification worker."""
-import copy
+import ast
 import hashlib
 import json
 from pathlib import Path
@@ -10,6 +10,13 @@ from contract import captured, controls_admitted, inventory, observed_completion
 
 
 class ContractTests(unittest.TestCase):
+    def test_custom_publisher_is_explicit_not_captured_old_default(self):
+        tree=ast.parse((Path(__file__).parent/'run.py').read_text())
+        calls=[n for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='supervise']
+        self.assertEqual(len(calls),1)
+        keyword=next((k for k in calls[0].keywords if k.arg=='publisher'),None)
+        self.assertIsNotNone(keyword)
+        self.assertEqual(ast.unparse(keyword.value),'owner.PUBLISH')
     def controls(self):
         r = dict(status='passed', plan_sha256='plan', source_held=True, tests_run=22,
             control_count=22, failures=0, errors=0, skipped=0, final_owned_children=[],
