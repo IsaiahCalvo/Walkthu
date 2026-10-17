@@ -1254,8 +1254,8 @@
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/freeze.py",
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/freeze.py",
-      "bytes": 4538,
-      "sha256": "b456a47d14546fec7f85c195f7e200b55ea576eb9af75b7d69fd5da89088d414"
+      "bytes": 4638,
+      "sha256": "0c850980755c0bd36773219293fbc280be149d2f9323a9adcb9c53c174694954"
     },
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/observe.py",

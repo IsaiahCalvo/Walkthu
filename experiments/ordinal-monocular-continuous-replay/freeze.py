@@ -10,6 +10,8 @@ def pin(path):
  p=pathlib.Path(path);body=p.read_bytes();return {'path':str(p),'realpath':str(p.resolve()),'bytes':len(body),'sha256':sha(body)}
 def main():
  original_plan=json.loads((DIAG/'plan.json').read_text());base=json.loads((BASE/'plan.json').read_text())
+ for held in original_plan['pins']:
+  assert pin(held['path'])==held, 'canonical201-source-changed'
  producer=(HERE/'producer.py').read_text();original=(DIAG/'producer201.py').read_text()
  assert producer.replace("COUNTS={'nominal':201,'prefix':101,'empty':1,'frozen':2}","COUNTS={'nominal':201}")==original
  inventory=json.loads((BASE/'results/actual905-v1/external-inventory.json').read_text())['files']
