@@ -107,8 +107,8 @@ def main():
   r['childWallSeconds']=time.monotonic()-childBegan;r['afterChildDisk']=disk()
   if r['exitCode']!=0:raise ValueError('child-exit-nonzero')
   if a.action=='controls':
-   text=(out/'stdout.txt').read_text();r['allControlsPassed']=all(s in text for s in ['# tests 12\n','# pass 12\n','# fail 0\n','Ran 6 tests'])
-   if not r['allControlsPassed']:raise ValueError('all12-Node-groups-and6-Python-tests')
+   text=(out/'stdout.txt').read_text();r['allControlsPassed']=all(s in text for s in ['# tests 16\n','# pass 16\n','# fail 0\n','Ran 6 tests'])
+   if not r['allControlsPassed']:raise ValueError('all16-Node-groups-and6-Python-tests')
   if a.action=='runtime':
    r['summary']=json.loads((out/'runtime/summary.json').read_text())
    if r['summary']['status']!='passed':raise ValueError('whole-public-runtime-failed')

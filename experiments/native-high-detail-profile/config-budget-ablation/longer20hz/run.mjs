@@ -1,6 +1,6 @@
 // MIT. Owned Node Worker-only provided-rig replay; no WebView/UI/phone qualification.
 import fs from'node:fs';import path from'node:path';import http from'node:http';import crypto from'node:crypto';import{spawn}from'node:child_process';import{createRequire}from'node:module';
-import{nodeWorkerPorts}from'../../worker/worker-port.mjs';import{createNativeFlowWorkerFactory}from'../client.mjs';import{comparePrefix,COMPARISONS}from'./prefix.mjs';import{retirementAccepted}from'../retirement.mjs';
+import{nodeWorkerPorts}from'./worker-port.mjs';import{createNativeFlowWorkerFactory}from'../client.mjs';import{comparePrefix,COMPARISONS}from'./prefix.mjs';import{retirementAccepted}from'../retirement.mjs';
 const require=createRequire(import.meta.url),{ownProducer}=require('../producer-owner.cjs'),{createDurableInbox}=require('./inbox.cjs');
 const H=import.meta.dirname,[assets,folder,planFile]=process.argv.slice(2),plan=JSON.parse(fs.readFileSync(planFile)),manifest=JSON.parse(fs.readFileSync(path.join(assets,'manifest.json'))),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 if(!folder||!fs.existsSync(folder)||fs.readdirSync(folder).length)throw Error('fresh-owned-public-output');

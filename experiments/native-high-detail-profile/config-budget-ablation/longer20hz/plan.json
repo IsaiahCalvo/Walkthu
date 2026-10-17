@@ -1,5 +1,5 @@
 {
-  "protocol": "high-detail-longer20Hz-executable-source/v1",
+  "protocol": "high-detail-longer20Hz-executable-source-ownership604/v2",
   "status": "SOURCE-FROZEN-actual906HELD",
   "executionTree": "/tmp/walkthu-original-flow-packaged-replay",
   "dataRoot": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16",
@@ -714,8 +714,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/README.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/README.md",
-      "bytes": 4082,
-      "sha256": "65aff76fe411a8304fe4bdcffb2f76d6745da7e125c50a25b75e9fb6067d6750"
+      "bytes": 4708,
+      "sha256": "3fb51a9214f85905896d71c44afc50abbc94ee950286d8a380c591e762372c65"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/admit.py",
@@ -726,14 +726,20 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/derive.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/derive.py",
-      "bytes": 2872,
-      "sha256": "cf00076d878e66a96e52943f3d24b85665d1674fa3168dd7f46f6dee863ddd47"
+      "bytes": 3273,
+      "sha256": "73eed44cec5824b880aed38c23dee49c5a26dd26e05bcd94d9f4d0a472548b3c"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/freeze.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/freeze.py",
-      "bytes": 5724,
-      "sha256": "304f7d4d0056b502dd3f5bc01ae04980cabbc00bca4b0c7c65fb0b26037bcc6d"
+      "bytes": 6078,
+      "sha256": "87e1bb88297ad7af7380319a2d5590722930be0b56c5825d7ebae6950778acb3"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/implementation-publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/implementation-publication.json",
+      "bytes": 11899,
+      "sha256": "02da896fe03eddc3544841abd958ba43f6e167fc366a0a80e350cdec15e8daf6"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inbox.cjs",
@@ -774,26 +780,134 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/run.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/run.mjs",
-      "bytes": 10331,
-      "sha256": "314272176514a44ae1f718202c03b5b1c986d56ba22de2e3a99cec7bb41ff81b"
+      "bytes": 10320,
+      "sha256": "a10f7a782aa9bd8fb06a85eee159a3836dbc402b9bf248972f9d3c1f41ff2d31"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/source.test.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/source.test.mjs",
-      "bytes": 6071,
-      "sha256": "259626673c6117258bdc5eeb3d3311037aa99c02699c0390457f75431108cdb2"
+      "bytes": 9136,
+      "sha256": "87a91d787e0d3d3cca3201633a39edd2a8ffc071f5075ee7ed232ae2b4a8c6a0"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/stage.py",
       "bytes": 12377,
-      "sha256": "fc57c21856a357398b12d26862d57de70c3413d913a15d39206318fe945c1314"
+      "sha256": "ce0dfa0a69eb59987b76c5e4b4a821839d734a048daaab2c23463a7b72c2cde4"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
       "bytes": 1786,
       "sha256": "3abe0489c200aadb77f047c8741e19f3d77faaef3b0c8401b5f5a2e023b8066b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/worker-port.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/worker-port.mjs",
+      "bytes": 2029,
+      "sha256": "4563551fa922b1f5856a3d6510b3c66283ed82027728a6d73fa31727565a07f8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/README.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/README.md",
+      "bytes": 4082,
+      "sha256": "65aff76fe411a8304fe4bdcffb2f76d6745da7e125c50a25b75e9fb6067d6750"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/admit.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/admit.py",
+      "bytes": 2124,
+      "sha256": "ea2560dcfd8429398b2c43db236cd948c9dda8502162ca675155b63f0a6b8cec"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/derive.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/derive.py",
+      "bytes": 2872,
+      "sha256": "cf00076d878e66a96e52943f3d24b85665d1674fa3168dd7f46f6dee863ddd47"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/freeze.py",
+      "bytes": 5724,
+      "sha256": "304f7d4d0056b502dd3f5bc01ae04980cabbc00bca4b0c7c65fb0b26037bcc6d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/implementation-publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/implementation-publication.json",
+      "bytes": 11899,
+      "sha256": "02da896fe03eddc3544841abd958ba43f6e167fc366a0a80e350cdec15e8daf6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/inbox.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/inbox.cjs",
+      "bytes": 4374,
+      "sha256": "54eab6c57089de434ecb798fcd8801eb1bd019b3a246a649f8c62269dda46c42"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/plan.json",
+      "bytes": 720321,
+      "sha256": "6818d8d2a8804cd4879417a65f736a35c0f35b8a2df537f60a04664965e0037b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/post.ts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/post.ts",
+      "bytes": 5878,
+      "sha256": "87852525c46373c590da3a891a64d545c0bf312964447af8678557584f469949"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prefix.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prefix.mjs",
+      "bytes": 2238,
+      "sha256": "b5b45cde737c1996f752c26b20b34d621f4b4cb10a900fbcb3dcb76671cc81ca"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prepare.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prepare.cjs",
+      "bytes": 1387,
+      "sha256": "93d636d3a21cd89b1f5fbbd0eb05280ae37c4db73977be16a7821d41a171acbd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.py",
+      "bytes": 1062,
+      "sha256": "38a8406426a52dfe7004e5def5557d4b097e0b6a8d31da89d920ec0990879aa1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.test.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.test.py",
+      "bytes": 1721,
+      "sha256": "6a4e5e67433b3715015d6df62e8d812b8d8f2e725595e1461d41bf4588c553a7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/run.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/run.mjs",
+      "bytes": 10331,
+      "sha256": "314272176514a44ae1f718202c03b5b1c986d56ba22de2e3a99cec7bb41ff81b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/runtime-admission.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/runtime-admission.json",
+      "bytes": 2427,
+      "sha256": "80e47fb7f411fba22584a7818a86a0ddd8d8b7939975f1f77c277fa6ed6ecd7a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/source.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/source.test.mjs",
+      "bytes": 6071,
+      "sha256": "259626673c6117258bdc5eeb3d3311037aa99c02699c0390457f75431108cdb2"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/stage.py",
+      "bytes": 12377,
+      "sha256": "fc57c21856a357398b12d26862d57de70c3413d913a15d39206318fe945c1314"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
+      "bytes": 8045,
+      "sha256": "5e19e9364f127cab0a5e75e0e4c08860f4e31ac0564c0a45051714ddd9ed6417"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/prospective-plan.json",
@@ -808,10 +922,40 @@
       "sha256": "13394e930ec8570e5821e07924026697f448c3b872dfd5219926ecc858de2257"
     },
     {
-      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
-      "bytes": 8045,
-      "sha256": "5e19e9364f127cab0a5e75e0e4c08860f4e31ac0564c0a45051714ddd9ed6417"
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/publication.json",
+      "bytes": 4352,
+      "sha256": "b3df0c5963b4862c45f3b906c68cb255caa20cd558d6c3ccb1325da25f38e8a8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/receipt.json",
+      "bytes": 11959,
+      "sha256": "a2eb0e421b630abd304f73e83eaa2e3530b92f0b9d4f1f38c0983aa4292a9f92"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/summary.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/summary.json",
+      "bytes": 1056138,
+      "sha256": "3621134b95936dc42ac2afa73840e184466d15f1588279735bcbe736e8daf7fc"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/aggregate.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/aggregate.json",
+      "bytes": 13056,
+      "sha256": "319168177f9278049acd55cf1c67788981cb11ac437678f4349e73cc033fed81"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/stdout.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/stdout.txt",
+      "bytes": 614,
+      "sha256": "15a236101faaf8ada19e2e88119907498ab40a9b4fe14a49c1f5ea4fdc949482"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/result.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/result.md",
+      "bytes": 3090,
+      "sha256": "437d03c0de78169d7e8dc45abc66e534c08eeff67b61c560c3eee9916fe0ca8a"
     }
   ],
   "sourceImages": [
@@ -6210,9 +6354,15 @@
     "readinessPrefixRecordComparisons": 2015
   },
   "expectedControls": {
-    "nodeTestGroups": 12,
+    "nodeTestGroups": 16,
     "pythonTestCases": 6,
-    "pythonGroupIsIncludedAmong12NodeGroups": true
+    "pythonGroupIsIncludedAmong16NodeGroups": true
+  },
+  "ownershipMetadata": {
+    "scope": "research-only Node observer, not app/runtime Worker progress",
+    "recordsPerFreshWorld": 604,
+    "formula": "one body install+one create+601process+one disposal",
+    "original512Unchanged": true
   },
   "requiresFreshRootRuntimeRelease": true,
   "noGT": true,
@@ -6885,8 +7035,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/README.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/README.md",
-      "bytes": 4082,
-      "sha256": "65aff76fe411a8304fe4bdcffb2f76d6745da7e125c50a25b75e9fb6067d6750"
+      "bytes": 4708,
+      "sha256": "3fb51a9214f85905896d71c44afc50abbc94ee950286d8a380c591e762372c65"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/admit.py",
@@ -6897,14 +7047,20 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/derive.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/derive.py",
-      "bytes": 2872,
-      "sha256": "cf00076d878e66a96e52943f3d24b85665d1674fa3168dd7f46f6dee863ddd47"
+      "bytes": 3273,
+      "sha256": "73eed44cec5824b880aed38c23dee49c5a26dd26e05bcd94d9f4d0a472548b3c"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/freeze.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/freeze.py",
-      "bytes": 5724,
-      "sha256": "304f7d4d0056b502dd3f5bc01ae04980cabbc00bca4b0c7c65fb0b26037bcc6d"
+      "bytes": 6078,
+      "sha256": "87e1bb88297ad7af7380319a2d5590722930be0b56c5825d7ebae6950778acb3"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/implementation-publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/implementation-publication.json",
+      "bytes": 11899,
+      "sha256": "02da896fe03eddc3544841abd958ba43f6e167fc366a0a80e350cdec15e8daf6"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inbox.cjs",
@@ -6945,26 +7101,134 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/run.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/run.mjs",
-      "bytes": 10331,
-      "sha256": "314272176514a44ae1f718202c03b5b1c986d56ba22de2e3a99cec7bb41ff81b"
+      "bytes": 10320,
+      "sha256": "a10f7a782aa9bd8fb06a85eee159a3836dbc402b9bf248972f9d3c1f41ff2d31"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/source.test.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/source.test.mjs",
-      "bytes": 6071,
-      "sha256": "259626673c6117258bdc5eeb3d3311037aa99c02699c0390457f75431108cdb2"
+      "bytes": 9136,
+      "sha256": "87a91d787e0d3d3cca3201633a39edd2a8ffc071f5075ee7ed232ae2b4a8c6a0"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/stage.py",
       "bytes": 12377,
-      "sha256": "fc57c21856a357398b12d26862d57de70c3413d913a15d39206318fe945c1314"
+      "sha256": "ce0dfa0a69eb59987b76c5e4b4a821839d734a048daaab2c23463a7b72c2cde4"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
       "bytes": 1786,
       "sha256": "3abe0489c200aadb77f047c8741e19f3d77faaef3b0c8401b5f5a2e023b8066b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/worker-port.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/worker-port.mjs",
+      "bytes": 2029,
+      "sha256": "4563551fa922b1f5856a3d6510b3c66283ed82027728a6d73fa31727565a07f8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/README.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/README.md",
+      "bytes": 4082,
+      "sha256": "65aff76fe411a8304fe4bdcffb2f76d6745da7e125c50a25b75e9fb6067d6750"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/admit.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/admit.py",
+      "bytes": 2124,
+      "sha256": "ea2560dcfd8429398b2c43db236cd948c9dda8502162ca675155b63f0a6b8cec"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/derive.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/derive.py",
+      "bytes": 2872,
+      "sha256": "cf00076d878e66a96e52943f3d24b85665d1674fa3168dd7f46f6dee863ddd47"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/freeze.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/freeze.py",
+      "bytes": 5724,
+      "sha256": "304f7d4d0056b502dd3f5bc01ae04980cabbc00bca4b0c7c65fb0b26037bcc6d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/implementation-publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/implementation-publication.json",
+      "bytes": 11899,
+      "sha256": "02da896fe03eddc3544841abd958ba43f6e167fc366a0a80e350cdec15e8daf6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/inbox.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/inbox.cjs",
+      "bytes": 4374,
+      "sha256": "54eab6c57089de434ecb798fcd8801eb1bd019b3a246a649f8c62269dda46c42"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/plan.json",
+      "bytes": 720321,
+      "sha256": "6818d8d2a8804cd4879417a65f736a35c0f35b8a2df537f60a04664965e0037b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/post.ts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/post.ts",
+      "bytes": 5878,
+      "sha256": "87852525c46373c590da3a891a64d545c0bf312964447af8678557584f469949"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prefix.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prefix.mjs",
+      "bytes": 2238,
+      "sha256": "b5b45cde737c1996f752c26b20b34d621f4b4cb10a900fbcb3dcb76671cc81ca"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prepare.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/prepare.cjs",
+      "bytes": 1387,
+      "sha256": "93d636d3a21cd89b1f5fbbd0eb05280ae37c4db73977be16a7821d41a171acbd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.py",
+      "bytes": 1062,
+      "sha256": "38a8406426a52dfe7004e5def5557d4b097e0b6a8d31da89d920ec0990879aa1"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.test.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/producer.test.py",
+      "bytes": 1721,
+      "sha256": "6a4e5e67433b3715015d6df62e8d812b8d8f2e725595e1461d41bf4588c553a7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/run.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/run.mjs",
+      "bytes": 10331,
+      "sha256": "314272176514a44ae1f718202c03b5b1c986d56ba22de2e3a99cec7bb41ff81b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/runtime-admission.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/runtime-admission.json",
+      "bytes": 2427,
+      "sha256": "80e47fb7f411fba22584a7818a86a0ddd8d8b7939975f1f77c277fa6ed6ecd7a"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/source.test.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/source.test.mjs",
+      "bytes": 6071,
+      "sha256": "259626673c6117258bdc5eeb3d3311037aa99c02699c0390457f75431108cdb2"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/stage.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/ownership512/stage.py",
+      "bytes": 12377,
+      "sha256": "fc57c21856a357398b12d26862d57de70c3413d913a15d39206318fe945c1314"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
+      "bytes": 8045,
+      "sha256": "5e19e9364f127cab0a5e75e0e4c08860f4e31ac0564c0a45051714ddd9ed6417"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/prospective-plan.json",
@@ -6979,10 +7243,40 @@
       "sha256": "13394e930ec8570e5821e07924026697f448c3b872dfd5219926ecc858de2257"
     },
     {
-      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
-      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/history/proposal.md",
-      "bytes": 8045,
-      "sha256": "5e19e9364f127cab0a5e75e0e4c08860f4e31ac0564c0a45051714ddd9ed6417"
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/publication.json",
+      "bytes": 4352,
+      "sha256": "b3df0c5963b4862c45f3b906c68cb255caa20cd558d6c3ccb1325da25f38e8a8"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/receipt.json",
+      "bytes": 11959,
+      "sha256": "a2eb0e421b630abd304f73e83eaa2e3530b92f0b9d4f1f38c0983aa4292a9f92"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/summary.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/summary.json",
+      "bytes": 1056138,
+      "sha256": "3621134b95936dc42ac2afa73840e184466d15f1588279735bcbe736e8daf7fc"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/aggregate.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/aggregate.json",
+      "bytes": 13056,
+      "sha256": "319168177f9278049acd55cf1c67788981cb11ac437678f4349e73cc033fed81"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/stdout.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/stdout.txt",
+      "bytes": 614,
+      "sha256": "15a236101faaf8ada19e2e88119907498ab40a9b4fe14a49c1f5ea4fdc949482"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/result.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/result.md",
+      "bytes": 3090,
+      "sha256": "437d03c0de78169d7e8dc45abc66e534c08eeff67b61c560c3eee9916fe0ca8a"
     },
     {
       "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",

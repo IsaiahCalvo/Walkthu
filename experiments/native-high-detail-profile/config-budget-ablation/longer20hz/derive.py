@@ -8,7 +8,7 @@ NEW_PREFIX=""" for(const[name,left,right,count,leftCount,rightCount]of COMPARISO
 """
 def driver():
  original=(H.parent/'run.mjs').read_text();start=original.index(OLD_START);end=original.index(' r.status=',start);oldPrefix=original[start:end]
- changes=[("from'../worker/worker-port.mjs'","from'../../worker/worker-port.mjs'"),("from'./client.mjs'","from'../client.mjs'"),("import{logical}from'./profile.mjs';","import{comparePrefix,COMPARISONS}from'./prefix.mjs';"),("from'./retirement.mjs'","from'../retirement.mjs'"),("require('./producer-owner.cjs')","require('../producer-owner.cjs')"),("'../worker/bootstrap.cjs'","'../../worker/bootstrap.cjs'"),("protocol:'high-detail-provided-node-worker-actual/v1'","protocol:'high-detail-longer20Hz-node-worker-actual/v1'"),('expected:610,completed:0,unknown:610','expected:906,completed:0,unknown:906'),(SUMMARY_OLD,SUMMARY_NEW),(oldPrefix,NEW_PREFIX),('r.completed===610','r.completed===906')]
+ changes=[("from'../worker/worker-port.mjs'","from'./worker-port.mjs'"),("from'./client.mjs'","from'../client.mjs'"),("import{logical}from'./profile.mjs';","import{comparePrefix,COMPARISONS}from'./prefix.mjs';"),("from'./retirement.mjs'","from'../retirement.mjs'"),("require('./producer-owner.cjs')","require('../producer-owner.cjs')"),("'../worker/bootstrap.cjs'","'../../worker/bootstrap.cjs'"),("protocol:'high-detail-provided-node-worker-actual/v1'","protocol:'high-detail-longer20Hz-node-worker-actual/v1'"),('expected:610,completed:0,unknown:610','expected:906,completed:0,unknown:906'),(SUMMARY_OLD,SUMMARY_NEW),(oldPrefix,NEW_PREFIX),('r.completed===610','r.completed===906')]
  result=original
  for a,b in changes:
   if result.count(a)!=1:raise ValueError('mechanical-unique-replacement:'+a[:100])
@@ -25,5 +25,11 @@ def inbox():
  result=original.replace(a,b)
  if result.replace(b,a)!=original:raise ValueError('inbox-reverse-proof')
  return result
+def worker_port():
+ original=(H.parent.parent/'worker/worker-port.mjs').read_text();a='this.observations.length>=512';b='this.observations.length>=604'
+ if original.count(a)!=1:raise ValueError('single-ownership-metadata-cap-delta')
+ result=original.replace(a,b)
+ if result.replace(b,a)!=original:raise ValueError('ownership-adapter-reverse-proof')
+ return result
 if __name__=='__main__':
- (H/'run.mjs').write_text(driver()[0]);(H/'inbox.cjs').write_text(inbox());print('driver and research-only inbox exact reverse reconstruction')
+ (H/'run.mjs').write_text(driver()[0]);(H/'inbox.cjs').write_text(inbox());(H/'worker-port.mjs').write_text(worker_port());print('driver and research-only inbox exact reverse reconstruction')
