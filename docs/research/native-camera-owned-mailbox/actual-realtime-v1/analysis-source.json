@@ -1,0 +1,8 @@
+{
+  "source": "experiments/native-realtime-budget/owned-camera-mailbox/postseal.py",
+  "sha256": "f414a7af4f7bad78c22da321a29448292fbc08f538196b839452e103733c1967",
+  "actualExecutedIdenticalBytesAt": "/tmp/seal-owned-camera-ebf0.py",
+  "scope": "sealed metadata-only analysis; no ABI/image decode/GT/estimator replay",
+  "newSourceAddedAfterRuntime": "not part of prior1377 runtime inputs and not imported by runtime",
+  "outputReportSha256": "79cbdbd0f3b8f5526100d82ff75b9285a5b75406f77cb55a29729a8d53a06739"
+}

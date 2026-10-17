@@ -1,0 +1,952 @@
+{
+  "schema": "sealed-owned-camera-realtime-proof/v1",
+  "status": "failed",
+  "actualOuterToolSession": 91530,
+  "actualOuterToolExitCode": 1,
+  "innerSupervisorElapsedSeconds": 14.743176657008007,
+  "outerInclusiveWallSeconds": null,
+  "outerInclusiveWallLimit": "not inferred from later polling; actual185s timeout returned1 without timing out",
+  "planSha256": "ebf0bfa1f9026c7ecea16320e990d016ee934c457786f7c17526833af27721ad",
+  "processingSha256": "97bf59e54ae39bac656aca6a5adda141fe761a3a839c68f097fb7a995146af67",
+  "assetManifestSha256": "16ecf68ad2e252858b524d644c236c317d2692271ca103962236679b33d6ce6a",
+  "sourcePins": 1377,
+  "sourceBeforeAfterHeld": true,
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11174416384,
+    "peak_memory_current_bytes": 14227386368,
+    "minimum_disk_free_bytes": 584069120,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 234946560,
+      "shmem": 8879362048,
+      "kernel": 1932541952,
+      "memory_current": 14105300992,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 586764288,
+      "conservative_bytes": 11046850560,
+      "stage": "running",
+      "monotonic_s": 178556.657003403,
+      "ordinal": 18
+    }
+  },
+  "affinity": {
+    "supervisor_and_initial_runner_affinity": [
+      3,
+      4
+    ],
+    "allowed_owned_task_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cpu_max": "800000 200000",
+    "quota_CPUs": 4,
+    "exclusive_core_claim": false,
+    "children_file_state": "unsupported",
+    "traversal_method": "bounded-proc-stat-ppid-index",
+    "samples": 3,
+    "persisted_observations": 7,
+    "task_observations": 6,
+    "owned_processes_observed": 5,
+    "observed_names": [
+      "chrome-headless",
+      "esbuild",
+      "node",
+      "python"
+    ],
+    "observed_masks": [
+      [
+        3,
+        4
+      ]
+    ],
+    "runner_inheritance": {
+      "pid": 416529,
+      "start_ticks": 17854854,
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "inherited_affinity": [
+        3,
+        4
+      ]
+    },
+    "maximum_sample_ms": 130.94377898960374,
+    "last": {
+      "stage": "after-owned-cleanup",
+      "tasks": 1,
+      "resource_envelope_validated": true,
+      "sample_ms": 127.57761401007883
+    },
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only live observed owned tasks; processes ending between samples may be unobserved; offending observations appended before validation",
+    "observation_mode": "full-initial/direct-runner/final-endpoints-and-fatal-only/v1",
+    "running_resource_checks": 17,
+    "running_check_maximum_ms": 9.862620005151257,
+    "running_check_total_ms": 23.653369047679007,
+    "running_child_task_affinity": "UNOBSERVED; declared managed envelope is checked through actual cgroup, not individual running masks",
+    "healthy_running_proc_scans": 0,
+    "healthy_running_task_identity_reads": 0,
+    "healthy_running_executable_reads": 0,
+    "healthy_running_observation_file_appends": 0,
+    "timing_claim": "source-backed overhead reduction hypothesis only; no throughput attribution"
+  },
+  "scheduledCameraOpportunities": 150,
+  "observedCameraOpportunities": 48,
+  "remainingScheduledCameraOpportunities": 102,
+  "actualWorkerReturns": 7,
+  "rnAdmittedWorkerFrames": 4,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "status": "failed",
+      "outcome": "failed-authored-usable-processing-budget",
+      "productionMs": 1797.560028,
+      "processorCalls": 10,
+      "completedWorkerFrames": 2,
+      "processingMs": [
+        226.16128600000002,
+        193.1888329999997
+      ],
+      "heldOnce": false,
+      "retiredBeforeHold": null,
+      "retired": true,
+      "withdrawn": true,
+      "candidates": 0,
+      "sourceStopReason": "native-flow-source-or-runtime-failed",
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        },
+        {
+          "channel": "frame",
+          "reason": "native-flow-late-worker-result"
+        }
+      ],
+      "strictCleanup": true,
+      "ownedCleanupVerified": true,
+      "ownershipCopies": 9,
+      "finalMailbox": {
+        "phase": "retired",
+        "reason": "authored-realtime-flow-retired",
+        "offered": 9,
+        "copied": 9,
+        "replaced": 0,
+        "discardedOnRetire": 0,
+        "ownershipAcksRequested": 9,
+        "ownershipAcksFulfilled": 9,
+        "processingStarted": 9,
+        "processingFulfilled": 8,
+        "completionCallbacks": 8,
+        "lateResultsSuppressed": 0,
+        "ackFailures": 0,
+        "processingSequence": null,
+        "pendingSequence": null,
+        "retainedFrames": 0,
+        "ackInFlight": false,
+        "backendConsumedWatermark": null,
+        "nativeImageRelease": "independent-of-packet-ack",
+        "metricPose": null
+      },
+      "disposal": {
+        "disposed": true,
+        "nativeQualified": false
+      },
+      "retirement": {
+        "protocol": "walkthu-generic-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "verify-mailbox-quiescent",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "producer": {
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 18,
+        "missedCameraSchedulerSlots": 0,
+        "remainingScheduledAfterLastObservedSlot": 32,
+        "framesPublished": 10,
+        "frameAcks": 10,
+        "cameraDroppedForPendingAck": 1,
+        "cameraCadenceSkipped": 7,
+        "rawRecordsGenerated": 600,
+        "rawRecordsPublished": 485,
+        "imuBatchesPublished": 59,
+        "imuAcks": 58,
+        "droppedSamples": 112,
+        "droppedBatchesForUnacknowledgedImu": 55,
+        "retiredUnpublishedSamples": 3,
+        "retiredPendingImu": 1,
+        "maximumPublishedCameraGapNs": "203669112",
+        "observedSensorTiming": {
+          "accelerometer": {
+            "callbacks": 300,
+            "spanNs": "1790928226",
+            "minimumIntervalNs": "4166040",
+            "maximumIntervalNs": "39372589",
+            "observedHz": 166.95253090505483
+          },
+          "gyroscope": {
+            "callbacks": 300,
+            "spanNs": "1789951987",
+            "minimumIntervalNs": "4188956",
+            "maximumIntervalNs": "38256993",
+            "observedHz": 167.04358673951404
+          }
+        }
+      },
+      "actualWorkerReturns": 3,
+      "rawCounterBaseline": {
+        "droppedSamples": "95",
+        "droppedBatchesForUnacknowledgedImu": "47"
+      },
+      "firstPostRetentionCounterChange": {
+        "retainedBatchIndex": 22,
+        "sampleCount": 1,
+        "counterValues": {
+          "droppedSamples": "112",
+          "droppedBatchesForUnacknowledgedImu": "55"
+        },
+        "actualWorkerReturnsBeforeChangedBatch": 2,
+        "unpublishedDropAttemptsSincePreviousBatch": 8,
+        "rawSamplesDroppedInThatBurst": 17,
+        "firstPendingDropAgeMs": 27.565267,
+        "lastPendingDropAgeMs": 45.427276,
+        "nextSuccessfulPublishAgeMs": 51.060779,
+        "ackTimeBound": "pending through last drop; exact ACK then occurred before next successful publication; no exact ACK timestamp logged"
+      },
+      "acceptedPreFailurePublishedPerKindGaps": {
+        "maximumMs": 10.096249,
+        "over20msCount": 0,
+        "nonpositiveCount": 0
+      },
+      "publishedIncludingFailedBatchPerKindGaps": {
+        "maximumMs": 51.06028,
+        "over20msCount": 1,
+        "nonpositiveCount": 0
+      },
+      "generatedPostCutPerKindGaps": {
+        "maximumMs": 10.096249,
+        "over20msCount": 0,
+        "nonpositiveCount": 0
+      },
+      "generatedGapsOver20msBeforeFirstDrop": 0,
+      "generatedGapsOver20msDuringPendingDropBurst": 0,
+      "phaseIntervals": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-request-validated",
+          "to": "webview-receipt-posted",
+          "count": 3,
+          "minimumMs": 0.09999999403953552,
+          "maximumMs": 0.3999999761581421,
+          "meanMs": 0.2666666507720947
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-receipt-posted",
+          "to": "webview-worker-process-begin",
+          "count": 3,
+          "minimumMs": 0.09999999403953552,
+          "maximumMs": 0.30000001192092896,
+          "meanMs": 0.16666667660077414
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-worker-process-begin",
+          "to": "webview-worker-process-complete",
+          "count": 3,
+          "minimumMs": 63.599999994039536,
+          "maximumMs": 133.5,
+          "meanMs": 106.56666666269302
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-worker-process-complete",
+          "to": "webview-result-encode-begin",
+          "count": 3,
+          "minimumMs": 0.0,
+          "maximumMs": 0.29999998211860657,
+          "meanMs": 0.16666666666666666
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "worker-process-begin",
+          "to": "original-flow-begin",
+          "count": 3,
+          "minimumMs": 17.899999976158142,
+          "maximumMs": 56.80000001192093,
+          "meanMs": 41.83333332339922
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "original-flow-begin",
+          "to": "original-flow-end",
+          "count": 3,
+          "minimumMs": 11.800000011920929,
+          "maximumMs": 17.099999994039536,
+          "meanMs": 14.233333339293798
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "original-flow-end",
+          "to": "kernel-call-begin",
+          "count": 3,
+          "minimumMs": 0.19999998807907104,
+          "maximumMs": 4.0999999940395355,
+          "meanMs": 2.266666660706202
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-begin",
+          "to": "kernel-call-end",
+          "count": 6,
+          "minimumMs": 0.30000001192092896,
+          "maximumMs": 27.099999994039536,
+          "meanMs": 8.800000001986822
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-end",
+          "to": "kernel-call-begin",
+          "count": 3,
+          "minimumMs": 0.0,
+          "maximumMs": 0.09999999403953552,
+          "meanMs": 0.06666666269302368
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-end",
+          "to": "worker-process-complete",
+          "count": 3,
+          "minimumMs": 12.300000011920929,
+          "maximumMs": 23.200000017881393,
+          "meanMs": 17.866666674613953
+        }
+      ]
+    },
+    {
+      "id": "tracking240-wall",
+      "status": "failed",
+      "outcome": "failed-authored-usable-processing-budget",
+      "productionMs": 1429.114173,
+      "processorCalls": 8,
+      "completedWorkerFrames": 2,
+      "processingMs": [
+        253.11360499999955,
+        188.49492700000064
+      ],
+      "heldOnce": false,
+      "retiredBeforeHold": null,
+      "retired": true,
+      "withdrawn": true,
+      "candidates": 0,
+      "sourceStopReason": "native-flow-source-or-runtime-failed",
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        },
+        {
+          "channel": "frame",
+          "reason": "native-flow-late-worker-result"
+        }
+      ],
+      "strictCleanup": true,
+      "ownedCleanupVerified": true,
+      "ownershipCopies": 7,
+      "finalMailbox": {
+        "phase": "retired",
+        "reason": "authored-realtime-flow-retired",
+        "offered": 7,
+        "copied": 7,
+        "replaced": 0,
+        "discardedOnRetire": 0,
+        "ownershipAcksRequested": 7,
+        "ownershipAcksFulfilled": 7,
+        "processingStarted": 7,
+        "processingFulfilled": 6,
+        "completionCallbacks": 6,
+        "lateResultsSuppressed": 0,
+        "ackFailures": 0,
+        "processingSequence": null,
+        "pendingSequence": null,
+        "retainedFrames": 0,
+        "ackInFlight": false,
+        "backendConsumedWatermark": null,
+        "nativeImageRelease": "independent-of-packet-ack",
+        "metricPose": null
+      },
+      "disposal": {
+        "disposed": true,
+        "nativeQualified": false
+      },
+      "retirement": {
+        "protocol": "walkthu-generic-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "verify-mailbox-quiescent",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "producer": {
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 15,
+        "missedCameraSchedulerSlots": 0,
+        "remainingScheduledAfterLastObservedSlot": 35,
+        "framesPublished": 8,
+        "frameAcks": 8,
+        "cameraDroppedForPendingAck": 0,
+        "cameraCadenceSkipped": 7,
+        "rawRecordsGenerated": 466,
+        "rawRecordsPublished": 418,
+        "imuBatchesPublished": 49,
+        "imuAcks": 48,
+        "droppedSamples": 47,
+        "droppedBatchesForUnacknowledgedImu": 20,
+        "retiredUnpublishedSamples": 1,
+        "retiredPendingImu": 1,
+        "maximumPublishedCameraGapNs": "205892044",
+        "observedSensorTiming": {
+          "accelerometer": {
+            "callbacks": 233,
+            "spanNs": "1424453216",
+            "minimumIntervalNs": "4196307",
+            "maximumIntervalNs": "23452123",
+            "observedHz": 162.86951188995735
+          },
+          "gyroscope": {
+            "callbacks": 233,
+            "spanNs": "1423845644",
+            "minimumIntervalNs": "4255905",
+            "maximumIntervalNs": "33390732",
+            "observedHz": 162.9390102625478
+          }
+        }
+      },
+      "actualWorkerReturns": 3,
+      "rawCounterBaseline": {
+        "droppedSamples": "24",
+        "droppedBatchesForUnacknowledgedImu": "6"
+      },
+      "firstPostRetentionCounterChange": {
+        "retainedBatchIndex": 17,
+        "sampleCount": 1,
+        "counterValues": {
+          "droppedSamples": "47",
+          "droppedBatchesForUnacknowledgedImu": "20"
+        },
+        "actualWorkerReturnsBeforeChangedBatch": 2,
+        "unpublishedDropAttemptsSincePreviousBatch": 14,
+        "rawSamplesDroppedInThatBurst": 23,
+        "firstPendingDropAgeMs": 26.155531,
+        "lastPendingDropAgeMs": 56.348475,
+        "nextSuccessfulPublishAgeMs": 61.37585,
+        "ackTimeBound": "pending through last drop; exact ACK then occurred before next successful publication; no exact ACK timestamp logged"
+      },
+      "acceptedPreFailurePublishedPerKindGaps": {
+        "maximumMs": 14.015138,
+        "over20msCount": 0,
+        "nonpositiveCount": 0
+      },
+      "publishedIncludingFailedBatchPerKindGaps": {
+        "maximumMs": 61.477166,
+        "over20msCount": 1,
+        "nonpositiveCount": 0
+      },
+      "generatedPostCutPerKindGaps": {
+        "maximumMs": 14.015138,
+        "over20msCount": 0,
+        "nonpositiveCount": 0
+      },
+      "generatedGapsOver20msBeforeFirstDrop": 0,
+      "generatedGapsOver20msDuringPendingDropBurst": 0,
+      "phaseIntervals": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-request-validated",
+          "to": "webview-receipt-posted",
+          "count": 3,
+          "minimumMs": 0.09999999403953552,
+          "maximumMs": 0.4000000059604645,
+          "meanMs": 0.2666666607062022
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-receipt-posted",
+          "to": "webview-worker-process-begin",
+          "count": 3,
+          "minimumMs": 0.0,
+          "maximumMs": 0.29999998211860657,
+          "meanMs": 0.13333332538604736
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-worker-process-begin",
+          "to": "webview-worker-process-complete",
+          "count": 3,
+          "minimumMs": 89.2000000178814,
+          "maximumMs": 195.7000000178814,
+          "meanMs": 131.40000001589456
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-worker-process-complete",
+          "to": "webview-result-encode-begin",
+          "count": 3,
+          "minimumMs": 0.09999999403953552,
+          "maximumMs": 0.5,
+          "meanMs": 0.23333332935969034
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "worker-process-begin",
+          "to": "original-flow-begin",
+          "count": 3,
+          "minimumMs": 40.19999998807907,
+          "maximumMs": 64.0,
+          "meanMs": 48.7666666607062
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "original-flow-begin",
+          "to": "original-flow-end",
+          "count": 3,
+          "minimumMs": 14.800000011920929,
+          "maximumMs": 26.599999994039536,
+          "meanMs": 20.0
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "original-flow-end",
+          "to": "kernel-call-begin",
+          "count": 3,
+          "minimumMs": 1.0999999940395355,
+          "maximumMs": 3.4000000059604645,
+          "meanMs": 2.23333332935969
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-begin",
+          "to": "kernel-call-end",
+          "count": 6,
+          "minimumMs": 1.0,
+          "maximumMs": 45.79999998211861,
+          "meanMs": 11.633333335320154
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-end",
+          "to": "kernel-call-begin",
+          "count": 3,
+          "minimumMs": 0.29999998211860657,
+          "maximumMs": 0.5,
+          "meanMs": 0.399999996026357
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-end",
+          "to": "worker-process-complete",
+          "count": 3,
+          "minimumMs": 12.5,
+          "maximumMs": 46.80000001192093,
+          "meanMs": 25.366666674613953
+        }
+      ]
+    },
+    {
+      "id": "diagnostic160-held450",
+      "status": "failed",
+      "outcome": "held-falsifier-unknown-with-observed-retirement",
+      "productionMs": 1471.496495,
+      "processorCalls": 9,
+      "completedWorkerFrames": 0,
+      "processingMs": [],
+      "heldOnce": false,
+      "retiredBeforeHold": null,
+      "retired": true,
+      "withdrawn": true,
+      "candidates": 0,
+      "sourceStopReason": "native-flow-source-or-runtime-failed",
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        },
+        {
+          "channel": "frame",
+          "reason": "native-flow-late-worker-result"
+        }
+      ],
+      "strictCleanup": true,
+      "ownedCleanupVerified": true,
+      "ownershipCopies": 9,
+      "finalMailbox": {
+        "phase": "retired",
+        "reason": "authored-realtime-flow-retired",
+        "offered": 9,
+        "copied": 9,
+        "replaced": 0,
+        "discardedOnRetire": 1,
+        "ownershipAcksRequested": 9,
+        "ownershipAcksFulfilled": 9,
+        "processingStarted": 8,
+        "processingFulfilled": 7,
+        "completionCallbacks": 7,
+        "lateResultsSuppressed": 0,
+        "ackFailures": 0,
+        "processingSequence": null,
+        "pendingSequence": null,
+        "retainedFrames": 0,
+        "ackInFlight": false,
+        "backendConsumedWatermark": null,
+        "nativeImageRelease": "independent-of-packet-ack",
+        "metricPose": null
+      },
+      "disposal": {
+        "disposed": true,
+        "nativeQualified": false
+      },
+      "retirement": {
+        "protocol": "walkthu-generic-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "verify-mailbox-quiescent",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "producer": {
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 15,
+        "missedCameraSchedulerSlots": 0,
+        "remainingScheduledAfterLastObservedSlot": 35,
+        "framesPublished": 10,
+        "frameAcks": 10,
+        "cameraDroppedForPendingAck": 0,
+        "cameraCadenceSkipped": 5,
+        "rawRecordsGenerated": 468,
+        "rawRecordsPublished": 409,
+        "imuBatchesPublished": 49,
+        "imuAcks": 48,
+        "droppedSamples": 58,
+        "droppedBatchesForUnacknowledgedImu": 32,
+        "retiredUnpublishedSamples": 1,
+        "retiredPendingImu": 1,
+        "maximumPublishedCameraGapNs": "202694685",
+        "observedSensorTiming": {
+          "accelerometer": {
+            "callbacks": 234,
+            "spanNs": "1463314481",
+            "minimumIntervalNs": "4200834",
+            "maximumIntervalNs": "45103447",
+            "observedHz": 159.2275638800297
+          },
+          "gyroscope": {
+            "callbacks": 234,
+            "spanNs": "1462754247",
+            "minimumIntervalNs": "4203362",
+            "maximumIntervalNs": "33009719",
+            "observedHz": 159.28854794157368
+          }
+        }
+      },
+      "actualWorkerReturns": 1,
+      "rawCounterBaseline": {
+        "droppedSamples": "39",
+        "droppedBatchesForUnacknowledgedImu": "22"
+      },
+      "firstPostRetentionCounterChange": {
+        "retainedBatchIndex": 7,
+        "sampleCount": 1,
+        "counterValues": {
+          "droppedSamples": "58",
+          "droppedBatchesForUnacknowledgedImu": "32"
+        },
+        "actualWorkerReturnsBeforeChangedBatch": 0,
+        "unpublishedDropAttemptsSincePreviousBatch": 10,
+        "rawSamplesDroppedInThatBurst": 19,
+        "firstPendingDropAgeMs": 28.929661,
+        "lastPendingDropAgeMs": 50.26348,
+        "nextSuccessfulPublishAgeMs": 55.265799,
+        "ackTimeBound": "pending through last drop; exact ACK then occurred before next successful publication; no exact ACK timestamp logged"
+      },
+      "acceptedPreFailurePublishedPerKindGaps": {
+        "maximumMs": 14.162404,
+        "over20msCount": 0,
+        "nonpositiveCount": 0
+      },
+      "publishedIncludingFailedBatchPerKindGaps": {
+        "maximumMs": 55.264903,
+        "over20msCount": 1,
+        "nonpositiveCount": 0
+      },
+      "generatedPostCutPerKindGaps": {
+        "maximumMs": 14.1652,
+        "over20msCount": 0,
+        "nonpositiveCount": 0
+      },
+      "generatedGapsOver20msBeforeFirstDrop": 0,
+      "generatedGapsOver20msDuringPendingDropBurst": 0,
+      "phaseIntervals": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-request-validated",
+          "to": "webview-receipt-posted",
+          "count": 1,
+          "minimumMs": 0.10000002384185791,
+          "maximumMs": 0.10000002384185791,
+          "meanMs": 0.10000002384185791
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-receipt-posted",
+          "to": "webview-worker-process-begin",
+          "count": 1,
+          "minimumMs": 1.0999999940395355,
+          "maximumMs": 1.0999999940395355,
+          "meanMs": 1.0999999940395355
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-worker-process-begin",
+          "to": "webview-worker-process-complete",
+          "count": 1,
+          "minimumMs": 182.7999999821186,
+          "maximumMs": 182.7999999821186,
+          "meanMs": 182.7999999821186
+        },
+        {
+          "realm": "generic-original-flow-native-webview",
+          "from": "webview-worker-process-complete",
+          "to": "webview-result-encode-begin",
+          "count": 1,
+          "minimumMs": 7.0,
+          "maximumMs": 7.0,
+          "meanMs": 7.0
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "worker-process-begin",
+          "to": "original-flow-begin",
+          "count": 1,
+          "minimumMs": 65.5,
+          "maximumMs": 65.5,
+          "meanMs": 65.5
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "original-flow-begin",
+          "to": "original-flow-end",
+          "count": 1,
+          "minimumMs": 47.5,
+          "maximumMs": 47.5,
+          "meanMs": 47.5
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "original-flow-end",
+          "to": "kernel-call-begin",
+          "count": 1,
+          "minimumMs": 4.199999988079071,
+          "maximumMs": 4.199999988079071,
+          "meanMs": 4.199999988079071
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-begin",
+          "to": "kernel-call-end",
+          "count": 2,
+          "minimumMs": 1.800000011920929,
+          "maximumMs": 25.599999994039536,
+          "meanMs": 13.700000002980232
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-end",
+          "to": "kernel-call-begin",
+          "count": 1,
+          "minimumMs": 0.09999999403953552,
+          "maximumMs": 0.09999999403953552,
+          "meanMs": 0.09999999403953552
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "from": "kernel-call-end",
+          "to": "worker-process-complete",
+          "count": 1,
+          "minimumMs": 28.400000005960464,
+          "maximumMs": 28.400000005960464,
+          "meanMs": 28.400000005960464
+        }
+      ]
+    }
+  ],
+  "primarySourceFinding": "post-retention loss counter delta at input preview; queued128 check occurs earlier and passed. Future raw source gaps also exceed20ms. No128/64 overflow error observed; worker late-result rejection follows retirement.",
+  "sourceProposal": "separately version retaining SAME32 native unpublished IMU buffer while ACK pending, with actual overflow still loss/fatal and clocks unchanged; old producer stays historical. No implementation/runtime qualification inferred.",
+  "limits": [
+    "authored shared JS monotonic contract only; no actual Android/API/hardware/carry/map accuracy",
+    "ordinary cases fail full5s/at-least10/no-retirement criterion",
+    "held450 case never reached its hold; no falsifier pass or hold causation",
+    "no exact IMU ACK receipt timestamps; source ACK-window bounds only",
+    "producer callback scheduler itself has genuine source gaps; preserving buffered samples cannot repair those",
+    "no matched-input speedup attribution or original child-affinity inference",
+    "no raw timestamps, image bytes, context tokens or poses copied to this report"
+  ],
+  "inventory": [
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-realtime-b6b27142-a112-452a-993a-9d3981a4296d/actual/diagnostic160-wall-authored-raw.jsonl",
+      "bytes": 1223786,
+      "sha256": "d7cbd2e1d1aaf036bbb33e13362512d459215ff84f9366add9de489e53440f94",
+      "rawRetainedOutsideGit": true
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-realtime-b6b27142-a112-452a-993a-9d3981a4296d/actual/tracking240-wall-authored-raw.jsonl",
+      "bytes": 1590889,
+      "sha256": "88796c6b249efb31439f02e9f8c38bf57283e16f6b90bf05c825a13d8b644a06",
+      "rawRetainedOutsideGit": true
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-realtime-b6b27142-a112-452a-993a-9d3981a4296d/actual/diagnostic160-held450-authored-raw.jsonl",
+      "bytes": 843521,
+      "sha256": "a641cdfc03c94fde0c248ebd1b4f75c9d39ee8cdff397c32cb9bbfad8da30cfb",
+      "rawRetainedOutsideGit": true
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-realtime-b6b27142-a112-452a-993a-9d3981a4296d/actual/result.json",
+      "bytes": 49064,
+      "sha256": "27b91b13a6e32dc7295a80e4869a9e0fb0354c34fc20a3cfe3e64964b9aeea99",
+      "rawRetainedOutsideGit": true
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-realtime-b6b27142-a112-452a-993a-9d3981a4296d/receipt.json",
+      "bytes": 3567,
+      "sha256": "47ed29d3ec1275a49ac360f15849e7f981a253276b0eefc7209f13aa1de6caa9",
+      "rawRetainedOutsideGit": false
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/owned-camera-realtime-b6b27142-a112-452a-993a-9d3981a4296d/stdout.log",
+      "bytes": 907,
+      "sha256": "8f462049ff4397a61448a5ea3931a6fe43e658e175f3905d290b62ed25a9b626",
+      "rawRetainedOutsideGit": false
+    }
+  ]
+}

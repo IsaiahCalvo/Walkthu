@@ -1,0 +1,9 @@
+The actual owned-camera replay failed all three cases and retired cleanly. The two ordinary cases admitted two Worker frames each; the held case never reached its450ms hold. All150 opportunities remain in the denominator. This is no steady-throughput, phone, map or accuracy qualification.
+
+The first post-retention loss is a real published-counter increase. The input128-record check precedes that loss check and passed; no128/64 overflow error was observed. Subsequent Worker result rejection follows source retirement. Each first failing burst drops17/23/19 recorded samples while an earlier IMU ACK remains pending, then publishes one sample with changed counters.
+
+Generated sensor callbacks from the retained-window cut through that failure have maximum per-kind gaps10.096/14.015/14.165ms, with zero greater than20ms. The published stream nevertheless develops51.060/61.477/55.265ms holes. Whole-case generated maxima39–45ms were startup history. Exact IMU ACK timestamps are unavailable; the report bounds pending ACK through the last drop and before next publication, using only the shared authored source clock.
+
+Keeping the SAME existing32-sample unpublished buffer would have required18/24/20 samples at those publications. This is a trace-based capacity argument, not a new-policy replay or proof of downstream128/64 headroom. Actual overflow, later source gaps, registration/owner changes and all other original guards remain fatal. Native and authored transport variants must be explicitly versioned before evaluation; the old producer remains unchanged.
+
+Raw images, native-looking authored timestamps, context tokens, actual packets and estimator diagnostics remain only in the external hashed inventory. Git contains aggregate counts, relative intervals, source analysis and exact safe receipts. Healthy observer checks performed no process scans; intermediate child affinity remains unobserved. No matched speedup or hardware claim follows this run.
