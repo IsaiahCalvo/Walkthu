@@ -1,0 +1,139 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    3
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "492550": true,
+      "492570": true,
+      "492571": true,
+      "492583": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11328593920,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "overlay_free": 919220224,
+      "tmp_free": 538030080
+    },
+    "wall_s": 27.072493781975936
+  },
+  "final_resources": {
+    "conservative_bytes": 11251519488,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 919367680,
+    "tmp_free": 538030080
+  },
+  "group_absence": {
+    "492550": true,
+    "492570": true,
+    "492571": true,
+    "492583": true
+  },
+  "id": "522c4d79-3231-478a-978b-6b9e893b538a",
+  "initial_resources": {
+    "conservative_bytes": 11325136896,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 919904256,
+    "tmp_free": 538030080
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 8388608,
+  "owned_rss_sampled_peak_bytes": 80982016,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "port-packet"
+      ],
+      "cap_s": 30,
+      "exit_code": 0,
+      "group": 492550,
+      "label": "portPacket13",
+      "pid": 492550,
+      "status": "passed",
+      "system_s": 0.10314,
+      "user_s": 0.535899,
+      "wait4_maxrss_kib": 160432,
+      "wall_s": 0.9777442350168712
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "projection"
+      ],
+      "cap_s": 30,
+      "exit_code": 0,
+      "group": 492570,
+      "label": "projection4",
+      "pid": 492570,
+      "status": "passed",
+      "system_s": 0.091011,
+      "user_s": 1.026163,
+      "wait4_maxrss_kib": 160432,
+      "wall_s": 2.076329658011673
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "inverse"
+      ],
+      "cap_s": 15,
+      "exit_code": 0,
+      "group": 492571,
+      "label": "inverse1",
+      "pid": 492571,
+      "status": "passed",
+      "system_s": 0.401319,
+      "user_s": 3.197419,
+      "wait4_maxrss_kib": 160432,
+      "wall_s": 7.873375052004121
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "counts",
+        "/workspace/scratch/native-basalt-v2-android-api-external/522c4d79-3231-478a-978b-6b9e893b538a"
+      ],
+      "cap_s": 10,
+      "exit_code": 0,
+      "group": 492583,
+      "label": "actual18counts",
+      "pid": 492583,
+      "status": "passed",
+      "system_s": 0.005412999999999999,
+      "user_s": 0.095983,
+      "wait4_maxrss_kib": 160432,
+      "wall_s": 0.8976942269946449
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "ordinal-public320-authored18-owned/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11361521664,
+  "source_final_held": true,
+  "source_plan_sha256": "f4736b245612cf703d9f734d5e80a3f72cc8fb868809a362d1d30b8abcd90924",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/522c4d79-3231-478a-978b-6b9e893b538a/tmp",
+  "wall_s_lower_bound": 27.072493781975936
+}

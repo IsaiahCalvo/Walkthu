@@ -1,0 +1,16 @@
+{
+  "authored_projection": 4,
+  "inverse": 1,
+  "node": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 13,
+    "skipped": 0,
+    "tests": 13,
+    "todo": 0
+  },
+  "numpy_authored_raster_executed": true,
+  "public_images_GT_or_solver_executed": false,
+  "schema": "ordinal-public320-authored18-counts/v1",
+  "total": 18
+}

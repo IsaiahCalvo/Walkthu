@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: local DTO preserves adapter-supplied ID0 and owns immutable bounded copies
+ok 1 - local DTO preserves adapter-supplied ID0 and owns immutable bounded copies
+  ---
+  duration_ms: 10.355212
+  type: 'test'
+  ...
+# Subtest: cap80 is accepted exactly while cap81 retires without truncation
+ok 2 - cap80 is accepted exactly while cap81 retires without truncation
+  ---
+  duration_ms: 7.272232
+  type: 'test'
+  ...
+# Subtest: seeded and unknown emit empty features and missing identities cannot resurrect
+ok 3 - seeded and unknown emit empty features and missing identities cannot resurrect
+  ---
+  duration_ms: 1.957815
+  type: 'test'
+  ...
+# Subtest: retained delivery after close is inert and closes adapter once
+ok 4 - retained delivery after close is inert and closes adapter once
+  ---
+  duration_ms: 0.70076
+  type: 'test'
+  ...
+# Subtest: reentrant delivery cannot queue or enter the adapter twice
+ok 5 - reentrant delivery cannot queue or enter the adapter twice
+  ---
+  duration_ms: 4.443085
+  type: 'test'
+  ...
+# Subtest: throwing and asynchronous sinks retire only this optional local port
+ok 6 - throwing and asynchronous sinks retire only this optional local port
+  ---
+  duration_ms: 1.393425
+  type: 'test'
+  ...
+# Subtest: duplicate IDs, nonfinite points, foreign scope and read gaps fail closed
+ok 7 - duplicate IDs, nonfinite points, foreign scope and read gaps fail closed
+  ---
+  duration_ms: 1.340467
+  type: 'test'
+  ...
+# Subtest: receipt rollback and replaced pixel context cannot acquire a new local owner
+ok 8 - receipt rollback and replaced pixel context cannot acquire a new local owner
+  ---
+  duration_ms: 5.434317
+  type: 'test'
+  ...
+# Subtest: exact320 dynamic RGBA packet includes independent4096 header and prefix
+ok 9 - exact320 dynamic RGBA packet includes independent4096 header and prefix
+  ---
+  duration_ms: 6.941986
+  type: 'test'
+  ...
+# Subtest: foreign dimensions and formats cannot reuse this resolution authority
+ok 10 - foreign dimensions and formats cannot reuse this resolution authority
+  ---
+  duration_ms: 0.366311
+  type: 'test'
+  ...
+# Subtest: source joins preserve int64 text and frozen control changes only actual image source
+ok 11 - source joins preserve int64 text and frozen control changes only actual image source
+  ---
+  duration_ms: 5.169958
+  type: 'test'
+  ...
+# Subtest: foreign K, processing, source clock, pixels or receipt cannot enter current source
+ok 12 - foreign K, processing, source clock, pixels or receipt cannot enter current source
+  ---
+  duration_ms: 0.949071
+  type: 'test'
+  ...
+# Subtest: new port protocol is distinct and original Go dimension contract remains unchanged
+ok 13 - new port protocol is distinct and original Go dimension contract remains unchanged
+  ---
+  duration_ms: 0.942391
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 564.263082

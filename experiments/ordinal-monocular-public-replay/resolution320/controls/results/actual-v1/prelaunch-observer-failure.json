@@ -1,0 +1,15 @@
+{
+  "actual_outer_monotonic_s": null,
+  "actual_tool_chunk": "f6b635",
+  "actual_tool_exit": 1,
+  "child_or_caller_directory_created": false,
+  "classification": "outer observation program parse failure before any statement; frozen controls plan was not executed",
+  "corrected_controls_attempts": 1,
+  "error": "SyntaxError: expected 'else' after 'if' expression",
+  "failed_observer_source_reconstruction_scope": "exact Python body retained separately from the tool-call transcript after failure; no preexecution byte-seal claim",
+  "retained_observer_bytes": 2531,
+  "retained_observer_sha256": "e0a34878677d492df6bcb2a699105ddcc6a7eb2d7e0d20220190dcde9ca39eb0",
+  "schema": "ordinal-public320-prelaunch-observer-syntax-failure/v1",
+  "source_location": "final conditional spelled 'else1' rather than 'else 1'",
+  "tests_executed": 0
+}
