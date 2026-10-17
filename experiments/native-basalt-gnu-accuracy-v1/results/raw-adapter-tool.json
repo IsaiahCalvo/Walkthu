@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-actual-tool-observation/v1",
+  "exec_session_id": 44452,
+  "actual_exit_code": 0,
+  "initial_chunk_id": "1077f3",
+  "terminal_chunk_id": "2f5e09",
+  "unittest_summary": "Ran 76 tests in 0.959s; OK",
+  "reported_whole_python_elapsed_s": 1.0196851530054118,
+  "command_bound": "taskset -c 1 timeout --signal=TERM --kill-after=5 30 python -B -",
+  "entry": "Python inline unittest.TestSuite loadTestsFromName for test_normalized, test_numerical_port, test_raw_adapter",
+  "real_GT_or_pose_records_read": false,
+  "receipt_sha256": "dcf39ec98187b5c7a75be9c4aea8d431e29bab4c95faa453f7cac1acd21684bb"
+}

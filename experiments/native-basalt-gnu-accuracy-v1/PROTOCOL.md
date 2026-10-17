@@ -9,6 +9,12 @@ unknown initialization, scope/clock substitution, prefix equality and the
 unchanged numerical mechanics. Source pre/post identities held; no child,
 reference or real pose records were used. Receipt5f94162d is in `results/controls.json`.
 
+The frame/unit/gap amendment and complete RawAdapter mutation suite also passed:
+all76 authored controls (42 existing +34 raw adapter) in1.019685s, actual tool
+exit0/session44452, all source hashes held before/after, OOM counters unchanged.
+The Python process launched no children and opened no real GT or pose records.
+Receiptdcf39ec9 and exact tool observation are retained separately in results/.
+
 The numerical evaluator is a reversible port of the existing fixed-first-source
 SE3 scorer. Only its query cap, group name and error label change from201 to601;
 `numerical-port.json` binds both bodies. Quaternion, reference interpolation,
