@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-public-raw-restoration/v1",
+  "status": "completed",
+  "files": [
+    {
+      "source_logical_path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-nominal601/raw.jsonl",
+      "bytes": 55278553,
+      "sha256": "ea73a1e09d729cf9d5e4a738f5f47181db7e8efe86e16a790a55228d4205a6af",
+      "mode_and_mtime_preserved": true,
+      "restored_regular_file": true,
+      "redundant_copy_removed_after_verification": true
+    },
+    {
+      "source_logical_path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/raw.jsonl",
+      "bytes": 9022386,
+      "sha256": "ba0d8383cbbc46db6b11b13402a9461931092023ad4d18cc0b27ee4af2219253",
+      "mode_and_mtime_preserved": true,
+      "restored_regular_file": true,
+      "redundant_copy_removed_after_verification": true
+    }
+  ],
+  "before_free_bytes": {
+    "/tmp": 707149824,
+    "/workspace": 303865856
+  },
+  "after_free_bytes": {
+    "/tmp": 642846720,
+    "/workspace": 368173056
+  },
+  "elapsed_s": 1.8305859719985165,
+  "raw_published_to_git": false,
+  "source_plan_or_trace_contents_changed": false
+}
