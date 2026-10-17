@@ -5,7 +5,7 @@ import { createBinaryDescriptorExtractor } from '../visual-descriptor-recovery/e
 import { matchBinaryDescriptors } from '../visual-descriptor-recovery/matcher.mjs';
 
 export const RECOVERY_POLICY = freeze({ protocol: 'walkthu-owned-old-map-camera-recovery/v1',
-  maximumKeyframes: 2, maximumAssociations: 80, associationsPerKeyframe: 40,
+  maximumKeyframes: 2, maximumAssociations: 160, associationsPerKeyframe: 80,
   maximumCalls: 4096, maximumRecoveryPnPPerRead: 3,
   oldTrackerReopened: false, descriptorCandidateIsPhysicalFix: false });
 
