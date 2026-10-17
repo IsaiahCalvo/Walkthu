@@ -65,3 +65,9 @@ and the10 new consumer mount controls serially. The existing lazy-import asserti
 now follows entry→gauge wrapper→original native panel, retaining assertions that
 neither lazy entry nor wrapper directly initializes native camera/GL modules and
 that this path does not call recording, audio-pause or still-picture APIs.
+
+Current graph regression after normally merging root87bd5657 (tracker's optional
+recovery static import→real ORB vendor):77/77PASS, tool0/full Bash2.99s,
+supervisor2.913819819s, all86 source hashes held; combined sampled119,074,816B.
+The numerical controller/fixture inputs and test bodies are unchanged. This is a
+separate proof from the earlier77 result; neither implies native capture success.
