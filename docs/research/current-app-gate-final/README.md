@@ -19,9 +19,9 @@ It rejects dirty application source. `run-types.py` then runs:
    including newly embedded kernel/vendor code inspected by full web lint.
 
 The exact stage arguments are saved in the released plan and actual receipt.
-Each Node child has2048MiB heap; sampled ownership cap3GiB, other growth1GiB and
+Each Node child has2048MiB heap; sampled ownership cap3GiB, other growth2GiB (native build plus minor/source work) and
 separate reserve1GiB, strict15GiB conservative cgroup/OOM0/tmp512MiB/workspace128MiB
-floors. Execution300s, complete360s, with bounded cleanup and source postcheck.
+floors. CPU1,3,4 excludes the concurrent native CPU2 lease. Execution300s, complete360s, with bounded cleanup and source postcheck.
 Outputs are fresh external files. Existing dist/.next/tsbuildinfo and installed
 runtime packages are not intentionally written. No gate configuration changes,
 assertion removals, installs, dependency upgrades or reduced coverage are used.

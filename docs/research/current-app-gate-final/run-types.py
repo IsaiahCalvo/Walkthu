@@ -4,7 +4,7 @@ START=time.monotonic()
 import argparse,ctypes,hashlib,json,os,signal,subprocess
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--sha256',required=True);a=p.parse_args();raw=a.plan.read_bytes();assert hashlib.sha256(raw).hexdigest()==a.sha256;plan=json.loads(raw);assert plan['schema']=='walkthu-current-types-lint/v1'and plan['release'];root=Path(plan['root']);out=Path(plan['output']);assert not out.exists();out.mkdir(mode=0o700)
-os.sched_setaffinity(0,{1,2,3,4});assert ctypes.CDLL(None).prctl(36,1,0,0,0)==0
+os.sched_setaffinity(0,{1,3,4});assert ctypes.CDLL(None).prctl(36,1,0,0,0)==0
 M=1024**2;known={};samples=[];stages=[];child=None;failure=None;pre=False;post=False
 
 def digest(path):
