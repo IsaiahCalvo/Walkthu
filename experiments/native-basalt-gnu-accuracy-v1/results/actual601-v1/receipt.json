@@ -1,0 +1,92 @@
+{
+  "GT_input_to_estimator": false,
+  "after": {
+    "conservative": 11184078848,
+    "free": {
+      "/tmp": 546021376,
+      "/workspace": 1179754496
+    },
+    "oom": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "aggregate": {
+    "bytes": 106477,
+    "path": "/workspace/scratch/native-basalt-gnu-accuracy-external/actual-fa0896038bb8478b95734049043e48e3/aggregate.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-accuracy-external/actual-fa0896038bb8478b95734049043e48e3/aggregate.json",
+    "sha256": "d1e1fb28b14a91aa8a4f659a9e806748a4475808a53c25c175b93504b7474c54"
+  },
+  "app_gate_changed": false,
+  "before": {
+    "conservative": 11170525184,
+    "free": {
+      "/tmp": 546021376,
+      "/workspace": 1180336128
+    },
+    "oom": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "child_processes_launched": 0,
+  "elapsed_s": 8.721068626007764,
+  "physical_accuracy_qualified": false,
+  "plan_sha256": "8b2fbf24f6316e29ec08bb0d91da1d2c818d72b996132007f7ed9e3dfe34d5bb",
+  "prefix_count": 5,
+  "prefix_queries": 469,
+  "private_trace": {
+    "bytes": 361086,
+    "path": "/workspace/scratch/native-basalt-gnu-accuracy-external/actual-fa0896038bb8478b95734049043e48e3/private-error-trace.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-accuracy-external/actual-fa0896038bb8478b95734049043e48e3/private-error-trace.json",
+    "sha256": "5f85196d94dd76de6bd2bc579ca57c773fe6fcc714d7071bea63b77b49070497"
+  },
+  "proof": {
+    "AndroidExecuted": false,
+    "GTRead": false,
+    "all601InputBindingVerified": true,
+    "configuredMaximumIndex": 15,
+    "estimatorExecution": false,
+    "hashes": {
+      "analysis_execution_plan": "5743dcdb346b07c842ff76119137c453add36780b6d3cdc7824fdf78efedefff",
+      "analysis_outer": "3af9f273781949efce1e816c7437117e54f203d872733434f4f8219108787da3",
+      "analysis_plan": "c51e356bcd546fbd5c5283166cb2029df77ef3ceb95398642ba5c4aad03e4e08",
+      "analysis_tool": "e7b1957f214519f44eb43ff202e0592fa7724a57774eaaf9d6f1124408277c78",
+      "analysis_worker": "0eb25bbbe2b23ec116ed50fb740a8eea7d06ac276a6c5991c6244de6d2754db8",
+      "calibration": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59",
+      "completion_seal": "37d1525f3b141e65c8d05e83228fad2a3b1b62bbba2da69333dc344c05806ad5",
+      "config": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "decisions": "50e80c8c538d3862c6a7a4d93a9aaf40f583915bf4735529a0e435014814429c",
+      "declaration": "8ce6dd6348ac9e3e330327cbb196263762126e0fca1c569694911936559903c9",
+      "raw_verified": "fb7a6400d35a85789949d365ed57454412715bd8c08525da25c558aa894243c8",
+      "summary": "1e99e6d0449439d22d1b5b29831a5d86e8273464422c50b6383467817f4832fe"
+    },
+    "newCandidateAuthority": false,
+    "physicalAccuracy": null,
+    "rows": 601,
+    "runtimeCaseSha256": "a653a7ecf00fc10411ae3a254d25dbcb4793b9bab9cc48980b5811c974920736",
+    "runtimeELFSha256": "9b0f02053494a56ed4d7e2b36854deaa76a2e3a37e21b58e954d3e6e5ceb6a01",
+    "runtimeProtocolSha256": "9c767196b594b0f854feac00e4f709ed9fce9140cb8ed7afa4f7a412a4d8e5d5",
+    "schema": "walkthu-GNU-v2-accuracy-input-proof/v1"
+  },
+  "queries": 601,
+  "raw_proof_prepared": true,
+  "reference_read": true,
+  "requires_actual_tool_exit0": true,
+  "requires_actual_tool_wall_less_than60s": true,
+  "schema": "walkthu-GNU-v2-post-metrics-receipt/v1",
+  "scope": {
+    "artifact_sha256": "9b0f02053494a56ed4d7e2b36854deaa76a2e3a37e21b58e954d3e6e5ceb6a01",
+    "calibration_sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59",
+    "clock_epoch": "room1-author-export-1",
+    "config_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+    "frame_epoch": "gnu-public-room1-prefix601-v1",
+    "processing_sha256": "3bc45421077a5d0f63b0092ac218ab9ab939a24368c1f01bcb36653aa53b9071",
+    "source_clock": "TUMVI-author-common-nanoseconds"
+  },
+  "source_pre_post_held": true,
+  "status": "passed",
+  "walking_heading": null
+}

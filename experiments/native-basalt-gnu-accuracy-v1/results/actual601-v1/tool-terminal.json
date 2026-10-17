@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-GNU601-metric-actual-tool/v1",
+  "actual_session_id": 94775,
+  "actual_tool_exit": 0,
+  "initial_chunk_id": "ca60f7",
+  "terminal_chunk_id": "2769ee",
+  "actual_bash_whole_s": 9.05,
+  "actual_reported_poststdout_wall_s": 8.740015951014357,
+  "receipt_sha256": "c8b017c6d3b9997e751b1938b2f423359fc2bed0d35da63706144be4d84d7105",
+  "plan_sha256": "8b2fbf24f6316e29ec08bb0d91da1d2c818d72b996132007f7ed9e3dfe34d5bb",
+  "source_binding_freeze": {
+    "actual_exit": 0,
+    "chunk_id": "b5169d",
+    "actual_bash_whole_s": 0.22,
+    "elapsed_python_s": 0.034765784977935255,
+    "raw_or_reference_rows_read": false
+  },
+  "actual_command": "time -p taskset -c 1 timeout --signal=TERM --kill-after=5 60 python -B experiments/native-basalt-gnu-accuracy-v1/post_metrics.py --plan /workspace/scratch/native-basalt-gnu-accuracy-external/plans/actual601-v1.json --sha256 8b2fbf24f6316e29ec08bb0d91da1d2c818d72b996132007f7ed9e3dfe34d5bb",
+  "raw_coordinates_published": false,
+  "child_processes_launched": 0
+}
