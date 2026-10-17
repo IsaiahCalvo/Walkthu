@@ -1,0 +1,25 @@
+{
+  "schema": "owned-worker-matched-input-proof-publication/v1",
+  "files": {
+    "input-seal.json": {
+      "bytes": 4744,
+      "sha256": "c7ce3794526c6c09427d35a8f3267eecacb77b8c372ecc56de4e4444458aa9b7"
+    },
+    "runtime-pointer.json": {
+      "bytes": 1029,
+      "sha256": "5e1104a9782fd0beb7ad519829e74d300d7a33e5eb095c48c7b81447f7e8d044"
+    },
+    "journal-join.json": {
+      "bytes": 3940,
+      "sha256": "94330e268bee0007046eb9da6388723798f2d22316938b6830a2570edbe4d512"
+    },
+    "actual.json": {
+      "bytes": 2456,
+      "sha256": "b02c7ebc591ba1d8bfd60707dccc4126f520267df44cdf3ccc4d5dd860014f6f"
+    },
+    "runtime-plan.json": {
+      "bytes": 366916,
+      "sha256": "bf37af6ebb5a8ebd94a9f32cfde496f5644fc2e60701005030c198932a42ac00"
+    }
+  }
+}

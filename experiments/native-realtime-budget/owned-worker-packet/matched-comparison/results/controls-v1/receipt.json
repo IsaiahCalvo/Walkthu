@@ -1,0 +1,50 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/controls.py",
+    "--node",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 1133015040,
+  "pid": 441204,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 2.59384227800183,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10890842112,
+    "peak_memory_current_bytes": 13632221184,
+    "minimum_disk_free_bytes": 558505984,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 51781632,
+      "shmem": 8907620352,
+      "kernel": 1931440128,
+      "memory_current": 13632221184,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 558505984,
+      "conservative_bytes": 10890842112,
+      "stage": "running",
+      "monotonic_s": 183813.450758309,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

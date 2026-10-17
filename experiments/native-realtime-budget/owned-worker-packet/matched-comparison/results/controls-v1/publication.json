@@ -1,0 +1,25 @@
+{
+  "schema": "owned-worker-matched-controls-publication/v1",
+  "files": {
+    "resource-samples.jsonl": {
+      "bytes": 752,
+      "sha256": "b7040e0178bfe870f7f6d060e9378d043a4dc78391f8d998e19d00f93850a292"
+    },
+    "plan.json": {
+      "bytes": 11166,
+      "sha256": "c120592657d67cdb8630509ab93fdf173b89fdcc8f4c92525f89ca55999d0b08"
+    },
+    "receipt.json": {
+      "bytes": 1479,
+      "sha256": "fc9e69885b46797c60559013134111d5fdd7be94453a3564d709f539ab6bace0"
+    },
+    "tool-terminal.json": {
+      "bytes": 906,
+      "sha256": "8d3c7fc52b0d8979194b1172bffebe4c2d6cc481978c9c5f056c5a464d586cf4"
+    },
+    "stdout.log": {
+      "bytes": 4182,
+      "sha256": "a6963ea67796cc6141536bba970e8ebacc04d029ac54abbf27e178ca227908bb"
+    }
+  }
+}

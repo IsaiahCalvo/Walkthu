@@ -1,0 +1,30 @@
+{
+  "schema": "owned-worker-matched-controls-actual/v1",
+  "status": "passed",
+  "toolSession": 31219,
+  "actualToolExitCode": 0,
+  "expectedNodeControls": 15,
+  "actualNodePassed": 15,
+  "expectedPythonControls": 5,
+  "actualPythonPassed": 5,
+  "sourcePinCount": 39,
+  "elapsedSupervisorS": 2.59384227800183,
+  "ownAndMinorReservationMiB": 3072,
+  "requestedOuterAffinity": [
+    1
+  ],
+  "historicalInnerDeclaredAffinity": [
+    3
+  ],
+  "schedulingOverride": "root latest explicit CPU1 grant, exact inner plan retained; supervisor does not enforce declaredAffinity",
+  "liveChildAffinityObserved": false,
+  "childPid": 441204,
+  "childPidAndProcessGroupAbsentAtObservation": true,
+  "observedAtUtc": "2026-10-17T05:02:48.414344+00:00",
+  "sourceBeforeAndAfterHeld": true,
+  "oomDelta": 0,
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "browserOrKernelExecuted": false,
+  "performanceClaim": null
+}

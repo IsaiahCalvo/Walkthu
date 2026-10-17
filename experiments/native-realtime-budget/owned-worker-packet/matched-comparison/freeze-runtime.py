@@ -18,6 +18,8 @@ def load(path,cap=2*1024**2):
 def main(a):
  root=Path(a.source_root).resolve();new_assets=Path(a.new_assets).resolve();seal_path=Path(a.seal).resolve()
  assert sha(seal_path)==a.seal_sha256;seal=load(seal_path);assert seal['status']=='sealed-original-authored-inputs'and seal['packetCount']==4 and seal['profileCount']==3 and seal['packetsReconstructed']is False
+ journal_path=seal_path.parent/'journal-join.json';journal=load(journal_path)
+ assert journal['status']=='passed'and journal['packetsJoined']==4 and journal['casesJoined']==3 and journal['sealSha256']==a.seal_sha256
  prior=BASE/'retained-imu32-realtime-plan-cd306d65-594f-4a1f-96db-c23295329034.json';assert sha(prior)=='a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8';old=load(prior)
  materialize_plan=Path(a.new_materialize_plan).resolve();materialize=load(materialize_plan)
  receipt_path=Path(a.new_materialize_receipt).resolve();receipt=load(receipt_path)
@@ -77,11 +79,11 @@ def main(a):
   raw=Path(case['sourceRaw']);assert raw.stat().st_size==case['sourceRawBytes']and sha(raw)==case['sourceRawSha256'];inputs[str(raw)]=pin(raw)
  for name in ['originalReceipt','originalResult']:
   row=seal[name];assert sha(row['path'])==row['sha256'];inputs[str(Path(row['path']).resolve())]=pin(row['path'])
- for path in [prior,materialize_plan,receipt_path,helper_path,seal_path,processing]+list(HERE.glob('*')):
+ for path in [prior,materialize_plan,receipt_path,helper_path,seal_path,journal_path,processing]+list(HERE.glob('*')):
   if path.is_file():inputs[str(path.resolve())]=pin(path)
  node=Path('/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node');assert sha(node)=='fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48';inputs[str(node)]=pin(node)
  ident=str(uuid.uuid4());output=BASE/('owned-worker-matched-'+ident);file=BASE/('owned-worker-matched-plan-'+ident+'.json')
- plan={**old,'schema':'owned-worker-exact-matched-authored-plan/v1','status':'prepared-unexecuted-await-root-lease','sourceRoot':str(root),'cwd':str(root),'order':['oldcopy','receiveowned','receiveowned','oldcopy'],'packages':packages,'seal':pin(seal_path),'processingSha256':NEW,'command':[str(node),'--max-old-space-size=512',str(HERE/'run.cjs'),str(file),str(output/'actual')],'inputs':sorted(inputs.values(),key=lambda r:r['path']),'whole_s':180,'execution_s':170,'additional_reservation_bytes':275*1024**3//100,'minor_reservation_bytes':512*1024**2,'output_cap_bytes':64*1024**2,'file_cap_bytes':16*1024**2,'maxRpcMs':900,'maxInitMs':5000,'scheduledContexts':12,'scheduledProcessCalls':16,'comparisonScope':'Offline retained authored full Worker pipeline, fresh owners only; no sustained/phone/public/native claim','liveProducer':False}
+ plan={**old,'schema':'owned-worker-exact-matched-authored-plan/v1','status':'prepared-unexecuted-await-root-lease','sourceRoot':str(root),'cwd':str(root),'order':['oldcopy','receiveowned','receiveowned','oldcopy'],'packages':packages,'seal':pin(seal_path),'journalJoin':pin(journal_path),'processingSha256':NEW,'command':[str(node),'--max-old-space-size=512',str(HERE/'run.cjs'),str(file),str(output/'actual')],'inputs':sorted(inputs.values(),key=lambda r:r['path']),'whole_s':180,'execution_s':170,'additional_reservation_bytes':275*1024**3//100,'minor_reservation_bytes':512*1024**2,'output_cap_bytes':64*1024**2,'file_cap_bytes':16*1024**2,'maxRpcMs':900,'maxInitMs':5000,'scheduledContexts':12,'scheduledProcessCalls':16,'comparisonScope':'Offline retained authored full Worker pipeline, fresh owners only; no sustained/phone/public/native claim','liveProducer':False}
  assert plan['declared_affinity']==[3,4]and plan['allowed_task_affinity']==[0,1,2,3,4]
  file.write_text(json.dumps(plan,indent=2)+'\n');supervisor=root/'experiments/native-realtime-budget/endpoint-observer/supervise.py';python='/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python'
  pointer={'plan':str(file),'sha256':sha(file),'output':str(output),'status':plan['status'],'command':['timeout','--kill-after=5s','185s','taskset','-c','3,4',python,'-B',str(supervisor),'--plan',str(file),'--sha256',sha(file),'--output',str(output)]}

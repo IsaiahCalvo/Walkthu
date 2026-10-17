@@ -1,0 +1,90 @@
+{
+  "schema": "sealed-authored-worker-precall-inputs/v1",
+  "status": "sealed-original-authored-inputs",
+  "sourceKind": "retained-authored-packets-not-Android-acquisition",
+  "originalAttemptStatus": "failed",
+  "originalAttemptPlanSha256": "a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8",
+  "originalReceipt": {
+    "path": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/receipt.json",
+    "sha256": "4358fb9fb5cf302730cff6bc6dab719b1fd3ae2881fbfbaad514837b18d4eac6"
+  },
+  "originalResult": {
+    "path": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/result.json",
+    "sha256": "372bc193a875706e821828e55c590b43343f8db28398487ec361ef42441c1054"
+  },
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "sourceRaw": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/diagnostic160-wall-authored-raw.jsonl",
+      "sourceRawBytes": 1288292,
+      "sourceRawSha256": "7a42b05679f23f3088794570c4aa5ce0a3245bbd30bcdf3667f71df0e67b9c60",
+      "profile": {
+        "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/diagnostic160-wall-profile.json",
+        "bytes": 21450,
+        "sha256": "79058c106a8ee0f59156a6954d593ac78405aa3761a797fc0d0bf7804f4f1c3d"
+      },
+      "packets": [
+        {
+          "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/diagnostic160-wall-packet-0.json",
+          "bytes": 91736,
+          "sha256": "f7f1b479ddbe34d14b9434f1909ca330523095e35ce5e53efe3477728011f612",
+          "sourceLine": 761,
+          "sourceLineSha256": "703d3a5057bbef01d9956b458551b1c1940f50234aea1ae747ed9a57f227c7d6"
+        },
+        {
+          "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/diagnostic160-wall-packet-1.json",
+          "bytes": 119624,
+          "sha256": "9225a84907e0b1f39b3ba8154e9fdec1dcda4f4caf1caa900728580634c6480b",
+          "sourceLine": 907,
+          "sourceLineSha256": "efaa648dd5334b52fd3e478156cc214ebca295c86f4b42c74d9d9d8fa0ac0029"
+        }
+      ]
+    },
+    {
+      "id": "tracking240-wall",
+      "sourceRaw": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/tracking240-wall-authored-raw.jsonl",
+      "sourceRawBytes": 1528380,
+      "sourceRawSha256": "ad22f90603288c0619163a5e2491df0093ab76d9e3e500383baf17c96b437d1c",
+      "profile": {
+        "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/tracking240-wall-profile.json",
+        "bytes": 21443,
+        "sha256": "3027fa7e3c39209011a2cb085d76812683d2ca030f80bb0b22af6bace58c8958"
+      },
+      "packets": [
+        {
+          "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/tracking240-wall-packet-0.json",
+          "bytes": 135889,
+          "sha256": "1c8e4b8b3f109e2fad228415296a68bbc3fdf1ae277e571148853fcbdae02b20",
+          "sourceLine": 549,
+          "sourceLineSha256": "201c50f4e66f7b279f2b380840a401ffac867ebfd14048a8fea72dbacf1e27d6"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic160-held450",
+      "sourceRaw": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-realtime-cd306d65-594f-4a1f-96db-c23295329034/actual/diagnostic160-held450-authored-raw.jsonl",
+      "sourceRawBytes": 884837,
+      "sourceRawSha256": "225909aa279ec4b41ff7c0c565f799a839a45b9fbd0c12e73cf7fda9a2477817",
+      "profile": {
+        "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/diagnostic160-held450-profile.json",
+        "bytes": 21459,
+        "sha256": "dd71a3ad6ccf3911440b48239debb79de3cfbf159531cb5d2b020f4da429ea4e"
+      },
+      "packets": [
+        {
+          "path": "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-input-seal-07613380-73fd-4da0-8db2-f0c91901d5f4/diagnostic160-held450-packet-0.json",
+          "bytes": 85453,
+          "sha256": "b71584f55b6630b28749c6281ab58e23acd4ee6809c2904d844f2fad47192589",
+          "sourceLine": 543,
+          "sourceLineSha256": "2f98768650b1cf4bc0c5f6420f53acb6260ec5fed62e9596e2b99f62bfc98b3b"
+        }
+      ]
+    }
+  ],
+  "packetCount": 4,
+  "profileCount": 3,
+  "packetsReconstructed": false,
+  "originalRawSourceOrPixelValuesRewritten": false,
+  "nativeQualified": false,
+  "physicalAccuracy": null
+}

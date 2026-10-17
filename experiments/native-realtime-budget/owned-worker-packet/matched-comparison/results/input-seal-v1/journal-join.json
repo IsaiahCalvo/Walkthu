@@ -1,0 +1,67 @@
+{
+  "schema": "sealed-authored-packet-journal-join/v1",
+  "status": "passed",
+  "packetsJoined": 4,
+  "casesJoined": 3,
+  "originalFailedAttemptPreserved": true,
+  "joins": [
+    {
+      "case": "diagnostic160-wall",
+      "sequence": 0,
+      "packetSha256": "f7f1b479ddbe34d14b9434f1909ca330523095e35ce5e53efe3477728011f612",
+      "actualCreateRecordSha256": "3873b321597a15136574ece609013bf3816450f7c3e304aa83cb07004828de91",
+      "independentOwnedRecordSha256": "90cba8846d2defcf8e765137e934cca19ea44e6d9605de8fbf0fc9eb10d04c01",
+      "selectedProcessingRecordSha256": "c141b5ce60f795cdce82c18461a86d80955052a8ecc51fee6e0da453a1f23c5d",
+      "precallRecordSha256": "703d3a5057bbef01d9956b458551b1c1940f50234aea1ae747ed9a57f227c7d6",
+      "completionRecordSha256": "aa0b49c5d693668fc42589241c7a641dfd2a16cf4779d2326af3d68ac0cabf10",
+      "ownershipCallbackLoggedBeforePrecall": true,
+      "sameSelectedSourceClockFrameTokenAndPixels": true,
+      "sameOriginalCreateOwnerAndCompletionOwner": true
+    },
+    {
+      "case": "diagnostic160-wall",
+      "sequence": 1,
+      "packetSha256": "9225a84907e0b1f39b3ba8154e9fdec1dcda4f4caf1caa900728580634c6480b",
+      "actualCreateRecordSha256": "3873b321597a15136574ece609013bf3816450f7c3e304aa83cb07004828de91",
+      "independentOwnedRecordSha256": "6614c4dee82a17ce9d5bf7658e39b0fe59897440f25f00efd014da4795162f1b",
+      "selectedProcessingRecordSha256": "a8322501a5fb784f17d89cbf9c3d902134d20e694faff52200455b51b58a707f",
+      "precallRecordSha256": "efaa648dd5334b52fd3e478156cc214ebca295c86f4b42c74d9d9d8fa0ac0029",
+      "completionRecordSha256": "58f65c5072be06d2e160194699ca352493b525a001a82c632b629b740724767e",
+      "ownershipCallbackLoggedBeforePrecall": true,
+      "sameSelectedSourceClockFrameTokenAndPixels": true,
+      "sameOriginalCreateOwnerAndCompletionOwner": true
+    },
+    {
+      "case": "tracking240-wall",
+      "sequence": 0,
+      "packetSha256": "1c8e4b8b3f109e2fad228415296a68bbc3fdf1ae277e571148853fcbdae02b20",
+      "actualCreateRecordSha256": "98bdd153e03ce3ac08e121d252ea60a0dd3fea02136e8f93c7b3ab054e3da0fe",
+      "independentOwnedRecordSha256": "72b667f80343a467bd00969bbbdb77feb21b4760d9058c68f8de5e879caa79e6",
+      "selectedProcessingRecordSha256": "eed61a7f51e4fe1e26845bbe341762491186e327452d8f963d90de25cc38fc1b",
+      "precallRecordSha256": "201c50f4e66f7b279f2b380840a401ffac867ebfd14048a8fea72dbacf1e27d6",
+      "completionRecordSha256": "863602553a989502366e01b1d231df6fe1b249bcc3af311a24ac7f8980ab6e96",
+      "ownershipCallbackLoggedBeforePrecall": true,
+      "sameSelectedSourceClockFrameTokenAndPixels": true,
+      "sameOriginalCreateOwnerAndCompletionOwner": true
+    },
+    {
+      "case": "diagnostic160-held450",
+      "sequence": 0,
+      "packetSha256": "b71584f55b6630b28749c6281ab58e23acd4ee6809c2904d844f2fad47192589",
+      "actualCreateRecordSha256": "61cc2b2aef7b053060b6c763939489b49812132532fac76bd7cefb9ca4d1942b",
+      "independentOwnedRecordSha256": "7f74fd15ff781947ff11974a778528334b892cf61004d6ebcd943c3deb04115a",
+      "selectedProcessingRecordSha256": "a879ac15c7f2d7bb99764d533d5bb0335fecd66df444b0f905eefcf8c2f96037",
+      "precallRecordSha256": "2f98768650b1cf4bc0c5f6420f53acb6260ec5fed62e9596e2b99f62bfc98b3b",
+      "completionRecordSha256": "0dac088f09298a4943460415e4dffd4e93c0a90906261bd7dc98fd363a4723f4",
+      "ownershipCallbackLoggedBeforePrecall": true,
+      "sameSelectedSourceClockFrameTokenAndPixels": true,
+      "sameOriginalCreateOwnerAndCompletionOwner": true
+    }
+  ],
+  "orderingLimit": "ownership callback logging can follow immediate selected processing; actual independent copy boundary is source-reviewed, not inferred from log line order",
+  "sourceKind": "authored-software-journal-only",
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "kernelOrBrowserExecuted": false,
+  "sealSha256": "c7ce3794526c6c09427d35a8f3267eecacb77b8c372ecc56de4e4444458aa9b7"
+}
