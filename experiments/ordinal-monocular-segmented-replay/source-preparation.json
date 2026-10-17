@@ -1,0 +1,1 @@
+{"schema":"walkthu-segmented-source-preparation/v1","failed_derivation_v1":{"source":"derive-public-source-failed-v1.py","error":"KeyError: pins; historical runtime plan uses inputs","module_geometry_image_frontend_execution":false},"correction":"Read original runtime inputs, preserve copied bodies byte-exact; no numerical or source admission changes."}

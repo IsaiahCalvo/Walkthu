@@ -1,0 +1,8 @@
+{
+ "schema":"walkthu-segmented-controls-tool-receipt/v1",
+ "source_commit":"58cc0b1c",
+ "failed_outer_launch":{"tool_exit":127,"reason":"/usr/bin/time is absent; timeout failed before supervisor or tests started"},
+ "actual":{"session_id":92345,"completion_chunk":"b5ba19","tool_exit":0,"full_bash_seconds":5.538,"tests_passed":7,"tests_failed":0},
+ "outer_bash_identity":"unknown-not-recorded",
+ "global_goal":"ACTIVE-UNFINISHED"
+}
