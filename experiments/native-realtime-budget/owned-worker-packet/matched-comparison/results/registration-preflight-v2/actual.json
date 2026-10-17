@@ -1,0 +1,28 @@
+{
+  "schema": "owned-worker-three-current-registration-preflight-actual/v1",
+  "status": "passed-prospective-source-pin-rebind-runtime-unexecuted",
+  "actualToolSession": 49294,
+  "actualToolExitCode": 0,
+  "actualElapsedS": 2.976535394001985,
+  "deadlineS": 30,
+  "childFree": true,
+  "addressSpaceCapBytes": 268435456,
+  "streamChunkBytes": 1048576,
+  "physicalPeakObserved": false,
+  "originalInputsChecked": 1506,
+  "originalInputsUnchanged": 1503,
+  "authorizedMetadataRowsChanged": 3,
+  "validatedCurrentRootCommits": [
+    "2d066aee",
+    "b1cc7dbf"
+  ],
+  "sourceConsumption": "Three rows are unconsumed inherited broad mobile registration guards; updated and retained. Actual run/bridge/Worker packages do not import them.",
+  "actualReplaySourceOrNumericalArtifactsChanged": false,
+  "newRuntimePlanSha256": "ddcafeac3ea8747da6006715f6199f9ec79c9b139d9aa62c6999cd98bb10c9d6",
+  "newRuntimePins": 1517,
+  "sourceReportSha256": "a8b9bb56be7d2875df012ccd21aa257855db0261e87aad6a5e8f7ba43ff751f1",
+  "originalZeroCallActualStillFailed": true,
+  "oneRowPreflightStillFailed": true,
+  "browserOrKernelExecuted": false,
+  "performanceClaim": null
+}

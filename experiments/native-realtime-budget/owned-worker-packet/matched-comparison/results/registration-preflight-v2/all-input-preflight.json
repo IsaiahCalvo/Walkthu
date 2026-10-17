@@ -1,0 +1,104 @@
+{
+  "schema": "owned-worker-three-approved-registration-preflight/v1",
+  "status": "passed-all1506-with-three-authorized-registration-updates",
+  "checkedInputCount": 1506,
+  "originalMapInputCount": 1506,
+  "mismatches": [
+    {
+      "expected": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+        "bytes": 3691,
+        "sha256": "91c2383951a27bde31adc21b0a84de1a0531d4e44e7100cb9e18e39fa832ac38"
+      },
+      "actual": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+        "bytes": 3691,
+        "sha256": "7379602dfce1cfe3428ffb1b2d43f9f91960a3729453c25673d839f5fb8b3a04"
+      }
+    },
+    {
+      "expected": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "bytes": 12768,
+        "sha256": "c846e94741e59dfd8d3e4fdc0b62582bea7fedd36b1f13789f0313c1e7abeac9"
+      },
+      "actual": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "bytes": 15762,
+        "sha256": "98e605b497dff6f5032ec874adec0f62a0d969a5d825a6b547569de1f79dd823"
+      }
+    },
+    {
+      "expected": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "bytes": 5020,
+        "sha256": "e6dcbbfdafbce261533b47abd845948cb2c65616620aaf07d688ac7c8e279d9c"
+      },
+      "actual": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "bytes": 5913,
+        "sha256": "38fcadfb3367f2ad0c927bf0966083534788749830ae6e145309f161ce5af3c8"
+      }
+    }
+  ],
+  "targetStarted": false,
+  "kernelOrBrowserExecuted": false,
+  "addressSpaceCapBytes": 268435456,
+  "streamChunkBytes": 1048576,
+  "unchangedOriginalInputs": 1503,
+  "approvedCurrentRootProvenance": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+      "historicalRootCommit": "2257f75b",
+      "validatedCurrentRootCommit": "2d066aee",
+      "before": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+        "bytes": 3691,
+        "sha256": "91c2383951a27bde31adc21b0a84de1a0531d4e44e7100cb9e18e39fa832ac38"
+      },
+      "after": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+        "bytes": 3691,
+        "sha256": "7379602dfce1cfe3428ffb1b2d43f9f91960a3729453c25673d839f5fb8b3a04"
+      }
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+      "historicalRootCommit": "ff232f81",
+      "validatedCurrentRootCommit": "b1cc7dbf",
+      "before": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "bytes": 5020,
+        "sha256": "e6dcbbfdafbce261533b47abd845948cb2c65616620aaf07d688ac7c8e279d9c"
+      },
+      "after": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+        "bytes": 5913,
+        "sha256": "38fcadfb3367f2ad0c927bf0966083534788749830ae6e145309f161ce5af3c8"
+      }
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+      "historicalRootCommit": "ff232f81",
+      "validatedCurrentRootCommit": "b1cc7dbf",
+      "before": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "bytes": 12768,
+        "sha256": "c846e94741e59dfd8d3e4fdc0b62582bea7fedd36b1f13789f0313c1e7abeac9"
+      },
+      "after": {
+        "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+        "bytes": 15762,
+        "sha256": "98e605b497dff6f5032ec874adec0f62a0d969a5d825a6b547569de1f79dd823"
+      }
+    }
+  ],
+  "allOtherOriginalRowsRetained": true,
+  "rootProductionWritten": false,
+  "checkedActualMapSha256": "1a963c1b42a46e748d35ed775dc2d786756184903ae29d08a801c3b800a8a142",
+  "registrationConsumption": "Gradle and NativeTrackingProvider TSX/test are not imported by matched run.cjs, actual RN bridge bundle or immutable actual packaged URLWorker; inherited broad prior150 mobile registration guards are retained and refreshed, not removed.",
+  "separateSourceReviewBasis": "Parent approved root2d066 +rootb1cc7; Physical ACK0a999d9b/root468e1136 and51controls/dualtypes apply to separate V2 app route, not claimed as ABBA qualification.",
+  "originalZeroCallAttemptStillFailed": true,
+  "originalOneRowPreflightStillFailed": true,
+  "elapsedS": 2.924977843009401
+}

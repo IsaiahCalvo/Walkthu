@@ -1,0 +1,21 @@
+{
+  "schema": "owned-worker-current-three-registration-publication/v1",
+  "files": {
+    "all-input-preflight.json": {
+      "bytes": 4874,
+      "sha256": "a8b9bb56be7d2875df012ccd21aa257855db0261e87aad6a5e8f7ba43ff751f1"
+    },
+    "runtime-pointer.json": {
+      "bytes": 1151,
+      "sha256": "6a340fd45a7594b1f410f99d46df1cef6c7ba57245f8d87f5a9626fc03f93113"
+    },
+    "actual.json": {
+      "bytes": 1152,
+      "sha256": "2cb040c8fb2b69f2ae8dd109e476f2b8ae1fcdb3ef2d7f1478405e452a6511bd"
+    },
+    "runtime-plan.json": {
+      "bytes": 376224,
+      "sha256": "ddcafeac3ea8747da6006715f6199f9ec79c9b139d9aa62c6999cd98bb10c9d6"
+    }
+  }
+}
