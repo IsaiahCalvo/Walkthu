@@ -1,0 +1,14 @@
+{
+  "provenance": "Serialized actual tool session19364 stdout/exit, not byte-exact stream",
+  "actual_tool_exit_code": 1,
+  "actual_terminal": {
+    "status": "failed",
+    "receipt_sha256": "b1214a730741d770fec57b3b2877dd31463286c7ddc84f8af8107ccdb349d2e9",
+    "post_publication_s_lower_bound": 13.389035134983715,
+    "actual_exit_required": true
+  },
+  "time_p_real_s": 13.58,
+  "time_p_user_s": 9.76,
+  "time_p_sys_s": 2.59,
+  "conservative_charge_s": 13.59
+}

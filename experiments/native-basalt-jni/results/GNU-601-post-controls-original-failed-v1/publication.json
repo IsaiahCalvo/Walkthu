@@ -1,0 +1,13 @@
+{
+  "self_excluded": true,
+  "leaves": {
+    "summary.json": {
+      "bytes": 1846,
+      "sha256": "f67ae7c4f6e78325cf1bbca7992dee7186690f4e6601214667183f488229757b"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 465,
+      "sha256": "8ea4a4c7569a056c7714800c8334d82c302e444b003194462b905eeef86aa206"
+    }
+  }
+}

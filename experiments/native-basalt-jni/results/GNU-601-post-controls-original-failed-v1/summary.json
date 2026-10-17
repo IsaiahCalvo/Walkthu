@@ -1,0 +1,65 @@
+{
+  "schema": "walkthu-GNU601-post-controls-failure/v1",
+  "status": "failed-types-only-after24-control-pass",
+  "plan_sha256": "8487674a3136b8fa13d3488994cfe18ab596c2571830bb333ad4ef1a5ce51def",
+  "external_receipt_sha256": "b1214a730741d770fec57b3b2877dd31463286c7ddc84f8af8107ccdb349d2e9",
+  "actual_tool_exit_code": 1,
+  "authored_counts": {
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "skipped": 0
+  },
+  "phases": [
+    {
+      "name": "bundle-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 0.5095094089920167,
+      "log_sha256": "788badee7d0270decb10305faa7df90a43c83688eda9352b249d9bb8f6f591e2"
+    },
+    {
+      "name": "authored-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 1.0130219330021646,
+      "log_sha256": "4497e9d86d66e03733620f24e8c99264dbdf9832a0afc8e06e782e5a4d44669c"
+    },
+    {
+      "name": "post-source-types",
+      "status": "launch-attempted",
+      "exit_code": 2,
+      "wall_s": 9.61812348201056,
+      "log_sha256": "6dd19f741dd66e83414741692b90310337b1b54bb902befb7b588036138ca3b2"
+    }
+  ],
+  "error_code": "TypeScript TS7023 test-mutation-arrow inferred return",
+  "conservative_charge_s": 13.59,
+  "whole_cap_s": 120,
+  "source_pre_guard": true,
+  "source_post_guard": "unreached-after-command-failure",
+  "groups": [
+    {
+      "pgid": 417177,
+      "absent": true
+    },
+    {
+      "pgid": 417207,
+      "absent": true
+    },
+    {
+      "pgid": 417220,
+      "absent": true
+    }
+  ],
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "sealed_rows_read": false,
+  "estimator_execution": false,
+  "OOM_or_OOMkill_increase": false,
+  "native_qualified": false
+}
