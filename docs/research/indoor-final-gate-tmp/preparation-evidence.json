@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-isolated-full-gate-preparation/v1",
+  "full_gate_status": "UNRUN",
+  "source_commit": "243d71048b5bf2793d8d3eb8f74968565b3d2beb",
+  "app_base": "925a146ba066188fd36c0774db77d75f67ca7be1",
+  "copy": {
+    "status": "passed",
+    "regular_files": 64826,
+    "bytes": 1537783532,
+    "manifest_sha256": "2f3ea9257aa2bb8a3aff186ce6769f9473d10157ff4a39656bbc495202542847",
+    "omitted_generated_cache_count": 6,
+    "elapsed_s": 44.566988055000024
+  },
+  "copy_actual_tool_exit": 0,
+  "copy_complete_Bash_time_s": 44.67,
+  "source_audit": {
+    "schema": "walkthu-tmp-full-gate-source-audit/v1",
+    "status": "passed",
+    "checks": "full source and installed dependency SHA preflight, own aliases, unchanged source Git status; NO npm/test/build executed",
+    "plan_sha256": "18fa5b66bd8e281ebf5c0143eea807f2f75cb4d3206cdb57f8c41fe3b2df53ef",
+    "source_file_count": 9349,
+    "dependency_file_count": 64826,
+    "elapsed_s": 6.789769110000066
+  },
+  "source_audit_sha256": "f5ea723cf1ea48722f67fe93f94dfb950d7f40bb276ffdbff690f64cdbf92122",
+  "resolution_audit_sha256": "bb05cf839aaf0a549b60e396a4db08860659eb753a2e1bce9063f2e85bf9b687",
+  "resolved_module_combinations": 30,
+  "all_resolution_paths_inside_checkout": true,
+  "source_only_AST_all_three_scripts": "passed",
+  "evidence_limits": [
+    "Preparation and source/dependency-resolution checks only; no npm/test/build executed.",
+    "No main output/dependency/caches changed; no package manager install.",
+    "Runtime requires fresh root GO and resource admission; a released frozen plan is not an execution result."
+  ]
+}
