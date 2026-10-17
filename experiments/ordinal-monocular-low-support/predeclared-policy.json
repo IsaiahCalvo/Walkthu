@@ -1,0 +1,12 @@
+{
+  "protocol": "walkthu-fixed-map-support12-experiment/v1",
+  "status": "predeclared-before-authored-or-public-execution",
+  "kernel": 6,
+  "multiplier": 2,
+  "minimumMatches": 12,
+  "minimumInliers": 12,
+  "allOtherNumericalGates": "byte-identical to canonical public backend",
+  "baselineCanonicalSupport": 24,
+  "sourceSelection": "sealed partial60 FIRST201+fresh101+empty1/frozen2, no frontend/image rerun",
+  "evaluation": "authored12/24 truth/outlier/noise/planar/coherent-wrong-ID plus same-start causalmap experiment; allpose results experimental, adverse results preserved; no default or phone accuracy claim"
+}
