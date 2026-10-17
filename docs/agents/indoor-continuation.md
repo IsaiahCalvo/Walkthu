@@ -13,7 +13,61 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 01:38 UTC
+## Current execution checkpoint — 2026-10-17 01:48 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer page links are delivered; sustained usable
+tracking remains open. Production processing0591ee87/asset1a75d430 and all source
+limits remain unchanged. No policy below is mounted as an app default.
+
+Longer public replay now ACTUALLY PASSES all906 transactions, including601 frames
+over30.001 source-seconds, all705 causal comparisons, clean ABI/Worker retirement
+and owned cleanup. Checked183.467s, max accepted RPC883.551ms below unchanged900ms.
+The research-only604 observer capacity is separate from the original512/app port.
+Postanalysis ACTUALLY PASS18.593s:274 strict candidates34..307, then sticky loss
+at308 (optimizer-not-converged). Ideal authored fixes34/142 give166 map queries
+142..307 spanning8.250710912 source-seconds. Wrong-second gives the same166;
+all12 fixed schedules and missing/stale/coincident fixes give0. This is software
+reachability, not accuracy or a usable sustained pipeline. Source loss does not
+mean all293 later raw solves failed. Runtime publication8c20d094; postb196312d;
+safe results under native-high-detail-profile/config-budget-ablation/longer20hz.
+
+Exact v2 config15 postanalysis ACTUALLY PASS48.335s/all610 and exact historical
+strict summaries/prefixes. Strict167/41, v2169/41; v2 adds two early candidates
+and one final-query fixed-schedule map, but unchanged ideal readiness still59
+20Hz estimates and0 at10Hz. Wrong-second also59. No useful-readiness gain over
+strict15/default promotion. Aggregatecfcbd128; config15-actual-results.md.
+
+Resource-envelope experimentfb25 ACTUALLY FAILED10.595s with all329pins held,
+OOM0/owned0. Managed cpuset0..4/quota4 and initial supervisor/Node3,4 verified;
+owned masks3,4 and0,1 observed. Ordinary160/240 retire on actual post-cut IMU
+counter changes before accepted frames. Held160 completes one227.142ms frame,
+reaches450ms hold, then bounded-buffer retirement. All150 opportunities retained.
+The affinity observer itself took up to516.579ms per sample: major instrumentation
+confound, no clean throughput attribution. Source-only observation-cost work is
+next, with no runtime/model/time/source-limit relaxation. Prior strict-mask failure
+has unknown offender role; do not attribute it to Chrome without evidence.
+
+Learned-revisit exhaustive-support observer35501382 has21 authored controls;
+actual1374 single-pass plan remains HELD until source/resource review. Old sealed
+metadata has no score bits, so actual historical binary64 score equality cannot
+be claimed. Native JNI context/C ABI/JNI implementation is in a disjoint new
+experiment; contract compilation and actual backend execution are still unrun.
+
+Three more completed clean worktrees normally retired with refs/cache aliases
+held (+135,368,704B observed overlay). Both temporarily relocated public raw files
+are restored as regular files at their original logical tmp paths, preserving all
+64,300,939B, SHA/mode/mtime. Only verified redundant copies were unlinked. Proof
+public-raw-restoration.json SHA203bb300; no raw bytes in Git. Before new work,
+recheck space rather than relying on these historical free-byte observations.
+
+Next execute the unchanged full verify:lint on settled app bytes, then rebind the
+final APK/SDK checks to0591/1a75. V12 remains FAILED, old41ee/f610 remains historical.
+Advance source-only JNI/carry/revisit lanes while that exclusive gate runs; no
+heavy numerical replay/Gradle/guest without a new declared resource handoff.
+Stable phone lab/QR/inbox and production preserved. No paid service/build, AI or
+survey requirement, customer upload, owner walk, merge or hourly reminder.
+
+## Earlier execution checkpoint — 2026-10-17 01:38 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page links are delivered; usable sustained
 tracking is not. Current root package now agrees across native Gradle1a75d430,
