@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import{TRANSPORT,boundedData}from'./contract.mjs';
+import{ownReceivedWorkerPacket}from'./owned-worker-packet.mjs';
 import{PROGRESS}from'./telemetry.mjs';
 import{loadPinnedAsset}from'./load-asset.mjs';
 /** Both actual factories/modules live only in this Worker. No TUM profile/files. */
@@ -20,7 +21,7 @@ export function installNativeFlowWorker(scope,{artifacts,createFactory,loadModul
     const factory=createFactory({frontendModule,trace,readArtifact:async(id,kind)=>{if(id!=='basalt-generic-context-software321a/v1'||!['module','host'].includes(kind))throw Error('generic-local-asset-reader-key');return(kind==='module'?backendModule:backendHostBytes).slice();}});session=await factory.create(profile);result={ready:true,genericSoftwareContext:session.softwareContext,nativeQualified:false,numericalParity:'failed',geometricVerification:null};
    }else if(data.action==='process'){
     if(!session)throw Error('native-worker-not-ready');
-    const actual=await session.process(boundedData(data.packet,524288));
+    const actual=await session.process(ownReceivedWorkerPacket(data.packet));
     // Native controller independently validates raw input and consumed dependencies.
     // Full localOnly features/affines/diagnostics never cross this UI boundary.
     result=boundedData({sequence:actual.sequence,nativeQualified:actual.nativeQualified,metricPose:actual.metricPose,diagnostic:actual.diagnostic,backend:actual.backend?.genericSoftwareContext?actual.backend:{...actual.backend,genericSoftwareContext:session.softwareContext}},131072);

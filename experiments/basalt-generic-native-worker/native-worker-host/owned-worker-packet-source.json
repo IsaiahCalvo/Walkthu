@@ -1,0 +1,30 @@
+{
+  "schema": "owned-worker-receive-only-source-delta/v1",
+  "status": "source-only-unrun",
+  "originalRuntimeSha256": "1b18e187a26e44bc9ea75360c8a663a58f3d3d25ff4394215ad265cfedf89ceb",
+  "newRuntimeSha256": "d94d259189fa6fb16a89ae351a01f804edc1d10c700c30f61b5ee9b7e23a04a7",
+  "oldDefaultContractSha256": "bab890b524c346cd816944baee5876031f3d4893343295e221bb9571728bb1f8",
+  "newValidatorSha256": "8299800a16d22f1b0871d4053a930a3d19c4cff9d19df1eaa72d5cd3ba18e236",
+  "edits": [
+    {
+      "before": "import{TRANSPORT,boundedData}from'./contract.mjs';",
+      "after": "import{TRANSPORT,boundedData}from'./contract.mjs';\nimport{ownReceivedWorkerPacket}from'./owned-worker-packet.mjs';"
+    },
+    {
+      "before": "session.process(boundedData(data.packet,524288))",
+      "after": "session.process(ownReceivedWorkerPacket(data.packet))"
+    }
+  ],
+  "defaultBoundedDataBodyUnchanged": true,
+  "noNumericalOrClockGateChange": true,
+  "inputCapBytes": 524288,
+  "scope": "only process actual owned Worker MessageEvent clone; create/result/default/direct/bridge copies unchanged",
+  "limits": "new ownership validator source not actual module/runtime/throughput qualification",
+  "forgedDirectHandlerConstraints": [
+    "canonical cloned array prototype/own indexes only",
+    "canonical enumerable own data properties; no per-instance toJSON/hidden fields",
+    "no claim to authenticate a caller-injected Proxy as a genuine MessageEvent; the trusted standard Worker boundary is required"
+  ],
+  "sealedPriorRuntimePlanSha256": "a7514728220e61ebeb08c2add1a8d8bb72d955b78e9798733f7f081a3afdc7d8",
+  "oldRuntimeSourceMatchesSealedAttempt": true
+}
