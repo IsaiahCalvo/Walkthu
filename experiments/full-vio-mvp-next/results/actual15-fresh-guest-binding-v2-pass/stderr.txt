@@ -1,0 +1,20 @@
+test_actual_ten_complete_phases (test_fresh_guest.Controls.test_actual_ten_complete_phases) ... ok
+test_binder_derivation_preserves_original_other_code (test_fresh_guest.Controls.test_binder_derivation_preserves_original_other_code) ... ok
+test_changed_builder_refuses (test_fresh_guest.Controls.test_changed_builder_refuses) ... ok
+test_duplicate_inventory_refuses (test_fresh_guest.Controls.test_duplicate_inventory_refuses) ... ok
+test_duplicate_phase_refuses (test_fresh_guest.Controls.test_duplicate_phase_refuses) ... ok
+test_fabricated_old_field_cannot_substitute (test_fresh_guest.Controls.test_fabricated_old_field_cannot_substitute) ... ok
+test_failed_phase_refuses (test_fresh_guest.Controls.test_failed_phase_refuses) ... ok
+test_forecast_boundary_and_no_size_downgrade (test_fresh_guest.Controls.test_forecast_boundary_and_no_size_downgrade) ... ok
+test_historical_eight_is_not_current_proof (test_fresh_guest.Controls.test_historical_eight_is_not_current_proof) ... ok
+test_missing_independent_source_guard_unknown (test_fresh_guest.Controls.test_missing_independent_source_guard_unknown) ... ok
+test_phase_cap_changed_refuses (test_fresh_guest.Controls.test_phase_cap_changed_refuses) ... ok
+test_phase_over_cap_refuses (test_fresh_guest.Controls.test_phase_over_cap_refuses) ... ok
+test_real_NEW_source_binding_without_guest (test_fresh_guest.Controls.test_real_NEW_source_binding_without_guest) ... ok
+test_short_receipt_is_not_whole_Bash (test_fresh_guest.Controls.test_short_receipt_is_not_whole_Bash) ... ok
+test_unknown_cleanup_refuses (test_fresh_guest.Controls.test_unknown_cleanup_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.367s
+
+OK
