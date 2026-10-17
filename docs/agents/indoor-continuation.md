@@ -13,7 +13,77 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 22:23 UTC
+## Current execution checkpoint — 2026-10-17 22:37 UTC
+
+Goal ACTIVE/UNFINISHED. Main pushed feature/indoor-foundation is `49ab987d`,
+draft PR106, never merged. Actual-viewer page linking is implemented and passes
+real desktop/390×844 browser checks (proof `b17da6ab`). A usable automatic
+tracking pipeline is NOT yet delivered. No owner walk, paid service, mandatory
+survey/AI, customer upload or new hourly reminder is a dependency.
+
+Full verify:lint actually PASS at frozen925a146b (proof685cdde5, 876.57s).
+Later current web+mobile TypeScript noEmit/nonincremental checks at41b2fdaf both
+PASS with2048MiB heaps (77.86s Bash,1485 heldpins, groupempty/OOM0). Actual768MiB
+attempt first failed V8 heap exhaustion atweb; mobile did not run. Preserve the
+receipt metadata bug (claims256, actualargv768). Evidence is committed49ab987d
+under docs/research/current-app-types-20261017. Later worker changes need their
+own checks, not retroactive coverage.
+
+Public partial60 remains THREE PnP poses172–174; this is NOT useful sustained
+tracking. Separate quota80 yields onlyTWO197–198, so more feature capacity is not
+an improvement. Read-only multi-map support audit maxunion19<canonical24; no
+pooled PnP/physical recovery claimed. Explicit experimental support12 (not owner
+required) changes ONLY minMatches/minInliers24→12 in a separate research graph.
+Actual12 controls+305 replay PASS, but no additional pose: at17522 mapped points
+passcount12 yet occupy4 imagecells<unchanged6. Full305 sourceinput/prefix parity,
+empty/frozen0, groupempty/OOM0; receipt
+`b0dddf3ef4fa0ece86ddde3dd1fd424b396664f62ccdd5a4f61e843c89fe78c9`,
+proof `b1333097c0df0b57b38d891a13881beac3112c2680cb0e01283d75628cfcb9a6`.
+Integrated de9f0e64. Coherent wrong repeated constellations can pass both12/24
+and consecutive-frame consistency; preserved adverse evidence, not ignored.
+No default/geometry-spread/parallax reduction is authorized by this finding.
+
+A separate multi-frame birth implementation has16 authored controls PASS and
+actual305 PASS: at174 pending births improve0→8 and parallax rejects11→3, but
+175 still lacks old-map support BEFORE later checks, hence same3poses/map45.
+Evidence/source integration pending; no circular use of tentative landmarks.
+
+RELEASE HOLD: qualified optional320/iOSMetro artifact0.5 is prepared, but must
+NOT be published. Actual305 timing (e2b71bb3/41b2fdaf) reproduced all numerical
+outputs and exposed max2527.10ms synchronous geometry, timermax2532.95ms;13calls
+>125ms. Existing readback timer excludes this downstream RN JS work. CloudV8
+cost is not a phone timing prediction, but justifies moving geometry away from
+recording/controls before release. Receipt
+`7929a4f0aad7f26b21d4d47a2189dec2b0c34f38b37b74843fa3f97e54f3f427`.
+Current published0.4/QR/inbox remains intact. Old prepared0.5payload is retained
+but superseded for release by this hold; do not upload it just because ready.
+
+Active disjoint source lanes: actual_capture_gauge_mount builds a guarded local
+WebView isolated geometry worker using exact MIT react-native-webview13.16.1
+already included in stock Go57 source. Actual generated128302B IIFE plus19 strict
+bridge/runtime controls PASS; independent thread responsiveness replay/audit and
+new Metro qualification still required. Main wrapper must not construct solver.
+Actual Go binary/handshake remains unknown; guarded absence preserves recording.
+Full SDK source proof integratedd042d15b; SDK57 camera API still exposes no
+capturetimestamp/intrinsics/nativeframecounter. No invented acquisition data.
+
+continuous_frontend_delivery owns actual browser camera→Worker→current-only
+three-fix plane projection in isolated leaf modules/panel. Browser provenance
+must remain browser, never relabeledExpo; raw media/presentation/capture/receipt
+clocksidecars kept, explicit skipped sourceordinals, per-worker stale-generation
+and current-expiry guards required. Source graph is not yet qualified. Fullagent
+independently audits capture bridge; frontenddiagnostic researches a precise
+sustained-tracking improvement beyond threshold sweeps. No lane can claim usable
+tracking from synthetic controls or the brief real poses.
+
+Next executable: integrate/qualify isolated-worker source, prove actualthread
+keeps main heartbeat responsive with exact public305 outputs, add exactWebViewMIT
+notice to finalpublisher prefix, fresh Metro export/static closedpayload review,
+then compatible dedicated-lab release only if qualified. Finish actualbrowser
+viewer mount/tests and preserve separate gauge/metres/floor/editing state.
+Continue sustained-pose investigation; no production merge or source retirement.
+
+## Previous execution checkpoint — 2026-10-17 22:23 UTC
 
 Goal ACTIVE/UNFINISHED. Pushed main feature/indoor-foundation is `43ebf658`, draft
 PR106, never merged. Actual-viewer page-link browser qualification remains PASS
