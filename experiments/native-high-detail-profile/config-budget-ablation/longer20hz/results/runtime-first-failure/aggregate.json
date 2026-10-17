@@ -1,0 +1,349 @@
+{
+  "schema": "high-detail-longer20Hz-first-runtime-failure/v1",
+  "status": "FAILED",
+  "actualRun": "longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe",
+  "expected": 906,
+  "completed": 816,
+  "acknowledged": 816,
+  "unknown": 90,
+  "wholeSeconds": 130.22609600800206,
+  "childSeconds": 124.4002630720206,
+  "childExitCode": 1,
+  "outerShellDurationSeconds": null,
+  "outerDurationEvidence": "not retained in experiment folder; parent caller capture requested, never infer from inner receipt",
+  "cases": [
+    {
+      "name": "source20Hz-empty",
+      "kind": "empty",
+      "expectedFrames": 1,
+      "completed": 1,
+      "acknowledged": 1,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 1,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 1,
+      "maximumProcessMs": 208.4691809999997,
+      "wholeMs": 1871.6471050000002,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "disposalError": null,
+      "producerCleanupError": null,
+      "workerCleanupError": null,
+      "inboxCleanupError": null,
+      "retirement": {
+        "accepted": true,
+        "reason": "source-rejected-poison-no-ABI-reentry-and-owned-exit"
+      },
+      "workerOwnershipRecords": 3,
+      "workerTermination": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-frozen",
+      "kind": "frozen",
+      "expectedFrames": 2,
+      "completed": 2,
+      "acknowledged": 2,
+      "emitted": 1,
+      "candidates": 0,
+      "sourceRejected": 1,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 2,
+      "maximumProcessMs": 326.16550099999995,
+      "wholeMs": 1847.683928,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "disposalError": null,
+      "producerCleanupError": null,
+      "workerCleanupError": null,
+      "inboxCleanupError": null,
+      "retirement": {
+        "accepted": true,
+        "reason": "source-rejected-poison-no-ABI-reentry-and-owned-exit"
+      },
+      "workerOwnershipRecords": 4,
+      "workerTermination": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-prefix101",
+      "kind": "prefix101",
+      "expectedFrames": 101,
+      "completed": 101,
+      "acknowledged": 101,
+      "emitted": 101,
+      "candidates": 67,
+      "sourceRejected": 0,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 101,
+      "maximumProcessMs": 549.0569539999997,
+      "wholeMs": 13996.422594999998,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "disposalError": null,
+      "producerCleanupError": null,
+      "workerCleanupError": null,
+      "inboxCleanupError": null,
+      "retirement": null,
+      "workerOwnershipRecords": 103,
+      "workerTermination": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-prefix201",
+      "kind": "prefix201",
+      "expectedFrames": 201,
+      "completed": 201,
+      "acknowledged": 201,
+      "emitted": 201,
+      "candidates": 167,
+      "sourceRejected": 0,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 201,
+      "maximumProcessMs": 653.2833889999965,
+      "wholeMs": 33204.12985,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "disposalError": null,
+      "producerCleanupError": null,
+      "workerCleanupError": null,
+      "inboxCleanupError": null,
+      "retirement": null,
+      "workerOwnershipRecords": 203,
+      "workerTermination": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-nominal601",
+      "kind": "nominal",
+      "expectedFrames": 601,
+      "completed": 511,
+      "acknowledged": 511,
+      "emitted": 511,
+      "candidates": 274,
+      "sourceRejected": 0,
+      "status": "failed",
+      "error": "native-worker-retired-or-one-flight",
+      "productCompletions": 511,
+      "maximumProcessMs": 707.0799110000007,
+      "wholeMs": 72506.06166499999,
+      "missing": 90,
+      "pipelineDisposed": false,
+      "disposalError": "native-worker-disposal-unconfirmed",
+      "producerCleanupError": null,
+      "workerCleanupError": null,
+      "inboxCleanupError": null,
+      "retirement": null,
+      "workerOwnershipRecords": 512,
+      "workerTermination": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    }
+  ],
+  "prefixChecks": {
+    "fresh601-fresh101": {
+      "status": "not-executed",
+      "exact": null
+    },
+    "fresh601-fresh201": {
+      "status": "not-executed",
+      "exact": null
+    },
+    "fresh201-fresh101": {
+      "status": "not-executed",
+      "exact": null
+    },
+    "fresh601-sealed201": {
+      "status": "not-executed",
+      "exact": null
+    },
+    "fresh601-sealed101": {
+      "status": "not-executed",
+      "exact": null
+    }
+  },
+  "prefixChecksExecuted": 0,
+  "postAnalysisExecuted": false,
+  "noRetry": true,
+  "sourcePreGuard": true,
+  "sourcePostGuard": true,
+  "OOMUnchanged": true,
+  "resourceWatch": {
+    "samples": 241,
+    "peakAccountedBytes": 11004506112,
+    "failure": null,
+    "threadCpuSeconds": 1.268934558
+  },
+  "wait4": {
+    "maxRssLinuxKiB": 319160,
+    "userSeconds": 102.40342,
+    "systemSeconds": 16.331842,
+    "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "currentOwnedGroupAbsent": true,
+  "knownNominalAbiDisposal": "UNCONFIRMED; Worker exit is separate",
+  "failureClass": "research-only Node ownership metadata lifetime cap, source-supported deterministic sufficient failure path",
+  "sourceReason": {
+    "adapterObservationsBound": 512,
+    "savedNominalObservations": 512,
+    "bootstrapReports": "one body-installed, one after each durable RPC",
+    "one601worldRequiredMaxReports": 604,
+    "countFormula": "1body+1create+601process+1dispose",
+    "modelProgressBoundUnchanged": 32,
+    "perRpcDeadlineUnchangedMs": 900,
+    "maximumAcceptedNominalParentMs": 707.0799110000007,
+    "causeLimits": "No timer/solver failure recorded at the stop. Exact original client error-event reason was not independently journalled; cap path and matching count are source evidence."
+  },
+  "UIQualification": null,
+  "hardwareAccuracyQualification": null,
+  "noGTRead": true,
+  "historicalAffineParity": "FAILED",
+  "fixedScheduleAndReadinessPost": "NOT EXECUTED; all historical outputs unchanged",
+  "rawAndTraceExternalOnly": true,
+  "sourcePins": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/worker-port.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/worker-port.mjs",
+      "bytes": 2029,
+      "sha256": "779c2c32afb5d0b4d178fdd22dd1894907c47b75d370ddadb753767de6b7da5d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/bootstrap.cjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/bootstrap.cjs",
+      "bytes": 2855,
+      "sha256": "74bdfd065eed5fb0a413ce0c8c9dc289564d4f3533accce6a58f7d677964e3e6"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/client.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/client.mjs",
+      "bytes": 6256,
+      "sha256": "26429646080eec5183f62dd58dfdd3e61860a450648a706083972223da2e3bcb"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/run.mjs",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/run.mjs",
+      "bytes": 10331,
+      "sha256": "314272176514a44ae1f718202c03b5b1c986d56ba22de2e3a99cec7bb41ff81b"
+    }
+  ],
+  "externalFiles": [
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-empty/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-empty/raw.jsonl",
+      "bytes": 2086,
+      "sha256": "a12f3bd2f074e7d2403f657cdd3c712c5ff5856a59227ac40d02cede56d8f25e"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-empty/trace.jsonl",
+      "bytes": 6093,
+      "sha256": "b59bca23ac7e0cff5cd053a57e0fc54185a7de056295bc4ad4b76b482177a5ae"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-frozen/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-frozen/raw.jsonl",
+      "bytes": 61576,
+      "sha256": "c3cfa83e393be4441e6daee60f0702430150eb54d95b3b4a44461d5cabaf10de"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-frozen/trace.jsonl",
+      "bytes": 7344,
+      "sha256": "f6ea478080f76c243901b56ad6a13ecea4e2b148154b7237b590c39102fafb1f"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-nominal601/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-nominal601/raw.jsonl",
+      "bytes": 55278553,
+      "sha256": "ea73a1e09d729cf9d5e4a738f5f47181db7e8efe86e16a790a55228d4205a6af"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-nominal601/trace.jsonl",
+      "bytes": 650276,
+      "sha256": "609ede73bb53efe0d8ee4287e65dfd9e84850b83286481721d11f8b70210907d"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/raw.jsonl",
+      "bytes": 9022386,
+      "sha256": "ba0d8383cbbc46db6b11b13402a9461931092023ad4d18cc0b27ee4af2219253"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/trace.jsonl",
+      "bytes": 131163,
+      "sha256": "f8408fc9fd58ebe7979982445e49c82b45b63dcd28bd7121f33ad85ce0c82e60"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix201/producer.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix201/raw.jsonl",
+      "bytes": 20781700,
+      "sha256": "cb4b7a00581e9d407dfbe6d57322a17ae0742922ffaa0e7b898317d2bc1a9f86"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix201/trace.jsonl",
+      "bytes": 257842,
+      "sha256": "e463af5893ae32cff826c6de474f21a82da9e2fc2abd6760817a73493e3d8515"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/summary.json",
+      "bytes": 1056138,
+      "sha256": "3621134b95936dc42ac2afa73840e184466d15f1588279735bcbe736e8daf7fc"
+    },
+    {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/stdout.txt",
+      "bytes": 614,
+      "sha256": "15a236101faaf8ada19e2e88119907498ab40a9b4fe14a49c1f5ea4fdc949482"
+    }
+  ]
+}

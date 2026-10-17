@@ -1,0 +1,66 @@
+{
+  "schema": "high-detail-longer20Hz-failed-runtime-publication/v1",
+  "sourceCommit": "68b7e24cb37a8e6ab1188a4e5c673474e9f1faee",
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/plan.json",
+    "bytes": 720321,
+    "sha256": "6818d8d2a8804cd4879417a65f736a35c0f35b8a2df537f60a04664965e0037b"
+  },
+  "runtimeAdmission": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/runtime-admission.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/runtime-admission.json",
+    "bytes": 2427,
+    "sha256": "80e47fb7f411fba22584a7818a86a0ddd8d8b7939975f1f77c277fa6ed6ecd7a"
+  },
+  "externalReceipt": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/receipt.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/receipt.json",
+    "bytes": 11959,
+    "sha256": "a2eb0e421b630abd304f73e83eaa2e3530b92f0b9d4f1f38c0983aa4292a9f92"
+  },
+  "externalSummary": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/summary.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/summary.json",
+    "bytes": 1056138,
+    "sha256": "3621134b95936dc42ac2afa73840e184466d15f1588279735bcbe736e8daf7fc"
+  },
+  "externalStdout": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/stdout.txt",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/stdout.txt",
+    "bytes": 614,
+    "sha256": "15a236101faaf8ada19e2e88119907498ab40a9b4fe14a49c1f5ea4fdc949482"
+  },
+  "retainedMetadata": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/receipt.json",
+      "bytes": 11959,
+      "sha256": "a2eb0e421b630abd304f73e83eaa2e3530b92f0b9d4f1f38c0983aa4292a9f92"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/summary.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/summary.json",
+      "bytes": 1056138,
+      "sha256": "3621134b95936dc42ac2afa73840e184466d15f1588279735bcbe736e8daf7fc"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/stdout.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/stdout.txt",
+      "bytes": 614,
+      "sha256": "15a236101faaf8ada19e2e88119907498ab40a9b4fe14a49c1f5ea4fdc949482"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/aggregate.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-first-failure/aggregate.json",
+      "bytes": 13056,
+      "sha256": "319168177f9278049acd55cf1c67788981cb11ac437678f4349e73cc033fed81"
+    }
+  ],
+  "all17ExternalLeavesCurrentByteVerified": true,
+  "verificationSeconds": 0.8787123109796084,
+  "noModuleOrImageOrVectorOrPoseOrGTExecution": true,
+  "newNumericalRunOrPost": false,
+  "actualStatus": "FAILED",
+  "remainingOwned": []
+}
