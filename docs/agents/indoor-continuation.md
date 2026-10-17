@@ -13,7 +13,59 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 06:03 UTC
+## Current execution checkpoint — 2026-10-17 06:18 UTC
+
+Goal ACTIVE/UNFINISHED. Actual current app Metro now PASSED224.605s under the
+unchanged240s cap:1163 modules,6,093,414B bundle, SHA256
+53ad254db5804d4721a1948423882046b068db37a90ed4af9ff235fc30a64d7f.
+Instrumented graph completed222.940s and runBuild returned223.113s. Previous
+silent timeout remains preserved; active cold graph work is observed in this
+attempt, without claiming a general timeout cause or widening native deadlines.
+The same actual gate FAILED557.645360s/tool1 solely one React lint error. All13
+new controls passed (8 magnetic/pressure forwarding,5 phase journal), actual
+current module types and full mobile types passed; source pre/post/final held,
+all6 process groups absent, OOM0. Immutable proof: frontend-witness-v2/
+auxiliary-phase-attempt-1. Product fix054c528d uses the existing guarded bind()
+helper for current source scope, retaining stale-owner suppression; its focused
+checks are next. No mandatory Metro repeat is needed after this narrow fix.
+
+Native dual guest remains genuinely FAILED before boot/install/tests for the
+emulator's filesystem free-space check. New-only clone cleanup ACTUALLY
+PASSED8.746859s/tool0; original failure receipt/logs and old SDK/cache/AVD/raw
+sources remain protected. The late namespace append is exactly checked against
+the old hash prefix and one expected terminal JSON line, not rehashed away.
+Source research4a0a5826/b6b472d0 shows published AOSP's independent2GiB filesystem
+floor and absent-userdata API35 minimum6GiB /1.2x creation requirement. Installed
+build source equivalence remains unknown; official troubleshooting says5GB.
+No snapshot/read-only exemption or valid fresh512MiB plan was established.
+
+Next native source lane creates a NEW private tmpfs warm clone with1792MiB RAM,
+actual filesystem capacity sufficient for the documented floor, original source
+bytes and explicit growth/memory guards, plus a full workspace failed-forensic
+reserve. This is not yet executed. Four inactive duplicate source checkouts
+have a metadata proposal for about130MiB, specifically to cover the small
+forensic-reserve gap; no retirement or actual capacity gain is yet claimed.
+All current lane owners report no scoped dependencies; exact executable body,
+ref, clean-tree, alias and owned-process guards must precede normal no-force
+retirement, retaining original refs and protected root copies. No raw/cache/
+SDK/AVD deletion or free-space spoof is authorized.
+
+Factory camera source investigationcd883ed0 identified a real producer/join gap:
+pose fields already exist, but exact single-camera characteristics/output identity
+is not published to the qualifier. A separately versioned component helper and
+capture integration are proceeding in an isolated lane; logical cameras, IMU
+origin/translation, physical up and timing remain unknown without their joins.
+Profile20/model26771ae7 is unchanged. Actual-viewer page links are implemented;
+a disjoint lane is checking the next concrete usability defect.
+
+Finish narrow app checks, then run the fresh whole npm verify:lint v18 gate
+with exclusive Next output ownership. Continue native storage remediation →
+genuine L1 → production Service L2 → exact package admission/current APK.
+A genuine ARM64 full-source crossbuild remains ready but unexecuted. Two-position
+registration actual22.82s and limits below remain current. No owner walk/payment/
+customer upload/production merge/reminder; stable phone lab/QR/inbox unchanged.
+
+## Previous execution checkpoint — 2026-10-17 06:03 UTC
 
 Goal ACTIVE/UNFINISHED. New position-only map-registration experiment ACTUALLY
 PASSED22.82s/180/tool0: exact frozen601 native/witness/AND source, two selected
