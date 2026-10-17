@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "tool_exit_code": 1,
+  "elapsed_s": 13.172791735996725,
+  "elapsed_scope": "actual supervisor measurement including owned cleanup/source-after; shell completion observed separately",
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "source_unchanged": true,
+  "rerun": false
+}

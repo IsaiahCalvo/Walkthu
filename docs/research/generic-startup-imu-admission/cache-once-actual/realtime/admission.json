@@ -1,0 +1,18 @@
+{
+  "utc": "2026-10-17T01:28:46.433705+00:00",
+  "plan_sha256": "0346d3e5df5cb7d2df5dc9f4e74a0da02c17a439a3118f2d9f1b1746e502c03d",
+  "pins_verified": 311,
+  "baseline_bytes": 10791534592,
+  "own_reservation_bytes": 2952790016,
+  "dense_minor_reservation_bytes": 536870912,
+  "forecast_bytes": 14281195520,
+  "limit_bytes": 16106127360,
+  "tmp_free_bytes": 821821440,
+  "overlay_free_bytes": 151883776,
+  "oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "output_exists": false
+}

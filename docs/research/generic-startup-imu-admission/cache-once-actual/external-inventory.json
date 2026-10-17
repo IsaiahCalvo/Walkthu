@@ -1,0 +1,157 @@
+[
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/LICENSES.txt",
+    "bytes": 175615,
+    "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/THIRD-PARTY-NOTICES.txt",
+    "bytes": 670,
+    "sha256": "ee203dbcc4b0f035fbf87f5f452a8c7eb3d7815dda34ed330a076f8deca83932"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/backend-host.js",
+    "bytes": 83508,
+    "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/backend.wasm",
+    "bytes": 5295052,
+    "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/config.json",
+    "bytes": 2403,
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/frontend.wasm",
+    "bytes": 3271389,
+    "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/manifest.json",
+    "bytes": 1674,
+    "sha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/native-host.js",
+    "bytes": 21695,
+    "sha256": "35a58855b8a01e3fc71db8bc30068df739d672f544a53f8806850d7689108db4"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/native-worker.html",
+    "bytes": 351,
+    "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/native-worker.js",
+    "bytes": 355378,
+    "sha256": "ec80751fa3d4df89a5470948558076aa36350fc5996a64994fc7ea6740e8e12c"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/assets.json",
+    "bytes": 12054,
+    "sha256": "9308aa7900bbb01ad7feee74a4c405ca938021defb301ad40a4ef7bcd3f6314d"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/receipt.json",
+    "bytes": 1516,
+    "sha256": "30a9a02dc412b9b5d1cf1007a71aae35eaff087ac948bf54a6c124dfc9c8e35f"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/resource-samples.jsonl",
+    "bytes": 752,
+    "sha256": "5c763f96d9fa240e49a2ae445fe8adb1e476b1be1711fc8540ba18d686be931a"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/stdout.log",
+    "bytes": 10328,
+    "sha256": "17f9c251a69c1028532774d3c6e542aad6f5f06a4cb009a30d17f3a8254f0e06"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/actual/helpers.mjs",
+    "bytes": 140456,
+    "sha256": "da0b6bdf8fa7a1ef82b16a6d1e0c6529d36b8d12c8a37dca777e0d134ced82c4"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/actual/legacy-zero160-authored.jsonl",
+    "bytes": 50168,
+    "sha256": "a1fc86cdea2af36cdc42cb7b5f27d0712e8f73520e22496edd89c74834a199ac"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/actual/nonzero62-36-current240-authored.jsonl",
+    "bytes": 125568,
+    "sha256": "93f924791eca6e493dc9a51e519e5e8303057de551a95af77813eae50e4b2d3f"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/actual/post-retention-increase160-authored.jsonl",
+    "bytes": 74370,
+    "sha256": "4afa5bd224973441c8f85b31d3c310a4eae06a25a5e6addfabc2c32930c66b57"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/actual/result.json",
+    "bytes": 17749,
+    "sha256": "ee601f34dafe4baccee07561ed8fdb15b3214d918314b51f35a74c3006d00244"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/receipt.json",
+    "bytes": 1738,
+    "sha256": "576e4c0b7a94fee55cb5320a9946adee99882b4fb4faebbe55562ebda62992cc"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/resource-samples.jsonl",
+    "bytes": 5278,
+    "sha256": "034fa95823a20dc95357cbdab8c2b753526201789392135f7611d8696ef036b4"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-0cad9522-e031-456f-96ab-63af8c051379/stdout.log",
+    "bytes": 393,
+    "sha256": "460e264c159f2d88ab6e228e839facfc24a171932c998e6ee2686a0713c5fd33"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/actual/diagnostic160-held450-authored-raw.jsonl",
+    "bytes": 913623,
+    "sha256": "ab78087768563a0e9531cb7a701b96ea109542b16799df7130bd23c3ff2c9b98"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/actual/diagnostic160-wall-authored-raw.jsonl",
+    "bytes": 1299414,
+    "sha256": "b3b6fdd77a821aaff1aa445e060cdf7472a5e048062ba160186b5a71faf9ac4b"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/actual/helpers.mjs",
+    "bytes": 322873,
+    "sha256": "65158caa09f19d703cf91be18d06582065f88b22c7fa2fe8cdd19832bb9d2c05"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/actual/result.json",
+    "bytes": 43715,
+    "sha256": "0e87cac04e0696bdfc357189934d75cb5847e4311296e29213a30c68d006df8e"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/actual/tracking240-wall-authored-raw.jsonl",
+    "bytes": 1657524,
+    "sha256": "7c4385c4706fcf92d4d912e28d7e0c7c4b80d5ef403654e8d9af0a800389da38"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/postseal-throughput.json",
+    "bytes": 28363,
+    "sha256": "f93128129e656758b9c67f557a10492b278bbfe9cbb14d52e158901c46cb92d8"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/receipt.json",
+    "bytes": 1603,
+    "sha256": "655dc1f1eed76b9cd9553607cfec611121272a75b5a8dcc6f69831a02776e7ef"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/resource-samples.jsonl",
+    "bytes": 6037,
+    "sha256": "28c4771b53b556e32300fd24e4215aee1aec1218157b9d5c5d89a4e050d3c874"
+  },
+  {
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-0cad9522-e031-456f-96ab-63af8c051379/stdout.log",
+    "bytes": 901,
+    "sha256": "6f130b0811b943d28243bcd5c30bc8cd2eaaacfd9856804107ff5303f366b767"
+  }
+]

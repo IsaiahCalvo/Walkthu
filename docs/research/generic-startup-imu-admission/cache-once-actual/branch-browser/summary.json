@@ -1,0 +1,254 @@
+{
+  "schema": "generic-startup-actual-worker-authored/v1",
+  "status": "passed",
+  "sourceKind": "authored-packets-only",
+  "acquiredSamples": 0,
+  "nativeQualified": false,
+  "metricPose": null,
+  "physicalAccuracy": null,
+  "manifestSha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "browserClosed": true,
+  "serverClosed": true,
+  "cases": [
+    {
+      "id": "nonzero62-36-current240",
+      "resolution": [
+        240,
+        240
+      ],
+      "history": true,
+      "delta": false,
+      "status": "passed",
+      "completed": 1,
+      "actualProcessCalls": 1,
+      "withdrawals": 2,
+      "pageErrors": [],
+      "initMs": 1343.6515629999994,
+      "frameMs": 304.10076500000014,
+      "independentAdmissionMatched": true,
+      "disposal": {
+        "disposed": true,
+        "nativeQualified": false
+      },
+      "actualDisposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-generic-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "uiMaximumGapMs": 52.29999998211861,
+      "checksPassed": true,
+      "contextClosed": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "close-controller",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "wholeMs": 2609.6504999999997,
+      "rawBytes": 125568,
+      "rawSha256": "93f924791eca6e493dc9a51e519e5e8303057de551a95af77813eae50e4b2d3f",
+      "lastState": {
+        "phase": "retired",
+        "reason": "native-flow-source-retired",
+        "completedFrames": 1,
+        "startupImuRecordsUnknown": 7
+      },
+      "rawCounterBaseline": {
+        "droppedSamples": "62",
+        "droppedBatchesForUnacknowledgedImu": "36"
+      },
+      "expectedLossReason": null
+    },
+    {
+      "id": "legacy-zero160",
+      "resolution": [
+        160,
+        120
+      ],
+      "history": false,
+      "delta": false,
+      "status": "passed",
+      "completed": 1,
+      "actualProcessCalls": 1,
+      "withdrawals": 2,
+      "pageErrors": [],
+      "initMs": 860.3604909999995,
+      "frameMs": 186.10965600000054,
+      "independentAdmissionMatched": true,
+      "disposal": {
+        "disposed": true,
+        "nativeQualified": false
+      },
+      "actualDisposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-generic-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "uiMaximumGapMs": 46.19999998807907,
+      "checksPassed": true,
+      "contextClosed": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "close-controller",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "wholeMs": 1381.7127509999991,
+      "rawBytes": 50168,
+      "rawSha256": "a1fc86cdea2af36cdc42cb7b5f27d0712e8f73520e22496edd89c74834a199ac",
+      "lastState": {
+        "phase": "retired",
+        "reason": "native-flow-source-retired",
+        "completedFrames": 1,
+        "startupImuRecordsUnknown": 0
+      },
+      "rawCounterBaseline": {
+        "droppedSamples": "0",
+        "droppedBatchesForUnacknowledgedImu": "0"
+      },
+      "expectedLossReason": null
+    },
+    {
+      "id": "post-retention-increase160",
+      "resolution": [
+        160,
+        120
+      ],
+      "history": true,
+      "delta": true,
+      "status": "passed",
+      "completed": 1,
+      "actualProcessCalls": 1,
+      "withdrawals": 2,
+      "pageErrors": [],
+      "initMs": 599.0181169999996,
+      "frameMs": 216.20190700000057,
+      "independentAdmissionMatched": true,
+      "disposal": {
+        "disposed": true,
+        "nativeQualified": false
+      },
+      "actualDisposal": {
+        "disposed": true,
+        "frontendRetirement": {
+          "before": "active",
+          "after": "disposed",
+          "noPoisonedAbiReentry": true
+        },
+        "hostRetirement": {
+          "beforeState": "active",
+          "afterState": "disposed",
+          "reason": null,
+          "activeFinished": true,
+          "poisonedAbiReentry": false,
+          "workerTerminationRequired": true,
+          "nativeQualified": false
+        },
+        "nativeQualified": false,
+        "workerTerminationRequested": true
+      },
+      "retirement": {
+        "protocol": "walkthu-generic-original-flow-retirement/v1",
+        "workerTerminationRequested": true,
+        "abiDisposalConfirmed": true,
+        "nativeQualified": false
+      },
+      "uiMaximumGapMs": 43.20000001788139,
+      "checksPassed": true,
+      "contextClosed": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "close-controller",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "wholeMs": 1117.9547189999994,
+      "rawBytes": 74370,
+      "rawSha256": "4afa5bd224973441c8f85b31d3c310a4eae06a25a5e6addfabc2c32930c66b57",
+      "lastState": {
+        "phase": "failed",
+        "reason": "native-flow-source-or-runtime-failed",
+        "completedFrames": 1,
+        "startupImuRecordsUnknown": 7
+      },
+      "rawCounterBaseline": {
+        "droppedSamples": "62",
+        "droppedBatchesForUnacknowledgedImu": "36"
+      },
+      "expectedLossReason": "native-imu-loss-reset-required"
+    }
+  ]
+}

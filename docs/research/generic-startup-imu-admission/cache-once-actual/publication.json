@@ -1,0 +1,98 @@
+{
+  "schema": "cache-once-actual-publication/v1",
+  "software_source": "e31ae72b",
+  "processingSha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "manifestSha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "materialization": "passed",
+  "branchBrowser": "passed",
+  "realtime": "failed",
+  "appManifestUnchanged": "88c228a08729f04bee0d18554b45fc26812d607d32bf97839bbd2755b58dd27c",
+  "rawGit": false,
+  "files": [
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/branch-browser/admission.json",
+      "bytes": 539,
+      "sha256": "0761d6b3807df7eb5e455e5ed6da20219eecdc558d1fe03ed730667c88e5f1b7"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/branch-browser/plan.json",
+      "bytes": 78757,
+      "sha256": "0eee6bc45340ef6b4b3fd5fcc28a0c714f3ff7dd47e965e833e486481b8c98f5"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/branch-browser/receipt.json",
+      "bytes": 1738,
+      "sha256": "576e4c0b7a94fee55cb5320a9946adee99882b4fb4faebbe55562ebda62992cc"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/branch-browser/summary.json",
+      "bytes": 7064,
+      "sha256": "e5560be35db005b541e34b35c595e50e90f6c5abebcbba271c59dec318a0968f"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/external-inventory.json",
+      "bytes": 8124,
+      "sha256": "e997bbe9fe6383a22853f6af50de8184470e25ed72a5e9c1597353e5a3fdf60b"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/materialize/admission.json",
+      "bytes": 523,
+      "sha256": "676b04ca8f3ed1ef03155d25561369eb14310dead53fd1914d0b2a5a20300105"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/materialize/assets.json",
+      "bytes": 12054,
+      "sha256": "9308aa7900bbb01ad7feee74a4c405ca938021defb301ad40a4ef7bcd3f6314d"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/materialize/manifest.json",
+      "bytes": 1674,
+      "sha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/materialize/plan.json",
+      "bytes": 75121,
+      "sha256": "6df36e9e2fc41bd95ac47271b66c0a45e42f6ca2c6f2d76177b079c37bcb9b16"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/materialize/receipt.json",
+      "bytes": 1516,
+      "sha256": "30a9a02dc412b9b5d1cf1007a71aae35eaff087ac948bf54a6c124dfc9c8e35f"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/realtime/admission.json",
+      "bytes": 503,
+      "sha256": "7de659c673a7081dcf01d7076dfc5015fad14f152bbc1fba3000e0755b732989"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/realtime/plan.json",
+      "bytes": 79466,
+      "sha256": "0346d3e5df5cb7d2df5dc9f4e74a0da02c17a439a3118f2d9f1b1746e502c03d"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/realtime/postseal-throughput.json",
+      "bytes": 28363,
+      "sha256": "f93128129e656758b9c67f557a10492b278bbfe9cbb14d52e158901c46cb92d8"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/realtime/receipt.json",
+      "bytes": 1603,
+      "sha256": "655dc1f1eed76b9cd9553607cfec611121272a75b5a8dcc6f69831a02776e7ef"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/realtime/summary.json",
+      "bytes": 14530,
+      "sha256": "7b418f75ad08555ca264c03fdd8f63cf65a2ab8944b118e4540b805b6b9ba67c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/realtime/terminal-observation.json",
+      "bytes": 307,
+      "sha256": "017521caf8632c9bd4c0b4217a3090fba2c215de0d9261123b4b4c9c4b58f350"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/cache-once-actual/results.md",
+      "bytes": 2988,
+      "sha256": "528dd889709ccd0a7443e1b2539527ab293c1515fc62dbc130046dd55bbab889"
+    }
+  ]
+}
