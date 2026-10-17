@@ -1,0 +1,28 @@
+{
+  "schema": "root-source-control-admission-v1",
+  "time_utc": "2026-10-17T02:55:47Z",
+  "plan_sha256": "6233f195b12d1b6c52bfee464e021c486276f3762e16b0a31ce99d13bfede0af",
+  "source_pins": 38,
+  "baseline_conservative_bytes": 10814783488,
+  "additional_reservation_bytes": 1073741824,
+  "forecast_bytes": 11888525312,
+  "other_active_numeric_jobs": [],
+  "source_controls_only": true,
+  "command": [
+    "timeout",
+    "--kill-after=5s",
+    "65s",
+    "taskset",
+    "-c",
+    "3",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/supervise.py",
+    "--plan",
+    "/tmp/walkthu-native-realtime-budget-external/owned-camera-controls-plan-52b6eebb-ca54-4819-87d1-602ad5c9aeb5.json",
+    "--sha256",
+    "6233f195b12d1b6c52bfee464e021c486276f3762e16b0a31ce99d13bfede0af",
+    "--output",
+    "/tmp/walkthu-native-realtime-budget-external/owned-camera-controls-52b6eebb-ca54-4819-87d1-602ad5c9aeb5"
+  ]
+}

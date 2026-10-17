@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "6233f195b12d1b6c52bfee464e021c486276f3762e16b0a31ce99d13bfede0af",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu-capacity.test.mjs",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 468553728,
+  "pid": 407358,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 1.7226615750114433,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10856890368,
+    "peak_memory_current_bytes": 13946658816,
+    "minimum_disk_free_bytes": 628375552,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 87797760,
+      "shmem": 8837750784,
+      "kernel": 1931341824,
+      "memory_current": 13946658816,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 628375552,
+      "conservative_bytes": 10856890368,
+      "stage": "running",
+      "monotonic_s": 176353.655785321,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

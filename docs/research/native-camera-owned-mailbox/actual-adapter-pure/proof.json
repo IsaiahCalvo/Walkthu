@@ -1,0 +1,47 @@
+{
+  "schema": "owned-camera-adapter-pure-proof/v1",
+  "functionalSourceCommit": "fa9c70f3",
+  "status": "passed",
+  "actualCounts": {
+    "mailbox": 25,
+    "genericController": 44,
+    "unchangedImuCapacityAndController": 3,
+    "total": 72,
+    "failed": 0
+  },
+  "elapsedS": 1.7226615750114433,
+  "toolExitCode": 0,
+  "terminalAuthority": "root tool71598 reported terminal; exact sealed receipt/log independently read",
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "sourceHeld": true,
+  "physicalSourceAck": {
+    "commit": "eecae8c8",
+    "artifactSha256": "2fb301aa9a2278374fcb33ed760f4ee0ad5b169a143a21bcb1073585891cd305"
+  },
+  "limits": "Node256,60whole50child,.5watch15GiB,tmp512,overlay128,output32MiB",
+  "runtimeQualification": null,
+  "hardwareQualification": null,
+  "files": [
+    {
+      "path": "plan.json",
+      "bytes": 10690,
+      "sha256": "6233f195b12d1b6c52bfee464e021c486276f3762e16b0a31ce99d13bfede0af"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1671,
+      "sha256": "344c63d2c98dbfd232bc24242017a8dcebb243e7d98e5d00c85271ea2a56dd14"
+    },
+    {
+      "path": "root-admission.json",
+      "bytes": 1039,
+      "sha256": "6d4d342a31e3507e2b492603604ee7815f589572abd988a22efd4b2fcd0e3e06"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 7198,
+      "sha256": "d364c93861dfa4fbd75a1dfdf4cb9a56882e39206bf81cef2b5a265efb220764"
+    }
+  ]
+}
