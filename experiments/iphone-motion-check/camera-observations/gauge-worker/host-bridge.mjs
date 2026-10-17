@@ -113,17 +113,26 @@ export function createIsolatedGaugeBridge({sessionKey,model,onChange,send,now=()
     if(!held(entry))throw Error('worker-owner-changed-during-response');
     clearTimer(entry.timer);entry.timer=null;entry.flight=null;
     const age=now()-flight.enqueuedMs;if(!Number.isFinite(age)||age<0)throw Error('worker-host-clock');
-    const lag=age>LIMITS.freshMs||entry.last!==r.readOrdinal;
+    // The reviewed producer stamps this SAME parent JS performance clock before
+    // frontend work. Queue age alone misses a slow frontend or pre-queue delay.
+    const sourceReceiptAge=now()-flight.read.receiptClock.afterMs;
+    const lag=age>LIMITS.freshMs||!Number.isFinite(sourceReceiptAge)||sourceReceiptAge<0||sourceReceiptAge>LIMITS.freshMs||entry.last!==r.readOrdinal;
     publish(entry,lag?'lagging':r.state,lag?'worker-result-not-current':r.reason,{cameraGauge:lag?null:gauge,
      currentSource:lag||!gauge?null:{epoch:entry.scope.epoch,readOrdinal:r.readOrdinal,receiptClock:flight.read.receiptClock},
-     processingAgeMs:age,workerTiming:timing});
-    if(gauge&&!lag&&current===entry){entry.displayedOrdinal=r.readOrdinal;entry.displayTimer=setTimer(()=>{if(current===entry&&entry.displayedOrdinal===r.readOrdinal){entry.displayedOrdinal=null;entry.displayTimer=null;publish(entry,'lagging','worker-current-result-expired');}},Math.max(0,LIMITS.freshMs-age));}
+     bridgeQueueAndRoundTripAgeMs:age,sourceReceiptAgeMs:Number.isFinite(sourceReceiptAge)?sourceReceiptAge:null,
+     freshnessClockRelation:'same-parent-js-performance-receipt-only-not-acquisition',workerTiming:timing});
+    if(gauge&&!lag&&current===entry){
+     const remaining=LIMITS.freshMs-Math.max(now()-flight.enqueuedMs,now()-flight.read.receiptClock.afterMs);
+     if(!Number.isFinite(remaining)||remaining<=0)publish(entry,'lagging','worker-current-result-expired');
+     else{entry.displayedOrdinal=r.readOrdinal;entry.displayTimer=setTimer(()=>{if(current===entry&&entry.displayedOrdinal===r.readOrdinal){entry.displayedOrdinal=null;entry.displayTimer=null;publish(entry,'lagging','worker-current-result-expired');}},remaining);}
+    }
     if(!held(entry)){retire('worker-owner-or-producer-changed');return;}
     if(['retired','unavailable'].includes(r.state)){retire('worker-estimator-withdrawn',r.state==='unavailable');return;}
     pump();
    }catch{retire('worker-response-invalid',true);}
   },
   workerFailed(){ready=false;retire('worker-native-host-unavailable',true);},
+  workerDetached(){ready=false;retire('worker-native-view-detached');},
   dispose(){disposed=true;active=false;retire('worker-host-disposed');},
   snapshot(){return freeze({active,disposed,ready,generation:current?.generation??null,queued:current?.queue.length??0,
    inFlight:current?.flight?.kind??null,cameraGauge:null});},

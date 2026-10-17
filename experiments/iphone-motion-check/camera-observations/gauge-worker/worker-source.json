@@ -39,5 +39,6 @@
     "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
     "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
     "experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
-  }
+  },
+  "moduleSha256": "d819db9c48663ffea4528786869449ee3e83155aa639f09fa2cbf101180cd597"
 }

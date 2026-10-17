@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createRequire} from 'node:module';
 import {fixture,producer,read,walk,points,I,R} from './test-fixture.mjs';
+import {createWorkerViewLease} from './view-lifetime.mjs';
+import sourceCheck from './source-check.cjs';
 import {PROTOCOL,LIMITS} from './protocol.mjs';
 import {createGaugeWorkerHtml,workerInjection} from './html.mjs';
 
@@ -84,7 +89,7 @@ test('actual estimator chronology/model/receipt is independently checked beyond 
 });
 test('extra fields, fabricated physical scale and inconsistent actual camera transform are refused',()=>{
  for(const mutate of [r=>{r.physicalFloorId='invented';},r=>{r.cameraGauge.scale='metres';},r=>{r.cameraGauge.worldFromCurrentCamera[3]+=2;},r=>{r.cameraGauge.currentFromAnchor.R[0]=-1;}]){
-  const f=fixture(),p=f.start();walk(f,p);f.holdResponses(true);f.setClock(500);
+  const f=fixture(),p=f.start();walk(f,p);f.holdResponses(true);f.setClock(600);
   f.host.onLocalFeatures(read(p,4,points(R,[.3,.04,.03])));f.flush();
   const result=JSON.parse(f.responses.at(-1));assert.ok(result.cameraGauge);mutate(result);
   f.host.receive(JSON.stringify(result));assert.equal(f.host.snapshot().generation,null);
@@ -117,4 +122,44 @@ test('stale original receipt with recent enqueue cannot publish a genuine newly 
  f.host.onLocalFeatures(read(p,4,points(R,[.3,.04,.03])));f.flush();
  assert.ok(JSON.parse(f.responses.at(-1)).cameraGauge,'The actual worker did compute independent current-read geometry');
  assert.equal(f.events.at(-1).state,'lagging');assert.equal(f.events.at(-1).cameraGauge,null);
+});
+
+test('same-parent receipt age bounds display expiry and future/unknown freshness cannot show a pose',()=>{
+ const f=fixture(),p=f.start();walk(f,p);assert.ok(f.events.at(-1).cameraGauge);
+ const expires=[...f.timers.values()][0].ms;assert.ok(expires>899&&expires<901);
+ assert.equal(f.events.at(-1).freshnessClockRelation,'same-parent-js-performance-receipt-only-not-acquisition');
+ assert.ok(f.events.at(-1).sourceReceiptAgeMs>99&&f.events.at(-1).sourceReceiptAgeMs<101);
+ f.setClock(0);f.host.onLocalFeatures(read(p,4,points(R,[.3,.04,.03])));f.flush();
+ assert.equal(f.events.at(-1).state,'lagging');assert.equal(f.events.at(-1).cameraGauge,null);
+});
+
+test('retained native callbacks, ref clearing and old cleanup cannot affect a successor lease',()=>{
+ const seen=[],transport={current:null},make=name=>({receive:m=>seen.push(name+':'+m),workerFailed:()=>seen.push(name+':failed'),workerDetached:()=>seen.push(name+':detached')});
+ const old=createWorkerViewLease(make('old'),transport,x=>x),next=createWorkerViewLease(make('next'),transport,x=>x);
+ next.bindView({injectJavaScript:x=>seen.push('next:sent:'+x)});const currentSend=transport.current;
+ old.close();old.onFailure();old.onMessage({nativeEvent:{data:'stale'}});old.bindView(null);
+ assert.equal(transport.current,currentSend);transport.current('owned');next.onMessage({nativeEvent:{data:'current'}});
+ assert.deepEqual(seen,['old:detached','next:sent:owned','next:current']);next.close();assert.equal(transport.current,null);
+});
+test('local navigation is exact and generated standalone source/complete notices verify before export',()=>{
+ const seen=[],lease=createWorkerViewLease({receive(){},workerFailed:()=>seen.push('failed'),workerDetached(){}},{current:null},x=>x);
+ assert.equal(lease.allowNavigation({url:'about:blank'}),true);assert.equal(lease.allowNavigation({url:'https://example.invalid'}),false);assert.deepEqual(seen,['failed']);
+ assert.match(sourceCheck.checkWorkerSource(),/^[a-f0-9]{64}$/);
+});
+
+test('a child native-effect cleanup/replay cannot irreversibly dispose its parent-owned bridge',()=>{
+ const f=fixture(),transport={current:null};f.host.setActive(true);
+ const first=createWorkerViewLease(f.host,transport,x=>x);first.close();assert.equal(f.host.snapshot().disposed,false);
+ const next=createWorkerViewLease(f.host,transport,x=>x);f.worker.ready();const p=producer();f.host.attachPipeline(p);f.flush();walk(f,p);
+ assert.equal(f.events.at(-1).kind,'camera-gauge');assert.equal(f.host.snapshot().disposed,false);
+ next.close();assert.equal(f.events.at(-1).cameraGauge,null);f.host.dispose();assert.equal(f.host.snapshot().disposed,true);
+});
+
+test('SDK57 dependency is exact verified13.16.1 and a55-era13.16.0 substitution is rejected',()=>{
+ const require=createRequire(import.meta.url);
+ const packagePath=process.env.WALKTHU_GAUGE_WEBVIEW_PATH||path.dirname(require.resolve('react-native-webview/package.json'));
+ assert.equal(sourceCheck.checkWorkerDependency(packagePath),'13.16.1');
+ const fake=mkdtempSync(path.join(tmpdir(),'walkthu-authored-webview-version-'));
+ writeFileSync(path.join(fake,'package.json'),JSON.stringify({name:'react-native-webview',version:'13.16.0'}));
+ assert.throws(()=>sourceCheck.checkWorkerDependency(fake),/Exact SDK57/);
 });

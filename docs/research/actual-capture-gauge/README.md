@@ -191,3 +191,24 @@ combined110,800,896B below512MiB, OOM0. Generated128,302-byte program SHA-256
 has34 exact source/notices inputs. Actual independent isolated-thread305
 responsiveness, source audit, full combined controls and new Metro export remain
 required; stock native binary/physical WebView behavior remain unknown.
+
+Independent worker audit found a freshness gap: queue age excluded time spent in
+the parent frontend before enqueue. A real authored positive-PnP regression first
+FAILED (tracking versus required lagging), actual Bash1.45s,130 sources held,
+95,191,040B sampled, OOM0; preserved at`worker-stale-red-v1/`. The host now checks
+the original receipt's age in the same reviewed parent JS performance realm,
+keeps queue/round-trip age separate, and expires the displayed result using both.
+A future/unknown or stale receipt cannot authorize current geometry. It does not
+rewrite the receipt or reinterpret worker timing as acquisition. Native callback
+leases also revoke their own transport/ref only; parent owns irreversible
+bridge disposal. Exact WebView121-file source validation and generated-program
+source/module integrity checks now run before Metro exports.
+
+Actual v2 build+25 authored controls PASS/tool0/full Bash49.57s,
+supervisor49.443987745s,131 inputs held; sampled combined113,176,576B below512MiB,
+OOM0. Original stale-receipt case now passes alongside expiry, callback lease,
+dependency-version and source-integrity controls. These authored solver controls
+ran in Node's test process and do not establish main-thread responsiveness.
+A source audit still requires active same-document hello after native effect
+replay; the manually-readied helper test alone is insufficient. Deployment stays
+held pending that fix, actual isolated replay and the current Metro export.

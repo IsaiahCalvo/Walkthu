@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "command": [
+        "node",
+        "--max-old-space-size=256",
+        "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/gauge-worker/build-worker.mjs",
+        "/workspace/Walkthu/node_modules/esbuild/lib/main.js"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.4098258330000135,
+      "violation": null,
+      "logSha256": "982f684b04a859620a8de9223e9b0f5bbb585802280cc4117164d994258f20d1"
+    },
+    {
+      "command": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-concurrency=1",
+        "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/gauge-worker/bridge.test.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 49.01086977800014,
+      "violation": null,
+      "logSha256": "9285beb118d5255fbe5d4d2d864dcbf53d5d9d98d90de449b215acc585afbcb4"
+    }
+  ],
+  "sourceCount": 131,
+  "sourceHeld": true,
+  "combinedSampledPeakBytes": 113176576,
+  "limitBytes": 536870912,
+  "oomBefore": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "oomAfter": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "elapsedSeconds": 49.44398774499996,
+  "limits": "Actual authored controls; no WebView native/device execution. Sampled groupRSS+Python maxRSS, not continuous. Generatedsource is deliberate declaredoutput, excluded from inputhashes."
+}

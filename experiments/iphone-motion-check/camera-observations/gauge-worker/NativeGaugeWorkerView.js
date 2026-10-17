@@ -1,27 +1,26 @@
-import React, {useEffect,useMemo,useRef,useState} from 'react';
+import React, {useEffect,useMemo,useState} from 'react';
 import {StyleSheet} from 'react-native';
 import {createGaugeWorkerHtml,workerInjection} from './html.mjs';
+import {createWorkerViewLease} from './view-lifetime.mjs';
 
-/** Native module resolution is optional and guarded: some Go Android experiences
- * do not expose RNCWebViewModule. Missing native support cannot stop motion logs.
+/** Some Go Android experiences lack the enforcing native module. Resolve it
+ * only after opt-in, catching absence before it can affect motion recording.
  */
 export function NativeGaugeWorkerView({bridge,transport}){
- const [WebView,setWebView]=useState(null),mounted=useRef(true),view=useRef(null);
+ const [native,setNative]=useState(null);
  const source=useMemo(()=>({html:createGaugeWorkerHtml(bridge.channel),baseUrl:'about:blank'}),[bridge]);
  useEffect(()=>{
-  mounted.current=true;
-  try{const component=require('react-native-webview').WebView;if(!component)throw Error('missing-worker-view');setWebView(()=>component);}
+  const lease=createWorkerViewLease(bridge,transport,workerInjection);
+  try{const component=require('react-native-webview').WebView;if(!component)throw Error('missing-worker-view');setNative({Component:component,lease});}
   catch{bridge.workerFailed();}
-  const deliver=message=>{if(!mounted.current||!view.current)throw Error('worker-host-unavailable');view.current.injectJavaScript(workerInjection(message));};
-  transport.current=deliver;
-  return()=>{mounted.current=false;if(transport.current===deliver)transport.current=null;bridge.dispose();};
+  return()=>lease.close();
  },[bridge,transport]);
- if(!WebView)return null;
- return <WebView ref={view} style={styles.hidden} source={source} originWhitelist={['about:blank']}
-  onMessage={event=>{if(mounted.current)bridge.receive(event.nativeEvent.data);}}
-  onError={()=>bridge.workerFailed()} onHttpError={()=>bridge.workerFailed()}
-  onContentProcessDidTerminate={()=>bridge.workerFailed()} onRenderProcessGone={()=>bridge.workerFailed()}
-  onShouldStartLoadWithRequest={request=>request.url==='about:blank'}
+ if(!native)return null;
+ const{Component,lease}=native;
+ return <Component ref={lease.bindView} style={styles.hidden} source={source} originWhitelist={['about:blank']}
+  onMessage={lease.onMessage} onError={lease.onFailure} onHttpError={lease.onFailure}
+  onContentProcessDidTerminate={lease.onFailure} onRenderProcessGone={lease.onFailure} onOpenWindow={lease.onFailure}
+  onShouldStartLoadWithRequest={lease.allowNavigation}
   javaScriptEnabled domStorageEnabled={false} sharedCookiesEnabled={false} thirdPartyCookiesEnabled={false}
   allowFileAccess={false} allowUniversalAccessFromFileURLs={false} javaScriptCanOpenWindowsAutomatically={false}
   setSupportMultipleWindows={false} webviewDebuggingEnabled={false} scrollEnabled={false}
