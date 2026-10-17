@@ -13,7 +13,65 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 23:01 UTC
+## Current execution checkpoint — 2026-10-17 23:10 UTC
+
+Goal ACTIVE/UNFINISHED. Main canonical /workspace/scratch/indoor-runtime;
+feature/indoor-runtime pushed to feature/indoor-foundation at2cdf420a, draft106.
+No production merge, owner walk, paid service or new reminder. All earlier
+protected raw/cache/SDK/AVD/results retain their original paths and bytes.
+
+Current application source04fa3368 (web tree d03dd32517af6347404e4110d12aeadf1ef39c2b)
+now PASSES actual shared lint/full web+mobile noEmit nonincremental TypeScript/
+35-file lint:0errors5warnings. Supervisor98.89s/tool0, not separately observed
+outer Bash time.10387pins held;310samples/maxgap4.926s; six process epochs/four
+groups absent/OOM0. Receipt2013b477bdd392ba39c9d988945d4b8bdc2e7cc316b418a9d42526286c08f378,
+main8a80437f. Previous full verify:lint remains older925a146b; current full gate
+is not yet run. Types3GiB execution lease released.
+
+The corrected actual dual Android APK BUILD PASSES tool0/full Bash133.535s,
+all TEN phases (not old eight). APKb2d833c62c28f407e583120ddc7872542dd59e5926b21ccac227561157c390e9,
+3350675B; exact new0444 smoke-readonly.apk is separately created, old0600 builder
+artifact unchanged. Receipt6bb67ba9f3badccbf9f0c775b4a45f71fecd9f22c2d5c8d865117770f9a3b9f7,
+inspection6642b99f7f002d71226a1768c64fa486fac85b5c7f1541ed0dac7435a26d328a.
+Independent160pins/10phase+outer epochs held/absent/OOM0; peakRSS/samplegap UNKNOWN.
+Safe evidence e167e1a0+2cdf420a. BUILD ONLY: no new ART/JNI/Service/capture/phone
+qualification. Native production registries remain null. Source-only versioned
+new-APK/ten-phase guest binder and full forensic/SDK helper closure now being
+implemented/controlled by map_recovery_delivery; no guest GO yet.
+
+Real actual-viewer v3 DID load/run emitted geometry Worker and PASS all9 complete
+license notice body assertions; then actual harness FAILED default Next dev
+output384MiB cap (444MiB generated,347MiB Turbopack filesystemcache). Tool1/Bash
+113.960s. Partial UI/manualfix/source/browse evidence does NOT qualify complete
+three-fix/lifecycle/projection flow. Terminal source/Chromium postguard UNKNOWN;
+separate LATER independent16.200s audit PASS held selectedsource/all64826copied
+dependency bodies/stat/links/Git trees; outer epoch/groups absent. This is not
+retroactive continuous terminal coverage. All v3 outputs/caches retained.
+
+Next v4 is NEW isolated qualifier with explicitly documented harness-only
+experimental.turbopackFileSystemCacheForDev:false. Same real Turbopack/product
+source, unchanged384MiB output/4GiB own guard, original+patched config hashes;
+no main production config change. Actual WebXR rejection is caught NotSupported
+→unsupported/unavailable UI (no pageerror), fallback camera works; permit only
+that exact recorded platform diagnostic while asserting unavailable UI and
+failing every other console error. Freeze new body/stat guards after coordinated
+immutable hardlinks; root fresh admission precedes actual heavy launch.
+
+Storage actual23:09: /tmp~1.80GB free,workspace~505MB; separate executable rw
+/dev/shm tmpfs9.466GB EMPTY. No mount capability is present. Full-agent revises
+current default verify:lint isolated copy/output placement to this NEW storage,
+retaining exact product config/checks and explicit source/body/output/memory
+budgets; no deleting old caches. Full gate/browser/guest heavy runs serialize.
+Guest full TMP forensic reserve1532596224B/floors remain unchanged. Browser own
+new cacheoff output must be included in later fresh guest disk admission.
+
+Next execute: bounded browser v4 actual realWorker/UI path, current default
+verify:lint with separately reviewed safe storage placement, and NEW actualAPK
+full-forensic guest. Keep advancing independent UCI primary sensor parser and
+revisit negative-universe controls; no invented continuous GT/FPR. Phone0.5
+remains LIVE on stablelab/sameQR (below), nativeGo/physicalaccuracy UNKNOWN.
+
+## Previous execution checkpoint — 2026-10-17 23:01 UTC
 
 Goal ACTIVE/UNFINISHED. Main integration is /workspace/scratch/indoor-runtime,
 branch feature/indoor-runtime; push HEAD to feature/indoor-foundation / draft106.
