@@ -20,10 +20,14 @@ birth gate while cumulative motion grows enough baseline. It must show genuine
 bootstrap→old-map PnP→new birth→later independent check→complete map replacement;
 its adjacent-only comparator must starve. Additional tests cover false births,
 withheld check-pose support, history bounds, repeated/foreign/clock input and
-ID resurrection. These controls are unrun until separately authorized.
+ID resurrection. Actual sixteen controls PASS, full Bash10.04s; see controls/proof.json.
 
 Real sealed partial60 has only three independently accepted PnP poses172–174.
 A wider birth at174 cannot be checked at175 because old-map PnP already fails.
 No availability improvement can be inferred from this short clip. Replay uses
 all exact provided inputs, fresh101 and existing negatives, with no frontend
 rerun, GT, offset selection, threshold adjustment or physical accuracy claim.
+
+Actual sealed geometry305 passesBash5.98s, exact original3poses/fresh101;
+windowed births174 improve0→8 pending but old-map PnP175 correctly fails before
+independent checking. Canonical/default source is unchanged. See public/results/actual305-v1.
