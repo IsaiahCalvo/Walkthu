@@ -1,0 +1,34 @@
+{
+  "authored_controls_unrun": 15,
+  "no_individual_historical_label_artifact_exists_in_prior_actual_output": true,
+  "no_raw_reference_read_during_preparation": true,
+  "python": {
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/controls-wrapper/run.py": {
+      "AST_parse_only": true,
+      "sha256": "61356583cf41725b96808ad9577f9b54dc436be00e9d4a900620efdf70010484",
+      "test_methods": 0
+    },
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/projection.py": {
+      "AST_parse_only": true,
+      "sha256": "5a8f6670d491a4a1eff227a157146510cc7bb779a741226ff06fde822bd0168a",
+      "test_methods": 0
+    },
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/run.py": {
+      "AST_parse_only": true,
+      "sha256": "45a075f7d8a77768b98f19755f736c12fad37941bff2c8c3c3d81309e523ffdd",
+      "test_methods": 0
+    },
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/test_projection.py": {
+      "AST_parse_only": true,
+      "sha256": "44abb60fc90a984dd90846250d3bd4ac2e43076ce55a2c6359a1ce494b22a428",
+      "test_methods": 15
+    },
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/worker.py": {
+      "AST_parse_only": true,
+      "sha256": "aa8d3918c30eecda88c16de2606b47b0497f8fbe8553510f42fa3580bb41abe4",
+      "test_methods": 0
+    }
+  },
+  "status": "source-only-no-import-tests-or-reference-access",
+  "unchanged_label_source": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+}

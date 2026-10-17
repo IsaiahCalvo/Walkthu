@@ -1,0 +1,62 @@
+{
+  "artifacts": [
+    {
+      "bytes": 1153,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/COMMANDS.json",
+      "sha256": "9b953f0ea0e979d63de2d0026c13d893f251eb52d5401ee49ae48967de160d96"
+    },
+    {
+      "bytes": 1336,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/LICENSE",
+      "sha256": "b19932f9c1e530bb1739f2eb941560165d33d16d04ba1c76332d904a2725b0dd"
+    },
+    {
+      "bytes": 4464,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/README.md",
+      "sha256": "4551cb282976a5e1e6fe3a1071641b3bb3e8458cc34a53af2c4e7a694127831b"
+    },
+    {
+      "bytes": 5756,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/controls-wrapper/plan.json",
+      "sha256": "5fb76a4b39c8047d20f7c14c39c6226975f9b6ffce1794349da76c84435904fc"
+    },
+    {
+      "bytes": 8862,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/controls-wrapper/run.py",
+      "sha256": "61356583cf41725b96808ad9577f9b54dc436be00e9d4a900620efdf70010484"
+    },
+    {
+      "bytes": 5189,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/plan.json",
+      "sha256": "3c2ffb9735a7bbb01302e3cefafb8290196af1a10f80007965c8d7a787b8c6ce"
+    },
+    {
+      "bytes": 7890,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/projection.py",
+      "sha256": "5a8f6670d491a4a1eff227a157146510cc7bb779a741226ff06fde822bd0168a"
+    },
+    {
+      "bytes": 3922,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/run.py",
+      "sha256": "45a075f7d8a77768b98f19755f736c12fad37941bff2c8c3c3d81309e523ffdd"
+    },
+    {
+      "bytes": 1506,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/source-preparation.json",
+      "sha256": "997aa59df83bee95e7b87d11bbbcf0f43a3838c215df5bec37fed1b76007b5b5"
+    },
+    {
+      "bytes": 6446,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/test_projection.py",
+      "sha256": "44abb60fc90a984dd90846250d3bd4ac2e43076ce55a2c6359a1ce494b22a428"
+    },
+    {
+      "bytes": 7177,
+      "path": "experiments/learned-revisit-clique-guard/offline-label-join-v1/worker.py",
+      "sha256": "aa8d3918c30eecda88c16de2606b47b0497f8fbe8553510f42fa3580bb41abe4"
+    }
+  ],
+  "controls_and_actual_reference_execution": "held-unrun",
+  "excludes_self": true,
+  "schema": "walkthu-clique-offline-join-source-freeze-v1"
+}

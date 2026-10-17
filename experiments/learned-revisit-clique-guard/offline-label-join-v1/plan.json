@@ -1,0 +1,84 @@
+{
+  "automatic_fix_authorized": false,
+  "budget": {
+    "best_effort_not_OS_quota": true,
+    "cleanup_s": 12,
+    "cpu": 1,
+    "external_tree_bytes": 33554432,
+    "forecast_growth_bytes_without_active_gate": 3355443200,
+    "oom_delta_allowed": 0,
+    "output_admission_bytes": 369098752,
+    "output_reserve_bytes": 167772160,
+    "per_file_bytes": 8388608,
+    "process_address_space_bytes": 2147483648,
+    "publication_s": 6,
+    "shared_memory_guard_bytes": 16106127360,
+    "source_reserve_bytes": 134217728,
+    "tail_s": 2,
+    "tmp_reserve_bytes": 536870912,
+    "watch_period_s": 0.5,
+    "whole_s": 180,
+    "work_s": 160
+  },
+  "expected_all_queries": 1374,
+  "expected_original_false_candidates": 37,
+  "expected_original_negative_queries": 1127,
+  "expected_original_unknown_coverage": 22,
+  "expected_training": 171,
+  "fixed_full_window_reference_gap_us": 100000,
+  "fixed_negative_definition_m": 8.0,
+  "fixed_training_separation_us": 30000000,
+  "historical_aggregate_source": "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/aggregate.json",
+  "independent_heldout_validation": false,
+  "label_artifact_availability": "prior source and output inventory retain aggregate labels only; this run uses the exact unchanged reference function",
+  "new_dtw_calls": 0,
+  "new_training": false,
+  "original_grouping_source_sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+  "output_root": "/workspace/scratch/learned-revisit-clique-offline-join-output-v1",
+  "physical_accuracy_claimed": false,
+  "policy_or_classifier_execution_after_reference_access": false,
+  "prior_actual_guard_proof_commit": "512b6a23",
+  "prior_guard_source_commit": "d8ff9ee8",
+  "projection_source": "experiments/learned-revisit-clique-guard/offline-label-join-v1/projection.py",
+  "provided_reference": {
+    "bytes": 115860468,
+    "path": "/tmp/walkthu-nclt-20120108/groundtruth_2012-01-08.csv",
+    "sha256": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941"
+  },
+  "reference_function_source": "experiments/learned-revisit-reference-labels/reference_labels.py",
+  "reference_open_observer_source": "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/inner.py",
+  "schema": "walkthu-clique-guard-offline-historical-label-join-v1",
+  "sealed_inputs": {
+    "guard_decisions": {
+      "bytes": 956480,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/guard-decisions.jsonl",
+      "sha256": "69ccbd24ed1b7cfdd05ceb46761d6b2b77602150e36c9e4e615c985e27a27871"
+    },
+    "guard_worker_receipt": {
+      "bytes": 418,
+      "path": "/workspace/scratch/learned-revisit-clique-guard-output-v1/receipt.json",
+      "sha256": "a66d5a4efed27be9cbbd9e8f35cfe182b9b53cd82d107874150dfcb4bd776ab7"
+    },
+    "predictions": {
+      "bytes": 336956,
+      "path": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/predictions.json",
+      "sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+    }
+  },
+  "source_sha256": {
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v3/inner.py": "54b5c13f923bbbf79ce5b5e5c88381cc7e71d01c3b0d8baf47475ba8a7605de0",
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/aggregate.json": "89af5ee413336dbb2916f52827794f1df726e52c9cfdd797f65a64b3a7c80658",
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/controls-wrapper/run.py": "61356583cf41725b96808ad9577f9b54dc436be00e9d4a900620efdf70010484",
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/projection.py": "5a8f6670d491a4a1eff227a157146510cc7bb779a741226ff06fde822bd0168a",
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/run.py": "45a075f7d8a77768b98f19755f736c12fad37941bff2c8c3c3d81309e523ffdd",
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/test_projection.py": "44abb60fc90a984dd90846250d3bd4ac2e43076ce55a2c6359a1ce494b22a428",
+    "experiments/learned-revisit-clique-guard/offline-label-join-v1/worker.py": "aa8d3918c30eecda88c16de2606b47b0497f8fbe8553510f42fa3580bb41abe4",
+    "experiments/learned-revisit-clique-guard/results/saved-support-v1/actual-outer-receipt.json": "b41a3de134ff1d9a638f452b74fd5f8b437b79dfb7912393272991b54d9eda08",
+    "experiments/learned-revisit-clique-guard/results/saved-support-v1/actual-terminal-observation.json": "5a595eb207b4857e6c0f6b181c146f83cb88d479a20d091fe92ca31d8b76e2e9",
+    "experiments/learned-revisit-clique-guard/results/saved-support-v1/aggregate.json": "8026182ab0015fa73b8998a20efa9e6cd52cdd8964bc14aa559e7171b667ea24",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+  },
+  "status": "source-frozen-controls-and-reference-join-unexecuted-held"
+}

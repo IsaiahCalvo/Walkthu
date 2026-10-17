@@ -1,0 +1,8 @@
+{
+  "actual_join_command": "/workspace/scratch/rgbd-odometry-venv/bin/python -B /workspace/scratch/generic-web-cache-admission/experiments/learned-revisit-clique-guard/offline-label-join-v1/run.py --execute --expected-plan-sha256 3c2ffb9735a7bbb01302e3cefafb8290196af1a10f80007965c8d7a787b8c6ce --full-gate-growth-reserve-bytes 0 --full-gate-inactive --full-gate-reserve-basis root-future-offline-clique-label-join-lease",
+  "actual_join_plan_sha256": "3c2ffb9735a7bbb01302e3cefafb8290196af1a10f80007965c8d7a787b8c6ce",
+  "controls_command": "/workspace/scratch/rgbd-odometry-venv/bin/python -B /workspace/scratch/generic-web-cache-admission/experiments/learned-revisit-clique-guard/offline-label-join-v1/controls-wrapper/run.py --execute-controls --expected-plan-sha256 5fb76a4b39c8047d20f7c14c39c6226975f9b6ffce1794349da76c84435904fc --full-gate-growth-reserve-bytes 0 --full-gate-inactive --full-gate-reserve-basis root-future-offline-clique-label-controls-lease",
+  "controls_plan_sha256": "5fb76a4b39c8047d20f7c14c39c6226975f9b6ffce1794349da76c84435904fc",
+  "execution_held": true,
+  "zero_reserve_requires_explicit_root_inactive_release": true
+}
