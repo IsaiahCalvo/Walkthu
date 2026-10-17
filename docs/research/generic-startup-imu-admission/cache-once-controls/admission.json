@@ -1,0 +1,22 @@
+{
+  "timestampUtc": "2026-10-17T01:22:39.965686+00:00",
+  "baselineBytes": 10641694720,
+  "ownReservationBytes": 536870912,
+  "JSReservationBytes": 536870912,
+  "ActivityReservationBytes": 805306368,
+  "forecastBytes": 12520742912,
+  "limitBytes": 16106127360,
+  "memoryEvents": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "diskFreeBytes": {
+    "/tmp": 777568256,
+    "/workspace": 216129536
+  },
+  "planSha256": "865449d36fa2a30a9b784025886300a541c8dc3db819ada6b0129b415b6c7eac"
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/admission-cache-controls-53840e28-567e-440c-844e-adf4cda99fd6/receipt.json",
+    "bytes": 2122,
+    "sha256": "04a0adc61e1fbe03f720aef832fd98cafd53fe2eadef7929e6d4757092190e48"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/admission-cache-controls-53840e28-567e-440c-844e-adf4cda99fd6/resource-samples.jsonl",
+    "bytes": 1502,
+    "sha256": "8eda952835f8208c1dc05f9a424b0c976908e7664a6d2a33c14348c701b19160"
+  },
+  {
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/admission-cache-controls-53840e28-567e-440c-844e-adf4cda99fd6/stdout.log",
+    "bytes": 9704,
+    "sha256": "04ca5ec1f02ae6c9c31a01ec6d60605530bea7de73f8915dd6441a66b8213172"
+  }
+]

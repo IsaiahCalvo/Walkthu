@@ -1,0 +1,1609 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "3",
+    "python3",
+    "-B",
+    "-c",
+    "import subprocess,sys; cmds=[['/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node', '--max-old-space-size=256', '--test', '--test-concurrency=1', 'experiments/basalt-generic-native-worker/controller.test.mjs', 'experiments/basalt-generic-native-worker/imu-loss-admission.test.mjs', 'experiments/basalt-generic-native-worker/imu-capacity.test.mjs', 'experiments/basalt-generic-native-worker/candidate.test.mjs', 'experiments/basalt-generic-native-worker/imu-loss-envelope.test.mjs', 'experiments/basalt-generic-native-worker/imu-admission-cache.test.mjs'], ['python3', '-B', '-m', 'unittest', 'test_derivation.py']];\nfor c in cmds:\n r=subprocess.run(c,cwd='/workspace/scratch/indoor-basalt-generic-native-worker' if c[0]!='python3' else '/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker');\n if r.returncode:sys.exit(r.returncode)\n"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-generic-native-worker",
+  "inputs": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 125989464,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts",
+      "bytes": 13785,
+      "sha256": "ccc9b81a3b1a70400f2bf1cf1874cd9c8c719f31178782981e423f6568d0c272"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/ArcoreIndoorSession.tsx",
+      "bytes": 15015,
+      "sha256": "3929e7c6c6b6875ba7e05c89c308ddabf3be7cd07503d59b59caccb58132b8e1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts",
+      "bytes": 5784,
+      "sha256": "74f6182c4a78c5d5eed180925dabc4042259445f00494b3e8487aac3f8b6532d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx",
+      "bytes": 4560,
+      "sha256": "24c1baec57d7850ddccb69a60e850aa343397a8a94b5b980ff638d4f73d4d39a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/AuthoredOriginalFlowSelfTest.test.ts",
+      "bytes": 6016,
+      "sha256": "cfbbc0bd9b8e9236af692c51c4545fb23ab0d270927c5bc4c1ad10a33a47631e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+      "bytes": 23311,
+      "sha256": "8d6caf3427da28524bf4aa5d2859344084e2d5e8e40492203859996ea995ec0b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+      "bytes": 15696,
+      "sha256": "9d98e5addf6dfd8ff808459d0072da737a24cd791d8b8a1c17957a058d12095c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/CameraCapture.tsx",
+      "bytes": 3026,
+      "sha256": "eb8438f87ebdd9538e89019935e22e1125fd139b1b9dfa2dff1f534775b56e94"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts",
+      "bytes": 20248,
+      "sha256": "5314d4fa9048100dc73f932bc889703fa0c514545c730bb5f8b0743f82a9a36c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/CaptureScreen.test.ts",
+      "bytes": 13583,
+      "sha256": "16b6a976cf11f0baf9e7f04bbd34a8cd8337f561801b27f6e6f88c430426a6fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/CaptureScreen.tsx",
+      "bytes": 25008,
+      "sha256": "6e557e041d76b841b1d2f9916bb8fc1990ffc222c52b4490fb78d78e86aad8bc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts",
+      "bytes": 8412,
+      "sha256": "a915346c866798bb31e49ae81321bf1a91eeda38fbbeab9182d642e3607436d5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCaptureSession.output-profile.test.ts",
+      "bytes": 4620,
+      "sha256": "192da0df03b10c1c77cd7b9655271a4f6a5c9dec72e42b67b68dd153a8d971d2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "bytes": 9676,
+      "sha256": "c65d167d2538917f8cad1f6f40803e7d3256100f90c4d3c40de4c2260cfd0dc7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts",
+      "bytes": 25058,
+      "sha256": "208316e872d75822ec9a23ff49c3005e097b9af0f180cd95a6526c9c660a0bde"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx",
+      "bytes": 9861,
+      "sha256": "4630d30e7c16f6fcf9f4234e272e8d92b19808963035dfe7e07232c0ece486b3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts",
+      "bytes": 7397,
+      "sha256": "65d8cbfdcf35bd499fdb07461ad17ea541f3bc91bcc04dd308d54c232912aea1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx",
+      "bytes": 6159,
+      "sha256": "04425936a0a5dc4f6386bf0019f46d700cc9856049a473d430efd72aeabe0d98"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+      "bytes": 9464,
+      "sha256": "c8a556a43ce2159d03f7ac312d0bd2bfb16fda365f7fa72843d790a1a4e11c01"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+      "bytes": 4200,
+      "sha256": "3a328f2cfa9c442ce1159b5997f024990bc7f9fbce81e073dc7e990fcf6b64a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/NativeViewerHost.test.ts",
+      "bytes": 11169,
+      "sha256": "f9acd66d2eb9a5c19d78975880663c380c20813377f051e00244b0a9915a9064"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/NativeViewerHost.tsx",
+      "bytes": 6596,
+      "sha256": "223fa079a2837ca11dcc30f13356af6d2d83665d346de9c95d8c75e32eac265f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts",
+      "bytes": 9303,
+      "sha256": "a58d9224935b4cb953bcbd33d28bb67b4af5001f93ee50e44e1a7f187d8a076a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+      "bytes": 16010,
+      "sha256": "f2191d5c683d3501730c866082ea2efa47f62ef620a7d8e4525196676d24beed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts",
+      "bytes": 18958,
+      "sha256": "774694be801098e8ef9555fb89a625ca2e00ca5bd94efdfc315c8700a5c08dc2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "bytes": 11409,
+      "sha256": "05f007f9095cd50d35165044654f651f5c57e415235c5c6ff93383d1ac49bd77"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/arcore-camera-handoff.test.ts",
+      "bytes": 6254,
+      "sha256": "3158ff02fa6fce7f7919d99d25bb33c3214cd06c025f3bb0a579de7b06e31735"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/arcore-camera-handoff.ts",
+      "bytes": 8584,
+      "sha256": "b2c3cfb6df8962562a2f49bfee766e8e63981a900611a99c7d3d0c80ff2b4088"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/arcore-pose-consumer.test.ts",
+      "bytes": 11928,
+      "sha256": "aa8f67e9c7dbc0919e0ce274a0edd879712c09f4f35ed8da90f3f67e21b576cf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/arcore-pose-consumer.ts",
+      "bytes": 17138,
+      "sha256": "8fe574f714377d061533fe91ce9fcb7fdc56fafe362a62ba899c667cd2903dc2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/audioRecordingStartup.ts",
+      "bytes": 3926,
+      "sha256": "126fa63070c8792ff1dbfed8a7585c2d89ea501df471196424e9af06c99e18d2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/audioSyncMessage.test.ts",
+      "bytes": 639,
+      "sha256": "9a5db74806844fc8fd6af18096c89fffbed1ea935a3e7fce463491488b956ab3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/audioSyncMessage.ts",
+      "bytes": 547,
+      "sha256": "9833af2e5d18c3edfd03adef6752c6973304b7f625614d2ed6a2354dd722d3d4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-generic-flow-check.d.mts",
+      "bytes": 2139,
+      "sha256": "c47f57f0776de74dfc09bf8b4838ce69b90ad8dbf32d361c9394e3309406661b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-generic-flow-check.mjs",
+      "bytes": 9801,
+      "sha256": "030934201e22e2ffda8283f5569131fee0bdf8ba8b089d52fdb5ec9afdd61b36"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs",
+      "bytes": 8066,
+      "sha256": "12e9a71d2173be4b9249f3dce454770235296e70b29eb06cba5dcda443d32a8d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-generic-flow-fixture.d.mts",
+      "bytes": 540,
+      "sha256": "7d498794baea30db80ea3dbefba2cf6de380f5dc04add5ac4b18f637748f2b1b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs",
+      "bytes": 904,
+      "sha256": "62de642d34d515b95f30e515a69e2b843d4a8a1a16e2b442d4987315987fac57"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-generic-flow-fixture.test.ts",
+      "bytes": 1053,
+      "sha256": "731168057ae77de79e9d101d99f609714e0ca72ad618cd152323403aac1a5b40"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-worker-fixture.d.mts",
+      "bytes": 1575,
+      "sha256": "51fa4838afad26ce8352e6445c72df060615ca63f1aef3fe8057548609d92085"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-worker-fixture.mjs",
+      "bytes": 8652,
+      "sha256": "2f09144e2bacfd5f00ab04f6c98f516f20637ea7ff6ca3bd7dfda8f6f2f6651d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/authored-worker-fixture.test.mjs",
+      "bytes": 9207,
+      "sha256": "23a8b93a61576ea19c810e08e1e0120838627ccfe007f9ac78933fdaa8a6cbeb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/capture-camera-owner.ts",
+      "bytes": 1185,
+      "sha256": "6a918caf2e022780ac0bd134f8aea396727ec774e9f0f9daa90b297e1d2019b4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/capture-processing-cap.test.ts",
+      "bytes": 2662,
+      "sha256": "3c4bd9a152162fb89c8187e87fbcc805eeb063486bd8c69741871092eb172ae8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/capture-processing-cap.ts",
+      "bytes": 839,
+      "sha256": "51f6d163920979fe41bbdcc693cbef565e15da57aa646b7af9679e9e9d78f955"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/cloud-worker-status.test.ts",
+      "bytes": 10405,
+      "sha256": "f0ad09f2a54e17759440fc3983daa29458dd2b684682b81895f806dacb659557"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/cloud-worker-status.ts",
+      "bytes": 8268,
+      "sha256": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+      "bytes": 50411,
+      "sha256": "60a8dd48e184523d4835daef5bc907f27ae3fc9d2b60956e9f415d807936e116"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 54616,
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/indoor-capture-output-profile.test.ts",
+      "bytes": 6473,
+      "sha256": "87ccaa16fef0f474212e3b2c857e29c8f789dc117b2e39bfdc21d539ce43189a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/masterAudioCapture.test.ts",
+      "bytes": 9691,
+      "sha256": "1d9c2641cb32ef14620d133ebb16ebae0a24ad80b5449477c26b363ed8014dc0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/masterAudioCapture.ts",
+      "bytes": 3474,
+      "sha256": "dbda90b426a07c5f985745bacd2692e98c953d32072880d1ffbb730d9dae1609"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts",
+      "bytes": 11326,
+      "sha256": "3f45ca9ceaa8069928b7e3841ebd7be356913a55c913543d6f472ac94da742ba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/native-auxiliary-source.test.ts",
+      "bytes": 3093,
+      "sha256": "015bab3e3ee58e8e48d297156783a4bd342155bd59ee98b260d01d2b71a66fb6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/native-auxiliary-source.ts",
+      "bytes": 3827,
+      "sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-asset-capability.ts",
+      "bytes": 558,
+      "sha256": "f6626dd78433e5819d9f9f50fe71404b7f31997e328510cb574861d3ec8de9c5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-native-fixtures.ts",
+      "bytes": 6406,
+      "sha256": "6f6da39270fa5d0d8f1f113af2c06b47bd6b3486dfaaa64303e458e90c967669"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-native-source.test.ts",
+      "bytes": 5794,
+      "sha256": "c9224e4a9865a9438967ab05362ebd135c143bde8b0da5dc3b7723f5d990864d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-native-source.ts",
+      "bytes": 2837,
+      "sha256": "dbc59785782eef57481493272805f55c6761359eac0405c7488b8d9b348fd420"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-viewer-source.test.ts",
+      "bytes": 14497,
+      "sha256": "8dc0a901a2cc7476722c576257422c87ea0d7df637d82e9bd133bab28f5fa5bd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-viewer-source.ts",
+      "bytes": 9156,
+      "sha256": "77cd815a49ee6ccc45cb077b8c095dd789441087cc1ead7d8274c7b1029596fd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-worker-status.test.ts",
+      "bytes": 5767,
+      "sha256": "0b6433fc4828a47f78e1cb2695743f465f2ad97b1677ed28b0692e5a0cc96f4b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/src/features/capture/original-flow-worker-status.ts",
+      "bytes": 6494,
+      "sha256": "1339fc69ef064085a0948a0fd40c4b896aaa0de6d48ffbb453a4ac8ec7d53f50"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.test.ts",
+      "bytes": 20008,
+      "sha256": "2b1a9b63d383591e3444103d0e97ba8e57c1570408c32058e1f90e70b0468d9b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.ts",
+      "bytes": 23772,
+      "sha256": "f657702ed22c41ba9ccb855dc3182e0e0238c31be1cb0e84ba636aea0cac5860"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/browser-motion-observations.test.ts",
+      "bytes": 12615,
+      "sha256": "d7345e5c26d182bf28c2f0145d789d79e086adc20e3c2012a631a57a19aa16dc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/browser-motion-observations.ts",
+      "bytes": 13545,
+      "sha256": "4fd43290baa1bb159133f994a1a9705704f7a1faf969ca13375949b709e0e7c7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/camera-observations.test.ts",
+      "bytes": 17853,
+      "sha256": "a09359b46c0fd07f0f7ff70167af327257084b954b3b1f9f2f1733313a6b64b0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/camera-observations.ts",
+      "bytes": 6735,
+      "sha256": "b5797eed2aac2de366e7ce929ea9a345238264e827c4670df486dca17bcac9fc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx",
+      "bytes": 22654,
+      "sha256": "2cf5b15fb24f0a8447acdb3fd7c5dc5dbd7f9d45bf5d4cd9beb418bd0ece5af6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "bytes": 21283,
+      "sha256": "937d749814a7fab890c74e2e6f82408fc3d145d71a216489f65b667f26035efb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/movement-estimate-checks/evidence.json",
+      "bytes": 7168,
+      "sha256": "b6138a6eaecfe165808039d4c0c7590407dcd89349446996121dce58b3f5d896"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/movement-estimate-fixture.ts",
+      "bytes": 1941,
+      "sha256": "1d4da6f1a0d66551681b8c5eb187f88c01ae566b9c88aa269087e768d5a7cf61"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/movement-estimate.test.ts",
+      "bytes": 2939,
+      "sha256": "9c6f3b881312b7f8b9a1b437f27dfaa389a44fb8c2dfd4bae14370ecce188e83"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/movement-estimate.ts",
+      "bytes": 2149,
+      "sha256": "08a7507c5c9aa1cb4ddff5d5f6e9638424093cb18da0fabae72637d91dedddd9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts",
+      "bytes": 4550,
+      "sha256": "03f998d03995ee6b7aa166dc4115dbadaa872bfdbb57ac2b4adffd9d3c7a9bd3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts",
+      "bytes": 5043,
+      "sha256": "847f66178f1f10de368f557c39117408603b2c9dc70f3561c2ed0b108b887d4a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-fixture.ts",
+      "bytes": 2522,
+      "sha256": "dfd48634c5bf219f2e9a37379cebc59317a312d1791b7d059498dc9bdc7bf460"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-auxiliary-protocol.ts",
+      "bytes": 192,
+      "sha256": "4fe547f4bb870e8afdc3f138c0b480839a40a737587594b8a4047e3f1d995682"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-checks/evidence.json",
+      "bytes": 9212,
+      "sha256": "9e588ccde2f498887586e1b8e362157f7dd179d60272f46800096fb3f2e66a00"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-checks/final-source-after.json",
+      "bytes": 1699,
+      "sha256": "dbc6275c5f7a95e5a24420f145dd17671e0faeda5ec058f170baca41a0866fdf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-checks/final-source-before.json",
+      "bytes": 1699,
+      "sha256": "e3703f2cccddc9510778fa1b51a90b172b61d940841a935f4628f89ec391a615"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture.ts",
+      "bytes": 4257,
+      "sha256": "b19eaca1ce4d9b0c06039eb2e21bf7f32c008cc75b54a1cdaa904ce884c01d51"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-basalt.ts",
+      "bytes": 7157,
+      "sha256": "1be05d60a3962978c53d4ef8fbfed59c4f6f1292249a1c1e2962b542e3d593e2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-checks/evidence.json",
+      "bytes": 9190,
+      "sha256": "a90d59eab537096e7b980ab040a993e04514d8fdf9b2ce4fa1a34be6dec14416"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-fixture.ts",
+      "bytes": 1429,
+      "sha256": "1ee77cbb53981d5ca4682b07acc947dd7371102de14ae46c43bb2adae2f0bcb5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture.ts",
+      "bytes": 7121,
+      "sha256": "a0b78d399205cd06747aed72a4561b94ba3aa3e6c7dec2b832cef00d44078db8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.test.ts",
+      "bytes": 12167,
+      "sha256": "15974dde4210da63df95ad6341cb2a2e2407b2a98d5cd0bb6c2531e0331bead6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts",
+      "bytes": 13729,
+      "sha256": "15aeeb71a62845de9a6ffbfffb3d2755aa800eafd676a1707b731fd3e44b8c80"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-panel.test.tsx",
+      "bytes": 20203,
+      "sha256": "66f865198b7fe26a8bd2045790f7e2c0ff2482fe236ea3a0a72c249b9e635b30"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider-protocol.ts",
+      "bytes": 4640,
+      "sha256": "779380e456edeae2bcbba1f95c679de1db1e924da23e193611b61b5a88903dcc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts",
+      "bytes": 20488,
+      "sha256": "d7de5fc9d705b2e18e49e7fad28d9c8ebc365e07c7680f53b2d6dba6102c615b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
+      "bytes": 17072,
+      "sha256": "07001e600934430c34a2a7e804da6a74f88ab75df63e7bf50973aead2b2df8b2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/page-location.test.ts",
+      "bytes": 4974,
+      "sha256": "f5e6115570f5ad08d51e81d1e2ce7e2ecd1c6973affca4d9bbee1b73ef6c4f12"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/page-location.ts",
+      "bytes": 4390,
+      "sha256": "29df77fa08cbbc741bcad67a3adbfc3225c786ea519df225583cd54e0cf26463"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-controls.tsx",
+      "bytes": 1951,
+      "sha256": "34a50f1a70545a59b63f8f793898f2ee1c050908f0011c562472d354e01b3831"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-export.ts",
+      "bytes": 5223,
+      "sha256": "c0edbee7d89115dc40801538deffc4c1a0a8f918e91ede8d345e96ed2f019778"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+      "bytes": 8138,
+      "sha256": "6994c0da405762064da3e12edf3f062fa65b30339f43f65f49ab218c9358de3a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-panel.test.tsx",
+      "bytes": 4279,
+      "sha256": "c3178691c331358585a139b0a5ce4f8d0b80b4d085de6f8dbddd4508ce764034"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-reader.test.ts",
+      "bytes": 4119,
+      "sha256": "29ff6a5fd6e6dc92aba9aa6811ccd5a8373605401d381e4b9c2688742f610dfb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-runtime.ts",
+      "bytes": 2656,
+      "sha256": "e4162b16b3c35f4fe509e14b19b1727aff0a00f3c342a3e5e010eae09e238164"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-store.ts",
+      "bytes": 10928,
+      "sha256": "18bb1ed86d4a4d93eab39d02b0ff6c6c4260e0d72c26883723a846a04668ad49"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive-writer.ts",
+      "bytes": 11696,
+      "sha256": "462079ff14d0776f8c0c89d011ff8fbcb41ddb62be0fdaa36ace3ccc3b7d30ef"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive.test.ts",
+      "bytes": 18364,
+      "sha256": "99bf7aba62d959784b27c9e871242204bad64c70cdef46c1092c9305bc78ee31"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/session-archive.ts",
+      "bytes": 5796,
+      "sha256": "8b64d023a1b66cecaa026434dab37eef2ce0cb009bac964f3d7809c0c53b954a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/webxr-provider.test.ts",
+      "bytes": 29475,
+      "sha256": "d3c729a2f40ebc4e94cc3cd47e065159d913e2bd8c40f2805e9424f91845ee3f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/web/src/components/viewer/indoor-tracking/webxr-provider.ts",
+      "bytes": 18581,
+      "sha256": "2c19209de26cbe51a92a8cfba46c6cd2b123439a7c7cecaa7391dde592c3f576"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/backend.mjs",
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/backend.test.mjs",
+      "bytes": 8878,
+      "sha256": "485a6fd2ca75ae7f277c0ff42faac5c9579dffdb76b27421252131c5a8671a6b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/baseline-protocol-red.json",
+      "bytes": 913,
+      "sha256": "e81e625e814b281df93bd74b12dc81976f8031df2b2451613d34c91d224e7205"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/candidate.mjs",
+      "bytes": 2203,
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/candidate.test.mjs",
+      "bytes": 3151,
+      "sha256": "e61134caa20de2f6a8b1e92ea9e459e408941299d4f22a777a2db819d241c9c7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/check_plan.py",
+      "bytes": 4435,
+      "sha256": "e598015dda7ab7af436acdd11f7382fc38c89ab6af306ba0cc3d68b7c8f2bb3c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/check_run.py",
+      "bytes": 6301,
+      "sha256": "db529fbde6d6b088bbf4940b43c8e96944000ef548dc2bdec193d04cbc41ff72"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/context-smoke.mjs",
+      "bytes": 10212,
+      "sha256": "0102c2259d0fae3adca09336eada18b1ff5ed717ddb7a048faf38deda028d907"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.d.mts",
+      "bytes": 2420,
+      "sha256": "47b10e0a7ab9f9f5f8fd665908959419b4611683a0ef87e09ee22a1be9494cad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.mjs",
+      "bytes": 12331,
+      "sha256": "271438c7b8d3896dc09d806c9c34ad1254cb00caf91fd822e00cc964d8dab2d6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/controller.test.mjs",
+      "bytes": 16474,
+      "sha256": "c719afab0a117f77866df11715aff47e41771017a442cd555a4297a4aa77bb6f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/derive.py",
+      "bytes": 12387,
+      "sha256": "7c69918b230ca68bb4d580f65672484616463d2f7e51e28d4e012f9d293d2810"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/factory.d.mts",
+      "bytes": 561,
+      "sha256": "5e1feef9b55f2a60b3602dbb3719b756b5d781f4f884c67bd4ac242b9f8b7d6c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/factory.mjs",
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/host-static-proof.json",
+      "bytes": 772,
+      "sha256": "1e6ce7c176d23e54dcc4eaf99968cfc10d139103d513a4975789dae3e8e22fe3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/host-static.mjs",
+      "bytes": 83713,
+      "sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu-admission-cache.test.mjs",
+      "bytes": 5905,
+      "sha256": "d6a9d28a40ec71fdaf107aa59ec0572ce38ed5fc20e0949cab6a8801bead194f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu-capacity.test.mjs",
+      "bytes": 4631,
+      "sha256": "8f3f1747e1ff441b27688229217ddae7cc4dfe10caf675e1db24f6f56d8f825c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "bytes": 10254,
+      "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu-loss-admission.test.mjs",
+      "bytes": 9003,
+      "sha256": "a2a9e4119586ab6ee8922f8cc13f377ebb7467e0676051483dce1309044cbecd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu-loss-envelope.test.mjs",
+      "bytes": 5047,
+      "sha256": "0e207d7cc70729fbcb87fc5d60ff354570aac98e823f2c8b7de2f25740f3f0b5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/imu.mjs",
+      "bytes": 7934,
+      "sha256": "9fd84ecd125143553b04dbe99fc2b7083bb700c38236f7544e88117ed3de03b8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7827,
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/integration-source-freeze.json",
+      "bytes": 21464,
+      "sha256": "170e353b4201e107958b04a9ba2645e5e4617f3a7b93e036ba9c43a1aa9efa48"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/native-quality-source.json",
+      "bytes": 866,
+      "sha256": "47b8314b65f226a786f609c8413f7c58cec5f76f6842b6e4ab08e9e84db54108"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/native-source.ts",
+      "bytes": 2654,
+      "sha256": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/packaging-step.py",
+      "bytes": 3208,
+      "sha256": "1d027bfda8bed5170d467d76152498d48eca829fda9f78e55884ae98f47185e7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/pins.d.mts",
+      "bytes": 372,
+      "sha256": "913ddf1337ef16aceee8905e1edf0cc16631af14c433448c211b9d667cbabfa3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/pins.mjs",
+      "bytes": 847,
+      "sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 12806,
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/processing-source.json",
+      "bytes": 1971,
+      "sha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-artifact.mjs",
+      "bytes": 866,
+      "sha256": "0a61bd817f6e135cfddabb531a2f590f08b69e6d6bc05461fadccd5ec174646e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-context-fixture.mjs",
+      "bytes": 1152,
+      "sha256": "426d368ad4308050bd6888cede2ce711c3ac676bb9d9bd5ea131d96689b947a3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-context.d.mts",
+      "bytes": 1247,
+      "sha256": "aa375e0d9ca5e4728fd1437557945b3d18d32136cffce2f35d55a0580e5c856a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-context.mjs",
+      "bytes": 3076,
+      "sha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-context.test.mjs",
+      "bytes": 1640,
+      "sha256": "1b49e0cff2a5656aec5d8f271ea417e1d18a61debc9e10c4d5557531fd87e222"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/software-smoke.mjs",
+      "bytes": 8014,
+      "sha256": "5f806f39bf1ecad16273a87e2c02cacafbcf58c1bab788ab3ec90491a228729a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/source-derivation.json",
+      "bytes": 26500,
+      "sha256": "328c9e9ea48fc2bf2d3b253ee03c3fdd07726421c5d2b0d97037974e4e483c27"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/source-freeze.json",
+      "bytes": 6217,
+      "sha256": "4c9ef9a6ead3b46a31e9c81f6a978b6d043ade0f0527a056a42b565584ed7f9b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/startup-admission-edits.json",
+      "bytes": 10135,
+      "sha256": "2ff97983fb6bc6d7d7a5834eb7f629458796cfbcefa44cbc3be3f272994ed686"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/test_derivation.py",
+      "bytes": 1628,
+      "sha256": "561f3f49378663584314cac2f3c641d0202270d41b365527395d10a0d63fbb36"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/fixtures.ts",
+      "bytes": 6125,
+      "sha256": "affaaa4cff0a7e43b72a3ca23e0317b2b46718a2d6eb06e207cae1d69c3f67d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/historical-plan-96577816.json",
+      "bytes": 6077,
+      "sha256": "9657781632b30812d8c99184f8594c65cad45763312a9bdc9d9f66666462c007"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/historical-plan-e95c0bdd.json",
+      "bytes": 6115,
+      "sha256": "e95c0bdd6feacd1ae67f172ea06575e2c1314e664fcd27001507cd2ac41c97fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/model-derivation.json",
+      "bytes": 2306,
+      "sha256": "bbfe5ad6910e742ae58e788189e650c21e1b3843025c0c31512031f51beb67fa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/model-quality.ts",
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/model.test.ts",
+      "bytes": 6240,
+      "sha256": "d629656664219d26d1272a19514328e7f741a4946f049e09945f71bb464bd5ed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/native-fixtures.ts",
+      "bytes": 4644,
+      "sha256": "821ae3fe32c2cb66db264e751e797af281cb847a3c40f1a2bfcb0d88dda8e236"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/native.test.ts",
+      "bytes": 11556,
+      "sha256": "ccb5ce96984efc31b2c0cb0cc8947c6c12145ea0e15a112a7d66648afa954bb2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/native.ts",
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/plan.json",
+      "bytes": 6435,
+      "sha256": "e469754aad1c35dbfcb01f334c8e83f2485c32751b941eb148a0beae248aae74"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/run.py",
+      "bytes": 8158,
+      "sha256": "dcd54798132d5fa0c27d5aa0940ed307c31e3feea81425ed40ddb84c65dc2036"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/test-entry.ts",
+      "bytes": 79,
+      "sha256": "a3cc33fb2e38f7d8b93d47900dd0bfb28464b135eb80efbfcf5050b536df32f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-native-quality/verify_derivation.py",
+      "bytes": 795,
+      "sha256": "dbe14a63f0acba6c454050a4f01a56bdbc95f1b71ed232bfeb6c4eee3ae7de7b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/adapter.test.ts",
+      "bytes": 15886,
+      "sha256": "86ab21f0706c319767c62468f923ddfee2a72e448fdf7658450bd69e55b10b8d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/adapter.ts",
+      "bytes": 18127,
+      "sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/fixtures.ts",
+      "bytes": 2643,
+      "sha256": "2a86689ef572fb3780872320d6d82452e0b61659d780faf654c522cd4955beae"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/native-types.ts",
+      "bytes": 1038,
+      "sha256": "389a41785a6e9fe35964d1e4b045d66c241a9c47a749d47dfc031e3d2adddf1e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/processor-port.ts",
+      "bytes": 2103,
+      "sha256": "7320e6d2538c0d9ebc8f31aca25d86a581eb35bd9c906a34823a29a30194bcd5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/attempt-1/receipt.json",
+      "bytes": 22011,
+      "sha256": "b4dcf73a1a8aa4bf6eaa1669a7da79fc92e9e90e359dfdfb8f835e2f1ab4b082"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/attempt-1/vitest.json",
+      "bytes": 11274,
+      "sha256": "d154221ac16cd04815afe246839b593bfdc95ebbb981c7bc0af7ebe5ca7ba97a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/attempt-2/receipt.json",
+      "bytes": 29913,
+      "sha256": "56dbe90687102d24e1ce50811a88eccaf7027888924fac468eefeb395c1886ee"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/attempt-2/vitest.json",
+      "bytes": 10185,
+      "sha256": "5646050876cc794cced4b8bf4c48b1269cdf6d3bd723d5fcaf6e50148f65ed54"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/attempt-3/receipt.json",
+      "bytes": 30884,
+      "sha256": "f4c003f4e5cc17daf8cee7942633392fa80a99facef2b2d0382567a3ddc36571"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/attempt-3/vitest.json",
+      "bytes": 10180,
+      "sha256": "3d91e42d9507f4c7189afdaf64a1d020a90dbc9b1c3f8b34504b512a12bc00da"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-1/receipt.json",
+      "bytes": 79336,
+      "sha256": "a8797824db67fa812e262faf2435b82c39953918c7d686e9865e8bcc85c2294c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-1/vitest.json",
+      "bytes": 58390,
+      "sha256": "dbb9643ff6fa58110c53a0ad2974face684ee34f47cb76934196392bf126ddc5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-2/receipt.json",
+      "bytes": 115089,
+      "sha256": "e9dfff48932230fe674a7abf6668e597e07e8ff3a5e49a7a06c4390625030196"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-2/vitest.json",
+      "bytes": 60092,
+      "sha256": "465c74f17c2906aef04397de28e43ed57b0f75081755d96acefba516e983d129"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-3/receipt.json",
+      "bytes": 109686,
+      "sha256": "b62733556694188d8c10366589e9e5530704cb1be274a9e4c4c48ca81f84d9fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-3/vitest.json",
+      "bytes": 67623,
+      "sha256": "25e324fb880e4e48ed43e103b273a1ee0ab56e4c4cab29efb09fffb8f957c926"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-4/receipt.json",
+      "bytes": 79788,
+      "sha256": "5b2610c07943777a9c2dc1283ad2cb37629bfe50bf6e8398dddd9587020a3bda"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-4/vitest.json",
+      "bytes": 71672,
+      "sha256": "294b0f88d6849702dcd661046cd45219bcfce700d075548d5a9c121f9a56d31b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-5/receipt.json",
+      "bytes": 87415,
+      "sha256": "6ab238f1f94f533be58f3a4d5022f8075916a6fb9d977842762902c48e5f65fb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-5/vitest.json",
+      "bytes": 70467,
+      "sha256": "f665eaeecdf232f33354dcf8e6c81d0a1b2b650e1856244c2b1831a766312c65"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-6/receipt.json",
+      "bytes": 102313,
+      "sha256": "04501bbc9479b2836a0c6d5cd1a1776505a3a1fc7ae38f2187ddfd814aae0cec"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/attempt-6/vitest.json",
+      "bytes": 70933,
+      "sha256": "b4a251331aaa2ce73f331e6abd11beabdb20b5287136ff6f683776580854ebb0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/integration/summary.json",
+      "bytes": 3064,
+      "sha256": "fcd529ac288db5c1f33e862460ea580907a1bd60e3ad963ee659d3419bf81752"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-1/bundle-report.json",
+      "bytes": 2794,
+      "sha256": "4334063eb73cc750c00f3370164ec1a6ea29850c442924dc696654a7113b409c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-1/config-report.json",
+      "bytes": 2838,
+      "sha256": "fb66af687396f4c99aabd9edba4e374b4e7c572adc7c5e783a51a067246bd23e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-1/receipt.json",
+      "bytes": 61017,
+      "sha256": "66fdadbdc44f9b4df32945caeaa1c5e202e976b7759b2dc3d31f0ca55a3731ce"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-2/bundle-report.json",
+      "bytes": 2794,
+      "sha256": "4334063eb73cc750c00f3370164ec1a6ea29850c442924dc696654a7113b409c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-2/config-report.json",
+      "bytes": 2832,
+      "sha256": "007625fe65e4b3fdf9689d967646f0d73f4f6378d5d1ceae6a923c502f3e5d2f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-2/receipt.json",
+      "bytes": 63619,
+      "sha256": "9a5298cf853921fa4d38d170c742e6f206a9c17cd831bf4eb9086a3fefcab1be"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-3/bundle-report.json",
+      "bytes": 8699,
+      "sha256": "b89713209e1b8af5045a5e04ed3d15fa92a9edce088823dce3b90b542f0d118a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-3/config-report.json",
+      "bytes": 2831,
+      "sha256": "da4d2464f74b231167e3cac7d5c7ac47df05699815d6d9c067a37804b43fdfbd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/attempt-3/receipt.json",
+      "bytes": 68289,
+      "sha256": "224cfb0568682115220e4bdb1a54753f0ee654b26d71b3c2a684dc62fbd71f31"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/history/fff1e928-status.json",
+      "bytes": 770,
+      "sha256": "4d91349af64dac524a77fec806683b17b6b398b254467b9fe57fafef4ddb853e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/prelaunch-wrapper-failure.json",
+      "bytes": 345,
+      "sha256": "776c2cf9e57a4a2a6b17c7db6175dd21aa37f48355caaacf8e3b62dc337ffba7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/metro/summary.json",
+      "bytes": 1876,
+      "sha256": "82f2242c234ba64d0aaf2179d3e4518ca32e4cc07773c66b2b27de89c718db11"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/results/summary.json",
+      "bytes": 1260,
+      "sha256": "c9ef7b787f7727408d2fb68c82bf9f30f92bc03d40411a9bdefd28f5f9305999"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/transport.test.ts",
+      "bytes": 1013,
+      "sha256": "ee8038b266de432295ff102cd7090fce2097e947a3e8cd58334d685e5a86d17b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/transport.ts",
+      "bytes": 4225,
+      "sha256": "4130fac3ddd3575fe19ad331f5d72373acffa5dbdb1df368cd0deb477a9ecb35"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/tsconfig.integration.json",
+      "bytes": 1231,
+      "sha256": "c09fb7fb33f60777786717fcc7cad9e8fc410f9eab37c13f1b07defca7405f22"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/tsconfig.json",
+      "bytes": 551,
+      "sha256": "1d6295f83e5250b17a89ad80a947727a5851e1d934215b71297291c646e7bad8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/tsconfig.web.json",
+      "bytes": 531,
+      "sha256": "466848c4961afe820214935c512a5bf7edb1faabe94d51a8cf50855109d323b7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/vitest.config.mts",
+      "bytes": 444,
+      "sha256": "e39646cbac995ac63a75fc0af90dfe96ed16fda3fae38585c1d60c43a7a8d90f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-auxiliary-adapter/vitest.integration.config.mts",
+      "bytes": 1209,
+      "sha256": "68db362cc982b88bee9a98422130a39a33db60d580673efaaceae1ca3d5e067e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/process_limits.py",
+      "bytes": 353,
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/supervise.py",
+      "bytes": 3694,
+      "sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/adapter.mjs",
+      "bytes": 5205,
+      "sha256": "70a8992c5f34f10abb7b93688928ad5522341a6f637d9ceec321af48014bedcf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/adapter.test.mjs",
+      "bytes": 2541,
+      "sha256": "75fa6a22a0147fd0db31d4f7c80ec03dfe95d9e6ed747660218390f5ae9114d1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/artifact.mjs",
+      "bytes": 790,
+      "sha256": "4e3e13898a9931ddd6adb7a08e4544a82cfbe2b58d41f9474f5e72267e77db51"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/bridge-client.d.mts",
+      "bytes": 624,
+      "sha256": "e90d0291337b4491d522bdfe4430eaf74f4d3ca19deaef68a6ae158059dd2574"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/bridge-client.mjs",
+      "bytes": 4353,
+      "sha256": "d9bd83e6672d0a3e98ac4ee17bc1e54adc657703ffb7ed0530230f0ed3a0f136"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/bridge-client.test.mjs",
+      "bytes": 2465,
+      "sha256": "81e5194bb7135e76555b56b80dfbc7b02528f509d0e9f9409407caf915e90eae"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/camera-prior-adapter.ts",
+      "bytes": 2584,
+      "sha256": "d8037ffd811e81d35fbf6f36bb5f2cb256e902baf0e0becc84888c50167e9997"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/candidate.mjs",
+      "bytes": 1974,
+      "sha256": "447db2bd7619280ac50a2cd955f8acaff36ea9ebfc1d09ffe2ca51677d6d4e33"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/candidate.test.mjs",
+      "bytes": 2977,
+      "sha256": "81c96671a5e3d37573b79142e4d1609f1155bb06599f3e04498c4129b2dcc515"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/data.mjs",
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/developer-profile.ts",
+      "bytes": 3776,
+      "sha256": "cbb3678319624beb39b5365908e076dc635b0f2e938c7867c096a656cf556dba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/endpoint.mjs",
+      "bytes": 3151,
+      "sha256": "55377ad00ed888a422223e9cca830a5acf5dd901b8910c1733e6f4a88533015c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/endpoint.test.mjs",
+      "bytes": 3307,
+      "sha256": "29aa34c73a65571150df40709747cecefe936260a62e9ea82188922dc6b94c99"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/fixtures.mjs",
+      "bytes": 4076,
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/frame.mjs",
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/host-entry.mjs",
+      "bytes": 98,
+      "sha256": "dbd107d3a738bce2ccf5d3fd6cde39d0767387524655817e6f56f8c637ce5ce0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/host-observed-binary.ts",
+      "bytes": 8076,
+      "sha256": "6fe6977e0cf688feee399f1e52effb0c8822ebb3538c7b98c01dc72b2f2abd8f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/imu.mjs",
+      "bytes": 7523,
+      "sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/imu.test.mjs",
+      "bytes": 4820,
+      "sha256": "0ddd765741d189fb8d8c53c620ba0c50e5842a1302e8603904d474030ae56257"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/observer-client.mjs",
+      "bytes": 8146,
+      "sha256": "6e461d294b690c3558c12c974df8cb0301bec012b275c0595765be6c649a0434"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/pipeline.mjs",
+      "bytes": 8336,
+      "sha256": "90c86af25aa19bcd2bf82bac2b8c10774208e2b36edcffc36148c0982b17c0ef"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/pipeline.test.mjs",
+      "bytes": 4208,
+      "sha256": "a7ac9b5275ed327212af38b9161a6f454bbf5ff2b5edb0bd55054a7126ef2d3a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/processor.d.mts",
+      "bytes": 2276,
+      "sha256": "abe4b9d5450f99ecff9f341c95c694279dffaafa25bb5b8ec0a5a709402699d1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/processor.mjs",
+      "bytes": 8714,
+      "sha256": "7cb37a186780ffc751f280e4c6f908b98e2ae68d08004ab8bc41bae57f799fe6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/processor.test.mjs",
+      "bytes": 3979,
+      "sha256": "39f786c9893435ca66803051ea44227a842c7ac9a80fce36a8c9679b22247191"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/profile.d.mts",
+      "bytes": 927,
+      "sha256": "c86153ac85ae673324225d6161aa11b52bb5f8b56bbd0062afda12e60727325a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/profile.test.mjs",
+      "bytes": 2334,
+      "sha256": "5261a3f0a17e840e6106eb06c64930c468ca89f040f4e313ef7de0e4632e0f3d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/webview-host.mjs",
+      "bytes": 3415,
+      "sha256": "bf6032b2062ae83ebf9531238eff0583c3576352e635d0e4bbfd3addfc7e5a58"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/webview-host.test.mjs",
+      "bytes": 3027,
+      "sha256": "6d51283ef3c4abbe86517252550fbcae7378d33da6b7a27e7c061bc4c03db096"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/worker.mjs",
+      "bytes": 2292,
+      "sha256": "5b677c82e7c092c4155e41eecb03ecf9a718b3abdd0b0b4a024de67e3cb4922a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/ai-jobs.test.ts",
+      "bytes": 528,
+      "sha256": "ce969a65782ea4791fea21b787ef9957d463f1a94321b7becb42762098f630dd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/ai-jobs.ts",
+      "bytes": 382,
+      "sha256": "bca02205aba6ef8a735101ba6a33b3ed03b8f92710d00574f7fcd5a28eb4da2f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/anchor-adapters.test.ts",
+      "bytes": 6261,
+      "sha256": "2bec351b89759585c5b6e1e6d3fcb90b42981f036e46a56d08d9e49cac78ea0d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/anchor-adapters.ts",
+      "bytes": 10259,
+      "sha256": "8340ea675f02507c7a91335a36fb885b951616f6a580aa2c3cffd3b83fc7a50b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/anchors.test.ts",
+      "bytes": 4320,
+      "sha256": "fd277f3ad9da9b53e3df17c39eea74077c0a21a242fb840e887ea1ad101175d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/anchors.ts",
+      "bytes": 14750,
+      "sha256": "59ee6eef45356417c7d06a29bbb9567fc6c8b9cb3987349fa591599d87130075"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/audio.test.ts",
+      "bytes": 972,
+      "sha256": "bdd479215ce507eb81bf2ee4c48c1f6329ad5cb036b50515d2770aa672f74240"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/audio.ts",
+      "bytes": 1827,
+      "sha256": "ec405603ecfc6e624725466e96611facaa50d9fad79560be552704e12cc397bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/coords.test.ts",
+      "bytes": 3102,
+      "sha256": "f962edb0d25bffe8e45af89f086c3cabb234f869f335f9f3ac0725fa34d90933"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/coords.ts",
+      "bytes": 3398,
+      "sha256": "4cb3b71991f68d9240a6c5148fa61737f720ea8b5484aa1646d61fd596562d46"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/index.ts",
+      "bytes": 2721,
+      "sha256": "e69660565739ad8ad37e2912b4e7a0b729e2581d1b35f0eea15a23b152d252d5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/activity-time-bin.test.ts",
+      "bytes": 12660,
+      "sha256": "b3eb9014d03b575f4570bf47c65185b2ba479a0a320cac8e892caf472b20f7c3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/activity-time-bin.ts",
+      "bytes": 20413,
+      "sha256": "b2c4fd245dfc7593db833075cf3b3b88851518d0a8d0d60ed09e414b6da04902"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/activity.test.ts",
+      "bytes": 9258,
+      "sha256": "0b4ab0e9a18b39be2d8da494d5cb799c934b866bd739181affdadd38c0e92b1f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/activity.ts",
+      "bytes": 8728,
+      "sha256": "1a60fc8a4727ef686c345283e102e16856e3f5dd7cbc973bc20f30ae53df1c8e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-camera-calibration-prior.test.ts",
+      "bytes": 14536,
+      "sha256": "aca7c3b7a87f0afc4775a573c8866dccf03f9ff3a310294cd4d78de994571af6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-camera-calibration-prior.ts",
+      "bytes": 14408,
+      "sha256": "cf7e9ea336b822c6851731d88aceeb981299976788db2173557163eb5520b9f1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-camera-imu-binding.test.ts",
+      "bytes": 17243,
+      "sha256": "983d19200479539d97bcd3c62888d12e135103e5bed57fcb115e48156ce5aeb0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-camera-imu-binding.ts",
+      "bytes": 23531,
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-capture-output-profile.test.ts",
+      "bytes": 9461,
+      "sha256": "0ab6e33db786c51adca31ee2ccfd37bd5f4f1035f5455eee24209376391a3400"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-capture-qualification.test.ts",
+      "bytes": 19179,
+      "sha256": "47bed592ea0236fd887476cd374263f22bb5add48f7fefa856e3cd1c0a27a149"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-capture-qualification.ts",
+      "bytes": 23243,
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-video-calibration.test.ts",
+      "bytes": 12024,
+      "sha256": "60075baf5a163091c3a744896898b73125517d9bb16a551dec40de80001a4fde"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/android-video-calibration.ts",
+      "bytes": 17493,
+      "sha256": "3ec03f48fa2e68887235859bae10bd78d169f114048315e4104c2ffc13f77544"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-geometric-quality.test.ts",
+      "bytes": 16861,
+      "sha256": "5b0b126e19af6cdd9fb68c2a64472a1ec445f84367139f65b0acebb8e99c1a1b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-geometric-quality.ts",
+      "bytes": 21958,
+      "sha256": "fa4878cae69a7e6787f69b19ac6eaae9796fcd461d47de11856486174aabd8bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/final40/aggregate.json",
+      "bytes": 1304,
+      "sha256": "94c96893ea65a09bc7ec9bdee0a824a19f745309bfdd6ebe71a61d43fe2767a4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/final40/receipt.json",
+      "bytes": 26760,
+      "sha256": "a08e26db297e30aa204e63e505ea813983878dbeda99f3b01349bb1993f13eec"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/final40/source-freeze.json",
+      "bytes": 11826,
+      "sha256": "191ad30e9305bbb2c4bc461bd46c3fb13e8e9e1d2de93ced7660db8155439abd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/initial39/aggregate.json",
+      "bytes": 1335,
+      "sha256": "4acb28a0c49c944530d985693f0b3523bd3e287de68dc49d9baa3c13478ff2e4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/initial39/receipt.json",
+      "bytes": 26791,
+      "sha256": "1186f12ed556d6ae736959a3fd80d5f47b3869b26f98f2c1fc0d56651fcf8d90"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/initial39/source-freeze.json",
+      "bytes": 11541,
+      "sha256": "731a39ae5f0a0da0aaa1b92aa8cb266d74e52e538ee3c140f317a901b78f99a7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/publication.json",
+      "bytes": 3328,
+      "sha256": "a0f577c49f85c29b4f6615e3c48a0002df0c4b9a7393d4529d787c28d66706fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/aggregate.json",
+      "bytes": 405,
+      "sha256": "c889053c8ab86653cc100e3e44b61f1da1d8f57796b009ef41c068aec2453424"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/receipt.json",
+      "bytes": 25792,
+      "sha256": "f3d4f881adf021d1fc29dfba548f1e46e931ed1fc585efe00eb5f4a1392c9962"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/rolling-window-first55/source-freeze.json",
+      "bytes": 11450,
+      "sha256": "d5f386b1d5bc30c4d412c1dab9da0e8a01e8aafb4822fe8213e6964b8b12f675"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/solver-final65/aggregate.json",
+      "bytes": 933,
+      "sha256": "1acdbda536ba5c3befce57b4fed6cbd914b6d357bfa6d7b55dcfc91e5c5f9192"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/solver-final65/receipt.json",
+      "bytes": 25794,
+      "sha256": "004ad9878504892de5c8d9a125c4645f82e6a26f13ed152604d87214b25fb3eb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/solver-final65/source-freeze.json",
+      "bytes": 11674,
+      "sha256": "82b60a6875e58bb6ca4095b2bfb0d40ef991ead3de6f77f3d51916f6152d4b6e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state-results/solver-publication.json",
+      "bytes": 3480,
+      "sha256": "9c1880e9cd745bc2b68c73428e73c3c881c010a720892435d569b6deb9fba751"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state.test.ts",
+      "bytes": 21118,
+      "sha256": "c00cbc74d009e2b98de3bc948c9403a808101a52b306f57a64ef25c747d582df"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/clock-bracket.test.ts",
+      "bytes": 5073,
+      "sha256": "b5384df0e08e0c75169c7729d04f54ac34305c6f4d6078d35f99632a000e0f22"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/clock-bracket.ts",
+      "bytes": 6089,
+      "sha256": "1dee3edb09d7547a4a9f611ddefeaa4590d50b92715184d2ae20a86b94919e95"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/engine.test.ts",
+      "bytes": 28832,
+      "sha256": "1499f9a2d0a9162c2190af17befaecb25cf0613f25bbcbdc521d1b43439780dd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/journal.test.ts",
+      "bytes": 12056,
+      "sha256": "9f3a1c13cc5fa13136d8cdc6e29da869e00b7d79a498d76a614145f63f403074"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/journal.ts",
+      "bytes": 11555,
+      "sha256": "acdc7cbe6fe9a4cefcbbafd0dfb4cdce5d77d4e631c2f46d2822e738768bbc45"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/phone-lab-camera.test.ts",
+      "bytes": 15548,
+      "sha256": "f2e68ea9cdd374a7082ba81ba923f014cf45ef6a1bdd9217909bae31cdc82225"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/phone-lab-camera.ts",
+      "bytes": 15077,
+      "sha256": "da5277d9dd9bbc174d11af94e2226130d6d83e135cd51cf9a8cf7ad9afd25923"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/phone-lab.test.ts",
+      "bytes": 16845,
+      "sha256": "766418b12518bc1ced6485e345c93d754a0a3d6ee7da62520ad43d0327bcc874"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/phone-lab.ts",
+      "bytes": 16260,
+      "sha256": "550e0089ec378c91124212fd11a1e349e0ff9121f412f854b06e47beaa74b2b2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/translation-direction.test.ts",
+      "bytes": 14109,
+      "sha256": "8324b7932e3b66d6b202d2e5557d4a5579e362277dba9da0dd7806117d714d6b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/translation-direction.ts",
+      "bytes": 11403,
+      "sha256": "5eb2a43c15b5dae3e84b952affd7e7606f76330609d7f64bd3696a6947677195"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/indoor/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/meeting-intelligence.test.ts",
+      "bytes": 4479,
+      "sha256": "904ec3f21d78157c3fa9743a031459c2282f18b35cc1c12b73e9debba388683e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/meeting-intelligence.ts",
+      "bytes": 9449,
+      "sha256": "89854c72744b48f8823524fa411911163cf5fd926f378769ffa08e85aa27c5aa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/naming.test.ts",
+      "bytes": 496,
+      "sha256": "eb3f862ee9582e2023fe6df181ae3134540ac6ff2d0eec1946741ff20768761b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/naming.ts",
+      "bytes": 382,
+      "sha256": "65cbd9fca462e34b136df9ee06730c9187caaebfd1e1bb3dfc354dc84711580b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/notes.test.ts",
+      "bytes": 561,
+      "sha256": "b3ac4262daab997ac086f866bc435ae5e395e6066f58372fedd26aef3f311372"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/notes.ts",
+      "bytes": 1411,
+      "sha256": "e30a0f88a321a2d2e41e505d790be639b7228d3d376e679a9ef15a97bf2ee2e8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/outbox.test.ts",
+      "bytes": 14007,
+      "sha256": "4ca3f2b001e138b237d7f8f4e728bb38932048919d4a3fa60988d6137fdbffcc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/outbox.ts",
+      "bytes": 13441,
+      "sha256": "06c63a717354037f73ddf288df3c4aeba3cebe0688f05b2c33eef86840b9de26"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/recording-lifecycle.test.ts",
+      "bytes": 1035,
+      "sha256": "e5b33ba1c0dd6389dc2342ffe122418afbabac800f63e94fd7d305d419c0d447"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/recording-lifecycle.ts",
+      "bytes": 1154,
+      "sha256": "4c75a944c22f77b2d33a4835540b16bdcac48376f7531fb1fc3df1944077278d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/storage.test.ts",
+      "bytes": 2192,
+      "sha256": "75858bf06b3caf0402404faeb4392b663043052a7b7b8c63cb0b534a1ffce562"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/storage.ts",
+      "bytes": 1472,
+      "sha256": "52b7048ea6de42e84bcc426ebe3b70e8f1f81be6334e98faafba5f78e9100e95"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/sync.test.ts",
+      "bytes": 1209,
+      "sha256": "449539c7a12b671db0c579a9860e8f0c50e8b91f20de2380fa8e9c8e23941897"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/sync.ts",
+      "bytes": 2245,
+      "sha256": "3763f51ea9b8f9e4dda3eeb514e21e53ab501ac016acd23846a98b1b9c45beed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/transcript-cues.test.ts",
+      "bytes": 1281,
+      "sha256": "3ff3e19c10f03cc1586b09649729c24983c78d573bf70735b24bbca20f9f8125"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/transcript-cues.ts",
+      "bytes": 2264,
+      "sha256": "f08c3d349cde42665da34cd981f0eb9f07794f1742fed1b29b95a03ee2e243c0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/transcription.test.ts",
+      "bytes": 1323,
+      "sha256": "124987cf248e3c78a771d0765c82fddce5757de2eb97f20340c7f1297e1c308a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/transcription.ts",
+      "bytes": 2182,
+      "sha256": "3bd2cb78bc075ed5f93c3bf60aca2f730d05a2b863dad64561abecbf183c5b74"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/packages/shared/src/types.ts",
+      "bytes": 5000,
+      "sha256": "67f6547d223bc7985891851405667721121b661b959f882a265aae8efd1acdb4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+    }
+  ],
+  "whole_s": 120,
+  "execution_s": 110,
+  "additional_reservation_bytes": 536870912,
+  "output_cap_bytes": 8388608,
+  "file_cap_bytes": 16777216
+}
