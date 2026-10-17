@@ -1,0 +1,127 @@
+{
+  "Bash_scope": "complete released timeout/taskset/Python invocation, actual session57649 tool0/time-p two-decimal output",
+  "Node_command_launch_through_reap_s": 14.448396012012381,
+  "RSS_scope": "0.1-second sampling+256MiB abort, not a quota/continuous peak guarantee",
+  "actual28_runtime14_join_checked": true,
+  "actual_tool_exit": 0,
+  "all5_known_PID_start_identities_absent": true,
+  "authority": {
+    "actual_phone_or_Expo_runtime": false,
+    "app_or_QR_default_flip": false,
+    "cameraGaugeUnderDeveloperModelOnly": true,
+    "camera_calibration": false,
+    "metric_position": false,
+    "physical_floor_or_up": false,
+    "public_image_runtime": false,
+    "walking_heading": false
+  },
+  "automatic_retry": false,
+  "both_known_groups_absent": true,
+  "counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 45,
+    "skipped": 0,
+    "tests": 45,
+    "todo": 0
+  },
+  "evidence": {
+    "actual-tool-observation.json": {
+      "bytes": 1405,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/actual-tool-observation.json",
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/actual-tool-observation.json",
+      "sha256": "6ac2868f0500392e2dc77d17500137860bafa568484861c9a59be47ce160c5c2"
+    },
+    "caller-post.json": {
+      "bytes": 1039,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/caller-post.json",
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/caller-post.json",
+      "sha256": "9d5857f93c624120647849b12aee595f6648270c1f4c29a11ced8fab2d0e35cc"
+    },
+    "receipt.json": {
+      "bytes": 4054,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/receipt.json",
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/receipt.json",
+      "sha256": "0eeab3b64d6d14f03acfba294a9d5ecc4ced7f58a575642d3fea0c7d0ed7e1bb"
+    },
+    "tap.txt": {
+      "bytes": 10629,
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/tap.txt",
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1/tap.txt",
+      "sha256": "182c1635d5cea7eadcb3e143c4e43fdda9a5f3135aefb892c22f6ee8016d6d1a"
+    }
+  },
+  "final_OOM3": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "final_tmp_free_bytes": 538030080,
+  "final_workspace_free_bytes": 898916352,
+  "full_Bash_invocation_wall_s": 18.69,
+  "independently_observed_Bash_PID_start": null,
+  "known_groups": [
+    499638,
+    499640
+  ],
+  "known_sampled_node_identities": [
+    {
+      "group": 499640,
+      "pid": 499640,
+      "rss_bytes": 0,
+      "start": "19716752",
+      "state": "Z"
+    },
+    {
+      "group": 499640,
+      "pid": 499646,
+      "rss_bytes": 92815360,
+      "start": "19716827",
+      "state": "R"
+    },
+    {
+      "group": 499640,
+      "pid": 499692,
+      "rss_bytes": 70893568,
+      "start": "19717520",
+      "state": "R"
+    }
+  ],
+  "live_tests": 16,
+  "live_timeout_and_runner_observation": {
+    "bytes": 1323,
+    "path": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1-caller-live-identities.json",
+    "realpath": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1-caller-live-identities.json",
+    "sha256": "99da9ed57e26a2607f3df353668af995437eb98ecfdd22f1d882f668363dd76f"
+  },
+  "lower_bound_scope": "START after importtime before otherimports, through receipt construction before publication/finalchecks/stdout/return; not full invocation",
+  "maximum_observed_resource_sample_gap_s": 2.8069232650159393,
+  "plan_sha256": "05b4c88e66739eb1a3e12ae28fc1dc3234f0ec6f7a6e48c4dab865a9b64c2a16",
+  "prepublication_lower_bound_s": 18.323398623004323,
+  "proc_observed_self": true,
+  "producer_input_source": {
+    "bytes": 12837,
+    "path": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.js",
+    "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.js",
+    "sha256": "fef14291f52638983495f77e30849b7bbc9ede545f4c9a5074d9c1a3b88bb32d"
+  },
+  "producer_pipeline_tests": 29,
+  "sampled_runner_plus_owned_peak_RSS_bytes": 161812480,
+  "sampled_shared_forecast_peak_bytes": 15238508544,
+  "schema": "walkthu-live-session-producer45-completed/v1",
+  "source_held": true,
+  "source_plan": {
+    "bytes": 25699,
+    "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/checks/plan.json",
+    "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/checks/plan.json",
+    "sha256": "05b4c88e66739eb1a3e12ae28fc1dc3234f0ec6f7a6e48c4dab865a9b64c2a16"
+  },
+  "source_refs": {
+    "live": "8bedd94c+b9aac869",
+    "producer": "5afbb9b1",
+    "runner": "a35c2b83"
+  },
+  "status": "PASSED45-authored-only",
+  "test_claim": "16 new local session/hostile-error ownership controls plus29 actual canonical tracker+producer authored tests; no images, GT, SDK, native ELF, paid tools or new model defaults",
+  "worker_remaining_group": []
+}

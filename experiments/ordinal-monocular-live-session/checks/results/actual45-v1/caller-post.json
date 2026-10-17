@@ -1,0 +1,47 @@
+{
+  "UTC": "2026-10-17T08:43:18.806747+00:00",
+  "conservative_bytes": 10830381056,
+  "forecast_bytes": 14588477440,
+  "OOM3": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "tmp_free": 538030080,
+  "workspace_free": 898916352,
+  "output_bytes": 105043,
+  "proc_observed_self": true,
+  "known_identity_checks": [
+    {
+      "pid": 499638,
+      "start": "19716479",
+      "same_identity_present": false
+    },
+    {
+      "pid": 499639,
+      "start": "19716479",
+      "same_identity_present": false
+    },
+    {
+      "pid": 499640,
+      "start": "19716752",
+      "same_identity_present": false
+    },
+    {
+      "pid": 499646,
+      "start": "19716827",
+      "same_identity_present": false
+    },
+    {
+      "pid": 499692,
+      "start": "19717520",
+      "same_identity_present": false
+    }
+  ],
+  "known_groups": [
+    499638,
+    499640
+  ],
+  "remaining_known_groups": [],
+  "wrapper_identity_scope": "runner and GNU timeout actually observed live with PID/start; no independent Bash PID/start captured"
+}

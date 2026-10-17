@@ -1,0 +1,163 @@
+{
+  "schema": "walkthu-owned-live45-controls/v1",
+  "status": "passed",
+  "plan_sha256": "05b4c88e66739eb1a3e12ae28fc1dc3234f0ec6f7a6e48c4dab865a9b64c2a16",
+  "counts": {
+    "tests": 45,
+    "pass": 45,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "child_exit": 0,
+  "failure": null,
+  "source_held": true,
+  "actual28_runtime14_join_checked": true,
+  "resource_samples": [
+    {
+      "conservative_bytes": 11480412160,
+      "forecast_bytes": 15238508544,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 889528320,
+      "sample_s_from_start": 2.6618576400214806
+    },
+    {
+      "conservative_bytes": 11480412160,
+      "forecast_bytes": 15238508544,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 889516032,
+      "sample_s_from_start": 2.6868665479996707
+    },
+    {
+      "conservative_bytes": 11371319296,
+      "forecast_bytes": 15129415680,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 889253888,
+      "sample_s_from_start": 5.415412175003439
+    },
+    {
+      "conservative_bytes": 11391938560,
+      "forecast_bytes": 15150034944,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 889225216,
+      "sample_s_from_start": 8.222335440019378
+    },
+    {
+      "conservative_bytes": 10906791936,
+      "forecast_bytes": 14664888320,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899674112,
+      "sample_s_from_start": 10.434616974001983
+    },
+    {
+      "conservative_bytes": 10918047744,
+      "forecast_bytes": 14676144128,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899661824,
+      "sample_s_from_start": 11.870698801998515
+    },
+    {
+      "conservative_bytes": 10922135552,
+      "forecast_bytes": 14680231936,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899661824,
+      "sample_s_from_start": 14.493889567995211
+    },
+    {
+      "conservative_bytes": 10938273792,
+      "forecast_bytes": 14696370176,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899661824,
+      "sample_s_from_start": 16.106322224019095
+    },
+    {
+      "conservative_bytes": 10839060480,
+      "forecast_bytes": 14597156864,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 898969600,
+      "sample_s_from_start": 18.315765791019658
+    }
+  ],
+  "runner_identity": {
+    "pid": 499639,
+    "start": "19716479",
+    "group": 499638,
+    "state": "R",
+    "rss_bytes": 11608064
+  },
+  "known_sampled_identities": [
+    {
+      "pid": 499640,
+      "start": "19716752",
+      "group": 499640,
+      "state": "Z",
+      "rss_bytes": 0
+    },
+    {
+      "pid": 499646,
+      "start": "19716827",
+      "group": 499640,
+      "state": "R",
+      "rss_bytes": 92815360
+    },
+    {
+      "pid": 499692,
+      "start": "19717520",
+      "group": 499640,
+      "state": "R",
+      "rss_bytes": 70893568
+    }
+  ],
+  "remaining_process_group": [],
+  "sampled_peak_runner_plus_owned_RSS_bytes": 161812480,
+  "child_launch_through_reaped_exit_s": 14.448396012012381,
+  "after_import_time_through_prepublication_lower_bound_s": 18.323398623004323,
+  "whole_external_Bash_tool_exit_required": true,
+  "limits": "45 authored tests only; .1s sampled RSS/groups, not an enforced RSS quota or Android/phone/calibration qualification"
+}

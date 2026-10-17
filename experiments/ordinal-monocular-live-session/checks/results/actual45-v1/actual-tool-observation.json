@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-live45-actual-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "actual_full_Bash_invocation_wall_s": 18.69,
+  "Bash_time_p": {
+    "real": 18.69,
+    "user": 13.54,
+    "sys": 4.89
+  },
+  "actual_terminal": {
+    "status": "passed",
+    "counts": {
+      "tests": 45,
+      "pass": 45,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "output": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1"
+  },
+  "receipt_sha256": "0eeab3b64d6d14f03acfba294a9d5ecc4ced7f58a575642d3fea0c7d0ed7e1bb",
+  "plan_sha256": "05b4c88e66739eb1a3e12ae28fc1dc3234f0ec6f7a6e48c4dab865a9b64c2a16",
+  "caller_post_sha256": "9d5857f93c624120647849b12aee595f6648270c1f4c29a11ced8fab2d0e35cc",
+  "live_identity_file": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1-caller-live-identities.json",
+  "live_identity_sha256": "99da9ed57e26a2607f3df353668af995437eb98ecfdd22f1d882f668363dd76f",
+  "source_held": true,
+  "full_tool_scope": "Actual exec_command session57649 exit0 plus Bash reserved time-p complete released invocation; agent-serialized selected terminal fields, not worker assertion or byte-exact stream",
+  "clock_lower_bound_scope": "runner START after importtime, before otherimports; receipt sample before publication/finalchecks/stdout/return; external Bash whole retained separately"
+}
