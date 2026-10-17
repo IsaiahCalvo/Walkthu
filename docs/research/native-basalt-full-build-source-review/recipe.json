@@ -1,0 +1,228 @@
+{
+  "schema": "walkthu-native-basalt-full-recipe-independent-source-review-v1",
+  "status": "source-ack-recipe-only-not-execution-admission",
+  "created_utc": "2026-10-17T02:05:48Z",
+  "source_commit": "5100e29cf0301d3474eec76eef9f0b1ccacc9ed1",
+  "plan_sha256": "5574564aea6c76de559e86b38d24f2e80e03ea79ee71b142b3dad69bac0aeb3f",
+  "owned_source_files": [
+    {
+      "path": "experiments/native-basalt-jni/THIRD-PARTY-NOTICES.md",
+      "bytes": 1213,
+      "sha256": "026e482fe15a8ddbd391a012fc2895bb5d4a0014f12059515c34117f0ba24d3e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/freeze.py",
+      "bytes": 4008,
+      "sha256": "a43b81179e9cbe918e3bf93745148339732cd530a3512f8169f890d662137a83"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke.py",
+      "bytes": 8098,
+      "sha256": "6f1e2f5476f187909afa8676ae799fbbdcae90919c39098b356140852ce8b1fe"
+    },
+    {
+      "path": "experiments/native-basalt-jni/cached-inputs.json",
+      "bytes": 7289,
+      "sha256": "10fca7f6b92e1c3427fc8c12d5c9426a7340c79e5c259c294a4cacd95d8e3419"
+    },
+    {
+      "path": "experiments/native-basalt-jni/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "experiments/native-basalt-jni/CMakeLists.txt",
+      "bytes": 4199,
+      "sha256": "8990bdc527bf167ca4814572f81e9749259f736d8c572b1f88546d687457a743"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepare.py",
+      "bytes": 3865,
+      "sha256": "5ebdbd7536694fe9789ba6e1009230b03c454b9b940c86cf220200a29f114d16"
+    },
+    {
+      "path": "experiments/native-basalt-jni/README.md",
+      "bytes": 5377,
+      "sha256": "8efb8173cc57a869ac96ed01594b8d6f8a9b89859cf2a202becb421bcfc29254"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/frontend_batch.inc",
+      "bytes": 1043,
+      "sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/jni.cpp",
+      "bytes": 5540,
+      "sha256": "2e60c78b3c7a1bca4505c4fdaa98176b85857584bd5b8419117692b4d9a3cd99"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/backend_batch.inc",
+      "bytes": 5620,
+      "sha256": "d9b5d49de3f09990b16d550dfca5a2d84de7620a45a58be3766b1dd30983d9c3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/NativeBatch.java",
+      "bytes": 1135,
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/frontend.cpp",
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/residual_integration.h",
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/backend.cpp",
+      "bytes": 27683,
+      "sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/derivation.json",
+      "bytes": 7650,
+      "sha256": "3595c26eebba153e9c1e9eb487d3b93ac7408f74d9625c4ec1385a78e0bc5499"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/inputs.cmake",
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/contract.cpp",
+      "bytes": 6240,
+      "sha256": "8353a8180ec29e112079fa399cf2f936dc92761f8d2a80abf9565e8bd011fab3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/model_syntax.cpp",
+      "bytes": 526,
+      "sha256": "fd4da2895b4f78249c066c04111163f27acb1231cd760b13e457c1dc10839b57"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/contract.hpp",
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/model_store.hpp",
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/batch.h",
+      "bytes": 1903,
+      "sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/exports.map",
+      "bytes": 397,
+      "sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/reply_buffer.hpp",
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/sha256.hpp",
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/native_context_adapter.h",
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/plan.py",
+      "bytes": 10172,
+      "sha256": "2d99532470bcb2449a21630573299e0ab0fa712ded150ddf07b4170fc72b6ee6"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/inspect_elf.py",
+      "bytes": 3225,
+      "sha256": "20f5fee7da86b60463ac38cc81fb53d06faa1b771f6537abd94bee15c59b0aa8"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/host_consumer.cpp",
+      "bytes": 6241,
+      "sha256": "a87716b6a7462c33f010c2717b46e31b295047c7ffd7969252a51a387bc02a72"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/CMakeLists.txt",
+      "bytes": 3213,
+      "sha256": "0349dfb039d7cd832d2931f295cefad9926a07680bd1ef8b0a9b5d6aa038cf0d"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/README.md",
+      "bytes": 6116,
+      "sha256": "bfe5c3fd9982ef4e82a130dda57d04cbf9c39dc3f25e023fa633e90dfd0be714"
+    }
+  ],
+  "candidate_closure_count": 4359,
+  "candidate_closure_bodies_rehashed": false,
+  "math_translation_units": [
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp",
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp",
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp",
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp",
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp"
+  ],
+  "review": [
+    {
+      "topic": "platform and mathematical reuse",
+      "result": "Android delegates the exact parent full CMake target; GNU defines a genuine Linux executable from the same14 source TUs, collectors, generated backend/frontend and scalar FAST. GNU excludes JNI/log. Both rebuild fresh sources; old native-unaffected archive/WASM objects are explicitly inadmissible. Parent scoped source ACK remains independent from any future compiled ELF."
+    },
+    {
+      "topic": "input/ownership/provenance",
+      "result": "Consumer requires SHA256-bound case and regular bounded model/gray/derivation files, uses immutable local copies, exact ns string parser/int64 typed grids, finite6-component vectors and current declared scope. It runs create\u2192creation\u2192submit/declared pumps\u2192close on one process/thread and copies replies before next call. It does not invent raw accel/gyro pairing, clocks, K or extrinsics. A future separately frozen case/causal derivation is mandatory; none is chosen/read here."
+    },
+    {
+      "topic": "denominators and evidence",
+      "result": "Frame count <=256 and each batch<=128 are explicit consumer bounds. It emits each actual status/code; waiting/backpressure stay visible. completed-ABI-calls-only/submitted_frames count attempts through declared API calls, not emitted poses or eligible tracking. Native/Android/accuracy/mapping/provider eligibility remain unqualified; no all-frame or physical result is inferred from exit0."
+    },
+    {
+      "topic": "ELF and exported trust boundary",
+      "result": "Inspector is source-only and untested. Android branch checksELF64/x86_64/shared type, exact6wb+5JNI defined dynamic exports, expected direct NEEDED allowlist, TLS PT_TLS and >=16KiB LOAD alignment. It does not load/execute target or attest package/mapped pages. GNU separate executable cannot be called Android parity. Full actual link/loader/runtime closure still required."
+    },
+    {
+      "topic": "resource/closure readiness",
+      "result": "Plan has released=false/execution_ready=false. It contains exact argv but no executing supervisor; mandates proven subreaper/.5s resourcewatch and before/after source pins at future admission. Candidate GNU header union is preliminary; actual preprocessing closure must reconcile before compile and depfiles/link map afterward. Source union size is not actual consumed-input proof. Prospective serialized platform1800s/hostcase120s include cleanup/publication;4GiB resident forecast and6GiB virtual limit are expressly distinct/unmeasured."
+    },
+    {
+      "topic": "license/default/source isolation",
+      "result": "Parent original model/source/math/license restrictions remain. No Service/Expo/app registration, physical model selection or existing default is changed by this recipe. Future binary distribution must retain Basalt/Eigen/dependency obligations and verify actual dependency closure."
+    }
+  ],
+  "blockers": [],
+  "mandatory_before_execution": [
+    "Separate explicit root resource lease and frozen executable supervisor/admission using current source/tool identities",
+    "Dependency-only actual preprocessing for every TU; unpinned header stops and requires frozen amendment",
+    "Fresh per-platform process ownership, caps/resourcewatch/cleanup/publication evidence; no fullgate/guest/otherheavy overlap",
+    "Actual link-map/ELF/dynamic dependency/TLS/export verification; no Android runtime claim from GNU or link success",
+    "Separately frozen existing public/authored case plus raw-to-grid provenance/model/processing hashes before any consumer run"
+  ],
+  "execution": {
+    "reviewer_compiler_or_CMake_or_javac": false,
+    "reviewer_tests_or_ELF_inspector": false,
+    "reviewer_backend_or_Android": false,
+    "reviewer_fixture_or_raw_GT_reads": false,
+    "large_SDK_tool_or_header_body_rehash": false
+  },
+  "limits": [
+    "This ACK permits no build or numeric execution; it is a read-only assessment of the unreleased recipe and consumer source.",
+    "Actual GNU/NDK tool/runtime/header/link closure and host dladdr identity behavior remain unknown until executed checks.",
+    "No Android private Service, Binder/JNI capture integration, hardware calibration, raw-source acquisition mapping or tracking qualification is proven."
+  ]
+}
