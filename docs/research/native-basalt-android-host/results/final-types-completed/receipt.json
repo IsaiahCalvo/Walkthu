@@ -1,0 +1,90 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "425235": true,
+      "425368": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10969948160,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 346914816,
+      "tmp_free": 566648832
+    },
+    "wall_s": 38.956129675993
+  },
+  "final_resources": {
+    "conservative_bytes": 10952818688,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 346923008,
+    "tmp_free": 566648832
+  },
+  "group_absence": {
+    "425235": true,
+    "425368": true
+  },
+  "id": "ad23e8a4-dabc-4c55-a1cb-c6a386554f04",
+  "initial_resources": {
+    "conservative_bytes": 10950131712,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 347164672,
+    "tmp_free": 566661120
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 344416256,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.final.json"
+      ],
+      "exit_code": 0,
+      "group": 425235,
+      "label": "strict-es2022-core-route-types",
+      "status": "passed",
+      "system_s": 1.458963,
+      "user_s": 18.072153,
+      "wait4_maxrss_kib": 327220,
+      "wall_s": 26.087720144016203
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.port.json"
+      ],
+      "exit_code": 0,
+      "group": 425368,
+      "label": "strict-es2017-port-types",
+      "status": "passed",
+      "system_s": 0.467385,
+      "user_s": 4.226163,
+      "wait4_maxrss_kib": 247728,
+      "wall_s": 6.653240190003999
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-final-types-only-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11234619392,
+  "source_final_held": true,
+  "source_plan_sha256": "18936439346673826b3388caca40ea7cb76f108841d0cb17759b241cb59e3ce0",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "wall_s_lower_bound": 38.956129675993
+}

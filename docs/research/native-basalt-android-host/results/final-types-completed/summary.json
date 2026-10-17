@@ -1,0 +1,16 @@
+{
+  "caller_actual_exit": 0,
+  "outer_time_p": "real 40.25\nuser 29.62\nsys 8.81\n",
+  "qualification": "types-only; no Android Binder/Service/ELF execution; prior61.59s whole failure retained",
+  "remaining_owned": [],
+  "reused_controls": {
+    "core": 52,
+    "new_execution": false,
+    "route": 14
+  },
+  "sampled_owned_rss_peak_bytes": 344416256,
+  "source_final_held": true,
+  "source_plan_sha256": "18936439346673826b3388caca40ea7cb76f108841d0cb17759b241cb59e3ce0",
+  "status": "passed",
+  "strict_type_scopes": 2
+}
