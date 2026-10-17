@@ -46,10 +46,12 @@ def sample(stage):
     r={'elapsed_s':time.monotonic()-START,'stage':stage,
        'conservative':sum(int(s[k])for k in ('anon','shmem','kernel')),
        'oom':{k:int(e[k])for k in ('oom','oom_kill','oom_group_kill')},
-       'free':{f:os.statvfs(f).f_bavail*os.statvfs(f).f_frsize for f in ('/tmp','/workspace')}}
+       'free':{f:os.statvfs(f).f_bavail*os.statvfs(f).f_frsize for f in ('/tmp','/workspace')},
+       'own_rss':sum(v['rss']for v in owned().values())+table()[os.getpid()]['rss']}
     samples.append(r)
     assert len(samples)<=4000 and not any(r['oom'].values())
     assert r['conservative']<15*1024**3
+    assert r['own_rss']<p['own_future_bytes']
     assert r['free']['/tmp']>=512*M and r['free']['/workspace']>=128*M
     return r
 
@@ -58,7 +60,7 @@ def table():
     for d in Path('/proc').glob('[0-9]*'):
         try:
             f=(d/'stat').read_text().rsplit(') ',1)[1].split()
-            result[int(d.name)]={'start_ticks':f[19],'parent':int(f[1]),'group':int(f[2]),'state':f[0]}
+            result[int(d.name)]={'start_ticks':f[19],'parent':int(f[1]),'group':int(f[2]),'state':f[0],'rss':int(f[21])*os.sysconf('SC_PAGE_SIZE')}
         except FileNotFoundError:pass
     return result
 
