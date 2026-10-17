@@ -1,0 +1,49 @@
+{
+  "schema": "walkthu-independent-GNU-front-witness-source-delta-review/v1",
+  "status": "SOURCE_ACK_NARROW_HEADER_CANDIDATE_CORRECTION",
+  "reviewed_commit": "8ead25cf3e3b0497cf1b7c0fe90c4366d0effb06",
+  "execution_plan_sha256": "9081afe7f2a835c0d58cb5d5f0c9a5e5ca061c4ddfff4e56c2040d3e7918a9f5",
+  "prior_source_ACK": "final-controls-build-e2358b35.json remains historical only",
+  "correction": "Fresh GNU wrapper needs headers outside the853 old core union; candidate_inputs merges separately frozen original GNU measured_header_closure with full old candidate map and current immutable pins, rejecting canonical-realpath identity conflicts. No arbitrary missing-header fallback.",
+  "checks": [
+    "Every candidate used by real preflight is still current body/realpath verified, and compile actual .d must equal preflight.",
+    "No NDK/WASM map introduced;19 reused objects, original ordered flags/defines/includes,3 fresh glue and actual link order remain unchanged.",
+    "Two authored controls cover wrapper-only measured header admission and conflicting alias rejection.26 total controls remain UNRUN by reviewer.",
+    "New controls-v2/actual-v2 output roots preserve earlier attempts. Frozen expected control count is read from plan."
+  ],
+  "limits": [
+    "Source-only Git delta/selected small blob review. No imports, controls, tool/header/object body hashes, compiler or raw/runtime records executed.",
+    "Owner-reported prior failed omitted-header attempt is not relabeled passed; this ACK extends only corrected source, not historical execution.",
+    "601 qualifier adapter remains separately pending; no estimator, geometry/provider/carry/heading or physical qualification."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-gnu-front-witness/build_worker.py": {
+      "bytes": 9930,
+      "sha256": "8c5bad0ed4bea905f54df35776488b8bdff8608f80fcf10e7f7f95a9ca967030"
+    },
+    "experiments/native-basalt-gnu-front-witness/run.py": {
+      "bytes": 8947,
+      "sha256": "9c9982917eecad72d18c43355debc197ddc3805b0a9b7329c16415867ea330ea"
+    },
+    "experiments/native-basalt-gnu-front-witness/execution_plan.py": {
+      "bytes": 4447,
+      "sha256": "53750c5255b8efdee6802cfecb6830663f71757f4c4c15922d77f48135acafd7"
+    },
+    "experiments/native-basalt-gnu-front-witness/plan.py": {
+      "bytes": 9313,
+      "sha256": "960d5b91133d78878a9ce89f156da4f8f2e0a8e3ad4cc1eb23787b2b858a067a"
+    },
+    "experiments/native-basalt-gnu-front-witness/test_reuse.py": {
+      "bytes": 8156,
+      "sha256": "7407a069f8564d7cdb0836a508cea29210e922fcf491f14534ac6343d18974e4"
+    },
+    "experiments/native-basalt-gnu-front-witness/source-plan-v5.json": {
+      "bytes": 471712,
+      "sha256": "ea0c398e3371ee863429f83b51a67f1658ed97f940e357a4d67dd5bb4a0d16db"
+    },
+    "experiments/native-basalt-gnu-front-witness/execution-plan-v3.json": {
+      "bytes": 8656,
+      "sha256": "9081afe7f2a835c0d58cb5d5f0c9a5e5ca061c4ddfff4e56c2040d3e7918a9f5"
+    }
+  }
+}
