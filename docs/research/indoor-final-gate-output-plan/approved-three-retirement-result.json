@@ -1,0 +1,438 @@
+{
+  "protocol": "walkthu-approved-source-worktree-retirement-result/v1",
+  "status": "completed",
+  "utc_start": "2026-10-17T03:16:50Z",
+  "plan_sha256": "0f1286106245e4fbe9a08adc25aac8373bd84438f70f25a0ab86f1435769391f",
+  "helper_sha256": "cb664098e029e82bb75501d682b91620496ba4f503d18b4f8ca175f134b41895",
+  "authorization": "Parent confirms archive PUSHED to origin feature/indoor-foundation at875bafd0ea81aeb3958dd8b115d124a03aa01992 and explicitly authorizes exact three normal removals. This is parent push confirmation, not a fresh network remote query.",
+  "local_remote_tracking_ref_note": "origin/feature/indoor-foundation is stale c848447f31a7739b70d36787ebd099609432ce0a; not used as evidence of current remote state.",
+  "root_head": "875bafd0ea81aeb3958dd8b115d124a03aa01992",
+  "spaces_before": {
+    "/workspace": 452104192,
+    "/tmp": 604454912
+  },
+  "entries": [
+    {
+      "path": "/workspace/scratch/indoor-expo-go-options",
+      "expected_head": "2cf9528ef00cb0b0a9cea0c66e78e216c81640b7",
+      "retained_branch": "refs/heads/research/indoor-expo-go-options",
+      "restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-expo-go-options",
+        "research/indoor-expo-go-options"
+      ],
+      "spaces_before": {
+        "/workspace": 452100096,
+        "/tmp": 604454912
+      },
+      "utc_start": "2026-10-17T03:16:50Z",
+      "status_including_untracked_ignored": "",
+      "archive": {
+        "path": "docs/research/indoor-source-archive/2026-10-15/indoor-expo-go-test-options.md",
+        "sha256": "6ec7ab6faaf18edd367cb8283b9ee7b02b2288143ac824ec813066b5fb3a81f6",
+        "original_blob": "1af546bc39df6635bf1486e886893e04c9a3ae9b",
+        "exact_archive_and_original_equal": true
+      },
+      "references": {
+        "utc": "2026-10-17T03:16:51Z",
+        "readable_process_matches": [],
+        "checked_non_zombie_processes": 7,
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "known_dependency_aliases_checked": 87,
+        "inbound_alias_matches": [],
+        "external_source_alias_scan": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries_checked": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries_checked": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries_checked": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries_checked": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries_checked": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_executable_source_matches": [],
+        "owner_clearances": "Parent confirms all five lanes current/future CLEAR for exact five original paths; no new owner reported since authorization.",
+        "global_absence_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-expo-go-options"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "command_wall_s": 0.28638328600209206,
+      "spaces_after": {
+        "/workspace": 472334336,
+        "/tmp": 604372992
+      },
+      "retained_head_after": "2cf9528ef00cb0b0a9cea0c66e78e216c81640b7",
+      "registered_after": false,
+      "observed_overlay_delta_bytes": 20234240,
+      "status": "removed-normally-ref-and-archive-retained",
+      "utc_end": "2026-10-17T03:16:51Z"
+    },
+    {
+      "path": "/workspace/scratch/indoor-platforms",
+      "expected_head": "fc123ea991fc162984546b6f6794317fce57996f",
+      "retained_branch": "refs/heads/research/indoor-platforms",
+      "restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-platforms",
+        "research/indoor-platforms"
+      ],
+      "spaces_before": {
+        "/workspace": 472334336,
+        "/tmp": 604372992
+      },
+      "utc_start": "2026-10-17T03:16:51Z",
+      "status_including_untracked_ignored": "",
+      "archive": {
+        "path": "docs/research/indoor-source-archive/2026-10-15/indoor-platform-capabilities.md",
+        "sha256": "5d6779d016615b6c26cfbd9c5fd1df13454debfaefc2b4bd2bea5633b11c2dbe",
+        "original_blob": "0a3b126e37459c7dc987393a2205cc10209327c1",
+        "exact_archive_and_original_equal": true
+      },
+      "references": {
+        "utc": "2026-10-17T03:16:52Z",
+        "readable_process_matches": [],
+        "checked_non_zombie_processes": 7,
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "known_dependency_aliases_checked": 87,
+        "inbound_alias_matches": [],
+        "external_source_alias_scan": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries_checked": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries_checked": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries_checked": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries_checked": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries_checked": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_executable_source_matches": [],
+        "owner_clearances": "Parent confirms all five lanes current/future CLEAR for exact five original paths; no new owner reported since authorization.",
+        "global_absence_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-platforms"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "command_wall_s": 0.32942016699234955,
+      "spaces_after": {
+        "/workspace": 492580864,
+        "/tmp": 604372992
+      },
+      "retained_head_after": "fc123ea991fc162984546b6f6794317fce57996f",
+      "registered_after": false,
+      "observed_overlay_delta_bytes": 20246528,
+      "status": "removed-normally-ref-and-archive-retained",
+      "utc_end": "2026-10-17T03:16:52Z"
+    },
+    {
+      "path": "/workspace/scratch/indoor-tracking-editing",
+      "expected_head": "77678ea88da3937b5dffc9f9483aa12fc514cc34",
+      "retained_branch": "refs/heads/research/indoor-tracking-editing",
+      "restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-tracking-editing",
+        "research/indoor-tracking-editing"
+      ],
+      "spaces_before": {
+        "/workspace": 492580864,
+        "/tmp": 604372992
+      },
+      "utc_start": "2026-10-17T03:16:52Z",
+      "status_including_untracked_ignored": "",
+      "archive": {
+        "path": "docs/research/indoor-source-archive/2026-10-15/indoor-tracking-editing-patterns.md",
+        "sha256": "db0047164f6d0f0a77d5b01e00d9e0460b2ef4ca51a52307b8fdd7ce7b687cb2",
+        "original_blob": "d32075be1055d3734513ecb8b7c21daa0fa85109",
+        "exact_archive_and_original_equal": true
+      },
+      "references": {
+        "utc": "2026-10-17T03:16:53Z",
+        "readable_process_matches": [],
+        "checked_non_zombie_processes": 7,
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "known_dependency_aliases_checked": 87,
+        "inbound_alias_matches": [],
+        "external_source_alias_scan": [
+          {
+            "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+            "entries_checked": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+            "entries_checked": 10,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+            "entries_checked": 4,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+            "entries_checked": 5,
+            "max_depth": 6
+          },
+          {
+            "path": "/workspace/scratch/basalt-runtime-external/source",
+            "entries_checked": 25,
+            "max_depth": 0
+          }
+        ],
+        "root_executable_source_matches": [],
+        "owner_clearances": "Parent confirms all five lanes current/future CLEAR for exact five original paths; no new owner reported since authorization.",
+        "global_absence_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-tracking-editing"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "command_wall_s": 0.15229536601691507,
+      "spaces_after": {
+        "/workspace": 512819200,
+        "/tmp": 604372992
+      },
+      "retained_head_after": "77678ea88da3937b5dffc9f9483aa12fc514cc34",
+      "registered_after": false,
+      "observed_overlay_delta_bytes": 20238336,
+      "status": "removed-normally-ref-and-archive-retained",
+      "utc_end": "2026-10-17T03:16:53Z"
+    }
+  ],
+  "limitations": [
+    "Only known aliases and readable process scopes checked; unreadable UID0 infrastructure remains UNKNOWN.",
+    "No force/prune/cache/raw deletion/branch deletion/output binding mutation or process signal.",
+    "Observed free-byte change includes concurrent filesystem activity, not guaranteed isolated attribution."
+  ],
+  "protected_aliases_before": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/.next",
+      "device": 27,
+      "inode": 537994,
+      "mode": 41471,
+      "mtime_ns": 1792187466525749471,
+      "link": "/tmp/walkthu-root-app-next-preserved-20261016"
+    },
+    {
+      "path": "/tmp/walkthu-root-app-next-preserved-20261016",
+      "device": 34,
+      "inode": 153775,
+      "mode": 16832,
+      "mtime_ns": 1792179173844399970,
+      "link": null
+    },
+    {
+      "path": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib",
+      "device": 34,
+      "inode": 175433,
+      "mode": 41471,
+      "mtime_ns": 1792174481267409186,
+      "link": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+      "device": 27,
+      "inode": 829927,
+      "mode": 16832,
+      "mtime_ns": 1792174481267409186,
+      "link": null
+    }
+  ],
+  "excluded_before": [
+    {
+      "path": "/workspace/scratch/indoor-noise-ai-options",
+      "head": "306cfdc906eea4aa5487715cf4352ed04d8e0caf",
+      "ref": "refs/heads/research/indoor-noise-ai-options"
+    },
+    {
+      "path": "/workspace/scratch/indoor-supplied-plans",
+      "head": "e97d07cd68f3fa59bf3324bbbdfbac5ed6c14c3b",
+      "ref": "refs/heads/research/indoor-supplied-plans"
+    }
+  ],
+  "protected_aliases_after": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/.next",
+      "device": 27,
+      "inode": 537994,
+      "mode": 41471,
+      "mtime_ns": 1792187466525749471,
+      "link": "/tmp/walkthu-root-app-next-preserved-20261016"
+    },
+    {
+      "path": "/tmp/walkthu-root-app-next-preserved-20261016",
+      "device": 34,
+      "inode": 153775,
+      "mode": 16832,
+      "mtime_ns": 1792179173844399970,
+      "link": null
+    },
+    {
+      "path": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib",
+      "device": 34,
+      "inode": 175433,
+      "mode": 41471,
+      "mtime_ns": 1792174481267409186,
+      "link": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+      "device": 27,
+      "inode": 829927,
+      "mode": 16832,
+      "mtime_ns": 1792174481267409186,
+      "link": null
+    }
+  ],
+  "excluded_after": [
+    {
+      "path": "/workspace/scratch/indoor-noise-ai-options",
+      "head": "306cfdc906eea4aa5487715cf4352ed04d8e0caf",
+      "ref": "refs/heads/research/indoor-noise-ai-options"
+    },
+    {
+      "path": "/workspace/scratch/indoor-supplied-plans",
+      "head": "e97d07cd68f3fa59bf3324bbbdfbac5ed6c14c3b",
+      "ref": "refs/heads/research/indoor-supplied-plans"
+    }
+  ],
+  "spaces_after": {
+    "/workspace": 512819200,
+    "/tmp": 604372992
+  },
+  "observed_overlay_delta_bytes": 60715008,
+  "elapsed_s": 3.3378303700010292,
+  "utc_end": "2026-10-17T03:16:53Z"
+}
