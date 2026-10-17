@@ -1,0 +1,26 @@
+{
+  "controller.mjs": [
+    {
+      "before": " function inspect(frame){",
+      "after": " function inspectModel(frame){",
+      "occurrences": 1
+    },
+    {
+      "before": "  try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}\n  const source=ns(frame.sourceClock.value),receipt=ns(frame.receiptClock.value);",
+      "after": "  try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}\n  return current;\n }\n function inspect(frame){\n  const current=inspectModel(frame);\n  const source=ns(frame.sourceClock.value),receipt=ns(frame.receiptClock.value);",
+      "occurrences": 1
+    },
+    {
+      "before": " return Object.freeze({snapshot,close,reset:()=>close(),\n",
+      "after": " return Object.freeze({snapshot,close,reset:()=>close(),\n  // Current-model validation for EVERY copied arrival. It does not advance the\n  // selected-frame clocks, create an engine, drain IMU, or submit any ABI input.\n  admitOwnedCameraFrame(frame){\n   if(retired)throw Error('native-flow-fresh-source-required');\n   try{\n    const current=inspectModel(frame);\n    return JSON.stringify([current.protocol,current.sessionEpoch,current.worldEpoch,current.cameraRestartKey,current.declaration,current.files]);\n   }catch(error){if(profile){fail();throw error;}return null;}\n  },\n",
+      "occurrences": 1
+    }
+  ],
+  "controller.d.mts": [
+    {
+      "before": "export type OriginalFlowNativeProcessor=Readonly<{processFrame(",
+      "after": "export type OriginalFlowNativeProcessor=Readonly<{admitOwnedCameraFrame(frame:NativeCaptureFrame):string|null;processFrame(",
+      "occurrences": 1
+    }
+  ]
+}

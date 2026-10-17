@@ -143,7 +143,7 @@
     "controller.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
-      "derived_sha256": "271438c7b8d3896dc09d806c9c34ad1254cb00caf91fd822e00cc964d8dab2d6",
+      "derived_sha256": "481e1b8a77459da247aa155d0dedcca905209ef2d2acf321e2bf54299455bf7e",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -255,6 +255,21 @@
           "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());",
           "after": "compareInputMirrorAdmission(input.imuLossAdmission(),mirror.imuLossAdmission());",
           "occurrences": 2
+        },
+        {
+          "before": " function inspect(frame){",
+          "after": " function inspectModel(frame){",
+          "occurrences": 1
+        },
+        {
+          "before": "  try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}\n  const source=ns(frame.sourceClock.value),receipt=ns(frame.receiptClock.value);",
+          "after": "  try{validator.inspectFrame(frame);}finally{if(!input)validator.close();}\n  return current;\n }\n function inspect(frame){\n  const current=inspectModel(frame);\n  const source=ns(frame.sourceClock.value),receipt=ns(frame.receiptClock.value);",
+          "occurrences": 1
+        },
+        {
+          "before": " return Object.freeze({snapshot,close,reset:()=>close(),\n",
+          "after": " return Object.freeze({snapshot,close,reset:()=>close(),\n  // Current-model validation for EVERY copied arrival. It does not advance the\n  // selected-frame clocks, create an engine, drain IMU, or submit any ABI input.\n  admitOwnedCameraFrame(frame){\n   if(retired)throw Error('native-flow-fresh-source-required');\n   try{\n    const current=inspectModel(frame);\n    return JSON.stringify([current.protocol,current.sessionEpoch,current.worldEpoch,current.cameraRestartKey,current.declaration,current.files]);\n   }catch(error){if(profile){fail();throw error;}return null;}\n  },\n",
+          "occurrences": 1
         }
       ]
     },
@@ -369,7 +384,7 @@
     "controller.d.mts": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.d.mts",
       "original_sha256": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
-      "derived_sha256": "47b10e0a7ab9f9f5f8fd665908959419b4611683a0ef87e09ee22a1be9494cad",
+      "derived_sha256": "10881d58ad091ff1f280c05f5383d1f3b2041e11c4043168ef8d229b5bf5c726",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -400,6 +415,11 @@
         {
           "before": "completedFrames:number;observations:",
           "after": "completedFrames:number;imuLossAdmission:Readonly<Record<string,unknown>>|null;startupImuWitnessState:Readonly<Record<string,unknown>>|null;observations:",
+          "occurrences": 1
+        },
+        {
+          "before": "export type OriginalFlowNativeProcessor=Readonly<{processFrame(",
+          "after": "export type OriginalFlowNativeProcessor=Readonly<{admitOwnedCameraFrame(frame:NativeCaptureFrame):string|null;processFrame(",
           "occurrences": 1
         }
       ]
@@ -501,5 +521,7 @@
         }
       ]
     }
-  }
+  },
+  "owned_camera_publication_mailbox": true,
+  "owned_camera_ack_semantics": "independent-copied-packet-publication-only;actual-selected-processing-unchanged"
 }
