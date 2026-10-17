@@ -1,0 +1,77 @@
+{
+  "schema": "full-gate-v18-primary-source-audit/v1",
+  "source_only": true,
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+      "bytes": 12721,
+      "sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+      "bytes": 4369,
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-output-plan/plan.json",
+      "bytes": 7676,
+      "sha256": "369cfba607eb5ddab27baf0a45316f4a6f51b2bcf784073751487e8be51e9663"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/scripts/check-application-gate.py",
+      "bytes": 13197,
+      "sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/distDir.md",
+      "bytes": 780,
+      "sha256": "6cf560d999a9ee4e0305c50a55a86330e3261f6d66cd8d09e80b653a5ce14dc8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/next/dist/build/index.js",
+      "bytes": 168231,
+      "sha256": "372976f65a33e5961a2a95181cb831f6c4746a94e014fed62e9b623d858aba3c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/next/dist/lib/recursive-delete.js",
+      "bytes": 4780,
+      "sha256": "42e2defe6b93dd40871eacd072c59d69bdb417c4100b9a3c88c203c1d63acd39"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/next.config.ts",
+      "bytes": 1564,
+      "sha256": "1f40cf466c1df2c7fd40d0686fc198aa0129c36237f55118685ff6b93de0c916"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/tsconfig.json",
+      "bytes": 670,
+      "sha256": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/scripts/audit-client-bundles.mjs",
+      "bytes": 3173,
+      "sha256": "556018a3231c2b6901b11e4fec55e9dfa01d3055974fac1041c12a2ffd767216"
+    }
+  ],
+  "resource_monitor_byte_identical": true,
+  "new_python_ast_parse_passed": true,
+  "actual_root_output_or_target_read": false,
+  "actual_root_alias_mutated": false,
+  "npm_next_sdk_or_full_gate_started": false,
+  "scope": "Small primary source reads only. Old output/target bodies not read; future freeze hashes them only after exclusive post-guest release.",
+  "finding": "Next default project-local .next is required by documented distDir and existing type/bundle paths; cleanDistDir visits its contents. Rename old symlink aside and own fresh real .next. New child TMPDIR and outer attempt output must workspace.",
+  "final_source_delta_after14controls": [
+    "Prospective workspace419430400B guard (one additional authored refusal PASS)",
+    "Resource/interrupt abort recheck after guarded alias cutover before command spawn"
+  ],
+  "all_prior14_controls_remain_historical_hash_bound": true,
+  "final_exact_inverse_byte_proof": {
+    "schema": "full-gate-v18-exact-v12-derivation/v1",
+    "original": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+    "original_sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3",
+    "derived_sha256": "bc0f273aecfcc2401a1acf49b81b01ea941b2ca5210869251fbfce667e146d7b",
+    "edits": 10,
+    "inverse_byte_equal": true,
+    "command_phase_heap_worker_forecast_or_resource_limit_changes": false
+  }
+}

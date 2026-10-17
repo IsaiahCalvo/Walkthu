@@ -1,0 +1,68 @@
+{
+  "schema": "v18-one-workspace-refusal-actual/v1",
+  "status": "passed",
+  "tests": 1,
+  "failure": null,
+  "elapsed_s": 0.011989974998869002,
+  "whole_cap_s": 45,
+  "address_space_cap_bytes": 268435456,
+  "joint_JS_reserve_bytes": 2738041651,
+  "own_forecast_bytes": 268435456,
+  "other_source_reserve_bytes": 134217728,
+  "source_before": {
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/next_binding.py": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/run.py": "9feaa0bf8a86979488abde5a9bc7c0fb5a4f4d8aa139fa93570fc82188d1919d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derive.py": "66098274acca34d39ee227fa7bfb85277b79b1150a24995db583eeb48b94703f",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/freeze.py": "f6e1bb6283f60c5515f90bc6d97d794007369ef2040f613c7eec1bd0f21cd14e",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/disk-control.py": "3b809f0c519394d1fb7f7cfcc189e37d021e3435cc480da09ee898d6d097b58e",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derivation.json": "f4a6a90d0aa877cecedcd5bfd2c9c86fb7b18b270d2e3273e0a09dccc891d0fe"
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/next_binding.py": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/run.py": "9feaa0bf8a86979488abde5a9bc7c0fb5a4f4d8aa139fa93570fc82188d1919d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derive.py": "66098274acca34d39ee227fa7bfb85277b79b1150a24995db583eeb48b94703f",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/freeze.py": "f6e1bb6283f60c5515f90bc6d97d794007369ef2040f613c7eec1bd0f21cd14e",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/disk-control.py": "3b809f0c519394d1fb7f7cfcc189e37d021e3435cc480da09ee898d6d097b58e",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derivation.json": "f4a6a90d0aa877cecedcd5bfd2c9c86fb7b18b270d2e3273e0a09dccc891d0fe"
+  },
+  "source_held": true,
+  "affinity": [
+    1
+  ],
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 2,
+    "max_gap_s": 0.00038150098407641053,
+    "peak_conservative_bytes": 11360350208,
+    "peak_memory_current_bytes": 14357696512,
+    "min_tmp_free_bytes": 539680768,
+    "min_overlay_free_bytes": 1113407488,
+    "last": {
+      "anon": 328437760,
+      "shmem": 8926445568,
+      "kernel": 2105466880,
+      "memory_current": 14357696512,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 539680768,
+      "overlay_free": 1113407488,
+      "conservative": 11360350208,
+      "ordinal": 2,
+      "monotonic_s": 186900.135962265,
+      "stage": "after-authored-control"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  },
+  "child_free": true,
+  "remaining_owned": [],
+  "actual_root_output_touched": false
+}

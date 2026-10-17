@@ -1,0 +1,19 @@
+test_changed_retained_alias_refused (__main__.BindingTests.test_changed_retained_alias_refused) ... ok
+test_changed_target_before_cutover_refuses_without_mutation (__main__.BindingTests.test_changed_target_before_cutover_refuses_without_mutation) ... ok
+test_cleanup_must_complete_before_binding_changes (__main__.BindingTests.test_cleanup_must_complete_before_binding_changes) ... ok
+test_cutover_preserves_alias_inode_and_target (__main__.BindingTests.test_cutover_preserves_alias_inode_and_target) ... ok
+test_exact_inverse_preserves_v12_command_and_limits (__main__.BindingTests.test_exact_inverse_preserves_v12_command_and_limits) ... ok
+test_existing_retention_refused (__main__.BindingTests.test_existing_retention_refused) ... ok
+test_failure_destination_collision_refused (__main__.BindingTests.test_failure_destination_collision_refused) ... ok
+test_failure_keeps_entire_fresh_tree_and_restores_exact_alias (__main__.BindingTests.test_failure_keeps_entire_fresh_tree_and_restores_exact_alias) ... ok
+test_foreign_fresh_owner_not_overwritten (__main__.BindingTests.test_foreign_fresh_owner_not_overwritten) ... ok
+test_late_resource_failure_can_demote_success_and_restore (__main__.BindingTests.test_late_resource_failure_can_demote_success_and_restore) ... ok
+test_original_real_directory_refused (__main__.BindingTests.test_original_real_directory_refused) ... ok
+test_success_retains_fresh_and_original_alias_separately (__main__.BindingTests.test_success_retains_fresh_and_original_alias_separately) ... ok
+test_target_drift_after_cutover_fails_but_restores_alias (__main__.BindingTests.test_target_drift_after_cutover_fails_but_restores_alias) ... ok
+test_tmp_floor_remains_independent_of_workspace_output (__main__.BindingTests.test_tmp_floor_remains_independent_of_workspace_output) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.229s
+
+OK

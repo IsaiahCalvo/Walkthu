@@ -1,0 +1,9 @@
+{
+  "schema": "full-gate-v18-exact-v12-derivation/v1",
+  "original": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+  "original_sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3",
+  "derived_sha256": "bc0f273aecfcc2401a1acf49b81b01ea941b2ca5210869251fbfce667e146d7b",
+  "edits": 10,
+  "inverse_byte_equal": true,
+  "command_phase_heap_worker_forecast_or_resource_limit_changes": false
+}

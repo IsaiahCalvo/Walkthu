@@ -1,0 +1,73 @@
+{
+  "schema": "v18-authored-control-actual/v1",
+  "status": "passed",
+  "exit_code": 0,
+  "failure": null,
+  "tests": 14,
+  "actual_unittest_summary_matches": true,
+  "elapsed_s": 0.6408284450008068,
+  "whole_cap_s": 45,
+  "execution_cap_s": 35,
+  "child_address_space_bytes": 268435456,
+  "own_forecast_bytes": 268435456,
+  "other_source_writers_bytes": 134217728,
+  "affinity": [
+    1
+  ],
+  "source_before": {
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/controls.py": "7da9f17f321bbd06ae49c95700152d6c2a67ac6a4a991db80e051a7d49d8d7ef",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/test_binding.py": "e0801578ccd901523d3d9f9a0b0853828536f14e4e1eb7d51ea70281becc1f4d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/run.py": "c6dfc3b92fde36dbbde8d0f5c91a1d62fe2a3884cc740a98c90abc92863d4566",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derive.py": "1074b0bf9ececad8a5dbb735f266e25ccd744d663259b5e453af86651fc2278a",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/resource_watch.py": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/next_binding.py": "e8efee0271d4847c85e90fe57af6a23067f0e968652b39114c7f808a1c8fd97b",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derivation.json": "2ae782ba584fe3e24e72a1cd01b4c5f89c659ab33d922572c1e12ca94f9edc9c"
+  },
+  "source_after": {
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/controls.py": "7da9f17f321bbd06ae49c95700152d6c2a67ac6a4a991db80e051a7d49d8d7ef",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/test_binding.py": "e0801578ccd901523d3d9f9a0b0853828536f14e4e1eb7d51ea70281becc1f4d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/run.py": "c6dfc3b92fde36dbbde8d0f5c91a1d62fe2a3884cc740a98c90abc92863d4566",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derive.py": "1074b0bf9ececad8a5dbb735f266e25ccd744d663259b5e453af86651fc2278a",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/resource_watch.py": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/next_binding.py": "e8efee0271d4847c85e90fe57af6a23067f0e968652b39114c7f808a1c8fd97b",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/docs/research/indoor-final-gate-v18/derivation.json": "2ae782ba584fe3e24e72a1cd01b4c5f89c659ab33d922572c1e12ca94f9edc9c"
+  },
+  "source_held": true,
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 3,
+    "max_gap_s": 0.5081488869909663,
+    "peak_conservative_bytes": 11157860352,
+    "peak_memory_current_bytes": 14153682944,
+    "min_tmp_free_bytes": 539725824,
+    "min_overlay_free_bytes": 1131200512,
+    "last": {
+      "anon": 117010432,
+      "shmem": 8926400512,
+      "kernel": 2098249728,
+      "memory_current": 14137643008,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 539725824,
+      "overlay_free": 1131216896,
+      "conservative": 11141660672,
+      "ordinal": 3,
+      "monotonic_s": 186833.965594593,
+      "stage": "after-owned-cleanup"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  },
+  "remaining_owned_groups": [],
+  "actual_root_output_touched": false,
+  "npm_or_next_started": false,
+  "output": "/workspace/scratch/walkthu-gate-v18-controls-0f8cb622-84f0-4a33-9b86-b305ca4cf387"
+}

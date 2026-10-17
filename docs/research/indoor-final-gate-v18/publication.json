@@ -1,0 +1,89 @@
+{
+  "schema": "full-gate-v18-source-and-authored-proof-publication/v1",
+  "full_gate_executed": false,
+  "actual_root_output_cutover": false,
+  "authored_controls": 14,
+  "additional_disk_refusal_controls": 1,
+  "files": [
+    {
+      "path": "docs/research/indoor-final-gate-v18/README.md",
+      "bytes": 5718,
+      "sha256": "1a05b131a3bc3f1595a59c9b1517dc6180e2a45c653421c85fd2b2528e64d4e7"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/controls.py",
+      "bytes": 4398,
+      "sha256": "7da9f17f321bbd06ae49c95700152d6c2a67ac6a4a991db80e051a7d49d8d7ef"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/derivation.json",
+      "bytes": 445,
+      "sha256": "cfd5906291414540199e97d7c1248d94b161b2d2d1378f8ed2cef80cf29ec1f7"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/derive.py",
+      "bytes": 4658,
+      "sha256": "598379192f24adeb454ae0729c94d1782abf869dbe80f31bd2b7d5e4e843676c"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/disk-control.py",
+      "bytes": 2440,
+      "sha256": "3b809f0c519394d1fb7f7cfcc189e37d021e3435cc480da09ee898d6d097b58e"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/freeze.py",
+      "bytes": 4141,
+      "sha256": "f6e1bb6283f60c5515f90bc6d97d794007369ef2040f613c7eec1bd0f21cd14e"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/next_binding.py",
+      "bytes": 5924,
+      "sha256": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/resource_watch.py",
+      "bytes": 4369,
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/results/controls-v1/receipt.json",
+      "bytes": 4006,
+      "sha256": "9919c823d0ea1815b03a4f76a5a42e3af9021f94284b7515547df40edaa8d6e2"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/results/controls-v1/resources.jsonl",
+      "bytes": 834,
+      "sha256": "fac7bc116acf353d35fbf7658f357d0ffce8f374fc8b10ef538b7c7d141eba6e"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/results/controls-v1/stdout.txt",
+      "bytes": 1905,
+      "sha256": "939326a9f48bcdcda75b892497414f8aa5f7164c565c8d4bcbb3be15dd20b7f0"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/results/disk-refusal-v1/receipt.json",
+      "bytes": 3485,
+      "sha256": "c2a95d34ff785266e141242e70fe7a3629d22ed46186addb55b44ce9bbc7371e"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/results/disk-refusal-v1/resources.jsonl",
+      "bytes": 557,
+      "sha256": "605f05b5cd552b3a52ac38ab27a321e45a6f49741eb13c967d79cc237f65ddfb"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/run.py",
+      "bytes": 14702,
+      "sha256": "bc0f273aecfcc2401a1acf49b81b01ea941b2ca5210869251fbfce667e146d7b"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/source-audit.json",
+      "bytes": 3627,
+      "sha256": "91a09a66159b3659f7638c8ce9b5e29720cfc42d7b938822d2aa49f329b8c686"
+    },
+    {
+      "path": "docs/research/indoor-final-gate-v18/test_binding.py",
+      "bytes": 6119,
+      "sha256": "e0801578ccd901523d3d9f9a0b0853828536f14e4e1eb7d51ea70281becc1f4d"
+    }
+  ]
+}
