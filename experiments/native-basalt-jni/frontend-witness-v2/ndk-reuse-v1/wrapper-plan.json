@@ -8,9 +8,9 @@
     "--plan",
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
     "--plan-sha256",
-    "6ffa18192bdabda142e386d459e1d68c7abbd3ce3ea0edaac58f1dd02570e286",
+    "c2a58183f630444e86073ccdc254ea2eaf60e4fd21e8bc6de13f3f055f731ea1",
     "--output",
-    "/tmp/walkthu-frontend-v2-ndk-reuse-v1/build"
+    "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build"
   ],
   "cwd": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1",
   "inputs": [
@@ -26,13 +26,18 @@
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py",
-      "bytes": 11922,
-      "sha256": "18823ad63b1cab88906ee802d31dcf72c6e21257c50f3a7d331ad79f50ed165b"
+      "bytes": 12102,
+      "sha256": "e50819839bf375578ea7c215108c782057ae5e020d46d5d6997dc968cbcde78c"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py",
-      "bytes": 11974,
-      "sha256": "3eff475c83b0bb388ca8d456e4fddfe32b865dd4663065a246a72062d594b2e4"
+      "bytes": 12626,
+      "sha256": "773a6dea194668bc92005e94571160d86961e53ca9009b8517ca72e5fccc9683"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/test_finalization.py",
+      "bytes": 2148,
+      "sha256": "44f9c0d12df9921f7d1900cfbc22ed6f13f42659aa5df2b7a6f75cb3d199368a"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/inspect.py",
@@ -41,8 +46,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
-      "bytes": 185061,
-      "sha256": "6ffa18192bdabda142e386d459e1d68c7abbd3ce3ea0edaac58f1dd02570e286"
+      "bytes": 185769,
+      "sha256": "c2a58183f630444e86073ccdc254ea2eaf60e4fd21e8bc6de13f3f055f731ea1"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
@@ -102,8 +107,8 @@
   "additional_reservation_bytes": 4563402752,
   "own4096MiB_forecast_not_RSS_quota": true,
   "root256MiB_allowance": true,
-  "output": "/tmp/walkthu-frontend-v2-ndk-reuse-v1",
-  "stage_plan_sha256": "6ffa18192bdabda142e386d459e1d68c7abbd3ce3ea0edaac58f1dd02570e286",
+  "output": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1",
+  "stage_plan_sha256": "c2a58183f630444e86073ccdc254ea2eaf60e4fd21e8bc6de13f3f055f731ea1",
   "source_only": true,
   "owned_CPU": 0,
   "preimport_verified_launcher_required": true,

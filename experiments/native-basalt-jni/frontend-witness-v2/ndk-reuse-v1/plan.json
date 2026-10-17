@@ -132,8 +132,8 @@
   },
   "new_local_pins": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py": {
-      "bytes": 11922,
-      "sha256": "18823ad63b1cab88906ee802d31dcf72c6e21257c50f3a7d331ad79f50ed165b",
+      "bytes": 12102,
+      "sha256": "e50819839bf375578ea7c215108c782057ae5e020d46d5d6997dc968cbcde78c",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py": {
@@ -142,14 +142,19 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/README.md": {
-      "bytes": 2937,
-      "sha256": "45a9132c501548189a08aceaee13545e59e7606d1308d47da8fb396fb6f36b3f",
+      "bytes": 3685,
+      "sha256": "9eb8caa2a647ab91c2a49a441090112df53477651afba3b13ca639babe9753d1",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py": {
-      "bytes": 11974,
-      "sha256": "3eff475c83b0bb388ca8d456e4fddfe32b865dd4663065a246a72062d594b2e4",
+      "bytes": 12626,
+      "sha256": "773a6dea194668bc92005e94571160d86961e53ca9009b8517ca72e5fccc9683",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/test_finalization.py": {
+      "bytes": 2148,
+      "sha256": "44f9c0d12df9921f7d1900cfbc22ed6f13f42659aa5df2b7a6f75cb3d199368a",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/test_finalization.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/inspect.py": {
       "bytes": 5562,
@@ -2469,6 +2474,17 @@
   },
   "commands": [
     {
+      "name": "finalization-fault-controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "test_finalization.py"
+      ],
+      "cap_s": 20
+    },
+    {
       "name": "prepare-v2",
       "argv": [
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
@@ -3016,7 +3032,7 @@
     "sha256": "1274c4d7b58b4a82a779c44f0b9050f3164f8062bf60749605a87076de8fa925",
     "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/supervision-v2/ownership.py"
   },
-  "owned_build_output": "/tmp/walkthu-frontend-v2-ndk-reuse-v1/build",
+  "owned_build_output": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build",
   "actual_original_link_object_order": [
     "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o",
     "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o",

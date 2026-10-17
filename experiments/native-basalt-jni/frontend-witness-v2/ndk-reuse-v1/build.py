@@ -17,6 +17,23 @@ def deps(path,cwd):
  b=Path(path).read_text().replace('\\\n',' ')
  if ':'not in b:raise ValueError('actual-depfile-shape')
  return sorted({str((Path(v)if Path(v).is_absolute()else Path(cwd)/v).resolve())for v in shlex.split(b.split(':',1)[1])})
+
+PASSED='passed-selective-NDK-v2-build-and-static-ELF-only'
+def finalize_build(result,guard,sample,save,receipt_pin,elapsed,emit=print):
+ try:
+  guard();result['all_source_output_post_guard']=True;sample(True)
+ except BaseException as e:result.update(status='failed',all_source_output_post_guard=False,post_error={'type':type(e).__name__,'reason':str(e)[:400]})
+ try:save()
+ except BaseException as e:result.update(status='failed',publication_error=type(e).__name__);return 1
+ try:
+  sample(True);terminal={'status':result['status'],'evidence_sha256':receipt_pin(),'post_publication_s_lower_bound':elapsed(),'actual_exit0_required':True,'Android_executed':False,'native_qualified':False}
+  emit(json.dumps(terminal));sample(True)
+ except BaseException as e:
+  result.update(status='failed',post_publication_error={'type':type(e).__name__,'reason':str(e)[:400]})
+  try:save()
+  except BaseException:pass
+  return 1
+ return 0 if result['status']==PASSED else 1
 def main():
  global _tick
  p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--plan-sha256',required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();plan=read(a.plan,a.plan_sha256);out=a.output
@@ -95,6 +112,10 @@ def main():
     row['status']='passed'
    except BaseException as e:row['status']='failed';row['error']=type(e).__name__;raise
    finally:row['wall_s']=time.monotonic()-at;save()
+   if job['name']=='finalization-fault-controls':
+    text=(out/(job['name']+'.log')).read_text()
+    if 'Ran 5 tests'not in text or not text.rstrip().endswith('OK'):raise ValueError('exact-five-finalization-fault-controls')
+    r['finalization_fault_controls']=5
    if job['name']=='javac-v2':owned=generated();r['generated_source_and_header_pins']=owned
    if job['name'].endswith('-preflight'):
     name=job['name'][:-len('-preflight')];preflight[name]=closure(deps(out/(name+'.pre.d'),H))
@@ -120,16 +141,6 @@ def main():
   if inspected['artifact_sha256']!=elf['sha256']or inspected['loaded']is not False:raise ValueError('actual-static-ELF-inspection')
   full_guard();r.update(old19_post_guard=True,status='passed-selective-NDK-v2-build-and-static-ELF-only',actual_new_compiler_depfiles=compiled,actual_link_inputs=trace,ELF=elf,inspection=inspected,required_packaged_runtime=runtime)
  except BaseException as e:r.update(status='failed',error={'type':type(e).__name__,'reason':str(e)[:500]});raise
- finally:
-  try:full_guard();r['all_source_output_post_guard']=True;tick(True)
-  except BaseException as e:r.update(status='failed',all_source_output_post_guard=False,post_error={'type':type(e).__name__,'reason':str(e)[:400]})
-  save()
- try:
-  tick(True)
-  terminal={'status':r['status'],'evidence_sha256':pin(out/'build-evidence.json')['sha256'],'post_publication_s_lower_bound':time.monotonic()-started,'actual_exit0_required':True,'Android_executed':False,'native_qualified':False}
-  print(json.dumps(terminal),flush=True);tick(True)
- except BaseException as e:
-  r.update(status='failed',post_publication_error={'type':type(e).__name__,'reason':str(e)[:400]})
-  save();return 1
- return 0 if r['status']=='passed-selective-NDK-v2-build-and-static-ELF-only'else 1
+ finally:final_exit=finalize_build(r,full_guard,tick,save,lambda:pin(out/'build-evidence.json')['sha256'],lambda:time.monotonic()-started,lambda value:print(value,flush=True))
+ return final_exit
 if __name__=='__main__':raise SystemExit(main())
