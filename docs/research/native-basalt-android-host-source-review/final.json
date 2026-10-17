@@ -1,0 +1,177 @@
+{
+  "protocol": "walkthu-native-basalt-Android-host-final-independent-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "1dc3de31fdabb470e7e16e09711302191a728a80",
+  "runtime_host_delta_commit": "1dc31e431b537548f5f7cd5d6d4ece580e652a9c",
+  "api_plan_sha256": "fc8766db1d37cea9e9b700365cdaf144f62c87ffdfe035ce17cfa41aafc69248",
+  "api_plan_input_count": 53,
+  "source_files": [
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/README.md",
+      "sha256": "1b752e4f8599f6a8263a4d991c652b60eb801e1ceb1c30371e8bedb06980b70a",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/build.gradle",
+      "sha256": "1196dbb73e90c8cd9e99e571a5b2e9e1171553fa443ee5c06ee74f2e00e8fbbb",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
+      "sha256": "f0b58b160e16c2c901da54c491832ca9ceabc6940e801a367b33df84228da6fa",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+      "sha256": "f10ea749fc7d5cb31e03c43d1e8adaa6d3ca19a7227e273dbdc63bd5df78783b",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+      "sha256": "85b37eda386968e878581e1460cbbf88b0606796ef33c2481cfd3eb5eca1e7fc",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+      "sha256": "67b5a83c471017c38e71262c6a097034ffe46c065ba82944d40da483e3d07673",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+      "sha256": "4fb120e9e63d312bc4ad537d640290c6a79cea7b4f77b887bb6076886451ac2e",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+      "sha256": "79141153ea110f67672a1a5920656679f487263886196b95af8d12ff900cf026",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt",
+      "sha256": "c2ff60574e3d528d7c8f350aafcc8a07915f54e960b42545c1e849e2cb32d2c1",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py",
+      "sha256": "3648702e5a20f94b196a09ff8845ae8be0d9aecc020b398421456576babe57a0",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/plan.json",
+      "sha256": "fc8766db1d37cea9e9b700365cdaf144f62c87ffdfe035ce17cfa41aafc69248",
+      "in_API_control_plan": false
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+      "sha256": "642754655c023c84109cff2a48d5675ebd81c28b0debe6d6828c0fd1e963316f",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py",
+      "sha256": "943478ec790a897761e1b6da777f26bac5f27b0c833e608f3873cd19a1feae06",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt",
+      "sha256": "e6c13361a7127c08d8fbb7952f9cb17e7a53313b62eac2ebd491565ae1c01d6a",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py",
+      "sha256": "d7a4c11635b679f77d94972878192c705d158f3b89cc2eeeba2b6fe38cfd286d",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/expo-module.config.json",
+      "sha256": "5c76aad111ad45cf1fa8f15a880fa58b7efb898dc980e70a5da8b12f94637783",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/index.ts",
+      "sha256": "688f30eff6158612b9f5a5aa7e54778ed824ba498818a16cf2d6308150ed7b64",
+      "in_API_control_plan": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/package.json",
+      "sha256": "64e09a6a97284a5515a0d2e9c5db1946f8ce5f748cd88eaee9a4b5fe34092c1c",
+      "in_API_control_plan": true
+    }
+  ],
+  "historical_reviews": [
+    "40be1c2b397b1622bc95db03a97277e9e880caca",
+    "fd46d05f200edffd6d907f0e204215f02cb6f8ca"
+  ],
+  "resolved_findings": [
+    {
+      "finding": "Independent bind and create waits could renew the5000ms startup budget.",
+      "resolution": "OperationDeadline created before bind and reused through HELLO/create payload/native reply, READY and post-get checks. Exact same Android elapsedRealtime absolute deadline reaches Service gate with no renewed allowance."
+    },
+    {
+      "finding": "Final API timing/resources preceded verification/publication.",
+      "resolution": "Actual publish_checked observes resources/whole time/owned groups and children after final source verification, receipt write, observation artifact and stdout. Late failure rewrites FAILED and returns1; persisted/stdout times explicitly lower bounds, not external whole wall."
+    },
+    {
+      "finding": "One-second lifecycle observation could accept a late death wait or PID probe as disposed.",
+      "resolution": "Actual observeLifecycleExit uses one OperationDeadline(EXIT_MS) through wait+probe and checks after each. Final completion checks it again. Late/unsupported/interrupted observations preserve raw native close reply but processExitObservedfalse/disposedfalse."
+    }
+  ],
+  "additional_narrow_delta": "SIGTERM now raises into existing failed/finally scoped cleanup. Actual bounded cleanup remains a future observation; outer kill is not silently claimed successful.",
+  "source_scope_assessment": [
+    "Original Java exact byte identity retained; no autoload. Private nonexported dedicated Service, same UID and actual process-name check, single actor/attempt, exact owner/epoch/request sequencing, bounded pipe/JSON/direct gray/paired grid and source model scope remain unchanged.",
+    "ELF identity remains fixed extracted readonly regular file hash with independent packaging pins, not mapped-page/package/hardware attestation. Main process does not load JNI or kill caller-supplied PID.",
+    "Native waiting/backpressure and original consumed values remain raw, separate from Binder receipt. Native destroy, Binder endpoint death and PID/starttick absence remain separate; same-process recovery/reset is not introduced.",
+    "Only compile/API/pure-control plan is source-cleared. Actual Android load/Binder/JNI/process lifecycle, native numerical backend and hardware/source eligibility remain unqualified."
+  ],
+  "remaining_concrete_source_blockers": [],
+  "future_check_scope": {
+    "authored_core_controls": 24,
+    "authored_publication_controls": 4,
+    "source_control_groups": 5,
+    "API_variants": 2,
+    "actual_javac_header_comparison": 1,
+    "whole_cap_s": 240,
+    "work_cap_s": 220,
+    "success_requires": "Passed receipt and matching mandatory publication/terminal evidence plus actual supervisor exit0, external outer duration and owned groups/children absent. A passed lower-bound file or stdout line alone is insufficient."
+  },
+  "review_execution": {
+    "controls_imports_compilers_Android_ELF": false,
+    "vector_or_sensor_or_GT_reads": false,
+    "tool_or_large_binary_body_rehash": false,
+    "verification": "Small module source/Git and plan metadata hashes only; all53 execution input pins still require real pre/post guards."
+  }
+}
