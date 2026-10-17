@@ -15,7 +15,7 @@ export function createGNUFrontendV2Qualification(admission:Admission){
  const retire=()=>{stopped=true;pending=null;quality.close();};
  return {
   registerSubmit(envelope:unknown,frame:ExpectedFrame){
-   try{need(!stopped&&pending===null,'one-current-owned-v2-submit');const backend=object(object(copyOwned(envelope)).backend_reply);need(backend.status==='waiting-imu'||backend.status==='emitted','actual-accepted-current-submit-only');
+   try{need(!stopped&&pending===null,'one-current-owned-v2-submit');need(proof.resolutions.length===1&&frame.width===proof.resolutions[0][0]&&frame.height===proof.resolutions[0][1],'submit-dimensions-match-independent-owned-calibration');const backend=object(object(copyOwned(envelope)).backend_reply);need(backend.status==='waiting-imu'||backend.status==='emitted','actual-accepted-current-submit-only');
     const witness=ownFrontendWitness(envelope,frame);need(witness.ordinal===proof.count(),'next-owned-v2-frame-ordinal');pending=witness;return witness;
    }catch(error){retire();throw error;}
   },

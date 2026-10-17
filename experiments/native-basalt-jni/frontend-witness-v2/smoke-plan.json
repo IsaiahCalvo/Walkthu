@@ -25268,12 +25268,12 @@
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/freeze.py": {
       "bytes": 6009,
-      "sha256": "e1b13d3de3800042737580795b6757ff0881748bcfa9d242476766033d250753",
+      "sha256": "331ce95f7278a63c3f22bb2cd36d8e978e4d04cb3fdab7f879a26d718977340a",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/freeze.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke.py": {
       "bytes": 10532,
-      "sha256": "20d5814a56533c17ef516670b7ed49d598d9fb95338684d90f6381598f8cb4fc",
+      "sha256": "2a5677b705f3da8ffb4f9ee14117bede816689b7b79466a62e0528858cbb3e83",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/historical-unexecuted-source-1ca.json": {
@@ -25297,8 +25297,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/CMakeLists.txt"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof-controls.ts": {
-      "bytes": 8090,
-      "sha256": "189e3769bfd44cf3f1f8a51a662b0df8da83ba809f03a7ab39d2dce11b733e69",
+      "bytes": 8613,
+      "sha256": "3dbd5582329e8deb3899d1a242f806f7050934f95c858b3a32cc6ec02f3d51ed",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof-controls.ts"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/witness.hpp": {
@@ -25323,7 +25323,7 @@
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/README.md": {
       "bytes": 4370,
-      "sha256": "b6bf7ba16b42a4fd85f9511d4e1da8cbd1c5172c03a7d85ce7e48307cc61bc17",
+      "sha256": "3871354e7fe155d56fab262b3c424ff4e6e5f07c1d5619f285974da4145a1408",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk_syntax.cpp": {
@@ -25372,8 +25372,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/historical-unexecuted-smoke-619.json"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/qualification-v2.ts": {
-      "bytes": 4080,
-      "sha256": "c67c9a6d56892162a2039606bff460635f4e031aa97f492d4c452c43f5ac912b",
+      "bytes": 4250,
+      "sha256": "d9584610d20dc8a690301c628407335995199d3a0e077c40a8f8bfb1dd799b57",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/qualification-v2.ts"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-port.json": {
@@ -25393,7 +25393,7 @@
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json": {
       "bytes": 15587,
-      "sha256": "61191289b070aad09422f9846342a5feabe0fd0235de643bb4ccee5644baa694",
+      "sha256": "b367791d4de33b0b5f3daab67787ce8c09c3bc6f4e15f494fbd2d859f4b0d910",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json"
     },
     "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++": {
@@ -27199,7 +27199,7 @@
     }
   ],
   "authored_controls": 25,
-  "proof_controls": 29,
+  "proof_controls": 30,
   "cpu": 0,
   "forecast_additional_bytes": 536870912,
   "forecast_is_not_quota": true,

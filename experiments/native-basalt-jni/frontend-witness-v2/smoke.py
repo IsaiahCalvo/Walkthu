@@ -96,7 +96,7 @@ def main():
   if expected not in text or text.count('\nok ')+int(text.startswith('ok '))!=plan['authored_controls']:raise RuntimeError('authored-denominator-mismatch')
   import re
   tap=(out/'proof-controls.log').read_text();counts={k:int(re.search(r'^# '+k+r' (\d+)$',tap,re.M).group(1))for k in ['tests','pass','fail','skipped']}
-  if counts!={'tests':29,'pass':29,'fail':0,'skipped':0}:raise ValueError('exact29-v2-proof-controls')
+  if counts!={'tests':30,'pass':30,'fail':0,'skipped':0}:raise ValueError('exact30-v2-proof-controls')
   r['proof_control_counts']=counts
   r.update(status='passed-authored-contracts-and-NDK-objects-not-tracking')
  except BaseException as e:r.update(status='failed',error={'type':type(e).__name__,'reason':str(e)[:400]})
