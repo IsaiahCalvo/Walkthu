@@ -1,0 +1,83 @@
+{
+  "schema": "walkthu-current-native-preparation-external-metadata/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/base-plan.json",
+      "bytes": 43162,
+      "sha256": "1a0f1c214a5ca4d932878a41ea796db7c684a23f17a056754a4981e26c9985e6",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/candidate-plan-original-binder.json",
+      "bytes": 77047,
+      "sha256": "451c88d08ff3ba2391d58197ecc43e64579f888505c48fa15be47aa759abc2a8",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/candidate-plan.json",
+      "bytes": 94101,
+      "sha256": "19cdc1a65e89666d9b0313d4285d3d7c325834830d82e1fb46fb6dfdead9406c",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/dual-plan.json",
+      "bytes": 57626,
+      "sha256": "0db4dcff75c3c809ed4e94c11997ea77ae2dcdd867fb105c3695e71466258e8e",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage0-receipt.json",
+      "bytes": 2952,
+      "sha256": "9b2ca753447c7d52698fb75a88071e3beed25aca4cb462b7266ca644d6bddd97",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage0.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage0.stdout",
+      "bytes": 396,
+      "sha256": "d5101840abbba29135e4147929b707bca8e140bf0a01a99f5cf6b5f4a9f59f6a",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage1-receipt.json",
+      "bytes": 2195,
+      "sha256": "af57459d956573db7011490d1bf6b2d32445279d1d33a904305cda8d06056db0",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage1.stdout",
+      "bytes": 399,
+      "sha256": "e0287b8d89850c4e1d17368e829155c8d7ad0c5b3792bd740d1b8b52cbdcbb09",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage2-receipt.json",
+      "bytes": 1869,
+      "sha256": "94fa688ea6cce29ef07208f0be2a1d00d180eb4d97430a30ddd3e20a0289b00f",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_sensor_or_coordinate_rows": false
+    },
+    {
+      "path": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/stage2.stdout",
+      "bytes": 861,
+      "sha256": "d5570477b29cb8dd9b3a63321391d6e70d35c308d407f1a7bef4730aa74e1bcb",
+      "raw_sensor_or_coordinate_rows": false
+    }
+  ]
+}

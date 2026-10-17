@@ -1,0 +1,74 @@
+{
+  "schema": "walkthu-full-vio-metadata-preparation-actual/v1",
+  "stage": 0,
+  "status": "pass",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/prepare.py",
+    "--module-root",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt",
+    "--api-plan",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json",
+    "--library",
+    "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so",
+    "--library-sha256",
+    "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+    "--runtime",
+    "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+    "--runtime-sha256",
+    "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+    "--case",
+    "/workspace/scratch/native-basalt-jni-external/gnu-public-case-v1/case/case.json",
+    "--case-sha256",
+    "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b",
+    "--build-receipt",
+    "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/receipt.json",
+    "--build-receipt-sha256",
+    "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105",
+    "--build-terminal",
+    "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/terminal.json",
+    "--build-terminal-sha256",
+    "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce",
+    "--notice-root",
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/redistribution",
+    "--output",
+    "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/base-plan.json"
+  ],
+  "child_epoch": {
+    "pid": 30160,
+    "start_ticks": 433162,
+    "group": 30160
+  },
+  "child_exit": 0,
+  "child_group_absent": true,
+  "source_tool_pre_post_held": true,
+  "plan_sha256": "808b83b5e66b7d59b3041e8d9d4e5b4bf4baa293b1a3613abf1d2802b733cf41",
+  "supervisor_elapsed_seconds": 3.184555527000157,
+  "summed_own_rss_highwater_upper_bytes": 56127488,
+  "baseline_shared_memory_bytes": 11148595200,
+  "bounds": {
+    "whole_seconds": 60,
+    "own_bytes": 268435456,
+    "other_bytes": 1073741824,
+    "shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360,
+    "cpu": [
+      2
+    ],
+    "output_bytes": 2097152
+  },
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "timed_out": false,
+  "compiler_SDK_tool_guest_native_executed": false,
+  "elapsed_scope": "After imports before receipt publication; independent complete Bash time required."
+}

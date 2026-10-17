@@ -1,0 +1,87 @@
+{
+  "schema": "walkthu-full-vio-tmp-forensic-destination-controls/v1",
+  "JSON_is_execution_authorization": false,
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next",
+    "-p",
+    "test_forensic_destination.py",
+    "-v"
+  ],
+  "pins": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derive-forensic-tmp.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derive-forensic-tmp.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/derive-forensic-tmp.py",
+      "bytes": 2637,
+      "sha256": "2b4227ec3349d8907ac60c16ea7ff1d4dad45c2d7069a84ace6d9c0d93616560"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/forensic-derivation.json": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/forensic-derivation.json",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/forensic-derivation.json",
+      "bytes": 2341,
+      "sha256": "655f1eda5d36dbeb0aeef75eb5ac5c653feef6ab492ffad13798745dcf0907b4"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/forensic_destination.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/forensic_destination.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/forensic_destination.py",
+      "bytes": 972,
+      "sha256": "efbe5c8c18927d6747c307d86bf2334c3cc82a12317fb3e21ac95eb7e2d53421"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/freeze-forensic.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/freeze-forensic.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/freeze-forensic.py",
+      "bytes": 1586,
+      "sha256": "74fef95de42dced4646b955646fe05500cbec1a4ba46cf77f362e9277f3d4f10"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/quarantine_avd_tmp.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/quarantine_avd_tmp.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/quarantine_avd_tmp.py",
+      "bytes": 12199,
+      "sha256": "285fdba18bd754dee882d7a06bd82004caf25e7cc60f1a750f1675b6a6cf8e4c"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-forensic.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-forensic.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-forensic.py",
+      "bytes": 4029,
+      "sha256": "7a8a84a49dd50f88ee345c79b17a5be943d64fed3e474cc659422acad95b5eda"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/test_forensic_destination.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/test_forensic_destination.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/test_forensic_destination.py",
+      "bytes": 2583,
+      "sha256": "7316cd764adb3d555a0bfb4dfbdff28d6ccf18c770d8a236aa3b77d708c36c3a"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/quarantine_avd.py": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/quarantine_avd.py",
+      "realpath": "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/quarantine_avd.py",
+      "bytes": 11853,
+      "sha256": "0d555aa510ca9a6d4f589fdcae109e189f853bc22ef07e58015410cd7f3c5610"
+    }
+  },
+  "controls": 8,
+  "limits": {
+    "whole_seconds": 60,
+    "work_seconds": 50,
+    "cpu": [
+      2
+    ],
+    "own_bytes": 536870912,
+    "other_bytes": 1073741824,
+    "unallocated_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360
+  },
+  "scope": "Source exact inverse and authored NEW destination/forecast only; no SDK/AVD/copy/compiler/guest/native execution. Future full forensic copy plus512MiB tmp/128MiB workspace floors mandatory.",
+  "full_OS_stdlib_DSO_attestation": false
+}
