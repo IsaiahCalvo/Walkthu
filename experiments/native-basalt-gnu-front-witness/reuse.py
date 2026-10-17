@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import PurePosixPath as Path
 import shlex
+import re
 
 HOST = '/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host'
 ORIGIN = '/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni'
@@ -138,3 +139,16 @@ def commands(entries, table, out, source_root):
             *ordered_objects,'-o',out+'/walkthu_front_witness','-ldl'],
         'JNI_compiled':False,'math_compilation':False,'NDK_or_WASM_object_reuse':False,
         'current_artifact_admission':False}
+
+
+def verify_link_recipe(ninja,entries):
+    """Reconcile the saved actual Ninja edge, rather than assume index ordering."""
+    match=re.search(r'^build walkthu_basalt_host: (CXX_EXECUTABLE_LINKER_\S+) (.+)\n((?:  [^\n]*\n)+)',ninja,re.M)
+    if not match:raise ValueError('exact original GNU executable link edge required')
+    objects=[str(Path(v) if Path(v).is_absolute() else Path(HOST)/v) for v in shlex.split(match[2])]
+    if objects!=[output_of(entry) for entry in entries]:raise ValueError('original link edge/index order differs')
+    values=dict(line.strip().split(' = ',1) for line in match[3].splitlines() if ' = ' in line)
+    expected={'FLAGS':'-O1 -DNDEBUG','LINK_LIBRARIES':'-ldl',
+        'LINK_FLAGS':'-Wl,-Map='+HOST.rsplit('/host',1)[0]+'/host-link.map,--trace    -Wl,--no-undefined -pthread -Wl,--dependency-file=CMakeFiles/walkthu_basalt_host.dir/link.d'}
+    if any(values.get(k)!=v for k,v in expected.items()):raise ValueError('actual original GNU link options differ')
+    return {'ordered_objects':objects,'literal_recorded_options':expected,'target':'GNU-executable'}

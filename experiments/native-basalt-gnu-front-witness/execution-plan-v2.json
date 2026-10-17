@@ -1,0 +1,165 @@
+{
+  "schema": "walkthu-GNU-v2-owned-execution-plan/v1",
+  "status": "source-frozen-unexecuted",
+  "cpu": 3,
+  "entry_source": {
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/plan.py": {
+      "bytes": 9313,
+      "sha256": "6f78372eb45cbfbae292d6d9d91f056a96dedffdc600464b5a0a09c9533896cf",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/plan.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/test_reuse.py": {
+      "bytes": 7483,
+      "sha256": "1f6f58835f0110bd9e7ec7fe2256687ccc72fcea117bc34079c8ee9df8b2e539",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/test_reuse.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/current_inputs.py": {
+      "bytes": 6351,
+      "sha256": "43e06b5e467c73c3a5766e38fece1a3a6bda0c3af59eb91dea15b2cac633fd10",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/current_inputs.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/reuse.py": {
+      "bytes": 9276,
+      "sha256": "4e8dbc4e2f556f1e1f4b745c947a674109aa5edf9bead21e75e54edad9310f34",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/reuse.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/consumer.cpp": {
+      "bytes": 311,
+      "sha256": "f4ef9bae9d32fd3b5710d201d8445e4856ba2badbf1a5d8a0ea3b3db9e37de6a",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/consumer.cpp"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/run.py": {
+      "bytes": 8855,
+      "sha256": "66703f4afb6c6b31ed30f6db690344beeca73f75dda9088234386c3da1e47ebf",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/run.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/build_worker.py": {
+      "bytes": 9397,
+      "sha256": "f90d437c2cccbffd9d2150e204aa552b6b03f014851c37c033f87022aede9903",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/build_worker.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/execution_plan.py": {
+      "bytes": 4447,
+      "sha256": "c255c2b5af9d6e2234b822664bb11715f6cee66a15638e3bd337a7a6d2014871",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/execution_plan.py"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": {
+      "bytes": 16953,
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py"
+    },
+    "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/source-plan-v4.json": {
+      "bytes": 471712,
+      "sha256": "3c13229b7e0891a5a6a3c52376b2cf9b92ab967bedb10f4991cfca3d2caeaa14",
+      "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/source-plan-v4.json"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "/usr/bin/python3": {
+      "bytes": 6832784,
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "realpath": "/usr/bin/python3.13"
+    }
+  },
+  "owner_sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+  "source_plan": {
+    "path": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/source-plan-v4.json",
+    "bytes": 471712,
+    "sha256": "3c13229b7e0891a5a6a3c52376b2cf9b92ab967bedb10f4991cfca3d2caeaa14",
+    "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/source-plan-v4.json"
+  },
+  "current_preparation": {
+    "path": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/current-input-preparation.json",
+    "bytes": 310650,
+    "sha256": "4f51a2b90cd62d19bf24d2292a465834930fa60f77c6f16fac98742fe7676d6d",
+    "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/current-input-preparation.json"
+  },
+  "original_full_plan": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/full-build/plan.json",
+    "bytes": 1935403,
+    "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/full-build/plan.json"
+  },
+  "original_dependency": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-dependency-completion-v1/receipt.json",
+    "bytes": 1276405,
+    "sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-dependency-completion-v1/receipt.json"
+  },
+  "original_index": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/compile_commands.json",
+    "bytes": 50452,
+    "sha256": "4f73bbdb22d3d99d88e635f8c2b3653a7904425244afc80a3f29fcc759bd8fb7",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/compile_commands.json"
+  },
+  "actual_ninja": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/build.ninja",
+    "bytes": 89751,
+    "sha256": "83d10c65602eff4783097eec967fe7ace87d1c3452184226d66e0a4c83d2e512",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/build.ninja"
+  },
+  "stages": {
+    "controls": {
+      "root": "/workspace/scratch/native-basalt-gnu-front-witness-external/controls-v1",
+      "budgets_s": [
+        50,
+        6,
+        3,
+        1
+      ],
+      "AS_bytes": 536870912,
+      "forecast_bytes": 939524096,
+      "output_cap_bytes": 8388608,
+      "expected_tests": 24,
+      "raw_or_compiler_execution": false
+    },
+    "build": {
+      "root": "/workspace/scratch/native-basalt-gnu-front-witness-external/actual-v1",
+      "budgets_s": [
+        840,
+        30,
+        20,
+        10
+      ],
+      "AS_bytes": 2147483648,
+      "forecast_bytes": 2684354560,
+      "output_cap_bytes": 268435456,
+      "math_compilation": false,
+      "fresh_TUs": 3,
+      "estimator_or_Android_execution": false
+    }
+  },
+  "source_plan_future_output_matches_build_root": true,
+  "joint_future_growth_cli_required": true,
+  "root_runtime_lease": null,
+  "actual_receipt_terminal_and_tool_exit_required": true,
+  "qualified_owner_local_parameterization": {
+    "CPU": 3,
+    "child_AS": "stage-specific512MiB/2GiB",
+    "child_FSIZE_bytes": 134217728,
+    "root_soft_AS_bytes": 536870912,
+    "root_hard_AS_bytes": 2147483648,
+    "publication_child_AS_bytes": 536870912,
+    "owner_shared_source_mutated": false,
+    "bootstrap_delta": "same ancestor-symlink guard;mkdir(parents=True) inside bounded bootstrap child for fresh external namespace",
+    "continuous_guard": "0.5s best-effort anon+shmem+kernel +declared own/joint growth;OOM deltas0;tmp512/workspace128;not an OS reservation",
+    "effective_controls_output_admission_bytes": 369098752,
+    "effective_build_output_admission_bytes": 436207616
+  },
+  "current_tool_snapshot_is_NOT_artifact_admission": true,
+  "pending": [
+    "root release for24 controls",
+    "actual successful controls receipt/terminal/tool0",
+    "root resource release for fresh GNU3TU build",
+    "postlink static GNU ELF inspection and actual runtime admission",
+    "separate saved601 qualification adapter/plan before runtime outputs"
+  ]
+}

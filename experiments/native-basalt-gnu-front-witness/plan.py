@@ -39,6 +39,7 @@ def main(output):
     raw={k:p.read_bytes() for k,p in metadata.items()}
     data={k:json.loads(b) for k,b in raw.items() if k!='ninja'}
     table=reuse.core_table(data['index'],data['build'],data['dependency'],data['full'])
+    actual_link_recipe=reuse.verify_link_recipe(raw['ninja'].decode(),data['index'])
     expected_v2='e40b182d0aeb9088f3c73a0b905739b30456d7fbdbc1f6df56b6f66f503381ea'
     if hashlib.sha256(raw['v2']).hexdigest()!=expected_v2:raise ValueError('wrong final native/proof source manifest')
     native_pins=data['v2']['pins']
@@ -62,6 +63,7 @@ def main(output):
             'current_bytes_verified':False,'historical_objects_admitted_for_new_build':False},
         'future_preparation_argv':['python3','-B',str(V2/'prepare.py'),'--output',FUTURE+'/prepared'],
         'future_commands':command,
+        'actual_original_link_recipe':actual_link_recipe,
         'actual_old_link_inputs':data['build']['actual_link_inputs'],
         'future_guard_requirements':[
             'Caller-pinned plan; all code/receipt metadata pinned before import/spawn. Fresh owned external output only.',
@@ -88,7 +90,7 @@ def main(output):
             'prefix_kind':'pure saved-prefix qualification, no extra estimator calls',
             'same_world_recovery_qualified':False,'native_qualified':False,'physical_accuracy':None},
         'prospective_limits':{
-            'controls':{'whole_s':60,'CPU_workers':1,'forecast_bytes':536870912,'AS_bytes':536870912,'raw_reads':False,'tests_authored':20,'tests_run':False},
+            'controls':{'whole_s':60,'CPU_workers':1,'forecast_bytes':939524096,'AS_bytes':536870912,'raw_reads':False,'tests_authored':24,'tests_run':False},
             'build':{'whole_s':900,'compile_each_s':240,'link_s':90,'workers':1,'forecast_bytes':2147483648,'AS_bytes':2147483648,'retained_output_bytes':268435456},
             'runtime':{'whole_s':300,'work_s':270,'cleanup_and_publication_reserve_s':30,'workers':1,'forecast_bytes':1073741824,'AS_bytes':2147483648,'retained_output_bytes':536870912,'file_limit_bytes':536870912},
             'analysis':{'whole_s':180,'node_heap_MiB':512,'workers':1,'forecast_bytes':1342177280,'retained_output_bytes':67108864},
@@ -100,7 +102,7 @@ def main(output):
             'old601_geometry':'UNKNOWN: ABI1 current frontend witness unavailable; not upgraded by new metadata',
             'old_v2_controls':data['v2_controls'],
             'no_old_failure_relabeling':True},
-        'pending_before_execution':['bounded owner/resource/receipt runner implementation and controls',
+        'pending_before_execution':['bounded owner/resource/receipt source ACK and authored controls actual result',
             'current large GNU/tool/header/object closure hashing under explicit resource lease',
             'new GNU3TU compilation/link/ELF admission','all601 actual v2 raw replay and native retirement',
             'sealed postanalysis independent witness/strict/model qualification and prefix comparisons'],

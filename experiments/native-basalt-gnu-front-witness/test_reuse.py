@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: MIT
 """Authored metadata faults only; no compiler, real object or sensor input reads."""
 import copy
+from pathlib import Path
+import tempfile
 import unittest
 import reuse as r
+from build_worker import deps
 
 
 def fixture():
@@ -91,6 +94,26 @@ class ReuseTests(unittest.TestCase):
             self.assertEqual(job['compile_argv'][-1],job['source'])
             self.assertIn('-MD',job['compile_argv']);self.assertIn('-M',job['preprocess_argv'])
             self.assertEqual(job['compile_argv'][1:3],['-I/authored/fresh/prepared/include','-I/authored/fresh/prepared'])
+
+    def test_actual_link_recipe_matches_order(self):
+        e,*_=fixture();body='build walkthu_basalt_host: CXX_EXECUTABLE_LINKER__Release '+ ' '.join(r.output_of(x) for x in e)+'\n'
+        body+='  FLAGS = -O1 -DNDEBUG\n  LINK_LIBRARIES = -ldl\n  LINK_FLAGS = -Wl,-Map='+r.HOST.rsplit('/host',1)[0]+'/host-link.map,--trace    -Wl,--no-undefined -pthread -Wl,--dependency-file=CMakeFiles/walkthu_basalt_host.dir/link.d\n'
+        self.assertEqual(len(r.verify_link_recipe(body,e)['ordered_objects']),22)
+        with self.assertRaises(ValueError):r.verify_link_recipe(body.replace('-O1 -DNDEBUG','-O3 -DNDEBUG'),e)
+
+    def test_link_recipe_cannot_replace_or_reorder_objects(self):
+        e,*_=fixture();body='build walkthu_basalt_host: CXX_EXECUTABLE_LINKER__Release '+ ' '.join(r.output_of(x) for x in reversed(e))+'\n  FLAGS = -O1 -DNDEBUG\n'
+        with self.assertRaisesRegex(ValueError,'order differs'):r.verify_link_recipe(body,e)
+
+    def test_linker_phony_rules_are_not_dependencies(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'authored.d';f.write_text('target: /authored/one.o \\\n /authored/two.a\n\n/authored/two.a:\n')
+            self.assertEqual(deps(f,d),['/authored/one.o','/authored/two.a'])
+
+    def test_dependency_escaped_space_and_relative_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'authored.d';f.write_text('target: ../source.cpp /authored/two\\ words.h\n')
+            self.assertEqual(deps(f,d),sorted([str((Path(d)/'../source.cpp').resolve()),'/authored/two words.h']))
 
 
 if __name__=='__main__':unittest.main()

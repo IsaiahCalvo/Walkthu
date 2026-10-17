@@ -14,18 +14,46 @@ run canonical preparation, hash large current tool/object/header bodies, compile
 read sensor/reference bodies, or run the estimator. The source plan explicitly
 requires those later checks. The generated source preview is not a build input.
 
-The control source contains20 authored metadata fault tests and currently has no
-actual result. Once separately released under a finite resource/cleanup owner:
+The control source contains24 authored metadata fault tests and currently has no
+actual result. Its underlying unittest command is:
 
 ```sh
 python3 -B -m unittest discover -s /workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness -p test_reuse.py -v
 ```
 
-That command touches synthetic metadata only. It must not be presented as a
+That command touches synthetic metadata only. The actual released command uses
+`run.py --execute --stage controls --plan execution-plan-v2.json
+--expected-plan-sha256 <externally-reviewed-digest> --other-growth-bytes
+<root-selected-joint-growth> --reserve-basis <root-current-resource-basis>`.
+It must not be presented as a
 current-object/tool/header audit, a compiler test, or new runtime qualification.
-Future actual build commands and their exact ordered argv are in `source-plan.json`.
-There is no standalone “build now” shortcut; current byte admission and a bounded
-owner with receipt/terminal/tool-exit reconciliation are pending source work.
+Future actual build commands and their exact ordered argv are in
+`source-plan-v4.json`; the earlier immutable plans retain the intermediate
+source checkpoints. `execution-plan-v2.json` freezes the concrete bounded dispatcher.
+The first execution-plan checkpoint is unexecuted and retains its relative-path
+metadata seam; v2 uses absolute source/metadata paths independently of caller CWD.
+The build command uses the same entry with `--stage build`. Both stages require
+an exact root resource release; no actual stage was run during source preparation.
+
+`run.py` authenticates and locally parameterizes the existing qualified v4 owner:
+CPU3, stage-specific AS, and recursive fresh-namespace creation inside its bounded
+bootstrap child. The shared helper is unchanged. Controls have50+6+3+1 seconds;
+the build has840+30+20+10. It enables subreaping before spawning, continuously
+samples shared resource/OOM/filesystem conditions at best-effort0.5s, owns all
+verification/publication I/O, and requires receipt+terminal+actual exit. This is
+not a kernel CPU/memory quota or measured compiler RSS bound. Per-process AS is
+512MiB for controls and2GiB for the GNU build; the aggregate growth forecast is
+separately declared. A caller must charge all other planned growth explicitly.
+Compile timeout/late-zero exit/source drift/unknown cleanup remain failed.
+
+The granted child-free snapshot completed with975 saved identities matched and
+three separately measured GNU compiler-private helpers, streaming82,035,305
+path-bytes including aliases. It took1.128394s at the postreceipt lower-bound
+observation, tool exit0, no child spawned and OOMdelta0. It was not compilation,
+runtime admission or a hard continuous resource reservation. The exact receipt
+is `current-input-preparation.json`; the future build rechecks current bytes.
+The supplementary cc1plus/collect2/lto-wrapper pins are new current evidence,
+not retroactively claimed coverage of the old GNU build receipt.
 
 ## Reuse and linkage requirements
 
@@ -43,6 +71,8 @@ the fresh units only prepend the parallel v2 include directories and replace
 declared source/output operands. The three fresh GNU preprocessor dependency
 sets must be fully admitted before compile and equal the actual compile `.d`
 sets afterward. The actual new22-object link order and link closure are checked.
+The saved Ninja edge/flags are asserted rather than inferred from the compile
+index. The linker dependency parser excludes empty phony rules from prerequisites.
 The executable's own `dladdr` file digest is distinct from an APK/library digest.
 
 ## Fixed601 qualification

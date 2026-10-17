@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-GNU-input-preparation-actual-tool-observation/v1",
+  "actual_tool_session": 82345,
+  "actual_tool_exit": 0,
+  "receipt_sha256": "4f51a2b90cd62d19bf24d2292a465834930fa60f77c6f16fac98742fe7676d6d",
+  "post_receipt_s_lower_bound": 1.1283942800073419,
+  "whole_external_timeout_s": 60,
+  "actual_exact_outer_wall_s": null,
+  "exact_return_tail_unmeasured": true,
+  "owned_worker_children_spawned": 0,
+  "tools_compiler_or_estimator_executed": false,
+  "matched_saved_identities": 975,
+  "new_separately_pinned_GNU_private_helpers": 3,
+  "path_bytes_summed_with_aliases": 82035305,
+  "source_plan_sha256": "2eb5cbf0a41513f221e477b350be8a5781d380af5aaeb47f70643b2d19b2f92f",
+  "future_build_requires_fresh_checks_again": true,
+  "actual_command": "timeout --signal=INT --kill-after=3s 60s taskset -c 3 python3 -B experiments/native-basalt-gnu-front-witness/current_inputs.py --plan experiments/native-basalt-gnu-front-witness/source-plan-v2.json --expected-plan-sha256 2eb5cbf0a41513f221e477b350be8a5781d380af5aaeb47f70643b2d19b2f92f --other-growth-bytes 2147483648 --output experiments/native-basalt-gnu-front-witness/current-input-preparation.json",
+  "cwd": "/workspace/scratch/generic-web-cache-admission"
+}
