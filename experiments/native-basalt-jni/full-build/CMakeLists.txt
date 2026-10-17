@@ -51,6 +51,6 @@ target_include_directories(walkthu_basalt_host PRIVATE
   "${WB_DEPS}/cereal-extracted/cereal-1.3.2/include" "${WB_DEPS}/json-extracted/json-3.11.3/include"
   "${WB_DEPS}/magic_enum-extracted/magic_enum-0.9.7/include" "${WB_DEPS}/fmt-extracted/fmt-11.1.4/include")
 target_compile_definitions(walkthu_basalt_host PRIVATE BASALT_INSTANTIATIONS_DOUBLE EIGEN_DONT_PARALLELIZE NDEBUG)
-target_compile_options(walkthu_basalt_host PRIVATE -O1 -g0 -fPIC -fexceptions -frtti)
-target_link_options(walkthu_basalt_host PRIVATE -Wl,--no-undefined)
+target_compile_options(walkthu_basalt_host PRIVATE -std=gnu++17 -O1 -g0 -fPIC -fexceptions -frtti -pthread)
+target_link_options(walkthu_basalt_host PRIVATE -Wl,--no-undefined -pthread)
 target_link_libraries(walkthu_basalt_host PRIVATE dl Threads::Threads)

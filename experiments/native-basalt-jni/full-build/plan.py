@@ -19,7 +19,7 @@ def main():
  cm=(ROOT/'CMakeLists.txt').read_text();math=[expand(s)for s in re.findall(r'"([^"]+)"',re.search(r'set\(WB_MATH(.*?)\)\n',cm,re.S)[1])]
  if len(math)!=14 or len(set(math))!=14:raise ValueError('actual-fourteen-math-TUs')
  # Both platforms rebuild these sources. No archive/PIC/ABI identity is borrowed.
- source={str(p):pin(p)for p in ROOT.rglob('*')if p.is_file()and not {'results','__pycache__'}.intersection(p.relative_to(ROOT).parts)and p.name not in ['plan.json','smoke-plan.json']}
+ source={str(p):pin(p)for p in ROOT.rglob('*')if p.is_file()and not {'results','__pycache__'}.intersection(p.relative_to(ROOT).parts)and p.name!='plan.json'and not p.name.endswith('-plan.json')}
  candidates={}
  def add(p):
   p=Path(p)
@@ -56,7 +56,7 @@ def main():
   if not gcc.is_dir():continue
   for p in sorted(gcc.iterdir()):
    if p.is_file()and (p.suffix in ['.o','.a','.so'] or p.name in ['collect2','lto-wrapper','cc1plus']):add(p);add(p.resolve())
- for name in ['libstdc++.so.6','libgcc_s.so.1','libc.so.6','libm.so.6','libdl.so.2','libpthread.so.0','ld-linux-x86-64.so.2','crt1.o','Scrt1.o','crti.o','crtn.o','libc.so','libc_nonshared.a']:
+ for name in ['libstdc++.so.6','libgcc_s.so.1','libc.so.6','libm.so','libm.so.6','libmvec.so.1','libdl.a','libdl.so.2','libpthread.so.0','ld-linux-x86-64.so.2','crt1.o','Scrt1.o','crti.o','crtn.o','libc.so','libc_nonshared.a']:
   p=Path('/usr/lib/x86_64-linux-gnu')/name
   if p.is_file():add(p);add(p.resolve())
  # GNU system-header candidate union from actual previous native depfiles. This
@@ -71,12 +71,13 @@ def main():
  for p in Path('/usr/lib/gcc/x86_64-linux-gnu').glob('*/cc1plus'):add(p)
  # Prior successful smoke pins remain evidence, not a substitute for full link.
  prior=ROOT/'results/contract-smoke-fbd2-v2/receipt.json';add(prior)
+ add(Path(vars['WB_REPO_ROOT'])/'experiments/go-webview-vio-bridge/reaping.py')
  common=['-G','Ninja','-DCMAKE_MAKE_PROGRAM='+str(NINJA),'-DCMAKE_EXPORT_COMPILE_COMMANDS=ON','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_CXX_FLAGS=','-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG','-DCMAKE_EXE_LINKER_FLAGS=','-DCMAKE_SHARED_LINKER_FLAGS=']
  commands={
   'ndk_configure':[str(CMAKE),'-S',str(H),'-B','@OUT@/ndk',*common,'-DCMAKE_TOOLCHAIN_FILE='+str(NDK/'build/cmake/android.toolchain.cmake'),'-DANDROID_ABI=x86_64','-DANDROID_PLATFORM=android-24','-DANDROID_STL=c++_shared','-DWB_JNI_HEADER_DIR=@OUT@/jni'],
   'ndk_serial_build':[str(CMAKE),'--build','@OUT@/ndk','--parallel','1','--target','walkthu_basalt_jni'],
   'ndk_inspect':[str(Path(sys.executable).resolve()),'-B',str(H/'inspect_elf.py'),'--platform','android','@OUT@/ndk/actual-ndk/libwalkthu_basalt_jni.so'],
-  'host_configure':[str(CMAKE),'-S',str(H),'-B','@OUT@/host',*common,'-DCMAKE_CXX_COMPILER=/usr/bin/c++'],
+  'host_configure':[str(CMAKE),'-S',str(H),'-B','@OUT@/host',*common,'-DCMAKE_CXX_COMPILER=/usr/bin/c++','-DCMAKE_EXE_LINKER_FLAGS=-Wl,-Map=@OUT@/host-link.map,--trace'],
   'host_serial_build':[str(CMAKE),'--build','@OUT@/host','--parallel','1','--target','walkthu_basalt_host'],
   'host_inspect':[str(Path(sys.executable).resolve()),'-B',str(H/'inspect_elf.py'),'--platform','gnu-host','@OUT@/host/walkthu_basalt_host'],
   'host_future_consumer':['@OUT@/host/walkthu_basalt_host','@FROZEN_CASE_PATH@','@FROZEN_CASE_SHA256@','@OWNED_0700_MODEL_PARENT@']}

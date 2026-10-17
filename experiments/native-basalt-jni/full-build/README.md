@@ -87,3 +87,76 @@ released:false/execution_ready:false. Exact future commands are its argv arrays;
 resource admission before execution. All upstream license notices in the parent
 THIRD-PARTY-NOTICES remain applicable, including Eigen MPL2 and individual terms;
 the dependency closure is not uniformly BSD3.
+
+## Executable staged pipeline (source only; execution lease still required)
+
+`supervise.py` now implements fresh-output receipts, exact same-byte plan and
+external root-admission binding, source/tool/input guards before and after,
+CPU0, sanitized child environments, process-group plus adopted-child cleanup,
+finite deadlines, .5s best-effort shared memory/OOM sampling, output/reserve
+checks, and post-publication terminal/exit gates. A sampled guard is not an OS
+memory quota. Root must supply an exact-hashed admission document with schema
+walkthu-native-basalt-execution-admission/v1, released:true, stage_plan_sha256,
+and nonnegative other_future_growth_bytes; it is not created by this source
+checkpoint. No stage starts from a mutable released flag in the source plan.
+
+The first stage is dependency discovery only: thirteen unrun authored reply
+correlation controls and22 direct GNU `-M` preprocessors. It does not execute
+CMake, javac, an assembler/linker, generate object files, load a model, read
+sensor rows, or run an estimator. Its separate180s whole/160s work cap includes
+all guards/cleanup/publication. Additional memory forecast512MiB is specific to
+lexical preprocessing, not borrowed from the4GiB full-build forecast. Each child
+has384MiB virtual address cap (not RSS); Python/driver overhead is included in
+the forecast, not guaranteed by it. Record actual observations and any failures.
+New GNU system-header candidates are saved for explicit expensive-build
+admission; no expensive compilation follows automatically.
+
+The full GNU build accepts the exact successful dependency receipt SHA in its
+external root admission. Root supplies observed dependency_charged_wall_s at
+least its saved receipt lower bound; that cost is charged against the original
+1800s cumulative GNU build budget. No silent reset. It rechecks all observed
+header bodies, configures the real target, requires identical source/compiler/
+include/define/semantic-flag signatures, then compiles serially. It captures a
+GNU link map/trace and accepts only frozen external link inputs or actual owned
+objects, then inspects the resulting ELF. Every subsequent stage remains a
+separate explicit lease; full compile never auto-follows dependency discovery.
+
+The fixed first case uses the existing **measured320x240 profile**, not480.
+`case-preparation-plan.json` pins the first8camera files and both original CSVs,
+existing preprocessing/pairing helpers, exact already-sealed320DS/config15 model
+strings, Python/OpenCV/NumPy inputs and dataset rights. Source preparation reads
+only camera index metadata and hashes inputs. No PNG decoding, IMU sample
+parsing, case generation, target metric or GT access occurs before release.
+The model strings are copied byte-exactly; no new K, resize profile or bias choice
+is introduced. TUM VI CC-BY4.0 attribution is carried into the derived evidence.
+
+At released preparation, reuse the existing INTER_AREA float64/floor/256 sampler
+and author-paired CSV helper. For each of eight chronological frames, submit
+all newly available rows at/before its target, and provide its first actual
+strictly-later row in one explicit pump. Retain original CSV ordinals and all
+original source_ns in derivation evidence. No interpolation, retiming, dropped
+record or original physical accel/gyro simultaneity claim. The8-frame prefix
+was fixed from source requirements, not chosen using metrics. Preparation has
+its own180s cap; the later GNU execution has120s. Waiting before support is
+required, not relabeled a pose; the validator requires eight actual correlated
+finite emissions after the eight pumps, exact source/model/loaded-file scope,
+current creation witness and complete drained retirement. Convergence,
+geometric inliers, full rank, physical accuracy and eligibility are not inferred.
+Its thirteen authored metadata controls are not a fake estimator and remain
+unrun in this source checkpoint.
+
+Freeze using plan.py then stage_plans.py (stdlib/source-input hashing only).
+Each generated stage-plan contains the exact parent source-plan hash. Example
+future dependency command, replacing the two admission placeholders only after
+root releases the stage:
+
+```
+timeout --signal=TERM --kill-after=5s 190s /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 -B /workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/supervise.py --plan /workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/dependency-plan.json --plan-sha256 REVIEWED_STAGE_SHA --admission ROOT_ADMISSION_PATH --admission-sha256 ROOT_ADMISSION_SHA --output /workspace/scratch/native-basalt-jni-external/gnu-dependencies-v1
+```
+
+Build uses host-build-plan.json with --dependency-receipt/--dependency-sha256.
+Preparation uses case-preparation-plan.json. Execution uses case-run-plan.json
+with --prepared-case/--case-sha256 and --host-elf/--host-sha256, and actual
+build/preparation receipt hashes in admission. Receipts, tool terminal output
+and actual exit0 are all required. Case diagnostics/raw transformed inputs and
+binaries remain external. Source plans stay released:false; no execution occurred.

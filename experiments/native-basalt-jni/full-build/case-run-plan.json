@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-native-basalt-stage-plan/v1",
+  "released": false,
+  "stage": "run-GNU-case",
+  "parent_plan": {
+    "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json",
+    "sha256": "bb4e23b80a73932cae721df6cc1ebfaca43d495a2fabeb2720f484338fe9008c"
+  },
+  "reaper": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+    "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93"
+  },
+  "whole_cap_s": 120,
+  "work_cap_s": 100,
+  "cleanup_publication_reserve_s": 20,
+  "forecast_additional_bytes": 536870912,
+  "forecast_is_not_measured_peak_or_quota": true,
+  "child_virtual_limit_bytes": 2147483648,
+  "virtual_is_not_RSS": true,
+  "file_cap_bytes": 33554432,
+  "output_cap_bytes": 33554432,
+  "overlay_reserve_bytes": 134217728,
+  "tmp_reserve_bytes": 536870912,
+  "extra_inputs": {},
+  "expected_frames": 8,
+  "required_artifacts": "actual GNU build receipt/ELF and actual fixed case-preparation receipt/case, all exact hashes in external root admission",
+  "no_accuracy_or_latency_gate": true
+}

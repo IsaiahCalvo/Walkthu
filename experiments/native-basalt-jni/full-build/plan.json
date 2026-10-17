@@ -153,9 +153,14 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.py": {
-      "bytes": 11216,
-      "sha256": "b91a1010b15cb203ec693c577bbdebc1438e7a83532688b9e71dfbbdcbc3b3ed",
+      "bytes": 11406,
+      "sha256": "732005cd3e06ce193fb983ba62df8047819b5ede47f50a809ab83b9a0fe4e95f",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/stage_plans.py": {
+      "bytes": 7710,
+      "sha256": "9c4fb1d439417f2b5c9d6b57305668d16bc7ae4f10981b49d2ed23c0b3021236",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/stage_plans.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/inspect_elf.py": {
       "bytes": 3225,
@@ -167,15 +172,35 @@
       "sha256": "a87716b6a7462c33f010c2717b46e31b295047c7ffd7969252a51a387bc02a72",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/host_consumer.cpp"
     },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/supervise.py": {
+      "bytes": 16355,
+      "sha256": "30fbcc6a7f758ae132964c55695b3b5dcbb9df05534632151c0886f552484080",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/supervise.py"
+    },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/CMakeLists.txt": {
-      "bytes": 3213,
-      "sha256": "0349dfb039d7cd832d2931f295cefad9926a07680bd1ef8b0a9b5d6aa038cf0d",
+      "bytes": 3244,
+      "sha256": "99c0a8edfe6da2a11489875aa30fd486ee60559a690765500844b5eaf9792ac5",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/CMakeLists.txt"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/README.md": {
-      "bytes": 6116,
-      "sha256": "bfe5c3fd9982ef4e82a130dda57d04cbf9c39dc3f25e023fa633e90dfd0be714",
+      "bytes": 11303,
+      "sha256": "f02f9dcff0f867bad1995ab6b6feed8c5c9d6080755cfcc393d5c7e815d29029",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/README.md"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/protocol_controls.py": {
+      "bytes": 4127,
+      "sha256": "90c2d29888da9754b386c61ba273d1d6f52419260d30ce92443001478ba8b4e0",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/protocol_controls.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/validate_case.py": {
+      "bytes": 4066,
+      "sha256": "a90d86e6179aa7f53ad3ea8b422e42562cf0c34c3ce764da6ac7e63705c18d17",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/validate_case.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/prepare_case.py": {
+      "bytes": 7335,
+      "sha256": "f4137f6bcb05bced2caadc6aba1a91a630409c2c73f5ccbc0898c6ed0568bab0",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/prepare_case.py"
     }
   },
   "candidate_source_tool_platform_closure": {
@@ -23709,10 +23734,25 @@
       "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
       "realpath": "/usr/lib/x86_64-linux-gnu/libc.so.6"
     },
+    "/usr/lib/x86_64-linux-gnu/libm.so": {
+      "bytes": 140,
+      "sha256": "55de4a3e12e17c3e2b18eb95ee21b3f46a8893ea6cab68c0a1c3a5caaf32e6cf",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libm.so"
+    },
     "/usr/lib/x86_64-linux-gnu/libm.so.6": {
       "bytes": 977112,
       "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
       "realpath": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    "/usr/lib/x86_64-linux-gnu/libmvec.so.1": {
+      "bytes": 1018072,
+      "sha256": "cd2f99df70ed0fa44f79bd6322396180d19eaa1fb527b1b6e2aec9cdfc034d9d",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libmvec.so.1"
+    },
+    "/usr/lib/x86_64-linux-gnu/libdl.a": {
+      "bytes": 8,
+      "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libdl.a"
     },
     "/usr/lib/x86_64-linux-gnu/libdl.so.2": {
       "bytes": 14408,
@@ -25228,6 +25268,11 @@
       "bytes": 18907,
       "sha256": "7bf543c73f68475178c9ba8051e28775cd38ebed9949903a5e35f4a6a7a69b24",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/results/contract-smoke-fbd2-v2/receipt.json"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py": {
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py"
     }
   },
   "commands": {
@@ -25284,7 +25329,8 @@
       "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG",
       "-DCMAKE_EXE_LINKER_FLAGS=",
       "-DCMAKE_SHARED_LINKER_FLAGS=",
-      "-DCMAKE_CXX_COMPILER=/usr/bin/c++"
+      "-DCMAKE_CXX_COMPILER=/usr/bin/c++",
+      "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-Map=@OUT@/host-link.map,--trace"
     ],
     "host_serial_build": [
       "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake",
