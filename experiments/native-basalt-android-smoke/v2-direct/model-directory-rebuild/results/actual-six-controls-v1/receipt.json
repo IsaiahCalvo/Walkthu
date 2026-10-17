@@ -1,0 +1,65 @@
+{
+  "SDK_or_AVD_or_compiler_or_preparer_or_guest_executed": false,
+  "actual_checked_whole_s_lower_bound": 0.2095217370078899,
+  "actual_control_exit": 0,
+  "authored_methods": 6,
+  "control_output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.040s\n\nOK\n",
+  "error": null,
+  "events_before": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "external_actual_exit_duration_and_group_absence_required": true,
+  "identity": {
+    "group": 486886,
+    "group_is_private": true,
+    "pid": 486886,
+    "start_ticks": "19474204"
+  },
+  "plan_pre_post_bytes_held": true,
+  "resources_after": {
+    "anon_shmem_kernel_bytes": 10743332864,
+    "events": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "tmp_free_bytes": 538771456,
+    "workspace_free_bytes": 963371008
+  },
+  "resources_before": {
+    "anon_shmem_kernel_bytes": 10736902144,
+    "events": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "tmp_free_bytes": 538771456,
+    "workspace_free_bytes": 963379200
+  },
+  "schema": "walkthu-NEW-smoke-six-source-controls-result/v1",
+  "source_post_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/README.md": "69df11c280b397616109dda2517e0a81750ed922862441589d2fa052bff62e22",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/bind_candidate.py": "6816164f9f2b68a6c94d3ed5b22ba3a2f4c69ac539ea73a7e0e7c39c035856da",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build.py": "8dcd31f1973257a809832f40b7e6b748cb47e7cfea65e029879f641ece8b9793",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build_guards.py": "0379bddda8ff539cc49cd6a9b8dec8248a20f7803d682efa92d7d740f23644a4",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/cached-input-flow.json": "f94267a182176620459e2a4fddc04620539bf79ed79b46d781ea79516d7a6f7c",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/check.py": "7a77b8e6e94619bf83ebdd34af181b4b3d3b2fe64cc6c4836565d4bfdb1af7e2",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/controls.py": "d4528c6571921e62c6b7cbcb9a42e3c74b7218ea54b583dd8d3400dab30bbd45",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/derivation.json": "5c128be44390c4e5ef5560f9567ba17f9b0cdea49941765026dd992ee0f3ffb7"
+  },
+  "source_pre_post_held": true,
+  "source_pre_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/README.md": "69df11c280b397616109dda2517e0a81750ed922862441589d2fa052bff62e22",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/bind_candidate.py": "6816164f9f2b68a6c94d3ed5b22ba3a2f4c69ac539ea73a7e0e7c39c035856da",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build.py": "8dcd31f1973257a809832f40b7e6b748cb47e7cfea65e029879f641ece8b9793",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build_guards.py": "0379bddda8ff539cc49cd6a9b8dec8248a20f7803d682efa92d7d740f23644a4",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/cached-input-flow.json": "f94267a182176620459e2a4fddc04620539bf79ed79b46d781ea79516d7a6f7c",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/check.py": "7a77b8e6e94619bf83ebdd34af181b4b3d3b2fe64cc6c4836565d4bfdb1af7e2",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/controls.py": "d4528c6571921e62c6b7cbcb9a42e3c74b7218ea54b583dd8d3400dab30bbd45",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/derivation.json": "5c128be44390c4e5ef5560f9567ba17f9b0cdea49941765026dd992ee0f3ffb7"
+  },
+  "status": "passed",
+  "whole_cap_s": 20
+}

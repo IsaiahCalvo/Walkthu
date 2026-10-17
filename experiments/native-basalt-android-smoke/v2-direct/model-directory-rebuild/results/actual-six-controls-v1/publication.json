@@ -1,0 +1,25 @@
+{
+  "files": {
+    "caller-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "caller-stdout.log": {
+      "bytes": 390,
+      "sha256": "742f1d94ffb2cf1b6e4047224319648fcf7f5ba5920cadf49cef147626373005"
+    },
+    "caller-tool-observation.json": {
+      "bytes": 2733,
+      "sha256": "2c86861b2edfcacdddba8b72130881ed3a98896c56ac68ebcd04a02ec9841d2f"
+    },
+    "receipt.json": {
+      "bytes": 4689,
+      "sha256": "21e8bf0ad3720b7451e3a990eec699eabe019f2549596c7aefa078d89659f0f2"
+    },
+    "summary.json": {
+      "bytes": 764,
+      "sha256": "092931d038f97b9dcd716e280f2c7a703eaa6498c455321d6fc58304957e33e3"
+    }
+  },
+  "schema": "walkthu-NEW-smoke-six-controls-publication/v1"
+}

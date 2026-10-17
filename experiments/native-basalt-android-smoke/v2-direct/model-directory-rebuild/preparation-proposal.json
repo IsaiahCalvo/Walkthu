@@ -1,0 +1,112 @@
+{
+  "byte_scope": "Expected source/tool/static-artifact/public-frame/notices metadata only; actual new count/read bytes must be measured and reported by future lease, no body hash/read claimed now.",
+  "existing_old_input_metadata_unique_bytes": 281954065,
+  "existing_old_input_metadata_unique_pins": 120,
+  "future_steps": [
+    {
+      "argv": [
+        "<pinned Python3.12>",
+        "-B",
+        "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/prepare.py",
+        "--module-root",
+        "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt",
+        "--api-plan",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json",
+        "--library",
+        "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so",
+        "--library-sha256",
+        "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+        "--runtime",
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+        "--runtime-sha256",
+        "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+        "--case",
+        "/workspace/scratch/native-basalt-jni-external/gnu-public-case-v1/case/case.json",
+        "--case-sha256",
+        "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b",
+        "--build-receipt",
+        "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/receipt.json",
+        "--build-receipt-sha256",
+        "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105",
+        "--build-terminal",
+        "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/terminal.json",
+        "--build-terminal-sha256",
+        "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce",
+        "--notice-root",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/redistribution",
+        "--output",
+        "/workspace/scratch/native-basalt-model-directory-external/package-preparation-<fresh-owner-ID>/base-plan.json"
+      ],
+      "label": "base-current-ABI1-helper-source"
+    },
+    {
+      "argv": [
+        "<pinned Python3.12>",
+        "-B",
+        "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
+        "--base-plan",
+        "/workspace/scratch/native-basalt-model-directory-external/package-preparation-<fresh-owner-ID>/base-plan.json",
+        "--base-plan-sha256",
+        "<independently-observed-new-base-SHA>",
+        "--v2-publication-directory",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/actual-selective-NDK-v2",
+        "--v2-publication-sha256",
+        "697469a7150598ff88eb7bb57b9718eefadfbae7ab59a9bf6d35be3242054876",
+        "--v2-facade",
+        "/workspace/scratch/indoor-native-basalt-v2-bridge/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java",
+        "--v2-source-plan",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json",
+        "--output",
+        "/workspace/scratch/native-basalt-model-directory-external/package-preparation-<fresh-owner-ID>/dual-plan.json"
+      ],
+      "label": "dual-current-helper-source"
+    },
+    {
+      "argv": [
+        "<pinned Python3.12>",
+        "-B",
+        "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/bind_candidate.py",
+        "--base-plan",
+        "/workspace/scratch/native-basalt-model-directory-external/package-preparation-<fresh-owner-ID>/dual-plan.json",
+        "--base-plan-sha256",
+        "<independently-observed-new-dual-SHA>",
+        "--API-publication-root",
+        "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1",
+        "--API-publication-sha256",
+        "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46",
+        "--output",
+        "/workspace/scratch/native-basalt-model-directory-external/package-preparation-<fresh-owner-ID>/candidate-plan.json"
+      ],
+      "label": "candidate-and-actual-API-source-join"
+    }
+  ],
+  "gate": "All three actual invocations remain HELD until root source-setup/hash grant. Each resulting SHA must be externally observed and joined before proceeding. Candidate remains unreleased pending new source/admission/build lease; no guest.",
+  "resource_proposal": {
+    "address_space_bytes": 268435456,
+    "cpu": 2,
+    "metadata_output_cap_bytes": 2097152,
+    "other_forecast_bytes": 268435456,
+    "tmp_floor_bytes": 536870912,
+    "whole_s": 60,
+    "workspace_floor_bytes": 134217728
+  },
+  "schema": "walkthu-NEW-smoke-cached-input-prepare-PROPOSAL/v1",
+  "source_setup_before_hashing": {
+    "missing_small_Git_paths": [
+      "experiments/native-basalt-ndk-build/results/actual-x86_64/tool-observed-terminal.json",
+      "experiments/native-basalt-ndk-build/results/actual-x86_64/summary.json",
+      "experiments/native-basalt-ndk-build/results/actual-x86_64/notice-closure-binding.json",
+      "experiments/native-basalt-ndk-build/results/actual-x86_64/notice-review-scope.json",
+      "experiments/native-basalt-ndk-build/results/actual-x86_64/resource-coverage-incomplete.json",
+      "experiments/native-basalt-android-smoke/results/source-controls-v1/receipt.json",
+      "experiments/native-basalt-android-smoke/kotlin-notices/LICENSE.txt",
+      "experiments/native-basalt-android-smoke/kotlin-notices/NOTICE.txt",
+      "experiments/native-basalt-android-smoke/kotlin-notices/COPYRIGHT.txt",
+      "experiments/native-basalt-android-smoke/kotlin-notices/SOURCES.md",
+      "experiments/native-basalt-android-smoke/v2-direct/builder-derivation.json",
+      "experiments/native-basalt-android-smoke/v2-direct/V2-SOURCE-NOTICE.md"
+    ],
+    "scope": "Only normal Git sparse materialization of exact missing committed proof/notice/source text; no SDK/cache/AVD/raw or artifact copying or deletion."
+  },
+  "status": "SOURCE-ONLY-NO-PREPARER-OR-BODY-HASH-EXECUTION"
+}
