@@ -1,0 +1,15 @@
+# Current retained-IMU capture API compile (held)
+
+This is one direct cached Kotlin compile of the **current root** seven-file production closure: capture View, Module, CaptureContracts (including raw calibration/metadata helpers), CameraCloseParticipation, RetainedImuBatch, CameraHandoffCore and WalkthuCameraHandoffModule. No historical View, authored Android/Expo/CameraX API stubs, Gradle, downloads, package install, sensor/module execution or repeated unit controls are used. The existing 81+128 JVM assertions remain separate evidence.
+
+The recipe reuses Kotlin 2.1.20 and known JDK21 launcher/release/libjvm/modules identities from the actual retained-JVM plan `99eb5979…`. CameraX 1.5.1, RN 0.83.6 and explicit lifecycle/core API jars come from the successful direct capture/handoff recipe; the relocated genuine Android36 jar and cached APK-release Expo classes jar come from the current cached API recipe. The new stage rehashes every selected input before and after compiling. Preparation only hashes small source/metadata and inspects ZIP class-name directories; large tool identities are reused from prior sealed plans, not falsely reported as freshly rehashed. Full dynamically loaded OS/JDK DSO closure remains unknown. This compile checks calls against the selected genuine API signatures, not full final-APK dependency resolution or hardware behavior.
+
+The frozen plan declares one Java invocation, 512MiB heap, one active processor, CPU1, 1GiB prospective reservation, 240s child / 270s work / **300s inclusive whole** bounds. Root supplies an independently hashed release with `released:true`, exact `plan_sha256` and nonnegative `other_future_growth_bytes` only after the NDK lease ends and resources are re-admitted. Output is one fresh `/tmp/walkthu-retained-imu32-api-<UUID>` folder, capped at32MiB. Resource samples reuse the existing live15GiB anon+shmem+kernel/OOM watcher, `/tmp`512MiB and overlay128MiB reserves. No counters reset. Known Java environment override options are excluded by the explicit subprocess environment.
+
+Prepared command (replace only the fresh release/output placeholders and freeze SHA printed by prepare):
+
+```text
+/usr/bin/timeout --signal=TERM --kill-after=2s 305s /usr/bin/python3 /workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/run.py --plan-sha256 <FROZEN_PLAN_SHA> --admission <ROOT_RELEASE_JSON> --admission-sha256 <ROOT_RELEASE_SHA> --output /tmp/walkthu-retained-imu32-api-<FRESH_UUID>
+```
+
+The independent outer observer must retain actual exit/whole timing and final owned-group/child absence. Inner receipt and mandatory terminal/stdout hashes bind lower-bound publication observations; **actual exit0 within300s**, pre/post inputs, required current class outputs, no resource failure and empty owned cleanup are all required. The305s outer watchdog is cleanup containment, never an extension of300s success. No compiler is launched by `prepare.py`; `run.py` refuses without the separate exact root release. The source was only AST-parsed during preparation; the runner and actual API compile remain UNRUN.

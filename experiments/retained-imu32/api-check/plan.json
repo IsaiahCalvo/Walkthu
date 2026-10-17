@@ -1,0 +1,465 @@
+{
+  "schema": "retained-imu32-direct-current-Android-API-plan/v1",
+  "released": false,
+  "source_root": "/workspace/scratch/indoor-runtime",
+  "cpu": [
+    1
+  ],
+  "whole_cap_s": 300,
+  "compile_cap_s": 240,
+  "work_cap_s": 270,
+  "outer_TERM_s": 305,
+  "outer_KILL_after_s": 2,
+  "owned_reservation_bytes": 1073741824,
+  "output_cap_bytes": 33554432,
+  "output_parent": "/tmp",
+  "output_name_prefix": "walkthu-retained-imu32-api-",
+  "python": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "bytes": 30894944,
+    "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "identity_basis": "current-small-source-body"
+  },
+  "resource_helper": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+    "realpath": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+    "bytes": 4369,
+    "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+    "identity_basis": "current-small-source-body"
+  },
+  "reaper": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+    "bytes": 2653,
+    "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+    "identity_basis": "current-small-source-body"
+  },
+  "inputs": [
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "bytes": 14384,
+      "sha256": "6698f6f10143ed8463b06062281c727152d2e0ae2a3569b1716fbb2c6cedf0ba",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar",
+      "bytes": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar",
+      "bytes": 56909275,
+      "sha256": "c54a00718c8c0e3ee858bf42771c7f401c5e3c1738861e18e9536371042fa1b3",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar",
+      "bytes": 345429,
+      "sha256": "d9e83df1d847a201ba3c016a786ced091be9503997d09f6a9cf1796ee489f374",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar",
+      "bytes": 3038560,
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar",
+      "bytes": 43365,
+      "sha256": "ae4397fbb3aa2a1ada09290e753bba99a4114548977c3115526b9958f4cb1a04",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar",
+      "bytes": 1724057,
+      "sha256": "1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "bytes": 1548360,
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "realpath": "/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "bytes": 572985,
+      "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar",
+      "bytes": 6422430,
+      "sha256": "69e746fff324cf9fa8de6c02020c841371dc52fa7dbdab13d79048eacbf0889c",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar",
+      "bytes": 2981205,
+      "sha256": "ec2505f6a7cd7bd2aeb42141348545cd0efed6111ac949a795b55e3ed5e942f3",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar",
+      "bytes": 405292,
+      "sha256": "1b8302ff05d9b975257cdc6011e7832f7feece657b86abcb89ff5c914a2d4de0",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar",
+      "bytes": 42208,
+      "sha256": "0270fef2a2f4c7a1c784cb6a17bf8b6017410d8c511aaa9aa608a69b30ae6004",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar",
+      "bytes": 52314,
+      "sha256": "f34831b6c71cd844e1d35d1be49d5e79447c5ab856346531b1e8676fda7374b1",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+      "bytes": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar",
+      "bytes": 1479317,
+      "sha256": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+      "bytes": 27768026,
+      "sha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms/android-36/android.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+      "bytes": 4416359,
+      "sha256": "f80905c9cbcdc06c2ad73483bfda744633fc7a990d1ebeb5ae913dfc442b8b7b",
+      "realpath": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+      "identity_basis": "sealed-prior-API-plan-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar",
+      "bytes": 2546753,
+      "sha256": "e3e05df3dd1a3ad0dcff9832d818fcc86ff7fed1271c9132cd016ebde4719420",
+      "identity_basis": "historical-successful-API-recipe-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar",
+      "bytes": 1433925,
+      "sha256": "3fc8cd0083c95643b9e218eae48a6705f51baec99e4b2ae59a1d6a2af1f8b5d9",
+      "identity_basis": "historical-successful-API-recipe-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/217cd111004326a79a6bdc0d50793b3b/transformed/camera-lifecycle-1.5.1-api.jar",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/217cd111004326a79a6bdc0d50793b3b/transformed/camera-lifecycle-1.5.1-api.jar",
+      "bytes": 110834,
+      "sha256": "e46f3f8a12abf08b32e26b561b0bb4d89e88183da4973284048374302df80c66",
+      "identity_basis": "historical-successful-API-recipe-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar",
+      "bytes": 262022,
+      "sha256": "8027bb40629e1325bb52e43bd066b2def0b37d6a04d5fe83b592d4bb5a2074f4",
+      "identity_basis": "historical-successful-API-recipe-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7c9154771e5ece119a9ae15f7ddcea8f/transformed/lifecycle-livedata-core-2.6.2-api.jar",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7c9154771e5ece119a9ae15f7ddcea8f/transformed/lifecycle-livedata-core-2.6.2-api.jar",
+      "bytes": 18848,
+      "sha256": "d976eb1ad207996d413a48d7cb791a4c407d8b638781abfebb23890fcebc04f3",
+      "identity_basis": "historical-successful-API-recipe-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar",
+      "realpath": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar",
+      "bytes": 3149,
+      "sha256": "e4ad7607e5c0477c6f890ef26a49cb8d1bb4dffb650bab4502afee64644e3069",
+      "identity_basis": "historical-successful-API-recipe-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/release",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/release",
+      "bytes": 1212,
+      "sha256": "36b8804939e4f135ac0f7a291fa7b4e8d99fd18dd08d05c9b869463c670cdd37",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+      "bytes": 27033592,
+      "sha256": "56a71b907446b53ea9ab0f1599d3c22298f150ac2f9530acc62d5e7fc003e564",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64/lib/modules",
+      "realpath": "/usr/lib/jvm/java-21-openjdk-amd64/lib/modules",
+      "bytes": 140853890,
+      "sha256": "f82ec56fbf7c7b69da09a04d4fb103c74c44e6443c8a1b2744e59c5539e7f781",
+      "identity_basis": "sealed-prior-receipt-hash-not-current-body-rehash"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11512,
+      "sha256": "7330c52c323055b1701029d034298045a7eed3db22771eb24b20f5d883f1a7b7",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "bytes": 1257,
+      "sha256": "56d18ef2b0b91fa93aaa9e9ae8ded74fd9430d20f92410c520c847337f211ac2",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt",
+      "bytes": 2035,
+      "sha256": "06115a765e1b6422dfe6dedab7bac6426aa73c944986326bc36ad6ebc938e392",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40027,
+      "sha256": "ebebd25223c2663feddda1332038a09f3797be7b2e95eb4ce8648464f0beff37",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "bytes": 1365,
+      "sha256": "b356e0aeed177c62e0230161f61f753e22961e85ab13bc1af5019bc751e0241c",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+      "bytes": 12579,
+      "sha256": "04e433fed835b25376188415c0d6b8f86b5a4fbd5e6d9f6fb3fdc29e9c769cff",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt",
+      "bytes": 1202,
+      "sha256": "cc42f4bb40f2b910246673c19da464552b6e7e288ca2512da4925df0a2d640b3",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/prepare.py",
+      "realpath": "/workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/prepare.py",
+      "bytes": 7626,
+      "sha256": "0d6ac2e2be1acb2a8cc7d6256afbbd840d8d6eab94f272ee38b2933a20d4e97f",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/run.py",
+      "realpath": "/workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/run.py",
+      "bytes": 7689,
+      "sha256": "234fec94eb59f4138f7a74c087d9bf542f821a930740e9c9203f010477b2021d",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/retained-imu32/jvm-plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/retained-imu32/jvm-plan.json",
+      "bytes": 8867,
+      "sha256": "99eb597994bf14ad0996a1417f28508c1a0793e93de7e9de805de667ca7b58de",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/api-check/plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/api-check/plan.json",
+      "bytes": 14068,
+      "sha256": "fb49aeee39b1e54cf6978c4a6ecec61d3c15eb4e90140101ad4064225073c95c",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-d/plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-d/plan.json",
+      "bytes": 79868,
+      "sha256": "ccc6d5e6f71bf9ba72488a52fded75bbfe6dd6d682449e498c2d351769ec99c3",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "bytes": 714,
+      "sha256": "0d34527179c0be15a8a9481168dc3160861de5e810b85ed779a6b6c2fb93891f",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/build.gradle",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/build.gradle",
+      "bytes": 249,
+      "sha256": "0a2170c19b420fe28550bee94634a2e865d6dca42e7541b52bfedca025a6e3c9",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+      "realpath": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+      "bytes": 4369,
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93",
+      "identity_basis": "current-small-source-body"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "identity_basis": "current-small-source-body"
+    }
+  ],
+  "sources": [
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt"
+  ],
+  "command": {
+    "label": "compile-current-capture-and-handoff-real-API",
+    "argv": [
+      "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "-Xmx512m",
+      "-XX:ActiveProcessorCount=1",
+      "-cp",
+      "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+      "-jvm-target",
+      "17",
+      "-no-stdlib",
+      "-no-reflect",
+      "-classpath",
+      "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/217cd111004326a79a6bdc0d50793b3b/transformed/camera-lifecycle-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7c9154771e5ece119a9ae15f7ddcea8f/transformed/lifecycle-livedata-core-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar",
+      "-d",
+      "{output}/classes",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt"
+    ]
+  },
+  "required_output_classes": [
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView.class",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class",
+    "classes/expo/modules/walkthuindoorcapture/CaptureContractsKt.class",
+    "classes/expo/modules/walkthuindoorcapture/AckWindow.class",
+    "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch.class",
+    "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch$Delivery.class",
+    "classes/expo/modules/walkthuindoorcapture/CameraCloseParticipation.class",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoffCore.class",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoff.class",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.class"
+  ],
+  "API_class_presence": [
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+      "required": [
+        "android/hardware/SensorEventCallback.class",
+        "android/hardware/SensorAdditionalInfo.class",
+        "android/hardware/camera2/TotalCaptureResult.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+      "required": [
+        "expo/modules/kotlin/AppContext.class",
+        "expo/modules/kotlin/views/ExpoView.class",
+        "expo/modules/kotlin/modules/Module.class",
+        "expo/modules/kotlin/modules/ModuleDefinitionBuilder.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar",
+      "required": [
+        "androidx/camera/core/ImageAnalysis.class",
+        "androidx/camera/core/resolutionselector/ResolutionSelector.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar",
+      "required": [
+        "androidx/camera/camera2/interop/Camera2Interop.class",
+        "androidx/camera/camera2/interop/Camera2CameraInfo.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar",
+      "required": [
+        "androidx/camera/view/PreviewView.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    }
+  ],
+  "provenance": {
+    "native_capture_source_commit": "42f663a7",
+    "passed_retained_JVM_plan_sha256": "99eb597994bf14ad0996a1417f28508c1a0793e93de7e9de805de667ca7b58de",
+    "historical_API_recipe": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/stage-d/plan.json",
+    "current_cached_API_recipe": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/native-worker-host/api-check/plan.json",
+    "current_Expo_release_jar": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+    "stale_historical_View_used": false,
+    "SDK_API_stubs": false,
+    "large_tool_bodies_rehashed_during_preparation": false
+  },
+  "scope": {
+    "direct_Kotlin_API_compile": true,
+    "JVM_sensor_or_module_execution": false,
+    "unit_controls_repeated": false,
+    "Gradle_or_install_or_download": false,
+    "Android_execution": false,
+    "nativeQualified": false,
+    "physicalAccuracy": null,
+    "complete_dynamic_DSO_closure": "unknown; known Java launcher/release/libjvm/modules identities only, no full OS attestation"
+  },
+  "admission": {
+    "released": false,
+    "plan_sha256": "FILL_AFTER_FREEZE",
+    "other_future_growth_bytes": "ROOT_EXACT_NONNEGATIVE_INTEGER"
+  },
+  "result_admission": "Requires source/tools pre+post guards, exact required production class files and actual compiler exit0, empty adopted children/group absent, receipt+terminal+stdout binding and actual outer exit0 within300s inclusive. Persisted timing fields are lower bounds. Any guard/timeout failure remains failed; no retries implicit."
+}
