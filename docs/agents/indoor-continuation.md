@@ -13,7 +13,72 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 07:18 UTC
+## Current execution checkpoint — 2026-10-17 07:54 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer page linking now survives rail navigation
+interrupting entry animation: original production leaf FAILED the exact mounted
+arrival assertion; fixed leaf PASSED the same selected case, with4 unselected.
+RED47.707s/GREEN29.870s/scoped two-leaf lint39.690s, all source guards held,
+owned groups absent/OOM0. Earlier missing-import and512MiB resource failures
+remain failures. Product42c4ffb6/47e0ccae/da7bc768; proof7b7dcf39. This is an
+actual viewer component test with authored plans/native rendering mocks, not a
+physical browser/PDF/hardware qualification or full application pass.
+
+Mobile event-only ownership integration ACTUALLY PASSED63 cases: Host11,
+auxiliary7, new event-port10, V2 session7 and complete Provider28. Four-leaf lint
+0errors/0warnings and full current mobile types passed. Actual tool0,
+112.747616s/Bash112.72s,1363 source/selected-tool pins held, all4 groups absent,
+OOM0. Proofaabdbbbd. Original v19 remains FAILED713.524703s/tool1 (Host mock
+import and render-ref lint); original focused28 remains FAILED27pass/1 bad raw
+substring assertion. Fix3f262dbb executes/decodes real injected packets and
+checks exact unsupported request delivery. No production transport weakening.
+Whole npm verify:lint v18 remains REQUIRED/UNRUN on this current integration.
+
+Portable bootstrap42 controls and independent same-matrix factors passed;
+actual10-scene600-pair comparison with cached OpenCV PASSED8.717540s/tool0.
+Portable accepts3 clean/outlier/noisy nonplanar cases and abstains7, without
+reference-based threshold changes. Proof7f4a9ea5. First fixed-map PnP27 actually
+FAILED26/1: invalid SVD of a collinear covariance before pose RANSAC. Preserved
+0a452114. New86fb24f0 uses an explicit normalized-covariance determinant
+preflight before the unchanged1e-4 SVD/full-V/reconstruction guards; original27
+actions plus7 rank/scale/boundary cases ACTUALLY PASS34/34, tool0/Bash30.08s,
+source held/owned[]/OOM0. Prooffe5deb62. Its32-frame authored continuation is
+real PnP, not phone accuracy or map extension. Independent11-scene PnP reference
+and real-image replay still need execution. Public camera adapter/projection/
+inverse-derivation13 controls ACTUALLY PASS31.568440s/tool0; proof6c6b4d4e.
+Source03ab417e preserves FIRST121+61-prefix+empty/frozen2=185 inputs. No images,
+VO/PnP public replay or GT were opened there. Runtime is HELD; additive backend
+rebind to actual34 is prepared separately, with no favourable frame skipping.
+The original16-frame bootstrap/128-frame fixed-map limits may retire during the
+initial stationary prefix; such a negative must remain a negative.
+
+Production trusted-root alias helper ACTUALLY PASS12 filesystem cases on cached
+JVM112.169816s, then Android36/Expo/RN API source13/contract35 and both real
+compiler scenarios ACTUALLY PASS199.508498s/tool0,100 classes per scenario.
+Proofd581bc62/d0ce875b/04aaf8bd. First API attempt was interrupted after an owner
+concurrency correction and is preserved8bcad8cd; a JVM compiler did start.
+No Android execution/chmod/Service/JNI/L1 is inferred. Earlier guest remains
+FAILED before JNI; forensic source repair is prospective and no guest restarted.
+
+Learned positive-audit wrapper15 controls passed after preserving a real file-
+size fixture error. Actual1374/171 audit then FAILED3.55s/tool1 on an absent1105B
+historical tool receipt in a sparse checkout. Some saved metadata was read;
+reference-open intent was absent, reference completion UNKNOWN, no positive
+result. Proof85569e5a. Exact historical Git blob/SHA was normally restored at
+its original path without changing HEAD/index or inventing evidence. All6
+saved dependency hashes match. New preflight/fresh-output plan is source-only;
+no retry yet and no recall/FPR claim. Raw data/predictions/GT remain external.
+
+Next: actual11-scene PnP reference, explicit public-backend binding tests and
+causal185 public-image replay; fresh corrected full-cohort revisit audit;
+current full verify:lint v18 after these bounded lanes. Continue toward a
+longer-lived causal stream/map when measured initial or fixed-map limits fail;
+never turn retired/unknown frames into a usable tracking claim. Stable phone
+lab/QR/inbox unchanged. No new owner walk, paid service/build, customer upload,
+production merge or hourly reminder. Preserve every failed receipt and exact
+source clocks/frames; page browsing never changes physical position or floor.
+
+## Previous execution checkpoint — 2026-10-17 07:18 UTC
 
 Goal ACTIVE/UNFINISHED. Causal heading comparison ACTUALLY PASS20.94s/180/tool0:
 same601 source rows, source-selected33/173 twoXY fixes, identical step distances
