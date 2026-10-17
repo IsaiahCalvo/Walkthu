@@ -34,6 +34,7 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocal
       destroyCameraTextureAsync: texture => view.destroyObjectAsync(texture),
       nowPerformance: () => performance.now(), nowSessionMs: () => callbacks.current.nowSessionMs(),
       onSummary: guarded.onSummary, onFailure: guarded.onFailure,
+      onLocalSourceRetired: () => lease?.close(),
       ...(typeof onLocalFeatures === 'function' ? { ObservationAdapter: FeatureObservationAdapter,
         onLocalFeatures: value => { if (pipeline.current === current) lease?.deliver(value); } } : {}) });
     pipeline.current = current;

@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "terminal_chunk": "5a27f5",
+  "tool_exit": 0,
+  "session_id": 20751,
+  "whole_Bash_time_p_seconds": 1.58,
+  "display_precision_seconds": 0.01,
+  "receipt_sha256": "7f163ca22ddc57f12186dd81f72c163aa5db6b3be2ee86478594f3b6d046781a",
+  "evidence_limit": "Mock GL boundary and actual JS frontend only; no React mount/native/phone. Original outer wrapper PID/start was not captured live and remains unknown; source/Node process-group facts are in receipt. RSS enforcement covers observed Node group only; combined Python+Node enforcement/peak unknown."
+}

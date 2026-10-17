@@ -1,0 +1,106 @@
+{
+  "protocol": "walkthu-camera-local-source-forty-controls/v2",
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=96",
+    "--test",
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js"
+  ],
+  "output": "/tmp/camera-local-source-forty-0ae6dcdf-06ed-4711-b07e-7209729a3139",
+  "pins": {
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "bytes": 13344,
+      "sha256": "04092c54467425de280d4d3cc15ea5599617928126566b11bd7eaf0e67276ff8"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.test.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+      "bytes": 29349,
+      "sha256": "a86f999456592fb7a33a26017ed964c25973b79f44b5e2f6624dec9a9a7897d7"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.js",
+      "bytes": 1815,
+      "sha256": "6b4d21817e46b865e298eb5ddb22ac313cc036a412dc1028a0d8f4ded7875d4e"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js",
+      "bytes": 3666,
+      "sha256": "5a1919509c94323f3d90af7d394b788df5fa79f32d7f9b13c1dd68a8b9b210ad"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-feature-port.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "bytes": 6018,
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/session-callbacks.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/session-callbacks.js",
+      "bytes": 532,
+      "sha256": "d7b76ef3a6841495c238fc091087f060e19f7d4d56052bc4a244a261b1708769"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/status.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/status.js",
+      "bytes": 2821,
+      "sha256": "e1d1da60f6971ff5ffa56186c054fc4ecb697ec68c17f1707a055a2e28be442e"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/protocol.md": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/protocol.md",
+      "bytes": 1515,
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+      "bytes": 6905,
+      "sha256": "7893499b9a18743b90eba065e4e364531317d4c3755c34af0306f651b956854e"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js": {
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js": {
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json": {
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json",
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/package.json": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/package.json",
+      "bytes": 1241,
+      "sha256": "41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/package.json": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/package.json",
+      "bytes": 1942,
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/run.py": {
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/run.py",
+      "bytes": 6508,
+      "sha256": "4f8e2370f9fd725eff0ced62c86d6dc0ff9d5c5914b6a25cf844c970b2f1dbd0"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "limits": {
+    "whole_s": 30,
+    "test_s": 20,
+    "own_sampled_RSS_bytes": 268435456,
+    "other_growth_bytes": 6442450944,
+    "test_count": 40
+  },
+  "evidence_limit": "Mock GL and actual JS frontend, no React render/native camera/physical phone. Panel source guarded but not imported. Original 29 pipeline +8 lease controls retained unchanged with3 meaningful regressions added."
+}

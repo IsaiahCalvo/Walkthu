@@ -10,7 +10,14 @@ function createLocalSourceLease({ pipeline, onSource, onFeatures }) {
     if (!active) return;
     active = false;
     const release = cleanup; cleanup = null;
-    try { release?.(); } catch { /* A local consumer cannot prevent camera disposal. */ }
+    try {
+      const result = release?.();
+      // Cleanup is synchronous authority withdrawal. A returned Promise cannot
+      // defer it, but its rejection must not escape into observation recording.
+      if (result !== undefined) {
+        try { Promise.prototype.then.call(result, () => {}, () => {}); } catch { /* Not a Promise. */ }
+      }
+    } catch { /* A local consumer cannot prevent camera disposal. */ }
   }
   try {
     if (typeof onSource === 'function') {

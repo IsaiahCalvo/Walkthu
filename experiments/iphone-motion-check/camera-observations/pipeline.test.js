@@ -324,3 +324,30 @@ test('separate pipeline instances retain distinct captured scopes and stale read
   assert.equal(after[0].epoch, second.localFeatureSource.epoch);
   assert.equal(after[0].readOrdinal, 0); second.dispose();
 });
+test('internal camera failure withdraws local authority before tracker and GL teardown', async () => {
+  const f = fixture({ readFailure: true });
+  class Tracker { reset() { f.calls.push(['tracker-reset']); } }
+  const pipeline = f.make({ Tracker, onLocalSourceRetired(reason) { f.calls.push(['local-withdraw', reason]); } });
+  await pipeline.start(); f.next(); pipeline.dispose();
+  const withdraw = f.calls.findIndex(call => call[0] === 'local-withdraw');
+  const reset = f.calls.findIndex(call => call[0] === 'tracker-reset');
+  const gl = f.calls.findIndex(call => call[0] === 'deleteProgram');
+  assert.ok(withdraw >= 0 && reset > withdraw && gl > withdraw);
+  assert.equal(f.calls.filter(call => call[0] === 'local-withdraw').length, 1);
+  assert.equal(f.calls[withdraw][1], 'camera-readback-or-frontend-failed');
+  assert.deepEqual(f.failures, ['camera-readback-or-frontend-failed']); assert.equal(f.timers.size, 0);
+});
+test('failed or asynchronous consumer withdrawal never prevents pipeline disposal', async () => {
+  for (const asyncFailure of [false, true]) {
+    const f = fixture(); let withdrawals = 0;
+    const pipeline = f.make({ onLocalSourceRetired() {
+      withdrawals++;
+      if (asyncFailure) return Promise.reject(Error('authored-consumer-close'));
+      throw Error('authored-consumer-close');
+    } });
+    await pipeline.start(); pipeline.dispose(); pipeline.dispose();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(withdrawals, 1); assert.equal(f.timers.size, 0); assert.equal(f.released.length, 1);
+    assert.equal(f.calls.filter(call => call[0] === 'deleteProgram').length, 1);
+  }
+});

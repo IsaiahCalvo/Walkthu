@@ -1,0 +1,250 @@
+TAP version 13
+# Subtest: construction handoff precedes first read and disposal withdraws first
+ok 1 - construction handoff precedes first read and disposal withdraws first
+  ---
+  duration_ms: 2.468605
+  type: 'test'
+  ...
+# Subtest: old callbacks and cleanup cannot act on a replacement lease
+ok 2 - old callbacks and cleanup cannot act on a replacement lease
+  ---
+  duration_ms: 0.531332
+  type: 'test'
+  ...
+# Subtest: consumer exceptions withdraw without escaping into the camera recorder
+ok 3 - consumer exceptions withdraw without escaping into the camera recorder
+  ---
+  duration_ms: 0.492811
+  type: 'test'
+  ...
+# Subtest: failed source attachment prevents delivery
+ok 4 - failed source attachment prevents delivery
+  ---
+  duration_ms: 0.128905
+  type: 'test'
+  ...
+# Subtest: asynchronous attachment is refused and rejection is consumed
+ok 5 - asynchronous attachment is refused and rejection is consumed
+  ---
+  duration_ms: 0.168347
+  type: 'test'
+  ...
+# Subtest: asynchronous delivery withdraws before another read
+ok 6 - asynchronous delivery withdraws before another read
+  ---
+  duration_ms: 0.339314
+  type: 'test'
+  ...
+# Subtest: reentrant delivery retires exactly this lease
+ok 7 - reentrant delivery retires exactly this lease
+  ---
+  duration_ms: 0.339168
+  type: 'test'
+  ...
+# Subtest: existing feature-only callback remains supported without source listener
+ok 8 - existing feature-only callback remains supported without source listener
+  ---
+  duration_ms: 0.152201
+  type: 'test'
+  ...
+# Subtest: rejected async cleanup is consumed and close stays idempotent
+ok 9 - rejected async cleanup is consumed and close stays idempotent
+  ---
+  duration_ms: 16.004085
+  type: 'test'
+  ...
+# Subtest: protocol budget is fixed before native-boundary tests
+ok 10 - protocol budget is fixed before native-boundary tests
+  ---
+  duration_ms: 14.399317
+  type: 'test'
+  ...
+# Subtest: native GL path compiles, links, draws to its bounded framebuffer and uses actual readPixels
+ok 11 - native GL path compiles, links, draws to its bounded framebuffer and uses actual readPixels
+  ---
+  duration_ms: 7.450132
+  type: 'test'
+  ...
+# Subtest: real frontend consumes native-boundary pixels; summaries are throttled and contain no image or feature arrays
+ok 12 - real frontend consumes native-boundary pixels; summaries are throttled and contain no image or feature arrays
+  ---
+  duration_ms: 309.334179
+  type: 'test'
+  ...
+# Subtest: repeated pixels remain freshness unknown in real frontend and interval aggregates retain that loss
+ok 13 - repeated pixels remain freshness unknown in real frontend and interval aggregates retain that loss
+  ---
+  duration_ms: 43.363309
+  type: 'test'
+  ...
+# Subtest: disposing before camera texture resolves releases it without drawing or scheduling
+ok 14 - disposing before camera texture resolves releases it without drawing or scheduling
+  ---
+  duration_ms: 0.426603
+  type: 'test'
+  ...
+# Subtest: stop/unmount cancels pending read and releases native texture once, with no late summaries
+ok 15 - stop/unmount cancels pending read and releases native texture once, with no late summaries
+  ---
+  duration_ms: 0.300397
+  type: 'test'
+  ...
+# Subtest: shader/framebuffer/native read failure releases GPU/camera resources and stays failed
+ok 16 - shader/framebuffer/native read failure releases GPU/camera resources and stays failed
+  ---
+  duration_ms: 0.597016
+  type: 'test'
+  ...
+# Subtest: missing native camera integration fails explicitly rather than claiming a working capture
+ok 17 - missing native camera integration fails explicitly rather than claiming a working capture
+  ---
+  duration_ms: 0.332378
+  type: 'test'
+  ...
+# Subtest: camera is default off and never requests permission merely because the normal test starts
+ok 18 - camera is default off and never requests permission merely because the normal test starts
+  ---
+  duration_ms: 3.393777
+  type: 'test'
+  ...
+# Subtest: explicit enabling requests camera only, denial and permission failure never enable it
+ok 19 - explicit enabling requests camera only, denial and permission failure never enable it
+  ---
+  duration_ms: 5.333373
+  type: 'test'
+  ...
+# Subtest: background/stop invalidates in-flight permission; foreground does not auto-enable
+ok 20 - background/stop invalidates in-flight permission; foreground does not auto-enable
+  ---
+  duration_ms: 0.202288
+  type: 'test'
+  ...
+# Subtest: unmount invalidates late permission callbacks and never invokes a recorder or audio pause API
+ok 21 - unmount invalidates late permission callbacks and never invokes a recorder or audio pause API
+  ---
+  duration_ms: 3.801865
+  type: 'test'
+  ...
+# Subtest: retained native callbacks from a stopped old session cannot disable a newly enabled session
+ok 22 - retained native callbacks from a stopped old session cannot disable a newly enabled session
+  ---
+  duration_ms: 0.574391
+  type: 'test'
+  ...
+# Subtest: same mounted session supports effect cleanup/replay but callbacks stay inert after final cleanup
+ok 23 - same mounted session supports effect cleanup/replay but callbacks stay inert after final cleanup
+  ---
+  duration_ms: 0.220745
+  type: 'test'
+  ...
+# Subtest: camera status history preserves permission/failed/background/off without claiming readable camera or pose
+ok 24 - camera status history preserves permission/failed/background/off without claiming readable camera or pose
+  ---
+  duration_ms: 4.385217
+  type: 'test'
+  ...
+# Subtest: denial and request failure remain explicit; duplicate transitions and hostile toggling are bounded
+ok 25 - denial and request failure remain explicit; duplicate transitions and hostile toggling are bounded
+  ---
+  duration_ms: 0.572795
+  type: 'test'
+  ...
+# Subtest: invalid status clocks remain unknown and status accepts no arbitrary raw failure payload
+ok 26 - invalid status clocks remain unknown and status accepts no arbitrary raw failure payload
+  ---
+  duration_ms: 0.566167
+  type: 'test'
+  ...
+# Subtest: missing/malformed permission result is unavailable rather than invented permission denial
+ok 27 - missing/malformed permission result is unavailable rather than invented permission denial
+  ---
+  duration_ms: 0.205304
+  type: 'test'
+  ...
+# Subtest: optional real-adapter DTOs arrive for every read before unchanged summaries
+ok 28 - optional real-adapter DTOs arrive for every read before unchanged summaries
+  ---
+  duration_ms: 172.296148
+  type: 'test'
+  ...
+# Subtest: default observation recording does not construct or expose a local feature consumer
+ok 29 - default observation recording does not construct or expose a local feature consumer
+  ---
+  duration_ms: 34.450257
+  type: 'test'
+  ...
+# Subtest: throwing local sink retires itself while ordinary observations continue
+ok 30 - throwing local sink retires itself while ordinary observations continue
+  ---
+  duration_ms: 34.591368
+  type: 'test'
+  ...
+# Subtest: local callback disposal suppresses same-read summary scheduling and retained reads
+ok 31 - local callback disposal suppresses same-read summary scheduling and retained reads
+  ---
+  duration_ms: 4.656963
+  type: 'test'
+  ...
+# Subtest: reentrant read from local callback has no second read or queued delivery
+ok 32 - reentrant read from local callback has no second read or queued delivery
+  ---
+  duration_ms: 7.654582
+  type: 'test'
+  ...
+# Subtest: retired pipeline cannot deliver into a new owner epoch
+ok 33 - retired pipeline cannot deliver into a new owner epoch
+  ---
+  duration_ms: 13.044186
+  type: 'test'
+  ...
+# Subtest: disposal inside tracker acceptance or post-summary clock stops later delivery
+ok 34 - disposal inside tracker acceptance or post-summary clock stops later delivery
+  ---
+  duration_ms: 10.52792
+  type: 'test'
+  ...
+# Subtest: producer construction exposes immutable actual local scope before any image read
+ok 35 - producer construction exposes immutable actual local scope before any image read
+  ---
+  duration_ms: 16.31677
+  type: 'test'
+  ...
+# Subtest: processing identity is an owned explicit declaration separate from producer facts
+ok 36 - processing identity is an owned explicit declaration separate from producer facts
+  ---
+  duration_ms: 6.817315
+  type: 'test'
+  ...
+# Subtest: malformed or hostile optional processing declarations stay unknown without stopping recording
+ok 37 - malformed or hostile optional processing declarations stay unknown without stopping recording
+  ---
+  duration_ms: 45.668897
+  type: 'test'
+  ...
+# Subtest: separate pipeline instances retain distinct captured scopes and stale reads cannot rebind them
+ok 38 - separate pipeline instances retain distinct captured scopes and stale reads cannot rebind them
+  ---
+  duration_ms: 11.137739
+  type: 'test'
+  ...
+# Subtest: internal camera failure withdraws local authority before tracker and GL teardown
+ok 39 - internal camera failure withdraws local authority before tracker and GL teardown
+  ---
+  duration_ms: 0.779906
+  type: 'test'
+  ...
+# Subtest: failed or asynchronous consumer withdrawal never prevents pipeline disposal
+ok 40 - failed or asynchronous consumer withdrawal never prevents pipeline disposal
+  ---
+  duration_ms: 33.712623
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1060.586618

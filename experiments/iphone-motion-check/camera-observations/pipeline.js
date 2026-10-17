@@ -65,7 +65,7 @@ function createPixelRenderer(gl, cameraTexture) {
 /** The recording summary never contains pixels/features. An explicitly injected
  * local sink may receive bounded volatile software observations before summary. */
 function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroyCameraTextureAsync,
-  Tracker, ObservationAdapter, onLocalFeatures, localProcessingDeclaration, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
+  Tracker, ObservationAdapter, onLocalFeatures, onLocalSourceRetired, localProcessingDeclaration, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
   schedule = (callback, delay) => setTimeout(callback, delay), cancel = timer => clearTimeout(timer) }) {
   if (typeof sessionKey !== 'string' || !sessionKey.trim() || typeof Tracker !== 'function') throw TypeError('Explicit camera session and tracker required');
   const epoch = `${sessionKey}:camera-observation-${++nextEpoch}`;
@@ -82,14 +82,23 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
   }
   let statesSinceSummary = { unknown: 0, seeded: 0, tracked: 0 };
   const releaseTexture = value => { try { Promise.resolve(destroyCameraTextureAsync(value)).catch(() => {}); } catch {} };
-  function dispose() {
+  function dispose(reason = 'camera-observation-disposed') {
     if (disposed) return;
-    disposed = true; localFeatures?.close();
+    disposed = true;
+    // Withdraw the optional local authority before tracker/GL/native teardown,
+    // including failures initiated inside this pipeline rather than React.
+    try {
+      const result = onLocalSourceRetired?.(reason);
+      if (result !== undefined) {
+        try { Promise.prototype.then.call(result, () => {}, () => {}); } catch { /* Not a Promise. */ }
+      }
+    } catch { /* Consumer teardown cannot prevent camera disposal. */ }
+    localFeatures?.close();
     if (timer !== null) cancel(timer); timer = null;
     renderer?.dispose(); renderer = null; tracker.reset();
     if (texture !== null) releaseTexture(texture); texture = null;
   }
-  function fail(reason) { dispose(); onFailure(reason); }
+  function fail(reason) { dispose(reason); onFailure(reason); }
   function tick() {
     if (disposed || ticking) return;
     timer = null; ticking = true;

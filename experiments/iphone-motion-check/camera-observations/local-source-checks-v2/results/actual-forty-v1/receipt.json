@@ -1,0 +1,197 @@
+{
+  "schema": "walkthu-camera-local-source-controls/v1",
+  "status": "passed",
+  "plan_sha256": "3dbb925888653026641c58d3e6a0e13b14e98fbaa25a4a3f8815e267a6443302",
+  "counts": {
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "child_exit": 0,
+  "failure": null,
+  "source_held": true,
+  "resource_samples": [
+    {
+      "conservative_bytes": 269115392,
+      "forecast_bytes": 6980001792,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390366720,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 269115392,
+      "forecast_bytes": 6980001792,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390366720,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 281264128,
+      "forecast_bytes": 6992150528,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390366720,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 282431488,
+      "forecast_bytes": 6993317888,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 294285312,
+      "forecast_bytes": 7005171712,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 303292416,
+      "forecast_bytes": 7014178816,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 307998720,
+      "forecast_bytes": 7018885120,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 310018048,
+      "forecast_bytes": 7020904448,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 312225792,
+      "forecast_bytes": 7023112192,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 313073664,
+      "forecast_bytes": 7023960064,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 313282560,
+      "forecast_bytes": 7024168960,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 325033984,
+      "forecast_bytes": 7035920384,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390362624,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 316903424,
+      "forecast_bytes": 7027789824,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390354432,
+      "workspace_free": 599429120
+    },
+    {
+      "conservative_bytes": 276393984,
+      "forecast_bytes": 6987280384,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 9390354432,
+      "workspace_free": 599425024
+    }
+  ],
+  "known_sampled_identities": [
+    {
+      "pid": 2732,
+      "start": "26169",
+      "state": "R",
+      "rss_bytes": 75141120
+    },
+    {
+      "pid": 2738,
+      "start": "26179",
+      "state": "R",
+      "rss_bytes": 36646912
+    },
+    {
+      "pid": 2745,
+      "start": "26190",
+      "state": "R",
+      "rss_bytes": 98357248
+    }
+  ],
+  "remaining_process_group": [],
+  "child_launch_through_reaped_exit_s": 1.240170341999999,
+  "after_imports_through_prepublication_lower_bound_s": 1.5499173559999804,
+  "whole_external_Bash_tool_exit_required": true,
+  "limits": "authored local consumer lifecycle only; no React/native camera execution; sampled RSS/groups, not global cleanup or physical calibration"
+}

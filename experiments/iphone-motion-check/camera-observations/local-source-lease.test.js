@@ -53,3 +53,9 @@ test('existing feature-only callback remains supported without source listener',
   const values = [], lease = createLocalSourceLease({ pipeline: {}, onFeatures(value) { values.push(value); } });
   lease.deliver(1); lease.close(); lease.deliver(2); assert.deepEqual(values, [1]);
 });
+test('rejected async cleanup is consumed and close stays idempotent', async () => {
+  let closed = 0;
+  const lease = createLocalSourceLease({ pipeline: {}, onSource: () => () => { closed++; return Promise.reject(Error('cleanup')); } });
+  lease.close(); lease.close(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(closed, 1);
+});
