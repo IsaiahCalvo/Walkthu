@@ -1,0 +1,49 @@
+"""Small metadata and immutable-source helpers; never runs application modules."""
+import hashlib,json,os,stat
+from pathlib import Path
+M=1024**2
+
+def pin(path):
+    p=Path(path);h=hashlib.sha256();n=0
+    with p.open('rb') as f:
+        for b in iter(lambda:f.read(M),b''):h.update(b);n+=len(b)
+    return {'path':str(p.absolute()),'realpath':str(p.resolve()),'bytes':n,'sha256':h.hexdigest()}
+
+def verify(item):
+    if pin(item['path'])!=item:raise ValueError('pinned file drift: '+item['path'])
+
+def load_plan(path,sha):
+    p=Path(path);b=p.read_bytes()
+    if len(b)>4*M or hashlib.sha256(b).hexdigest()!=sha:raise ValueError('bounded plan SHA')
+    v=json.loads(b)
+    if v['schema']!='walkthu-page-link-current-browser-execution/v1':raise ValueError('plan schema')
+    return v
+
+def verify_sources(plan):
+    for item in plan['source_pins']+plan['tool_pins']:verify(item)
+    root=Path(plan['source_root'])
+    for directory in (root,root/'apps/web'):
+        if any(directory.glob('.env*')):raise ValueError('customer environment file present')
+    for p in (root/'apps/web/.next',root/'apps/web/next-env.d.ts'):
+        if p.is_symlink():raise ValueError('generated output redirects outside isolated checkout')
+    if root.resolve()==Path(plan['protected_main']).resolve():raise ValueError('main checkout forbidden')
+
+def write_json(path,value):
+    p=Path(path)
+    with p.open('x') as f:json.dump(value,f,sort_keys=True,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
+
+def output_size(root,*,browser_ephemera=False):
+    total=0
+    if not root.exists():return 0
+    if root.is_symlink():raise ValueError('output root symlink')
+    for base,dirs,files in os.walk(root,followlinks=False):
+        for name in dirs+files:
+            p=Path(base)/name;s=p.lstat()
+            if stat.S_ISLNK(s.st_mode):
+                if browser_ephemera and 'tmp' in p.relative_to(root).parts and p.name in ('SingletonLock','SingletonCookie','SingletonSocket'):
+                    total+=s.st_size;continue  # Chromium's opaque locks are never followed.
+                raise ValueError('unexpected generated-output symlink')
+            if stat.S_ISREG(s.st_mode):total+=s.st_size
+            elif stat.S_ISSOCK(s.st_mode) and browser_ephemera and 'tmp' in p.relative_to(root).parts:continue
+            elif not stat.S_ISDIR(s.st_mode):raise ValueError('output special file')
+    return total
