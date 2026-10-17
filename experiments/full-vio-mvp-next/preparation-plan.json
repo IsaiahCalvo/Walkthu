@@ -1,7 +1,7 @@
 {
   "schema": "walkthu-full-vio-current-package-metadata-preparation/v1",
   "JSON_is_execution_authorization": false,
-  "output": "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110",
+  "output": "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d",
   "commands": [
     {
       "label": "base-current-ABI1-helper-source",
@@ -36,7 +36,7 @@
         "--notice-root",
         "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/redistribution",
         "--output",
-        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/base-plan.json"
+        "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/base-plan.json"
       ]
     },
     {
@@ -46,7 +46,7 @@
         "-B",
         "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
         "--base-plan",
-        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/base-plan.json",
+        "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/base-plan.json",
         "--base-plan-sha256",
         "@BASE_SHA@",
         "--v2-publication-directory",
@@ -58,7 +58,7 @@
         "--v2-source-plan",
         "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json",
         "--output",
-        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/dual-plan.json"
+        "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/dual-plan.json"
       ]
     },
     {
@@ -68,7 +68,7 @@
         "-B",
         "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/bind-current.py",
         "--base-plan",
-        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/dual-plan.json",
+        "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/dual-plan.json",
         "--base-plan-sha256",
         "@DUAL_SHA@",
         "--API-publication-root",
@@ -76,11 +76,17 @@
         "--API-publication-sha256",
         "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46",
         "--output",
-        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/candidate-plan.json"
+        "/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/candidate-plan.json"
       ]
     }
   ],
   "pins": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
     "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/api_source_paths.py": {
       "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/api_source_paths.py",
       "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/api_source_paths.py",
@@ -96,8 +102,8 @@
     "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/prepare-plan.py": {
       "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/prepare-plan.py",
       "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/prepare-plan.py",
-      "bytes": 2960,
-      "sha256": "ce951d69f4088c610eefcbf338d28fdcf739f5355e4af1419991c558b49fe112"
+      "bytes": 2999,
+      "sha256": "c5237129fe9c8a0ae5607ad753a30ae80dc614be1bf6b417749bb71875b24a53"
     },
     "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-preparation.py": {
       "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-preparation.py",
