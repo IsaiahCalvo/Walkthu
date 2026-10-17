@@ -1,0 +1,29 @@
+{
+  "AS_per_process_bytes": 67108864,
+  "complete_external_Bash_exit_duration_and_PID_start_groups_absence_required": true,
+  "cpu": 2,
+  "external_whole_seconds": 30,
+  "fixture_tmp_bytes_forecast": 2097152,
+  "git_child_seconds": 10,
+  "inner_body_seconds": 25,
+  "live_paths_authorized": false,
+  "other_forecast_bytes": 268435456,
+  "output_cap_bytes": 1048576,
+  "own_forecast_bytes": 134217728,
+  "schema": "walkthu-exact-projection-six-controls/v1",
+  "sources": {
+    "projection.py": {
+      "bytes": 11118,
+      "sha256": "38d9714ff459aa4a40c259fde7edb40637e9aa331156ee520ef18e2580b6f70d"
+    },
+    "run_projection_controls.py": {
+      "bytes": 4233,
+      "sha256": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756"
+    },
+    "test_projection.py": {
+      "bytes": 6034,
+      "sha256": "ac7be2cba53a88cfd215a35b3643a960779cbaa48ab36d7e2b7ae15fb5e6b32a"
+    }
+  },
+  "status": "UNRELEASED-source-only-six-fixtures-not-executed"
+}

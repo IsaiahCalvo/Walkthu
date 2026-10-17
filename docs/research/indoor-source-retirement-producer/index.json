@@ -17,9 +17,25 @@
       "bytes": 825,
       "sha256": "baf44a7f8366bd0ab06bf70fda30b9c47ad7416e9a40780f42d69cd56eca6b17"
     },
+    "projection-control-plan.json": {
+      "bytes": 962,
+      "sha256": "8394d657951e4d86296089d9c7c1a79474c303b9635af1254cf269c76917cd15"
+    },
+    "projection-implementation.md": {
+      "bytes": 3210,
+      "sha256": "7e67999483124556348622aae2b0e2b936efe294d980fbf0281d7617414c221b"
+    },
+    "projection.py": {
+      "bytes": 11118,
+      "sha256": "38d9714ff459aa4a40c259fde7edb40637e9aa331156ee520ef18e2580b6f70d"
+    },
     "pure-v20-control-plan.json": {
       "bytes": 2385,
       "sha256": "117536de3af1b401d14709bde1da7c80bcd7567d3108d5f380b2ad5906f383b7"
+    },
+    "run_projection_controls.py": {
+      "bytes": 4233,
+      "sha256": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756"
     },
     "run_v20_policy.py": {
       "bytes": 6098,
@@ -32,6 +48,10 @@
     "sparse-patterns.txt": {
       "bytes": 194,
       "sha256": "97739441ce095780fbf403de84bc0b59503c7623e3e39e52f4a9bc3469f07da5"
+    },
+    "test_projection.py": {
+      "bytes": 6034,
+      "sha256": "ac7be2cba53a88cfd215a35b3643a960779cbaa48ab36d7e2b7ae15fb5e6b32a"
     },
     "ui-candidate-metadata.json": {
       "bytes": 7710,
@@ -48,6 +68,6 @@
   },
   "observed_reclaimed_bytes": 0,
   "schema": "walkthu-source-capacity-source-only-index/v1",
-  "status": "READ-ONLY-candidate-observations-and-unreleased-control-plan",
+  "status": "READ-ONLY-candidates-and-UNRUN-exact-file-helper-fixtures",
   "tests_executed": false
 }
