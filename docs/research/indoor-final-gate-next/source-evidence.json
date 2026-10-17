@@ -1,0 +1,218 @@
+{
+  "status": "SOURCE-ONLY-NOT-FROZEN-NOT-RELEASED",
+  "inspected_ROOT_head": "01ce06697d4d98a58c088ac838692ab83518bce1",
+  "artifact_controls10": {
+    "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/shared-controls-v2/summary.json",
+    "sha256": "fdbf1c4e5a5a0a5caae9c895e7b0879316bc661f9d3c965ab2a4b07c01e3c560",
+    "source": "a8f8af00",
+    "actual_outer_tool_exit": 0,
+    "actual_tests": 10,
+    "actual_complete_Bash_s": 2.07
+  },
+  "previous_failed_fullgate": {
+    "summary_path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/results/full-main-cd785689-v1/summary.json",
+    "sha256": "0e423ab1ad07ba4cdfde745ab234f8f69514f94ff29547d74b14d0968b41c6e5",
+    "status": "FAILED-ACTUAL-MOBILE-ASSERTIONS-NO-RETRY",
+    "actual_complete_Bash_s": 1561.62,
+    "workers": 1,
+    "cpu_affinity": [
+      1,
+      4
+    ],
+    "web_files": 303,
+    "web_tests": 2343,
+    "web_wall_s": 1275.64,
+    "reported_duration_categories_s": {
+      "transform": 37.57,
+      "setup": 9.36,
+      "import": 117.44,
+      "tests": 638.52,
+      "environment": 373.88
+    },
+    "per_file_durations": "NOT RETAINED in this reporter output",
+    "category_causality": "Reported aggregate durations, not CPU or a disjoint critical-path decomposition",
+    "owned_per_worker_RSS": "UNKNOWN; retained memory samples are cgroup-wide with concurrent disjoint jobs",
+    "observer_CPU_observation": "356.51 CPU-s by1275.5s, retained previous summary; not isolated web CPU or a corrected timing"
+  },
+  "cached_Node_pin_from_prior_qualified_gate": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "version": "v22.23.3"
+  },
+  "Node_pin_basis": "retained sealed identity only; actual fresh SHA/version verification mandatory at future freeze/run",
+  "planning_resources": {
+    "conservative_bytes": 10872852480,
+    "own_single_worker_forecast_bytes": 3221225472,
+    "prospective_other_source_bytes": 268435456,
+    "single_worker_projected_bytes": 14362513408,
+    "two_worker_held_forecast_bytes": 5368709120,
+    "two_worker_projected_bytes": 16509997056,
+    "limit_bytes": 16106127360,
+    "not_an_admission": true
+  },
+  "output_bindings_planning_only": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/.next",
+      "device": 27,
+      "inode": 537994,
+      "mode": 41471,
+      "size": 45,
+      "link_text": "/tmp/walkthu-root-app-next-preserved-20261016",
+      "basis": "planning lstat only; no target/content inventory or lease"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/dist",
+      "device": 27,
+      "inode": 561152,
+      "mode": 16832,
+      "size": 4096,
+      "link_text": null,
+      "basis": "planning lstat only; no target/content inventory or lease"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/tsconfig.tsbuildinfo",
+      "device": 27,
+      "inode": 562806,
+      "mode": 33152,
+      "size": 535565,
+      "link_text": null,
+      "basis": "planning lstat only; no target/content inventory or lease"
+    }
+  ],
+  "caller_source": {
+    "path": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-next/observe.py",
+    "bytes": 7280,
+    "sha256": "854739d783d521d12bf84a85aa7b19444245f221ace702dd043c155b27ccc99f",
+    "AST_only": true,
+    "executed": false
+  },
+  "selected_source_pins": {
+    "next_binding.py": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/next_binding.py",
+      "bytes": 5924,
+      "sha256": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d",
+      "same_as_qualified_source": true
+    },
+    "shared_dist_binding.py": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/shared_dist_binding.py",
+      "bytes": 7448,
+      "sha256": "30139283d6ff631a7c5793d6faf950b5f40211b222c427b82708c1f4289aa205",
+      "same_as_qualified_source": true
+    },
+    "resource_watch.py": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/resource_watch.py",
+      "bytes": 4369,
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d",
+      "same_as_qualified_source": true
+    },
+    "freeze.py": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/freeze.py",
+      "bytes": 4453,
+      "sha256": "580f739766af8155978988a795fd51d3e5ce27238bc1512ee34baf48df36aee4",
+      "same_as_qualified_source": true
+    },
+    "run.py": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v18/run.py",
+      "bytes": 16950,
+      "sha256": "2ec7d00244a9b35e2e1263b512c757855ab2be0615f5ddb8653010c3a73ecc75",
+      "same_as_qualified_source": true
+    },
+    "scripts/check-application-gate.py": {
+      "path": "/workspace/scratch/indoor-runtime/scripts/check-application-gate.py",
+      "bytes": 13197,
+      "sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "package.json": {
+      "path": "/workspace/scratch/indoor-runtime/package.json",
+      "bytes": 1942,
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "apps/web/vitest.config.ts": {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/vitest.config.ts",
+      "bytes": 1630,
+      "sha256": "248e34b954dc1bc336cb501de7344bb62980931fcd2d958ab6191f2d0a8bd0df",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "apps/mobile/vitest.config.ts": {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/vitest.config.ts",
+      "bytes": 321,
+      "sha256": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "packages/shared/vitest.config.ts": {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/vitest.config.ts",
+      "bytes": 156,
+      "sha256": "4f49d01f0120eff8b5bac0c9abc9bf6263c8da9834d288ff884c1e397436209f",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "apps/web/package.json": {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/package.json",
+      "bytes": 2934,
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "packages/shared/package.json": {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/package.json",
+      "bytes": 515,
+      "sha256": "ae8ca8429f754fc2c374e5b769a714fab6496ded725f9e51f4fadaaa2dc4a613",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "apps/mobile/package.json": {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/package.json",
+      "bytes": 1534,
+      "sha256": "b311a8d16a78f17d6778cf5d31cf79b55321305bd55aebd5f15f0dd26b974c72",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "apps/web/tsconfig.json": {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/tsconfig.json",
+      "bytes": 670,
+      "sha256": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "node_modules/vitest/dist/chunks/coverage.DM_a_rWm.js": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vitest/dist/chunks/coverage.DM_a_rWm.js",
+      "bytes": 54974,
+      "sha256": "e509f3cc1bd81ae6426265253fa926cbde02be5cebfe35b1df422017bffdca31",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js",
+      "bytes": 495252,
+      "sha256": "a2d629ec07fbaf58055bca9858076c6c13763042d97196272c45ccfdb727f498",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "experiments/basalt-generic-native-worker/pipeline.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 12806,
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "experiments/original-flow-native-runtime/pipeline.mjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/pipeline.mjs",
+      "bytes": 10384,
+      "sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "experiments/go-webview-vio-bridge/bridge.cjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/bridge.cjs",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    },
+    "experiments/go-vio-runtime/contract.cjs": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/go-vio-runtime/contract.cjs",
+      "bytes": 9155,
+      "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e",
+      "basis": "source-only inspection; not eventual frozen input lease"
+    }
+  },
+  "artifact_and_gate_helpers_qualified_by_exact_byte_identity": [
+    "next_binding.py",
+    "shared_dist_binding.py",
+    "resource_watch.py",
+    "freeze.py",
+    "run.py"
+  ]
+}

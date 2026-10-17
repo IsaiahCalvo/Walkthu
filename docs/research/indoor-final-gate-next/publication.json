@@ -1,0 +1,27 @@
+{
+  "status": "SOURCE-ONLY-UNRELEASED",
+  "source_AST": 1,
+  "tests_or_Node_or_freezer_or_gate_executed": false,
+  "files": {
+    "PROPOSAL.md": {
+      "bytes": 5412,
+      "sha256": "63309216cac4fdae02db32d49b63d99bee79142dc3dac9453463b456138aa4ac"
+    },
+    "observe.py": {
+      "bytes": 7280,
+      "sha256": "854739d783d521d12bf84a85aa7b19444245f221ace702dd043c155b27ccc99f"
+    },
+    "proposal.json": {
+      "bytes": 2657,
+      "sha256": "7505da2bd30964546280abb127adbbb865d7d772d232661ff84c9150c0cfefcf"
+    },
+    "protected-go-contract.patch": {
+      "bytes": 624,
+      "sha256": "e094fe8652e1ed520e42b5f5db6ef71572d15d43583062ece84b287385a90e8f"
+    },
+    "source-evidence.json": {
+      "bytes": 9846,
+      "sha256": "4e1dd56861c6b2b53cd98b1e74f3ee8f694c84e6090adb771f8c8cf783f36aa9"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "walkthu-current-full-gate-source-proposal/v1",
+  "status": "SOURCE-ONLY-UNRELEASED-NO-FROZEN-PLAN",
+  "actual_command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "workers": 1,
+  "cpu_affinity": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "node_options": "--max-old-space-size=2048",
+  "own_forecast_bytes": 3221225472,
+  "external_other_source_forecast_bytes": 268435456,
+  "memory_guard_bytes": 16106127360,
+  "OOM_reset": false,
+  "phase_caps_s": {
+    "preflight": 30,
+    "execution": 3600,
+    "cleanup": 20,
+    "postcheck": 30
+  },
+  "outer_s": 3740,
+  "resource_period_s": 0.5,
+  "resource_samples_capacity": 8000,
+  "tmp_floor_bytes": 536870912,
+  "workspace_live_floor_bytes": 134217728,
+  "workspace_prospective_admission_bytes": 419430400,
+  "output_forecast_basis": "qualified helper224MiB Next+48MiB other/temp+128MiB live floor; sampled forecast, not filesystem quota",
+  "all_temp_and_cache": "fresh workspace-owned external observer/gate dirs; no new /tmp cache",
+  "required_entire_chain": [
+    "shared and web production lint",
+    "all shared tests",
+    "all web unit and postgres project tests",
+    "all default mobile tests",
+    "web bundle-audit tests",
+    "shared/web/mobile typechecks",
+    "shared build",
+    "Next production build",
+    "client bundle audit"
+  ],
+  "unchanged_artifact_helpers": [
+    "next_binding.py",
+    "shared_dist_binding.py",
+    "resource_watch.py"
+  ],
+  "artifact_policy": "normal same-filesystem rename; retain old alias/target, real shared/dist and web buildinfo; success keeps new outputs and old retained; any failure restores originals and retains failed outputs after scoped cleanup; no recursive deletion",
+  "two_workers": "NOT SELECTED; global env2 overrides installed Vitest serial-project limit and has no qualified per-worker memory measurement; do not claim old3GiB supports it",
+  "eventual_source_commit": null,
+  "eventual_plan_sha256": null,
+  "freeze_or_launch_authorized": false,
+  "before_future_GO": [
+    "settle browser QA and905",
+    "integrate fbead818 fixture correction plus all intended app/source/proofs",
+    "review unapplied exact go-vio-runtime source-tree closure patch",
+    "release all output readers/writers/browser/devserver and retain their cleanup evidence",
+    "hold final main HEAD/body/dependency aliases",
+    "fresh whole joint memory/OOM3/disk admission",
+    "actual source/tool/old-output inventory and Node22 version/hash freeze under fresh path",
+    "record literal plan SHA/output then separate root run GO"
+  ],
+  "actual_external_tool_and_complete_Bash_required": true,
+  "evidence_cannot_replace_entire_verify_lint": true
+}
