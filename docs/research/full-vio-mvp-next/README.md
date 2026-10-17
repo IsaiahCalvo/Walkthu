@@ -93,7 +93,7 @@ The resulting **actual, unreleased** current-source dual APK candidate is:
 
 - External:/tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/candidate-plan.json
 - SHA256:19cdc1a65e89666d9b0313d4285d3d7c325834830d82e1fb46fb6dfdead9406c,94101B.
--111 input pins +12 public-case pins +27 notice pins +6 upstream pins;23 explicit API source-path joins.
+- 111 input pins +12 public-case pins +27 notice pins +6 upstream pins;23 explicit API source-path joins.
 - Immutable ABI1 c500033c…,V2 c5fe8b39…,runtime220f0480…,facadee8fc7749… and actual NDK build provenance reused.
 - Current canonical candidate builder SHA8dcd31f1973257a809832f40b7e6b748cb47e7cfea65e029879f641ece8b9793.
 - Proposed400s whole/360s work,1.5GiB own RSS,64MiB output,workspace128MiB/tmp512MiB floors; D8=150s.
@@ -159,7 +159,7 @@ skip logs, shrink the image or advertise a shortened copy allowance. Admission
 may still refuse if the browser/full-gate outputs consume tmp capacity.
 
 Keep real6GiB private tmpfs/1792MiB guest+1792MiB QEMU-overhead forecast, all raw
-clocks/frame provenance, original native5s/create900ms-call1s-retirement contracts,
+clocks/frame provenance, original native5s-create/900ms-call/1s-retirement contracts,
 1800s boot/900s install/shared900s instrumentation and3990s outer bounds. Retain
 full failures and samples/unknown supervision limits. No paid service/build,
 manual owner install, production merge, customer upload, new walk or lab/QR/inbox
