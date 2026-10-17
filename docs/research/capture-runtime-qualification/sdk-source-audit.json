@@ -1,0 +1,148 @@
+{
+  "schema": "walkthu-shipped-SDK57-camera-source-audit/v1",
+  "source_root": "/workspace/scratch/indoor-expo-camera/experiments/iphone-motion-check/node_modules",
+  "packages": {
+    "expo": {
+      "version": "57.0.30",
+      "declared_license": "MIT"
+    },
+    "expo-camera": {
+      "version": "57.0.6",
+      "declared_license": "MIT"
+    },
+    "expo-gl": {
+      "version": "57.0.2",
+      "declared_license": "MIT"
+    },
+    "expo-modules-core": {
+      "version": "57.0.23",
+      "declared_license": "MIT"
+    },
+    "react-native": {
+      "version": "0.86.3",
+      "declared_license": "MIT"
+    }
+  },
+  "expo_bundled_native_module_requirements": {
+    "expo-camera": "~57.0.6",
+    "expo-gl": "~57.0.2"
+  },
+  "files": [
+    {
+      "relative_path": "expo/package.json",
+      "bytes": 3627,
+      "sha256": "043c5c084bfd8fab618a88249f147361a4cb07ddccb65909dc0646931e5ea0d9"
+    },
+    {
+      "relative_path": "expo/LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "relative_path": "expo-camera/package.json",
+      "bytes": 1613,
+      "sha256": "8cbddecdaf7f78d72d8ecd0ff1ab8c99dc828b72a568bb3df8e00276a819e7a1"
+    },
+    {
+      "relative_path": "expo-camera/LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "relative_path": "expo-gl/package.json",
+      "bytes": 1747,
+      "sha256": "b585e28940f60eb94a0901576ce7e45a8fca86d6a76e602277ddf9040c68d2fe"
+    },
+    {
+      "relative_path": "expo-gl/LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "relative_path": "expo-modules-core/package.json",
+      "bytes": 2028,
+      "sha256": "45c7acc005145ec2d28074bc5bfd696868d4bd924c49da408d5d402ef5239f07"
+    },
+    {
+      "relative_path": "expo-modules-core/LICENSE",
+      "bytes": 1106,
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "relative_path": "react-native/package.json",
+      "bytes": 6334,
+      "sha256": "416224a4e7caf2ee1f8f9bead8508d0b608feed745371ce0a8f0e2cafa16d144"
+    },
+    {
+      "relative_path": "react-native/LICENSE",
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "relative_path": "expo/bundledNativeModules.json",
+      "bytes": 4269,
+      "sha256": "e8ef283c1f0436e339401cf6b54de4ea0b8d48e9433be7f92a0144749034e005"
+    },
+    {
+      "relative_path": "expo-gl/src/GLView.tsx",
+      "bytes": 7483,
+      "sha256": "1c43f26fc4a9c7a5e97979f7f7a9bb56cb38adf31dfb13bc3475d425f4c72cad"
+    },
+    {
+      "relative_path": "expo-gl/src/GLView.web.tsx",
+      "bytes": 7719,
+      "sha256": "fe7bf31217fae36a5909b57d011a69cf6e1aa4b9d75b5d618121545b5f2e3e08"
+    },
+    {
+      "relative_path": "expo-gl/ios/ExpoGLModule.swift",
+      "bytes": 3159,
+      "sha256": "c9fbf4e40a266531f67e417a0288e04130cf9de21db15805d38d3912d7e8bb98"
+    },
+    {
+      "relative_path": "expo-gl/ios/EXGLCameraObject.mm",
+      "bytes": 3587,
+      "sha256": "effe22243db67ef8d5a7fd05199a0f1beac3ee9ead9bf0f43985f7392780eac0"
+    },
+    {
+      "relative_path": "expo-gl/common/EXWebGLMethods.cpp",
+      "bytes": 17016,
+      "sha256": "8455568588444b678daeddc77b6171f723bb0046fb8901bd4099422dd31cfa4a"
+    },
+    {
+      "relative_path": "expo-gl/common/EXGLNativeContext.cpp",
+      "bytes": 7078,
+      "sha256": "b6279c04fca006f58f093e2b84b5a60941af486b590e1ea87fa96b6cc9bcbdf3"
+    },
+    {
+      "relative_path": "expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt",
+      "bytes": 3647,
+      "sha256": "760b296cc91be82b7e77dbd9663beaddfc4842d7d03452f4b38e665ad2971a6b"
+    },
+    {
+      "relative_path": "expo-gl/android/src/main/java/expo/modules/gl/GLCameraObject.java",
+      "bytes": 11940,
+      "sha256": "515e28c8fdd8740a295d6bcac363b999c22cce4c8521b17f216aa8e935a77786"
+    },
+    {
+      "relative_path": "expo-camera/src/index.ts",
+      "bytes": 3649,
+      "sha256": "170ddb40e0d40820fc3bedcb6c5371dd7d9c89d38399a337795f51c1cf630984"
+    },
+    {
+      "relative_path": "expo-camera/src/CameraView.tsx",
+      "bytes": 13398,
+      "sha256": "9cc30edace7a97f4f5e9a7180266ec19c4e921c9ddf0b77e1c70eae764e2f881"
+    },
+    {
+      "relative_path": "expo-camera/ios/Current/CameraView.swift",
+      "bytes": 12811,
+      "sha256": "7d80d1025c2815643623e74befe945af67ff321d995747e187f2ffa8ac8cb403"
+    },
+    {
+      "relative_path": "expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt",
+      "bytes": 27151,
+      "sha256": "614172f7567dcf2e71699db61b910d4a1b8e3d9c3dfb0b0beb085f8dbb4dbd10"
+    }
+  ],
+  "execution_scope": "Read-only shipped package JS/native source and MIT license inspection only. Actual Expo Go native binary identity/device/API execution UNKNOWN. No SDK or dependency writes."
+}
