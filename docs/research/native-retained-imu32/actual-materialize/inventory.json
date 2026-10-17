@@ -1,0 +1,22 @@
+{
+  "assets.json": {
+    "bytes": 11327,
+    "sha256": "0bb42e70d86bfe25b24d2dc7b63a0dab17d29b03ff6bf9c6276fa6d8132cf1f8"
+  },
+  "manifest.json": {
+    "bytes": 1674,
+    "sha256": "8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65"
+  },
+  "plan.json": {
+    "bytes": 76358,
+    "sha256": "a8f3ce8fdce654e1096f861346b3735e5aef12b76bd54ab93f2938eae5b4290c"
+  },
+  "receipt.json": {
+    "bytes": 1507,
+    "sha256": "41a7d11a49e6aa5e10455748140bd3e5ba3d9d6afa03ec5ab1eb08dc44dc613d"
+  },
+  "summary.json": {
+    "bytes": 1910,
+    "sha256": "746556010e73e45d26cf625fa6de0abf15aaf3d92d583248891851b9e5576c06"
+  }
+}

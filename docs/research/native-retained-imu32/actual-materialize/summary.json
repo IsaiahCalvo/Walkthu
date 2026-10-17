@@ -1,0 +1,53 @@
+{
+  "schema": "retained-imu32-assets-actual/v1",
+  "status": "passed",
+  "actualToolSessionId": 19796,
+  "actualToolExitCode": 0,
+  "supervisorElapsedS": 5.421443282015389,
+  "planSha256": "a8f3ce8fdce654e1096f861346b3735e5aef12b76bd54ab93f2938eae5b4290c",
+  "sourcePins": 328,
+  "sourceBeforeAfterHeld": true,
+  "owned": [],
+  "groups": [],
+  "processingSha256": "9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e",
+  "manifestSha256": "8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65",
+  "bodyCount": 9,
+  "bodyBytes": 9208694,
+  "actualInputCount": 40,
+  "allActualInputsAdmitted": true,
+  "bodyHashLengthWasmMagicInspection": true,
+  "independentlyAbsentChildGroup": 422271,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10964971520,
+    "peak_memory_current_bytes": 14166327296,
+    "minimum_disk_free_bytes": 575905792,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 119517184,
+      "shmem": 8890220544,
+      "kernel": 1955233792,
+      "memory_current": 14166327296,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 575905792,
+      "conservative_bytes": 10964971520,
+      "stage": "running",
+      "monotonic_s": 179844.638508382,
+      "ordinal": 3
+    }
+  },
+  "minimumOverlayFreeBytes": 362790912,
+  "directory": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-materialize-75fdb5d0-1d92-42e2-8b42-b70afee18f95/assets/apk-assets/walkthu-generic-flow-assets",
+  "rootBindingPending": "web processing and native manifest pin/root commit at time of materialize",
+  "limits": "packaging/source closure only; new kernel/Worker/browser and native Android execution untested; historical16ec package unchanged"
+}
