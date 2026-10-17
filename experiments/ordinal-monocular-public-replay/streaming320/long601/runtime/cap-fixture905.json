@@ -1,0 +1,37 @@
+{
+  "fixed_cases": [
+    {
+      "count": 1,
+      "fresh_world": true,
+      "name": "empty",
+      "source_indices": "0..0"
+    },
+    {
+      "count": 2,
+      "fresh_world": true,
+      "name": "frozen",
+      "source_indices": "0..1"
+    },
+    {
+      "count": 301,
+      "fresh_world": true,
+      "name": "prefix",
+      "source_indices": "0..300"
+    },
+    {
+      "count": 601,
+      "fresh_world": true,
+      "name": "nominal",
+      "source_indices": "0..600"
+    }
+  ],
+  "output_cap_bytes": 67108864,
+  "receipt_schema": "provided-streaming320-long601-real905-owned/v1",
+  "research_journal_caps": {
+    "case_bytes": 41943040,
+    "row_bytes": 65536,
+    "total_bytes": 67108864
+  },
+  "schema": "provided-streaming320-long601-real905-owned-plan/v1",
+  "transactions": 905
+}

@@ -1,0 +1,31 @@
+{
+  "all_inner_deadline_source_resource_publication_logic_changed": false,
+  "derived_sha256": "50c1b7eaf7bc367028d434fe31abb85f95a7f51ae94a8bbd81092c8c9733e021",
+  "edits": [
+    {
+      "after": "Research-only905 owner; add mandatory OOM3 and exact scoped64MiB admission.",
+      "before": "Reuse reviewed generic owner; ONLY add mandatory oom_group_kill observation.",
+      "count": 1
+    },
+    {
+      "after": "for p in [R,R.parent/'verification.py',pathlib.Path(__file__).with_name('research_cap.py')]:",
+      "before": "for p in [R,R.parent/'verification.py']:",
+      "count": 1
+    },
+    {
+      "after": "module.stats=stats\nfrom research_cap import bind_research_output_cap\nmodule.output_cap=bind_research_output_cap(module.output_cap)\ncode=module.main()",
+      "before": "module.stats=stats\ncode=module.main()",
+      "count": 1
+    },
+    {
+      "after": "All inner command/PPID/starttick/PG/subreaper/source/publication and cap-enforcement logic remains original.",
+      "before": "All command/cap/PPID/starttick/PG/subreaper/source/publication logic remains original.",
+      "count": 1
+    }
+  ],
+  "generic_production_or_previous_owner_changed": false,
+  "reverse_exact": true,
+  "schema": "long601-research64-owner-only-derivation/v1",
+  "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/owner.py",
+  "source_sha256": "1ff17709e85a71eea33b412a486ec9487eb2d67d8387a646e10d2cbf1a70e180"
+}

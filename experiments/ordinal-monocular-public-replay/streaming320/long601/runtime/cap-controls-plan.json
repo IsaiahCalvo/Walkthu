@@ -1,0 +1,102 @@
+{
+  "actual_controls_expected": 8,
+  "anticipated_minor_reserve_bytes": 1879048192,
+  "build_config_fields": [],
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-controls.py"
+      ],
+      "cap_s": 45,
+      "label": "researchCap8"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-counts.py",
+        "{OUT}"
+      ],
+      "cap_s": 10,
+      "label": "actual8counts"
+    }
+  ],
+  "complete_OS_Python_stdlib_DSO_attestation": null,
+  "cpu": 3,
+  "inputs": {
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": {
+      "bytes": 11739,
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+      "sha256": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py": {
+      "bytes": 541,
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py",
+      "sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-controls.py": {
+      "bytes": 4258,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-controls.py",
+      "sha256": "19577e100b467b31c855f988670ffece9e26cb918fa3db2049f26be74d267ac3"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-counts.py": {
+      "bytes": 609,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-counts.py",
+      "sha256": "fdfb44982cc4d22cad16950bbbb9d543456d57ebc5acac4b812be7f4990b28a8"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-fixture905.json": {
+      "bytes": 792,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-fixture905.json",
+      "sha256": "c32a8edbbe9ca504269df5de2785d8ed6d558b34b4979d7c162c14287b0f8e4b"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/freeze-cap-controls.py": {
+      "bytes": 2552,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/freeze-cap-controls.py",
+      "sha256": "799458adfa8df24ce6469b6146482d0d79505f77587b1d14b649475eb0c19d7c"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/observe-cap-controls.py": {
+      "bytes": 4131,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/observe-cap-controls.py",
+      "sha256": "348482d2598692d1752aa19e73850e79e6cbe6ecf6d5655fc477c72f60111741"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/owner.py": {
+      "bytes": 1905,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/owner.py",
+      "sha256": "1ff17709e85a71eea33b412a486ec9487eb2d67d8387a646e10d2cbf1a70e180"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research-owner-derivation.json": {
+      "bytes": 1503,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research-owner-derivation.json",
+      "sha256": "07ef401d30a094998936b78f7a2827b8a7cb193c2eaf536f4fcaf945c3ff1cb8"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research-owner.py": {
+      "bytes": 2090,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research-owner.py",
+      "sha256": "50c1b7eaf7bc367028d434fe31abb85f95a7f51ae94a8bbd81092c8c9733e021"
+    },
+    "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research_cap.py": {
+      "bytes": 2091,
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/research_cap.py",
+      "sha256": "9b7bd9449fbdaf2bbfbb017945c6c19c5179e6434857a5498b1f0fcb42200a44"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  },
+  "module_root": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601",
+  "original_generic16MiB_and_all_old1043_source_pins_changed": false,
+  "output_cap_bytes": 8388608,
+  "owned_rss_bytes": 536870912,
+  "physical_estimate_bytes": 536870912,
+  "provided_images_or_geometry": false,
+  "receipt_schema": "provided-streaming320-long601-cap8-owned/v1",
+  "root_execution_lease": null,
+  "schema": "provided-streaming320-long601-cap8-owned-plan/v1",
+  "status": "source-prepared-runtime-held",
+  "whole_cap_s": 120,
+  "work_cap_s": 100
+}
