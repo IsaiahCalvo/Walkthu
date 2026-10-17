@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Source/tool metadata only. Does not import the module, native library or fixtures."""
-import hashlib,json,pathlib,re
+import hashlib,json,pathlib,re,os
 HERE=pathlib.Path(__file__).resolve().parent;MODULE=HERE.parent;ROOT=MODULE.parents[3]
 NODE=pathlib.Path('/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node')
 DEPS=pathlib.Path('/workspace/scratch/indoor-runtime/node_modules')
@@ -30,7 +30,7 @@ def main():
   if p.suffix not in ['.ts','.tsx','.mts','.mjs','.js','.cjs']:continue
   for spec in re.findall(r"(?:from\s*|import\s*\(\s*|import\s*)[\"']([^\"']+)[\"']",p.read_text()):
    if not spec.startswith('.'):continue
-   target=(p.parent/spec).absolute();found=resolve(target)
+   target=pathlib.Path(os.path.abspath(p.parent/spec));found=resolve(target)
    if not found:missing.append({'importer':str(p),'specifier':spec})
    queue.extend(found)
  if missing:raise RuntimeError('materialize exact tracked import closure before execution: '+json.dumps(missing))
