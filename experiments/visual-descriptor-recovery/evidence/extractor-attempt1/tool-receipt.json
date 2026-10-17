@@ -1,0 +1,13 @@
+{
+  "kind": "derived-record-of-actual-exec-tool-output-not-original-runtime-file",
+  "launch_tool_session": 87493,
+  "terminal_tool_chunk": "2b0432",
+  "terminal_exit_code": 0,
+  "reported_bash_time_p": {
+    "real_seconds": 1.43,
+    "user_seconds": 0.69,
+    "system_seconds": 0.73
+  },
+  "display_precision_seconds": 0.01,
+  "note": "Bash time output was returned by write_stdin; command stdout/stderr were redirected separately."
+}

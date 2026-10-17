@@ -1,0 +1,26 @@
+✔ exact upstream source, inverse wrapper, notices and declared profile verify (6.516803ms)
+✔ actual upstream ORB extracts 32 ordinary integer bytes for a provided ID (11.920917ms)
+✔ integer translation preserves actual descriptor bytes at fractional point centres (17.913976ms)
+✔ quarter-turn image rotations rotate centroid radians and preserve synthetic descriptors (21.916849ms)
+✔ zero radians is accepted when the orientation moment vector is nonzero (5.576356ms)
+✔ constant and radially symmetric patches abstain without fabricating orientation (4.497313ms)
+✔ conservative raw-float border protects complete rotated and orientation support (7.978341ms)
+✔ nearest-pixel-centre orientation is declared separately from floating sampling centres (4.888037ms)
+✔ no implicit detector or IDs: empty requested points abstain (2.029503ms)
+✔ provided IDs preserve deterministic ordering and exact descriptor matching compatibility (12.153634ms)
+✔ prior calls and separate instances do not influence later descriptor bytes (9.023399ms)
+✔ attaching ORB leaves the sealed selected cv namespace and methods unchanged (5.412903ms)
+✔ input mutation after extraction cannot change owned descriptor bytes (3.250632ms)
+✔ maximum image and80 provided points remain bounded;81 refuses (344.958322ms)
+✔ malformed image dimensions, buffers and extra fields are rejected (12.305356ms)
+✔ invalid IDs, points, getters, sparse arrays and record symbols cannot reach ORB (33.797787ms)
+✔ reentrant validation refuses both nested and outer extraction; next independent call works (3.422441ms)
+✔ throwing reflection is invalid input; ordinary frozen records stay accepted (2.981609ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 592.040054
