@@ -1,0 +1,1050 @@
+{
+  "schema": "walkthu-source-capacity-v20-metadata-only/v1",
+  "root_at_metadata": "30c2cc325a981fd80e0115dfb0a1040763b5176a",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-native-cloud-selftest",
+      "head": "fff8dbba0476a9419bfef1712f367de21fe709e7",
+      "branch": "refs/heads/feature/indoor-native-cloud-selftest",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-native-cloud-selftest"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules/",
+        "!! node_modules"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 4405,
+      "tracked_regular_logical_bytes": 156521734,
+      "tracked_regular_allocated_bytes": 166395904,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-capture-output-profile",
+      "head": "82ca729d16e68e8a6fb5bb009ef4616b5ef8a752",
+      "branch": "refs/heads/feature/native-capture-output-profile",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/native-capture-output-profile"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules",
+        "!! node_modules/",
+        "!! packages/shared/node_modules/"
+      ],
+      "status_count": 3,
+      "status_truncated": false,
+      "tracked_regular_files": 4553,
+      "tracked_regular_logical_bytes": 160061114,
+      "tracked_regular_allocated_bytes": 170274816,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 40960
+        },
+        {
+          "path": "packages/shared/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture-qualification",
+      "head": "14ccde2b6b5b4d7d93b1dd775a91e7418f5fa9ab",
+      "branch": "refs/heads/research/android-capture-qualification",
+      "refs_pointing_at_head": [
+        "refs/heads/research/android-capture-qualification"
+      ],
+      "status": [
+        "!! node_modules",
+        "!! packages/shared/node_modules/"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 3637,
+      "tracked_regular_logical_bytes": 132560741,
+      "tracked_regular_allocated_bytes": 140738560,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "packages/shared/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-capture-consumer",
+      "head": "3d328bcca0a74d68ca057bf8fb4654d4ff14bd72",
+      "branch": "refs/heads/feature/native-capture-metadata-consumer",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/native-capture-metadata-consumer"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules/",
+        "!! node_modules"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 3674,
+      "tracked_regular_logical_bytes": 149775647,
+      "tracked_regular_allocated_bytes": 158031872,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-phone-camera-adapter",
+      "head": "7646006bde5ffaee72b40216fdfb62438c5f880b",
+      "branch": "refs/heads/feature/indoor-phone-camera-adapter",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-phone-camera-adapter"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules",
+        "!! apps/web/node_modules",
+        "!! node_modules",
+        "!! packages/shared/dist/",
+        "!! packages/shared/node_modules"
+      ],
+      "status_count": 5,
+      "status_truncated": false,
+      "tracked_regular_files": 1534,
+      "tracked_regular_logical_bytes": 22183290,
+      "tracked_regular_allocated_bytes": 25575424,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/Walkthu/apps/mobile/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "apps/web/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/Walkthu/apps/web/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/Walkthu/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "packages/shared/dist",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "packages/shared/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/Walkthu/packages/shared/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-native",
+      "head": "1eb3db0c0c65e1510addccf049428f0e1cf4b8dc",
+      "branch": "refs/heads/feature/indoor-original-flow-native",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-original-flow-native"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules",
+        "!! apps/web/node_modules",
+        "!! node_modules"
+      ],
+      "status_count": 3,
+      "status_truncated": false,
+      "tracked_regular_files": 5581,
+      "tracked_regular_logical_bytes": 195626656,
+      "tracked_regular_allocated_bytes": 208121856,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "apps/web/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount",
+      "head": "caf783f6dad6a4ff96d5545905fac3607462560a",
+      "branch": "refs/heads/feature/indoor-original-flow-mount",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-original-flow-mount"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules",
+        "!! apps/web/node_modules",
+        "!! node_modules"
+      ],
+      "status_count": 3,
+      "status_truncated": false,
+      "tracked_regular_files": 6030,
+      "tracked_regular_logical_bytes": 207612597,
+      "tracked_regular_allocated_bytes": 221118464,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "apps/web/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-viewer",
+      "head": "6c63bc098c84afc5a3e5e6ada01ff3234775c589",
+      "branch": "refs/heads/feature/viewer-basalt-provider",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/viewer-basalt-provider"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules/",
+        "!! apps/web/node_modules/",
+        "!! apps/web/tsconfig.tsbuildinfo",
+        "!! node_modules"
+      ],
+      "status_count": 4,
+      "status_truncated": false,
+      "tracked_regular_files": 4119,
+      "tracked_regular_logical_bytes": 153670054,
+      "tracked_regular_allocated_bytes": 162885632,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "apps/web/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "apps/web/tsconfig.tsbuildinfo",
+          "kind": "regular",
+          "target": null,
+          "allocated": 495616
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-consumer",
+      "head": "66b2f18d9215da38bd493fd49c6f26841539e219",
+      "branch": "refs/heads/feature/native-broker-consumer-checked",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/native-broker-consumer-checked"
+      ],
+      "status": [
+        "!! apps/mobile/node_modules",
+        "!! node_modules"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 3907,
+      "tracked_regular_logical_bytes": 152463139,
+      "tracked_regular_allocated_bytes": 161202176,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/mobile/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/node_modules",
+          "allocated": 4096
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose",
+      "head": "b1040487e1561701a415420a6c34669edff188d5",
+      "branch": "refs/heads/feature/arcore-pose-source",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/arcore-pose-source"
+      ],
+      "status": [
+        "!! node_modules"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "tracked_regular_files": 3551,
+      "tracked_regular_logical_bytes": 94458396,
+      "tracked_regular_allocated_bytes": 102440960,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera",
+      "head": "0fd6177de8f626968c74ce958a438cd38ffb1d7c",
+      "branch": "refs/heads/feature/indoor-expo-camera",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-expo-camera"
+      ],
+      "status": [
+        "!! experiments/iphone-motion-check/.expo/",
+        "!! experiments/iphone-motion-check/node_modules/"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 1471,
+      "tracked_regular_logical_bytes": 21600823,
+      "tracked_regular_allocated_bytes": 24842240,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/iphone-motion-check/.expo",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "experiments/iphone-motion-check/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 12288
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-session-archive",
+      "head": "db5d5af60f58d49d6a31455296e8a306b4c2042d",
+      "branch": "refs/heads/feature/session-archive",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/session-archive"
+      ],
+      "status": [
+        "!! apps/web/node_modules/",
+        "!! node_modules",
+        "!! packages/shared/node_modules"
+      ],
+      "status_count": 3,
+      "status_truncated": false,
+      "tracked_regular_files": 2665,
+      "tracked_regular_logical_bytes": 32942922,
+      "tracked_regular_allocated_bytes": 39002112,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "apps/web/node_modules",
+          "kind": "directory",
+          "target": null,
+          "allocated": 4096
+        },
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        },
+        {
+          "path": "packages/shared/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules",
+          "allocated": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility",
+      "head": "2cad9ca3d0c1cab7846d447f2e1b749b9c0284cb",
+      "branch": "refs/heads/research/basalt-public-eligibility",
+      "refs_pointing_at_head": [
+        "refs/heads/research/basalt-public-eligibility"
+      ],
+      "status": [
+        "!! node_modules",
+        "!! packages/shared/node_modules/"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 4299,
+      "tracked_regular_logical_bytes": 155306503,
+      "tracked_regular_allocated_bytes": 164933632,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        },
+        {
+          "path": "packages/shared/node_modules",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "head": "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8",
+      "branch": "refs/heads/research/basalt-device-envelope",
+      "refs_pointing_at_head": [
+        "refs/heads/research/basalt-device-envelope"
+      ],
+      "status": [],
+      "status_count": 0,
+      "status_truncated": false,
+      "tracked_regular_files": 1841,
+      "tracked_regular_logical_bytes": 23678421,
+      "tracked_regular_allocated_bytes": 27840512,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": []
+    },
+    {
+      "path": "/workspace/scratch/indoor-iteration-translation-score",
+      "head": "bd67e5828e94873c7d96e7115ad01f501a84dc79",
+      "branch": "refs/heads/feature/iteration-translation-score",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/iteration-translation-score"
+      ],
+      "status": [
+        "!! experiments/public-device-translation-score/__pycache__/"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "tracked_regular_files": 4710,
+      "tracked_regular_logical_bytes": 161691584,
+      "tracked_regular_allocated_bytes": 172265472,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/public-device-translation-score/__pycache__",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-device-translation-score",
+      "head": "9c4690afc5e92ce9fa4257940e54622b2b1d0fcd",
+      "branch": "refs/heads/research/public-device-translation-score",
+      "refs_pointing_at_head": [
+        "refs/heads/research/public-device-translation-score"
+      ],
+      "status": [
+        "!! experiments/public-device-translation-score/__pycache__/"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "tracked_regular_files": 4395,
+      "tracked_regular_logical_bytes": 156479980,
+      "tracked_regular_allocated_bytes": 166342656,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/public-device-translation-score/__pycache__",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-translation-direction",
+      "head": "ccf41389ab75f826f840237172594cae501a5dc2",
+      "branch": "refs/heads/feature/indoor-translation-direction",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-translation-direction"
+      ],
+      "status": [
+        "!! node_modules/",
+        "!! packages/shared/node_modules"
+      ],
+      "status_count": 2,
+      "status_truncated": false,
+      "tracked_regular_files": 3943,
+      "tracked_regular_logical_bytes": 152736461,
+      "tracked_regular_allocated_bytes": 161554432,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "packages/shared/node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-axis-controls",
+      "head": "ab34dcd155e096a8677ff8885912bb4bce1fff19",
+      "branch": "refs/heads/feature/axis-controls",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/axis-controls"
+      ],
+      "status": [
+        "!! experiments/axis-controls/__pycache__/",
+        "!! experiments/carry-heading/__pycache__/",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/ipin-axis-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ],
+      "status_count": 7,
+      "status_truncated": false,
+      "tracked_regular_files": 1368,
+      "tracked_regular_logical_bytes": 20841040,
+      "tracked_regular_allocated_bytes": 23842816,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": true,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/axis-controls/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/carry-heading/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/fusion-evaluation/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/indoor-replay/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/ipin-axis-replay/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/magnetic-revisit/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/oss-indoor-evaluation/__pycache__",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-frequency-axis",
+      "head": "37a25b1dc565c15a2416e6f0c4b1b23976d53179",
+      "branch": "refs/heads/feature/indoor-frequency-axis",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-frequency-axis"
+      ],
+      "status": [
+        "!! experiments/carry-heading/__pycache__/",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/ipin-axis-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ],
+      "status_count": 6,
+      "status_truncated": false,
+      "tracked_regular_files": 1313,
+      "tracked_regular_logical_bytes": 17919198,
+      "tracked_regular_allocated_bytes": 20774912,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": true,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/carry-heading/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/fusion-evaluation/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/indoor-replay/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/ipin-axis-replay/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/magnetic-revisit/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/oss-indoor-evaluation/__pycache__",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-frequency-candidate",
+      "head": "91c6b938cec4215ada4c1e41c6344b9beec3d2bc",
+      "branch": "refs/heads/feature/indoor-frequency-candidate",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-frequency-candidate"
+      ],
+      "status": [
+        "!! experiments/carry-heading/__pycache__/"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "tracked_regular_files": 1307,
+      "tracked_regular_logical_bytes": 17879974,
+      "tracked_regular_allocated_bytes": 20717568,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/carry-heading/__pycache__",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-carry-public-qualification",
+      "head": "8c273a70234e50f2e526f08ccf5c80e6e48c7ff1",
+      "branch": "refs/heads/feature/carry-public-qualification",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/carry-public-qualification"
+      ],
+      "status": [
+        "!! node_modules"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "tracked_regular_files": 26,
+      "tracked_regular_logical_bytes": 143832,
+      "tracked_regular_allocated_bytes": 208896,
+      "missing_sparse_paths": 6769,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability",
+      "head": "58de49279a677bdf38d09709622b8b68cacdd434",
+      "branch": "refs/heads/feature/public-tracking-usability",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/public-tracking-usability"
+      ],
+      "status": [
+        "!! node_modules"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "tracked_regular_files": 24,
+      "tracked_regular_logical_bytes": 153131,
+      "tracked_regular_allocated_bytes": 208896,
+      "missing_sparse_paths": 6843,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-revisit-evaluation",
+      "head": "6e1229a8d1aa5b5a3ef9d6cc1169dbc43e45f921",
+      "branch": "refs/heads/feature/indoor-revisit-evaluation",
+      "refs_pointing_at_head": [
+        "refs/heads/feature/indoor-revisit-evaluation"
+      ],
+      "status": [
+        "!! experiments/carry-heading/__pycache__/",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ],
+      "status_count": 5,
+      "status_truncated": false,
+      "tracked_regular_files": 1289,
+      "tracked_regular_logical_bytes": 17736573,
+      "tracked_regular_allocated_bytes": 20545536,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": true,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": [
+        {
+          "path": "experiments/carry-heading/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/fusion-evaluation/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/indoor-replay/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/magnetic-revisit/__pycache__",
+          "kind": "directory",
+          "target": null
+        },
+        {
+          "path": "experiments/oss-indoor-evaluation/__pycache__",
+          "kind": "directory",
+          "target": null
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/indoor-validation",
+      "head": "5701454e7940d65d9854d95af273cf5341501bc0",
+      "branch": "refs/heads/research/indoor-validation",
+      "refs_pointing_at_head": [
+        "refs/heads/research/indoor-validation"
+      ],
+      "status": [],
+      "status_count": 0,
+      "status_truncated": false,
+      "tracked_regular_files": 1191,
+      "tracked_regular_logical_bytes": 16891073,
+      "tracked_regular_allocated_bytes": 19464192,
+      "missing_sparse_paths": 0,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false,
+      "status_member_metadata": []
+    },
+    {
+      "path": "/workspace/scratch/generic-web-final-processing",
+      "head": "0b30f93e4627ab91d83c3b084e24e08b2105cee6",
+      "branch": "refs/heads/fix/generic-web-final-processing",
+      "refs_pointing_at_head": [
+        "refs/heads/fix/generic-web-final-processing"
+      ],
+      "status": [
+        "!! node_modules"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ],
+      "tracked_regular_files": 298,
+      "tracked_regular_logical_bytes": 2909499,
+      "tracked_regular_allocated_bytes": 3547136,
+      "missing_sparse_paths": 7720,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false
+    },
+    {
+      "path": "/workspace/scratch/generic-web-startup-admission",
+      "head": "fc423bb1be76591938cf797180594412bff75312",
+      "branch": "refs/heads/fix/generic-web-startup-admission",
+      "refs_pointing_at_head": [
+        "refs/heads/fix/generic-web-startup-admission"
+      ],
+      "status": [
+        "!! node_modules"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ],
+      "tracked_regular_files": 292,
+      "tracked_regular_logical_bytes": 2924849,
+      "tracked_regular_allocated_bytes": 3551232,
+      "missing_sparse_paths": 8115,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false
+    },
+    {
+      "path": "/workspace/scratch/continuity-independent-producer-audit",
+      "head": "9cb032c54eb0709198193bcd3980aac7b353c204",
+      "branch": "refs/heads/research/continuity-independent-producer-audit",
+      "refs_pointing_at_head": [
+        "refs/heads/research/continuity-independent-producer-audit"
+      ],
+      "status": [],
+      "status_count": 0,
+      "status_truncated": false,
+      "status_member_metadata": [],
+      "tracked_regular_files": 17,
+      "tracked_regular_logical_bytes": 59565,
+      "tracked_regular_allocated_bytes": 98304,
+      "missing_sparse_paths": 6777,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration",
+      "head": "8393b4f6cf8fc4cd8b470e5e0762964cbc5f5c44",
+      "branch": "refs/heads/research/native-auxiliary-integration",
+      "refs_pointing_at_head": [
+        "refs/heads/research/native-auxiliary-integration"
+      ],
+      "status": [
+        "!! node_modules"
+      ],
+      "status_count": 1,
+      "status_truncated": false,
+      "status_member_metadata": [
+        {
+          "path": "node_modules",
+          "kind": "symlink",
+          "target": "/workspace/scratch/indoor-runtime/node_modules"
+        }
+      ],
+      "tracked_regular_files": 1859,
+      "tracked_regular_logical_bytes": 120887091,
+      "tracked_regular_allocated_bytes": 125009920,
+      "missing_sparse_paths": 5138,
+      "tracked_symlinks": [],
+      "tracked_multilink_files": 0,
+      "literal_root_ancestor": false,
+      "root_equivalent_current_bytes": "UNVERIFIED/deferred until guestterminal",
+      "actual_body_hashes_read": false
+    }
+  ],
+  "no_removal_or_source_body_hashes": true,
+  "UID0infrastructure_handles": "UNKNOWN/not scanned at shortlist"
+}

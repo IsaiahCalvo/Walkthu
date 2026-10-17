@@ -1,0 +1,9 @@
+# Capacity v20 — metadata shortlist only
+
+Ten completed-looking tracked source checkouts are proposed for owner/root review, not execution. They contain no recorded tracked hardlinks; status is clean apart from explicitly listed outbound dependency symlinks. Real ignored node_modules, dist, pycache, Expo cache and tsbuildinfo candidates are held unchanged. No source/file body hashes, active-plan contents, process FDs, SDKs, traces or raw datasets were read; no moves/removals were performed.
+
+The selected tracked allocation is872,394,752B (832.0MiB approximate), not actual reclaimed space. Git branch refs and exact heads are recorded with ordinary restore arrays. None is a literal root ancestor: cherry-pick/byte-equivalence and root duplicate proof must be established independently after the guest ends. This is not an integration or source-alias clearance claim.
+
+Before any root-approved normal removal, preserve exact refs/Gitobjects, verify full working source bytes plus protected large/data-like root duplicates, resolve unique research archival, refresh clean/ignored/empty-dir/source state, collect all active and planned owner clearances and incoming alias/process checks. Global infrastructure unreadability stays UNKNOWN. Outbound dependency aliases may be preserved only by separately approved ordinary renames of symlink entries to a new external holding directory; targets and caches are never followed or deleted. Any live dependency, real cache or unexpected untracked content holds that candidate.
+
+Root approval and fresh finite resource/ownership/source guards precede every action. Only normal git worktree remove is proposed, never force/prune or a branch/object/cache/dataset deletion. Actual reclaim is measured by df after completion. All metadata was gathered via registered Git status/refs/tracked-file lstat, without recursively walking raw/cache contents.
