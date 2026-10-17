@@ -43,19 +43,30 @@ Cause remains UNKNOWN. Installed-source investigation3a9fd709 identifies bounded
 runBuild/onBegin/progress/onComplete/return hooks; instrumentation is being added
 without changing native deadlines or pretending the build passed.
 
-Concrete product gap found: CABI2 was not forwarding checked magnetic/pressure
-auxiliary observations while its camera source runs. JS owns the fix in the
-CABI2 session/selector only, reusing the existing checked controller source scope,
-source-clock/owner guards and synchronous auxiliary retirement. No pose/floor
-promotion or first-batch epoch inference. Current gate terminal releases source
-freeze; follow-up tests are not yet run.
+Concrete product gap fixed in3545f1eb: CABI2 now forwards checked magnetic/pressure
+auxiliary observations while its camera source runs, reusing the existing checked
+controller source scope, source-clock/owner guards and synchronous auxiliary
+retirement. No pose/floor promotion or first-batch epoch inference. New8 auxiliary
+and5 Metro journal controls are RUNNING in plan051c66e5/session93029 with module/
+fullmobile types, lint and separately instrumented Metro240. Source85b8ba5d adds
+bounded phase observations, not a larger deadline. No follow-up pass yet.
 
 Executable genuine dual guest caller8682ba88 binds ce9cc95b plan/23b31e66 APK,
 actual exit/wall/source/plan/PID-start/groups, original3990+20 bounds and full
 copy/growth reserve. Level1 independent raw-journal publisher and real publisher
 observer are implemented; source-only controls resolve failed-status, cross-run
-and reaped-child-exit preservation seams. Runtime is admitted, queued after final
-tiny pure controls; no guest/Android pass is claimed here. Production V2 Service
+and reaped-child-exit preservation seams. ACTUAL guest FAILED36.240866s/tool1:
+474-file admission PASS15.38998s, independent six-file clone/postcopy memory
+forecast pass, then emulator exits1 BEFORE boot/install/tests with explicit
+hasSufficientDiskSpace FATAL. Original22 files/peer chain verified, OOM0 and all
+owned PID/start/groups absent; no L1 proof. Current runtime explicitly requests
+6144MiB/6G data partition while available disk after clone was about435MB. Exact
+emulator primary-source threshold and a valid fresh smaller volume are being
+investigated, without spoofing free space or disabling guards. New-only cleanup
+is held by a separately found late namespace final-stdout append: original receipt
+hash is preserved and a narrow exact-prefix+single-terminal-line proof is being
+implemented before teardown. Old quarantine/cache/raw data remain protected.
+Production V2 Service
 guest/raw audit/publisher7111d79e and exact shipped package admission27e3c9ad/
 d28872d6 are now implemented but still require genuine L1 then L2 platform proof.
 App registry stays null. Generic x86 evidence cannot qualify arm64/iOS.
@@ -68,7 +79,8 @@ output readers settle. Preserves Node22/2048/oneworker/3740/3GiB and live tmp512
 workspace128 guards. ARM64 NDK full22-TU crossbuild source is being prepared from
 cached genuine aarch64 tools; no compile/runtime/admission claim yet.
 
-Next: actual dual Android guest→genuine L1 publication→build/run production V2
+Next: fix honest emulator storage/owned cleanup, then actual dual Android guest
+→genuine L1 publication→build/run production V2
 Service→package admission/current full APK; continue auxiliary forwarding and
 Metro phase diagnosis, then fresh whole application gate. No owner walk, payment,
 customer upload, production merge or new reminder. Stable phone lab/QR/inbox and
