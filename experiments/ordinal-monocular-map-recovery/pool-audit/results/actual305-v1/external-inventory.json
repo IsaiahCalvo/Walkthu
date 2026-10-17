@@ -1,0 +1,88 @@
+{
+  "files": [
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/driver.stderr",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/driver.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/driver.stdout",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/driver.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/empty.producer.stderr",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/empty.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/empty.recovery.jsonl",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/empty.recovery.jsonl",
+      "bytes": 6727,
+      "sha256": "d0bf58cc33c6abf07001d32ea4ad58345517bb98d17306f87f9087a93dc0a2ec",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/frozen.producer.stderr",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/frozen.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/frozen.recovery.jsonl",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/frozen.recovery.jsonl",
+      "bytes": 13511,
+      "sha256": "26685013f41af34feb23089860e1f3a896b84ee77cb44b75b8f8dffc66df304a",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/nominal.producer.stderr",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/nominal.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/nominal.recovery.jsonl",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/nominal.recovery.jsonl",
+      "bytes": 2758717,
+      "sha256": "a8a2694aeb2774add717d295908fa8c9d63df252b6bf4ed165ed678a721a56ea",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/prefix.producer.stderr",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/prefix.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/prefix.recovery.jsonl",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/prefix.recovery.jsonl",
+      "bytes": 1360414,
+      "sha256": "3bd2ed813968dc8c5f006fabdb88d06a7d448a4b8c67d035abdbfab52cbff063",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/proof.json",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/proof.json",
+      "bytes": 2263,
+      "sha256": "8194b2ca83cb3e9e66393caed6dc172cb924083f8d903172824be53e1b01edbc",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-partial60-pool305-attempt1/summary.json",
+      "realpath": "/tmp/walkthu-partial60-pool305-attempt1/summary.json",
+      "bytes": 9778,
+      "sha256": "7b56691c36026150b09fef6ddd301203e45b2e2f3346679400fd27b8dfd83176",
+      "private_rows_or_source_values_retained_external": true
+    }
+  ]
+}

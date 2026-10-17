@@ -1,0 +1,34 @@
+{
+  "source_commit": "f25b46dc",
+  "session_id": 97175,
+  "completion_chunk": "eb8b8a",
+  "tool_exit_code": 0,
+  "whole_bash_time_p_seconds": {
+    "real": 21.62,
+    "user": 18.85,
+    "sys": 3.7
+  },
+  "plan_sha256": "f7233844a379789499865e68b15e7acf1651a9c3b79c4f5be8fbd3fb7d08f701",
+  "proof_sha256": "8194b2ca83cb3e9e66393caed6dc172cb924083f8d903172824be53e1b01edbc",
+  "known_outer_epochs_after_terminal": [
+    {
+      "pid": 18989,
+      "start_ticks": 243588,
+      "comm": "timeout",
+      "after_tool_terminal": "absent"
+    },
+    {
+      "pid": 18922,
+      "start_ticks": 243573,
+      "comm": "bash",
+      "after_tool_terminal": "absent"
+    }
+  ],
+  "safe_aggregate_analysis": {
+    "tool_exit": 0,
+    "chunk": "3d0408",
+    "whole_bash_real_seconds": 0.18,
+    "source_sha256": "3a8b7fe661a5ae40b7b8794e5c425f75d76e3067bcd5d6b98687c815913449cf",
+    "counts_sha256": "56a558c8a485e4405e284910ea169a6fbe9c198dfed67ed331f8d3284e34051b"
+  }
+}
