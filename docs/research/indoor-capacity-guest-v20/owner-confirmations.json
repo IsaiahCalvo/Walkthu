@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-v20-current-and-prospective-owner-statements/v1",
+  "exact_paths": [
+    "/workspace/scratch/indoor-original-flow-mount",
+    "/workspace/scratch/indoor-original-flow-native",
+    "/workspace/scratch/indoor-arcore-consumer",
+    "/workspace/scratch/native-auxiliary-integration",
+    "/workspace/scratch/indoor-arcore-pose",
+    "/workspace/scratch/indoor-basalt-device-envelope",
+    "/workspace/scratch/indoor-validation",
+    "/workspace/scratch/generic-web-final-processing",
+    "/workspace/scratch/generic-web-startup-admission",
+    "/workspace/scratch/continuity-independent-producer-audit"
+  ],
+  "statements": {
+    "ROOT": "CURRENT+PROSPECTIVE CLEAR exact10; sourcegrep activeheading/ARM64/L2/package/VOcontrols/revisit/v18/v19 code/plans found no prefixes; future work will not import/use them. Lane statement only, no body/incomingalias/process proof.",
+    "Mono": "CURRENT+PROSPECTIVE CLEAR ARM,v18,revisit-proxy,ordinal/OpenCV; inputs use ROOT,protected raw-adapter andexternal math/SDK/venv/publicartifacts. No execution active.",
+    "Tracking": "CURRENT+PROSPECTIVE CLEAR ordinal/ownedcontrols/manufacturer/package/rawadapter; inputs use ownrawadapter,ROOT,generic-web-cache-admission andexternal artifacts. No candidate ownedprocess.",
+    "JS": "CURRENT+PROSPECTIVE CLEAR ROOT/ownasync/optionalGo; Go uses canonical ROOT visual-features. Historical receipts are evidence, not planned oldsource reruns.",
+    "Android": "CURRENT+PROSPECTIVE CLEAR guest,binder,L1publisher,futureL2; active smoke,ROOT,protected JNI/SDK/quarantine/APK/bridge paths distinct. No guest interruption or scan.",
+    "Dense": "CURRENT+PROSPECTIVE CLEAR heading/chooser/module; inputs use native-source-capability,ROOT,activegeneric-web-cache-admission andexternal GNU/model/reference. Historical provenance not planned oldsource rerun."
+  },
+  "current_agent_list_basis": "root/android/Dense/JS/Mono/Physical/Tracking; no live Activity agent/reply claimed",
+  "scope": "lane-scoped known dependency declarations only; global source/body/process/incomingalias guards UNVERIFIED",
+  "execution_authorized": false
+}

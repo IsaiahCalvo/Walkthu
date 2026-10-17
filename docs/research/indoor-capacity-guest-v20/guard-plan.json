@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-v20-deferred-guard-plan/v1",
+  "status": "SOURCE-METADATA-ONLY-UNRELEASED",
+  "exact_proposal_sha256": "5a76aec3fd756cdf6903faa1af479bf3c44d99bcd0cdb1f433fa5716238f75c7",
+  "after_genuine_guest_terminal_only": true,
+  "steps": [
+    {
+      "kind": "readonly fullguard audit",
+      "requires": [
+        "fresh root-approved finite memory/time/disk lease",
+        "fresh retained ref+symbolicHEAD+branch exactmatch for each candidate",
+        "all working tracked bytes hash to expectedGitblob; inventoryincludes dirs/modes/uid/nlink and rejectunexpectedempty/ignoredregular/cachemembers",
+        "every large/data-like trackedfile independent currentROOT retainedduplicate actualbody hash; unique research not silently discarded\u2014archive onlyafter separate safecontentapproval",
+        "exact outbound symlinkinode/device/UID/mode/mtime/target inventory; alltargets external to candidate and preserved",
+        "current/frozen/future sourceplanprefix scan; incoming dependency/sourcecachealiases and readable scoped cwd/exe/maps/FDs no liveuse; UID0infrastructure unknown stated",
+        "no node_modules/cache/raw/SDK/AVD/artifact traversal/deletion; unknown protects candidate"
+      ]
+    },
+    {
+      "kind": "root review+published exactapproval",
+      "requires": [
+        "fullaudit/source/plan/proposal hashes bound",
+        "actualownerstatements+retainedrefs/restorearrays+rootduplicates retained",
+        "no action without explicit next root approval"
+      ]
+    },
+    {
+      "kind": "optional alias preservation onlyifexplicitlyapproved",
+      "requires": [
+        "ordinary rename only symlinkentry toNEWoutside-worktreeholdingdir preservinginode+target",
+        "neverfollow/move/delete target; exactnamespace/restoremapping approvedbeforeaction",
+        "freshclean/ref/process/alias/duplicateguards repeatedafterrenameandbeforeGitoperation"
+      ]
+    },
+    {
+      "kind": "normal Git worktree remove onlyifapproved",
+      "requires": [
+        "exactpath list only; no --force/prune/rm/branch/object deletion",
+        "peractionguard+finiteownGitcleanup",
+        "allref/archivedsource/alias/cache/rootduplicates heldafter",
+        "actual before/afterdfdelta notst_blocks assumedgain",
+        "originalfailures/unknowns receipts retained; stop on unexpectedmember/drift/dependency"
+      ]
+    }
+  ],
+  "actual_actions": []
+}
