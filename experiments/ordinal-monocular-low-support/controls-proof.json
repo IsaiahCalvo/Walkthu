@@ -1,0 +1,16 @@
+{
+  "actual_exit": 0,
+  "tests": 12,
+  "pass": 12,
+  "fail": 0,
+  "tool": "e06336",
+  "full_bash_s": 4.33,
+  "receipt": {
+    "path": "/tmp/partial-controls-2b008fef-e951-4f1e-aebd-f74b0628f6f2/receipt.json",
+    "realpath": "/tmp/partial-controls-2b008fef-e951-4f1e-aebd-f74b0628f6f2/receipt.json",
+    "bytes": 8763,
+    "sha256": "720ee157d3369d91ed05559be9739dfa7f6f4428485815ad015369c6ca8bc4db"
+  },
+  "coherent_wrong_ID_pose_accepted_at12_and24": true,
+  "next_frame_consistency_does_not_prove_true_ID": true
+}

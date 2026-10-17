@@ -1,0 +1,83 @@
+TAP version 13
+# Subtest: actual internal seed then12 old-map points admit separately declared experimental current pose
+ok 1 - actual internal seed then12 old-map points admit separately declared experimental current pose
+  ---
+  duration_ms: 686.969174
+  type: 'test'
+  ...
+# Subtest: removed IDs cannot resurrect to refill map or create caller seed authority
+ok 2 - removed IDs cannot resurrect to refill map or create caller seed authority
+  ---
+  duration_ms: 232.263956
+  type: 'test'
+  ...
+# Subtest: 11 mapped points cause sticky loss without current birth/check bypass
+ok 3 - 11 mapped points cause sticky loss without current birth/check bypass
+  ---
+  duration_ms: 139.777639
+  type: 'test'
+  ...
+# Subtest: foreign clock/frame/model provenance fails before any PnP or pose
+ok 4 - foreign clock/frame/model provenance fails before any PnP or pose
+  ---
+  duration_ms: 380.741755
+  type: 'test'
+  ...
+# Subtest: exact two-count policy declaration leaves every other numerical gate identical
+ok 5 - exact two-count policy declaration leaves every other numerical gate identical
+  ---
+  duration_ms: 4.152753
+  type: 'test'
+  ...
+# Subtest: independent12 nonplanar correspondences recover known pose while canonical24 abstains
+ok 6 - independent12 nonplanar correspondences recover known pose while canonical24 abstains
+  ---
+  duration_ms: 166.343933
+  type: 'test'
+  ...
+# Subtest: independent24 known correspondences preserve exact canonical numerical output
+ok 7 - independent24 known correspondences preserve exact canonical numerical output
+  ---
+  duration_ms: 316.807931
+  type: 'test'
+  ...
+# Subtest: one outlier in12 cannot meet12-inlier minimum; six of24 can be robustly rejected
+ok 8 - one outlier in12 cannot meet12-inlier minimum; six of24 can be robustly rejected
+  ---
+  duration_ms: 236.92725
+  type: 'test'
+  ...
+# Subtest: ≥12 shuffled/random finite associations do not pass unchanged robust geometry
+ok 9 - ≥12 shuffled/random finite associations do not pass unchanged robust geometry
+  ---
+  duration_ms: 107.65845
+  type: 'test'
+  ...
+# Subtest: coherent planar and collinear maps still abstain before pose publication
+ok 10 - coherent planar and collinear maps still abstain before pose publication
+  ---
+  duration_ms: 1.027278
+  type: 'test'
+  ...
+# Subtest: duplicateIDs, out-of-bounds and nonfinite inputs remain explicit contract failures
+ok 11 - duplicateIDs, out-of-bounds and nonfinite inputs remain explicit contract failures
+  ---
+  duration_ms: 0.940429
+  type: 'test'
+  ...
+# Subtest: coherent wrong repeated-constellation associations expose ambiguity at12 AND24
+ok 12 - coherent wrong repeated-constellation associations expose ambiguity at12 AND24
+  ---
+  duration_ms: 366.52972
+  type: 'test'
+  ...
+# {"case":"coherent-wrong-constellation","results":[{"support":12,"wrongPoseAccepted":true,"nextFrameWrongPoseAccepted":true,"withinExisting10DegreeRotationStep":true},{"support":24,"wrongPoseAccepted":true,"nextFrameWrongPoseAccepted":true,"withinExisting10DegreeRotationStep":true}],"interpretation":"Geometry and next-frame rotation consistency do not prove semantic ID truth; not unique to12."}
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3245.960802
