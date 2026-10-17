@@ -1,0 +1,675 @@
+{
+  "schema": "walkthu-safe-descriptor-bottleneck2107/v1",
+  "inputs": {
+    "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/nominal.recovery.jsonl": {
+      "bytes": 6566817,
+      "sha256": "d1dca81760db6ad2c982f423bbd92053e8096c2de4cb98b45b9feb2f9045fc24"
+    },
+    "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/prefix.recovery.jsonl": {
+      "bytes": 3504928,
+      "sha256": "4625b4f41040ada281e736bf2f07b0f8568900e4d5fee8cfd871d2b07d2444fb"
+    },
+    "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/empty.recovery.jsonl": {
+      "bytes": 6397,
+      "sha256": "a0ac15cbeb6a7d47abca094a209e6efadc9667827a8d26c8b56b99569cad3bb0"
+    },
+    "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/frozen.recovery.jsonl": {
+      "bytes": 12841,
+      "sha256": "1378c039914eee77ee3b235304252387aba439aeafee6653a07cecc29a5c6b45"
+    },
+    "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/wrong-image.recovery.jsonl": {
+      "bytes": 6566660,
+      "sha256": "f9c4e3c0a6b6642f3fea8852f69ceef5559838ffd098c5f6376e740d40550fda"
+    },
+    "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/shuffle.recovery.jsonl": {
+      "bytes": 6587252,
+      "sha256": "f6e4a3131d1e1cb21b6ba20b511553cff5587ef1a7374ef76df34e4c5fde15c3"
+    }
+  },
+  "analysis_source_sha256": "4221c8a836d8ebd541df51436e798115b455fdfe3584d19949f0de2a5772aa16",
+  "positive905ExactOutputParity": true,
+  "fresh301Exact": true,
+  "physicalRevisitFalsePositiveRate": null,
+  "adversarialGeometricFalsePositivesQualified": false,
+  "cases": [
+    {
+      "case": "nominal",
+      "transactions": 601,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 213,
+      "phases": {
+        "original-tracking": 199,
+        "recovery-search": 402
+      },
+      "reasons": {
+        "waiting-for-current-features": 7,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 116,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "essential-support-insufficient": 3,
+        "rotation-disagreement": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 1,
+        "no-geometrically-supported-old-map-recovery": 401
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "recovery-search",
+        "reason": "no-geometrically-supported-old-map-recovery",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 1,
+        "archiveAssociations": 38,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "prefix",
+      "transactions": 301,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 94,
+      "phases": {
+        "original-tracking": 199,
+        "recovery-search": 102
+      },
+      "reasons": {
+        "waiting-for-current-features": 7,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 116,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "essential-support-insufficient": 3,
+        "rotation-disagreement": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 1,
+        "no-geometrically-supported-old-map-recovery": 101
+      },
+      "prefixEqual": 301,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "recovery-search",
+        "reason": "no-geometrically-supported-old-map-recovery",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 1,
+        "archiveAssociations": 38,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "empty",
+      "transactions": 1,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 0,
+      "phases": {
+        "original-tracking": 1
+      },
+      "reasons": {
+        "waiting-for-current-features": 1
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "original-tracking",
+        "reason": "waiting-for-current-features",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 0,
+        "archiveAssociations": 0,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "frozen",
+      "transactions": 2,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 0,
+      "phases": {
+        "original-tracking": 2
+      },
+      "reasons": {
+        "waiting-for-current-features": 2
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "original-tracking",
+        "reason": "waiting-for-current-features",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 0,
+        "archiveAssociations": 0,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "wrong-image",
+      "transactions": 601,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 213,
+      "phases": {
+        "original-tracking": 199,
+        "recovery-search": 402
+      },
+      "reasons": {
+        "waiting-for-current-features": 7,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 116,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "essential-support-insufficient": 3,
+        "rotation-disagreement": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 1,
+        "no-geometrically-supported-old-map-recovery": 401
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "recovery-search",
+        "reason": "no-geometrically-supported-old-map-recovery",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 1,
+        "archiveAssociations": 38,
+        "boundAssociations": 0
+      }
+    },
+    {
+      "case": "shuffle",
+      "transactions": 601,
+      "poses": 0,
+      "recoveryPoses": 0,
+      "firstRecovery": null,
+      "eligibleAfterLoss": 213,
+      "phases": {
+        "original-tracking": 199,
+        "recovery-search": 402
+      },
+      "reasons": {
+        "waiting-for-current-features": 7,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 116,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "essential-support-insufficient": 3,
+        "rotation-disagreement": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 1,
+        "no-geometrically-supported-old-map-recovery": 401
+      },
+      "prefixEqual": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "final_counters": {
+        "phase": "recovery-search",
+        "reason": "no-geometrically-supported-old-map-recovery",
+        "actualRecoveryPnPCalls": 0,
+        "acceptedRecoveryPoses": 0,
+        "archiveKeyframes": 1,
+        "archiveAssociations": 38,
+        "boundAssociations": 0
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "case": "nominal",
+      "rows": 601,
+      "frames": {
+        "lostPhaseFrames": 402,
+        "archiveComparisons": 401,
+        "currentFeaturesAtLeast24": 213,
+        "currentDescriptorsAtLeast24": 209
+      },
+      "descriptorCounts": {
+        "0": 53,
+        "60": 2,
+        "61": 5,
+        "59": 2,
+        "55": 7,
+        "54": 5,
+        "53": 9,
+        "52": 3,
+        "51": 5,
+        "39": 3,
+        "38": 19,
+        "37": 5,
+        "36": 2,
+        "34": 7,
+        "33": 3,
+        "32": 7,
+        "48": 2,
+        "41": 9,
+        "28": 29,
+        "27": 14,
+        "43": 4,
+        "42": 1,
+        "40": 7,
+        "26": 7,
+        "25": 3,
+        "23": 23,
+        "22": 4,
+        "21": 19,
+        "20": 4,
+        "19": 3,
+        "17": 10,
+        "16": 6,
+        "13": 4,
+        "11": 6,
+        "12": 7,
+        "9": 18,
+        "8": 14,
+        "7": 1,
+        "56": 4,
+        "29": 27,
+        "30": 2,
+        "24": 3,
+        "18": 5,
+        "10": 8,
+        "31": 3,
+        "14": 5,
+        "65": 1,
+        "44": 2,
+        "47": 1,
+        "15": 3,
+        "50": 1,
+        "35": 1,
+        "57": 2,
+        "49": 1,
+        "45": 1
+      },
+      "candidateCounts": {
+        "0": 219,
+        "16": 2,
+        "14": 3,
+        "9": 6,
+        "10": 4,
+        "7": 5,
+        "8": 2,
+        "4": 10,
+        "5": 5,
+        "6": 4,
+        "1": 79,
+        "3": 18,
+        "2": 43,
+        "11": 1
+      },
+      "matcherStates": {
+        "abstained": 219,
+        "candidates": 182
+      },
+      "forwardReasons": {
+        "no-nearest": 1976,
+        "distance-above64": 11902,
+        "qualified-directional": 593,
+        "tied-nearest-distance": 680,
+        "ratio-not-strictly-below-three-quarters": 87
+      },
+      "backwardReasons": {
+        "distance-above64": 8715,
+        "qualified-directional": 606,
+        "tied-nearest-distance": 657,
+        "ratio-not-strictly-below-three-quarters": 83
+      },
+      "extractionRejected": {
+        "incomplete-descriptor-support": 229
+      },
+      "maximumCandidateFrame": {
+        "readOrdinal": 201,
+        "candidates": 16,
+        "descriptors": 60,
+        "inputFeatures": 66
+      }
+    },
+    {
+      "case": "prefix",
+      "rows": 301,
+      "frames": {
+        "lostPhaseFrames": 102,
+        "archiveComparisons": 101,
+        "currentFeaturesAtLeast24": 94,
+        "currentDescriptorsAtLeast24": 94
+      },
+      "descriptorCounts": {
+        "0": 8,
+        "60": 1,
+        "61": 5,
+        "59": 1,
+        "55": 1,
+        "54": 1,
+        "53": 1,
+        "52": 2,
+        "51": 3,
+        "39": 1,
+        "38": 11,
+        "37": 4,
+        "36": 2,
+        "34": 4,
+        "33": 2,
+        "32": 5,
+        "48": 1,
+        "41": 8,
+        "28": 25,
+        "27": 7,
+        "43": 3,
+        "42": 1,
+        "40": 2,
+        "26": 3
+      },
+      "candidateCounts": {
+        "0": 39,
+        "16": 2,
+        "14": 3,
+        "9": 3,
+        "10": 2,
+        "7": 1,
+        "8": 1,
+        "4": 5,
+        "5": 2,
+        "6": 1,
+        "1": 21,
+        "3": 6,
+        "2": 15
+      },
+      "matcherStates": {
+        "abstained": 39,
+        "candidates": 62
+      },
+      "forwardReasons": {
+        "no-nearest": 266,
+        "distance-above64": 3084,
+        "qualified-directional": 261,
+        "tied-nearest-distance": 206,
+        "ratio-not-strictly-below-three-quarters": 21
+      },
+      "backwardReasons": {
+        "distance-above64": 2963,
+        "qualified-directional": 254,
+        "tied-nearest-distance": 234,
+        "ratio-not-strictly-below-three-quarters": 25
+      },
+      "extractionRejected": {
+        "incomplete-descriptor-support": 75
+      },
+      "maximumCandidateFrame": {
+        "readOrdinal": 201,
+        "candidates": 16,
+        "descriptors": 60,
+        "inputFeatures": 66
+      }
+    },
+    {
+      "case": "empty",
+      "rows": 1,
+      "frames": {},
+      "descriptorCounts": {},
+      "candidateCounts": {},
+      "matcherStates": {},
+      "forwardReasons": {},
+      "backwardReasons": {},
+      "extractionRejected": {},
+      "maximumCandidateFrame": null
+    },
+    {
+      "case": "frozen",
+      "rows": 2,
+      "frames": {},
+      "descriptorCounts": {},
+      "candidateCounts": {},
+      "matcherStates": {},
+      "forwardReasons": {},
+      "backwardReasons": {},
+      "extractionRejected": {},
+      "maximumCandidateFrame": null
+    },
+    {
+      "case": "wrong-image",
+      "rows": 601,
+      "frames": {
+        "lostPhaseFrames": 402,
+        "archiveComparisons": 401,
+        "currentFeaturesAtLeast24": 213,
+        "currentDescriptorsAtLeast24": 209
+      },
+      "descriptorCounts": {
+        "0": 53,
+        "60": 2,
+        "61": 5,
+        "59": 2,
+        "55": 7,
+        "54": 5,
+        "53": 9,
+        "52": 3,
+        "51": 5,
+        "39": 3,
+        "38": 19,
+        "37": 5,
+        "36": 2,
+        "34": 7,
+        "33": 3,
+        "32": 7,
+        "48": 2,
+        "41": 9,
+        "28": 29,
+        "27": 14,
+        "43": 4,
+        "42": 1,
+        "40": 7,
+        "26": 7,
+        "25": 3,
+        "23": 23,
+        "22": 4,
+        "21": 19,
+        "20": 4,
+        "19": 3,
+        "17": 10,
+        "16": 6,
+        "13": 4,
+        "11": 6,
+        "12": 7,
+        "9": 18,
+        "8": 14,
+        "7": 1,
+        "56": 4,
+        "29": 27,
+        "30": 2,
+        "24": 3,
+        "18": 5,
+        "10": 8,
+        "31": 3,
+        "14": 5,
+        "65": 1,
+        "44": 2,
+        "47": 1,
+        "15": 3,
+        "50": 1,
+        "35": 1,
+        "57": 2,
+        "49": 1,
+        "45": 1
+      },
+      "candidateCounts": {
+        "0": 351,
+        "1": 48,
+        "2": 2
+      },
+      "matcherStates": {
+        "abstained": 351,
+        "candidates": 50
+      },
+      "forwardReasons": {
+        "no-nearest": 1976,
+        "distance-above64": 12336,
+        "tied-nearest-distance": 802,
+        "ratio-not-strictly-below-three-quarters": 66,
+        "qualified-directional": 58
+      },
+      "backwardReasons": {
+        "ratio-not-strictly-below-three-quarters": 19,
+        "distance-above64": 9092,
+        "tied-nearest-distance": 799,
+        "qualified-directional": 151
+      },
+      "extractionRejected": {
+        "incomplete-descriptor-support": 229
+      },
+      "maximumCandidateFrame": {
+        "readOrdinal": 296,
+        "candidates": 2,
+        "descriptors": 28,
+        "inputFeatures": 28
+      }
+    },
+    {
+      "case": "shuffle",
+      "rows": 601,
+      "frames": {
+        "lostPhaseFrames": 402,
+        "archiveComparisons": 401,
+        "currentFeaturesAtLeast24": 213,
+        "currentDescriptorsAtLeast24": 209
+      },
+      "descriptorCounts": {
+        "0": 53,
+        "60": 2,
+        "61": 5,
+        "59": 2,
+        "55": 7,
+        "54": 5,
+        "53": 9,
+        "52": 3,
+        "51": 5,
+        "39": 3,
+        "38": 19,
+        "37": 5,
+        "36": 2,
+        "34": 7,
+        "33": 3,
+        "32": 7,
+        "48": 2,
+        "41": 9,
+        "28": 29,
+        "27": 14,
+        "43": 4,
+        "42": 1,
+        "40": 7,
+        "26": 7,
+        "25": 3,
+        "23": 23,
+        "22": 4,
+        "21": 19,
+        "20": 4,
+        "19": 3,
+        "17": 10,
+        "16": 6,
+        "13": 4,
+        "11": 6,
+        "12": 7,
+        "9": 18,
+        "8": 14,
+        "7": 1,
+        "56": 4,
+        "29": 27,
+        "30": 2,
+        "24": 3,
+        "18": 5,
+        "10": 8,
+        "31": 3,
+        "14": 5,
+        "65": 1,
+        "44": 2,
+        "47": 1,
+        "15": 3,
+        "50": 1,
+        "35": 1,
+        "57": 2,
+        "49": 1,
+        "45": 1
+      },
+      "candidateCounts": {
+        "0": 219,
+        "16": 2,
+        "14": 3,
+        "9": 6,
+        "10": 4,
+        "7": 5,
+        "8": 2,
+        "4": 10,
+        "5": 5,
+        "6": 4,
+        "1": 79,
+        "3": 18,
+        "2": 43,
+        "11": 1
+      },
+      "matcherStates": {
+        "abstained": 219,
+        "candidates": 182
+      },
+      "forwardReasons": {
+        "no-nearest": 1976,
+        "distance-above64": 11902,
+        "qualified-directional": 593,
+        "tied-nearest-distance": 680,
+        "ratio-not-strictly-below-three-quarters": 87
+      },
+      "backwardReasons": {
+        "distance-above64": 8715,
+        "qualified-directional": 606,
+        "tied-nearest-distance": 657,
+        "ratio-not-strictly-below-three-quarters": 83
+      },
+      "extractionRejected": {
+        "incomplete-descriptor-support": 229
+      },
+      "maximumCandidateFrame": {
+        "readOrdinal": 201,
+        "candidates": 16,
+        "descriptors": 60,
+        "inputFeatures": 66
+      }
+    }
+  ],
+  "evidence_limits": [
+    "Only bounded counters, not raw feature coordinates, images, poses or ground truth.",
+    "Every adversarial candidate cohort stayed below24; geometric false-positive rejection was NOT exercised.",
+    "A zero false pose count here does not estimate a physical revisit false-positive probability.",
+    "Ordinal maxima name only previously held chronological input; no favorable subset was executed."
+  ]
+}
