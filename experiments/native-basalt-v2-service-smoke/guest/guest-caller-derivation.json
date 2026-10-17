@@ -2,7 +2,7 @@
   "schema": "walkthu-V2-Service-guest-caller-derivation/v1",
   "base_path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/run_guest.py",
   "base_sha256": "ada86156d9db19c5a4b18da1545c8a15c23a9d7a481e8ab042232d88a30f2730",
-  "derived_sha256": "5d6ab11020a7ec477230a69095c7522fb086cbf8ac346c78b653b71ffed1acbe",
+  "derived_sha256": "c74cab3d676979c99eb309cd728988e1e8b3c164bbe5ea547bcdf0c99f0a7cda",
   "edits": [
     {
       "old": "from level1_audit import need,parse,sha",
@@ -50,5 +50,7 @@
     }
   ],
   "docstring_label_replacements": true,
-  "guest_or_compiler_executed": false
+  "guest_or_compiler_executed": false,
+  "base_commit": "6686b9bb",
+  "preserves_actual_reaped_child_exit_status": true
 }

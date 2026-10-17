@@ -23,7 +23,7 @@ def main():
     out=Path(p['output']);assert not out.exists() and not any(x.is_symlink()for x in out.parents)
     os.sched_setaffinity(0,{3});resource.setrlimit(resource.RLIMIT_AS,(128*M,256*M));resource.setrlimit(resource.RLIMIT_FSIZE,(4*M,4*M));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     assert ctypes.CDLL(None).prctl(36,1,0,0,0)==0
-    baseline=None;child=None;pg=None;samples=[];result={'schema':'walkthu-native-v2-android-proof-publisher-tool/v1','level':'production-Service-Level2','actual_tool_exit':None,'source_pre_post_held':False,'final_owned':'UNKNOWN','remaining_groups':'UNKNOWN','sources_sha256':{k:v['sha256']for k,v in p['source_pins'].items()},'observer_source_sha256':a.observer_sha256}
+    baseline=None;child=None;pg=None;samples=[];result={'schema':'walkthu-native-v2-android-proof-publisher-tool/v1','level':'production-Service-Level2','status':'failed-or-unknown','actual_tool_exit':None,'source_pre_post_held':False,'final_owned':'UNKNOWN','remaining_groups':'UNKNOWN','sources_sha256':{k:v['sha256']for k,v in p['source_pins'].items()},'observer_source_sha256':a.observer_sha256}
     def guard():
         nonlocal baseline
         assert time.monotonic()-START<120
@@ -95,6 +95,7 @@ def main():
         if any(k in result for k in ('failure_class','final_guard_failure')):result['source_pre_post_held']=False
         result['actual_whole_s']=time.monotonic()-START;result['samples']=samples
         status=not any(k in result for k in ('failure_class','final_guard_failure'))and result['actual_tool_exit']==0 and not result['final_owned']and not result['remaining_groups']
+        result['status']='passed-observed-publisher-terminal'if status else'failed-or-unknown'
         if out.exists():
             saved=out/'publisher-tool.json'
             with saved.open('x')as f:f.write(json.dumps(result,indent=2)+'\n');f.flush();os.fsync(f.fileno())
@@ -102,7 +103,7 @@ def main():
     try:
         guard();os.set_blocking(1,False);body=(json.dumps({'status':'passed'if status else'failed','publisher_tool_path':str(out/'publisher-tool.json'),'actual_publisher_exit':result['actual_tool_exit'],'whole_s_lower_bound':time.monotonic()-START})+'\n').encode();assert len(body)<8192 and os.write(1,body)==len(body);guard()
     except BaseException as e:
-        result.update(source_pre_post_held=False,postwrite_failure_class=type(e).__name__)
+        result.update(status='failed-or-unknown',source_pre_post_held=False,postwrite_failure_class=type(e).__name__)
         if out.exists():
             (out/'publisher-tool.json').write_text(json.dumps(result,indent=2)+'\n')
         return 1

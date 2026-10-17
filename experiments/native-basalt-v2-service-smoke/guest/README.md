@@ -71,3 +71,5 @@ child exit, exact safe index body and source/resource/owned cleanup, then emits
 the agreed external publisher-tool observation. Root must observe caller exit0
 before accepting that final observation; failed/unknown tail is not a release.
 Both new callers are source-only UNRUN, with no SDK/guest/library execution.
+
+Source followup: caller preserves exact waitpid-reaped child status from Android6686b9bb. Publisher observer emits the package81960 explicit passed-observed-publisher-terminal status only after actual success; failed/unknown observations cannot admit a package. Workspace independent-copy bytes660180992 remain charged to disk including full growth and128MiB floor, not memory. Six pure guest parser controls and14 ASTs passed at3ef60a63; these later source amendments remain unexecuted.

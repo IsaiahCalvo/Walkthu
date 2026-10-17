@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MIT. Actual bounded caller/terminal observer for the reviewed NEW V2 Service guest.
+"""MIT. Actual bounded caller/terminal observer for the reviewed NEW dual guest.
 
 Importing this module never starts Android. Main requires the exact reviewed plan
 SHA. Only NEW external metadata is written; no disk cleanup is automatic. Root
@@ -137,7 +137,7 @@ def main():
         with (out/'caller-output.log').open('wb') as log:
             # Bash builtin time gives actual time-p alongside monotonic caller wall.
             env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
-            launch=time.monotonic(); child=subprocess.Popen(['/bin/bash','-c','time -p "$@"','walkthu-dual-guest',*command],stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=env)
+            launch=time.monotonic(); child=subprocess.Popen(['/bin/bash','-c','time -p "$@"','walkthu-V2-Service-guest',*command],stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=env)
             result['caller_child']=identity(child.pid); save()
             while child.poll() is None:
                 discover(); current=memory(); result['latest_memory']=current; result['elapsed_s_lower_bound']=time.monotonic()-launch; save()

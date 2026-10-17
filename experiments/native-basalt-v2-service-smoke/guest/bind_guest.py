@@ -37,9 +37,10 @@ def main():
         with contextlib.redirect_stdout(io.StringIO()):overlay()
     finally:sys.argv=argv
     source=out/'runtime-source';meta=json.loads((source/'service-overlay.json').read_bytes())
+    forecast={**historical['resource_forecast'],'private_copy_bytes':0,'workspace_sparse_copy_bytes':660180992}
     plan={'source_directory':str(source),'interpreter':historical['interpreter'],'run_id':runid,'source_files_sha256':meta['source_files_sha256'],
         'tools_sha256':historical['tools_sha256'],'sdk_files':historical['sdk_files'],'apk':{k:apk[k]for k in ('path','sha256','bytes')},'reuse_checkpoint':historical['reuse_checkpoint'],
-        'parent_free_minimum_bytes':1067028480,'resource_forecast':historical['resource_forecast'],
+        'parent_free_minimum_bytes':1067028480,'resource_forecast':forecast,
         'run_arguments':['--run-id',runid,'--boot-seconds','1800','--smoke-seconds','900','--package-install-seconds','900',
         '--slow-guest-timeout-multiplier','20','--reuse-quarantine',str(Path(historical['reuse_checkpoint']['manifest_path']).parent),
         '--reuse-manifest-sha256',historical['reuse_checkpoint']['manifest_sha256'],'--apk',apk['path'],'--apk-sha256',apk['sha256'],
