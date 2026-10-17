@@ -1,0 +1,401 @@
+{
+  "CPU": 1,
+  "PnP_positive_names": [
+    "six-point DLT/full-cohort/refinement recovers actual analytic camera pose",
+    "one internal seed is consumed before the THIRD actual owned frame produces pose",
+    "thirty-two chronological analytic frames retain correct current fixed-map geometry",
+    "pure rotation is valid PnP with an existing genuine map, never bootstrap-only translation"
+  ],
+  "actual_controls_executed": 0,
+  "actual_owner_output_admission_bytes": 369098752,
+  "actual_owner_output_reserve_bytes": 167772160,
+  "algorithm_commit": "8d927d77+ea12c68c",
+  "algorithm_numerics_modified": false,
+  "bootstrap_positive_names": [
+    "nonplanar parallax recovers actual analytic camera motion up to a unit scale gauge",
+    "bounded RANSAC retains genuine geometry while excluding mismatched correspondences"
+  ],
+  "budgets_s": [
+    100,
+    8,
+    8,
+    4
+  ],
+  "camera_data_OpenCV_Basalt_SDK_compiler_app_mount": false,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=128",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/tracking.test.mjs"
+  ],
+  "comparison_seals": {
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json": "3d8c4e2bba34eb5c446bf04b32538b9a8b1f64c4d387695697939ceb82d6b056",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/input-seal.json": "801e3f48d3851a08ec6fbcbf2cec887ce8f444b9d312b96aec6dd70f7ace044a",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/inputs.json": "db63c3c3b35bafbc9b362b6517bcacc76e4fac6f128c2e4dac29042317ec3110",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-results.json": "6d46c52f6181b6ac72bc9923f50346e362fa2a70b7b65f0fcafe8195bd1320b6",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-seal.json": "24c3341c7717234bbc1320a185ce5f3c777cc4bf9ab03ee9757bc2c3bb72f469",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-results.json": "df22e64f6786ac9ba1957840e7a3e3d8090e32ed36d6917e7a7b16069b8583da",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-seal.json": "b769a7ba86c9a73d140071fb6407d74fd329e45be1124e152d774c327503a30b"
+  },
+  "cwd": "/workspace/scratch/indoor-native-gnu-raw-adapter",
+  "execution_cap_s": 100,
+  "expected_controls": 27,
+  "independent_NumPy_and_OpenCV_qualification_required": "existing admitted source-bound actual prerequisite evidence checked, never rerun",
+  "individual_file_cap_bytes": 8388608,
+  "large_tool_pins": "copied unchanged from exact pinned historical heading plan; fresh body verification occurs inside bounded worker before AND after controls",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "output": "/workspace/scratch/ordinal-monocular-vo-external/tracking-controls-v1",
+  "output_cap_bytes": 16777216,
+  "own_RSS_coverage": "UNKNOWN;forecast-not-quota",
+  "own_growth_forecast_bytes": 268435456,
+  "owner": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+  "pins": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python": {
+      "bytes": 30894944,
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/usr/bin/ps": {
+      "bytes": 154552,
+      "realpath": "/usr/bin/ps",
+      "sha256": "43b8d2d049183e9ebc409c86b89150b5a4a68fa19fe1815b16bed5561921a9c3"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/plan.json": {
+      "bytes": 18025,
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/plan.json",
+      "sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4"
+    },
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/plan.json": {
+      "bytes": 10710,
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/plan.json",
+      "sha256": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/README.md": {
+      "bytes": 3780,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/README.md",
+      "sha256": "d93209b2a75aa8be8d2e615d4d4c5f99add62ba725b72ea1ff61a3bd927d9805"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/prerequisites.py": {
+      "bytes": 7665,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/prerequisites.py",
+      "sha256": "89300d4ed111c0d5ab34775b1390e85265817e7c2379222bab822c98f997ee15"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/run.py": {
+      "bytes": 7893,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/run.py",
+      "sha256": "f88a370dd91ef4c9d100befb975e6d6b8d278fe1243f51fa0b068c37a68ea26e"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/worker.py": {
+      "bytes": 4654,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-checks/worker.py",
+      "sha256": "0448e0841368fa7dc707a75a27b7cfcc4bf22c5dcac7b8c5c3e139066f2a1ce8"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/LICENSE": {
+      "bytes": 283,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/LICENSE",
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/README.md": {
+      "bytes": 6277,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/README.md",
+      "sha256": "e5172538f080e8ade4d3340b2069010810378bc4f910aae9a72ff0cf91ce4226"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/controls-plan.json": {
+      "bytes": 1976,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/controls-plan.json",
+      "sha256": "f11223004e50bb97d51af24c232a670b9e4223251adccdf856d8c2d13ca865bb"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/fixtures.mjs": {
+      "bytes": 1585,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/fixtures.mjs",
+      "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/linalg12.mjs": {
+      "bytes": 1685,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/pnp.mjs": {
+      "bytes": 11020,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/pnp.mjs",
+      "sha256": "6702421a7f59313f8ba244f5d503b49cd8a6669358983d93f1c12ee07e1348e1"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/source-pins.json": {
+      "bytes": 5700,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/source-pins.json",
+      "sha256": "7523ceb0b40188d37c92bf064b5541382eb99b882b9b3beef084477711dde6db"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/tracker.mjs": {
+      "bytes": 6401,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/tracker.mjs",
+      "sha256": "d414adc76f0e82dd5b65acc0513633f6945d4fda577828259d307a2675f64e85"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/tracking.test.mjs": {
+      "bytes": 9179,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking/tracking.test.mjs",
+      "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2-checks/plan.json": {
+      "bytes": 14379,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2-checks/plan.json",
+      "sha256": "4483fa638c4a426955048502ad4feaafaa6e934eadb366d755bc24902d8b1d90"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/README.md": {
+      "bytes": 1634,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/README.md",
+      "sha256": "9af561a8e5c3f6649f31b04b92bba2f1d6136d817528e081fdbf34eb125ac3e2"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/derivation.json": {
+      "bytes": 6969,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/derivation.json",
+      "sha256": "1485562b50ccd5ce5fe3b80e34ace7eb5b36ea65a0012f7b53b14f8f06a9c9d0"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs": {
+      "bytes": 14812,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.test.mjs": {
+      "bytes": 5986,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs": {
+      "bytes": 4961,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.test.mjs": {
+      "bytes": 1613,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/LICENSE": {
+      "bytes": 1237,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/README.md": {
+      "bytes": 8725,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/README.md",
+      "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.test.mjs": {
+      "bytes": 5138,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/controls-plan.json": {
+      "bytes": 1362,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/controls-plan.json",
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs": {
+      "bytes": 2507,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.mjs": {
+      "bytes": 14781,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.mjs",
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs": {
+      "bytes": 5964,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/source-pins.json": {
+      "bytes": 3229,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/source-pins.json",
+      "sha256": "42a8f06208b240efa0f4ae55f1c7ede515c5f35aea786dd55d686ac7b0d9202a"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/.gitattributes": {
+      "bytes": 123,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/.gitattributes",
+      "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/derivation.json": {
+      "bytes": 891,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/derivation.json",
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": {
+      "bytes": 16953,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-carry-heading-qualification-v1/plan.json": {
+      "bytes": 96705,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-carry-heading-qualification-v1/plan.json",
+      "sha256": "abe6a56a728e7da65e5bac40153e6f5f577d93a160c0d45d2316d0eea658b653"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/actual-tool-observation.json": {
+      "bytes": 3273,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/actual-tool-observation.json",
+      "sha256": "2ecefc822a24a41438a97383965f06cc2129e2f02df97d397d06c7bfb72c75b4"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json": {
+      "bytes": 54258,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json",
+      "sha256": "3d8c4e2bba34eb5c446bf04b32538b9a8b1f64c4d387695697939ceb82d6b056"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/input-seal.json": {
+      "bytes": 598,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/input-seal.json",
+      "sha256": "801e3f48d3851a08ec6fbcbf2cec887ce8f444b9d312b96aec6dd70f7ace044a"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/inputs.json": {
+      "bytes": 53025,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/inputs.json",
+      "sha256": "db63c3c3b35bafbc9b362b6517bcacc76e4fac6f128c2e4dac29042317ec3110"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-results.json": {
+      "bytes": 38273,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-results.json",
+      "sha256": "6d46c52f6181b6ac72bc9923f50346e362fa2a70b7b65f0fcafe8195bd1320b6"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-seal.json": {
+      "bytes": 338,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-seal.json",
+      "sha256": "24c3341c7717234bbc1320a185ce5f3c777cc4bf9ab03ee9757bc2c3bb72f469"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json": {
+      "bytes": 6909,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json",
+      "sha256": "e00e0577695597de9e1b4feb2015da852a61f59db3ebdfbd429b27185de582a2"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-results.json": {
+      "bytes": 51569,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-results.json",
+      "sha256": "df22e64f6786ac9ba1957840e7a3e3d8090e32ed36d6917e7a7b16069b8583da"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-seal.json": {
+      "bytes": 198,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-seal.json",
+      "sha256": "b769a7ba86c9a73d140071fb6407d74fd329e45be1124e152d774c327503a30b"
+    },
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json": {
+      "bytes": 2590,
+      "realpath": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json",
+      "sha256": "4fd023df2262c6e0426a545da693326eb183442f5abbbf78e592b6e35e30f81e"
+    },
+    "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/actual-tool-observation.json": {
+      "bytes": 2090,
+      "realpath": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/actual-tool-observation.json",
+      "sha256": "eba9237194213e6fb5f0ef2c262c2742decd442f4b641c3b75387050b77a3d49"
+    },
+    "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/metrics.json": {
+      "bytes": 2317,
+      "realpath": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/metrics.json",
+      "sha256": "4db03f4c5c75af9faa06a3d04c918eb3d47e0978807a7244259594bc22b9e4a6"
+    },
+    "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json": {
+      "bytes": 16010,
+      "realpath": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json",
+      "sha256": "15ab62b10b3a3eed075bf8f983c71ccfc807b149a8b786c006938a19de36e6b2"
+    },
+    "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/worker.json": {
+      "bytes": 744,
+      "realpath": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/worker.json",
+      "sha256": "4d49cce7db11a28d08ef43b6bd971a1befd42ecf34eaed302f272a65a7b1d769"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json": {
+      "bytes": 544,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json",
+      "sha256": "579cf599b01203e848cbd704dce568c73c4fceab6b175a3b5cdcd398a0222f89"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/controls.tap": {
+      "bytes": 8874,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/controls.tap",
+      "sha256": "b28c19b43622729ce69dc8f9e89cb268489a374bf7d8bdc259d1d26fd401c8f4"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json": {
+      "bytes": 17283,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json",
+      "sha256": "f11c41fceeb5f38d5f404b5c7e5ad37fdc7991948ecb30e544e00dbaef915886"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json": {
+      "bytes": 2115,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json",
+      "sha256": "ac8f6ba09ec23cb10594c50847028647957666250ec6af4201ff4844762337bc"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/worker.json": {
+      "bytes": 861,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/worker.json",
+      "sha256": "bbe9a1f9ddcfaca2693bcd10a592d8df6586e78311f06011c97b692305f305c8"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "bytes": 124827920,
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "prerequisite_plans": {
+    "comparison": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4",
+    "controls": "4483fa638c4a426955048502ad4feaafaa6e934eadb366d755bc24902d8b1d90",
+    "sameA": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1"
+  },
+  "prerequisites": {
+    "comparison_owner": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json",
+    "comparison_plan": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/plan.json",
+    "comparison_result": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json",
+    "comparison_tool": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/actual-tool-observation.json",
+    "comparison_worker": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json",
+    "controls_TAP": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/controls.tap",
+    "controls_live": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json",
+    "controls_owner": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json",
+    "controls_plan": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2-checks/plan.json",
+    "controls_tool": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json",
+    "controls_worker": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/worker.json",
+    "sameA_metrics": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/metrics.json",
+    "sameA_owner": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json",
+    "sameA_plan": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/plan.json",
+    "sameA_tool": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/actual-tool-observation.json",
+    "sameA_worker": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/worker.json"
+  },
+  "prospective_output_admission_bytes": 402653184,
+  "ps": "/usr/bin/ps",
+  "ps_runtime_DSO_closure": "UNKNOWN; pinned cached OS executable, no Android/runtime identity claim",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "reference_executed_in_this_stage": false,
+  "released": false,
+  "required_actual_evidence": [
+    "actual caller tool0 + Bash whole and monotonic elapsed below120, independent from worker",
+    "matching actual v4 terminal/owner/worker receipt hashes and work+publication phase observations",
+    "27 unskipped TAP methods including four named positive PnP controls; any failure remains failure",
+    "source/tool/proof pre/post hashes; exact owned child/start/group absence including adopted children",
+    "actual caller final resource/OOM/disk/output sample and captured live entry PID absence",
+    "256MiB is prospective growth forecast, not an observed per-process RSS quota",
+    "reference prerequisites are sealed actual proofs only, not camera/public replay authority"
+  ],
+  "same_A_sha256": "fc37bf47018769029d97f7383a4f32f92d4e4bdb41b62ff8d63992baeb8dce7d",
+  "sample_interval_s": 0.5,
+  "schema": "walkthu-ordinal-fixed-map-pnp-owned-controls/v1",
+  "shared_conservative_cap_bytes": 16106127360,
+  "source_reserve_bytes": 134217728,
+  "tmp_reserve_bytes": 536870912,
+  "whole_cap_s": 120
+}
