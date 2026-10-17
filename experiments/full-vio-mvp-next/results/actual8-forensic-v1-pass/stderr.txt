@@ -1,0 +1,13 @@
+test_dangling_destination_symlink_is_rejected (test_forensic_destination.Controls.test_dangling_destination_symlink_is_rejected) ... ok
+test_exact_inverse_keeps_old_namespace_fence_inventory_and_copy_bodies (test_forensic_destination.Controls.test_exact_inverse_keeps_old_namespace_fence_inventory_and_copy_bodies) ... ok
+test_existing_destination_is_never_reused (test_forensic_destination.Controls.test_existing_destination_is_never_reused) ... ok
+test_foreign_workspace_parent_nested_path_and_parent_traversal_rejected (test_forensic_destination.Controls.test_foreign_workspace_parent_nested_path_and_parent_traversal_rejected) ... ok
+test_full_clone_growth_logs512floor_is_required (test_forensic_destination.Controls.test_full_clone_growth_logs512floor_is_required) ... ok
+test_new_destination_is_direct_child_of_tmp_and_owned_namespace (test_forensic_destination.Controls.test_new_destination_is_direct_child_of_tmp_and_owned_namespace) ... ok
+test_unknown_or_boolean_storage_is_not_capacity (test_forensic_destination.Controls.test_unknown_or_boolean_storage_is_not_capacity) ... ok
+test_workspace_floor_cannot_be_borrowed_from_tmp (test_forensic_destination.Controls.test_workspace_floor_cannot_be_borrowed_from_tmp) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+OK

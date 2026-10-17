@@ -1,0 +1,103 @@
+{
+  "schema": "walkthu-full-vio-existing-core-current-integration-source-evidence/v1",
+  "source_ref": "8cc49c1a2b0124e82c88579715a3cc049cf095cf",
+  "scope": "Small tracked source/aggregate/proof metadata only. No new source rows, GT, artifacts, SDK or native runtime read by this inventory.",
+  "files": {
+    "iteration125": {
+      "repo_path": "docs/research/iteration-translation-score.md",
+      "path": "/workspace/scratch/indoor-runtime/docs/research/iteration-translation-score.md",
+      "bytes": 4365,
+      "sha256": "ad5a0aeff336d18090dbf33ff09e8ccc88ed8d0356da34672cb3f083a60481ca"
+    },
+    "GNU601AND": {
+      "repo_path": "experiments/native-basalt-gnu-front-witness/results/analysis-v2/publication.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-front-witness/results/analysis-v2/publication.json",
+      "bytes": 1654,
+      "sha256": "b70609a066c24f345fac42257142c5132cd6e7e4a00c6c1fdb6f9858405eb5da"
+    },
+    "GNU601ANDsummary": {
+      "repo_path": "experiments/native-basalt-gnu-front-witness/results/analysis-v2/summary.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-front-witness/results/analysis-v2/summary.json",
+      "bytes": 20276,
+      "sha256": "1e99e6d0449439d22d1b5b29831a5d86e8273464422c50b6383467817f4832fe"
+    },
+    "GNU601accuracy": {
+      "repo_path": "experiments/native-basalt-gnu-accuracy-v1/results/actual601-v1/publication.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-accuracy-v1/results/actual601-v1/publication.json",
+      "bytes": 963,
+      "sha256": "e9cf9fccf26c7243d16bc15bde719d457492e094cc8c76c01c32848379a6e444"
+    },
+    "map428": {
+      "repo_path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/publication.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/publication.json",
+      "bytes": 2090,
+      "sha256": "a8e49bb0d7a396d3ec588fadc47e9601370890c38ecada57b68ee2fefabab57c"
+    },
+    "carry": {
+      "repo_path": "experiments/native-basalt-carry-heading-qualification-v1/results/actual-v1/publication.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-carry-heading-qualification-v1/results/actual-v1/publication.json",
+      "bytes": 1139,
+      "sha256": "b8749072817371af42fca45dffe6d6c635813d7907843f574f79ed9803abff77"
+    },
+    "ABI1Registry": {
+      "repo_path": "apps/mobile/modules/walkthu-native-basalt/ui/packaged-native-build.ts",
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/ui/packaged-native-build.ts",
+      "bytes": 727,
+      "sha256": "3c14f093bf76e1ee7844c8e58d231adea5867872fd0323c17afffef3a26f3ac7"
+    },
+    "V2Registry": {
+      "repo_path": "apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/build.ts",
+      "bytes": 727,
+      "sha256": "f956080ba7b2398624307d8caee04c554a58963cd9f1139d57076280e1ac5542"
+    },
+    "V2Viewer": {
+      "repo_path": "apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-contract.ts",
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/viewer-contract.ts",
+      "bytes": 10168,
+      "sha256": "052db7505498b80c4a7bd368d6ea4b535534aebeee06daac737652154ea77693"
+    },
+    "V2RuntimeContract": {
+      "repo_path": "docs/research/native-basalt-v2-runtime-proof-contract/README.md",
+      "path": "/workspace/scratch/indoor-runtime/docs/research/native-basalt-v2-runtime-proof-contract/README.md",
+      "bytes": 3573,
+      "sha256": "db8ea250cb7b47db801c720058589ce889689bed529a47a07cd448ba179fbbf8"
+    },
+    "actualFailedGuest": {
+      "repo_path": "experiments/native-basalt-android-smoke/v2-direct/results/actual-RAM-guest-v1-failed/publication.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/results/actual-RAM-guest-v1-failed/publication.json",
+      "bytes": 4891,
+      "sha256": "3a89a831b0e5691bba7291ca0f842c51e23654afa9ba2bc7d5030ec3fbf476d2"
+    },
+    "actualLoadedELF": {
+      "repo_path": "experiments/native-basalt-android-smoke/v2-direct/results/actual-RAM-guest-v1-failed/actual-ELF-load-partial-observation.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/results/actual-RAM-guest-v1-failed/actual-ELF-load-partial-observation.json",
+      "bytes": 2863,
+      "sha256": "b5786bbcbe77d9bec50272119e63c31e2b2777a692c4bc4a44f3c969a1360424"
+    },
+    "currentDetailedV2": {
+      "repo_path": "experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt",
+      "bytes": 13012,
+      "sha256": "4e4f7c3a13a830169a584626754c8ee5b2f02c650f2b935a0bc0ad4187557c9e"
+    },
+    "currentModelDirectory": {
+      "repo_path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ModelDirectory.kt",
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ModelDirectory.kt",
+      "bytes": 1433,
+      "sha256": "a6f5c58d2dc221b93256c2c7705dc4cad7adc2c38da9f8942a5bef63c73ec9c9"
+    },
+    "actualAPI": {
+      "repo_path": "experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1/publication.json",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1/publication.json",
+      "bytes": 3426,
+      "sha256": "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46"
+    },
+    "nextBuilder": {
+      "repo_path": "experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build.py",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build.py",
+      "bytes": 21819,
+      "sha256": "8dcd31f1973257a809832f40b7e6b748cb47e7cfea65e029879f641ece8b9793"
+    }
+  }
+}
