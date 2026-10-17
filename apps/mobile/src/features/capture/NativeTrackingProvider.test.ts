@@ -8,7 +8,7 @@ import {nativeAuxiliaryFixture} from "../../../../web/src/components/viewer/indo
 import { basaltViewerFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-basalt-fixture";
 
 const mock=vi.hoisted(()=>({basalt:null as {ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,
-  arcore:null as Record<string,unknown>|null,flow:null as {variant?:string;onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,native:null as {ownerScope:string;onClose:()=>void}|null,nativeV2:null as {onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,nativeV2Available:false,nativeV2Probe:null as Promise<{status:"available"|"unavailable"}>|null,nativeAvailable:false,nativeProbe:null as Promise<{status:"available"|"unavailable";positionAvailable:false}>|null,verified:false,badVersion:false,generic:false,capture:true,assets:true,arcoreModule:true,probeThrows:false,active:[] as string[]}));
+  arcore:null as Record<string,unknown>|null,flow:null as {variant?:string;onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,native:null as {ownerScope:string;onClose:()=>void}|null,nativeV2:null as {onAuxiliary?:NativeViewerProviderPortProps["onAuxiliary"];ownerScope:string;onEvent:NativeViewerProviderPortProps["onEvent"];onClose:()=>void}|null,nativeV2Available:false,nativeV2Probe:null as Promise<{status:"available"|"unavailable"}>|null,nativeAvailable:false,nativeProbe:null as Promise<{status:"available"|"unavailable";positionAvailable:false}>|null,verified:false,badVersion:false,generic:false,genericProbe:null as Promise<{status:"unavailable"}>|null,capture:true,assets:true,arcoreModule:true,probeThrows:false,active:[] as string[]}));
 vi.mock("react-native",async()=>{const React=await import("react");return{
   ScrollView:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),StyleSheet:{create:(s:unknown)=>s},View:({children}:{children:React.ReactNode})=>React.createElement("div",null,children),
   Text:({children}:{children:React.ReactNode})=>React.createElement("span",null,children),
@@ -20,7 +20,7 @@ vi.mock("./BasaltIndoorSession",async()=>{const React=await import("react");retu
   mock.basalt=props;React.useEffect(()=>{mock.active.push("basalt");return()=>{mock.active=mock.active.filter(s=>s!=="basalt");};},[]);
   return React.createElement("div",{"data-testid":"basalt-source"});}};});
 vi.mock("../../../modules/walkthu-vio-assets/original-flow",()=>({probeOriginalFlowAssetCapability:async()=>({status:mock.verified?"available":"unavailable",assetsVerified:mock.verified,runtimeProtocol:mock.badVersion?"old":"walkthu-original-flow-native-worker-assets/v1",frontendSha256:"fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",backendSha256:"659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701"})}));
-vi.mock("../../../modules/walkthu-vio-assets/generic-flow",()=>({probeGenericFlowAssetCapability:async()=>({status:mock.generic?"available":"unavailable"})}));
+vi.mock("../../../modules/walkthu-vio-assets/generic-flow",()=>({probeGenericFlowAssetCapability:()=>mock.genericProbe??Promise.resolve({status:mock.generic?"available":"unavailable"})}));
 vi.mock("./OriginalFlowIndoorSession",async()=>{const React=await import("react");return{OriginalFlowIndoorSession:(props:NonNullable<typeof mock.flow>)=>{mock.flow=props;React.useEffect(()=>{mock.active.push("original-flow");return()=>{mock.active=mock.active.filter(s=>s!=="original-flow");};},[]);return React.createElement("div",{"data-testid":"original-flow-source"});}};});
 vi.mock("../../../modules/walkthu-native-basalt/witness-v2/useNativeWitnessV2Source",()=>({probeNativeWitnessV2Capability:()=>mock.nativeV2Probe??Promise.resolve({status:mock.nativeV2Available?"available":"unavailable"})}));
 vi.mock("../../../modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession",async()=>{const React=await import("react");return{NativeBasaltWitnessIndoorSession:(props:NonNullable<typeof mock.nativeV2>)=>{mock.nativeV2=props;React.useEffect(()=>{mock.active.push("native-basalt-v2");return()=>{mock.active=mock.active.filter(s=>s!=="native-basalt-v2");};},[]);return React.createElement("div",{"data-testid":"native-basalt-v2-source"});}};});
@@ -29,7 +29,7 @@ vi.mock("../../../modules/walkthu-native-basalt/NativeBasaltIndoorSession",async
 vi.mock("./ArcoreIndoorSession",async()=>{const React=await import("react");return{ArcoreIndoorSession:(props:Record<string,unknown>)=>{
   mock.arcore=props;React.useEffect(()=>{mock.active.push("arcore");return()=>{mock.active=mock.active.filter(s=>s!=="arcore");};},[]);
   return React.createElement("div",{"data-testid":"arcore-source"});}};});
-afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;mock.flow=null;mock.verified=false;mock.badVersion=false;mock.generic=false;mock.capture=true;mock.assets=true;mock.arcoreModule=true;mock.probeThrows=false;mock.nativeV2=null;mock.nativeV2Available=false;mock.nativeV2Probe=null;mock.native=null;mock.nativeAvailable=false;mock.nativeProbe=null;});
+afterEach(()=>{cleanup();mock.active=[];mock.basalt=null;mock.arcore=null;mock.flow=null;mock.verified=false;mock.badVersion=false;mock.generic=false;mock.genericProbe=null;mock.capture=true;mock.assets=true;mock.arcoreModule=true;mock.probeThrows=false;mock.nativeV2=null;mock.nativeV2Available=false;mock.nativeV2Probe=null;mock.native=null;mock.nativeAvailable=false;mock.nativeProbe=null;});
 const openOther=()=>fireEvent.click(screen.getByRole("button",{name:"Other camera options"}));
 const request:NativeViewerProviderPortProps["request"]={schema:"walkthu-native-viewer/v1",ownerId:"owner",walkthroughId:"walk",navigationNonce:"navigation",requestId:"request",webSessionId:"web"};
 describe("exclusive actual native viewer source chooser (native rendering seams)",()=>{
@@ -135,4 +135,19 @@ it("restarts capability ownership for a new navigation even if the request ID is
   await act(async()=>{resolve({status:"unavailable"});await Promise.resolve();});
   openOther();expect(screen.getByRole("button",{name:"Experimental native camera tracking"})).toBeTruthy();
   expect(oldUnavailable).not.toHaveBeenCalled();expect(nextUnavailable).not.toHaveBeenCalled();expect(mock.active).toEqual([]);
+});
+it("reports proven camera absence even when an irrelevant asset inspection never returns",async()=>{
+  mock.capture=false;mock.arcoreModule=false;mock.genericProbe=new Promise(()=>{});const unavailable=vi.fn();
+  const ui=render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await waitFor(()=>expect(unavailable).toHaveBeenCalledOnce());
+  expect(screen.getByText(/Camera motion is unavailable in this build/)).toBeTruthy();expect(mock.active).toEqual([]);
+  ui.rerender(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:()=>unavailable()}));
+  expect(unavailable).toHaveBeenCalledOnce();
+});
+it("keeps an available ARCore source despite a missing capture module and pending unrelated inspection",async()=>{
+  mock.capture=false;mock.arcoreModule=true;mock.genericProbe=new Promise(()=>{});const unavailable=vi.fn();
+  render(createElement(NativeTrackingProvider,{request,onEvent:vi.fn(),onClose:vi.fn(),onUnavailable:unavailable}));
+  await act(async()=>{await Promise.resolve();});openOther();
+  expect(screen.getByRole("button",{name:"ARCore camera motion"})).toBeTruthy();expect(unavailable).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button",{name:"ARCore camera motion"}));expect(mock.active).toEqual(["arcore"]);
 });

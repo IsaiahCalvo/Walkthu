@@ -47,14 +47,15 @@ function NativeSourceChoice({ request, onEvent, onAuxiliary, onClose, onUnavaila
   const originalFlowReady = legacy.capture && originalFlowAvailable;
   const anyAvailable = legacy.basalt || legacy.arcore || nativeV2Ready || nativeReady || genericReady || originalFlowReady;
   const otherAvailable = legacy.basalt || legacy.arcore || nativeV2Ready || nativeReady || originalFlowReady;
+  const capabilitiesSettled = (!legacy.capture && !legacy.arcore) || settled === 15;
   useEffect(() => {
-    // Absence is final only after every current probe settles. A retired probe
-    // cannot withdraw a replacement request or manufacture a source event.
-    if (settled === 15 && !anyAvailable && !choice && !reportedUnavailable.current) {
+    // Without either camera source, unrelated asset inspections cannot change
+    // absence. Otherwise wait for all current probes; retired replies are ignored.
+    if (capabilitiesSettled && !anyAvailable && !choice && !reportedUnavailable.current) {
       reportedUnavailable.current = true;
       onUnavailable?.();
     }
-  }, [settled, anyAvailable, choice, onUnavailable]);
+  }, [capabilitiesSettled, anyAvailable, choice, onUnavailable]);
   if (choice === "native-basalt-v2") return <NativeBasaltWitnessIndoorSession ownerScope={request.requestId} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
   if (choice === "native-basalt") return <NativeBasaltIndoorSession ownerScope={request.requestId} onClose={onClose} />;
   if (choice === "generic-flow") return <OriginalFlowIndoorSession variant="generic321a" ownerScope={request.requestId} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
@@ -64,7 +65,7 @@ function NativeSourceChoice({ request, onEvent, onAuxiliary, onClose, onUnavaila
     allowConditionalSdkPlane onEvent={onEvent} onClose={onClose} />;
   return <View style={styles.container}><ScrollView style={styles.options} contentContainerStyle={styles.root}>
     <Text>Choose camera motion</Text>
-    {settled === 15 && !anyAvailable ? <Text style={styles.hint}>Camera motion is unavailable in this build. You can still confirm your position on the plan.</Text> : null}
+    {capabilitiesSettled && !anyAvailable ? <Text style={styles.hint}>Camera motion is unavailable in this build. You can still confirm your position on the plan.</Text> : null}
     <Text style={styles.hint}>Experimental estimates need two plan confirmations. Accuracy is unknown.</Text>
     {genericReady?<Pressable accessibilityRole="button" onPress={()=>setChoice("generic-flow")} style={styles.button}><Text>Experimental camera tracking</Text></Pressable>:<Text style={styles.hint}>Current-model tracking unavailable in this build.</Text>}
     {otherAvailable?<Pressable accessibilityRole="button" accessibilityState={{expanded:otherOptions}} onPress={()=>setOtherOptions(v=>!v)} style={styles.button}><Text>Other camera options</Text></Pressable>:null}
