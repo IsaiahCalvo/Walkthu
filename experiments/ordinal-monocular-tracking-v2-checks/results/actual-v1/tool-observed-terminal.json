@@ -1,0 +1,94 @@
+{
+  "Bash_time_p": {
+    "real": 30.08,
+    "sys": 3.49,
+    "user": 15.15
+  },
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "UTC": "2026-10-17T07:49:17.189511+00:00",
+  "actual_bash_wall_s": 30.08,
+  "actual_tool_exit": 0,
+  "conservative_bytes": 10725687296,
+  "known_groups_remaining": [],
+  "known_live_identity_postcheck": [
+    {
+      "pid": 484159,
+      "same_identity_present": false,
+      "start": "19391606"
+    },
+    {
+      "pid": 484162,
+      "same_identity_present": false,
+      "start": "19391610"
+    },
+    {
+      "pid": 484163,
+      "same_identity_present": false,
+      "start": "19391610"
+    },
+    {
+      "pid": 484164,
+      "same_identity_present": false,
+      "start": "19391627"
+    },
+    {
+      "pid": 484165,
+      "same_identity_present": false,
+      "start": "19391755"
+    }
+  ],
+  "live_owner_identity": {
+    "bytes": 725,
+    "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1-caller-live-identities.json",
+    "sha256": "cb542628f0aff7827a19f091a23a2f22a7fa77e2b675e721baf4566ee7ffba99"
+  },
+  "outer_result": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 26.948757281992584,
+        "deadline_s_from_start": 34.67179749798379,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 23.274447417992633,
+        "deadline_s_from_start": 100.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 30.005125391995534,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1/owner/receipt.json",
+      "sha256": "a48e513df14787bb4f424970955cb1614a4dafd0da8beaff52939d529ebaf7f6"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 120
+  },
+  "output_bytes": 78313,
+  "plan_sha256": "910a04c9154e31a49e92eecd978b6b6dcd950262e6889fd6c6825927e0af372a",
+  "proc_observed_self": true,
+  "provenance": "agent-serialized actual exec_command session42801 terminal stdout, tool exit0 and Bash reserved time; not worker self assertion or byte-exact stream",
+  "schema": "walkthu-PnP34-actual-tool-observation/v1",
+  "tmp_free": 539213824,
+  "workspace_free": 975437824
+}
