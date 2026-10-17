@@ -1,0 +1,1576 @@
+{
+  "GT_to_driver_or_estimator": false,
+  "calibration": {
+    "bytes": 10779,
+    "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+    "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+    "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+  },
+  "camera_csv": {
+    "bytes": 124149,
+    "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+    "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data.csv",
+    "sha256": "95420d52db3c4f392d7df8a4b562abb353b7b8db0d4f73fb76a3031330bd5ddb"
+  },
+  "cases": [
+    {
+      "count": 1,
+      "fresh_world": true,
+      "name": "empty",
+      "source_indices": "0..0"
+    },
+    {
+      "count": 2,
+      "fresh_world": true,
+      "name": "frozen",
+      "source_indices": "0..1"
+    },
+    {
+      "count": 61,
+      "fresh_world": true,
+      "name": "prefix",
+      "source_indices": "0..60"
+    },
+    {
+      "count": 121,
+      "fresh_world": true,
+      "name": "nominal",
+      "source_indices": "0..120"
+    }
+  ],
+  "complete_OS_DSO_python_distribution_closure_known": false,
+  "fixed_map_max_frames": 128,
+  "frames": [
+    {
+      "bytes": 278875,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308199447626.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308199447626.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308199447626.png",
+      "sha256": "9c57c2b85643c2bc0291fdb4fc1aa6cc0018acaa5945e51c56b108fb2bb7e550",
+      "sourceIndex": 0,
+      "sourceNs": "1520530308199447626"
+    },
+    {
+      "bytes": 279050,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308249448626.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308249448626.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308249448626.png",
+      "sha256": "a70a524fccd49a65be59e626368e41dd0a4e3cbe431cea8a1726bcb3c321f56b",
+      "sourceIndex": 1,
+      "sourceNs": "1520530308249448626"
+    },
+    {
+      "bytes": 278852,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308299450626.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308299450626.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308299450626.png",
+      "sha256": "77de7121c063dfa65dac0100b9d2b9df761b2107405ad573ad3222b5e5d06f70",
+      "sourceIndex": 2,
+      "sourceNs": "1520530308299450626"
+    },
+    {
+      "bytes": 282362,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308349502521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308349502521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308349502521.png",
+      "sha256": "84923822b8e51997901aebcdece7bc9abc453f3e40473f836f81317221356eaa",
+      "sourceIndex": 3,
+      "sourceNs": "1520530308349502521"
+    },
+    {
+      "bytes": 282814,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308399504521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308399504521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308399504521.png",
+      "sha256": "f09bea39d079bc60a65a0eb022d506ffd929e7998779e9c131066d0810edba06",
+      "sourceIndex": 4,
+      "sourceNs": "1520530308399504521"
+    },
+    {
+      "bytes": 282775,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308449504521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308449504521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308449504521.png",
+      "sha256": "da9644d11bafcd47fb5e9bb41514f67425147f0dfdb34bac7706ac0982379e85",
+      "sourceIndex": 5,
+      "sourceNs": "1520530308449504521"
+    },
+    {
+      "bytes": 282598,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308499506521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308499506521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308499506521.png",
+      "sha256": "ad4ccd7087b4ea2d5b3b9102740815527113460f01fe51dc45342bd757de884f",
+      "sourceIndex": 6,
+      "sourceNs": "1520530308499506521"
+    },
+    {
+      "bytes": 282881,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308549507521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308549507521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308549507521.png",
+      "sha256": "d649ba92de148a1e06e6f08f5e1111c9a25c148f67d14f14767b4c1b3eb963f8",
+      "sourceIndex": 7,
+      "sourceNs": "1520530308549507521"
+    },
+    {
+      "bytes": 282894,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308599509521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308599509521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308599509521.png",
+      "sha256": "f987e5a1e11b8fb48c5118e4ad01e97911f50c42d0589ad76fb220ba4c878f8f",
+      "sourceIndex": 8,
+      "sourceNs": "1520530308599509521"
+    },
+    {
+      "bytes": 282792,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308649555521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308649555521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308649555521.png",
+      "sha256": "39e395db921be19a44a30be9e82e9c3a7ee05ae46f9c954822a1616b056f6ed3",
+      "sourceIndex": 9,
+      "sourceNs": "1520530308649555521"
+    },
+    {
+      "bytes": 282669,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308699512521.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308699512521.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308699512521.png",
+      "sha256": "90903a7b9c71b98493516b87af760ae138117fd422f407d61caf882dd4e646bd",
+      "sourceIndex": 10,
+      "sourceNs": "1520530308699512521"
+    },
+    {
+      "bytes": 285142,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308749558942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308749558942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308749558942.png",
+      "sha256": "ab79fc54b0b6fc8f34da3f1e616cf8d0d771a5dc29245f429037f92b5d598ea5",
+      "sourceIndex": 11,
+      "sourceNs": "1520530308749558942"
+    },
+    {
+      "bytes": 284987,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308799559942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308799559942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308799559942.png",
+      "sha256": "075335408feebe498c605662bde8ebbd3b3d99267dba85fa4e5204dc1811eda1",
+      "sourceIndex": 12,
+      "sourceNs": "1520530308799559942"
+    },
+    {
+      "bytes": 285233,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308849561942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308849561942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308849561942.png",
+      "sha256": "7f667c7b12ba9b686951fb7326dea1e2c0cb90ebf5bd5bffc992fb60a49142b1",
+      "sourceIndex": 13,
+      "sourceNs": "1520530308849561942"
+    },
+    {
+      "bytes": 285388,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308899562942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308899562942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308899562942.png",
+      "sha256": "96cca9b5778ebdc5c018c456aadc3e7b283e4c97f62737b3db17f0689fdc2abc",
+      "sourceIndex": 14,
+      "sourceNs": "1520530308899562942"
+    },
+    {
+      "bytes": 285283,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308949564942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308949564942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308949564942.png",
+      "sha256": "615464856e90b0382dd1b01680d0e45ad0764a9441c50d1764af86a74008b1ac",
+      "sourceIndex": 15,
+      "sourceNs": "1520530308949564942"
+    },
+    {
+      "bytes": 285402,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308999566942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308999566942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530308999566942.png",
+      "sha256": "2b7cf98cc53e06aad7d1751bb4fcab8e73b38dbfcb1fc56d0c1e9f06a6da2b54",
+      "sourceIndex": 16,
+      "sourceNs": "1520530308999566942"
+    },
+    {
+      "bytes": 285341,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309049567942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309049567942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309049567942.png",
+      "sha256": "8d045968c13a40e321a226faee4aa1c0d3a8a2dbe0255b3a51aaaed21110fdf0",
+      "sourceIndex": 17,
+      "sourceNs": "1520530309049567942"
+    },
+    {
+      "bytes": 285173,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309099569942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309099569942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309099569942.png",
+      "sha256": "ca392aeac045107491d0c3ed832c46d80f11483cc4ad426443d6f6bb3ab3943f",
+      "sourceIndex": 18,
+      "sourceNs": "1520530309099569942"
+    },
+    {
+      "bytes": 285201,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309149567293.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309149567293.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309149567293.png",
+      "sha256": "c3f7ef35a68a1033dee7fe1d06d9a222eec4ab4793ff687946fa7a0e6fbe5246",
+      "sourceIndex": 19,
+      "sourceNs": "1520530309149567293"
+    },
+    {
+      "bytes": 285475,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309199582486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309199582486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309199582486.png",
+      "sha256": "caa24829f47f95b7f7bd9c047ac59efce55e8cf009ea33b25f0bdd924e4096af",
+      "sourceIndex": 20,
+      "sourceNs": "1520530309199582486"
+    },
+    {
+      "bytes": 285747,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309249583486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309249583486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309249583486.png",
+      "sha256": "df913856be7f00b91f070674f3db48289aa7dc2c7e6e4a2286ac4bb1f5223122",
+      "sourceIndex": 21,
+      "sourceNs": "1520530309249583486"
+    },
+    {
+      "bytes": 285802,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309299585486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309299585486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309299585486.png",
+      "sha256": "068209052dd58dbaef1c9098c160656d589b9c3569b351569b0020c87543b65b",
+      "sourceIndex": 22,
+      "sourceNs": "1520530309299585486"
+    },
+    {
+      "bytes": 285742,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309349586486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309349586486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309349586486.png",
+      "sha256": "ef673d4495ef6f583403a2c077c3d5ff5abf717d9a405d2858d101917fa12f7d",
+      "sourceIndex": 23,
+      "sourceNs": "1520530309349586486"
+    },
+    {
+      "bytes": 285808,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309399588486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309399588486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309399588486.png",
+      "sha256": "2cff7021b028c7ef91c506b84fc63b2e3f5e37eb1771bcd99d68b9c2a3930df1",
+      "sourceIndex": 24,
+      "sourceNs": "1520530309399588486"
+    },
+    {
+      "bytes": 285692,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309449590486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309449590486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309449590486.png",
+      "sha256": "8cae8ad55e4c9096a63bbbc6a2152b440d5a6bed00d121f621d7060c87c642af",
+      "sourceIndex": 25,
+      "sourceNs": "1520530309449590486"
+    },
+    {
+      "bytes": 286285,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309499591486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309499591486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309499591486.png",
+      "sha256": "f3bb5300f294d31fe6ea0042a35827219c15538bf06a5aeb87584e0db6d95e06",
+      "sourceIndex": 26,
+      "sourceNs": "1520530309499591486"
+    },
+    {
+      "bytes": 285935,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309549593486.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309549593486.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309549593486.png",
+      "sha256": "1fd818d7db2baee0679dc8cc2964af0ddb06484d30bdf2fb32f8ac78fd3dfad4",
+      "sourceIndex": 27,
+      "sourceNs": "1520530309549593486"
+    },
+    {
+      "bytes": 286170,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309599596890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309599596890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309599596890.png",
+      "sha256": "bc6aaba8d2b1b7b6cec83e3f09e6fb3403a4aef4d2d629b81e5a3907d9e27d5e",
+      "sourceIndex": 28,
+      "sourceNs": "1520530309599596890"
+    },
+    {
+      "bytes": 286227,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309649598890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309649598890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309649598890.png",
+      "sha256": "1989a832b5369f79cd607bbfee2e510981493fd6eee0d60eb4539eccaf51eb9b",
+      "sourceIndex": 29,
+      "sourceNs": "1520530309649598890"
+    },
+    {
+      "bytes": 286154,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309699599890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309699599890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309699599890.png",
+      "sha256": "ee5df08d802ea3044b5a1f336fbc787428d4a30233f95c5fdfb27e4c3bea29e0",
+      "sourceIndex": 30,
+      "sourceNs": "1520530309699599890"
+    },
+    {
+      "bytes": 286248,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309749601890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309749601890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309749601890.png",
+      "sha256": "838667e07230e43845437db9b4f2b9a22924d7abcca4367f7ac72c07b9e48934",
+      "sourceIndex": 31,
+      "sourceNs": "1520530309749601890"
+    },
+    {
+      "bytes": 286174,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309799602890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309799602890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309799602890.png",
+      "sha256": "d53680989a52163f12709eff7e267e93868d4fc45090824846809b02f4a7b276",
+      "sourceIndex": 32,
+      "sourceNs": "1520530309799602890"
+    },
+    {
+      "bytes": 286093,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309849604890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309849604890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309849604890.png",
+      "sha256": "d199c6734f7a8ab978ad9fe8ab40770e6a3262e9908081f77b3fa31e1229ac9d",
+      "sourceIndex": 33,
+      "sourceNs": "1520530309849604890"
+    },
+    {
+      "bytes": 286225,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309899605890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309899605890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309899605890.png",
+      "sha256": "79e9a1475168fd3a4b4044b7774484e752807aa17c78eb1ac952107133c8cbc3",
+      "sourceIndex": 34,
+      "sourceNs": "1520530309899605890"
+    },
+    {
+      "bytes": 286192,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309949607890.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309949607890.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309949607890.png",
+      "sha256": "6f1545003dee4f162d18ce56e431b359e6c7b4fe4229f58440cd5af17deb40dc",
+      "sourceIndex": 35,
+      "sourceNs": "1520530309949607890"
+    },
+    {
+      "bytes": 286519,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309999622012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309999622012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530309999622012.png",
+      "sha256": "4088efe41bce343b995ab969e8219b29c431c591519abdf6e9cc5a36cfd9e513",
+      "sourceIndex": 36,
+      "sourceNs": "1520530309999622012"
+    },
+    {
+      "bytes": 286674,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310049623012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310049623012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310049623012.png",
+      "sha256": "1c5b36564cf68620d1f230c69fa8211b7ca2e86453799f30c7236bb27787ecf5",
+      "sourceIndex": 37,
+      "sourceNs": "1520530310049623012"
+    },
+    {
+      "bytes": 286585,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310099625012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310099625012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310099625012.png",
+      "sha256": "d603ef8ccc9881242efb15e0eb8270961ae377090ab705a5f38ed0cdc7abd685",
+      "sourceIndex": 38,
+      "sourceNs": "1520530310099625012"
+    },
+    {
+      "bytes": 286534,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310149627012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310149627012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310149627012.png",
+      "sha256": "f691a8406aa2535f67927dfceceb401ff7ebf20e0327e571977f4ceac0aac282",
+      "sourceIndex": 39,
+      "sourceNs": "1520530310149627012"
+    },
+    {
+      "bytes": 286587,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310199628012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310199628012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310199628012.png",
+      "sha256": "0772aaab360642147d7c433b55220489af317736be405841e2089ebf1e5beb3d",
+      "sourceIndex": 40,
+      "sourceNs": "1520530310199628012"
+    },
+    {
+      "bytes": 286391,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310249729012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310249729012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310249729012.png",
+      "sha256": "37b3ee96849d865191e63434b0eb3330d9d86bfd7a0bfc834ad505eafc46b88b",
+      "sourceIndex": 41,
+      "sourceNs": "1520530310249729012"
+    },
+    {
+      "bytes": 286541,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310299631012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310299631012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310299631012.png",
+      "sha256": "9d4994b743eef1f773e0c6177ceb4cc62786b0dca4aa6f1b1b77efa6bf2c6f31",
+      "sourceIndex": 42,
+      "sourceNs": "1520530310299631012"
+    },
+    {
+      "bytes": 286474,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310349633012.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310349633012.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310349633012.png",
+      "sha256": "9f087744349adb9de9ce2b14d5cfbe28f53ca1e526d08510393e6b8fec5fd45e",
+      "sourceIndex": 43,
+      "sourceNs": "1520530310349633012"
+    },
+    {
+      "bytes": 286159,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310399624679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310399624679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310399624679.png",
+      "sha256": "7f07040ebb456d4c0932c77a745e6d13b36630cc173635ee97e149c3be4c3486",
+      "sourceIndex": 44,
+      "sourceNs": "1520530310399624679"
+    },
+    {
+      "bytes": 286093,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310449626679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310449626679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310449626679.png",
+      "sha256": "bc6098e0da13c85fc46e90d2540364135fd1f8f51ec8e3162be072feaa752c02",
+      "sourceIndex": 45,
+      "sourceNs": "1520530310449626679"
+    },
+    {
+      "bytes": 286211,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310499627679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310499627679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310499627679.png",
+      "sha256": "138fa0e42c3d1830e63a1655caa3c278c86cc6fb35a8c73c426587af62c1dddb",
+      "sourceIndex": 46,
+      "sourceNs": "1520530310499627679"
+    },
+    {
+      "bytes": 286007,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310549629679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310549629679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310549629679.png",
+      "sha256": "257a96ecf1458884c2bff90ea92a585e539f67927def56ce69b500b0f7137562",
+      "sourceIndex": 47,
+      "sourceNs": "1520530310549629679"
+    },
+    {
+      "bytes": 286208,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310599631679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310599631679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310599631679.png",
+      "sha256": "1ddb60d78165bc1263f412957ff7061900c2e75edd6d4a9de6e480174523feb6",
+      "sourceIndex": 48,
+      "sourceNs": "1520530310599631679"
+    },
+    {
+      "bytes": 286152,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310649632679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310649632679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310649632679.png",
+      "sha256": "5eec55d9dfc361eae2981b3d30c8432c486eb2dbe54b9a8f8d41998d1dda3261",
+      "sourceIndex": 49,
+      "sourceNs": "1520530310649632679"
+    },
+    {
+      "bytes": 286079,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310699634679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310699634679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310699634679.png",
+      "sha256": "5622cd6b9be32a591c70c0d90e77f83533f2aa234dc48f740c2b023a68e46020",
+      "sourceIndex": 50,
+      "sourceNs": "1520530310699634679"
+    },
+    {
+      "bytes": 286249,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310749635679.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310749635679.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310749635679.png",
+      "sha256": "dc53fa75bd8309902c1efe575fdd945e3118c45d453c7a97ee94ceb0045b4357",
+      "sourceIndex": 51,
+      "sourceNs": "1520530310749635679"
+    },
+    {
+      "bytes": 286701,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310799650942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310799650942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310799650942.png",
+      "sha256": "1568b71391ac1ea57a6d4e405bdb4ab641a52c89bbd65c3abd39de4357222b4f",
+      "sourceIndex": 52,
+      "sourceNs": "1520530310799650942"
+    },
+    {
+      "bytes": 286615,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310849651942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310849651942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310849651942.png",
+      "sha256": "dc11f437c5b3d49aa2014cdb930693a1ad959d37203711d26adfb1358bbd23da",
+      "sourceIndex": 53,
+      "sourceNs": "1520530310849651942"
+    },
+    {
+      "bytes": 286828,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310899653942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310899653942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310899653942.png",
+      "sha256": "2fee7641e7ee96bc1ebdd4c4112e67392c9c1b7ffd5c5c9ca5bf23dde143f110",
+      "sourceIndex": 54,
+      "sourceNs": "1520530310899653942"
+    },
+    {
+      "bytes": 286819,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310949654942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310949654942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310949654942.png",
+      "sha256": "7f57e42cace14ff1a0d895f84eaf9b6633c41dbf1b4a3ca0c4f3a120a2d76e03",
+      "sourceIndex": 55,
+      "sourceNs": "1520530310949654942"
+    },
+    {
+      "bytes": 286924,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310999656942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310999656942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530310999656942.png",
+      "sha256": "cca5d91ca22214a31b569fc6be53bd89fd306115f5768578b92bc9c43ad9ddea",
+      "sourceIndex": 56,
+      "sourceNs": "1520530310999656942"
+    },
+    {
+      "bytes": 286755,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311049658942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311049658942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311049658942.png",
+      "sha256": "2aca0e70272067d72623394355660d4cc26fd37277e43746ca0f8c101364f3be",
+      "sourceIndex": 57,
+      "sourceNs": "1520530311049658942"
+    },
+    {
+      "bytes": 286622,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311099659942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311099659942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311099659942.png",
+      "sha256": "0eadc82704aab2ced76aaf66be43ee318c5d345515fc93ed3e3d7b900dfbeaae",
+      "sourceIndex": 58,
+      "sourceNs": "1520530311099659942"
+    },
+    {
+      "bytes": 286832,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311149661942.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311149661942.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311149661942.png",
+      "sha256": "36fc42a41a3b4606fb05b33d765c167db38b21b0c6d6146d62b17f53f0b551ed",
+      "sourceIndex": 59,
+      "sourceNs": "1520530311149661942"
+    },
+    {
+      "bytes": 287005,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311199671872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311199671872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311199671872.png",
+      "sha256": "d56b77fedc61eb4aebdd52771508cb507e74aa44d836320af300559bda5eb6fa",
+      "sourceIndex": 60,
+      "sourceNs": "1520530311199671872"
+    },
+    {
+      "bytes": 287086,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311249672872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311249672872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311249672872.png",
+      "sha256": "bfc5df9e5466ba24913dc7f7b049af5803e77ce2ec87bbf36f1752a29d131016",
+      "sourceIndex": 61,
+      "sourceNs": "1520530311249672872"
+    },
+    {
+      "bytes": 287128,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311299674872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311299674872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311299674872.png",
+      "sha256": "b390f50a77126541387c20dba2e8c22218be7045f34d31b975cb01d028622579",
+      "sourceIndex": 62,
+      "sourceNs": "1520530311299674872"
+    },
+    {
+      "bytes": 286982,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311349676872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311349676872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311349676872.png",
+      "sha256": "09195e3fca7a791d329e3294b9cc17b0fb4766fe81840129d9b5d6f2871e17ac",
+      "sourceIndex": 63,
+      "sourceNs": "1520530311349676872"
+    },
+    {
+      "bytes": 287101,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311399677872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311399677872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311399677872.png",
+      "sha256": "33363ed4e7b0862e99318c40305ea1266593c6981852182426e9d8d7d994d984",
+      "sourceIndex": 64,
+      "sourceNs": "1520530311399677872"
+    },
+    {
+      "bytes": 287145,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311449678872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311449678872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311449678872.png",
+      "sha256": "ba1aacaede034f65c0f730b7369c119952e9f484ae8eddc8cb4bf0896645e301",
+      "sourceIndex": 65,
+      "sourceNs": "1520530311449678872"
+    },
+    {
+      "bytes": 287225,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311499683872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311499683872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311499683872.png",
+      "sha256": "23ed50a7d7bb4b39bf7247097ec9209f69462fd23e508e073593632143c1ea70",
+      "sourceIndex": 66,
+      "sourceNs": "1520530311499683872"
+    },
+    {
+      "bytes": 287066,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311549682872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311549682872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311549682872.png",
+      "sha256": "051c3a659a70f4186a579559fd6ecc6e60d6d5311213850679619721329fd3bb",
+      "sourceIndex": 67,
+      "sourceNs": "1520530311549682872"
+    },
+    {
+      "bytes": 287096,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311599683872.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311599683872.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311599683872.png",
+      "sha256": "7c5e8833de23a129649c68cb6d50553c8b0cac9297cb8ddf6879805e613937d1",
+      "sourceIndex": 68,
+      "sourceNs": "1520530311599683872"
+    },
+    {
+      "bytes": 288259,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311649719135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311649719135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311649719135.png",
+      "sha256": "019f587e3879bb371cea9022f43e607076ed55568d95405424f1fbe4699600e5",
+      "sourceIndex": 69,
+      "sourceNs": "1520530311649719135"
+    },
+    {
+      "bytes": 288236,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311699720135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311699720135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311699720135.png",
+      "sha256": "cdcb949bbb0a4e1cd03800dfa14675a037dbf11a0c6433b5eb49580a25361318",
+      "sourceIndex": 70,
+      "sourceNs": "1520530311699720135"
+    },
+    {
+      "bytes": 288308,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311749722135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311749722135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311749722135.png",
+      "sha256": "e73a7400f1648d3c2706e1e31aa04a6d0076f7c1cc9f8c5f2437ccf5fd89da18",
+      "sourceIndex": 71,
+      "sourceNs": "1520530311749722135"
+    },
+    {
+      "bytes": 288209,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311799723135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311799723135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311799723135.png",
+      "sha256": "d1f696cf4d7d813de61e0b128ec7f6029ca02bc1b5698f03253cbac08a72c0f5",
+      "sourceIndex": 72,
+      "sourceNs": "1520530311799723135"
+    },
+    {
+      "bytes": 288150,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311849725135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311849725135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311849725135.png",
+      "sha256": "6adcab138e9a135580623e5a577490550d6b901f03e5c94456ae949a1326a223",
+      "sourceIndex": 73,
+      "sourceNs": "1520530311849725135"
+    },
+    {
+      "bytes": 288170,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311899726135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311899726135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311899726135.png",
+      "sha256": "fe6244f6b5c99941b1c409e63511f819ca70d6a088941517cc195272300fa9f7",
+      "sourceIndex": 74,
+      "sourceNs": "1520530311899726135"
+    },
+    {
+      "bytes": 288229,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311949728135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311949728135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311949728135.png",
+      "sha256": "37b1dd1ec7c8b566512c5c391ae446f149df723d76663fe73c5e21c0ca1ce7a0",
+      "sourceIndex": 75,
+      "sourceNs": "1520530311949728135"
+    },
+    {
+      "bytes": 288248,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311999729135.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311999729135.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530311999729135.png",
+      "sha256": "0453d158f7478c2c89cf3492b76730cb7b92d8ac00eda40ac19d53bc803efca9",
+      "sourceIndex": 76,
+      "sourceNs": "1520530311999729135"
+    },
+    {
+      "bytes": 287788,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312049720469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312049720469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312049720469.png",
+      "sha256": "280329550fcbce69298c8f70deaeebd4e41a7c6f07c2ff639681ae5f60232d10",
+      "sourceIndex": 77,
+      "sourceNs": "1520530312049720469"
+    },
+    {
+      "bytes": 287888,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312099721469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312099721469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312099721469.png",
+      "sha256": "9676814772e3420bfc6e452b31517817580b4377a993953193b1e6eab576ccac",
+      "sourceIndex": 78,
+      "sourceNs": "1520530312099721469"
+    },
+    {
+      "bytes": 287974,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312149723469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312149723469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312149723469.png",
+      "sha256": "4cfaa701aaa059b8dae9c95e80e40aa607f46113fde4e2cda5bf13dfeb568c36",
+      "sourceIndex": 79,
+      "sourceNs": "1520530312149723469"
+    },
+    {
+      "bytes": 287952,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312199725469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312199725469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312199725469.png",
+      "sha256": "6cdaa0771764fb28dc18947be14b993c2f3e0f73119167928308a3f7c6d71714",
+      "sourceIndex": 80,
+      "sourceNs": "1520530312199725469"
+    },
+    {
+      "bytes": 287932,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312249726469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312249726469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312249726469.png",
+      "sha256": "908259f504b61a39a7a5c5bb6c379e156aaac4d2d3bb8d693e61cf2227eb6edd",
+      "sourceIndex": 81,
+      "sourceNs": "1520530312249726469"
+    },
+    {
+      "bytes": 287931,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312299728469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312299728469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312299728469.png",
+      "sha256": "47705d99462cddb910361674fb90d81a1f849ef046288f5030b7b348e1f82160",
+      "sourceIndex": 82,
+      "sourceNs": "1520530312299728469"
+    },
+    {
+      "bytes": 287977,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312349729469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312349729469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312349729469.png",
+      "sha256": "44352012c38fd5a361906e4a2eb06a0013000df80337c196cefa717d0178e804",
+      "sourceIndex": 83,
+      "sourceNs": "1520530312349729469"
+    },
+    {
+      "bytes": 287976,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312399731469.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312399731469.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312399731469.png",
+      "sha256": "bcfb00380e531fe4fc7a1e27cdd719c2885b86918a392ae67e86ed41c8019aae",
+      "sourceIndex": 84,
+      "sourceNs": "1520530312399731469"
+    },
+    {
+      "bytes": 287593,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312449712118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312449712118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312449712118.png",
+      "sha256": "fa33c8b6b814921dd7ae8b8b17bf7867dbb147afd3689f836ef891433a81a438",
+      "sourceIndex": 85,
+      "sourceNs": "1520530312449712118"
+    },
+    {
+      "bytes": 287493,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312499714118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312499714118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312499714118.png",
+      "sha256": "f06428567b188db75352f62ef497fe4ee669de27226663ef55164d9733913039",
+      "sourceIndex": 86,
+      "sourceNs": "1520530312499714118"
+    },
+    {
+      "bytes": 287537,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312549715118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312549715118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312549715118.png",
+      "sha256": "7d007c634e04f04d3b04de6cd803536e193cafc581aba8d299b4fa1b30fe4d19",
+      "sourceIndex": 87,
+      "sourceNs": "1520530312549715118"
+    },
+    {
+      "bytes": 287506,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312599717118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312599717118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312599717118.png",
+      "sha256": "082cb9e7a9f64d4c894185aecbaa0fcdf286c68eee3deb12fcb0c68bf8304f88",
+      "sourceIndex": 88,
+      "sourceNs": "1520530312599717118"
+    },
+    {
+      "bytes": 287479,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312649719118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312649719118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312649719118.png",
+      "sha256": "d3d575eb616b30ae919c553c3471ec2c5af0da8f5a93b66a010796714b268a02",
+      "sourceIndex": 89,
+      "sourceNs": "1520530312649719118"
+    },
+    {
+      "bytes": 287530,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312699720118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312699720118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312699720118.png",
+      "sha256": "7314e16e2015af1b3b1b5db5aa36a66280624f86deb485b0f99f1d86df1fc8d3",
+      "sourceIndex": 90,
+      "sourceNs": "1520530312699720118"
+    },
+    {
+      "bytes": 287496,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312749722118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312749722118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312749722118.png",
+      "sha256": "e246d324f3c75a0d3ee17eb7b171035db4bafd44c202cab7d4ec514e00d5e53d",
+      "sourceIndex": 91,
+      "sourceNs": "1520530312749722118"
+    },
+    {
+      "bytes": 287575,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312799724118.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312799724118.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312799724118.png",
+      "sha256": "9056a308b66989213b9f567dc22ea4fe19f029b60ddf9cddd30e8fc67799cc8d",
+      "sourceIndex": 92,
+      "sourceNs": "1520530312799724118"
+    },
+    {
+      "bytes": 287236,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312849719433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312849719433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312849719433.png",
+      "sha256": "3992c5c6b74bed8619cabb20f42c7902eb1142c8589c179505003f28cc444cf7",
+      "sourceIndex": 93,
+      "sourceNs": "1520530312849719433"
+    },
+    {
+      "bytes": 287027,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312899721433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312899721433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312899721433.png",
+      "sha256": "5dc3a903fd7cc81c436f38611fdbf10e715ac45901c4132810693115e41c0149",
+      "sourceIndex": 94,
+      "sourceNs": "1520530312899721433"
+    },
+    {
+      "bytes": 287238,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312949723433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312949723433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312949723433.png",
+      "sha256": "27b898a3fbdbfea8c14c94328adbfd8442028e25329f8f0ee3494b5006c97968",
+      "sourceIndex": 95,
+      "sourceNs": "1520530312949723433"
+    },
+    {
+      "bytes": 287173,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312999724433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312999724433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530312999724433.png",
+      "sha256": "c5710e5a118300e8dd42093d6d60467819ce840c00b74f5ad5d4d8ca40abb3d3",
+      "sourceIndex": 96,
+      "sourceNs": "1520530312999724433"
+    },
+    {
+      "bytes": 287204,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313049725433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313049725433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313049725433.png",
+      "sha256": "db48092fcef39774534cd4d3970e98bf36a6edf6ea86a16bae3eb809875afd48",
+      "sourceIndex": 97,
+      "sourceNs": "1520530313049725433"
+    },
+    {
+      "bytes": 287273,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313099727433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313099727433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313099727433.png",
+      "sha256": "208c49064b4eda03782ad8d1c35fa18e3e2ff852ea7b1cb1ae164c96b17216d7",
+      "sourceIndex": 98,
+      "sourceNs": "1520530313099727433"
+    },
+    {
+      "bytes": 287234,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313149728433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313149728433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313149728433.png",
+      "sha256": "274ce3d111613f8867eacf3ff4c6c205613a8c23ed321a4d4e1414f62fecd287",
+      "sourceIndex": 99,
+      "sourceNs": "1520530313149728433"
+    },
+    {
+      "bytes": 287240,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313199730433.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313199730433.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313199730433.png",
+      "sha256": "aa1f94be8153383a23d7a050a3cb8e2b879d6553ce30baa27739e813ec9ec16e",
+      "sourceIndex": 100,
+      "sourceNs": "1520530313199730433"
+    },
+    {
+      "bytes": 287460,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313249735714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313249735714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313249735714.png",
+      "sha256": "b9f57d7a6fc916542d6240a035a40ab0f3dc82bed304747bede52951b72e8362",
+      "sourceIndex": 101,
+      "sourceNs": "1520530313249735714"
+    },
+    {
+      "bytes": 287463,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313299737714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313299737714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313299737714.png",
+      "sha256": "24eeeb043beea149a31fa308a18266f604d1102e394af816016cb86845b6d8ac",
+      "sourceIndex": 102,
+      "sourceNs": "1520530313299737714"
+    },
+    {
+      "bytes": 287214,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313349738714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313349738714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313349738714.png",
+      "sha256": "712722f26355bf637cb3d8b3b519c61f178c762bf5bfcaaea83edd61ab71320d",
+      "sourceIndex": 103,
+      "sourceNs": "1520530313349738714"
+    },
+    {
+      "bytes": 287208,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313399789714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313399789714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313399789714.png",
+      "sha256": "c6402d7e8feb91bbaa59aa63930a64b5ca81bec5d552b50b139bf925acfd10fa",
+      "sourceIndex": 104,
+      "sourceNs": "1520530313399789714"
+    },
+    {
+      "bytes": 287217,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313449742714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313449742714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313449742714.png",
+      "sha256": "e8c38b210d13e8764c0df980d88b1137f620f62b789991060682109c42c13e28",
+      "sourceIndex": 105,
+      "sourceNs": "1520530313449742714"
+    },
+    {
+      "bytes": 287377,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313499743714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313499743714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313499743714.png",
+      "sha256": "f041f5a5ab56b4652b7fc03309f4762a69870b1add287f4801911f84e8ab26c6",
+      "sourceIndex": 106,
+      "sourceNs": "1520530313499743714"
+    },
+    {
+      "bytes": 287314,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313549745714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313549745714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313549745714.png",
+      "sha256": "a99215c18fa604f8cf5b42f442f18ceae413c3680c0b9d7647e64b60a449a087",
+      "sourceIndex": 107,
+      "sourceNs": "1520530313549745714"
+    },
+    {
+      "bytes": 287478,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313599746714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313599746714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313599746714.png",
+      "sha256": "259cdbb8d26860e4eb7211b191b0c484dcf4212e98131a94ee0c817d3409ef7e",
+      "sourceIndex": 108,
+      "sourceNs": "1520530313599746714"
+    },
+    {
+      "bytes": 287264,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313649744995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313649744995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313649744995.png",
+      "sha256": "86cb48fa32fe3618b1edea694039f9c6bf0ed79ed19ecf3a53bed9919a409367",
+      "sourceIndex": 109,
+      "sourceNs": "1520530313649744995"
+    },
+    {
+      "bytes": 287433,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313699745995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313699745995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313699745995.png",
+      "sha256": "51b5d0ff1e4ccd29593d19f6eebeb33b7ef263f992c12f0061531e8963613c91",
+      "sourceIndex": 110,
+      "sourceNs": "1520530313699745995"
+    },
+    {
+      "bytes": 287327,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313749747995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313749747995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313749747995.png",
+      "sha256": "4c550e981812b839d5557bd727eff737273451fe126c784e3c11b2cc32f917f3",
+      "sourceIndex": 111,
+      "sourceNs": "1520530313749747995"
+    },
+    {
+      "bytes": 287390,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313799749995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313799749995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313799749995.png",
+      "sha256": "d46c5faaf86547255946fd1e45146dbc4ede0f7899c5131356f0895a055796d0",
+      "sourceIndex": 112,
+      "sourceNs": "1520530313799749995"
+    },
+    {
+      "bytes": 287170,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313849750995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313849750995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313849750995.png",
+      "sha256": "8bed1de8101aab1e8526291d060c5e4371fd987b4c2a7f78617ee31addf852ea",
+      "sourceIndex": 113,
+      "sourceNs": "1520530313849750995"
+    },
+    {
+      "bytes": 287511,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313899752995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313899752995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313899752995.png",
+      "sha256": "bcda75abba99aecfdc0c169dbf420860304a1443cddf944bf8827fc1c91ea366",
+      "sourceIndex": 114,
+      "sourceNs": "1520530313899752995"
+    },
+    {
+      "bytes": 287325,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313949753995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313949753995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313949753995.png",
+      "sha256": "658bedff302eef616965fc6a3e2f44a885ff05c605196dfea7c279f2fae7d334",
+      "sourceIndex": 115,
+      "sourceNs": "1520530313949753995"
+    },
+    {
+      "bytes": 287308,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313999755995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313999755995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530313999755995.png",
+      "sha256": "7154da241c71277d59a323f4a19a95032d0e9d45f2ea34da85aaa111a65156c0",
+      "sourceIndex": 116,
+      "sourceNs": "1520530313999755995"
+    },
+    {
+      "bytes": 287430,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314049756995.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314049756995.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314049756995.png",
+      "sha256": "97895c122c95da5142f5492dabb457c30b4309510e78d432540edc7d05246b85",
+      "sourceIndex": 117,
+      "sourceNs": "1520530314049756995"
+    },
+    {
+      "bytes": 287471,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314099762714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314099762714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314099762714.png",
+      "sha256": "691565c75b600c4ed602685e649517c72da80fecaefb1361357c529c8a4f34b2",
+      "sourceIndex": 118,
+      "sourceNs": "1520530314099762714"
+    },
+    {
+      "bytes": 287707,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314149764714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314149764714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314149764714.png",
+      "sha256": "3bfa57732d4fccf5291aba906ca2005274eb6df85cc26feee705caf8797385a4",
+      "sourceIndex": 119,
+      "sourceNs": "1520530314149764714"
+    },
+    {
+      "bytes": 287567,
+      "hash_scope": "copied prior immutable source hash; actual pre/post required",
+      "historical_realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314199765714.png",
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314199765714.png",
+      "realpath": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/cam0/data/1520530314199765714.png",
+      "sha256": "c5959ace570ec1784b18839852c13c197687149211a60c3b8846dbcdb9702ca5",
+      "sourceIndex": 120,
+      "sourceNs": "1520530314199765714"
+    }
+  ],
+  "future_resource_proposal": {
+    "RSS_is_hard_quota": false,
+    "cpu": 1,
+    "node_old_space_mib": 192,
+    "output_case_bytes": 8388608,
+    "output_row_bytes": 65536,
+    "output_total_bytes": 33554432,
+    "physical_forecast_bytes": 536870912,
+    "requires_external_timeout_and_actual_exit_owned_cleanup": true,
+    "shared_conservative_cap_bytes": 16106127360,
+    "tmp_floor_bytes": 536870912,
+    "watch_seconds": 0.5,
+    "whole_s": 180,
+    "work_s": 150,
+    "workspace_floor_bytes": 134217728
+  },
+  "initial_bootstrap_max_frames": 16,
+  "input_hash_scope": "existing pre-data metadata reused; no image/binary body rehash/decode in source preparation; before/after runtime required",
+  "local_port_path": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+  "observation_adapter_path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+  "physical_up_or_metric_scale_known": false,
+  "pixel_transform_id": "provided-room1-ds512-to-virtual160x120-quantize-then-linear/v1",
+  "prerequisites": {
+    "actual_fixed_map_pnp_controls": null,
+    "independent_bootstrap_comparison": null,
+    "public_adapter_projection_controls": null,
+    "root_execution_lease": null,
+    "root_reviewed_owner_supervisor": null
+  },
+  "processing_sha256": "feb91d911a05c18d920e7950801057cc3e09d32e48a77c0633b83c1d2dc82cb7",
+  "producer_path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+  "public_backend_path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/tracker.mjs",
+  "python": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+  "runtime_admission": null,
+  "schema": "walkthu-ordinal-monocular-public-replay-plan/v1",
+  "source_capture_cadence": "provided about20Hz, not Go8Hz measured delivery",
+  "source_inputs": [
+    {
+      "bytes": 1633,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/BASALT-LICENSE.txt",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/BASALT-LICENSE.txt",
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e"
+    },
+    {
+      "bytes": 1061,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/LICENSE",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/LICENSE",
+      "sha256": "a8dfc063aba8f75cfa67667e96b96daef080027d21ce12a4623be487f7c564dd"
+    },
+    {
+      "bytes": 11358,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/OPENCV-LICENSE.txt",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/OPENCV-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 7502,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/README.md",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/README.md",
+      "sha256": "6c3749580cf98af49185fe2ec07bdce10c54be8310ade0e8278e1ecd8e00d084"
+    },
+    {
+      "bytes": 1874,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/THIRD_PARTY.md",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/THIRD_PARTY.md",
+      "sha256": "364473c9821e7f28ae1b7908becfad1a277a7c41ca5dcf42c9a897f5bddcc2e9"
+    },
+    {
+      "bytes": 3585,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/adapter.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/adapter.mjs",
+      "sha256": "808de9fbe779933d2b189ea17e7ba0d63f7a40d6dbc7db4f5e27991aada4c80e"
+    },
+    {
+      "bytes": 4395,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/adapter.test.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/adapter.test.mjs",
+      "sha256": "7005bdce88829c720f5861c926caddad49f06bd8ddc9b68ad413e18379dd1373"
+    },
+    {
+      "bytes": 283,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/LICENSE",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/LICENSE",
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    {
+      "bytes": 1685,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/linalg12.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "bytes": 11020,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/pnp.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/pnp.mjs",
+      "sha256": "6702421a7f59313f8ba244f5d503b49cd8a6669358983d93f1c12ee07e1348e1"
+    },
+    {
+      "bytes": 6401,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/tracker.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-tracking/tracker.mjs",
+      "sha256": "d414adc76f0e82dd5b65acc0513633f6945d4fda577828259d307a2675f64e85"
+    },
+    {
+      "bytes": 1237,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/LICENSE",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "bytes": 7877,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/contract.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/contract.mjs",
+      "sha256": "ae84dd8e68c6de8abbae63490af568cfa11100dd9c87fa25900f9ce5192da9ea"
+    },
+    {
+      "bytes": 4216,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/linalg.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "bytes": 1077,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "bytes": 891,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/vendor/derivation.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/vendor/derivation.json",
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    {
+      "bytes": 43665,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "bytes": 14812,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "bytes": 4961,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "bytes": 7051,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/derivation.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/derivation.json",
+      "sha256": "cfc34585e26d8bdf3dd928b07e6a0b705701fc81bd7d85c2f5e58269f485656b"
+    },
+    {
+      "bytes": 2593,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/derive.py",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/derive.py",
+      "sha256": "3a3212f9edb79d6d333531abb6989c83966ced1fc8ce86e42d468ee09561c29a"
+    },
+    {
+      "bytes": 6888,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/driver.mjs",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/driver.mjs",
+      "sha256": "3c7164c866e0c96e2bd99e55f9e22970cecb0c741d3b6ed8e349d24efc2d1141"
+    },
+    {
+      "bytes": 6788,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/freeze.py",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/freeze.py",
+      "sha256": "4ecb4bcd4606178519fc56abf38baec5cac2664b464a88c657472d58df5e65fb"
+    },
+    {
+      "bytes": 1332,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/processing.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/processing.json",
+      "sha256": "1696aac8086c9d5e18ed5e1a98736dda920964ba103a34cdeea4c6d71662b710"
+    },
+    {
+      "bytes": 3842,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "sha256": "b590defb09974aabc456117a5eb50e8fb1db905655aba144178f6b78426360a2"
+    },
+    {
+      "bytes": 2208,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.test.py",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.test.py",
+      "sha256": "ed1f2f5bf1c8b6952e364443b341315f5735058967a22327eff74e3806986a00"
+    },
+    {
+      "bytes": 9683,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "bytes": 13617,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "bytes": 6018,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    {
+      "bytes": 168,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json",
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    {
+      "bytes": 85279,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "bytes": 1077,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "bytes": 2086,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "bytes": 1772,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "bytes": 3622,
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-carry-controls/geometry.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-carry-controls/geometry.py",
+      "sha256": "18bf90d1d0e3c75685d79ea010dd646c31f0dc2b4d4db85f84fb83d7be79cba2"
+    },
+    {
+      "bytes": 15131,
+      "path": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/camera/double_sphere_camera.hpp",
+      "realpath": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/camera/double_sphere_camera.hpp",
+      "sha256": "b44d65c24179ca3af6b87c9442429c0b868ca0ff9c3ae7963b071957bbbb3c4b"
+    },
+    {
+      "bytes": 1633,
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e"
+    },
+    {
+      "bytes": 2225,
+      "path": "/workspace/scratch/indoor-runtime/experiments/jsfeat-device-profiles/README.md",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/jsfeat-device-profiles/README.md",
+      "sha256": "2d491d1e1bfe8f66ae0e27f76082f238ef1f2c1ce99bc0a6c037f8256b759f87"
+    },
+    {
+      "bytes": 1942,
+      "path": "/tmp/walkthu-native-basalt-async/package.json",
+      "realpath": "/tmp/walkthu-native-basalt-async/package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    {
+      "bytes": 357835,
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+      "sha256": "d7b61602995f13d31bf4916efccbc8d553273d2961585ddaeb86867fb339cd5d"
+    }
+  ],
+  "source_selection": "FIRST121 chronological cam0, no initial-stationary skip",
+  "status": "source-prepared-runtime-held",
+  "thresholds_changed": false,
+  "tools": {
+    "node": {
+      "bytes": 124827920,
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    "numpy": {
+      "bytes": 10510625,
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "opencv": {
+      "bytes": 66602737,
+      "path": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+      "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+    },
+    "python": {
+      "bytes": 30894944,
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  },
+  "tracker_path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+  "transactions": 185,
+  "truth_scoring": "separate method/freeze/lease ONLY after immutable final output+source+causal+negative seals",
+  "virtual_K": [
+    49.4643751092718,
+    0,
+    79.3316143068489,
+    0,
+    37.09554973778332,
+    59.82564987113545,
+    0,
+    0,
+    1
+  ]
+}
