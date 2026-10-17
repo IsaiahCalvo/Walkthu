@@ -1,0 +1,290 @@
+{
+  "schema": "walkthu-public-model-old-map-recovery-controls/v1",
+  "status": "pass",
+  "plan_sha256": "c00d008b7031430344b0fd85ed4828cf6c6df855cbc0eb67fa81caad978b7fa6",
+  "supervisor_sha256": "801531196155f09e944e9809d199588d8eb266bea1adef8ec561d4568e01caff",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=128",
+    "--test-isolation=none",
+    "--test",
+    "experiments/ordinal-monocular-map-recovery/diagnostics/controls.test.mjs"
+  ],
+  "node_sha256_pre": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "node_sha256_post": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "inputs": {
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/matcher.mjs": {
+      "bytes": 8209,
+      "sha256": "ca8066caf0fd9a488cb8ff550dfab03a8996379e3a69a28687217f67267577f2"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/extractor.mjs": {
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/extractor-profile.mjs": {
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-streaming-lineage/lineage.mjs": {
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-vo-v2/linalg.mjs": {
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-vo-v2/initializer.mjs": {
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "bytes": 15807,
+      "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "bytes": 8807,
+      "sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-map-third-view/third-view.mjs": {
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-map-recovery/owner.mjs": {
+      "bytes": 9064,
+      "sha256": "bd1cadbaca13061ce99937d50c64cfbf1cf95c95df6bd3dde9ff15aabee7bd97"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-map-extension/candidates.mjs": {
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt": {
+      "bytes": 20040,
+      "sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/vendor-orb/sources.json": {
+      "bytes": 2973,
+      "sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt": {
+      "bytes": 1770,
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/matcher.mjs": {
+      "bytes": 5118,
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/extractor.mjs": {
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/extractor-profile.mjs": {
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-streaming-lineage/lineage.mjs": {
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-vo-v2/linalg.mjs": {
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-vo-v2/initializer.mjs": {
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "bytes": 15807,
+      "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "bytes": 8807,
+      "sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-map-third-view/third-view.mjs": {
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-map-recovery/owner.mjs": {
+      "bytes": 8448,
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-map-extension/candidates.mjs": {
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt": {
+      "bytes": 20040,
+      "sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/vendor-orb/sources.json": {
+      "bytes": 2973,
+      "sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt": {
+      "bytes": 1770,
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/derivation.json": {
+      "bytes": 28089,
+      "sha256": "f12e4fdbb7ecbe17de456cc92c837306404b75df291e1f76303af6271d8aebb7"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/matcher-telemetry.txt": {
+      "bytes": 3107,
+      "sha256": "ab8a1f674f53200088d93a45a26eb6cbbb805c6b58600f651514d9ebaad665e7"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/controls.test.mjs": {
+      "bytes": 3359,
+      "sha256": "9b762398adf4203beaeecf1f79976d414f33ee2ffd370879ee9be8df6f9dd212"
+    },
+    "experiments/ordinal-monocular-map-recovery/diagnostics/controls/run.py": {
+      "bytes": 4343,
+      "sha256": "801531196155f09e944e9809d199588d8eb266bea1adef8ec561d4568e01caff"
+    }
+  },
+  "post_inputs_equal": true,
+  "child_identity": {
+    "pid": 16019,
+    "start_ticks": 198501,
+    "process_group": 16019
+  },
+  "child_returncode": 0,
+  "child_timed_out": false,
+  "child_process_group_absent": true,
+  "supervisor_elapsed_seconds": 1.3137290990000565,
+  "cpu_affinity": [
+    2
+  ],
+  "child_rss_highwater_kib": 44656,
+  "supervisor_rss_highwater_kib": 133896,
+  "summed_own_highwater_upper_bytes": 182837248,
+  "baseline_shared_memory_bytes": 7304888320,
+  "conservative_own_reserve_bytes": 268435456,
+  "other_reserve_bytes": 4294967296,
+  "admission_total_bytes": 11868291072,
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "tmp_free_bytes": 4298313728,
+  "workspace_free_bytes": 565858304,
+  "stdout_sha256": "4f0fd8fa4283ec31c5b838f1d712e65b2df5fd7a1a910a466ecb7284c69d20ca",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "limits": [
+    "Authored analytic geometry and raster texture patches only, no real camera or acquisition attestation.",
+    "Original nine tracker controls plus new recovery controls. Same unchanged PnP, initializer, map maintenance sources.",
+    "No npm full verification, app mount, phone runtime or physical accuracy is claimed.",
+    "High-water RSS sum bounds this supervisor and maximum child, not global shared memory peak.",
+    "Whole Bash invocation timing must be recorded separately; supervisor elapsed excludes Python imports."
+  ]
+}

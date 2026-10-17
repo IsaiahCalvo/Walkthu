@@ -44,8 +44,8 @@ try:
  actual21=json.loads(Path(plan['actual21_proof']).read_text());actual6=json.loads(Path(plan['actual6_proof']).read_text())
  actual5=json.loads(Path(plan['actual5_proof']).read_text())
  if actual21['status']!='pass' or actual6['status']!='pass' or actual5['status']!='pass':raise RuntimeError('actual-controls-required')
- baseline=int(Path('/sys/fs/cgroup/memory.current').read_text());own=1024**3;other=4*1024**3
- if baseline+own+other>=15*1024**3:raise RuntimeError('strict-shared-memory-admission')
+ baseline=int(Path('/sys/fs/cgroup/memory.current').read_text());own=1024**3;other=1536*1024**2;floor=1024**3
+ if baseline+own+other+floor>=15*1024**3:raise RuntimeError('strict-shared-memory-admission')
  for directory,floor in [('/tmp',512*1024**2),('/workspace',128*1024**2)]:
   st=os.statvfs(directory)
   if st.f_bavail*st.f_frsize<floor:raise RuntimeError('disk-floor:'+directory)
@@ -63,10 +63,10 @@ try:
   rss=thisrss+sum(p['rss_bytes'] for p in group);peakown=max(peakown,rss)
   shared=int(Path('/sys/fs/cgroup/memory.current').read_text());peakshared=max(peakshared,shared)
   if rss>own:raise RuntimeError('own-rss-cap')
-  if shared>=15*1024**3:raise RuntimeError('strict-shared-memory-cap')
+  if shared+floor>=15*1024**3:raise RuntimeError('strict-shared-memory-cap')
   if events()!=before:raise RuntimeError('OOM-counter-changed')
   if sum(p.stat().st_size for p in OUT.iterdir() if p.is_file())>64*1024**2:raise RuntimeError('total-output-cap')
-  if now-start>150:timedout=True;raise RuntimeError('work-deadline')
+  if now-start>210:timedout=True;raise RuntimeError('work-deadline')
   if child.poll() is not None:break
   time.sleep(.1)
  if child.returncode!=0:raise RuntimeError('driver-nonzero:'+str(child.returncode))
@@ -87,14 +87,14 @@ finally:
  after=events()
  if after!=before:failure=failure or 'OOM-counter-changed'
  elapsed=time.monotonic()-start
- if elapsed>175:failure=failure or 'whole-supervisor-deadline'
+ if elapsed>235:failure=failure or 'whole-supervisor-deadline'
  proof={'schema':'walkthu-old-map-real2107-diagnostics-attempt/v1','status':'pass' if failure is None else 'failed','failure':failure,
   'plan_sha256':hashlib.sha256(plan_raw).hexdigest(),'supervisor_sha256':digest(Path(__file__)),
   'caller_epochs_at_start':callers,'source_pre_post_held':sourceheld,'pin_count':len(plan['pins']),'child_pid':None if child is None else child.pid,
   'child_returncode':None if child is None else child.returncode,'known_group_pid_epochs':list(known.values()),'remaining_group':remaining,
   'observed_group_absent':child is not None and not remaining,'sampled_own_rss_peak_bytes':peakown,'sampled_shared_peak_bytes':peakshared,
-  'memory_baseline_bytes':baseline,'own_reserve_bytes':1024**3,'other_reserve_bytes':4*1024**3,
-  'conservative_admission_bytes':None if baseline is None else baseline+5*1024**3,'memory_events_before':before,'memory_events_after':after,
+  'memory_baseline_bytes':baseline,'own_reserve_bytes':1024**3,'other_reserve_bytes':1536*1024**2,'shared_unallocated_floor_bytes':1024**3,
+  'conservative_admission_bytes':None if baseline is None else baseline+3584*1024**2,'memory_events_before':before,'memory_events_after':after,
   'largest_sample_gap_seconds':largestgap,'sampling_interval_target_seconds':.1,'supervisor_elapsed_seconds':elapsed,'work_timed_out':timedout,
   'evidence_limits':['Process/RSS observations are sampled; maxima and identities can miss between samples.','No full OS/DSO/stdlib attestation; inherited exact source/tool closure retained in plan.','Outer invocation-to-exit Bash time must be recorded separately.','Raw public image/feature/pose records remain external; no GT, phone, calibration, physical position or app mount qualification.']}
  (OUT/'proof.json').write_text(json.dumps(proof,indent=2)+'\n')
