@@ -1,0 +1,63 @@
+{
+  "uuid": "cfcdb050-fa61-4b5a-9b1e-d1fda5bc9ace",
+  "output": "/workspace/scratch/indoor-capacity-emulator-v19-external/controls-cfcdb050-fa61-4b5a-9b1e-d1fda5bc9ace",
+  "utc": "2026-10-17T06:23:32.995256+00:00",
+  "source_root": "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-emulator-v19",
+  "pins_before": {
+    "test_guards.py": "0d0fd31925fecac9b0ca50b94706906fa1d25901fc066984104f7ab65eb32bc8",
+    "guards.py": "c8db4c71657d5bed80c462ec9b5b797baec9c5731f2309c65f75a07eabfa9b99",
+    "retire.py": "10a8a9df81df3a6c22a9fec78b28b7f7c36db5a8af3376131fa5454b03a617a5",
+    "proposal.json": "ee7f9ee698e013da9d5607139fce7b0cfcc1ec6f6ae9aa40143af6e6b56e1bdd",
+    "approval-template.json": "d7cb67a18e2bb635e812b3727a04b3f59d2ce86a2837fcb1a020b441e1e1cfe2"
+  },
+  "conservative_before": 11092176896,
+  "forecast_before": 13910749184,
+  "shared_limit": 16106127360,
+  "spaces_before": {
+    "/tmp": 539279360,
+    "/workspace": 1030787072
+  },
+  "oom_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "test_count": 8,
+  "retirement_authorized": false,
+  "retirement_executed": false,
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "45",
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-emulator-v19/test_guards.py"
+  ],
+  "pid": 464901,
+  "pgid": 464901,
+  "exit_code": 0,
+  "wall_s": 0.29628529300680384,
+  "pins_after": {
+    "test_guards.py": "0d0fd31925fecac9b0ca50b94706906fa1d25901fc066984104f7ab65eb32bc8",
+    "guards.py": "c8db4c71657d5bed80c462ec9b5b797baec9c5731f2309c65f75a07eabfa9b99",
+    "retire.py": "10a8a9df81df3a6c22a9fec78b28b7f7c36db5a8af3376131fa5454b03a617a5",
+    "proposal.json": "ee7f9ee698e013da9d5607139fce7b0cfcc1ec6f6ae9aa40143af6e6b56e1bdd",
+    "approval-template.json": "d7cb67a18e2bb635e812b3727a04b3f59d2ce86a2837fcb1a020b441e1e1cfe2"
+  },
+  "source_held": true,
+  "group_state": "absent",
+  "fixture_entries_remaining": [],
+  "oom_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "log_exact_eight_ok": true,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "4fcc7bddb55734e52dc775217889d1229c2bf8bb25b7747d304eaabbf8287176",
+  "status": "passed"
+}

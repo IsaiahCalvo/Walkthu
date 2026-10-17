@@ -1,0 +1,39 @@
+{
+  "schema": "capacity-v19-authored-controls-publication/v1",
+  "controls_source_commit": "d7234eb5",
+  "source_root_used": "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-emulator-v19",
+  "actual_external_output": "/workspace/scratch/indoor-capacity-emulator-v19-external/controls-cfcdb050-fa61-4b5a-9b1e-d1fda5bc9ace",
+  "retirement_executed": false,
+  "files": [
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/controls-actual-v1/admission.json",
+      "bytes": 1129,
+      "sha256": "21644a241759a73dd99334e67c9db8972cafb5580ebeee570457756466be58fb"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/controls-actual-v1/receipt.json",
+      "bytes": 2381,
+      "sha256": "98fe96a01c1c83b50c2747388fe5c0b4e817ca2e48288717ac57d1b8dec0a766"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/controls-actual-v1/start.json",
+      "bytes": 390,
+      "sha256": "b8af0609f67403b9cdd4993118019d1db65fa8cfef0a2578e2b9ec8e5a76635c"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/controls-actual-v1/stderr.log",
+      "bytes": 802,
+      "sha256": "4fcc7bddb55734e52dc775217889d1229c2bf8bb25b7747d304eaabbf8287176"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/controls-actual-v1/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/controls-actual-v1/terminal.json",
+      "bytes": 804,
+      "sha256": "9f1e0955e49f22afce7b6daf80e0ed8f695aed8f5109d935119df13c7b9af93d"
+    }
+  ]
+}

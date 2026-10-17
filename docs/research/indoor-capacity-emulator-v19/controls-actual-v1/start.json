@@ -1,0 +1,17 @@
+{
+  "pid": 464901,
+  "pgid": 464901,
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "45",
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-emulator-v19/test_guards.py"
+  ],
+  "utc": "2026-10-17T06:23:42.978529+00:00"
+}
