@@ -25,6 +25,7 @@ const noticeFiles = [
   path.join(root, '../visual-features/vendor/JSFEAT-LICENSE'),
   path.join(root, '../visual-features/vendor/OPENCV-2.4.13.7-LICENSE'),
   path.join(root, '../visual-features/vendor/OPENCV-LK-NOTICE.txt'),
+  path.join(root, '../visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt'),
 ];
 const notices = await Promise.all(noticeFiles.map(file => readFile(file, 'utf8')));
 const noticePrefix = notices.map(text => text.split(/\r?\n|\u2028|\u2029/).map(line => `// ${line}`).join('\n')).join('\n//\n') + '\n';
@@ -38,7 +39,7 @@ const manifest = {
   assets: [], metadata: {},
   extra: {
     scopeKey: '@anonymous/walkthu-motion-check-selfhosted',
-    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.4.0', sdkVersion: '57.0.0', orientation: 'portrait' },
+    expoClient: { name: 'Walkthu Walking Test', slug: 'walkthu-motion-check-selfhosted', version: '0.5.0', sdkVersion: '57.0.0', orientation: 'portrait' },
     expoGo: {},
   },
 };
