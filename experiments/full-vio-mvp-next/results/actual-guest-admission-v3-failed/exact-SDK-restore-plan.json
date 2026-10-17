@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-exact-Android-restore-planning-only/v1",
+  "actual_download_extraction_guest_boot": false,
+  "original_primary_acquisition_receipt": {
+    "path": "/workspace/scratch/android-cloud-runtime/receipt.json",
+    "sha256": "14e7c990d5a129a411bfef6d132b044419ef55d226f4dd604f055129b4ab2764"
+  },
+  "original_extraction_receipt": {
+    "path": "/workspace/scratch/android-cloud-runtime/extraction-checks/receipt.json",
+    "sha256": "636712bf67ec34f4007060246ec76402abb7b1b6a1ec4275ee2d252bb227a143",
+    "status": "failed",
+    "regular_CRC_and_SHA_files": 434,
+    "failed_emulator_version_time_gate_preserved": true
+  },
+  "primary_options_and_license_metadata": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/android-cloud-runtime-options.json",
+    "sha256": "67035750eb7cb708e2ae929087ce49dbdce9a2d01647995f574f1255ea051334",
+    "license": [
+      {
+        "id": "android-sdk-license",
+        "primary_metadata_url": "https://dl.google.com/android/repository/repository2-3.xml",
+        "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+        "summary": "Royalty-free SDK license for compatible Android app development. Open-source components retain their own licenses; do not describe the complete Google SDK distribution as MIT/BSD."
+      }
+    ]
+  },
+  "packages": [
+    {
+      "package": "platform-tools",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-linux.zip",
+      "compressed_bytes": 9054187,
+      "publisher_SHA1": "477254aa5f903c15cf51001717bdf347fb6b53e0",
+      "previous_SHA256": "d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1",
+      "uncompressed_bytes": 22198160,
+      "current_original_archive_path_exists": false
+    },
+    {
+      "package": "emulator",
+      "url": "https://dl.google.com/android/repository/emulator-linux_x64-16428233.zip",
+      "compressed_bytes": 349654171,
+      "publisher_SHA1": "cd7362ea55dfb86a418958138dc396e74165dd01",
+      "previous_SHA256": "b08fc43d8608d2955f607f1b287beb525041e730086bdca3af152accac3af9c1",
+      "uncompressed_bytes": 903291301,
+      "current_original_archive_path_exists": false
+    },
+    {
+      "package": "system-images;android-35;default;x86_64",
+      "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-35_r02.zip",
+      "compressed_bytes": 782404023,
+      "publisher_SHA1": "2d857d170c0d1b827149565da34b3383e5306f7f",
+      "previous_SHA256": "6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556",
+      "uncompressed_bytes": 1777735194,
+      "current_original_archive_path_exists": false
+    }
+  ],
+  "current_expected_SDK_and_original_checkpoint_absent": true,
+  "different_pending_forensic_manifest": {
+    "path": "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/quarantined-avd/quarantine.json",
+    "sha256": "86d81d6d3b97dc798da7f92aabfcbb293516e5cee7649ce4db564fc23b97ff5b",
+    "status": "pending",
+    "restore_qualification": false,
+    "used_as_replacement": false
+  },
+  "clock_host_monotonic_ns": 5980904729270,
+  "fresh_nonreclaimable_snapshot_bytes": 9128951808,
+  "full_SDK_regular_logical_bytes": 2703224655,
+  "SDK_actual_allocated_bytes_after_hole_preserving_extraction": null,
+  "initial_guest_growth_bytes": 4820930560,
+  "inside_shared_floor_bytes": 1073741824,
+  "strict_shared_limit_bytes": 16106127360,
+  "conservative_SDK_logical_plus_guest_and_floor_bytes": 17726848847,
+  "excess_over_strict_limit_bytes": 1620721487,
+  "maximum_new_SDK_allocated_bytes_if_no_other_growth": 1082503167,
+  "original_warm_checkpoint_restore_extra_bytes": null,
+  "warm_checkpoint_limit": "The original manifest is absent. A new independently booted and fully closed/hashed warm source would need a distinct plan and additional storage/memory; the pending forensic copy cannot substitute.",
+  "free_bytes": {
+    "/workspace": 494206976,
+    "/tmp": 1513811968,
+    "/dev/shm": 9466109952
+  },
+  "sparse_exact_restore_proposal": [
+    "Download only exact three official dl.google.com URLs, enforce exact compressed lengths and both publisher SHA1/prior SHA256 before extraction; bounded source-owned NEW files only.",
+    "Validate entire ZIP entry closure, reject duplicate/absolute/parent/link/special/encrypted entries and enforce full declared sizes/CRC.",
+    "Stream every logical file byte through SHA256/CRC while seeking over only all-zero output blocks, truncate to exact logical size, preserve required modes and hash all434 exact paths/bytes. Holes may change allocation only; logical source bytes and all native gates must stay exact.",
+    "Do not assume zero-block density or allocation savings from ZIP compression or old hashes. Current receipts do not measure zero-block/allocated sizes. Full worst-case extraction/retained archives and subsequent guest must fit before real admission; currently they do not.",
+    "Keep old absent/unknown states and pending forensic source untouched. Any source/index/capacity mismatch stops and retains honest failure. No partial AVD restore, private hostedActions, paid service, owner walk or vendor outreach."
+  ],
+  "next_executable_task": "After independently safe capacity is made available without deleting protected old data, prepare a NEW bounded official package staging+logical-hash-preserving sparse extraction plan; first author controls for zero/nonzero/trailing-hole/CRC/path/duplicate/size guards, then root-admit actual full434 extraction and a distinct cold bootstrap/warm-source proof. Until then advance the viewer/full gate lane."
+}

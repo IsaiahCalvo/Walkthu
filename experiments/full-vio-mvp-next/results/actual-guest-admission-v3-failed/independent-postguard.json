@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-current-guest-admission-failure-independent-postguard/v3",
+  "actual_tool_exit_code": 1,
+  "complete_outer_Bash_seconds": 0.634,
+  "tool_completion_chunk": "ef0160",
+  "root_grant_sha256": "f21349a1cdf3cb78804987d2b0aaf6e5557f4735f1a3fc6ff1e1818c0c884b6d",
+  "mandatory_SDK_admission_status": "failed",
+  "expected_SDK_files": 434,
+  "actual_SDK_files": 0,
+  "SDK_root_currently_absent": true,
+  "original_warm_reuse_manifest_currently_absent": true,
+  "no_Android_or_AVD_copy_or_namespace_child_launched": true,
+  "caller_terminal_cleanup_still_UNKNOWN": true,
+  "independent_observed_epoch_checks": [
+    {
+      "original": {
+        "pid": 37569,
+        "start_ticks": "576404",
+        "process_group": 37569
+      },
+      "current": null,
+      "exact_epoch_absent": true
+    },
+    {
+      "original": {
+        "pid": 37575,
+        "process_group": 37575,
+        "start_ticks": "576434"
+      },
+      "current": null,
+      "exact_epoch_absent": true
+    }
+  ],
+  "all_independently_observed_epochs_absent": true,
+  "memory_events_post": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_plan_pre_post_held_by_caller": true,
+  "raw_native_journals_present": false,
+  "native_or_L1_L2_qualified": false,
+  "raw_caller_output": {
+    "path": "/workspace/scratch/native-basalt-android-smoke-external/dual-guest-caller-8110583376dc431095ec7aca77782325/caller-output.log",
+    "bytes": 479,
+    "sha256": "5593ca5a806f46c2533ed31cd3c7acf5f74fb13b9e180f13eea551433dbf7b14"
+  },
+  "browser_owner_confirmation": "v5 terminal tool1/Bash142.568; final_owned/cleanup remaining[]; PID36548/start549359 absent;4GiB released. Root separately confirmed this before launch.",
+  "limits": [
+    "Missing source-produced outer/inner receipts remain UNKNOWN in the unmodified caller; independent observed-epoch checks do not fabricate them.",
+    "The historic SDK434 and warm checkpoint are currently absent. This attempt never verified their original bodies or preservation.",
+    "Read-only pathname scanning found a different pending forensic copy; it is not restore-qualified and was not used."
+  ]
+}

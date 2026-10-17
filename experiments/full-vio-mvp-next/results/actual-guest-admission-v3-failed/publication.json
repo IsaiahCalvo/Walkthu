@@ -1,0 +1,49 @@
+{
+  "schema": "walkthu-current-dual-guest-mandatory-admission-failure-safe-publication/v3",
+  "status": "failed-before-Android",
+  "actual_tool_exit_code": 1,
+  "complete_Bash_seconds": 0.634,
+  "files": {
+    "SDK-closure-difference.json": {
+      "bytes": 26004,
+      "sha256": "5877a5ac5aab97d894cc863c593ebfed362e91b5bd49c0c72dd8451f0d862d66"
+    },
+    "caller-receipt.json": {
+      "bytes": 2656,
+      "sha256": "25026c0100656671732291bf0008cef139ff6351b8fde0cf15d88075b759b65d"
+    },
+    "exact-SDK-restore-plan.json": {
+      "bytes": 5663,
+      "sha256": "e40da6c738830c62b941ef95c32fded02df67ff0c171a36d0e20d76136b7c656"
+    },
+    "independent-postguard.json": {
+      "bytes": 2147,
+      "sha256": "fada259e5313cbf01ca52efe1277826922db394ef3042f8ca783cfb20bac55b1"
+    },
+    "native-basalt-android-smoke-guest-b1f4fb0ce65a4ee5b9d51d68918513ac-admission.json": {
+      "bytes": 358,
+      "sha256": "07997019024cc2bdc36aa3b053f5c985aedee85ee234e377cd1815e946127238"
+    },
+    "primary-package-HEAD.json": {
+      "bytes": 1991,
+      "sha256": "491fd9af211ecb39136af83308aac9fe307a78349cbcb6151b9180b01cc9fc0c"
+    },
+    "root-grant.json": {
+      "bytes": 6290,
+      "sha256": "f21349a1cdf3cb78804987d2b0aaf6e5557f4735f1a3fc6ff1e1818c0c884b6d"
+    },
+    "specific-SDK-location-audit.json": {
+      "bytes": 1617,
+      "sha256": "6a168f681f0f56c2d9de5b55f54679ad127624ea3c41e514a20a591f24673ba8"
+    },
+    "tool-observation.json": {
+      "bytes": 1319,
+      "sha256": "fc7918552582b35bad3e936d6457dcf7ec6bfce6243390007bb09eb5b8135c0a"
+    }
+  },
+  "actual_SDK_or_AVD_body_restore": false,
+  "actual_Android_JNI_Service_executed": false,
+  "native_or_hardware_qualified": false,
+  "failure": "Expected SDK434 is absent; mandatory closure admission refused actual0. Original warm-source manifest is also absent.",
+  "next_executable_task": "Restore capacity and separately admit exact official434 SDK extraction plus distinct independent warm-source bootstrap; meanwhile advance viewer/full-app lane. No paidActions, assumptions of sparse savings or partial AVD restore."
+}

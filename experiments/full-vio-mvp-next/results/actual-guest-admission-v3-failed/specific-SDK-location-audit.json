@@ -1,0 +1,85 @@
+{
+  "environment_path_values": {
+    "ANDROID_HOME": null,
+    "ANDROID_SDK_ROOT": null,
+    "ANDROID_AVD_HOME": null,
+    "ANDROID_USER_HOME": null
+  },
+  "specific_locations": [
+    {
+      "path": "/opt/android",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/opt/android-sdk",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/opt/android-sdk-linux",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/root/Android/Sdk",
+      "state": "unknown",
+      "error_class": "PermissionError"
+    },
+    {
+      "path": "/usr/lib/android-sdk",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/usr/local/android-sdk",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/usr/local/lib/android/sdk",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/workspace/.android",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    },
+    {
+      "path": "/workspace/android-sdk",
+      "exists": false,
+      "symlink": false,
+      "children": []
+    }
+  ],
+  "opt_top": [
+    "codex",
+    "containerd",
+    "godot",
+    "slicer"
+  ],
+  "workspace_top_directories": [
+    ".cache",
+    ".npm",
+    "Survey",
+    "Walkthu",
+    "cloud-default",
+    "library-files",
+    "scratch",
+    "shared",
+    "smart-fill-pdf-playground",
+    "tldraw-research",
+    "work",
+    "generated_images",
+    "attachments",
+    "artifacts"
+  ]
+}

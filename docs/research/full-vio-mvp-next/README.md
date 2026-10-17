@@ -1,5 +1,11 @@
 # Continue the stronger existing full VIO core
 
+The exact v3 guest was attempted: mandatory SDK admission **failed before
+Android**, tool1/Bash0.634s, because its SDK434 and original warm checkpoint are
+now absent. See [actual refusal, free exact-source restore and capacity
+blocker](actual-guest-admission-and-restore-blocker.md). No native gate was
+enabled; current capacity does not conservatively fit restored SDK+guest+floor.
+
 The current APK now has a tested NEW guest binder, explicit ten-phase evidence,
 full TMP forensics and an executable inside-global1GiB margin. See [v3 repair and
 exact pending command](current-guest-resource-margin-v3.md): actual20 controls
