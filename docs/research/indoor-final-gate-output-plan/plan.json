@@ -1,0 +1,156 @@
+{
+  "protocol": "walkthu-full-gate-fresh-Next-output-plan/v1",
+  "status": "proposal-only-no-output-or-alias-mutation",
+  "source_snapshot": "f68ff214e053deeb85cceb5dde58dad9f2dacdf4",
+  "inspected_source": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/package.json",
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/next.config.ts",
+      "sha256": "1f40cf466c1df2c7fd40d0686fc198aa0129c36237f55118685ff6b93de0c916"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/tsconfig.json",
+      "sha256": "5c51df4c59f4510d8c7dadf07a5c32132228826a3b331da5e286207b4df7ef9c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/scripts/audit-client-bundles.mjs",
+      "sha256": "556018a3231c2b6901b11e4fec55e9dfa01d3055974fac1041c12a2ffd767216"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/scripts/check-application-gate.py",
+      "sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+      "sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/distDir.md",
+      "sha256": "6cf560d999a9ee4e0305c50a55a86330e3261f6d66cd8d09e80b653a5ce14dc8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/next/dist/build/index.js",
+      "sha256": "372976f65a33e5961a2a95181cb831f6c4746a94e014fed62e9b623d858aba3c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/next/dist/lib/recursive-delete.js",
+      "sha256": "42e2defe6b93dd40871eacd072c59d69bdb417c4100b9a3c88c203c1d63acd39"
+    }
+  ],
+  "resource_snapshot": {
+    "overlay_free_bytes": 458960896,
+    "tmp_free_bytes": 616914944
+  },
+  "preserved_output": {
+    "link": "/workspace/scratch/indoor-runtime/apps/web/.next",
+    "link_text": "/tmp/walkthu-root-app-next-preserved-20261016",
+    "lstat": {
+      "inode": 537994,
+      "device": 27,
+      "mode": 41471,
+      "mtime_ns": 1792187466525749471
+    },
+    "target": "/tmp/walkthu-root-app-next-preserved-20261016",
+    "metadata_entries": 958,
+    "metadata_inventory_sha256": "4d4cde2c560447af456756c633ba725685e761c42ec18a4a688e99794d6725d8",
+    "logical_regular_file_bytes": 58830990,
+    "allocated_members_bytes": 61136896,
+    "metadata_only_not_new_content_rehash": true,
+    "historical_relocation_receipt": "docs/research/indoor-final-integration/root-cache-relocation-20261016.json"
+  },
+  "finding": "Default Next cleanDistDir cleans .next children; current symlink would expose preserved output and tmp to build writes/deletion. Preserve it before unchanged full build.",
+  "proposed_binding": {
+    "retained_original_symlink": "/workspace/scratch/walkthu-root-next-bindings-v14/original.next",
+    "fresh_output": "/workspace/scratch/indoor-runtime/apps/web/.next",
+    "fresh_kind": "REAL new empty directory on overlay, not a config override or external symlink",
+    "reason": "Keep documented default project-local distDir and hardcoded .next client audit/type include paths. No source command/assertion/environment gate relaxation.",
+    "steps": [
+      "After app source settles and no types/build/devserver/output reader remains, freeze final source/tool/resource plan and exact old alias/target metadata. Require all output/retained paths fresh and same overlay device.",
+      "Normal os.rename old .next symlink to retained_original_symlink outside repository; verify same inode/device/text/mode/mtime and unchanged old target. Create fresh0700 real apps/web/.next directory. No target copy or deletion.",
+      "Run exact npm run verify:lint with existing Node22/2GiB heap/oneVitestworker,3600 execution/30preflight/20cleanup/30post,3740 outer,0.5s live15GiB+OOM0/tmp512MiB/overlay128MiB guards. All competing heavy/large-output jobs held.",
+      "On failure only AFTER owned cleanup and no readers, rename entire fresh .next output into /workspace/scratch/walkthu-root-next-bindings-v14/failed-attempt.next preserving every byte; rename original symlink back. No rm/cache deletion. On success retain fresh .next for actual bundle audit/outputs and preserve old alias separately."
+    ]
+  },
+  "prospective_disk_allowances": {
+    "Next_output_additional_bytes": 234881024,
+    "other_overlay_writes_logs_dist_tsbuildinfo_caches_bytes": 50331648,
+    "overlay_floor_bytes": 134217728,
+    "overlay_minimum_admission_bytes": 419430400,
+    "tmp_extra_logs_temp_and_test_writes_bytes": 67108864,
+    "tmp_floor_bytes": 536870912,
+    "tmp_minimum_admission_bytes": 603979776,
+    "basis": "Old completed production output61.14MB allocated; Next allowance224MiB is a prospective ~3.84x allocation, not measured final cost/quota. V13 did not reach build. Current source web build may grow; live reserve guard must preserve failure, never delete output to recover.",
+    "simultaneous_NDK_long320_guest_replay_builds_allowed": false,
+    "future_NDK_and_long320": "Recompute admission from actual remaining free bytes after gate; no current joint-capacity claim."
+  },
+  "required_actual_evidence": [
+    "Exact source/tools/command and normal unchanged full gate result, including build+client audit; V13 failure remains failed.",
+    "Old alias inode/text/mode/mtime and old target metadata/full-content inventory identities before/after cutover/run/rollback; no old artifact writable alias passed to Next. Historical body proof is not a current full-content hash.",
+    "Fresh .next actual allocation/logical bytes and filesystem free minima before/during/after; .5s watcher is sampled, not OS disk quota; breaches fail/cleanup.",
+    "Mandatory postpublication terminal/actualexit0/full outer duration and owned PID/group absence, not stage-pass aggregation.",
+    "Rollback must retain new failed output directory and all logs/raw artifacts, and verify restored old alias/target; no deletion/retry inferred."
+  ],
+  "process_snapshot": {
+    "checked_readable_scopes": 8,
+    "target_matches": [],
+    "unreadable": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "kind": "cwd"
+      },
+      {
+        "pid": 221,
+        "uid": 0,
+        "kind": "exe"
+      },
+      {
+        "pid": 221,
+        "uid": 0,
+        "kind": "fd-directory"
+      },
+      {
+        "pid": 221,
+        "uid": 0,
+        "kind": "maps"
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "kind": "cwd"
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "kind": "exe"
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "kind": "fd-directory"
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "kind": "maps"
+      }
+    ],
+    "global_no_open_reference_claim": false,
+    "elapsed_s": 0.176861223008018
+  },
+  "limits": [
+    "No output binding, worktree removal, gate/server/process launch or package/config/source mutation performed.",
+    "This is planning, not a fullgate success or guarantee that224MiB Next output is sufficient. Fresh source/owner/resource checks mandatory immediately before authorized action."
+  ]
+}
