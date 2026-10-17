@@ -124,6 +124,37 @@ def _terminal(tool, outer_pin):
               'analysis-owner-phase-bound')
 
 
+def _runtime_terminal(tool, outer_pin, outer, source_pins):
+    """Join the external observation to this owner and independently pinned plan."""
+    _need(tool.get('schema') == 'walkthu-GNU-v2-runtime-tool-observation/v1' and
+          _integer(tool.get('actual_tool_exit'), 0) and tool.get('outer_status') == 'passed' and
+          tool.get('final_owned') == [] and _integer(tool.get('actual_inner_exit'), 0) and
+          _integer(tool.get('publisher_exit'), 0), 'actual-runtime-tool-observation')
+    wall = tool.get('actual_bash_wall_s')
+    _need(type(wall) in (int, float) and math.isfinite(wall) and 0 < wall <= 300,
+          'actual-runtime-whole-wall')
+    t = tool.get('outer_result', {})
+    pub = t.get('publication', {})
+    _need(t.get('status') == 'passed' and _integer(t.get('actual_inner_exit'), 0) and
+          _integer(t.get('publisher_exit'), 0) and t.get('final_owned') == [] and
+          t.get('job_cleanup', {}).get('remaining') == [] and
+          t.get('publication_cleanup', {}).get('remaining') == [] and
+          pub.get('receipt') == outer_pin['path'] and pub.get('sha256') == outer_pin['sha256'] and
+          pub.get('job_passed') is True and pub.get('inner_receipt_verified') is True,
+          'actual-runtime-owner-terminal-required')
+    for phase in ('work', 'publication'):
+        _need(t.get('phase_observations', {}).get(phase, {}).get('within_declared_phase') is True,
+              'runtime-owner-phase-bound')
+    plan_sha = _sha(tool.get('plan_sha256'))
+    _need(outer.get('expected_plan_sha256') == plan_sha and type(source_pins) is dict,
+          'runtime-observed-owned-plan-link')
+    candidates = [dict(value, path=path) for path, value in source_pins.items()
+                  if type(value) is dict and value.get('sha256') == plan_sha and
+                  Path(path).name == 'plan.json']
+    _need(len(candidates) == 1, 'independently-pinned-runtime-plan-required')
+    return candidates[0]
+
+
 def prepare(binding):
     """No partial rows escape; source-only implementation until real refs exist.
 
@@ -188,8 +219,8 @@ def prepare(binding):
           runtime.get('input_postverified') is True and type(runtime.get('actual_consumer_pid')) is int and
           runtime['actual_consumer_pid'] > 0, 'actual-successful601-native-runtime')
     _owner(runtime_outer, p['runtimeReceipt'])
-    _need(_integer(runtime_tool.get('actual_tool_exit'), 0) and runtime_tool.get('outer_status') == 'passed' and
-          runtime_tool.get('final_owned') == [], 'actual-runtime-tool-observation')
+    runtime_plan_pin = _runtime_terminal(runtime_tool, p['runtimeOuterReceipt'], runtime_outer, p.get('sourcePins'))
+    f.read(runtime_plan_pin, 8*M, retain=False)
     _need(runtime.get('ELF', {}).get('sha256') == p['elf']['sha256'] and
           runtime.get('protocol', {}).get('sha256') == p['protocolLog']['sha256'] == seal.get('protocolSha256') and
           runtime.get('input_case_sha256') == p['case']['sha256'], 'actual-runtime-artifact-case-protocol')
