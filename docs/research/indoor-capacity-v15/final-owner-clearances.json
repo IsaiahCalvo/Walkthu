@@ -1,0 +1,30 @@
+{
+  "final_android_reply": "Current smoke uses root production module, fixed8 native-case external artifacts, NDK build/runtime/notice bundle, cached SDK/JDK/Kotlin tools and root android-cloud-runtime sources, with no dependency on these5 exact paths. No scan/tests/runtime performed.",
+  "known_UID0_unreadable_scopes_not_cleared_by_lane_replies": [
+    221,
+    274
+  ],
+  "no_fresh_scan_or_removal": true,
+  "owners": {
+    "activity_replay_review": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only",
+    "android_runtime_review": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only",
+    "dense_magnetic_audit": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only",
+    "jsfeat_basalt_integration": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only",
+    "monocular_odometry": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only",
+    "physical_level_review": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only",
+    "tracking_core_review": "CLEAR current/planned source, imports, input pins, aliases and owned processes; source-memory confirmation only"
+  },
+  "paths": [
+    "/workspace/scratch/indoor-go-camera-clock-contract",
+    "/workspace/scratch/indoor-overlay-diagnosis",
+    "/workspace/scratch/indoor-feature-observations",
+    "/workspace/scratch/indoor-basalt-device-envelope",
+    "/workspace/scratch/indoor-solver-health-score"
+  ],
+  "root_own_future_dependency_decision_and_exact_removal_approval": "still_required_after_current_timing_terminal",
+  "schema": "walkthu-capacity-v15-final-owner-clearances-v1",
+  "source_plan_commit": "00ba612a",
+  "status": "all_lane_future_dependencies_CLEAR-root_approval_still_required",
+  "supersedes_only_pending_lane_reply_fields_in_frozen_proposal": true,
+  "utc": "2026-10-17T04:00:04Z"
+}

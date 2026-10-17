@@ -1,0 +1,17 @@
+{
+  "artifacts": [
+    {
+      "bytes": 2224,
+      "path": "docs/research/indoor-capacity-v15/publication.json",
+      "sha256": "c441f780aad7c3c0b0301e2d52a8c0bdba60c99ed9e6b7391c6d63164ad91e85"
+    },
+    {
+      "bytes": 2125,
+      "path": "docs/research/indoor-capacity-v15/final-owner-clearances.json",
+      "sha256": "a64947f4cd58982a461793a9e7bd4c5663336f0540a879737cbeff597086aff5"
+    }
+  ],
+  "excludes_self": true,
+  "original_publication_unchanged": true,
+  "schema": "walkthu-capacity-v15-additive-owner-clearance-publication-v1"
+}
