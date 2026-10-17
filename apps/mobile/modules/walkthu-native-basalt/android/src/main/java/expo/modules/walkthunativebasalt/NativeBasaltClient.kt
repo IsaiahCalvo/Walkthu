@@ -91,17 +91,17 @@ internal class NativeBasaltClient(private val context: Context, private val with
       request.budget.remaining() // Includes scheduler delay between completion and observing get().
       if(operation == "close" || result["nativeFailed"] == true) {
         // Actual Binder death, separately bounded, is not inferred from native destroy or unbind.
-        val exitDeadline = SystemClock.elapsedRealtime() + NativeWire.EXIT_MS
-        death.get(maxOf(1,exitDeadline-SystemClock.elapsedRealtime()),TimeUnit.MILLISECONDS)
-        var absent: Boolean? = null
-        do {
-          absent = ProcessEvidence.oldProcessAbsent(servicePid,serviceStartTicks ?: error("missing-start-tick"))
-          if(absent == true || absent == null) break
-          Thread.sleep(5)
-        } while(SystemClock.elapsedRealtime() < exitDeadline)
-        return result + mapOf("binderDeathObserved" to true,"processExitObserved" to (absent == true),
-          "processExitEvidence" to if(absent == null) "unknown-or-unsupported" else if(absent) "original-pid-start-tick-absent" else "still-observed",
-          "disposed" to (operation == "close" && result["nativeFailed"] == false && absent == true))
+        val exitBudget = OperationDeadline(NativeWire.EXIT_MS,SystemClock::elapsedRealtime)
+        val evidence = observeLifecycleExit(exitBudget,
+          { remaining -> death.get(remaining,TimeUnit.MILLISECONDS); true },
+          { ProcessEvidence.oldProcessAbsent(servicePid,serviceStartTicks ?: error("missing-start-tick")) },
+          Thread::sleep)
+        val completion = result + mapOf("binderDeathObserved" to evidence.binderDeathObserved,
+          "processExitObserved" to evidence.processExitObserved,"processExitEvidence" to evidence.reason,
+          "disposed" to (operation == "close" && result["nativeFailed"] == false && evidence.processExitObserved))
+        return try { exitBudget.remaining(); completion }
+        catch(_: IllegalStateException) { completion + mapOf("disposed" to false,"processExitObserved" to false,
+          "processExitEvidence" to "unknown-late-or-clock-rollback") }
       }
       return result
     } catch(e: Exception) {

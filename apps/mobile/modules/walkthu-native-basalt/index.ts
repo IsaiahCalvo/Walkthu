@@ -40,7 +40,7 @@ export type NativeCompletion = Readonly<{
   sourceProvenanceUtf8: string | null;
   nativeReplyUtf8: string; nativeReplySha256: string; nativeFailed: boolean;
   binderDeathObserved: boolean; processExitObserved: boolean; disposed: boolean;
-  processExitEvidence?: "unknown-or-unsupported" | "original-pid-start-tick-absent" | "still-observed";
+  processExitEvidence?: "unknown-or-unsupported" | "original-pid-start-tick-absent" | "still-observed" | "unknown-binder-death" | "unknown-late-or-clock-rollback" | "unknown-interrupted" | "unknown-exit-observation-failed";
   nativeQualified: false; hardwareQualified: false;
 }>;
 export type NativeInspection = NativeUnavailable | Readonly<{

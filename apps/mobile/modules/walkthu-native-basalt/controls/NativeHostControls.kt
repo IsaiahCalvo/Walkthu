@@ -28,5 +28,9 @@ fun main() {
   test("malformed-process-evidence-is-unknown-not-absent") { var failed=false; try { ProcessStat.startTicks("unsupported") } catch(_: IllegalArgumentException){failed=true}; check(failed) }
   test("bind-and-create-share-one-five-second-budget") { var t=100L; val d=OperationDeadline(5000){t}; t=5000; check(d.remaining()==100L); t=5099; check(d.remaining()==1L); t=5100; denied{d.remaining()} }
   test("fulfilled-wait-observed-late-still-fails") { var t=100L; val d=OperationDeadline(5000){t}; t=5099; d.remaining(); val alreadyFulfilled=true; t=5101; check(alreadyFulfilled); denied{d.remaining()} }
-  check(passed==20); println("NATIVE_HOST_CONTROLS 20/20")
+  test("late-death-await-cannot-certify-disposal") { var t=100L; var probes=0; val e=observeLifecycleExit(OperationDeadline(1000){t},{t=1101;true},{probes++;true},{t+=it}); check(e.binderDeathObserved && !e.processExitObserved && e.reason=="unknown-late-or-clock-rollback" && probes==0) }
+  test("late-pid-probe-cannot-certify-disposal") { var t=100L; val e=observeLifecycleExit(OperationDeadline(1000){t},{true},{t=1101;true},{t+=it}); check(e.binderDeathObserved && !e.processExitObserved && e.reason=="unknown-late-or-clock-rollback") }
+  test("unsupported-pid-probe-stays-unknown") { var t=100L; val e=observeLifecycleExit(OperationDeadline(1000){t},{true},{null},{t+=it}); check(!e.processExitObserved && e.reason=="unknown-or-unsupported") }
+  test("timely-death-and-original-pid-absence") { var t=100L; val e=observeLifecycleExit(OperationDeadline(1000){t},{t=200;true},{t=201;true},{t+=it}); check(e.binderDeathObserved && e.processExitObserved) }
+  check(passed==24); println("NATIVE_HOST_CONTROLS 24/24")
 }
