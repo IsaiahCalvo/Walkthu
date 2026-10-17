@@ -10,7 +10,7 @@ def pin(p):
   for b in iter(lambda:f.read(1048576),b''):h.update(b)
  return {'bytes':p.stat().st_size,'sha256':h.hexdigest(),'realpath':str(p.resolve())}
 def main():
- files={str(p):pin(p)for p in H.rglob('*')if p.is_file()and p.name!='smoke-plan.json'and '__pycache__'not in p.parts}
+ files={str(p):pin(p)for p in H.rglob('*')if p.is_file()and p.name!='smoke-plan.json'and not {'__pycache__','results','full-build'}.intersection(p.relative_to(H).parts)}
  for raw in json.loads((H/'cached-inputs.json').read_bytes())['files']:files[raw]=pin(raw)
  reaper=Path('/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py');files[str(reaper)]=pin(reaper)
  jsonroot=Path('/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include')

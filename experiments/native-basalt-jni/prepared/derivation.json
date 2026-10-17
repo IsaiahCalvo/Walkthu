@@ -5,7 +5,7 @@
       "source": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
       "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c",
       "target": "backend.cpp",
-      "target_sha256": "29bdf9e5dbcd7ac14e8a8f342362b5d0e4265cf4d0398463c9fb036f1dc8ff87",
+      "target_sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad",
       "changes": [
         {
           "from": "#include \"generic_context.h\"",
@@ -29,7 +29,7 @@
         }
       ],
       "append": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/backend_batch.inc",
-      "append_sha256": "aa41f72f6363e1f88728f37fc318a9c5b86b9cfb5ee6ef2964e092ba61071ac2",
+      "append_sha256": "d9b5d49de3f09990b16d550dfca5a2d84de7620a45a58be3766b1dd30983d9c3",
       "equations_byte_preserved": true,
       "diff": "--- /tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp\n+++ backend.cpp\n@@ -5,7 +5,7 @@\n #include \"residual_integration.h\"\n // BEGIN WALKTHU CONTINUITY ADDITION\n #include \"continuity_collector.h\"\n-#include \"generic_context.h\"\n+#include \"native_context_adapter.h\"\n // END WALKTHU CONTINUITY ADDITION\n \n \n@@ -235,7 +235,7 @@\n         current->genericContext.at(\"config_sha256\").get<std::string>(),\n         current->scope.at(\"frame_epoch\").get<std::string>()+\":\"+std::to_string(current->handle),\n         current->genericContext.at(\"image_processing_identity\").get<std::string>()});\n-  value[\"generic_context\"] = current->genericContext;\n+  value[\"native_context\"] = current->genericContext;\n \n // BEGIN WALKTHU CONTINUITY ADDITION\n   value[\"solver_continuity\"] = walkthu_continuity::collector().seal(\n@@ -283,7 +283,7 @@\n     #ifdef WALKTHU_NATIVE_HARNESS\n     session->calibration = loadCalibration(walkthu_native_calibration, mode == \"mono\");\n #else\n-    session->calibration = loadCalibration(\"/run/calibration.json\", mode == \"mono\");\n+    session->calibration = loadCalibration(wb::models()->calibrationPath(), mode == \"mono\");\n #endif\n     require(session->calibration.intrinsics.size() == (mode == \"mono\" ? 1 : 2) &&\n       session->calibration.T_i_c.size() == session->calibration.intrinsics.size() &&\n@@ -304,7 +304,7 @@\n #ifdef WALKTHU_NATIVE_HARNESS\n     config.load(walkthu_native_config);\n #else\n-    config.load(\"/run/config.json\");\n+    config.load(wb::models()->configPath());\n #endif\n     config.vio_debug = false; config.vio_extended_logging = false; config.vio_enforce_realtime = false;\n     session->outputs.set_capacity(16); session->handle = nextHandle++;\n@@ -327,7 +327,7 @@\n     require(continuity_registration.is_object() && continuity_registration.at(\"complete\")==true, \"continuity-creation-binding-failed\");\n // END WALKTHU CONTINUITY ADDITION\n \n-    return reply(\"created\", 0, Json{{\"handle\", current->handle}, {\"continuity_registration\",continuity_registration}, {\"generic_context\",current->genericContext}});\n+    return reply(\"created\", 0, Json{{\"handle\", current->handle}, {\"continuity_registration\",continuity_registration}, {\"native_context\",current->genericContext}});\n   }\n   scope(command);\n   if (action == \"destroy\") {\n"
     },

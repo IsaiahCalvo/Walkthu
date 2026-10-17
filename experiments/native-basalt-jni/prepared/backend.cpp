@@ -370,12 +370,12 @@ extern "C" int walkthu_call(uintptr_t address, uint32_t length) {
 // Appended to the original wrapper TU: direct incremental IMU ingestion, with
 // original camera/pump/observer functions and one bounded diagnostic per call.
 #include "model_store.hpp"
+#include "reply_buffer.hpp"
 #include <exception>
 #include <mutex>
 namespace {
 wb::Contract nativeOwner;
 std::mutex nativeMutex;
-std::string nativeReply;
 std::string nativeCreation;
 uint64_t nativeRequests=0;
 Json callOwned(Json cmd){
@@ -395,10 +395,11 @@ void ingestTyped(const wb_imu* values,size_t count){
 template<class F>int boundedNative(wb_reply* out,F body)noexcept{
  std::lock_guard<std::mutex> lock(nativeMutex);
  if(!wb::replyAvailable(nativeOwner,out))return -1;
+ std::string nativeReply;
  try{body();wb::need(response.size()<=WB_MAX_REPLY,"native-response-cap");nativeReply=response;out->code=0;}
  catch(const std::exception& e){nativeOwner.poison();nativeReply=Json{{"status","failed-reset-required"},{"reason",e.what()},{"native_qualified_position",false},{"metric_pose",nullptr}}.dump();out->code=-1;}
  catch(...){nativeOwner.poison();nativeReply="{\"status\":\"failed-reset-required\",\"reason\":\"unknown-native-exception\",\"native_qualified_position\":false,\"metric_pose\":null}";out->code=-1;}
- out->bytes=nativeReply.data();out->length=nativeReply.size();return out->code;
+ *out=wb::publishReply(std::move(nativeReply),out->code);return out->code;
 }
 }
 // Frontend wrappers are in a separate TU; the original detector/math is shared.

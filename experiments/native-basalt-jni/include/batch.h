@@ -24,7 +24,8 @@ typedef struct {
   uint32_t source_valid;
   wb_scope scope;
 } wb_frame;
-// All returned bytes are owned by the library until the next call. Copy them on
+// Returned bytes are owned by the calling thread until its next ABI response or
+// thread exit. Other threads cannot invalidate them, even on failed calls. Copy on
 // the same serial worker. No C++ exception may cross this boundary.
 typedef struct { const char* bytes; size_t length; int32_t code; } wb_reply;
 int32_t wb_create(const char* private_parent, const uint8_t* calibration, size_t calibration_bytes,

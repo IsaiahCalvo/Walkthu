@@ -2,6 +2,7 @@
 // Authored boundary fixtures. No fake Android/estimator/pose implementation.
 #include "contract.hpp"
 #include "sha256.hpp"
+#include "reply_buffer.hpp"
 #include <functional>
 #include <iostream>
 #include <limits>
@@ -13,6 +14,15 @@ int main(){
  check("SHA256 empty",[]{wb::need(wb::sha256(nullptr,0)=="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","empty-vector");});
  check("SHA256 abc",[]{auto p=reinterpret_cast<const uint8_t*>("abc");wb::need(wb::sha256(p,3)=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","abc-vector");});
  check("SHA256 multiblock",[]{std::string p(1000,'a');wb::need(wb::sha256(reinterpret_cast<const uint8_t*>(p.data()),p.size())=="41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3","multiblock-vector");});
+ check("foreign-thread response cannot invalidate borrowed bytes",[]{
+  const std::string original(8192,'a');const auto borrowed=wb::publishReply(original,0);
+  bool otherValid=false;std::thread other([&]{const std::string failure(16384,'b');
+   const auto reply=wb::publishReply(failure,-1);otherValid=reply.code==-1&&std::string(reply.bytes,reply.length)==failure;
+  });other.join();
+  wb::need(otherValid&&borrowed.code==0&&std::string(borrowed.bytes,borrowed.length)==original,"cross-thread-reply-lifetime");
+  const auto replacement=wb::publishReply("next-same-thread",-1);
+  wb::need(replacement.code==-1&&std::string(replacement.bytes,replacement.length)=="next-same-thread","same-thread-next-response");
+ });
  wb::Contract c;c.claim();std::vector<uint8_t> pixels(160*120);wb_frame frame{WB_BATCH_ABI,160,120,160,9007199254740993LL,0,pixels.data(),pixels.size(),"authored-capture",16,1};
  wb_imu im{9007199254740993LL,{0,0,9.81},{0,0,0}};
  wb_scope scope{"authored-native-ns",18,"epoch-1",7,"frame-1",7};

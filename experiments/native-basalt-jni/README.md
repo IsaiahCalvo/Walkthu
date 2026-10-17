@@ -54,9 +54,20 @@ only before the first frame. `submit`/`pump` return actual bounded diagnostics;
 waiting and backpressure are not successes. `close` retains actual retirement
 accounting; it does not authorize reopening the library in the same process.
 
+Each response buffer belongs to the calling thread until its next ABI response
+or thread exit. Copy it before another call on that thread. A foreign C ABI
+thread can poison the process owner, but cannot invalidate previously returned
+bytes on the owner thread while JNI copies them. The same publication helper is
+used by an authored two-thread buffer-lifetime control. This correction and its
+new control have not yet been executed; the original 33-control result below
+does not qualify the changed response code.
+
 The prospective `smoke-plan.json` is unreleased. Its <=180s check compiles/runs
 only the authored host contracts, compiles Java declarations, and compiles JNI
 and model-context objects for both cached NDK ABIs. It does not link/run a fake
 backend or execute Android instructions on the host. Full NDK link/actual guest
-tests require their own later resource-admitted run. No compiler, test or guest
-has run while preparing this source checkpoint.
+tests require their own later resource-admitted run. The original d1c4ce0b
+33-control/seven-job check passed in 26.779 seconds (terminal lower bound), with
+actual tool exit zero. Its immutable receipt, logs and source plan are retained
+under results/contract-smoke-d1-v1. That result covers boundary controls and NDK
+object compilation only; it predates the response-buffer correction.
