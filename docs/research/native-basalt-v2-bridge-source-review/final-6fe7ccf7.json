@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-independent-native-basalt-v2-android-source-review/v1",
+  "status": "SOURCE_ACK_CONTRACT_API_SCOPE_ONLY",
+  "reviewed_commit": "6fe7ccf7c15ecc73bedc1f45448fdf3791705123",
+  "api_plan_sha256": "5c6b18fe21bc13d7ae7c9e7eb0392cb972b085299510935735db4a660a666f0e",
+  "checks": [
+    "Distinct NativeBatchV2 facade/libwalkthu_basalt_batch_v2.so/private nonexported same-UID Service process and Binder protocol; sync/inspection/actual HELLO join exact runtime/facade/library identities. ABI1 leaves retain separate existing definitions.",
+    "Submit/pump require exact v2 envelope fields, use inner status only for lifecycle handling, and return original native byte array including prebackend frontend witness/body/hash and consumed/source metadata. No backend-feature inference or ABI1 fallback.",
+    "Create validates exact declaration/model digests and current source scope, joins actual loaded ELF/context/process/model; bounded canonical gray/direct buffer/grid/source-int64 transport is retained.",
+    "Extracted fixed regular read-only ELF is byte-hashed before load and checked afterward; APK-direct mapping unsupported. Empty V2 artifact/source/runtime-proof BuildConfig pins fail inspection/load. Static NDK success alone cannot enable V2.",
+    "Immutable lease/token/one-flight ownership, actual request sequence, shared original5s init deadline,900ms operation and separately bounded1s lifecycle observation retained. Late/failed/cancelled calls withdraw exact owner; replacement requires old Binder death and PID/start-tick absence.",
+    "Service serial JNI actor is separate from app process. Poison/close kills only exact dedicated self PID; no native retry/reset/second close after failed ABI. Receipt ACK is never backend consumed evidence.",
+    "API runner retains original source/tool verification, sampled shared/owned resources, cleanup and postreceipt/postartifact/poststdout checks; actual external tool exit/wall and manual final absence/resource proof remain required."
+  ],
+  "findings": [],
+  "runtime_bootstrap_limit": "Root explicitly authorizes future two-level admission: independent fixed-file direct JNI Android proof first, then genuine proof pin for Service smoke. This ACK neither supplies that proof nor enables current production availability.",
+  "limits": [
+    "Read-only small source/Git byte bindings only; no controls, Kotlin/Java compiler, SDK/classpath large-body hashes, native/Service/Binder/Android execution or raw data.",
+    "12 source checks,35 pure Kotlin controls and two real cached API compile scenarios remain UNRUN by reviewer. Successful compile cannot prove Service/native runtime.",
+    "Extracted-file SHA is not package/mapped-page/hardware attestation; declared source metadata is not original camera/IMU acquisition proof.",
+    "All native/hardware/physical/up/heading/geometry authority remains false/null/unknown; no app default or metrics promotion."
+  ],
+  "source_pins": {
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCallsV2.kt": {
+      "bytes": 6621,
+      "sha256": "6b9d537b908e439ab88475cc4f36ed6cf611c330b7f8c68bf1d1064f9c3fda52"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWireV2.kt": {
+      "bytes": 4967,
+      "sha256": "a8367c2c9b5c37b736872527ce9497c063b92bda3de5afe0191c6501019a213d"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeV2Contract.kt": {
+      "bytes": 1081,
+      "sha256": "d10e080a834c9b468615d34eac40c32d641c471bc4e9d69ae919bcf924dd731c"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElfV2.kt": {
+      "bytes": 4063,
+      "sha256": "c6f063d370aa45c3e4888b61bc86ffbd744a128bb60d22895239ab46f0547ed0"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltServiceV2.kt": {
+      "bytes": 6893,
+      "sha256": "9d2cf8cd9c2187eb3b528a93efa7e62c3785633bb699cf368a540beb68b34891"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClientV2.kt": {
+      "bytes": 11345,
+      "sha256": "7bac45991e2e6a93423b6b47c77fbefde21695035d10e903ead9170b56f16499"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltWitnessV2Module.kt": {
+      "bytes": 6422,
+      "sha256": "8a1cf072e53bab40914e73edf4172661b66afd01d6f8446a8fbbbc9e2f50bca4"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java": {
+      "bytes": 1139,
+      "sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml": {
+      "bytes": 562,
+      "sha256": "93aba18cccbcd9b1a42c3517b08f34760f1837ec39dd16f73efd1df03b5dfcc4"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/build.gradle": {
+      "bytes": 1691,
+      "sha256": "c471214c87c89ddfc460b6f81aef830d263f8bf64873b697da1d6619c7e15d35"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/expo-module.config.json": {
+      "bytes": 181,
+      "sha256": "9fd306802a01e60b58a2168ba2e0c2c6a2d44220ade29d814bdff363f32f8452"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": {
+      "bytes": 9929,
+      "sha256": "e5018f9922e6ebb42c128569c29ef9dbd56a45b5cfb0ef64a99b7d99cbe29c73"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/android/v2-check/plan.json": {
+      "bytes": 44698,
+      "sha256": "5c6b18fe21bc13d7ae7c9e7eb0392cb972b085299510935735db4a660a666f0e"
+    }
+  }
+}
