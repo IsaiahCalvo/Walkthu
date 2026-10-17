@@ -27,12 +27,12 @@ struct ReplayQueue{
  size_t rawHigh=0,cameraHigh=0;std::vector<int64_t> rawReceipt,cameraReceipt;int64_t maxRawDeliveryGap=0;
  void fail(const char* reason){if(failure.empty())failure=reason;stop=true;wake.notify_all();}
 };
-static void response(const char* action,int code,const wb_reply& reply,size_t index,int64_t began){
+static int64_t response(const char* action,int code,const wb_reply& reply,size_t index,int64_t began){
  wb::need(reply.bytes&&reply.length&&reply.length<=WB_MAX_REPLY,"bounded-actual-native-reply");
  auto value=J::parse(std::string(reply.bytes,reply.length));
  writeWire(J{{"protocol","walkthu-gnu-source-paced-core/v1"},{"action",action},{"abi_code",code},{"response",value},{"Android_executed",false},{"native_qualified",false}});
  const auto end=nowNs();writeWire(J{{"protocol","walkthu-gnu-replay-timing/v1"},{"kind","actual-CABI-call"},{"action",action},{"frame_index",index},{"began_steady_ns",std::to_string(began)},{"finished_steady_ns",std::to_string(end)},{"duration_ns",std::to_string(end-began)},{"time_basis","GNU-host-steady-software-replay-only"}});
- if(std::string(action)=="create")wb::need(end-began<=5000000000LL,"native-initialize5000-expired");else wb_replay::rpc(end-began);wb::need(code==0&&reply.code==0,"actual-native-call-failed");
+ if(std::string(action)=="create")wb::need(end-began<=5000000000LL,"native-initialize5000-expired");else wb_replay::rpc(end-began);wb::need(code==0&&reply.code==0,"actual-native-call-failed");return end;
 }
 int main(int argc,char** argv){
  uint64_t owner=0;ReplayQueue queue;std::thread producer;bool created=false;size_t admitted=0,pumped=0;int protocolFd=-1;
@@ -90,11 +90,12 @@ int main(int argc,char** argv){
    }
    const auto admittedAt=nowNs();wb_replay::cameraAge(wb_replay::age(admittedAt,start,f.source,origin));
    wb_frame frame{WB_BATCH_ABI,320,240,320,f.source,i,reinterpret_cast<const uint8_t*>(f.gray.data()),f.gray.size(),f.capture.data(),f.capture.size(),1,scope};
-   began=nowNs();code=wb_submit(owner,&frame,batch.data(),batch.size(),&reply);response("submit",code,reply,i,began);++admitted;
+   began=nowNs();code=wb_submit(owner,&frame,batch.data(),batch.size(),&reply);const auto submitEnd=response("submit",code,reply,i,began);const auto submitWork=submitEnd-began;++admitted;int64_t firstLaterReceipt=0;
    {
-    std::unique_lock<std::mutex> lock(queue.mutex);queue.wake.wait(lock,[&]{return !queue.failure.empty()||!queue.raw.empty()||queue.done;});wb::need(queue.failure.empty(),queue.failure.c_str());wb::need(!queue.raw.empty()&&queue.raw.front().index==consumed&&raw[consumed].source_ns==f.future[0].source_ns,"only-actually-delivered-first-later-grid");batch.assign(1,raw[consumed++]);queue.raw.pop_front();
+    std::unique_lock<std::mutex> lock(queue.mutex);queue.wake.wait_until(lock,Clock::time_point(std::chrono::nanoseconds(admittedAt+100000000)),[&]{return !queue.failure.empty()||!queue.raw.empty()||queue.done;});wb::need(queue.failure.empty(),queue.failure.c_str());wb::need(!queue.raw.empty()&&queue.raw.front().index==consumed&&raw[consumed].source_ns==f.future[0].source_ns,"only-actually-delivered-first-later-grid");firstLaterReceipt=queue.raw.front().receipt;wb::need(firstLaterReceipt<=admittedAt+100000000,"first-later-source-wait100");batch.assign(1,raw[consumed++]);queue.raw.pop_front();
    }
-   began=nowNs();code=wb_pump(owner,&scope,batch.data(),batch.size(),&reply);response("pump",code,reply,i,began);++pumped;
+   began=nowNs();code=wb_pump(owner,&scope,batch.data(),batch.size(),&reply);const auto pumpEnd=response("pump",code,reply,i,began);const auto nativeWork=submitWork+pumpEnd-began;wb_replay::rpc(nativeWork);wb::need(pumpEnd-admittedAt<=1000000000,"frame-transaction1000-expired");++pumped;
+   writeWire(J{{"protocol","walkthu-gnu-replay-timing/v1"},{"kind","frame-transaction"},{"frame_index",i},{"began_steady_ns",std::to_string(admittedAt)},{"finished_steady_ns",std::to_string(pumpEnd)},{"native_work_ns",std::to_string(nativeWork)},{"first_later_receipt_steady_ns",std::to_string(firstLaterReceipt)}});
    writeWire(J{{"protocol","walkthu-gnu-replay-timing/v1"},{"kind","camera-admission"},{"frame_index",i},{"callback_steady_ns",std::to_string(frameReceipt)},{"admission_steady_ns",std::to_string(admittedAt)},{"software_source_age_ns",std::to_string(wb_replay::age(admittedAt,start,f.source,origin))}});
   }
   {std::lock_guard<std::mutex> lock(queue.mutex);wb::need(queue.failure.empty()&&queue.raw.empty()&&queue.camera.empty()&&consumed==raw.size(),"exact-fixed-cohort-no-silent-drops");queue.stop=true;queue.wake.notify_all();}

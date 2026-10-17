@@ -16,8 +16,8 @@
   "tmp_reserve_bytes": 536870912,
   "extra_inputs": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/README.md": {
-      "bytes": 3449,
-      "sha256": "f8e3c7bc6b06bcf6a0e56d9d5fe2994c53164ff255f3a3be06758b30cf92bbe4",
+      "bytes": 3879,
+      "sha256": "301041227fb4671d18cd24cbb3d58b4910f40597c2244e9491a126b35058da55",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp": {
@@ -26,8 +26,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/plan.py": {
-      "bytes": 6923,
-      "sha256": "c191ddf637f5d43a99f21fda7ca8b3959217f66744743aea79dc0c49ad774514",
+      "bytes": 7137,
+      "sha256": "ba1ad54f351e55ca141aaf5b93417273daea58dfca45d1815e5b316e025b6c2f",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/plan.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/preparation-port.json": {
@@ -40,9 +40,14 @@
       "sha256": "bc67285d9ea905f2670ac19f03bb2d6e212bebc809208dd3d08db74a310beaec",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/prepare_case.py"
     },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/readiness_hook.ts": {
+      "bytes": 1514,
+      "sha256": "60a77b21f3ff0bfa38794430526ce8e2109534dad88b96b9a6263df799a7cbaf",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/readiness_hook.ts"
+    },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay.cpp": {
-      "bytes": 11809,
-      "sha256": "4a4b9efa32518b3e7c36478b2827b1ba4ffbf000d8371aec83041a95d79e35f3",
+      "bytes": 12588,
+      "sha256": "b93dad1fa0a0b74f913049271fdcaca49cd9e5e177eb6660c67902b0917b97b5",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay.cpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay_limits.hpp": {
@@ -51,13 +56,13 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay_limits.hpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/run.py": {
-      "bytes": 17521,
-      "sha256": "91c76839b713fd134ae8736d2be7fba5e48a16e7a4b930528c67312d1a421fee",
+      "bytes": 18111,
+      "sha256": "02096330d3100245cb0a43cf8e015820f9cabf7421cbd9ff60fe946a275c4257",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/run.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/validate_stream.py": {
-      "bytes": 5869,
-      "sha256": "b733bd6a5ba65554f55ce73d22ea95105e58d59d031d8b6c00ba9f5048e5b81e",
+      "bytes": 6995,
+      "sha256": "c62557ac7a3275243e1dd9f3fdc88f92923fd1c74ff026fe5c3a37e52ce8fd6a",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/validate_stream.py"
     },
     "/workspace/scratch/native-basalt-jni-external/gnu-build-completion-v1/receipt.json": {
@@ -84,6 +89,11 @@
       "bytes": 2990824,
       "sha256": "56fda3ca917925a9aa345816b3fb456833956d51b74a4b13b749d212d502d602",
       "realpath": "/workspace/scratch/native-basalt-jni-external/long-profile601-inputs-v1.json"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/controller.mjs": {
+      "bytes": 11087,
+      "sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/controller.mjs"
     },
     "/usr/lib/x86_64-linux-gnu/Scrt1.o": {
       "bytes": 1640,
@@ -534,6 +544,9 @@
       "-O0",
       "-g0",
       "-pthread",
+      "-MD",
+      "-MF",
+      "@OUT@/limits_controls.d",
       "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp",
       "-o",
       "@OUT@/limits_controls"

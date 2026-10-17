@@ -120,7 +120,7 @@ def main():
   plan=read_json(a.plan,a.plan_sha256);full=read_json(plan['parent_plan']['path'],plan['parent_plan']['sha256']);admission=read_json(a.admission,a.admission_sha256)
   if admission.get('schema')!='walkthu-native-basalt-execution-admission/v1'or admission.get('released')is not True or admission.get('stage_plan_sha256')!=a.plan_sha256:raise ValueError('explicit-exact-root-admission-required')
   if str(Path(sys.executable).resolve())!=full['python']or plan['whole_cap_s']>1800:raise ValueError('interpreter-and-finite-stage-cap')
-  r.update(stage=plan['stage'],plan_sha256=a.plan_sha256,parent_plan_sha256=plan['parent_plan']['sha256'],whole_cap_s=plan['whole_cap_s'],admission_sha256=a.admission_sha256)
+  r.update(stage=plan['stage'],plan_sha256=a.plan_sha256,parent_plan_sha256=plan['parent_plan']['sha256'],whole_cap_s=plan['whole_cap_s'],admission_sha256=a.admission_sha256,original_genuine_GNU_build_prerequisite_charged_s=381.860,original_first8_prerequisite_charged_s=14.930)
   os.sched_setaffinity(0,{0});r['affinity']=sorted(os.sched_getaffinity(0));baseline=sample(True)
   extra=admission.get('other_future_growth_bytes')
   if type(extra)is not int or extra<0 or baseline['conservative_bytes']+plan['forecast_additional_bytes']+extra>=15*1024**3:raise RuntimeError('fresh-combined-forecast-does-not-fit')
@@ -145,8 +145,12 @@ def main():
     if signature(ent.get('arguments')or shlex.split(ent['command']))!=dependency['compile_signatures'][source]:raise ValueError('original-object-compiler-signature')
    for name,v in plan['existing_objects'].items():verify_pin(name,v)
    if len(plan['existing_objects'])!=21:raise ValueError('exact21-original-objects-no-old-consumer')
-   for name in ['compile-limits-controls','authored-limits-controls','new-driver-dependencies']:
-    command(name,replace(plan['commands'][name]))
+   command('compile-limits-controls',replace(plan['commands']['compile-limits-controls']))
+   known={str(Path(k).resolve())for mapping in [full['source'],full['candidate_source_tool_platform_closure'],plan['extra_inputs'],dependency['measured_header_closure']]for k in mapping}
+   control_headers=dep_paths(out/'limits_controls.d',H)
+   if any(path not in known for path in control_headers):raise ValueError('authored-control-header-not-admitted')
+   r['authored_control_actual_depfile']=pin(out/'limits_controls.d')
+   for name in ['authored-limits-controls','new-driver-dependencies']:command(name,replace(plan['commands'][name]))
    summary=(out/'authored-limits-controls.log').read_text()
    if summary.strip()!='authored_limit_controls=12':raise ValueError('exact12-authored-controls')
    closure={name:pin(name)for name in sorted(dep_paths(out/'replay.pre.d',H))}
