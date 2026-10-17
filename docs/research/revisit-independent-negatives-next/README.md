@@ -23,7 +23,8 @@ annotation instead of changing convention, clamping or inventing a missing row.
 
 New18 controls and actual source audit PASS/tool0/Bash1.01s; source/tool/input pins
 held, owned child groups absent/OOM0.24 test queries remain unknown because the
-complete official training universe is unavailable. Independent continuous reference,
+complete official training universe was not admitted/evaluated by this three-file
+pilot (the complete archive is cached). Independent continuous reference,
 bounded physical reference error and participant/trial independence also remain
 unestablished. Negative denominator0 and false-candidate fraction/FPR **null**.
 No learned matcher, extra DTW, pose, threshold fit or automatic fix was executed.
@@ -47,8 +48,10 @@ Raw signals, coordinate labels and timestamped window inventories stay external.
 Source rights/URLs/hashes are in `source-evidence.json`; dataset attribution and
 complete alteration methods are in the experiment's DATA-NOTICE/source files.
 
-Next executable task: admit a genuinely independent dense/full-window reference
-with known clock/error semantics and a complete frozen episode inventory through
-this checker **before** matching. UCI endpoints, sparse IPIN fixes, correlated NCLT
-trajectory and small BROAD spatial support do not establish that negative universe.
-Keep the existing37 counterexamples and automatic-fix prohibition intact.
+Next executable task is now the bounded licensed UAV/Optitrack header pilot in
+`uav-reference-next.md`. New eight authored source/scorer controls actually PASS.
+The new scorer separates empirical supplied-reference distance disagreement from
+strict physically bounded full-window negative/FPR admission. Small spatial extent
+and unknown physical error need not prevent the former; they still limit the latter.
+The fixed raw-header plan is prepared but UNRUN. UCI endpoints remain insufficient
+for continuous pose. Keep the existing37 counterexamples and automatic-fix prohibition.

@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "plan_sha256": "0c993d3609d99e24659fcf101713f6a9925f2a6d09b589447cd52fd8671460e7",
+  "initial": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 10422349824,
+    "memory_current": 13148934144,
+    "filecache": 11964510208,
+    "ceiling": 16106127360,
+    "tmp_free": 1330216960,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_held": true,
+  "source_final_held": true,
+  "phases": [
+    {
+      "label": "controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_reference.py"
+      ],
+      "exit": 0,
+      "seconds": 0.2512800750000679
+    }
+  ],
+  "known": [
+    {
+      "pid": 39820,
+      "start": "653497",
+      "pgid": 39820,
+      "rss": 0
+    }
+  ],
+  "source_post_held": true,
+  "remaining_owned": [],
+  "final": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 10435944448,
+    "memory_current": 13162299392,
+    "filecache": 11976183808,
+    "ceiling": 16106127360,
+    "tmp_free": 1330212864,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "owned_peak_rss": 25059328,
+  "samples": [
+    {
+      "since_entry_s": 0.07533011100076692,
+      "owned_rss": 17301504,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 10430828544,
+      "memory_current": 13157412864,
+      "filecache": 11969536000,
+      "ceiling": 16106127360,
+      "tmp_free": 1330216960,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.19201307000002998,
+      "owned_rss": 25059328,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 10439954432,
+      "memory_current": 13166403584,
+      "filecache": 11971747840,
+      "ceiling": 16106127360,
+      "tmp_free": 1330216960,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.30502252700080135,
+      "owned_rss": 11403264,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 10433740800,
+      "memory_current": 13160202240,
+      "filecache": 11974258688,
+      "ceiling": 16106127360,
+      "tmp_free": 1330212864,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "seconds": 0.4441038050008501,
+  "error": null,
+  "scope": "Authored source-only tests. Owner AS64MiB/child AS48MiB, combined RSS64MiB, whole15s external timeout, work10s, output1MiB. Active browser pool: fresh anon+shmem+kernel plus remaining512MiB other pool plus1GiB floor below15GiB. OS/stdlib/DSO closure not attested.",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

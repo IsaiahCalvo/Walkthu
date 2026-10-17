@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "actual_tests": 8,
+  "bash_real_s": 0.52,
+  "receipt_sha256": "dfecfcce3528c08de67ed48be2dd08d6bcb8b7c6a9ebbc47bfef6345c0be9a69",
+  "scope": "authored source/header-diagnostic controls; before new BBG body adapter",
+  "plan_sha256": "6303a36646e699b5cb68c1ce52afceacc5d3d394ff65540a489d5e75ab93b4f1"
+}

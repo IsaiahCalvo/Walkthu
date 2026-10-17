@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "scope": "eight new AUTHORED controls only; no sensor CSV/reference/matcher replay",
+  "exact_command": "time -p timeout -k 1s 15s python -B experiments/revisit-independent-negatives-next/run_empirical_controls.py experiments/revisit-independent-negatives-next/empirical-controls-plan-v2.json 068beca0e5eb0d2e7241c0c7e8677bba9181bb269772ec20a43f14602ca77946 /tmp/revisit-empirical-controls-20261017-v2",
+  "plan_sha256": "068beca0e5eb0d2e7241c0c7e8677bba9181bb269772ec20a43f14602ca77946",
+  "receipt_sha256": "12f50d1f1226910d07b5a37713eb9ef7d50975ed3de48d385aeb10f446114ab3",
+  "tool_exit": 0,
+  "bash_real_s": 0.95,
+  "python_version_metadata_after_run": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "pin_count": 5,
+  "source_pre_post_final_held": true,
+  "actual_tests": 8,
+  "owner_child_peak_rss": 23252992,
+  "owned_groups_remaining": [],
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "evidence_limits": [
+    "No actual sensor/header acquisition; current-source schema guidance only",
+    "No actual matcher or supplied-reference replay",
+    "No physical FPR or bounded reference/clock error qualification",
+    "OS/stdlib/DSO dependency closure not attested"
+  ],
+  "preserved_v1": "MemoryError in whole-read Python hash before child; same64MiB fixed by streaming SHA, no capacity increase"
+}

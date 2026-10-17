@@ -1,0 +1,191 @@
+{
+  "status": "Ten authored controls PASS; actual ONE BBG partial CSV header diagnostic PASS; no actual row/reference/matcher evaluation, no Maggie/calibration acquisition",
+  "dataset": {
+    "record": "https://zenodo.org/api/records/7814818",
+    "authors": [
+      "Prince Kuevor",
+      "Ella Atkins",
+      "James Cutler"
+    ],
+    "license": "CC-BY-4.0",
+    "doi": "10.5281/zenodo.7814818",
+    "paper": "https://www.mdpi.com/1424-8220/23/8/3897",
+    "archive_bytes": 3114077566,
+    "publisher_md5": "1640772c93384287f9c882e87863d1fe",
+    "full_archive_acquired": false
+  },
+  "metadata_inspection": {
+    "tail_bytes": 65536,
+    "central_directory_bytes": 271466,
+    "directory_entries": 2352,
+    "explanations_opened": 3,
+    "sensor_members_opened": 1,
+    "full_archive_crc_validated": false,
+    "scope_sensor_member": "one partial BBG prefix for header only; not complete member, no row evaluation"
+  },
+  "candidate_pilot": {
+    "choice_before_sensor_or_reference_values": "first two complete orthogonal scans after documented rigid-body change; test1 incomplete, test2 enrollment and test3 heldout",
+    "members": [
+      {
+        "name": "20220414_researchData/flight_data/test2_bbg.csv",
+        "flags": 0,
+        "compression": 8,
+        "crc32": 2277751075,
+        "compressed": 893861,
+        "uncompressed": 4405202,
+        "offset": 231491277
+      },
+      {
+        "name": "20220414_researchData/flight_data/test2_maggie.csv",
+        "flags": 0,
+        "compression": 8,
+        "crc32": 3735570751,
+        "compressed": 7767438,
+        "uncompressed": 34327091,
+        "offset": 232385215
+      },
+      {
+        "name": "20220414_researchData/flight_data/test3_bbg.csv",
+        "flags": 0,
+        "compression": 8,
+        "crc32": 1126086452,
+        "compressed": 918958,
+        "uncompressed": 4217266,
+        "offset": 263098473
+      },
+      {
+        "name": "20220414_researchData/flight_data/test3_maggie.csv",
+        "flags": 0,
+        "compression": 8,
+        "crc32": 447607948,
+        "compressed": 9484898,
+        "uncompressed": 41710960,
+        "offset": 264017508
+      }
+    ],
+    "global_trial_independence": "unknown; same day, drone, arena, magnetic field and shared acquisition chain",
+    "common_coordinate_frame": "metadata hypothesis only, verify actual reference before scoring"
+  },
+  "source_guidance": {
+    "logger_repository": "https://github.com/andrewmcg1/rc_pilot_a2sys",
+    "logger_commit": "1d0bfdae9fb2ae81dfaf0c84a76ab7c072c14008",
+    "relay_repository": "https://github.com/JacobShatto/mocap_serial_relay",
+    "relay_commit": "0e1533377282ee468b7894ffd279a4d67fe2b28e",
+    "code_license": "MIT; no upstream source copied into implementation",
+    "historical_source_status": "named 2022 commits return HTTP422 in inspected public forks; current source is schema guidance, not capture-executable attestation",
+    "rm3100_timestamp": "public driver rc_nanos_since_epoch; raw exact integer ns, do not use float epoch",
+    "raw_feature_scale": "public driver converts RM3100 counts to uT; hard/soft iron calibration remains unestablished",
+    "groundstation_schema": "actual header17 names verified by partial prefix; integer epoch-us receipt field, not optical exposure; units/shared frame remain unknown in raw adapter",
+    "forbidden_substitutions": [
+      "MPU mag_X instead of RM3100",
+      "estimated X/Y/Z as truth",
+      "delayed radio xbee fields as non-delayed groundstation reference",
+      "mocap-attitude-rotated features",
+      "planned trajectory files as observed reference",
+      "raw scale conversion labeled calibrated=true"
+    ]
+  },
+  "new_source_protocol": "walkthu-supplied-reference-distances-v1",
+  "source_metadata_hashes": [
+    {
+      "external_metadata_file": "uav-record.json",
+      "bytes": 5954,
+      "observed_sha256": "7e7d7edc7b5c2db0e41747bc471b444149762051412cd0de04fb7bbb5cad8721"
+    },
+    {
+      "external_metadata_file": "uav-zip-tail.bin",
+      "bytes": 65536,
+      "observed_sha256": "0b2d025a9e1252f9b5fc425b13c6917190f097c16f4f7a5e04449ead04658c60"
+    },
+    {
+      "external_metadata_file": "uav-directory.bin",
+      "bytes": 271466,
+      "observed_sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5"
+    },
+    {
+      "external_metadata_file": "20220214_remove_ntp-EXPLANATION.md",
+      "bytes": 599,
+      "observed_sha256": "8fbc037f8abca454807642cc77bf20548f019fe59635fc32026c2a035c0d6fae"
+    },
+    {
+      "external_metadata_file": "20220215_chrony_benchmark_tests-EXPLANATION.md",
+      "bytes": 2188,
+      "observed_sha256": "351a69cc16aa04634992000cec4d000c22471465277951e2dc730ef97c1d5dda"
+    },
+    {
+      "external_metadata_file": "20220414_researchData-EXPLANATION.md",
+      "bytes": 4271,
+      "observed_sha256": "2c4358bca711fbe059157ae2cd269bbc47bcf2511eca79e11e659ee9e7354622"
+    },
+    {
+      "external_metadata_file": "uav-paper.html",
+      "bytes": 895470,
+      "observed_sha256": "64e711771e44953e9702575d991f8ec8ec4be2a41aa77752e704759d802adb2e"
+    },
+    {
+      "external_metadata_file": "logger-LICENSE",
+      "bytes": 1081,
+      "observed_sha256": "89e31abee9892fea057c6d80e34178e855fa012e0dc106c5ff1b1b1016e543dc"
+    },
+    {
+      "external_metadata_file": "logger-src-core-log_manager.c",
+      "bytes": 16592,
+      "observed_sha256": "12ba9077a3f3b7a08d03b873bacc4b4ec4b527b13bab9e9b89812aaaacc4988d"
+    },
+    {
+      "external_metadata_file": "logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "observed_sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "external_metadata_file": "relay-LICENSE.txt",
+      "bytes": 1080,
+      "observed_sha256": "1bf2e510bbd20c28ee0ab608a5e6de69b9b78f3be426a0394c441dfd44eaace7"
+    },
+    {
+      "external_metadata_file": "relay-README.md",
+      "bytes": 2822,
+      "observed_sha256": "9cede3f4eed88da3d11c4d465d60fc211696733bfb63ee2d40ff7125bd9834d3"
+    },
+    {
+      "external_metadata_file": "relay-src-common-printing.cpp",
+      "bytes": 5104,
+      "observed_sha256": "c348571f8c986d3a267fbfd974c71de4a89fff28b7248f259746bec952eb1b10"
+    },
+    {
+      "external_metadata_file": "relay-src-main_files-opti_serial_relay.cpp",
+      "bytes": 18081,
+      "observed_sha256": "0a68f01b94a0925aecf06adf3bad46846dc55425ff5e639925bbed63b08ed188"
+    },
+    {
+      "external_metadata_file": "relay-current-tree.json",
+      "bytes": 38714,
+      "observed_sha256": "68cfc7f5cf76fdfecb0cae070cb008307b1f9cb55ae8c762a7ca06526e6ca958"
+    }
+  ],
+  "authored_controls": {
+    "tests": 10,
+    "bash_s": 0.62,
+    "peak_owner_child_rss_bytes": 25059328,
+    "receipt_sha256": "3852f18647109044d1f4992b42c2ab25010d81154cf7b48563d30a0910d9c19c",
+    "source_pre_post_final_pins": 5,
+    "oom": 0,
+    "groups_remaining": 0,
+    "physical_or_empirical_actual_sensor_evaluation": false
+  },
+  "actual_header_diagnostic": {
+    "receipt_sha256": "3ea45fcbd6104921e4093a2946df9c00f51b52a5ec2405212fbeaddd55c01f1b",
+    "bash_s": 2.45,
+    "prefix_bytes": 16384,
+    "expanded_prefix_bytes": 65536,
+    "prefix_sha256": "e0cb52919ef72f96235fc986f6a3ba6b6b5c5169f339ec7481621c4f39979bb9",
+    "header_sha256": "ab2f7ff01a3781387b9aeb12d45a9720dd77d6ef1b6eb9e8d5307bb7446e4f8a",
+    "header_fields": 17,
+    "empty_padding_index": 16,
+    "epoch_field": "time_Since_Epoch_us",
+    "source_clock_interpretation": "groundstation receive/log loop epoch us from current primary relay source; optical exposure time and residual synchronization unknown",
+    "full_crc_or_sha_validated": false,
+    "all_six_pre_post_final_pins_held": true,
+    "no_maggie_or_calibration_or_row_parsing": true
+  }
+}

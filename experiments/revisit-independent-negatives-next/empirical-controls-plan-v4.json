@@ -1,0 +1,53 @@
+{
+  "protocol": "authored-empirical-reference-controls-v4-groundstation-receipt",
+  "purpose": "eight new authored controls only; no sensor input/download or baseline matcher",
+  "expected_tests": 10,
+  "resource_pool": "full gate COPY only: own64MiB and viewer64MiB insideOTHER128; freshactualanon+shmem+kernel+remainingOTHER512MiB+1GiBfloor<15GiB remains conservative; CPU0/15s; no data acquisition",
+  "own_rss_cap": 67108864,
+  "owner_as_cap": 67108864,
+  "child_as_cap": 50331648,
+  "whole_s": 15,
+  "work_s": 10,
+  "output_cap": 1048576,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_reference.py"
+      ]
+    ]
+  ],
+  "pins": [
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav_source.py",
+      "bytes": 6425,
+      "sha256": "197dfe61b9547c8c69775dbda9f800c7e12064ebaeb064257c1f836d42df95da"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_reference.py",
+      "bytes": 6882,
+      "sha256": "f771beed9ba7b1d121ccfe984da9c78e416008423f02d0f5420393a85db23d25"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_controls.py",
+      "bytes": 5656,
+      "sha256": "bfbcf4cc78d3f89f0c8e4c6a688607b28554dcc66c63c013e9e05e7aa96d5f1b"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "preserved_failure": "v1 owner-AS memory rejection before child; binary streaming hash replaces whole-read, same identity/bounds"
+}
