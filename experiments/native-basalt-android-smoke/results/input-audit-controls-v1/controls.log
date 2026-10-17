@@ -1,0 +1,11 @@
+test_deadline_failure_propagates (input_audit_controls.InputAuditControls.test_deadline_failure_propagates) ... ok
+test_hash_mismatch_rejected (input_audit_controls.InputAuditControls.test_hash_mismatch_rejected) ... ok
+test_nonzero_page_not_nonzero_byte_count (input_audit_controls.InputAuditControls.test_nonzero_page_not_nonzero_byte_count) ... ok
+test_partial_page_rounded (input_audit_controls.InputAuditControls.test_partial_page_rounded) ... ok
+test_source_stamp_change_rejected (input_audit_controls.InputAuditControls.test_source_stamp_change_rejected) ... ok
+test_zero_pages_not_counted (input_audit_controls.InputAuditControls.test_zero_pages_not_counted) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+OK

@@ -109,7 +109,10 @@ must be admitted before reading bodies. This does not create a destination or
 guarantee its eventual allocation. `--mode sdk` separately checks434 SDK files,
 six tools, fourteen source/binding files and the current APK (2,737,061,356B of
 body reads plus small manifest/draft metadata), and never execs the runtime.
-These new read-only modes and their six authored controls are prepared, UNRUN.
+These real read-only modes remain UNRUN. Their six authored tiny-file controls
+actually PASSED at867a02b2, tool e59bf2 exit0/0.419130s, inner lower-bound0.169515s,
+receipt99796333 under results/input-audit-controls-v1. No SDK/real-disk body reads
+or destination allocation occurred; source4e2caf and bad820 pins held.
 Do not invoke the historical verify_plan.py to obtain a read-only check: it
 executes the guest runtime after successful admission.
 

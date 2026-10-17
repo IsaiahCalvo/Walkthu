@@ -1,0 +1,7 @@
+{
+  "actual_tool_exit_code": 0,
+  "receipt_sha256": "99796333f42cf833fc6b653d4fc9a8c64167d45b6b275d5b4ae2f470f7f3f5a6",
+  "scope": "six authored tiny-file controls only; actual SDK/disk audits unrun",
+  "tool_chunk_id": "e59bf2",
+  "tool_wall_seconds": 0.419129634
+}

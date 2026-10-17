@@ -1,0 +1,40 @@
+{
+  "Android_disk_copy_or_destination_allocation": false,
+  "SDK_or_original_AVD_body_reads": false,
+  "child_processes_launched": 0,
+  "cpu": 2,
+  "elapsed_s_lower_bound": 0.1695146739948541,
+  "errors": 0,
+  "events_after": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "events_before": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "failures": 0,
+  "log_sha256": "06b62e7a7fc7af12cb10df3216b7d04f9ecf0d0b0624151edc5af7c35dfad43e",
+  "schema": "walkthu-readonly-input-authored-controls/v1",
+  "skipped": 0,
+  "source_after": {
+    "input_audit.py": "4e2caf9c14948d284b1ccbe6d0c3edaabaea84be7b90f008e9bf893822ce4375",
+    "input_audit_controls.py": "bad8204b177cde04e9dc35cd416aa9e51b507ed4fa6d72f8cded9717bb124dd1"
+  },
+  "source_before": {
+    "input_audit.py": "4e2caf9c14948d284b1ccbe6d0c3edaabaea84be7b90f008e9bf893822ce4375",
+    "input_audit_controls.py": "bad8204b177cde04e9dc35cd416aa9e51b507ed4fa6d72f8cded9717bb124dd1"
+  },
+  "status": "passed",
+  "tests": 6,
+  "virtual_memory_cap_bytes": 268435456,
+  "whole_cap_s": 30
+}
