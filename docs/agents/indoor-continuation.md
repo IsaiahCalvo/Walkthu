@@ -13,7 +13,59 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 00:10 UTC
+## Current execution checkpoint — 2026-10-17 00:29 UTC
+
+Goal ACTIVE, not completed. Actual-viewer page links are implemented; sustained
+tracking, current full application verification and the final package remain open.
+Root integrates the narrow startup-loss admission, compact provenance and web
+decoder. Processing e085f45f (11 exact sources), nine-body asset manifest88c228a0
+(9,205,502B), and the separate Gradle package pin now agree. Root independently
+hashed all11 source files and all9 actual materialized bodies; see
+`docs/research/generic-startup-imu-admission/root-integration.json`.
+
+The independent compact-source review finds no blocker. The full current-profile
+and creation-owner admission stays private; bounded evidence retains raw62/36
+historical loss counters and explicitly unknown acquisition losslessness. Invalid
+startup history remains sticky; any later counter change, rollback or unknown is
+fatal, without rebasing or automatic physical recovery.83 focused controls plus3
+source checks pass; the web decoder passes131 tests, ES2017 types and lint.
+
+ACTUAL packaged controller/string bridge/URL Worker branch tests PASS9.285s:
+three contexts and three fulfilled backend frames, nonzero witnessed startup,
+legacy zero startup, and post-retention loss causing withdrawal/ABI disposal/
+Worker termination. Initializations1861/677/695ms, frame374/208/199ms and UI gaps
+60/45/48ms meet unchanged budgets. These are authored-clock software tests,
+not native delivery or physical accuracy. Separate original3x5s wall-clock/ACK
+replay is RUNNING under exact plan1d2a1213; no terminal claim yet. Ordinary
+cases must complete5s and at least10 actual frames without premature retirement;
+the450ms held-return case remains an unknown falsifier, not ordinary usability.
+
+The frozen config15/source20Hz causal-readiness ACTUAL-engine postanalysis passes
+26 controls and all4 streams/fresh prefixes in8.850s:59 map estimates142..200 with
+explicit ideal fixture fixes34/142. Other nominal streams remain0. Missing or
+stale second fixes produce0; a plausible WRONG second fix also produces59.
+This is short-window software reachability, not map accuracy. New longer20Hz
+driver fixes601 frames/30.001s, five worlds/906 transactions, unchanged config15
+and exact prior201/101 prefixes. Source controls pass; numerical execution HELD.
+
+NEW accepted-budget policy remains research-only, separate from old strict
+packets/defaults and unchanged geometry. Its first sealed postanalysis FAILED
+7.467s before aggregates on an invented emitted world_generation field. Primary
+collector source and independent review confirm that only registration emits
+that field. Narrow source-consistent correction preserves exact actual emitted
+engine/source generations and contradictory-field rejection;52 controls/ES2017
+types/reversal/bundle pass14.387s. Corrected sealed610/three-policy/all4-schedule
+replay planbb9938ac is frozen, not yet run. No failed solver is promoted by GT.
+
+Full verify:lint v12 still FAILED; the host test mock/action repair passes9 tests,
+mobile types and lint, but does not establish a whole PASS. After actual runtime
+failures are audited and app bytes settle, run the entire unchanged gate again.
+APK41ee/f610 is historical104e/a3d0, not qualification of the new88c/e085 package.
+New final APK/strict inspection/SDK fingerprint and fresh warm-draft binding
+remain needed. Old APK/quarantine, raw datasets/traces, phone lab/QR/inbox and
+production are unchanged. No paid service, survey, AI, owner walk or reminder.
+
+## Earlier execution checkpoint — 2026-10-17 00:10 UTC
 
 Goal ACTIVE. Actual-viewer links delivered; sustained usable tracking/current full
 application gate remain unfinished. Root production104e/a3d0 matches Native0d38
