@@ -22,6 +22,13 @@ def derive(raw):
             raise ValueError('one-exact-resume-source-anchor')
         text = text.replace(old, new); changes.append({'old': old, 'new': new})
     replace('Build a NEW combined ABI1 Service + standalone JNIv2 smoke APK', 'Finish D8/packaging ONLY for exact already-compiled dual smoke classes')
+    replace('def main():\n', '''def record_observed_completion(phase, code, observed_wall_s, cap):
+    phase.update(exit_code=code, wall_s=observed_wall_s, status="returned")
+    assert observed_wall_s < cap, "observed-child-cap:" + phase["label"]
+
+
+def main():
+''')
     replace('assert plan["production_v2_gate_or_registry_modified"] is False', '''assert plan["production_v2_gate_or_registry_modified"] is False
     assert admission["resume_only"] is True
     assert admission["compiled_classes_sha256"] == plan["compiled_classes"]["sha256"]
@@ -78,7 +85,7 @@ def derive(raw):
                     phase.update(status="failed-cap", declared_cap_s=cap, elapsed_s_at_cap=time.monotonic() - at)
                     raise TimeoutError("child-cap:" + label)''')
     replace('            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)',
-            '            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at, status="returned")')
+            '            record_observed_completion(phase, current.returncode, time.monotonic() - at, cap)')
     replace('                try: current.wait(timeout=2)', '''                try:
                     current.wait(timeout=2)
                     receipt["phases"][-1]["cleanup_observed_returncode"] = current.returncode''')

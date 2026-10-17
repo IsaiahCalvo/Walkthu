@@ -6,6 +6,10 @@
       "old": "Build a NEW combined ABI1 Service + standalone JNIv2 smoke APK"
     },
     {
+      "new": "def record_observed_completion(phase, code, observed_wall_s, cap):\n    phase.update(exit_code=code, wall_s=observed_wall_s, status=\"returned\")\n    assert observed_wall_s < cap, \"observed-child-cap:\" + phase[\"label\"]\n\n\ndef main():\n",
+      "old": "def main():\n"
+    },
+    {
       "new": "assert plan[\"production_v2_gate_or_registry_modified\"] is False\n    assert admission[\"resume_only\"] is True\n    assert admission[\"compiled_classes_sha256\"] == plan[\"compiled_classes\"][\"sha256\"]\n    assert admission[\"predecessor_failure_receipt_sha256\"] == plan[\"predecessor_failure_receipt\"][\"sha256\"]",
       "old": "assert plan[\"production_v2_gate_or_registry_modified\"] is False"
     },
@@ -26,7 +30,7 @@
       "old": "                assert time.monotonic() - at < cap, \"child-cap:\" + label"
     },
     {
-      "new": "            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at, status=\"returned\")",
+      "new": "            record_observed_completion(phase, current.returncode, time.monotonic() - at, cap)",
       "old": "            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)"
     },
     {
@@ -39,6 +43,6 @@
     }
   ],
   "compiler_or_Android_executed": false,
-  "derived_sha256": "97acdb177da0b9ae8cdcdb3b5c6490dfeee7770f473dae7c89232e39749c273f",
+  "derived_sha256": "bfb7fe47bc3c59ad3aecfe571b9d7ac917a20eaae9278efc68440eed71e46052",
   "schema": "walkthu-dual-finish-source-derivation/v1"
 }

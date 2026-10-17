@@ -27,6 +27,11 @@ def save(path, value):
     path.write_text(json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
 
 
+def record_observed_completion(phase, code, observed_wall_s, cap):
+    phase.update(exit_code=code, wall_s=observed_wall_s, status="returned")
+    assert observed_wall_s < cap, "observed-child-cap:" + phase["label"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ["plan", "plan-sha256", "root-admission", "root-admission-sha256"]:
@@ -137,7 +142,7 @@ def main():
                     phase.update(status="failed-cap", declared_cap_s=cap, elapsed_s_at_cap=time.monotonic() - at)
                     raise TimeoutError("child-cap:" + label)
                 time.sleep(.5)
-            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at, status="returned")
+            record_observed_completion(phase, current.returncode, time.monotonic() - at, cap)
             code = current.returncode
             current = None
             assert code == 0, "child-failed:" + label

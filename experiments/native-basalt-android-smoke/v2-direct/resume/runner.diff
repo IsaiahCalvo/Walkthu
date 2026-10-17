@@ -7,7 +7,19 @@
  
  Requires a separately hashed root admission naming this exact plan and successful
  upstream artifact audit. Outer process timeout/CPU lease are also required.
-@@ -51,6 +51,9 @@
+@@ -25,6 +25,11 @@
+ 
+ def save(path, value):
+     path.write_text(json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
++
++
++def record_observed_completion(phase, code, observed_wall_s, cap):
++    phase.update(exit_code=code, wall_s=observed_wall_s, status="returned")
++    assert observed_wall_s < cap, "observed-child-cap:" + phase["label"]
+ 
+ 
+ def main():
+@@ -51,6 +56,9 @@
      assert admission["v2_facade_sha256"] == plan["v2_facade"]["sha256"]
      assert admission["standalone_first_load_only"] is True
      assert plan["production_v2_gate_or_registry_modified"] is False
@@ -17,7 +29,7 @@
      out = pathlib.Path(plan["output_root"])
      out.mkdir(mode=0o700, parents=True, exist_ok=False)
      bounds = plan["proposed_bounds"]
-@@ -114,11 +117,27 @@
+@@ -114,11 +122,27 @@
              current = subprocess.Popen(argv, stdout=stdout, stderr=stderr, start_new_session=True,
                                         env={**os.environ, "JAVA_HOME": plan["jdk"], "TMPDIR": str(out / "tmp")})
              groups.append(current.pid)
@@ -43,11 +55,11 @@
 +                    raise TimeoutError("child-cap:" + label)
                  time.sleep(.5)
 -            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)
-+            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at, status="returned")
++            record_observed_completion(phase, current.returncode, time.monotonic() - at, cap)
              code = current.returncode
              current = None
              assert code == 0, "child-failed:" + label
-@@ -134,72 +153,31 @@
+@@ -134,72 +158,31 @@
          assert initial["memory_bytes"] + bounds["owned_rss_bytes"] + admission["other_reserved_bytes"] < 15 * 1024 ** 3
          os.sched_setaffinity(0, {admission["cpu"]})
          verify()
@@ -140,7 +152,7 @@
          base = out / "base.apk"
          command("aapt", [str(tools / "aapt2"), "link", "-I", plan["android_jar"], "--manifest", str(pathlib.Path(plan["own_root"]) / "AndroidManifest.xml"),
                           "-A", str(out / "assets"), "-o", str(base)], 15)
-@@ -259,7 +237,9 @@
+@@ -259,7 +242,9 @@
              for sig in [signal.SIGTERM, signal.SIGKILL]:
                  try: os.killpg(current.pid, sig)
                  except ProcessLookupError: pass
@@ -151,7 +163,7 @@
                  except subprocess.TimeoutExpired: pass
          for sig in [signal.SIGTERM, signal.SIGKILL]:
              for pid, data in owned().items():
-@@ -283,7 +263,9 @@
+@@ -283,7 +268,9 @@
          receipt["remaining_owned"] = [{"pid": pid, "start": data["start"], "state": data["state"]} for pid, data in owned().items()]
          if receipt["remaining_owned"] or not all(absence.values()): receipt["status"] = "failed"
          receipt["wall_s_lower_bound"] = time.monotonic() - started

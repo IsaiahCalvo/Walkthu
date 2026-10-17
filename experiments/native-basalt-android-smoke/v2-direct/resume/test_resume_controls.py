@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
+import importlib.util
 
 HERE = Path(__file__).resolve().parent
 import derive_resume
@@ -15,6 +16,19 @@ import prepare_resume
 
 
 class FinishControls(unittest.TestCase):
+    def test_late_zero_completion_preserves_failure_facts(self):
+        spec = importlib.util.spec_from_file_location('authored_finish_observation', HERE / 'finish_dual.py')
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        phase = {'label': 'd8', 'pid': 123, 'start_ticks': '456', 'process_group': 123}
+        for wall in (150.0, 150.25):
+            with self.assertRaisesRegex(AssertionError, 'observed-child-cap:d8'):
+                module.record_observed_completion(phase, 0, wall, 150)
+            self.assertEqual(phase['exit_code'], 0)
+            self.assertEqual(phase['wall_s'], wall)
+            self.assertEqual(phase['pid'], 123)
+            self.assertEqual(phase['status'], 'returned')
+        module.record_observed_completion(phase, 0, 149.999, 150)
+
     def test_exact_derivation_has_only_eight_finish_commands(self):
         raw, _ = derive_resume.derive((HERE.parent / 'build_dual.py').read_bytes())
         self.assertEqual(raw, (HERE / 'finish_dual.py').read_bytes())
