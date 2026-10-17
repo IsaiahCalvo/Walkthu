@@ -15,7 +15,7 @@ def main():
  out=Path(p['output']);assert not out.exists()and str(out).startswith('/workspace/scratch/page-link-entry-navigation-external/')and not any(x.is_symlink()for x in out.parents)
  def memory():
   s=dict(x.split()for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines());e=dict(x.split()for x in Path('/sys/fs/cgroup/memory.events').read_text().splitlines());return sum(int(s[k])for k in('anon','shmem','kernel')),{k:int(e[k])for k in('oom','oom_kill','oom_group_kill')}
- used,initial=memory();assert not any(initial.values())and used+2048*M<15*1024**3
+ used,initial=memory();assert not any(initial.values())and used+2560*M<15*1024**3
  assert all(os.statvfs(f).f_bavail*os.statvfs(f).f_frsize>=b for f,b in(('/tmp',512*M),('/workspace',128*M)))
  out.mkdir(parents=True,mode=0o700);(out/'tmp').mkdir();(out/'node-cache').mkdir()
  r={'schema':'walkthu-page-link-entry-focused-actual/v1','phase':p['phase'],'status':'failed','plan_sha256':a.sha256,'source_commit':p['source_commit'],'commands':[],'samples':[],'groups':[],'tracked_owned':{},'source_pre_held':False,'source_post_held':False,'browser_or_build':False,'dynamic_loaded_dependency_closure':'UNKNOWN beyond explicit installed package/tool pins'};child=None
@@ -40,9 +40,9 @@ def main():
   except OSError:return 'UNKNOWN'
  def guard():
   used,events=memory();free={f:os.statvfs(f).f_bavail*os.statvfs(f).f_frsize for f in('/tmp','/workspace')};rss=int(Path('/proc/self/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')+sum(v['rss']for v in owned().values())
-  row={'elapsed_s':time.monotonic()-START,'conservative_bytes':used,'joint_future_bytes':2048*M,'oom':events,'free':free,'sampled_owned_rss':rss};r['samples'].append(row)
-  assert row['elapsed_s']<118 and events==initial and not any(events.values())and used+2048*M<15*1024**3,'whole-or-OOM-or-joint-forecast'
-  assert free['/tmp']>=512*M and free['/workspace']>=128*M and rss<=512*M,'disk-or-owned-RSS'
+  row={'elapsed_s':time.monotonic()-START,'conservative_bytes':used,'joint_future_bytes':2560*M,'oom':events,'free':free,'sampled_owned_rss':rss};r['samples'].append(row)
+  assert row['elapsed_s']<118 and events==initial and not any(events.values())and used+2560*M<15*1024**3,'whole-or-OOM-or-joint-forecast'
+  assert free['/tmp']>=512*M and free['/workspace']>=128*M and rss<=768*M,'disk-or-owned-RSS'
   assert sum(x.stat().st_size for x in out.rglob('*')if x.is_file())<=16*M,'owned-output16MiB'
   assert Path(a.plan).read_bytes()==pb,'used-plan-drift'
  def sources():

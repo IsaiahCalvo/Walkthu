@@ -4,7 +4,7 @@ from pathlib import Path
 M=1024**2;resource.setrlimit(resource.RLIMIT_AS,(128*M,128*M));os.sched_setaffinity(0,{1})
 H=Path(__file__).resolve().parent;R=Path('/workspace/scratch/indoor-page-link-entry-navigation');ROOT=Path('/workspace/scratch/indoor-runtime')
 def guard():
- s=dict(x.split()for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines());e=dict(x.split()for x in Path('/sys/fs/cgroup/memory.events').read_text().splitlines());assert not any(int(e[k])for k in('oom','oom_kill','oom_group_kill'))and sum(int(s[k])for k in('anon','shmem','kernel'))+2048*M<15*1024**3
+ s=dict(x.split()for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines());e=dict(x.split()for x in Path('/sys/fs/cgroup/memory.events').read_text().splitlines());assert not any(int(e[k])for k in('oom','oom_kill','oom_group_kill'))and sum(int(s[k])for k in('anon','shmem','kernel'))+2560*M<15*1024**3
  assert all(os.statvfs(p).f_bavail*os.statvfs(p).f_frsize>=b for p,b in(('/tmp',512*M),('/workspace',128*M)))
 def pin(f):
  guard();f=Path(f);a=f.stat()
@@ -21,7 +21,7 @@ def main():
  # Installed shared package resolves to ROOT through workspace aliases, not this checkout.
  for f in files(ROOT):
   if str(f.relative_to(ROOT)).startswith('packages/shared/src/')and f.suffix in('.ts','.tsx','.js'):pins[str(f)]=pin(f)
- for f in(node,H/'run.py',H/'freeze.py',R/'package.json',R/'package-lock.json',R/'apps/web/package.json',R/'apps/web/vitest.config.ts',R/'apps/web/eslint.config.mjs',R/'apps/web/tsconfig.json',R/'packages/shared/package.json'):pins[str(f)]=pin(f)
+ for f in(node,H/'run.py',H/'freeze.py',H/'observe.py',R/'package.json',R/'package-lock.json',R/'apps/web/package.json',R/'apps/web/vitest.config.ts',R/'apps/web/eslint.config.mjs',R/'apps/web/tsconfig.json',R/'packages/shared/package.json'):pins[str(f)]=pin(f)
  packages=['vitest','@vitest','vite','jsdom','react','react-dom','@testing-library','eslint','eslint-config-next','@next/eslint-plugin-next','typescript-eslint','@typescript-eslint','@eslint','eslint-plugin-react','eslint-plugin-react-hooks','eslint-plugin-jsx-a11y','esbuild','@esbuild','rolldown','@rolldown']
  for name in packages:
   package=ROOT/'node_modules'/name
@@ -33,7 +33,7 @@ def main():
  for f in(R/'node_modules',R/'apps/web/node_modules'):
   s=f.lstat();assert f.is_symlink();aliases.append({'path':str(f),'identity':[s.st_dev,s.st_ino,os.readlink(f)]})
  base=Path('/workspace/scratch/page-link-entry-navigation-external')/('batch-'+uuid.uuid4().hex);base.mkdir(parents=True,mode=0o700)
- common={'schema':'walkthu-page-link-entry-frozen-check/v1','source_root':str(R),'pins':pins,'aliases':aliases,'cwd':str(R/'apps/web'),'test_name':'keeps link controls available when the sheet rail interrupts entry animation','Node_heap_MiB':256,'whole_s':120,'worker_cap_s':100,'case_cap_ms':10000,'own_forecast_bytes':512*M,'other_forecast_bytes':1536*M,'joint_future_bytes':2048*M,'no_browser_or_fullviewer_claim':True,'dynamic_loaded_dependency_closure':'UNKNOWN beyond pinned package/tool/source closure'}
+ common={'schema':'walkthu-page-link-entry-frozen-check/v1','source_root':str(R),'pins':pins,'aliases':aliases,'cwd':str(R/'apps/web'),'test_name':'keeps link controls available when the sheet rail interrupts entry animation','Node_heap_MiB':256,'whole_s':120,'worker_cap_s':100,'case_cap_ms':10000,'own_forecast_bytes':768*M,'other_forecast_bytes':1792*M,'joint_future_bytes':2560*M,'no_browser_or_fullviewer_claim':True,'dynamic_loaded_dependency_closure':'UNKNOWN beyond pinned package/tool/source closure'}
  argv=[str(node),'--max-old-space-size=256',str(R/'node_modules/vitest/vitest.mjs'),'run','--project','unit',test,'--testNamePattern',common['test_name'],'--maxWorkers','1','--no-file-parallelism','--no-cache','--reporter=default','--reporter=json','--outputFile={OUT}/result.json']
  heads={phase:subprocess.check_output(['git','-C',str(R),'rev-parse',ref],text=True,timeout=15).strip()for phase,ref in(('red',red),('green',green),('lint',green))}
  index={}

@@ -1,0 +1,52 @@
+{
+  "status": "PREPARED-ACTUAL-HELD-PENDING-PARENT-GO",
+  "batch": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee",
+  "plans": {
+    "red": {
+      "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red-plan.json",
+      "sha256": "50301587f207d5f9bca0d2b802a0d3650c4629a8776bbde701687d10a90ad32f",
+      "source_commit": "e6f215bcdc50afa727e9d40739fae4ae2c187c32",
+      "pins": 4480
+    },
+    "green": {
+      "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green-plan.json",
+      "sha256": "1853935802de6a759f172dcfe65491679b2babfb03673ffd56b77d815ab6c268",
+      "source_commit": "3ba1c9d67bab35f0291fd35429c521c2ae0cff1c",
+      "pins": 4480
+    },
+    "lint": {
+      "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint-plan.json",
+      "sha256": "54b1d29e1c5ebe4d9aeb0db1eada8a6dfcc389a1f931a89b973f1b4a8b23dd4e",
+      "source_commit": "3ba1c9d67bab35f0291fd35429c521c2ae0cff1c",
+      "pins": 4480
+    }
+  },
+  "helpers": {
+    "run.py": "9b573672ae2f33d4f0cfeed1e8669d45ed5db981f179b8fee3e365a376dec4b8",
+    "freeze.py": "2ee443bea274e37a6177bc7721a1fdf92a4d096cbaf52394ef08ba70ae281c36",
+    "observe.py": "fa62532830a43ecf86150fdbbef5fbdb54b0477c3886b608fafccd24641d283f"
+  },
+  "scope": "Exact same one actual mounted viewer regression RED/GREEN, then two-leaf lint; no browser/full-viewer claim. No execution by this preparation.",
+  "resources": {
+    "own_MiB": 768,
+    "other_MiB": 1792,
+    "joint_MiB": 2560,
+    "tmp_floor_MiB": 512,
+    "workspace_floor_MiB": 128,
+    "output_cap_MiB": 16,
+    "whole_s": 120,
+    "worker_s": 100,
+    "case_ms": 10000,
+    "Node_heap_MiB": 256
+  },
+  "preparation_checks": "3 helper AST parses only; source pin contents retained from prior attempted source freeze except exact newly hashed helpers; full current bodies and aliases MUST match prospective plan inside next admission before any command.",
+  "actual_launch": [
+    "python3",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/page-link-entry-navigation-check/observe.py",
+    "--plan",
+    "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red-plan.json",
+    "--sha256",
+    "50301587f207d5f9bca0d2b802a0d3650c4629a8776bbde701687d10a90ad32f"
+  ]
+}

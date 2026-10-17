@@ -1,0 +1,28 @@
+{
+  "status": "FAILED-RESOURCE-NOT-RED-BUG-PROOF",
+  "batch": "/workspace/scratch/page-link-entry-navigation-external/batch-c4a4b954bfd549869c6fe9f54cc93c9a",
+  "plan_sha256": "c1340e09a9728b07411ff7fe5a57878def130bc57d1a8d651062750873fc67a4",
+  "actual_tool_exit": 1,
+  "actual_whole_s": 25.827057094982592,
+  "error": "disk-or-owned-RSS",
+  "peak_sampled_owned_rss_bytes": 539537408,
+  "declared_owned_rss_limit_bytes": 536870912,
+  "peak_conservative_bytes": 11141967872,
+  "min_tmp_free_bytes": 539324416,
+  "min_workspace_free_bytes": 1006354432,
+  "receipt_path": "/workspace/scratch/page-link-entry-navigation-external/batch-c4a4b954bfd549869c6fe9f54cc93c9a/red/receipt.json",
+  "receipt_sha256": "35cbed4a6c351d55c693bef1ff840b531c3aedf330609403f5b1a3d7a83da0af",
+  "observer_path": "/workspace/scratch/page-link-entry-navigation-external/batch-c4a4b954bfd549869c6fe9f54cc93c9a/red-actual-tool.json",
+  "observer_sha256": "7bf51654065da6fbe1236139f07708cc1be75a31a009977a7d26d5dcd0f5de0d",
+  "source_pre_post_held": true,
+  "groups_absent": {
+    "482331": true,
+    "482334": true,
+    "482335": true
+  },
+  "recorded_old_pids_absent": true,
+  "oom_all_zero": true,
+  "selected_case_result": "UNKNOWN-no-result-file",
+  "GREEN_and_lint": "UNRUN",
+  "prospective_correction": "Own 768MiB, other1792MiB, joint2560MiB; exact test/source/assertions/case10s/child100s/whole120s and tmp512/workspace128 floors unchanged. Fresh actual admission/GO required."
+}
