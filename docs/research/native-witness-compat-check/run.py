@@ -114,7 +114,7 @@ def main():
   assert all(initial[k]==0 for k in ('oom','oom_kill','oom_group_kill')),'historical-oom-not-zero'
   assert initial['conservative_bytes']+plan['physical_estimate_bytes']+args.minor_reserve_bytes<LIMIT,'admission-memory'
   assert initial['overlay_free']>=128*1024**2+plan['output_cap_bytes'],'forecast-workspace-output-plus128floor'
-  verify();guard()
+  verify();guard();receipt['source_pre_held']=True
   assert pathlib.Path(plan['source_root']).resolve()==pathlib.Path('/workspace/scratch/indoor-witness-compat-scope')
   receipt['command_failures']=[]
   for command in plan['commands']:
@@ -184,7 +184,7 @@ def main():
    actual=out/'headers/org_walkthu_nativebasalt_NativeBatch.h'
    assert digest(actual)==plan['reviewed_generated_header_sha256'],'actual-javac-header-mismatch'
    receipt['generated_header_sha256']=digest(actual)
-  verify();receipt['source_pre_post_held']=True;receipt['status']='failed'if receipt['command_failures']else'passed'
+  receipt['status']='failed'if receipt['command_failures']else'passed'
   if receipt['command_failures']:receipt['error']='one-or-more-independent-verification-jobs-failed'
  except BaseException as e:receipt['error']=str(e)[:300]
  finally:
@@ -206,7 +206,7 @@ def main():
    if initial is not None:
     final=stats();receipt['final_resources']=final
     if final['conservative_bytes']>=LIMIT or any(final[k]!=initial[k]for k in ('oom','oom_kill','oom_group_kill')):receipt['status']='failed'
-   verify(final=True);guard(final=True);receipt['source_final_held']=True
+   verify(final=True);guard(final=True);receipt['source_final_held']=True;receipt['source_pre_post_held']=receipt.get('source_pre_held')is True
   except BaseException as e:receipt['status']='failed';receipt['final_error']=str(e)[:300]
   receipt.update(owned_rss_sampled_peak_bytes=own_peak,shared_conservative_sampled_peak_bytes=shared_peak,
    native_library_loaded=False,service_launched=False,binder_runtime_qualified=False)
