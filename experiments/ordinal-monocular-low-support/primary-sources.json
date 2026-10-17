@@ -1,0 +1,19 @@
+{
+  "date_utc": "2026-10-17",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.10.0/modules/calib3d/include/opencv2/calib3d.hpp",
+      "path": "/tmp/indoor-low-support-primary-sources/opencv-calib3d.hpp",
+      "bytes": 225103,
+      "sha256": "f937d4fbd7d9bd0226092e9bc2f4a56c439a27bcf059ee35de299ed2f6ba96f0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.10.0/modules/calib3d/src/solvepnp.cpp",
+      "path": "/tmp/indoor-low-support-primary-sources/opencv-solvepnp.cpp",
+      "bytes": 41025,
+      "sha256": "e448aff150f29631c27d8fb7ededf66507abff97960c4175aaa7f106ae67861c"
+    }
+  ],
+  "external_source_copied_or_linked": false,
+  "interpretation": "OpenCV4.10 documents at least6 for nonplanar iterative DLT initialization and uses distinct method-specific RANSAC model sample sizes. It does NOT recommend12 or prove reliability of this custom six-point DLT/refinement.12=2xkernel is independently predeclared experimental support, not GT fitted; canonical24 remains unchanged."
+}
