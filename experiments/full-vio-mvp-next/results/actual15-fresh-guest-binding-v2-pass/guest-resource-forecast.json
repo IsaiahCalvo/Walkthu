@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-current-guest-not-an-execution-grant-forecast/v2",
+  "clock_host_monotonic_ns": 5304586270663,
+  "anon_shmem_kernel_bytes": 8692768768,
+  "initial_full_guest_growth_bytes": 4820930560,
+  "initial_components_bytes": {
+    "warm_private_RAM_copy": 660180992,
+    "AVD_growth": 268435456,
+    "QEMU_1792MiB_RAM_plus_unchanged_1792MiB_overhead": 3758096384,
+    "other_minor_work": 134217728
+  },
+  "unallocated_shared_floor_bytes": 1073741824,
+  "strict_shared_stop_bytes": 16106127360,
+  "guest_plus_floor_without_other_concurrent_leases": 14587441152,
+  "fits_without_other_leases": true,
+  "guest_plus_browser_reserved4GiB_and_floor": 18882408448,
+  "fits_with_browser4GiB": false,
+  "filesystems": {
+    "/tmp": {
+      "free_bytes": 1768247296,
+      "required_bytes": 1532596224
+    },
+    "/workspace": {
+      "free_bytes": 503062528,
+      "required_bytes": 134217728
+    }
+  },
+  "actual_guest_launched": false,
+  "new_destinations_not_created": [
+    "/workspace/scratch/native-basalt-android-smoke-guest-320a16162e0f4e7495ea62c9c29d6524",
+    "/tmp/walkthu-full-vio-guest-forensics-4c8cf1b1a5f944928c7305e9b4a3f128"
+  ],
+  "required_next_phase": "Root must review exact plan/source and all concurrent leases after browser terminal. Fresh admission and all SDK434/image/reuse hashes are still required."
+}

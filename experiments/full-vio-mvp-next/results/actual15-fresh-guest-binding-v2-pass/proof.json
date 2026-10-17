@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-current-dual-guest-binder-controls-actual/v2",
+  "status": "pass",
+  "plan_sha256": "49d3afa660e33dfbe9b92059eb69a6d647acb0d9bb050ff23992cb93b9c50c91",
+  "pin_count": 44,
+  "source_pre_post_held": true,
+  "child_pid": 35479,
+  "child_start_ticks": "526818",
+  "child_exit": 0,
+  "child_group_absent": true,
+  "timed_out": false,
+  "supervisor_elapsed_seconds": 0.7725267900004837,
+  "baseline_anon_shmem_kernel_bytes": 8692531200,
+  "post_anon_shmem_kernel_bytes": 8723894272,
+  "summed_supervisor_child_RSS_highwater_upper_bytes": 61571072,
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "limits": {
+    "whole_seconds": 45,
+    "work_seconds": 40,
+    "cpu": [
+      0
+    ],
+    "own_bytes": 268435456,
+    "other_bytes": 4831838208,
+    "unallocated_shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360
+  },
+  "Android_or_guest_or_SDK_AVD_body_execution": false,
+  "native_qualified": false,
+  "evidence_limits": [
+    "Bash whole interval is separately observed.",
+    "RSS sum is not an all-process global peak.",
+    "Generated source is unreleased; metadata binding is not JNI Level1 or Service Level2."
+  ]
+}

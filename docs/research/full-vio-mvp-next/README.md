@@ -1,5 +1,10 @@
 # Continue the stronger existing full VIO core
 
+The current APK now has a tested NEW guest binder, explicit ten-phase evidence
+predicate and full TMP forensics. See [current guest binding and exact pending
+command](current-guest-binding-v2.md): actual15 controls passed, Bash0.852s; guest
+execution remains separately gated after browser terminal and fresh capacity.
+
 The existing full Basalt visual-inertial pipeline has substantially stronger
 software evidence than the separate monocular camera-gauge fallback. Preserve
 it and its current gates. This investigation used canonical source8cc49c1a in

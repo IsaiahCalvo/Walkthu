@@ -1,0 +1,186 @@
+{
+  "schema": "walkthu-current-guest-NEW-small-source-inventory/v2",
+  "files": [
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/abi1-binding.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/abi1-binding.json",
+      "bytes": 171,
+      "sha256": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/caller-source/level1_audit.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/caller-source/level1_audit.py",
+      "bytes": 16110,
+      "sha256": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/caller-source/run_guest.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/caller-source/run_guest.py",
+      "bytes": 11519,
+      "sha256": "5efd78ffb42014dd4e65433bd12e773a29622773d789261b9c21570502aed261"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/current-binding.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/current-binding.json",
+      "bytes": 2797,
+      "sha256": "ade1a5c902ec609c334c04a073e9ce49747aafa7ad9a98f6207996a2e7d6565f"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/draft.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/draft.json",
+      "bytes": 92917,
+      "sha256": "595b3f83d7babc2d5f9084f10ab557341190704a867c1afebefecaa0863b6309"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/dual-binding.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/dual-binding.json",
+      "bytes": 544,
+      "sha256": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/plan.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/plan.json",
+      "bytes": 86366,
+      "sha256": "6794a49f34165bfebf01e0a095cc60709fedee2424d987363169e6d4b998994b"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/authored_flow.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/authored_flow.py",
+      "bytes": 5537,
+      "sha256": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/cleanup_dual.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/cleanup_dual.py",
+      "bytes": 11429,
+      "sha256": "f76fcb6c312b33b9ee03434658d02fd771faeedfcfa20d3b0faffb241e33dbcd"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/dual-binding.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/dual-binding.json",
+      "bytes": 544,
+      "sha256": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/dual-overlay.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/dual-overlay.json",
+      "bytes": 2167,
+      "sha256": "89df7c964e1d94b6888f920f3cc92beed41e1f540bc95a073842a279e6cdd18b"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/dual_retention.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/dual_retention.py",
+      "bytes": 3983,
+      "sha256": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/failure_observation.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/failure_observation.py",
+      "bytes": 4237,
+      "sha256": "63c1bd6ce0156ecc22a0e2c29f898f3ada1f1de6ef028f78502213032fade6c4"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/forensic_destination.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/forensic_destination.py",
+      "bytes": 972,
+      "sha256": "efbe5c8c18927d6747c307d86bf2334c3cc82a12317fb3e21ac95eb7e2d53421"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/forensic_stages_v2.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/forensic_stages_v2.py",
+      "bytes": 3444,
+      "sha256": "fc72f5f2b3c25bd4a124542ef1ef69262492139e5bd2386714e2afbee759b3e8"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/generic_flow.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/generic_flow.py",
+      "bytes": 5258,
+      "sha256": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/guest_collector.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/guest_collector.py",
+      "bytes": 4705,
+      "sha256": "f46ed2bb896889a486b207d72cc21ef2e923b38d8e97f53fd0c3630b7832d1c0"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/namespace_lease.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/namespace_lease.py",
+      "bytes": 5192,
+      "sha256": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/native_smoke.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/native_smoke.py",
+      "bytes": 3425,
+      "sha256": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/overlay.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/overlay.json",
+      "bytes": 16794,
+      "sha256": "d83810cfc3c9c9c8906acadd410befaa09d07da9375d5db4d20018f98f9d720f"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/package_readiness.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/package_readiness.py",
+      "bytes": 6524,
+      "sha256": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/quarantine_avd.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/quarantine_avd.py",
+      "bytes": 12199,
+      "sha256": "285fdba18bd754dee882d7a06bd82004caf25e7cc60f1a750f1675b6a6cf8e4c"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/ram_watch.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/ram_watch.py",
+      "bytes": 3295,
+      "sha256": "476e9a2f816d5dd535726ebd7e099be73078b5556f5bd1bd1f606cb710abc145"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/reuse_avd.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/reuse_avd.py",
+      "bytes": 13540,
+      "sha256": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/run.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/run.py",
+      "bytes": 53325,
+      "sha256": "b772b81abff50628dbbc3bc6ecf08f519346f842caf8fa4ce505f44c8f6e231f"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/selftest.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/selftest.py",
+      "bytes": 35092,
+      "sha256": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/slow_guest.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/slow_guest.py",
+      "bytes": 3997,
+      "sha256": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/smoke-binding.json",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/smoke-binding.json",
+      "bytes": 171,
+      "sha256": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/stopped_avd.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/stopped_avd.py",
+      "bytes": 5944,
+      "sha256": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+    },
+    {
+      "path": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/verify_plan.py",
+      "realpath": "/tmp/walkthu-current-guest-source-controls-b9b626724f834584a346a76eb3cb0f92/runtime-source/verify_plan.py",
+      "bytes": 8312,
+      "sha256": "704422758ac65e58badc42c2644db710dc88e45bff3b387d5d89703549fdb8cb"
+    }
+  ],
+  "SDK_AVD_or_raw_journal_bodies_included": false
+}
