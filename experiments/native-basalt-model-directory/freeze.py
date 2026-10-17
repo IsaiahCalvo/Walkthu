@@ -18,7 +18,7 @@ def pin(path):
 inputs={}
 for path in [java,*compiler[compiler.index('-cp')+1].split(':'),stdlib]:
  inputs[path]=prior['inputs'][path]
-for path in [helper,HERE/'ModelDirectoryControls.kt',HERE/'freeze.py',API/'run.py',API/'verification.py']:
+for path in [helper,HERE/'ModelDirectoryControls.kt',HERE/'runner_controls.py',HERE/'freeze.py',API/'run.py',API/'verification.py']:
  inputs[str(path)]=pin(path)
 plan={'schema':'walkthu-native-model-directory-pure-JVM-plan/v1','status':'UNRELEASED-no-tool-or-Android-execution',
  'receipt_schema':'walkthu-native-model-directory-pure-JVM-result/v1','module_root':str(MODULE),

@@ -49,9 +49,9 @@
       "sha256": "a6f5c58d2dc221b93256c2c7705dc4cad7adc2c38da9f8942a5bef63c73ec9c9"
     },
     "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": {
-      "bytes": 9929,
+      "bytes": 11739,
       "realpath": "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
-      "sha256": "e5018f9922e6ebb42c128569c29ef9dbd56a45b5cfb0ef64a99b7d99cbe29c73"
+      "sha256": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5"
     },
     "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py": {
       "bytes": 541,
@@ -64,9 +64,14 @@
       "sha256": "3ad77d3d687681f7b358e017a1a65d854a35ece0f6b860c3131adb900a64ca4b"
     },
     "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/freeze.py": {
-      "bytes": 2809,
+      "bytes": 2835,
       "realpath": "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/freeze.py",
-      "sha256": "4198f8dddd61d7536c960c3eb7bb88bf18b6c49ac0e193ce95263e8065244345"
+      "sha256": "c4b58c7d04231c286b33db55d47e3c9cfcec40bbb2d91958531c24bef6d40de8"
+    },
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/runner_controls.py": {
+      "bytes": 3820,
+      "realpath": "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/runner_controls.py",
+      "sha256": "1e6f1f0889cdbef76740156575376f9fe713beee658e0558b9860b22096cf176"
     },
     "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar": {
       "bytes": 572985,
@@ -119,7 +124,7 @@
   "output_cap_bytes": 4194304,
   "overlay_reserve_bytes": 134217728,
   "owned_rss_bytes": 805306368,
-  "parent_plan_metadata_sha256": "af4faff9a3284aacc3a6360f1dae79fa9a22aa59d187d99c7660dbd369e7c33c",
+  "parent_plan_metadata_sha256": "1686ba99f34fc44449c061ee9da90c9a55676d628a12c925bc5f612a81a685f9",
   "physical_estimate_bytes": 805306368,
   "receipt_schema": "walkthu-native-model-directory-pure-JVM-result/v1",
   "runtime_scope": "Actual production File helper on host JVM only; Android chmod, ART, Service/Binder, JNI, clock and physical qualification remain untested.",

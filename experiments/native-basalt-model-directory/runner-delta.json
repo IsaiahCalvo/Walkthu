@@ -1,0 +1,17 @@
+{
+  "base_commit": "41c7f165",
+  "changes": [
+    "Plan output cap replaces 16MiB literal; pure helper uses 4MiB.",
+    "Owned workspace temporary directory for child TMPDIR/TMP/TEMP and java/javac flags.",
+    "Inherited Java options neutralized; only names recorded.",
+    "Phase timer starts immediately before Popen; late completion preserves actual PID/exit/wall then refuses at unchanged cap."
+  ],
+  "controls": "runner_controls.py: five authored pure Python methods, UNRUN",
+  "current_sha256": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5",
+  "historical_original_proofs_preserved": true,
+  "limits": "No JVM, cached tool bodies, SDK, Android, library load or Service execution.",
+  "original_sha256": "e5018f9922e6ebb42c128569c29ef9dbd56a45b5cfb0ef64a99b7d99cbe29c73",
+  "path": "apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+  "schema": "walkthu-model-directory-cached-JVM-runner-delta/v1",
+  "status": "source-only-unexecuted"
+}

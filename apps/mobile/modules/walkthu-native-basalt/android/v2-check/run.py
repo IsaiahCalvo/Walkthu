@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bounded cached-JVM source/API checks; never loads a native library or starts Android."""
-import argparse,ctypes,hashlib,json,os,pathlib,resource,signal,subprocess,time,uuid
+import argparse,ctypes,hashlib,json,math,os,pathlib,resource,signal,subprocess,time,uuid
 HERE=pathlib.Path(__file__).resolve().parent
 from verification import verify_inputs
 LIMIT=15*1024**3
@@ -46,12 +46,41 @@ def publish_checked(out,receipt,observe,save=write,emit=None):
   except BaseException:pass
   return 1
 
+JAVA_ENV_FLAGS=('JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','JDK_JAVA_OPTIONS','JDK_JAVAC_OPTIONS','JAVAC_OPTS','JAVA_OPTS','JVM_OPTS','GRADLE_OPTS','CLASSPATH','KOTLIN_OPTS')
+
+def output_cap(plan):
+ value=plan['output_cap_bytes']
+ if type(value)is not int or not 0<value<=16*1024**2:raise ValueError('invalid-plan-output-cap')
+ return value
+
+def child_environment(inherited,temporary):
+ env={k:v for k,v in inherited.items()if k not in JAVA_ENV_FLAGS}
+ env.update(TMPDIR=str(temporary),TMP=str(temporary),TEMP=str(temporary),PYTHONDONTWRITEBYTECODE='1')
+ return env,sorted(k for k in JAVA_ENV_FLAGS if k in inherited)
+
+def temporary_argv(argv,temporary):
+ argv=list(argv);name=pathlib.Path(argv[0]).name
+ if any('java.io.tmpdir' in value for value in argv):raise ValueError('conflicting-JVM-temporary-argument')
+ if name=='java':argv.insert(1,'-Djava.io.tmpdir='+str(temporary))
+ elif name=='javac':argv.insert(1,'-J-Djava.io.tmpdir='+str(temporary))
+ return argv
+
+def finish_phase(phase,code,wall,cap,usage):
+ # Store the actual observed terminal facts BEFORE a late-success refusal.
+ phase.update(exit_code=code,wall_s=wall,wait4_maxrss_kib=usage.ru_maxrss,user_s=usage.ru_utime,system_s=usage.ru_stime)
+ if not math.isfinite(wall)or wall<0 or wall>=cap:
+  phase['status']='failed';raise RuntimeError('child-cap:'+phase['label'])
+ phase['status']='passed'if code==0 else'failed'
+ if code!=0:raise RuntimeError('command-failed:'+phase['label'])
+
 def main():
  started=time.monotonic();a=argparse.ArgumentParser();a.add_argument('--plan',required=True);a.add_argument('--expected-plan-sha256',required=True);a.add_argument('--minor-reserve-bytes',required=True,type=int);args=a.parse_args()
  plan_bytes=pathlib.Path(args.plan).read_bytes();plan_sha=hashlib.sha256(plan_bytes).hexdigest()
  if plan_sha!=args.expected_plan_sha256:raise RuntimeError('source-plan-hash-mismatch')
  plan=json.loads(plan_bytes); out=pathlib.Path('/workspace/scratch/native-basalt-v2-android-api-external')/str(uuid.uuid4());out.mkdir(parents=True)
  receipt={'schema':plan.get('receipt_schema','native-basalt-android-host-api-check/v1'),'status':'failed','id':out.name,'phases':[],'remaining_owned':None,'group_absence':None,'runtime_executed':False,'source_plan_sha256':plan_sha}
+ cap_bytes=output_cap(plan);temporary=out/'tmp';temporary.mkdir();env,removed=child_environment(os.environ,temporary)
+ receipt.update(output_cap_bytes=cap_bytes,temporary_directory=str(temporary),neutralized_environment_names=removed)
  pins=plan['inputs']; groups=[]; tracked={}; current=None; initial=None; own_peak=0; shared_peak=0
  def owned():
   allp=processes(); selected={pid:v for pid,v in allp.items()if (pid in tracked and v['start']==tracked[pid])or v['ppid']==os.getpid()or v['group']in groups}
@@ -73,7 +102,7 @@ def main():
   x=stats();o=owned();rss=sum(v['rss']for v in o.values())+processes()[os.getpid()]['rss'];own_peak=max(own_peak,rss);shared_peak=max(shared_peak,x['conservative_bytes'])
   if x['conservative_bytes']>LIMIT or x['oom']!=initial['oom']or x['oom_kill']!=initial['oom_kill']:raise RuntimeError('shared-memory-or-oom-guard')
   if rss>plan['owned_rss_bytes']or x['tmp_free']<512*1024**2 or x['overlay_free']<128*1024**2:raise RuntimeError('owned-memory-or-disk-guard')
-  if sum(f.stat().st_size for f in out.rglob('*') if f.is_file())>16*1024**2:raise RuntimeError('output-cap')
+  if sum(f.stat().st_size for f in out.rglob('*') if f.is_file())>cap_bytes:raise RuntimeError('output-cap')
   if time.monotonic()-started >= (plan['whole_cap_s'] if final else plan['work_cap_s']):raise RuntimeError('whole-cap' if final else 'work-cap')
   return x
  def verify(final=False):
@@ -96,18 +125,27 @@ def main():
   for name,value in [('missing',''),('injected','0'*64)]:
    d=out/name;d.mkdir();(d/'BuildConfig.java').write_text('package expo.modules.walkthunativebasalt; public final class BuildConfig { '+''.join('public static final String '+k+'="'+value+'";'for k in plan['build_config_fields'])+' }')
   for command in plan['commands']:
-   guard();argv=[v.replace('{OUT}',str(out))for v in command['argv']];phase={'label':command['label'],'argv':argv,'status':'started'};receipt['phases'].append(phase)
-   with (out/(command['label']+'.stdout')).open('wb')as stdout,(out/(command['label']+'.stderr')).open('wb')as stderr:
-    current=subprocess.Popen(argv,stdout=stdout,stderr=stderr,start_new_session=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'});groups.append(current.pid);phase['group']=current.pid;t=time.monotonic()
-    while True:
-     pid,status,usage=os.wait4(current.pid,os.WNOHANG)
-     if pid:
-      code=os.waitstatus_to_exitcode(status);current.returncode=code;phase.update(exit_code=code,wall_s=time.monotonic()-t,wait4_maxrss_kib=usage.ru_maxrss,user_s=usage.ru_utime,system_s=usage.ru_stime);current=None;break
-     guard()
-     if time.monotonic()-t>command['cap_s']:raise RuntimeError('child-cap:'+command['label'])
-     time.sleep(.5)
-   phase['status']='passed'if code==0 else'failed'
-   if code!=0:raise RuntimeError('command-failed:'+command['label'])
+   guard();argv=temporary_argv([v.replace('{OUT}',str(out))for v in command['argv']],temporary)
+   phase={'label':command['label'],'argv':argv,'status':'started','cap_s':command['cap_s']};receipt['phases'].append(phase)
+   t=None
+   try:
+    with (out/(command['label']+'.stdout')).open('wb')as stdout,(out/(command['label']+'.stderr')).open('wb')as stderr:
+     t=time.monotonic() # Includes Popen launch, scheduling and terminal observation.
+     current=subprocess.Popen(argv,stdout=stdout,stderr=stderr,start_new_session=True,env=env)
+     groups.append(current.pid);phase.update(group=current.pid,pid=current.pid)
+     while True:
+      pid,status,usage=os.wait4(current.pid,os.WNOHANG)
+      if pid:
+       code=os.waitstatus_to_exitcode(status);current.returncode=code
+       finish_phase(phase,code,time.monotonic()-t,command['cap_s'],usage)
+       current=None;break
+      guard()
+      if time.monotonic()-t>=command['cap_s']:raise RuntimeError('child-cap:'+command['label'])
+      time.sleep(.5)
+   except BaseException as e:
+    phase['status']='failed';phase['error']=str(e)[:300]
+    if t is not None:phase['failure_observed_wall_s']=time.monotonic()-t
+    raise
   if 'reviewed_generated_header_sha256' in plan:
    actual=out/'headers/org_walkthu_nativebasalt_NativeBatchV2.h'
    assert digest(actual)==plan['reviewed_generated_header_sha256'],'actual-javac-header-mismatch'
