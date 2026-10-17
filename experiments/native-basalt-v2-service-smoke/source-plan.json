@@ -12,8 +12,8 @@
       "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/README.md": {
-      "bytes": 4455,
-      "sha256": "7bdeeb7954b31d3756e206df822209dccd0b0103fb2690504eceffbbd9595801"
+      "bytes": 5008,
+      "sha256": "3e9cb636e9cb77533e47c4ecdfde95720b879e5c41ba6b6290eea3623fb76da6"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/ServiceV2Smoke.kt": {
       "bytes": 11392,
@@ -32,8 +32,8 @@
       "sha256": "ef93c4385151b94acd2fb85816c7cb25e5d241b9a45d932b16fe3febee2f17d7"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/level1.py": {
-      "bytes": 5617,
-      "sha256": "6270194904233fd26466a461ddda5833950df1093f20076a28cdc23d95da3d20"
+      "bytes": 6348,
+      "sha256": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/prepare.py": {
       "bytes": 4618,
@@ -114,5 +114,7 @@
   "Level1_proof_sha256": null,
   "build_plan": null,
   "compiler_tests_SDK_runtime_executed": false,
-  "production_files_modified": false
+  "production_files_modified": false,
+  "publisher_scope": "actual-direct-command<=900 plus actual whole-guest outer/inner pass and duration<=declared<=3990; no component-to-whole promotion",
+  "controls_scope": "previous4/4 only f950; current publisher-scope delta UNRUN"
 }

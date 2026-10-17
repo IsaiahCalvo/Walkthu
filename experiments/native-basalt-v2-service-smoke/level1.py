@@ -57,13 +57,21 @@ def validate(proof, tool, owner, expected):
         need(type(n.get(key)) is str and len(n[key]) == 64 and all(c in '0123456789abcdef' for c in n[key]), 'Level1-owned-native-digest')
     need(proof.get('native_qualified') is False and proof.get('hardware_qualified') is False, 'no-physical-promotion')
     need(tool.get('schema') == 'walkthu-native-v2-direct-Android-tool/v1' and
+         tool.get('scope') == 'actual-direct-instrumentation-command' and
+         type(tool.get('actual_guest_outer_exit')) is int and tool['actual_guest_outer_exit'] == 0 and
+         type(tool.get('actual_guest_inner_exit')) is int and tool['actual_guest_inner_exit'] == 0 and
          type(tool.get('actual_tool_exit')) is int and tool['actual_tool_exit'] == 0 and
          tool.get('final_owned') == [] and tool.get('remaining_groups') == [], 'actual-Level1-tool-and-cleanup')
     wall = tool.get('actual_whole_s')
     need(type(wall) in (float, int) and math.isfinite(wall) and 0 < wall <= 900, 'actual-Level1-whole-bound')
-    need(owner.get('status') == 'passed' and type(owner.get('actual_exit')) is int and owner['actual_exit'] == 0 and
+    need(owner.get('status') == 'passed' and owner.get('scope') == 'actual-whole-guest-owner' and
+         type(owner.get('actual_exit')) is int and owner['actual_exit'] == 0 and
+         type(owner.get('actual_outer_tool_exit')) is int and owner['actual_outer_tool_exit'] == 0 and
          owner.get('remaining_owned') == [] and owner.get('remaining_groups') == [] and
          owner.get('source_pre_post_held') is True, 'actual-Level1-owner')
+    whole, declared = owner.get('actual_whole_s'), owner.get('declared_whole_s')
+    need(type(declared) is int and 0 < declared <= 3990 and type(whole) in (int, float) and
+         math.isfinite(whole) and 0 < whole <= declared, 'actual-whole-guest-time-separate-from-direct-command')
 
 
 def admit(binding, expected):

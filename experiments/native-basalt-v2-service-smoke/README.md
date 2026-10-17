@@ -66,3 +66,11 @@ A later guest owner must independently retain the raw private journal and logcat
 actual instrumentation/tool/owner outcomes and process cleanup before publishing
 any Level2 proof. No guest owner or Level2 runtime-proof publisher is implemented
 or claimed by this build-only namespace. Four authored helper controls are UNRUN.
+
+Publisher scope alignment: the Level1 tool is explicitly the actual direct ADB
+instrumentation command (observed wall<=900s). Whole guest outer and inner exits
+are separately required0, and the whole owner records its own actual duration
+against declared<=3990s. ABI1 failure therefore keeps Level1 unavailable even
+when direct JNI succeeds. No command component is relabeled as a whole-guest
+pass; no successful tool/owner record may be manufactured from a failed run.
+This source delta is UNRUN; prior four refusal controls apply to frozenf950 only.

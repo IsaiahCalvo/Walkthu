@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "source_commit": "9a8c824f",
+  "status": "source-ack-selected-guest-source",
+  "pins": {
+    "dual_collector.py": {
+      "bytes": 4328,
+      "sha256": "b6b4482baef7dbbd1fc1ddaa47b3729f45f423188ffa085a2715f02e77d873ed"
+    },
+    "guest/dual_retention.py": {
+      "bytes": 3983,
+      "sha256": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1"
+    },
+    "guest/prepare_guest.py": {
+      "bytes": 6657,
+      "sha256": "fce05eae03895b8d6da5abb800eee5b2ba9953cd59713e80e92e1f9a28a7aa94"
+    },
+    "guest/bind_guest.py": {
+      "bytes": 7689,
+      "sha256": "ac3932524ee4d87cbfa852f1dfbb6f52398a280a389e6b26d1762f51e89d8d48"
+    },
+    "guest/controls.py": {
+      "bytes": 9467,
+      "sha256": "af8c5400fc9404ffb198d28661aedf8d91cac70eea49b5627d8d70fcdc468ae4"
+    }
+  },
+  "verified": [
+    "Both independent private journals attempted even first extraction/parser failure, then independently bounded logcat",
+    "Host and guest exact hash/bytes and available instrumentation digest checked separately",
+    "Cleanup only accepts BOTH retained private journal hashes and logcat; original ownership/process/scope guard source outside exact retention block retained",
+    "Second instrumentation attempted after first failure under same900 phase; retention shares original120 phase",
+    "Actual signed dual APK/build/tool/notices/components bound; no Level1 success inferred from build",
+    "Both source factory growth and independent SDK/quarantine/source scope retained"
+  ],
+  "limits": {
+    "reviewer_tests_guest_artifact_SDK_or_raw_reads": false,
+    "Level1_and_Level2_proof_not_produced": true,
+    "whole_checkout_clean_claimed": false,
+    "untracked_pycache_observed_not_modified": true
+  },
+  "remaining_source_blocker_in_scope": null
+}
