@@ -17,7 +17,7 @@ import time
 import uuid
 from level1_audit import need,parse,sha
 from publish_level1 import raw_pin
-from run_guest import PLAN_SHA,PYTHON,APK_SHA,identity,absent_group,memory,free
+from run_guest import PYTHON,APK_SHA,identity,absent_group,memory,free
 
 HERE=Path(__file__).resolve().parent
 
@@ -26,20 +26,24 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--caller-directory',required=True)
     parser.add_argument('--expected-guest-observation-sha256',required=True)
+    parser.add_argument('--expected-plan-sha256',required=True)
     args=parser.parse_args(); started=time.monotonic()
+    plan_sha=args.expected_plan_sha256
+    need(type(plan_sha)is str and len(plan_sha)==64 and all(c in '0123456789abcdef'for c in plan_sha),'independently-pinned-reviewed-plan-SHA')
     caller=Path(args.caller_directory).absolute(); need(caller==caller.resolve() and caller.name.startswith('dual-guest-caller-'),'exact-observed-guest-caller')
     root_tool=caller/'tool-observation.json'
     observation=parse(raw_pin(root_tool,args.expected_guest_observation_sha256,1024**2))
+    need(observation['plan_sha256']==plan_sha,'actual-root-observation-reviewed-plan-join')
     caller_receipt=Path(observation['caller_receipt_path']); need(caller_receipt==caller/'caller-receipt.json','same-actual-caller-receipt')
     actual_caller=parse(raw_pin(caller_receipt,observation['caller_receipt_sha256'],4*1024**2))
-    plan_path=Path(actual_caller['argv'][-3]); need(actual_caller['argv'][-4]=='--plan' and actual_caller['argv'][-2]=='--expected-sha256' and actual_caller['argv'][-1]==PLAN_SHA,'actual-caller-exact-plan-argv')
-    plan=parse(raw_pin(plan_path,PLAN_SHA,1024**2)); run_root=Path(actual_caller['run_root']); output=Path('/workspace/scratch/native-basalt-android-smoke-external')/('actual-Level1-publisher-'+uuid.uuid4().hex)
+    plan_path=Path(actual_caller['argv'][-3]); need(actual_caller['argv'][-4]=='--plan' and actual_caller['argv'][-2]=='--expected-sha256' and actual_caller['argv'][-1]==plan_sha,'actual-caller-exact-plan-argv')
+    plan=parse(raw_pin(plan_path,plan_sha,1024**2)); run_root=Path(actual_caller['run_root']); output=Path('/workspace/scratch/native-basalt-android-smoke-external')/('actual-Level1-publisher-'+uuid.uuid4().hex)
     raw_pin(PYTHON,plan['tools_sha256'][PYTHON],64*1024**2)
     baseline=memory(); need(baseline['baseline_bytes']+256*1024**2+128*1024**2<15*1024**3 and free('/workspace')>=128*1024**2 and free('/tmp')>=512*1024**2,'metadata-stage-fresh-memory-filesystem-guards')
     output.mkdir(mode=0o700)
     source_files=[HERE/'observe_publisher.py',HERE/'publish_level1.py',HERE/'level1_audit.py',HERE/'run_guest.py',HERE.parent/'dual_collector.py',HERE.parents[1]/'native_smoke.py']
     pins={str(path):sha(path.read_bytes()) for path in source_files}
-    argv=[PYTHON,'-B',str(HERE/'publish_level1.py'),'--run-root',str(run_root),'--plan',str(plan_path),'--plan-sha256',PLAN_SHA,
+    argv=[PYTHON,'-B',str(HERE/'publish_level1.py'),'--run-root',str(run_root),'--plan',str(plan_path),'--plan-sha256',plan_sha,
           '--root-tool',str(root_tool),'--root-tool-sha256',args.expected_guest_observation_sha256,
           '--outer',str(run_root/'outer.json'),'--outer-sha256',observation['outer_sha256'],
           '--receipt',str(run_root/'receipt.json'),'--receipt-sha256',observation['receipt_sha256'],
