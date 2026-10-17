@@ -1,3 +1,4 @@
+import {imuLossEvidenceForViewer} from './imu-loss-admission.mjs';
 // Mechanically reused authored native controls; generic software identity only.
 // SPDX-License-Identifier: MIT
 // Actual source/profile/interpolation code with explicit authored Worker ABI seams;
@@ -16,7 +17,7 @@ function setup({createGate,processGate,disposeGate,count=42,maxFeatureCount=80,m
  let profile=createNativeProfile(prior(),declaration(),'{}'),now=0,calls=0,disposals=0,creates=0;
  const actualImu=createImuSynchronizer(profile),seen=[],candidates=[],states=[];
  const port={softwareContext:authoredSoftwareContext(profile),async process(packet){calls++;seen.push(packet);if(processGate)await processGate.promise;if(packet.sequence===0)actualImu.importStartupWitness(packet.imuStartupWitness??null);for(const b of packet.rawImuBatches)actualImu.ingest(b);const p=actualImu.prepare(packet.frame.sourceClock.value),consumed=p.grid.at(-1).sourceNs;
-  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{imuLossAdmission:actualImu.imuLossAdmission(),genericSoftwareContext:port.softwareContext,actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
+  const result={sequence:packet.sequence,nativeQualified:false,metricPose:null,diagnostic:{state:'observed',observations:count,frontendProcessed:true},backend:{imuLossAdmission:imuLossEvidenceForViewer(actualImu.imuLossAdmission(),profile),genericSoftwareContext:port.softwareContext,actualConsumedNs:consumed,...actualImu.commit(consumed),conditionalEligible:false,conditionalCandidate:null,graphHealth:null,continuityQualified:null}};mutate?.(result);return result;},
   async dispose(){disposals++;if(disposeGate)return disposeGate.promise;return{disposed:true};}};
  actualImu.bindRuntimeOwner(port.softwareContext);
  const factory={protocol:PROTOCOL,authority:AUTHORITY,artifacts:ARTIFACTS,async create(p){creates++;assert.deepEqual(p.files,profile.files);if(createGate)await createGate.promise;return port;}};

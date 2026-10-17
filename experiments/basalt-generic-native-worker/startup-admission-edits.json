@@ -133,6 +133,26 @@
       "before": "softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired)",
       "after": "softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired){input.bindRuntimeOwner(softwareContext);mirror.bindRuntimeOwner(softwareContext);}if(!retired)",
       "occurrences": 1
+    },
+    {
+      "before": "import {assertImuLossAdmissionEqual}",
+      "after": "import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer}",
+      "occurrences": 1
+    },
+    {
+      "before": "imuLossAdmission:input?.imuLossAdmission()??null,",
+      "after": "imuLossAdmission:profile?imuLossEvidenceForViewer(input?.imuLossAdmission()??null,profile):null,",
+      "occurrences": 1
+    },
+    {
+      "before": "const source=freeze({imuLossAdmission:input.imuLossAdmission(),",
+      "after": "const source=freeze({imuLossAdmission:imuLossEvidenceForViewer(input.imuLossAdmission(),profile),",
+      "occurrences": 1
+    },
+    {
+      "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),owned.backend.imuLossAdmission);",
+      "after": "assertImuLossAdmissionEqual(imuLossEvidenceForViewer(input.imuLossAdmission(),profile),owned.backend.imuLossAdmission);",
+      "occurrences": 1
     }
   ],
   "pipeline.mjs": [
@@ -154,6 +174,16 @@
     {
       "before": "if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);",
       "after": "if(input.imuStartupWitness!=null&&JSON.stringify(input.imuStartupOwner)!==JSON.stringify(genericSoftwareContext))throw Error('native-imu-startup-runtime-owner');\n   if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);",
+      "occurrences": 1
+    },
+    {
+      "before": "import { createImuSynchronizer } from './imu.mjs';",
+      "after": "import { createImuSynchronizer } from './imu.mjs';\nimport {imuLossEvidenceForViewer} from './imu-loss-admission.mjs';",
+      "occurrences": 1
+    },
+    {
+      "before": "backend:{imuLossAdmission:imu.imuLossAdmission(),",
+      "after": "backend:{imuLossAdmission:imuLossEvidenceForViewer(imu.imuLossAdmission(),profile),",
       "occurrences": 1
     }
   ],

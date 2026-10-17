@@ -10,7 +10,7 @@
     "pipeline.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pipeline.mjs",
       "original_sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
-      "derived_sha256": "b6b565382888bf1eda7566b8de05a04c1e9fa8df5ef5c561ab618275da8d02b7",
+      "derived_sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -127,13 +127,23 @@
           "before": "if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);",
           "after": "if(input.imuStartupWitness!=null&&JSON.stringify(input.imuStartupOwner)!==JSON.stringify(genericSoftwareContext))throw Error('native-imu-startup-runtime-owner');\n   if(input.sequence===0)imu.importStartupWitness(input.imuStartupWitness??null);",
           "occurrences": 1
+        },
+        {
+          "before": "import { createImuSynchronizer } from './imu.mjs';",
+          "after": "import { createImuSynchronizer } from './imu.mjs';\nimport {imuLossEvidenceForViewer} from './imu-loss-admission.mjs';",
+          "occurrences": 1
+        },
+        {
+          "before": "backend:{imuLossAdmission:imu.imuLossAdmission(),",
+          "after": "backend:{imuLossAdmission:imuLossEvidenceForViewer(imu.imuLossAdmission(),profile),",
+          "occurrences": 1
         }
       ]
     },
     "controller.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
-      "derived_sha256": "5af720e00cfb4717cef606faded413158f18c490f4e6f2a1607ba2fe9564e557",
+      "derived_sha256": "3bfbe5b40dd33135327245ff481739e2bc5ed4b926831a017924e1e5b15a7b13",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -209,6 +219,26 @@
         {
           "before": "softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired)",
           "after": "softwareContext=ownSoftwareContext(value.softwareContext,profile);if(!retired){input.bindRuntimeOwner(softwareContext);mirror.bindRuntimeOwner(softwareContext);}if(!retired)",
+          "occurrences": 1
+        },
+        {
+          "before": "import {assertImuLossAdmissionEqual}",
+          "after": "import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer}",
+          "occurrences": 1
+        },
+        {
+          "before": "imuLossAdmission:input?.imuLossAdmission()??null,",
+          "after": "imuLossAdmission:profile?imuLossEvidenceForViewer(input?.imuLossAdmission()??null,profile):null,",
+          "occurrences": 1
+        },
+        {
+          "before": "const source=freeze({imuLossAdmission:input.imuLossAdmission(),",
+          "after": "const source=freeze({imuLossAdmission:imuLossEvidenceForViewer(input.imuLossAdmission(),profile),",
+          "occurrences": 1
+        },
+        {
+          "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),owned.backend.imuLossAdmission);",
+          "after": "assertImuLossAdmissionEqual(imuLossEvidenceForViewer(input.imuLossAdmission(),profile),owned.backend.imuLossAdmission);",
           "occurrences": 1
         }
       ]

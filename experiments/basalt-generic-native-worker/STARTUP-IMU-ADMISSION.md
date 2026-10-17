@@ -43,15 +43,36 @@ same current owner before any retained ingest or ABI work. The Worker imports
 history once at packet sequence zero and verifies subsequent witness equality.
 No caller packet can replace the current software owner.
 
+The private input/mirror/Worker admission retains exact `profileBinding`,
+`runtimeOwner`, `rawCounterBaseline` and `startupWitness` equality. Full model
+strings are not returned through the Worker or forwarded to the viewer.
+
 `backend.imuLossAdmission` and controller source evidence `imuLossAdmission`
-carry the independently compared immutable admission. Fields are `protocol`,
-`authority`, `profileBinding`, `runtimeOwner`, `rawCounterBaseline`,
-`startupWitness`, `historicalLossUnknown:true`, `losslessNativeAcquisition:null`.
-The protocol is `native-imu-retained-window-admission/v1`. RN input, mirror and
-Worker derive and compare this evidence before completed consumption/candidate
-publication. Every retained batch is independently checked for source/receipt
-and ordinal order, and per-kind gaps. The native transport ACK still means only
-bounded local ownership; backend consumption has its separate actual watermark.
+carry the independently derived compact projection, protocol
+`native-imu-retained-window-evidence/v1`. Its exact fields are `protocol`,
+`authority`, `scope`, `runtimeBinding`, `rawCounterBaseline`, `startupWitness`,
+`historicalLossUnknown:true`, `losslessNativeAcquisition:null`. `scope` contains
+`profileId`, `sessionEpoch`, `worldEpoch`, `registration` (epoch and both sensor
+IDs). `runtimeBinding` selects the actual creation context's `module_instance_token`,
+`owner_binding`, `loader_generation`, `calibration_sha256`, `config_sha256`,
+`profile_restart_key`, `processing_implementation_sha256`. The remaining software
+artifact/clock identity is already retained in `genericSoftwareContext`.
+The compact startup witness is null or contains `observedBatches`, `counters`,
+`lastOrdinal`, `lastReceiptNs`, `lastSourceNs`. All raw historical counts and
+last-observed raw clock/ordinal fields remain exact. The full internal model and
+owner are checked before deriving this projection; hashes are the existing
+actual owned loader's model identities, not new caller-attested authority.
+
+RN input/mirror compare their private evidence; RN then compares its own compact
+projection against the actual Worker's independently derived projection before
+completed consumption/candidate publication. Every retained batch is independently
+checked for source/receipt and ordinal order, and per-kind gaps. The native
+transport ACK still means only bounded local ownership; backend consumption has
+its separate actual watermark. A real host serialization regression demonstrates
+that a current authored native profile would exceed the unchanged 32 KiB viewer
+cap with private evidence (57,926 bytes), while the compact envelope is 9,922 bytes.
+A legal padded model remains the same compact size. These are authored event/model
+transport controls, never actual module candidate eligibility.
 
 The controller snapshot exposes `imuLossAdmission` and
 `startupImuWitnessState:{retained,invalid,observedBatches}`. It retains the original

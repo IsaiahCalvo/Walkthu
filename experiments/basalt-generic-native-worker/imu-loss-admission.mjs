@@ -58,3 +58,12 @@ export function createImuLossAdmission(profile){
  return Object.freeze({bindRuntimeOwner(value){if(closed||admission||runtimeOwner!==null)return fail('imu-runtime-owner-replacement');if(value===null||typeof value!=='object'||Array.isArray(value))return fail('imu-runtime-owner-required');runtimeOwner=freeze(copyData(value,65536));},runtimeOwner:()=>runtimeOwner,observeStartup,importWitness,preview,commit(value){if(closed||!proposedTail)return fail('imu-loss-admission-closed-or-unprepared');if(admission&&!same(value,admission))return fail('imu-loss-admission-rebase');admission=freeze(copyData(value,262144));retainedTail=proposedTail;proposedTail=null;return admission;},evidence:()=>admission,startupWitness:()=>witness,snapshot:()=>freeze({retained:admission!==null,invalid,observedBatches:observed}),close(){closed=true;}});
 }
 export function assertImuLossAdmissionEqual(a,b){if(!a||!b||!same(a,b))throw Error('native-imu-admission-mismatch');}
+// The private equality witness may contain model bytes. Viewer provenance uses
+// already-checked loader identities, not a second copy of those model files.
+export function imuLossEvidenceForViewer(admission,profile){
+ if(admission===null)return null;
+ if(admission.profileBinding!==JSON.stringify(profile))throw Error('imu-loss-viewer-profile');
+ const context=admission.runtimeOwner?.creationContext;if(!context)throw Error('imu-loss-viewer-current-owner');
+ const witness=admission.startupWitness;
+ return freeze({protocol:'native-imu-retained-window-evidence/v1',authority:admission.authority,scope:{profileId:profile.declarationId,sessionEpoch:profile.sessionEpoch,worldEpoch:profile.worldEpoch,registration:profile.registration},runtimeBinding:Object.fromEntries(['module_instance_token','owner_binding','loader_generation','calibration_sha256','config_sha256','profile_restart_key','processing_implementation_sha256'].map(k=>[k,own(context,k)])),rawCounterBaseline:admission.rawCounterBaseline,startupWitness:witness===null?null:{observedBatches:witness.observedBatches,counters:witness.counters,lastOrdinal:witness.lastOrdinal,lastReceiptNs:witness.lastReceiptNs,lastSourceNs:witness.lastSourceNs},historicalLossUnknown:true,losslessNativeAcquisition:null});
+}
