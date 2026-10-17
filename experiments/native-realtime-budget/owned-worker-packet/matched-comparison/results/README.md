@@ -1,5 +1,7 @@
 # Actual qualification progress
 
+`actual-abba-v1` now records the completed single leased12-context/16-call comparison: normalized response parity/lifecycle PASS, all source pins held, exit0/owned cleanup. It does **not** demonstrate a consistent targeted speed benefit or sustained live throughput. The historical preparation notes below remain as originally recorded; see the actual result directory for the terminal qualification and its limits.
+
 These results follow the source-only checkpoint620e803c. Its top-level README/source plan retain the historical unrun status; the actual records here supersede those status notes without rewriting that frozen source evidence.
 
 `controls-v1`: actual15/15 Node22 plus5/5 Python controls PASS; tool exit0, supervisor2.593842278s,39 pins held before/after, OOM0 and owned PID/group absent. Root's latest explicit CPU1 grant overrides the old plan's CPU3 metadata only at the outer taskset; no actual live child-affinity observation is claimed. No kernel/browser ran under this controls lease.

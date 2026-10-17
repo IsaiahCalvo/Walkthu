@@ -1,0 +1,358 @@
+{
+  "schema": "owned-worker-matched-safe-aggregate/v1",
+  "status": "passed",
+  "contexts": 12,
+  "scheduledCalls": 16,
+  "attemptedCalls": 16,
+  "fulfilledCalls": 16,
+  "passedCalls": 16,
+  "methods": {
+    "oldcopy": {
+      "initializeWallMs": {
+        "count": 6,
+        "minimumMs": 722.8339999999989,
+        "medianMs": 884.3550750000013,
+        "meanMs": 891.7498435000001,
+        "maximumMs": 1064.6452570000001
+      },
+      "callerWallMs": {
+        "count": 8,
+        "minimumMs": 193.02062300000034,
+        "medianMs": 276.6522179999995,
+        "meanMs": 296.8514959999996,
+        "maximumMs": 404.5229710000003
+      },
+      "workerMs": {
+        "count": 8,
+        "minimumMs": 125.40000000596046,
+        "medianMs": 178.79999999701977,
+        "meanMs": 193.77499999850988,
+        "maximumMs": 269.09999999403954
+      },
+      "preFrontendMs": {
+        "count": 8,
+        "minimumMs": 35.5,
+        "medianMs": 55.3999999910593,
+        "meanMs": 56.11249999329448,
+        "maximumMs": 79
+      },
+      "frontendMs": {
+        "count": 8,
+        "minimumMs": 11.900000005960464,
+        "medianMs": 27.0,
+        "meanMs": 34.650000002235174,
+        "maximumMs": 69
+      },
+      "afterFrontendMs": {
+        "count": 8,
+        "minimumMs": 76.30000001192093,
+        "medianMs": 93.3500000089407,
+        "meanMs": 103.01250000298023,
+        "maximumMs": 162.09999999403954
+      }
+    },
+    "receiveowned": {
+      "initializeWallMs": {
+        "count": 6,
+        "minimumMs": 598.381727,
+        "medianMs": 872.9362069999988,
+        "meanMs": 900.2696834999998,
+        "maximumMs": 1268.0477970000002
+      },
+      "callerWallMs": {
+        "count": 8,
+        "minimumMs": 161.14988299999914,
+        "medianMs": 245.10439849999966,
+        "meanMs": 294.50911412499966,
+        "maximumMs": 505.53333700000076
+      },
+      "workerMs": {
+        "count": 8,
+        "minimumMs": 82.19999998807907,
+        "medianMs": 164.34999999403954,
+        "meanMs": 194.51249999552965,
+        "maximumMs": 368
+      },
+      "preFrontendMs": {
+        "count": 8,
+        "minimumMs": 37.900000005960464,
+        "medianMs": 56.95000000298023,
+        "meanMs": 59.462499998509884,
+        "maximumMs": 95.59999999403954
+      },
+      "frontendMs": {
+        "count": 8,
+        "minimumMs": 12.699999988079071,
+        "medianMs": 22.899999991059303,
+        "meanMs": 39.87499999627471,
+        "maximumMs": 171.10000002384186
+      },
+      "afterFrontendMs": {
+        "count": 8,
+        "minimumMs": 28.400000005960464,
+        "medianMs": 79.04999999701977,
+        "meanMs": 95.17500000074506,
+        "maximumMs": 252.30000001192093
+      }
+    }
+  },
+  "sourcePacketGroups": [
+    {
+      "sourceCase": "diagnostic160-wall",
+      "sequence": 0,
+      "originalPacketSha256": "f7f1b479ddbe34d14b9434f1909ca330523095e35ce5e53efe3477728011f612",
+      "sourceIdentitySha256": "8b7024608bbf0d791fc4aa01c9b328bbb47e4474a92a684dcffed9df2fa1acb0",
+      "normalizedResponseSha256": "82ae16ac90b0ff42aa3d58acffe98d0672b85a3b8b92869493e5af02a09fff87",
+      "calls": [
+        {
+          "method": "oldcopy",
+          "orderIndex": 0,
+          "callerWallMs": 271.50604799999974,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 170.19999998807907,
+            "preFrontendMs": 58.39999997615814,
+            "frontendMs": 34.80000001192093,
+            "afterFrontendMs": 77
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 1,
+          "callerWallMs": 241.89850299999944,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 168,
+            "preFrontendMs": 57.900000005960464,
+            "frontendMs": 25.099999994039536,
+            "afterFrontendMs": 85
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 2,
+          "callerWallMs": 248.31029399999989,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 148.09999999403954,
+            "preFrontendMs": 69.69999998807907,
+            "frontendMs": 13.5,
+            "afterFrontendMs": 64.90000000596046
+          }
+        },
+        {
+          "method": "oldcopy",
+          "orderIndex": 3,
+          "callerWallMs": 251.51147899999887,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 151,
+            "preFrontendMs": 48.599999994039536,
+            "frontendMs": 26.099999994039536,
+            "afterFrontendMs": 76.30000001192093
+          }
+        }
+      ],
+      "callerMeanByMethodMs": {
+        "oldcopy": 261.5087634999993,
+        "receiveowned": 245.10439849999966
+      }
+    },
+    {
+      "sourceCase": "diagnostic160-wall",
+      "sequence": 1,
+      "originalPacketSha256": "9225a84907e0b1f39b3ba8154e9fdec1dcda4f4caf1caa900728580634c6480b",
+      "sourceIdentitySha256": "14d545ec9eb7c77efa5bc3398c72ad099f015bc85cebf4f4ac9bfe84a6c4c3ed",
+      "normalizedResponseSha256": "5b09b6f8b997dea84b888324af9027b6c50f091a9a459f3df8f367ffb5586568",
+      "calls": [
+        {
+          "method": "oldcopy",
+          "orderIndex": 0,
+          "callerWallMs": 404.5229710000003,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 234.5,
+            "preFrontendMs": 44.099999994039536,
+            "frontendMs": 69,
+            "afterFrontendMs": 121.40000000596046
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 1,
+          "callerWallMs": 161.14988299999914,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 82.19999998807907,
+            "preFrontendMs": 37.900000005960464,
+            "frontendMs": 15.899999976158142,
+            "afterFrontendMs": 28.400000005960464
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 2,
+          "callerWallMs": 185.23380899999938,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 103.59999999403954,
+            "preFrontendMs": 43.5,
+            "frontendMs": 12.699999988079071,
+            "afterFrontendMs": 47.400000005960464
+          }
+        },
+        {
+          "method": "oldcopy",
+          "orderIndex": 3,
+          "callerWallMs": 193.02062300000034,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 125.40000000596046,
+            "preFrontendMs": 35.5,
+            "frontendMs": 11.900000005960464,
+            "afterFrontendMs": 78
+          }
+        }
+      ],
+      "callerMeanByMethodMs": {
+        "oldcopy": 298.77179700000033,
+        "receiveowned": 173.19184599999926
+      }
+    },
+    {
+      "sourceCase": "tracking240-wall",
+      "sequence": 0,
+      "originalPacketSha256": "1c8e4b8b3f109e2fad228415296a68bbc3fdf1ae277e571148853fcbdae02b20",
+      "sourceIdentitySha256": "9e1c598fb2ec9ff1e6e14c5a5d05e073361ca0ade02ce6515b24f867b3060507",
+      "normalizedResponseSha256": "c9eeec0bb84c10a447ba82f050094dd63bbd863158b477e70bf3b3adc39ec74e",
+      "calls": [
+        {
+          "method": "oldcopy",
+          "orderIndex": 0,
+          "callerWallMs": 360.76985199999945,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 269.09999999403954,
+            "preFrontendMs": 79,
+            "frontendMs": 67.5,
+            "afterFrontendMs": 122.59999999403954
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 1,
+          "callerWallMs": 332.94633500000054,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 193,
+            "preFrontendMs": 56,
+            "frontendMs": 28,
+            "afterFrontendMs": 109
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 2,
+          "callerWallMs": 441.23203699999976,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 332.5,
+            "preFrontendMs": 48.19999998807907,
+            "frontendMs": 32,
+            "afterFrontendMs": 252.30000001192093
+          }
+        },
+        {
+          "method": "oldcopy",
+          "orderIndex": 3,
+          "callerWallMs": 348.94212999999945,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 242.40000000596046,
+            "preFrontendMs": 52.400000005960464,
+            "frontendMs": 27.900000005960464,
+            "afterFrontendMs": 162.09999999403954
+          }
+        }
+      ],
+      "callerMeanByMethodMs": {
+        "oldcopy": 354.85599099999945,
+        "receiveowned": 387.08918600000015
+      }
+    },
+    {
+      "sourceCase": "diagnostic160-held450",
+      "sequence": 0,
+      "originalPacketSha256": "b71584f55b6630b28749c6281ab58e23acd4ee6809c2904d844f2fad47192589",
+      "sourceIdentitySha256": "d74f6146b316f059d43b869916624c938acc4e5ffca60620e113fa727fa1261c",
+      "normalizedResponseSha256": "cf3d324cf2af7e456cfe0909832eedea9118fc77467a4cebc6c86afc88023f3f",
+      "calls": [
+        {
+          "method": "oldcopy",
+          "orderIndex": 0,
+          "callerWallMs": 262.7404769999994,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 179,
+            "preFrontendMs": 69.59999999403954,
+            "frontendMs": 19.400000005960464,
+            "afterFrontendMs": 90
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 1,
+          "callerWallMs": 505.53333700000076,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 368,
+            "preFrontendMs": 95.59999999403954,
+            "frontendMs": 171.10000002384186,
+            "afterFrontendMs": 101.2999999821186
+          }
+        },
+        {
+          "method": "receiveowned",
+          "orderIndex": 2,
+          "callerWallMs": 239.76871499999834,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 160.69999998807907,
+            "preFrontendMs": 66.90000000596046,
+            "frontendMs": 20.69999998807907,
+            "afterFrontendMs": 73.09999999403954
+          }
+        },
+        {
+          "method": "oldcopy",
+          "orderIndex": 3,
+          "callerWallMs": 281.79838799999925,
+          "workerPhases": {
+            "status": "within-worker-clock-only",
+            "workerMs": 178.59999999403954,
+            "preFrontendMs": 61.29999998211861,
+            "frontendMs": 20.599999994039536,
+            "afterFrontendMs": 96.7000000178814
+          }
+        }
+      ],
+      "callerMeanByMethodMs": {
+        "oldcopy": 272.2694324999993,
+        "receiveowned": 372.65102599999955
+      }
+    }
+  ],
+  "freshDistinctOwnerTokens": 24,
+  "diagnosticStates": {
+    "observed": 16
+  },
+  "conditionalEligible": 0,
+  "nativeQualified": 0,
+  "nonNullMetricPoses": 0,
+  "acquiredSamples": 0,
+  "conclusion": "Normalized response parity and lifecycle passed; no consistent targeted timing benefit demonstrated.",
+  "directPacketHelperTimerAvailable": false,
+  "sustainedLiveQualification": false,
+  "physicalAccuracy": null,
+  "previousLiveFailuresRemainFailed": true
+}

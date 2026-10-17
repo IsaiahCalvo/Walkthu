@@ -1,0 +1,21 @@
+{
+  "schema": "external-authored-matched-inventory/v1",
+  "rawDataCommitted": false,
+  "files": [
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-ecfe2457-d65c-411e-998a-6e2baf81aaaf/actual/external-authored-records.jsonl",
+      "bytes": 2336791,
+      "sha256": "2e784ab1df80f25a7a282d2d1fe802f9b46d60bd3e822f0b0c3d435666418295"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-ecfe2457-d65c-411e-998a-6e2baf81aaaf/actual/oldcopy-actual-bridge.mjs",
+      "bytes": 18970,
+      "sha256": "a1dea3f829862fd151b58e0e720a23754392665d57429c691209d33a7ed630ad"
+    },
+    {
+      "path": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-ecfe2457-d65c-411e-998a-6e2baf81aaaf/actual/receiveowned-actual-bridge.mjs",
+      "bytes": 18970,
+      "sha256": "46a6e98442ddef8726423ced381333ed68b3645fb4aff62aac38ad32ae1450da"
+    }
+  ]
+}

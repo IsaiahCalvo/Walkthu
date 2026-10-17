@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "ddcafeac3ea8747da6006715f6199f9ec79c9b139d9aa62c6999cd98bb10c9d6",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/run.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/owned-worker-matched-plan-b27dfe6d-2d6f-4648-92ac-7c91a3dd69cf.json",
+    "/workspace/scratch/native-worker-assets-external/owned-worker-matched-ecfe2457-d65c-411e-998a-6e2baf81aaaf/actual"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "owned_temp_directory": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-ecfe2457-d65c-411e-998a-6e2baf81aaaf/owned-temp",
+  "owned_temp_cap_bytes": 134217728,
+  "artifact_cap_bytes": 67108864,
+  "minimum_tmp_free_bytes": 545943552,
+  "minimum_overlay_free_bytes": 1173057536,
+  "pid": 450964,
+  "peak_artifact_bytes": 2419516,
+  "peak_owned_temp_bytes": 47090,
+  "peak_total_owned_file_bytes": 2439095,
+  "exit_code": 0,
+  "affinity": {
+    "supervisor_and_initial_runner_affinity": [
+      3,
+      4
+    ],
+    "allowed_owned_task_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "cpu_max": "800000 200000",
+    "quota_CPUs": 4,
+    "exclusive_core_claim": false,
+    "children_file_state": "unsupported",
+    "traversal_method": "bounded-proc-stat-ppid-index",
+    "samples": 3,
+    "persisted_observations": 7,
+    "task_observations": 6,
+    "owned_processes_observed": 5,
+    "observed_names": [
+      "chrome-headless",
+      "esbuild",
+      "node",
+      "python"
+    ],
+    "observed_masks": [
+      [
+        3,
+        4
+      ]
+    ],
+    "runner_inheritance": {
+      "pid": 450964,
+      "start_ticks": 18568213,
+      "executable": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "inherited_affinity": [
+        3,
+        4
+      ]
+    },
+    "maximum_sample_ms": 342.68051499384455,
+    "last": {
+      "stage": "after-owned-cleanup",
+      "tasks": 1,
+      "resource_envelope_validated": true,
+      "sample_ms": 163.0312129855156
+    },
+    "clock_authority": "authored-JS-only-not-Android",
+    "sampling_limit": "only live observed owned tasks; processes ending between samples may be unobserved; offending observations appended before validation",
+    "observation_mode": "full-initial/direct-runner/final-endpoints-and-fatal-only/v1",
+    "running_resource_checks": 45,
+    "running_check_maximum_ms": 81.3415239972528,
+    "running_check_total_ms": 415.98601793521084,
+    "running_child_task_affinity": "UNOBSERVED; declared managed envelope is checked through actual cgroup, not individual running masks",
+    "healthy_running_proc_scans": 0,
+    "healthy_running_task_identity_reads": 0,
+    "healthy_running_executable_reads": 0,
+    "healthy_running_observation_file_appends": 0,
+    "timing_claim": "source-backed overhead reduction hypothesis only; no throughput attribution"
+  },
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 32.3893647279765,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11293122560,
+    "peak_memory_current_bytes": 14310891520,
+    "minimum_disk_free_bytes": 1173057536,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 261660672,
+      "shmem": 8920178688,
+      "kernel": 2103693312,
+      "memory_current": 14297538560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 1174503424,
+      "conservative_bytes": 11285532672,
+      "stage": "running",
+      "monotonic_s": 185705.662442763,
+      "ordinal": 46
+    }
+  },
+  "remaining_groups": []
+}

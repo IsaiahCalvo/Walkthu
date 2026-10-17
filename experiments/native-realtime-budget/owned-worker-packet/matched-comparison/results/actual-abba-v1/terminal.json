@@ -1,0 +1,25 @@
+{
+  "schema": "owned-worker-matched-actual-terminal/v1",
+  "status": "completed",
+  "actualToolSession": 1473,
+  "actualToolExitCode": 0,
+  "supervisorElapsedS": 32.3893647279765,
+  "wholeDeadlineS": 180,
+  "executionDeadlineS": 170,
+  "outerCommandDeadlineS": 185,
+  "exactOuterWallS": null,
+  "supervisorReceiptSha256": "e6a578aa0a66c90cb4725753f7c6b27bae0f49599a0851d0fa706b3e029c4406",
+  "planSha256": "ddcafeac3ea8747da6006715f6199f9ec79c9b139d9aa62c6999cd98bb10c9d6",
+  "sourcePins": 1517,
+  "sourceBefore": true,
+  "sourceAfter": true,
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "ownedLeaderAbsent": true,
+  "ownedProcessGroupAbsent": true,
+  "cpuLeaseReleased": [
+    3,
+    4
+  ],
+  "noReplayOrRetry": true
+}

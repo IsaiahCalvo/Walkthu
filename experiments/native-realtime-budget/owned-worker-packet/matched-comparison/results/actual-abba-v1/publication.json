@@ -1,0 +1,63 @@
+{
+  "schema": "safe-matched-abba-publication/v1",
+  "actualPlanSha256": "ddcafeac3ea8747da6006715f6199f9ec79c9b139d9aa62c6999cd98bb10c9d6",
+  "sourceCommitAtExecution": "6fd7fd99",
+  "rawDataCommitted": false,
+  "files": [
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/README.md",
+      "bytes": 5026,
+      "sha256": "f9011303695f7afead0bcb5912740bb0daddce81aeba174adac614204313450c"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/affinity-observations.jsonl",
+      "bytes": 3013,
+      "sha256": "bcee38b7b110beb20a4cb2a8d3bad3cbbd18b3e1517cb65779969c6176237e26"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/aggregate.json",
+      "bytes": 11449,
+      "sha256": "3695dd5b1aa753df1feafb7751aa6d40a21f5ac65f9e5135b563de2739c26195"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/external-inventory.json",
+      "bytes": 941,
+      "sha256": "3a54b8b5137d2f98f3b531fb7c126f6dc8a7f34268f0e0ef8169c94c86bd0a83"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/receipt.json",
+      "bytes": 3961,
+      "sha256": "e6a578aa0a66c90cb4725753f7c6b27bae0f49599a0851d0fa706b3e029c4406"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/resource-samples.jsonl",
+      "bytes": 11622,
+      "sha256": "360d380a17ce2bc4a5974ead803f86057bdbaaeb11a6dbaa48e4e20e65578408"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/result.json",
+      "bytes": 29426,
+      "sha256": "c67408d807e29ed7c2088bf0ed25454232bc62766afa953099212ef9df38895d"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/runtime-plan.json",
+      "bytes": 376224,
+      "sha256": "ddcafeac3ea8747da6006715f6199f9ec79c9b139d9aa62c6999cd98bb10c9d6"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/stdout.txt",
+      "bytes": 141,
+      "sha256": "45899569e77be0873cf440cf2e3e335e9cc8d61100e8b1702364b6dca4db4cf7"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/results/actual-abba-v1/terminal.json",
+      "bytes": 728,
+      "sha256": "f4bdaf250e1d68d9067e749060278485f550f1de4c6c9bfed61710a6691029fd"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/seal-actual-result.py",
+      "bytes": 7806,
+      "sha256": "13ed003f6ab9330ec7648f42d81fab01820c3bbff717923099c5edd5b8217002"
+    }
+  ]
+}
