@@ -1,0 +1,12 @@
+{
+  "resources": {
+    "conservative_bytes": 11088441344,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 539394048,
+    "overlay_free": 1051185152
+  },
+  "physical_estimate_bytes": 1610612736,
+  "minor_reserve_bytes": 536870912,
+  "forecast_bytes": 13235924992
+}

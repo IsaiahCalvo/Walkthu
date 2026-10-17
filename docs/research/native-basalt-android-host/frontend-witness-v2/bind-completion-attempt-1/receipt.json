@@ -1,0 +1,82 @@
+{
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "command_failures": [
+    {
+      "child_cap_exceeded": false,
+      "exit_code": 1,
+      "label": "actual-ROOT-scoped-production-lint"
+    }
+  ],
+  "error": "owned-memory-or-disk-guard",
+  "final_error": "owned-memory-or-disk-guard",
+  "final_resources": {
+    "conservative_bytes": 11173400576,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1050763264,
+    "tmp_free": 522928128
+  },
+  "group_absence": {
+    "462909": true,
+    "463215": true
+  },
+  "id": "0f26c30e-4187-42db-8305-4c88f2ab3c06",
+  "initial_resources": {
+    "conservative_bytes": 11133743104,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1051160576,
+    "tmp_free": 539394048
+  },
+  "native_library_loaded": false,
+  "owned_rss_sampled_peak_bytes": 449064960,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.auxiliary.config.ts"
+      ],
+      "exit_code": 0,
+      "group": 462909,
+      "group_absent_after_exit": true,
+      "label": "actual-CABI2-auxiliary-controls8",
+      "status": "passed",
+      "system_s": 2.588419,
+      "user_s": 8.80757,
+      "wait4_maxrss_kib": 192420,
+      "wall_s": 16.447349166002823
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/0f26c30e-4187-42db-8305-4c88f2ab3c06"
+      ],
+      "exit_code": 1,
+      "group": 463215,
+      "group_absent_after_exit": true,
+      "label": "actual-ROOT-scoped-production-lint",
+      "status": "failed",
+      "system_s": 3.262538,
+      "user_s": 20.563019,
+      "wait4_maxrss_kib": 380036,
+      "wall_s": 32.32551279698964
+    }
+  ],
+  "publication_or_terminal_error": "owned-memory-or-disk-guard",
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-guarded-bind-completion-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11487694848,
+  "source_plan_sha256": "15c51ebd714f8462c6d337d799837535531e02faba48ec8e2b51e970d4788358",
+  "status": "failed"
+}

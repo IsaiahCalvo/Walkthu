@@ -1,0 +1,16 @@
+{
+  "caller": "/workspace/scratch/native-basalt-current-app-closure-external/callers/570fae4f-cfcd-4976-a3cb-7d88b616ede7",
+  "outer_pid": 462850,
+  "outer_pgid": 462850,
+  "started_monotonic": 188524.339070684,
+  "plan_sha256": "15c51ebd714f8462c6d337d799837535531e02faba48ec8e2b51e970d4788358",
+  "delta_sha256": "5f237ebc8b78f838c026f89d55b20a827955bc1cb96b449f6e1aa13070e388db",
+  "fresh_admission": {
+    "conservative_bytes": 11088441344,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 539394048,
+    "overlay_free": 1051185152
+  },
+  "forecast_bytes": 13235924992
+}
