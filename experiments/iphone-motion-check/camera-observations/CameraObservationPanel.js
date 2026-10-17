@@ -29,7 +29,7 @@ export function CameraObservationPanel(props) {
       style={styles.button} onPress={() => {
         statuses.emit('warming', 'native-module-initializing');
         try {
-          const component = require('./NativeCameraObservationPanel').NativeCameraObservationPanel;
+          const component = require('./NativeCameraGaugePanel').NativeCameraGaugePanel;
           setNativePanel(() => component);
         } catch { statuses.emit('unsupported', 'native-module-unavailable'); setFailed('native-module-unavailable'); }
       }}><Text style={styles.action}>Turn on</Text></TouchableOpacity></View>;

@@ -37,6 +37,7 @@ function Button({ title, label, onPress, disabled, secondary, style }) {
 
 export default function App() {
   const log = useRef(null);
+  const gaugeLifetime = useRef(null);
   const subscriptions = useRef([]);
   const busy = useRef(false);
   const sendBusy = useRef(false);
@@ -72,6 +73,7 @@ export default function App() {
   function stop(reason = 'user') {
     const recording = log.current;
     if (!recording || recording.stoppedAt) return;
+    gaugeLifetime.current?.();
     const clock = now();
     appendEvent(recording, clock, 'camera-status', buildCameraStatus({ sessionKey: recording.startedAt,
       status: 'off', reason: 'test-stopped', receiptMs: clock, receivedSessionMs: clock - recording.initialClock.monotonicMs }));
@@ -106,7 +108,10 @@ export default function App() {
 
   useEffect(() => {
     mounted.current = true;
-    const listener = AppState.addEventListener('change', state => record('app-state', { state }));
+    const listener = AppState.addEventListener('change', state => {
+      if (state !== 'active') gaugeLifetime.current?.();
+      record('app-state', { state });
+    });
     Promise.allSettled([DeviceMotion.getPermissionsAsync(), Pedometer.getPermissionsAsync(), Location.getForegroundPermissionsAsync()]).then(results => {
       if (mounted.current && !busy.current && !log.current) setPermissions(Object.fromEntries(['motion', 'steps', 'location'].map((name, index) => [name, results[index].status === 'fulfilled' ? results[index].value.status : 'unavailable'])));
     });
@@ -128,6 +133,7 @@ export default function App() {
     }).then(() => { if (mounted.current) setRecovering(false); }).catch(() => {});
     return () => {
       mounted.current = false;
+      gaugeLifetime.current?.();
       listener.remove();
       subscriptions.current.forEach(subscription => subscription.remove());
       subscriptions.current = [];
@@ -316,7 +322,7 @@ export default function App() {
         </View>;
       })}
       </View>
-      <CameraObservationPanel running={running} sessionKey={log.current?.startedAt ?? 'inactive-test'}
+      <CameraObservationPanel key={log.current?.startedAt ?? 'inactive-test'} gaugeLifetime={gaugeLifetime} running={running} sessionKey={log.current?.startedAt ?? 'inactive-test'}
         nowSessionMs={() => log.current ? Math.max(0, now() - log.current.initialClock.monotonicMs) : 0}
         onSummary={summary => record('camera-observation', summary)}
         onStatus={status => { if (status.sessionKey === log.current?.startedAt) record('camera-status', status); }} />

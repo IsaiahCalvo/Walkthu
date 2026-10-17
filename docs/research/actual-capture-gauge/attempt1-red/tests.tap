@@ -1,0 +1,77 @@
+✔ off construction attaches no consumer or camera and discards future reads (6.403307ms)
+✖ real consumer owns the actual pipeline before reads and executes internal bootstrap/PnP (24.095339ms)
+✔ synchronous stop/background withdraws and a late source/read cannot revive the map (5.377859ms)
+✖ replacement withdraws first, delayed old reads/cleanup leave the new map alive (10.741305ms)
+✔ resume creates a new owner without carrying old pose or initial-fix authority (3.074993ms)
+✔ missing calibrated camera model stays unavailable and recording producer is never disposed (1.163075ms)
+✔ blank/frozen reads never fabricate a gauge and dispose remains terminal (3.063411ms)
+✔ UI callback failures retire only the consumer and never escape into the recorder (1.146843ms)
+✔ the declared source hash reverses to exact canonical processing, not native attestation (4.354465ms)
+✖ compact UI extracts translation from the real row-major transform and clears it on loss (7.655807ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.242817
+
+✖ failing tests:
+
+test at experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs:48:1
+✖ real consumer owns the actual pipeline before reads and executes internal bootstrap/PnP (24.095339ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'withdrawn'
+  - 'camera-gauge'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs:50:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'withdrawn',
+    expected: 'camera-gauge',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs:62:1
+✖ replacement withdraws first, delayed old reads/cleanup leave the new map alive (10.741305ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'withdrawn'
+  - 'camera-gauge'
+  
+      at TestContext.<anonymous> (file:///tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs:67:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'withdrawn',
+    expected: 'camera-gauge',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs:99:1
+✖ compact UI extracts translation from the real row-major transform and clears it on loss (7.655807ms)
+  TypeError: Cannot read properties of null (reading 'worldFromCurrentCamera')
+      at TestContext.<anonymous> (file:///tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/live-gauge-controller.test.mjs:101:92)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

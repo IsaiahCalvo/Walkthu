@@ -1,0 +1,31 @@
+{
+  "authority": "caller-declared-source-not-runtime-attestation",
+  "sources": [
+    {
+      "root": "camera",
+      "path": "pipeline.js",
+      "sha256": "04092c54467425de280d4d3cc15ea5599617928126566b11bd7eaf0e67276ff8"
+    },
+    {
+      "root": "camera",
+      "path": "local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    {
+      "root": "frontend",
+      "path": "tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "root": "frontend",
+      "path": "feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "root": "frontend",
+      "path": "vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    }
+  ],
+  "processingImplementationSha256": "7c991d22d4637d50e471d42c737d743c05565e613644d6455c58617866d34755"
+}
