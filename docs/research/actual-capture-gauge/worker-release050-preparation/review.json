@@ -1,0 +1,140 @@
+{
+  "published": false,
+  "sourceCommit": "24fafe247ad74be18d312fff282c1b389ff7074c",
+  "rawExportSourceCommit": "d6f0efd6",
+  "version": "0.5.0",
+  "runtime": "exposdk:57.0.0",
+  "scope": "@anonymous/walkthu-motion-check-selfhosted",
+  "experience": "exps://walkthu-phone-lab.vercel.app/manifest.json",
+  "updateId": "889a05e1-4a8f-45b2-940e-98773bfbea7f",
+  "oldUpdateId": "3f1b22ba-3f0b-402c-8282-ff31fd51f003",
+  "oldResponseHeaders": {
+    "cache-control": "no-store, max-age=0",
+    "content-type": "application/expo+json; charset=utf-8",
+    "expo-protocol-version": "0"
+  },
+  "oldManifestSha256": "3312ce0b9e410ddb0b3494bd5ae7b6a7d8730fca24308ec41bcf0d9816da8578",
+  "oldQrSha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+  "qrByteIdentical": true,
+  "oldCompatibleBundleRetained": true,
+  "oldBundleSha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+  "bundleSha256": "248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e",
+  "rawBundleSha256": "8e418f6783ab3a05fb75306a3b464d806b6e074e1f0550b584e8f7f750b29f6f",
+  "noticePrefixBytes": 9405,
+  "rawExportSuffixExact": true,
+  "requiredNotices": [
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/vendor-notices/REACT-NATIVE-WEBVIEW-MIT-LICENSE",
+      "sha256": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb"
+    }
+  ],
+  "syntaxBothBundles": true,
+  "headers": {
+    "expo-protocol-version": "0",
+    "expo-sfv-version": "0",
+    "content-type": "application/expo+json",
+    "cache-control": "no-store, max-age=0"
+  },
+  "files": [
+    {
+      "file": "bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js",
+      "bytes": 1039694,
+      "sha1": "74676a8913646d2bc186dbe0df3994101332e7f4",
+      "sha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/0.b64"
+    },
+    {
+      "file": "bundles/248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e.js",
+      "bytes": 1227254,
+      "sha1": "c3edb19532d7deecdf1075b941165ac0cb252ce0",
+      "sha256": "248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/1.b64"
+    },
+    {
+      "file": "bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js",
+      "bytes": 976518,
+      "sha1": "2f7d10977a13056f5fcc4fff2ddfb970601edb24",
+      "sha256": "9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/v03.b64"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1461,
+      "sha1": "7828adb6cea4f253275ebf8c000276fd6e73f32c",
+      "sha256": "ac9c26d0a9a67a7a82bab526fad61edae56a13dbecd46031b210015442291528",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/2.b64"
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 675,
+      "sha1": "5dc91b8f21292925a06bcec93d8c5ab5287db741",
+      "sha256": "f11f896b19828fb991c71d45f1328b85122fba332aec12eec421008e9cf7a555",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/3.b64"
+    },
+    {
+      "file": "phone-qr.png",
+      "bytes": 3373,
+      "sha1": "ad6989b603cfeffbeea317b869961f582f941689",
+      "sha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/4.b64"
+    },
+    {
+      "file": "vercel.json",
+      "bytes": 773,
+      "sha1": "4d267d238b5faf0c5730f3e16ae8a81c561e96a9",
+      "sha256": "620c466fb1715e08f364e96d91ae3323a329df8a2cfa5e961783dfada3e02d20",
+      "base64Path": "/tmp/walkthu-phone-worker050-review/encoded/5.b64"
+    }
+  ],
+  "totalBytes": 3249748,
+  "limits": "Prepared static artifact only; no deployment or native launch. Public free original lab HTTP reads only; no camera/customer data.",
+  "previouslyRetainedV03AlsoRetained": true,
+  "retainedV03Source": "closed verified URL in docs/research/phone-camera-release/http-verification.json; no site crawl",
+  "allThreeBundlesSyntaxChecked": [
+    {
+      "file": "bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js",
+      "exitCode": 0
+    },
+    {
+      "file": "bundles/248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e.js",
+      "exitCode": 0
+    },
+    {
+      "file": "bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js",
+      "exitCode": 0
+    }
+  ],
+  "allProtectedSdk57DependencyEntriesHeldAfterPreparation": 22861,
+  "stagedPublisherAndAllNoticesExact": {
+    "experiments/iphone-motion-check/prepare-static-phone.mjs": "8f1c221c7529d4ce989d8de37225681effed65753f935dbde8100bb43a4e8bbe",
+    "experiments/iphone-motion-check/camera-observations/LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "experiments/visual-features/vendor/JSFEAT-LICENSE": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+    "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+    "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6",
+    "experiments/iphone-motion-check/camera-observations/gauge-worker/vendor-notices/REACT-NATIVE-WEBVIEW-MIT-LICENSE": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb"
+  },
+  "oldHeldArtifactAbsolutePathsPreservedAndHeld": true,
+  "oldHeldArtifactAbsolutePathCount": 19,
+  "postPreparationVerificationElapsedSeconds": 2.611759202999565
+}

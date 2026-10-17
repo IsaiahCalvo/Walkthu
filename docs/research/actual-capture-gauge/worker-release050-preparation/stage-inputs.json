@@ -1,0 +1,32 @@
+{
+  "staged": {
+    "experiments/iphone-motion-check/prepare-static-phone.mjs": "8f1c221c7529d4ce989d8de37225681effed65753f935dbde8100bb43a4e8bbe",
+    "experiments/iphone-motion-check/camera-observations/LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "experiments/visual-features/vendor/JSFEAT-LICENSE": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+    "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+    "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6",
+    "experiments/iphone-motion-check/camera-observations/gauge-worker/vendor-notices/REACT-NATIVE-WEBVIEW-MIT-LICENSE": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb"
+  },
+  "oldHeldAbsolutePaths": {
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/index.html": "ac9c26d0a9a67a7a82bab526fad61edae56a13dbecd46031b210015442291528",
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/vercel.json": "620c466fb1715e08f364e96d91ae3323a329df8a2cfa5e961783dfada3e02d20",
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/phone-qr.png": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/manifest.json": "f24fd72ea6d849acf83930b35aff62898fab98788a3054dba2004e41bf7e2a74",
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js": "9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f",
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+    "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/bundles/24dc3a3da1517141e8cbf9cc8be3e937d47630e1b62d349c82d783297bad6b2b.js": "24dc3a3da1517141e8cbf9cc8be3e937d47630e1b62d349c82d783297bad6b2b",
+    "/tmp/walkthu-phone-release050-review/review-six-initial.json": "7d8f68b4d0402bf19b7a1b43e5ce43c28bfd78c3d5ba01d992d78690fc859cb4",
+    "/tmp/walkthu-phone-release050-review/review.json": "ebc0bb8848763e757850a611b4001bc29fca16a556f31dfbd5182d2b2c4d4e53",
+    "/tmp/walkthu-phone-release050-review/prepare.txt": "2f94d8a37b2f875d669da7089d6f5beacf9bdb4db84abd01d28c5c14995fb2f3",
+    "/tmp/walkthu-phone-release050-review/old-qr.png": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+    "/tmp/walkthu-phone-release050-review/old-manifest.json": "3312ce0b9e410ddb0b3494bd5ae7b6a7d8730fca24308ec41bcf0d9816da8578",
+    "/tmp/walkthu-phone-release050-review/encoded/v03.b64": "3c04d108073bb7908746976434a939e632d836065d03f55ba8a0b8cd72128894",
+    "/tmp/walkthu-phone-release050-review/encoded/5.b64": "d35d8e9f2796a2917570ed362329eda79e1cb48349b95c4b14be84487dc9cf95",
+    "/tmp/walkthu-phone-release050-review/encoded/4.b64": "02eafa0088fab06f932e0fda570bd039cfd6aba78fb8da9cd2e39b2cba6915fe",
+    "/tmp/walkthu-phone-release050-review/encoded/3.b64": "a07c68ce70c9a61c6f7f02bf6e68dd208e398133d232a9cd8de10823d87d772b",
+    "/tmp/walkthu-phone-release050-review/encoded/2.b64": "cd3ef23c55ec3f2f08aaa8a1a5dab4eaf7e08dcd9cf692b3895cf06cfca760ca",
+    "/tmp/walkthu-phone-release050-review/encoded/1.b64": "64858bdc982542a5ff1a61e0dc9a316e554f526ff3c558f8f75c09980be09cae",
+    "/tmp/walkthu-phone-release050-review/encoded/0.b64": "a9580962bcf41a1d636fd81e1141b1d5258fc43506498087b715d2404f9d45c7"
+  }
+}
