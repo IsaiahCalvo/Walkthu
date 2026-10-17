@@ -1,0 +1,12 @@
+{
+  "fixture_commit": "fbead8187e53025fa0692984ad7f8edfd0ff27f7",
+  "original_legacy_test_prefix_sha256": "53b5e3998a2f6f1e1f31abca934ea0d0f51f6b3d2f3d37a8ff11baca8f091211",
+  "original_legacy_test_bytes": 2683,
+  "byte_exact_original_prefix_retained": true,
+  "changes": "Only two new mocked result fields reason:authored; no production/assertion change",
+  "runner_rehash_delta": "Only redundant success-path rehash removed; mandatory preguard and post-cleanup final rehash retained; pre_post flag after final actual guard",
+  "new_plan_sha256": "28b9fab42b466534138dfe2e32a4693aab570e4f9ddd14566243fc95fd1f7868",
+  "observer_path": "/workspace/scratch/native-witness-compat-check-external/prepared-7989524f54d54dcb920f63c7fa266169/observe.py",
+  "observer_sha256": "378157c5aab4f472a2b2131d32b7a3612296a327daca626eb363448a78ea123b",
+  "actual": "UNRUN"
+}
