@@ -1,0 +1,60 @@
+{
+  "schema": "walkthu-guest-capacity-root-approval/v1",
+  "status": "root-approved-exact-four",
+  "selected_paths": [
+    "/workspace/scratch/motion-20hz-admission",
+    "/workspace/scratch/indoor-openvins-innovations",
+    "/workspace/scratch/indoor-openvins-calibration",
+    "/workspace/scratch/indoor-feature-observations"
+  ],
+  "executor_sha256": "10a8a9df81df3a6c22a9fec78b28b7f7c36db5a8af3376131fa5454b03a617a5",
+  "guards_sha256": "c8db4c71657d5bed80c462ec9b5b797baec9c5731f2309c65f75a07eabfa9b99",
+  "proposal_sha256": "ee7f9ee698e013da9d5607139fce7b0cfcc1ec6f6ae9aa40143af6e6b56e1bdd",
+  "process_scanner_source_sha256": "c1e6edda65b4e0e19cff89b8ea2dfdd03e47c3288d172a066454c53031c753a4",
+  "current_input_scope_clear": true,
+  "owner_dependency_clearances_complete": true,
+  "no_retirement_of_unique_raw_or_artifact": true,
+  "output_directory": "/workspace/scratch/indoor-capacity-emulator-v19-external/actual-4c6b4f4ee1ba4b2ba19a23f3c7d0195c",
+  "publish_before_action": "Commit exact approval after source/tests review; no push/network or user approval invented.",
+  "resource_contract": {
+    "CPU": 1,
+    "whole_s": 240,
+    "AS_bytes": 134217728,
+    "own_bytes": 134217728,
+    "JS_bytes": 2147483648,
+    "other_bytes": 536870912,
+    "shared_limit_bytes": 16106127360,
+    "tmp_floor_bytes": 536870912,
+    "workspace_floor_bytes": 134217728
+  },
+  "retained_refs": [
+    {
+      "path": "/workspace/scratch/motion-20hz-admission",
+      "head": "ae5f2b3229da2cbb4f85a3b89c2e2f2285e62af2",
+      "ref": "refs/heads/feature/motion-20hz-admission"
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-innovations",
+      "head": "4cd07b902972f7a6ab3025dc0cf927e622f4cd37",
+      "ref": "refs/heads/feature/openvins-innovation-diagnostics"
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-calibration",
+      "head": "0408e631bbb553f02f30d316a594c4a42ff8c77e",
+      "ref": "refs/heads/feature/openvins-calibration"
+    },
+    {
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "head": "749e25d896b58825f4d3bb343d63b2491f763df7",
+      "ref": "refs/heads/feature/indoor-feature-observations"
+    }
+  ],
+  "root_review": {
+    "reviewed_source_commit": "63cf7f9d",
+    "controls_receipt_path": "/workspace/scratch/indoor-capacity-emulator-v19-external/controls-cfcdb050-fa61-4b5a-9b1e-d1fda5bc9ace/receipt.json",
+    "controls_receipt_sha256": "98fe96a01c1c83b50c2747388fe5c0b4e817ca2e48288717ac57d1b8dec0a766",
+    "actual_controls": "8/8 PASS; exit0; 0.296285293s/45; owned PG absent; source pins held; OOM0",
+    "scope": "Exact four inactive clean duplicate source checkouts; retain original refs and protected root body copies. Normal git worktree remove only; no force/prune/raw/cache/SDK/AVD/artifact/alias removal. Fresh executor must revalidate every source/ref/alias/readable-process guard. Global process absence is not claimed.",
+    "current_prospective_inputs": "Current root app/whole-v18/ARM/native sources, added factory helper and planned default-provider capability fix use protected root/helper/cache sources. Five lane statements clear exact four. New private picker attempt archival independently restored tmp; no existing cache deletion."
+  }
+}
