@@ -130,12 +130,24 @@ falsifier. `plan.json` records exact historical input identities obtained from
 source plans; they have NOT been freshly verified against cached bodies here.
 Its input hashes must hold in the later resource-supervised execution.
 
-Prospective controls, **after a separate root lease**, from the root checkout:
+`controls_owner.py` is the child-free authored-control owner:35s whole/34s
+alarm, CPU1/128MiB virtual AS and own forecast, fresh joint growth reservation
+explicitly supplied by root,0.5s shared15GiB/OOM0/tmp512MiB/workspace128MiB
+watch,132MiB initial workspace admission,4MiB output/1MiB file caps, workspace
+TMPDIR, exact22-test discovery/no skips, actual scoped child absence and source
+pre/post guards. A matched receipt, actual outer tool exit0 and≤35s observed
+whole wall are required. Its source has not run. The watcher is best effort;
+AS is not an observed RSS reservation. No cached data/reference bodies open.
+
+Prospective controls, **after a separate root lease**, from the root checkout
+(replace the hash, explicit current concurrent reserve and fresh output UUID):
 
 ```sh
 timeout --signal=TERM --kill-after=5 35 taskset -c 1 \
   /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 -B \
-  -m unittest discover -s /workspace/scratch/indoor-runtime/experiments/learned-revisit-positive-qualification-v1 -p test_qualification.py -v
+  /workspace/scratch/indoor-runtime/experiments/learned-revisit-positive-qualification-v1/controls_owner.py \
+  --execute --plan-sha256 EXACT_PLAN_SHA --minor-reservation-mib ROOT_DECLARED_MIB \
+  --output /workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-FRESH-UUID
 ```
 
 Prospective actual worker, **after controls and a separate exclusive root

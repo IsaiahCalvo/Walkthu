@@ -1,5 +1,5 @@
 {
-  "schema": "learned-revisit-positive-proxies-source-publication/v2",
+  "schema": "learned-revisit-positive-proxies-source-publication/v3",
   "status": "SOURCE-ONLY-UNRUN",
   "historical_unexecuted_source_commit": "e0ff83f5",
   "authored_controls": 22,
@@ -14,8 +14,13 @@
     },
     {
       "path": "experiments/learned-revisit-positive-qualification-v1/README.md",
-      "bytes": 10650,
-      "sha256": "918e1e773d2ef2504f4c778520be2a1134a4dbcbf738048e22a0f978a6636056"
+      "bytes": 11505,
+      "sha256": "6f447962f7530964bb59d55487147d57b249020e308a8d84bbdeb4b8c36d9104"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/controls_owner.py",
+      "bytes": 7849,
+      "sha256": "9c7221a809222ed8c89791bbc6fee127b3e21e56085a096a313494249cac781f"
     },
     {
       "path": "experiments/learned-revisit-positive-qualification-v1/coverage.py",
@@ -29,8 +34,8 @@
     },
     {
       "path": "experiments/learned-revisit-positive-qualification-v1/plan.json",
-      "bytes": 8569,
-      "sha256": "4b7ac3cf26690700b1dd140226524b673b0bcb613b701a2645f73504b12148cc"
+      "bytes": 9074,
+      "sha256": "61ec0a4b5e56cae9aafca6f674c4cf04ac34b9b858773bf5f3556a44af3961aa"
     },
     {
       "path": "experiments/learned-revisit-positive-qualification-v1/positive_proxy.py",

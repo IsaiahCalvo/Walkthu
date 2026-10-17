@@ -86,9 +86,10 @@
     "worker.py": "a927b1d6322bf520e4d049f28eb907b93475366222bbd79a10f3c06cbc180098",
     "source_loader.py": "ff690fc39cbd863959b5806277bea61308e282f8b2ef9d29f81d9e5c599012a0",
     "test_qualification.py": "8b7793225d8c3e7a68fdbec257578191513395af24f9ff0a22fa1769f0a4ad75",
-    "README.md": "918e1e773d2ef2504f4c778520be2a1134a4dbcbf738048e22a0f978a6636056",
+    "README.md": "6f447962f7530964bb59d55487147d57b249020e308a8d84bbdeb4b8c36d9104",
     "LICENSE": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57",
-    "ordered_curve.py": "2ce910ad8fc2740e8c3bb5f1e6da42109ba0a5226ed5d9e77f759798edf62218"
+    "ordered_curve.py": "2ce910ad8fc2740e8c3bb5f1e6da42109ba0a5226ed5d9e77f759798edf62218",
+    "controls_owner.py": "9c7221a809222ed8c89791bbc6fee127b3e21e56085a096a313494249cac781f"
   },
   "expected_category_counts": {
     "provided-reference-negative": 1127,
@@ -109,23 +110,31 @@
     "methods": 22,
     "executed": false,
     "whole_s": 35,
-    "child_s": 30,
-    "AS_bytes": 67108864,
+    "AS_bytes": 134217728,
     "own_forecast_bytes": 134217728,
     "cpu": 1,
-    "argv": [
+    "cached_data_or_reference_access": false,
+    "owner": "controls_owner.py",
+    "childfree": true,
+    "watch_s": 0.5,
+    "output_cap_bytes": 4194304,
+    "workspace_output_admission_bytes": 138412032,
+    "explicit_current_concurrent_reserve_required": true,
+    "actual_owner_execution": false,
+    "argv_prefix": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
       "-B",
-      "-m",
-      "unittest",
-      "discover",
-      "-s",
-      "/workspace/scratch/indoor-runtime/experiments/learned-revisit-positive-qualification-v1",
-      "-p",
-      "test_qualification.py",
-      "-v"
+      "/workspace/scratch/indoor-runtime/experiments/learned-revisit-positive-qualification-v1/controls_owner.py",
+      "--execute",
+      "--plan-sha256"
     ],
-    "cached_data_or_reference_access": false
+    "argv_suffix": [
+      "--minor-reservation-mib",
+      "ROOT_DECLARED_MIB",
+      "--output",
+      "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-FRESH-UUID"
+    ],
+    "work_s": 30
   },
   "runtime": {
     "executed": false,
