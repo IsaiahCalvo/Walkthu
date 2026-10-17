@@ -1,0 +1,24 @@
+✔ real bootstrap and PnP replace every original landmark only after a third view (650.60377ms)
+✔ a fresh shorter invocation matches every causal prefix output (581.614252ms)
+✔ two-view false matches cannot enter the map when the later view contradicts them (233.039043ms)
+✔ long featureless prefix keeps original identities and uncertainty (2.84142ms)
+✔ missing map observations lose tracking and cannot automatically restart a world (66.516047ms)
+✔ retired seed IDs cannot reappear after a successful complete map handoff (591.330462ms)
+✔ no snapshot or close can repeat a current pose (130.309093ms)
+✔ input traps cannot reenter or close then publish a seed (1.99964ms)
+✔ camera geometry never becomes metres, physical up or walking direction (112.376994ms)
+✔ slow accepted motion accumulates baseline, verifies later, and replaces all old map points (1521.55005ms)
+✔ seed is not accepted PnP history and the history never exceeds eight frames (2253.161942ms)
+✔ false birth geometry cannot authorize its own pose or survive an independent later check (315.686265ms)
+✔ pending candidates cannot rescue a check pose when old map support is withheld (274.659836ms)
+✔ foreign source, receipt rollback and repeated request identity fail closed (1040.949215ms)
+✔ history cannot resurrect old IDs or expose caller map/pose authority (554.061594ms)
+✔ derived history code has exact inverse; all numerical geometry bodies are unchanged (9.201269ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8519.317737

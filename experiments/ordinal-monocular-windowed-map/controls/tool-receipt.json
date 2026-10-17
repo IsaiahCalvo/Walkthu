@@ -1,0 +1,14 @@
+{
+  "source_commit": "6b85012b",
+  "session_id": 36977,
+  "completion_chunk": "08a92e",
+  "tool_exit_code": 0,
+  "whole_bash_time_p_seconds": {
+    "real": 10.04,
+    "user": 8.6,
+    "sys": 1.2
+  },
+  "controls": 16,
+  "outer_wrapper_identity": "UNKNOWN-not-recorded",
+  "evidence_limits": "Authored analytic geometry only; no raw public image/phone/full app execution"
+}
