@@ -31,6 +31,10 @@
       "bytes": 4477,
       "sha256": "ef93c4385151b94acd2fb85816c7cb25e5d241b9a45d932b16fe3febee2f17d7"
     },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/PACKAGE-SOURCE-REVIEW.md": {
+      "bytes": 1116,
+      "sha256": "3dc4a1552957f6b437d5623c62fa3c04e74c8a6bede6b62f442c4cf3113d21ad"
+    },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/README.md": {
       "bytes": 5675,
       "sha256": "e8697c20fca7c60eb840685230adab84393581f9b5598a2c23519544ada31216"
@@ -44,8 +48,8 @@
       "sha256": "177ffe3b0810fc292abfad204d3e898f7295f6af007fb9fe448e05684580db79"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/contract.json": {
-      "bytes": 1277,
-      "sha256": "165507b14cc2ce4abdf3b9d80f87dc3a2d6666ca970f5b1bb8ca78dca5a1446d"
+      "bytes": 1354,
+      "sha256": "214d7b8f59e653158c7928a5b4af1c4a84baad90984355bca416fcc0fca223b3"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/guest-caller-derivation.json": {
       "bytes": 3316,

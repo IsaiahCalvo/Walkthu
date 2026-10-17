@@ -23,11 +23,13 @@
   },
   "all_failure_and_unknown_preserve_original_inputs_raw_SDK_quarantine": true,
   "new_AVD_cleanup_automatic": false,
-  "tests_compiler_native_guest_executed": false,
   "RN_module_exercised": false,
   "hardware_qualified": false,
   "pure_guest_controls": "6 PASS at source3ef60a63; later caller/status/forecast delta unexecuted",
   "observer_passed_status": "passed-observed-publisher-terminal",
   "workspace_copy_bytes": 660180992,
-  "memory_private_copy_bytes": 0
+  "memory_private_copy_bytes": 0,
+  "compiler_native_guest_executed": false,
+  "authored_pure_guest_controls_passed": 6,
+  "AST_checks_passed_at_3ef60a63": 14
 }
