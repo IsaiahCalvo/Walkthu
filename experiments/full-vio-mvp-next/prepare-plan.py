@@ -19,7 +19,7 @@ for step in steps:
    v=str(out/pathlib.Path(v).name)
   argv[i]=v
  commands.append({'label':step['label'],'argv':argv})
-files=[P,HERE/'prepare-plan.py',HERE/'run-preparation.py',HERE/'bind-current.py',HERE/'api_source_paths.py']
+files=[pathlib.Path(sys.executable).resolve(),P,HERE/'prepare-plan.py',HERE/'run-preparation.py',HERE/'bind-current.py',HERE/'api_source_paths.py']
 for command in commands:files.append(pathlib.Path(next(v for v in command['argv'][1:]if v.endswith('.py'))))
 files += [ROOT/'apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json',ROOT/'experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1/publication.json']
 def item(p):return {'path':str(p),'realpath':str(p.resolve()),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
