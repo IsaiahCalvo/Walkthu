@@ -1,0 +1,537 @@
+{
+  "schema": "walkthu-worktree-capacity-proposal-v3",
+  "status": "proposal-only-no-removal",
+  "created_utc": "2026-10-17T01:58:13Z",
+  "root_snapshot": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-online-calibration",
+      "head": "6497a6450e0742cb59211b0fc9a8b571942a10b5",
+      "branch": "refs/heads/research/online-calibration-source",
+      "subject": "research(indoor): qualify online camera IMU calibration source paths",
+      "status": "",
+      "ignored": [],
+      "integration": [
+        {
+          "original": "6497a6450e0742cb59211b0fc9a8b571942a10b5",
+          "subject": "research(indoor): qualify online camera IMU calibration source paths",
+          "root_equivalents": [
+            "ff5b851e8195e6a00dbb5b05a8241d75ed8eda09"
+          ]
+        },
+        {
+          "original": "8dc8c599a7ebfd4a804b253a883a477c0350006b",
+          "subject": "docs(research): predeclare online calibration source follow-up",
+          "root_equivalents": [
+            "859f7a435dff80a5173d9ed58c113d77d75daa3a"
+          ]
+        }
+      ],
+      "allocated_tracked": 28282880,
+      "logical_tracked": 23997125,
+      "materialized": 1890,
+      "missing": 0,
+      "link_counts": {
+        "1": 1890
+      },
+      "large_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214
+        }
+      ],
+      "possible_raw_paths": [
+        "apps/web/src/lib/active-recording.ts",
+        "experiments/iphone-motion-check/recording.js",
+        "experiments/iphone-motion-check/recording.test.js"
+      ],
+      "tracked_allocated_bytes": 28282880,
+      "tracked_logical_bytes": 23997125,
+      "materialized_tracked": 1890,
+      "missing_tracked": 0,
+      "tracked_inode_link_counts": {
+        "1": 1890
+      },
+      "materialized_raw_or_trace_like_paths": [],
+      "retained_ref_head": "6497a6450e0742cb59211b0fc9a8b571942a10b5"
+    },
+    {
+      "path": "/workspace/scratch/ios-free-xr-hosts",
+      "head": "ff6a6f94c9ae95d42c1c3693e2aaaa6ca74ecada",
+      "branch": "refs/heads/research/ios-free-xr-hosts",
+      "subject": "Audit free iOS WebXR hosts and reproduce bridge incompatibilities",
+      "status": "",
+      "ignored": [],
+      "integration": [
+        {
+          "original": "ff6a6f94c9ae95d42c1c3693e2aaaa6ca74ecada",
+          "subject": "Audit free iOS WebXR hosts and reproduce bridge incompatibilities",
+          "root_equivalents": [
+            "9586514da1cd1fca07fcdb20e13f41946f1c9f00"
+          ]
+        }
+      ],
+      "allocated_tracked": 33767424,
+      "logical_tracked": 28168623,
+      "materialized": 2470,
+      "missing": 0,
+      "link_counts": {
+        "1": 2470
+      },
+      "large_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214
+        }
+      ],
+      "possible_raw_paths": [
+        "apps/web/src/lib/active-recording.ts",
+        "experiments/iphone-motion-check/recording.js",
+        "experiments/iphone-motion-check/recording.test.js"
+      ],
+      "tracked_allocated_bytes": 33767424,
+      "tracked_logical_bytes": 28168623,
+      "materialized_tracked": 2470,
+      "missing_tracked": 0,
+      "tracked_inode_link_counts": {
+        "1": 2470
+      },
+      "materialized_raw_or_trace_like_paths": [],
+      "retained_ref_head": "ff6a6f94c9ae95d42c1c3693e2aaaa6ca74ecada"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-vio-capture-contract",
+      "head": "05f77001491f003b13fa5d9fdbd3ed0ad4f231f0",
+      "branch": "refs/heads/research/go-vio-capture-contract",
+      "subject": "test(indoor): persist independent capture clock oracle and publication proof",
+      "status": "",
+      "ignored": [],
+      "integration": [
+        {
+          "original": "05f77001491f003b13fa5d9fdbd3ed0ad4f231f0",
+          "subject": "test(indoor): persist independent capture clock oracle and publication proof",
+          "root_equivalents": [
+            "6beb5b89c0af543ff122780945194ebea4756c44"
+          ]
+        },
+        {
+          "original": "ad7dbf0a02f601530c0f6565eb7f44b45b409310",
+          "subject": "fix(indoor): reject cross-domain native receipt relabelling",
+          "root_equivalents": [
+            "987c9882e7fffb0e48a92a92e1834c4efdc69ee5"
+          ]
+        },
+        {
+          "original": "88fe17080af78f0f739531185f6acfff5ae24ba6",
+          "subject": "fix(indoor): enclose receipt clock arithmetic and reject stale readback order",
+          "root_equivalents": [
+            "29ae2dcbf4a3bcca61ceab3cc05e5f5c010f5748"
+          ]
+        },
+        {
+          "original": "b27c253d08af0f3a18684e2f7ebb6c8fc2bd6ece",
+          "subject": "test(indoor): retain capture-contract conformance output",
+          "root_equivalents": [
+            "0bcb2f18acfaa6027951ea182e492284d133c429"
+          ]
+        },
+        {
+          "original": "1880af208525dc360a5d1053e6ca59c0e0bc8173",
+          "subject": "feat(indoor): implement source-qualified Go camera admission contract",
+          "root_equivalents": [
+            "db7c0eef44cd135e52e984de6b0e2072d5126afe"
+          ]
+        },
+        {
+          "original": "edfc5700524482abe748e5ed54f36089bfd0596c",
+          "subject": "test(indoor): freeze stock Go capture qualification boundary",
+          "root_equivalents": [
+            "ccd9fa48a327ab5b2270f2f64b1fd13675ce4403"
+          ]
+        }
+      ],
+      "allocated_tracked": 29900800,
+      "logical_tracked": 25185642,
+      "materialized": 2081,
+      "missing": 0,
+      "possible_raw_paths": [],
+      "tracked_allocated_bytes": 29900800,
+      "tracked_logical_bytes": 25185642,
+      "materialized_tracked": 2081,
+      "missing_tracked": 0,
+      "tracked_inode_link_counts": {
+        "1": 2081
+      },
+      "materialized_raw_or_trace_like_paths": [],
+      "retained_ref_head": "05f77001491f003b13fa5d9fdbd3ed0ad4f231f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-vio-runtime",
+      "head": "9395ea9b751301317d051df3b85b73d766a4626d",
+      "branch": "refs/heads/research/go-vio-runtime",
+      "subject": "test(indoor): qualify free browser runtime and consumed-input bridge contract",
+      "status": "",
+      "ignored": [],
+      "integration": [
+        {
+          "original": "9395ea9b751301317d051df3b85b73d766a4626d",
+          "subject": "test(indoor): qualify free browser runtime and consumed-input bridge contract",
+          "root_equivalents": [
+            "9259b359a6a7ccd61f1bcad0a72ad22f5a5203bf"
+          ]
+        }
+      ],
+      "allocated_tracked": 26378240,
+      "logical_tracked": 22749650,
+      "materialized": 1628,
+      "missing": 0,
+      "possible_raw_paths": [],
+      "tracked_allocated_bytes": 26378240,
+      "tracked_logical_bytes": 22749650,
+      "materialized_tracked": 1628,
+      "missing_tracked": 0,
+      "tracked_inode_link_counts": {
+        "1": 1628
+      },
+      "materialized_raw_or_trace_like_paths": [],
+      "retained_ref_head": "9395ea9b751301317d051df3b85b73d766a4626d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-reactor-host",
+      "head": "fe1731f0e06eb560189da371ceb11004a9781f4c",
+      "branch": "refs/heads/research/basalt-vio-reactor-host",
+      "subject": "feat(indoor): host persistent reactor with bounded readonly WASI lifecycle",
+      "status": "",
+      "ignored": [],
+      "integration": [
+        {
+          "original": "fe1731f0e06eb560189da371ceb11004a9781f4c",
+          "subject": "feat(indoor): host persistent reactor with bounded readonly WASI lifecycle",
+          "root_equivalents": [
+            "c6adc19c63c7d7a22a24e7eb4fb812f651ff7b2c"
+          ]
+        },
+        {
+          "original": "39460c175092ef9071d0be0cd51f1977197666c1",
+          "subject": "Reject incomplete reactor emissions and preserve retry identity",
+          "root_equivalents": [
+            "4c8ccf5fbd5accc3d454b05ebdf6fffd3ab4ed5d"
+          ]
+        }
+      ],
+      "allocated_tracked": 30244864,
+      "materialized_data_paths": [],
+      "tracked_allocated_bytes": 30244864,
+      "tracked_logical_bytes": 25433305,
+      "materialized_tracked": 2121,
+      "missing_tracked": 0,
+      "tracked_inode_link_counts": {
+        "1": 2121
+      },
+      "materialized_raw_or_trace_like_paths": [],
+      "retained_ref_head": "fe1731f0e06eb560189da371ceb11004a9781f4c"
+    }
+  ],
+  "primary_tracked_allocated_bytes": 148574208,
+  "reference_check": {
+    "time_utc": "2026-10-17T01:57:04Z",
+    "root_head": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+    "paths": [
+      "/workspace/scratch/indoor-online-calibration",
+      "/workspace/scratch/indoor-camera-metadata-priors",
+      "/workspace/scratch/ios-free-xr-hosts",
+      "/workspace/scratch/indoor-go-vio-capture-contract",
+      "/workspace/scratch/indoor-go-vio-runtime",
+      "/workspace/scratch/indoor-basalt-wasm",
+      "/workspace/scratch/indoor-basalt-vio-incremental",
+      "/workspace/scratch/indoor-basalt-vio-reactor-host"
+    ],
+    "process_matches": [],
+    "unreadable_nonzombie": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "state": "S",
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "state": "S",
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "zombies_skipped": 1797,
+    "known_alias_matches": [],
+    "source_alias_metadata_scan": [
+      {
+        "path": "/workspace/scratch/basalt-vio-incremental-external/port",
+        "entries": 5,
+        "maxdepth": 6,
+        "truncated": false
+      },
+      {
+        "path": "/workspace/scratch/basalt-vio-wasm-external/port",
+        "entries": 10,
+        "maxdepth": 6,
+        "truncated": false
+      },
+      {
+        "path": "/workspace/scratch/basalt-browser-frontend-external/port",
+        "entries": 4,
+        "maxdepth": 6,
+        "truncated": false
+      },
+      {
+        "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port",
+        "entries": 5,
+        "maxdepth": 6,
+        "truncated": false
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source",
+        "entries": 25,
+        "maxdepth": 0,
+        "truncated": false
+      }
+    ],
+    "root_source_scan": {
+      "exit": 0,
+      "matching_files": [
+        "HEAD:experiments/basalt-frontend-pipeline/lifecycle/history/import-path-failure/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/lifecycle/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/lifecycle/runtime-plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/wasi/artifact-admission/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/wasi/continuation/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/wasi/diagnostic/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/wasi/history/controller-syntax-failure/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/wasi/plan.json",
+        "HEAD:experiments/basalt-frontend-pipeline/wasi/source-plan.json",
+        "HEAD:experiments/basalt-geometric-residual-observer/backend-build-plan.json",
+        "HEAD:experiments/basalt-geometric-residual-observer/build-plan.json",
+        "HEAD:experiments/basalt-incremental-support/history/method-before-full-orchestration-review.json",
+        "HEAD:experiments/basalt-incremental-support/method-freeze.json",
+        "HEAD:experiments/basalt-solver-health/debug-build-plan.json",
+        "HEAD:experiments/basalt-solver-health/history/baseline-output-name/debug-build-plan.json",
+        "HEAD:experiments/basalt-solver-health/history/baseline-output-name/receipt.json",
+        "HEAD:experiments/basalt-wasm-optimization/link-plan.json",
+        "HEAD:experiments/basalt-wasm-optimization/plan.json",
+        "HEAD:experiments/basalt-wasm-optimization/replay-method.md",
+        "HEAD:experiments/camera-metadata-priors/native-bridge-source-pins.json",
+        "HEAD:experiments/native-high-detail-profile/build-plan.json",
+        "HEAD:experiments/native-high-detail-profile/candidate-plan.json",
+        "HEAD:experiments/original-flow-packaged-replay/grid32/history/pre-header-namespace-v3/plan.json",
+        "HEAD:experiments/original-flow-packaged-replay/grid32/history/pre-wait4-v1/plan.json",
+        "HEAD:experiments/original-flow-packaged-replay/grid32/plan.json"
+      ],
+      "stderr": ""
+    },
+    "spaces": {
+      "/workspace": 386904064,
+      "/tmp": 624046080
+    },
+    "root_source_reference_classification": [
+      {
+        "file": "experiments/basalt-frontend-pipeline/lifecycle/history/import-path-failure/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 50
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/lifecycle/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 50
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/lifecycle/runtime-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 50
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/wasi/artifact-admission/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 53
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/wasi/continuation/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 48
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/wasi/diagnostic/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 53
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/wasi/history/controller-syntax-failure/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 48
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/wasi/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 48
+        }
+      },
+      {
+        "file": "experiments/basalt-frontend-pipeline/wasi/source-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      },
+      {
+        "file": "experiments/basalt-geometric-residual-observer/backend-build-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 59
+        }
+      },
+      {
+        "file": "experiments/basalt-geometric-residual-observer/build-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      },
+      {
+        "file": "experiments/basalt-incremental-support/history/method-before-full-orchestration-review.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 47
+        }
+      },
+      {
+        "file": "experiments/basalt-incremental-support/method-freeze.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 47
+        }
+      },
+      {
+        "file": "experiments/basalt-solver-health/debug-build-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 7
+        }
+      },
+      {
+        "file": "experiments/basalt-solver-health/history/baseline-output-name/debug-build-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 7
+        }
+      },
+      {
+        "file": "experiments/basalt-solver-health/history/baseline-output-name/receipt.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 6
+        }
+      },
+      {
+        "file": "experiments/basalt-wasm-optimization/link-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-wasm": 5
+        }
+      },
+      {
+        "file": "experiments/basalt-wasm-optimization/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-wasm": 6,
+          "/workspace/scratch/indoor-basalt-vio-incremental": 56
+        }
+      },
+      {
+        "file": "experiments/basalt-wasm-optimization/replay-method.md",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-wasm": 2
+        }
+      },
+      {
+        "file": "experiments/camera-metadata-priors/native-bridge-source-pins.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-camera-metadata-priors": 4
+        }
+      },
+      {
+        "file": "experiments/native-high-detail-profile/build-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      },
+      {
+        "file": "experiments/native-high-detail-profile/candidate-plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      },
+      {
+        "file": "experiments/original-flow-packaged-replay/grid32/history/pre-header-namespace-v3/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      },
+      {
+        "file": "experiments/original-flow-packaged-replay/grid32/history/pre-wait4-v1/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      },
+      {
+        "file": "experiments/original-flow-packaged-replay/grid32/plan.json",
+        "candidate_occurrences": {
+          "/workspace/scratch/indoor-basalt-vio-incremental": 1
+        }
+      }
+    ]
+  },
+  "owner_confirmations": {
+    "tracking_core_review": "CLEAR selected five; actual prior GNU closure requires excluded incremental path, which stays",
+    "jsfeat_basalt_integration": "CLEAR current781+new277v2post+7data pins and exact alternative reactorhost path; external caches remain",
+    "activity_replay_review": "CLEAR current/planned pins/imports/aliases/processes for original seven plus alternative reactorhost",
+    "dense_magnetic_audit": "CLEAR current/planned pins/imports/aliases/processes for original seven plus alternative reactorhost",
+    "monocular_odometry": "CLEAR selected five current/planned inputs/imports/aliases/processes; active endpoint/realtime plans use own generic/current native-profile helpers and independent external artifacts"
+  },
+  "held": {
+    "indoor-basalt-vio-incremental": "Actual reusable GNU plan still pins original source/history/common.h/shim; Tracking explicitly HOLD. No rebinding exists.",
+    "indoor-basalt-wasm": "Historical O3 root source-manifest absolute pins; root explicitly retains rather than forcing200MiB target.",
+    "indoor-camera-metadata-priors": "Root native-bridge-source-pins.json absolute references; root explicitly retains rather than forcing200MiB target.",
+    "indoor-overlay-diagnosis/indoor-cloud-worker-diagnostics/indoor-go-camera-clock-contract/indoor-arcore-pose": "Materialized tracked historical trace.jsonl files; excluded from this preservation-oriented proposal.",
+    "indoor-visual-features": "Untracked source/vendor files; excluded.",
+    "indoor-phone-camera-adapter/indoor-expo-camera/indoor-monocular-odometry*/indoor-basalt-vio-wasm/indoor-basalt-incremental-support": "Real ignored build/dependency/pycache/Expo data retained."
+  },
+  "limits": [
+    "Proposal only: no deletion/move/prune/build/tests; no SDK/dependency/ELF/data/cache body traversal or rehash.",
+    "Allocated tracked sizes are lstat(st_blocks*512), all tracked inode link counts one and no missing tracked files; actual overlay free delta remains unknown until later authorized retirement.",
+    "No materialized .jsonl/.csv/database/archive/video/HEIC raw-like filenames in selected trees; no ignored/untracked files. This is a bounded source/metadata check, not semantic inspection of every committed byte.",
+    "All unique commits match exact diff-tree modes/paths/before+after blobs in retained root cherry-picks; original branch refs retained.",
+    "Readable process/known dependency and source-port alias checks found0matches; UID0 infrastructure221/274 remains UNKNOWN. No universal no-reference claim.",
+    "Root source search positive matches belong only to held candidates; selected five have no literal references in searched current source/finalgate/APKwrapper scope.",
+    "Root approval plus fresh status/ignored/refs/owner/alias/process checks still required before ordinary Git removal; any refusal/unknown materialized data means HOLD, never force."
+  ]
+}
