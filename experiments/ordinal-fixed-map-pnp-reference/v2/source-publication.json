@@ -1,10 +1,10 @@
 {
   "schema": "walkthu-additive-rank-PnP-reference-source-freeze/v1",
-  "status": "UNRUN-actual34NULL",
+  "status": "ACTUAL34-BOUND-REFERENCE-AND8CONTROLS-UNRUN",
   "plan": {
     "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/plan.json",
-    "bytes": 24624,
-    "sha256": "d99149b163cf39f8ba2ba6b6e27a1bc6535dfbb490f20d882110c8adb258fe15"
+    "bytes": 32811,
+    "sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc"
   },
   "original27_reference_plan": {
     "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/plan.json",
@@ -40,9 +40,14 @@
       "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
     },
     {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/PnP34-proof.json",
+      "bytes": 1903,
+      "sha256": "37a99b163bc05089e4aea68229492e9906aad813ebc314d704f2bdcbe250fd60"
+    },
+    {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/README.md",
-      "bytes": 3433,
-      "sha256": "5586f9c7d4b88d2cac29c1a2c74e9aa3d3b0eb49256b55a23e3f053da247d000"
+      "bytes": 4032,
+      "sha256": "26939ccd6630d08c3fcf59c2a93597a0c3ba388949d15d9e9e5f548db781beb8"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/THIRD_PARTY.md",
@@ -50,14 +55,19 @@
       "sha256": "8d55f96b20788c368ff8d4e8d2cf5ab326d556c040ae4ca34b5559d17d6b6616"
     },
     {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/bootstrap-scene-proof.json",
+      "bytes": 2384,
+      "sha256": "a93f0fbce51b9ef98b8e6c5afb1e7cb6cb643b6e9d1180ed1cf518d9cb6b91d7"
+    },
+    {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/common.py",
-      "bytes": 14869,
-      "sha256": "f21a503b14bc6c88b5ee916474758c0e8b9e7a795fee729f21114fc157aa2335"
+      "bytes": 17401,
+      "sha256": "b51498e93412482475ae8a26aae72efa36dd33cd2b932a2a4a1e26220ff45fd0"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/controls_owner.py",
-      "bytes": 8169,
-      "sha256": "0534b8847e389e89e36b9709a30cd0d2e501425a08919d9817400598692270df"
+      "bytes": 8229,
+      "sha256": "d28d00b01a409ec38c5d2809d5c81eeffb36f13b198366e7d54ca671b2f4d3b1"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/geometry.py",
@@ -65,9 +75,19 @@
       "sha256": "d7f8beedb4f77f739cb9bae65024e64ee555a6c683637c0a3310aeebbae9240b"
     },
     {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/next-longer-window-source-review.md",
+      "bytes": 4092,
+      "sha256": "59d3a59e5487ef8198d5464f459549aab53575c81c10481b98a7f6ba71db5e90"
+    },
+    {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/portable.mjs",
       "bytes": 2093,
       "sha256": "84b12aa03dce3df668b377bc289d9709d6f809ae2f2ecc2cd610848cacca80fd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/prerequisites.json",
+      "bytes": 1069,
+      "sha256": "c791853047bd4c3ff5f1c929254d086c8e4b54620c9ac423ee2aaf479ff1c9bb"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/rank-source-review.json",
@@ -81,8 +101,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/run.py",
-      "bytes": 11100,
-      "sha256": "6428973947e1b0fea6f3168e05e6a27dcaa8dd645deb43671e94fbd208630abd"
+      "bytes": 11129,
+      "sha256": "920f6f17700b04c128d17bc461dd62616c6f46bbf79369bf3da3589d49915f94"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/score.py",
@@ -96,8 +116,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/test_seals.py",
-      "bytes": 2789,
-      "sha256": "91e05ecb8f9e89902e0cff7e667d4f4bd2069a200c01c407ca0cf2db8040bcee"
+      "bytes": 3031,
+      "sha256": "aa1f3d67b2ea7049da4604893e23d6f440aaf54b3b581a564ad45e63de14160f"
     }
   ],
   "reference_numeric_bodies_byte_identical": [
@@ -116,5 +136,138 @@
     "score.py",
     "test_seals.py"
   ],
-  "numerics_controls_binary_reads": false
+  "numerics_controls_binary_reads": false,
+  "actual34Proof": "07bc2f44",
+  "prerequisiteMetadata": [
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json",
+      "bytes": 2590,
+      "sha256": "4fd023df2262c6e0426a545da693326eb183442f5abbbf78e592b6e35e30f81e"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json",
+      "bytes": 6909,
+      "sha256": "e00e0577695597de9e1b4feb2015da852a61f59db3ebdfbd429b27185de582a2"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/actual-tool-observation.json",
+      "bytes": 3273,
+      "sha256": "2ecefc822a24a41438a97383965f06cc2129e2f02df97d397d06c7bfb72c75b4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/plan.json",
+      "bytes": 18025,
+      "sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json",
+      "bytes": 54258,
+      "sha256": "3d8c4e2bba34eb5c446bf04b32538b9a8b1f64c4d387695697939ceb82d6b056"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/input-seal.json",
+      "bytes": 598,
+      "sha256": "801e3f48d3851a08ec6fbcbf2cec887ce8f444b9d312b96aec6dd70f7ace044a"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-seal.json",
+      "bytes": 198,
+      "sha256": "b769a7ba86c9a73d140071fb6407d74fd329e45be1124e152d774c327503a30b"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-seal.json",
+      "bytes": 338,
+      "sha256": "24c3341c7717234bbc1320a185ce5f3c777cc4bf9ab03ee9757bc2c3bb72f469"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1/worker.json",
+      "bytes": 1136,
+      "sha256": "f7ac42125199c0ba23d3f68878ef1676b798ac1e4749f899e0b561a4a09fe18e"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1/owner/receipt.json",
+      "bytes": 23519,
+      "sha256": "a48e513df14787bb4f424970955cb1614a4dafd0da8beaff52939d529ebaf7f6"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1/tool-observed-terminal.json",
+      "bytes": 2698,
+      "sha256": "21faa20903e3f88798d415267246b487d4df7b579f866b12bdfb06729f5e04e8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2-checks/plan.json",
+      "bytes": 35305,
+      "sha256": "910a04c9154e31a49e92eecd978b6b6dcd950262e6889fd6c6825927e0af372a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/controls-plan.json",
+      "bytes": 1253,
+      "sha256": "7198888dd313f407fdc89ace7b20232c67750ef2ea2af34f577b8b489220fdbc"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1/controls.tap",
+      "bytes": 7480,
+      "sha256": "9cda95a2c1de1763333b0af98c3ae70b3d6f08686f2823982665bf92c16389c9"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/tracking-v2-controls-v1-caller-live-identities.json",
+      "bytes": 725,
+      "sha256": "cb542628f0aff7827a19f091a23a2f22a7fa77e2b675e721baf4566ee7ffba99"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/worker.json",
+      "bytes": 861,
+      "sha256": "bbe9a1f9ddcfaca2693bcd10a592d8df6586e78311f06011c97b692305f305c8"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/controls.tap",
+      "bytes": 8874,
+      "sha256": "b28c19b43622729ce69dc8f9e89cb268489a374bf7d8bdc259d1d26fd401c8f4"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json",
+      "bytes": 17283,
+      "sha256": "f11c41fceeb5f38d5f404b5c7e5ad37fdc7991948ecb30e544e00dbaef915886"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json",
+      "bytes": 2115,
+      "sha256": "ac8f6ba09ec23cb10594c50847028647957666250ec6af4201ff4844762337bc"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json",
+      "bytes": 544,
+      "sha256": "579cf599b01203e848cbd704dce568c73c4fceab6b175a3b5cdcd398a0222f89"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2-checks/plan.json",
+      "bytes": 14379,
+      "sha256": "4483fa638c4a426955048502ad4feaafaa6e934eadb366d755bc24902d8b1d90"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/worker.json",
+      "bytes": 744,
+      "sha256": "4d49cce7db11a28d08ef43b6bd971a1befd42ecf34eaed302f272a65a7b1d769"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json",
+      "bytes": 16010,
+      "sha256": "15ab62b10b3a3eed075bf8f983c71ccfc807b149a8b786c006938a19de36e6b2"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/actual-tool-observation.json",
+      "bytes": 2090,
+      "sha256": "eba9237194213e6fb5f0ef2c262c2742decd442f4b641c3b75387050b77a3d49"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/metrics.json",
+      "bytes": 2317,
+      "sha256": "4db03f4c5c75af9faa06a3d04c918eb3d47e0978807a7244259594bc22b9e4a6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/plan.json",
+      "bytes": 10710,
+      "sha256": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1"
+    }
+  ]
 }

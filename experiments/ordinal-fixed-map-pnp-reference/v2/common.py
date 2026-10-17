@@ -144,7 +144,7 @@ def pnp_prerequisite(pin,expected=None):
             if sample['oom']or sample['oom_kill']or sample['tmp_free']<512*M or sample['source_free']<128*M or sample['forecast']>=15*1024**3:raise ValueError('actual-prerequisite-resource-proof')
         if not o['resource_samples']:raise ValueError('actual-observer-samples-missing')
         events=t['final3OOM']if'final3OOM'in t else t['OOM']
-        if any(events.values()):raise ValueError('actual-final-OOM')
+        if set(events)!={'oom','oom_kill','oom_group_kill'} or any(events.values()):raise ValueError('actual-final-OOM')
         if role=='bootstrap-scene-comparison-v2':
             if not t['actual_group_post_absence']or any(v is not True for v in t['actual_group_post_absence'].values())or not t['known_identity_post_absence']or any(v['original_identity_absent']is not True for v in t['known_identity_post_absence'].values()):raise ValueError('actual-scene-identity-absence')
             report=json.loads(raw['report'])
@@ -153,6 +153,15 @@ def pnp_prerequisite(pin,expected=None):
                 report['portable_algorithm']!='ordinal-monocular-eight-point-policy/v2-thin-svd'or report['comparison_plan_sha256']!=f['runner_plan']['sha256']or
                 any(report[k]!=0 for k in('required_positive_regressions','required_abstention_violations','required_reference_positive_unavailable','required_clean_analytic_regressions'))or
                 w['actual_comparison_completed']is not True):raise ValueError('actual-independent-bootstrap-scenes-required')
+            stages=w['stages']
+            if len(stages)!=4 or any(v['name']!=name or v['cap_s']!=cap or v['actual_exit']!=0 or v['status']!='passed' or not 0<=v['wall_s']<=cap for v,(name,cap)in zip(stages,[('seal-inputs',10),('portable',35),('opencv',40),('score',15)])):raise ValueError('actual-bootstrap-four-stage-bounds')
+            seals=w['input_and_method_seals'];basepath=str(Path(f['worker']['path']).parent)
+            expected_names=['inputs.json','input-seal.json','portable-results.json','portable-seal.json','opencv-results.json','opencv-seal.json','comparison.json']
+            if set(seals)!={basepath+'/'+n for n in expected_names}:raise ValueError('actual-bootstrap-all-seven-seals')
+            inp=json.loads(raw['input_seal']);ps=json.loads(raw['portable_seal']);cs=json.loads(raw['opencv_seal'])
+            if inp['comparisonPlanSha256']!=f['runner_plan']['sha256'] or inp['cases']!=10 or inp['pairs']!=600 or ps['truthFileOpened']is not False or cs['truthFileOpened']is not False or ps['input_sha256']!=inp['inputs']['sha256'] or cs['input_sha256']!=inp['inputs']['sha256']:raise ValueError('actual-bootstrap-input-before-method-seals')
+            pairs=[('inputs.json',inp['inputs']['sha256']),('portable-results.json',ps['sha256']),('opencv-results.json',cs['sha256']),('input-seal.json',f['input_seal']['sha256']),('portable-seal.json',f['portable_seal']['sha256']),('opencv-seal.json',f['opencv_seal']['sha256']),('comparison.json',f['report']['sha256'])]
+            if any(seals[basepath+'/'+n]!=digest for n,digest in pairs):raise ValueError('actual-bootstrap-method-body-seal-joins')
         else:
             if f['runner_plan']['sha256']!='910a04c9154e31a49e92eecd978b6b6dcd950262e6889fd6c6825927e0af372a' or f['algorithm_control_plan']['sha256']!='7198888dd313f407fdc89ace7b20232c67750ef2ea2af34f577b8b489220fdbc':raise ValueError('exact34-authored-control-source')
             tap=raw['TAP'].decode()
@@ -161,11 +170,17 @@ def pnp_prerequisite(pin,expected=None):
             names=['six-point DLT/full-cohort/refinement recovers actual analytic camera pose','one internal seed is consumed before the THIRD actual owned frame produces pose','thirty-two chronological analytic frames retain correct current fixed-map geometry','pure rotation is valid PnP with an existing genuine map, never bootstrap-only translation']
             if len(re.findall(r'^ok \d+ - ',tap,re.M))!=34 or any(not re.search(r'^ok \d+ - '+re.escape(n)+r'$',tap,re.M)for n in names):raise ValueError('actual-PnP-positive-math-controls')
             if w['schema']!='walkthu-ordinal-fixed-map-pnp-controls-worker/v2-rank-preflight' or w['numerical_PnP_controls_completed']is not True or w.get('remaining_direct_child')is not None or w['authored_tests']!=34 or w['actual_test_exit']!=0 or w['TAP_sha256']!=f['TAP']['sha256']or any(w[k]is not True for k in('source_pre_held','source_post_held')):raise ValueError('actual34-worker-source-joins')
-            # The future caller must provide actual live identities, not infer them from a passed flag.
             identity=json.loads(raw['live_identity'])
-            if t['live_owner_identity']!=f['live_identity']or not t['known_live_identity_post_absence']or any(v is not True for v in t['known_live_identity_post_absence'].values()):raise ValueError('actual34-live-identity-absence')
-            ids={str(identity['actual_node']['pid'])}|{str(v['pid'])for v in identity['actual_group_and_parent_rows']}
-            if set(t['known_live_identity_post_absence'])!=ids:raise ValueError('all-actual34-live-identities')
+            if (t['schema']!='walkthu-PnP34-actual-tool-observation/v1' or identity['schema']!='walkthu-PnP34-caller-live-identities/v1' or
+                t['plan_sha256']!=f['runner_plan']['sha256'] or t['live_owner_identity']!=f['live_identity'] or t['known_groups_remaining'] or
+                t['proc_observed_self']is not True or t['tmp_free']<512*M or t['workspace_free']<128*M):raise ValueError('actual34-tool-scope-and-groups')
+            identities=identity['identities'];post=t['known_live_identity_postcheck']
+            expected_ids={(v['pid'],v['start'])for v in identities}
+            if not identities or len(expected_ids)!=len(identities) or len(post)!=len(identities) or {(v['pid'],v['start'])for v in post}!=expected_ids or any(v['same_identity_present']is not False for v in post):raise ValueError('all-actual34-start-identities-absent')
+            child=w['actual_child']
+            if not any(all(v[k]==child[k]for k in('pid','start','group'))for v in identities):raise ValueError('actual34-Node-start-and-group')
+            expected_counts={'tests':34,'pass':34,'fail':0,'cancelled':0,'skipped':0,'todo':0}
+            if w['observed_TAP_counts']!=expected_counts or any(w['prerequisites'].get(k)is not True for k in('actual10scene600pairs_verified','actual42_verified','independent_SAMEA_verified','previous_failed27_preserved')):raise ValueError('actual34-complete-count-and-upstream-joins')
         return{'role':role,'actual_tool_whole_s':wall,'metadata_sha256':proof['sha256']}
     return{'base42_SAMEA':base,'bootstrapScene':join(a['proofs']['bootstrapScene'],'bootstrap-scene-comparison-v2',120),
            'PnP34':join(a['proofs']['PnP34'],'fixed-map-PnP34-controls',120),'current_plan_only_cannot_qualify':True}

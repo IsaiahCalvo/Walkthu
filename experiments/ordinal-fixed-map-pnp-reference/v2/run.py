@@ -19,7 +19,7 @@ M = 1024**2
 def verify(plan, include_runtime=False):
     if digest(HERE/'plan.json') != plan['_expectedPlanSHA']:
         raise ValueError('comparison-plan-drift')
-    for row in plan['sources']+plan['ordinalSources']+plan['ownerSources']+[plan['ownershipObserverPlan'],plan['cachedRuntimeMetadata'],plan['prerequisiteManifest'],plan['bootstrapSceneSourcePlan'],plan['base42Manifest'],plan['futurePnPRunnerPlan'],plan['historicalPnP27Plan']]+plan['failed27Evidence']:
+    for row in plan['sources']+plan['ordinalSources']+plan['ownerSources']+[plan['ownershipObserverPlan'],plan['cachedRuntimeMetadata'],plan['prerequisiteManifest'],plan['bootstrapSceneSourcePlan'],plan['base42Manifest'],plan['futurePnPRunnerPlan'],plan['historicalPnP27Plan']]+plan['failed27Evidence']+plan['prerequisiteMetadata']:
         pinned(row)
     if include_runtime:
         for row in plan['toolPins']:

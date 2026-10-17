@@ -11,6 +11,9 @@ class InputControls(unittest.TestCase):
         b=json.dumps(self.data).encode();(self.out/'inputs.json').write_bytes(b);(self.out/'input-seal.json').write_text(json.dumps({'inputs':{'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()}}))
     def test_complete11_by60_map_image_metadata_retained(self):
         self.seal();d,_=inputs(self.out);self.assertEqual(sum(len(v['pairs'])for v in d['cases']),660)
+        source=Path(__file__).resolve().parent;plan=json.loads((source/'plan.json').read_bytes())
+        actual=pnp_prerequisite(plan['prerequisiteManifest'],plan)
+        self.assertEqual(actual['PnP34']['role'],'fixed-map-PnP34-controls')
     def test_missing_map_observation_cannot_shrink_denominator(self):
         self.data['cases'][0]['pairs'].pop();self.seal()
         with self.assertRaises(ValueError):inputs(self.out)

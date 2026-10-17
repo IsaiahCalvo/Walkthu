@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-root-reviewed-ordinal-completed-proof/v1",
+  "role": "bootstrap-scene-comparison-v2",
+  "files": {
+    "worker": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/worker.json",
+      "bytes": 2590,
+      "sha256": "4fd023df2262c6e0426a545da693326eb183442f5abbbf78e592b6e35e30f81e"
+    },
+    "owner": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/owner/receipt.json",
+      "bytes": 6909,
+      "sha256": "e00e0577695597de9e1b4feb2015da852a61f59db3ebdfbd429b27185de582a2"
+    },
+    "tool": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/actual-tool-observation.json",
+      "bytes": 3273,
+      "sha256": "2ecefc822a24a41438a97383965f06cc2129e2f02df97d397d06c7bfb72c75b4"
+    },
+    "runner_plan": {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/plan.json",
+      "bytes": 18025,
+      "sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4"
+    },
+    "report": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/comparison.json",
+      "bytes": 54258,
+      "sha256": "3d8c4e2bba34eb5c446bf04b32538b9a8b1f64c4d387695697939ceb82d6b056"
+    },
+    "input_seal": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/input-seal.json",
+      "bytes": 598,
+      "sha256": "801e3f48d3851a08ec6fbcbf2cec887ce8f444b9d312b96aec6dd70f7ace044a"
+    },
+    "portable_seal": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/portable-seal.json",
+      "bytes": 198,
+      "sha256": "b769a7ba86c9a73d140071fb6407d74fd329e45be1124e152d774c327503a30b"
+    },
+    "opencv_seal": {
+      "path": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/actual-v2-521280af-cde4-4c24-b20a-3398bc12e39c/opencv-seal.json",
+      "bytes": 338,
+      "sha256": "24c3341c7717234bbc1320a185ce5f3c777cc4bf9ab03ee9757bc2c3bb72f469"
+    }
+  },
+  "source_binding_only_execution_still_requires_root_lease": true
+}

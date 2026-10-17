@@ -33,7 +33,7 @@ def main():
     def pins():
         if hashlib.sha256((HERE/'plan.json').read_bytes()).hexdigest() != a.plan_sha256:
             raise ValueError('plan-drift')
-        rows=plan['sources']+plan['ordinalSources']+plan['ownerSources']+[plan['base42Manifest'],plan['bootstrapSceneSourcePlan'],plan['ownershipObserverPlan'],plan['cachedRuntimeMetadata'],plan['futurePnPRunnerPlan'],plan['historicalPnP27Plan']]+plan['failed27Evidence']
+        rows=plan['sources']+plan['ordinalSources']+plan['ownerSources']+[plan['base42Manifest'],plan['bootstrapSceneSourcePlan'],plan['ownershipObserverPlan'],plan['cachedRuntimeMetadata'],plan['futurePnPRunnerPlan'],plan['historicalPnP27Plan']]+plan['failed27Evidence']+[plan['prerequisiteManifest']]+plan['prerequisiteMetadata']
         manifest=json.loads(Path(plan['base42Manifest']['path']).read_bytes())
         rows+=list(manifest['files'].values())
         for row in rows:

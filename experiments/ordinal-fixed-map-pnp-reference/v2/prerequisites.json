@@ -1,0 +1,24 @@
+{
+  "schema": "walkthu-fixed-map-pnp-reference-prerequisites/v1",
+  "proofs": {
+    "base42_SAMEA": {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/prerequisites.json",
+      "bytes": 3189,
+      "sha256": "fb292693d4882ce31c9cc779e7a5460a15d9ad531827ca9ba24596c225026483"
+    },
+    "bootstrapScene": {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/bootstrap-scene-proof.json",
+      "bytes": 2384,
+      "sha256": "a93f0fbce51b9ef98b8e6c5afb1e7cb6cb643b6e9d1180ed1cf518d9cb6b91d7"
+    },
+    "PnP34": {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/PnP34-proof.json",
+      "bytes": 1903,
+      "sha256": "37a99b163bc05089e4aea68229492e9906aad813ebc314d704f2bdcbe250fd60"
+    }
+  },
+  "actual34_proof_commit": "07bc2f44",
+  "actualSceneProofCommit": "dcb7fe02",
+  "oldFailed27Retained": "81927338",
+  "does_not_authorize_reference_execution": true
+}
