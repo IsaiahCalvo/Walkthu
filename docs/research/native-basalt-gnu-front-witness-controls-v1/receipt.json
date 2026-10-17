@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-GNU-reuse-authored-metadata-controls/v1",
+  "status": "passed",
+  "actual_tests": 20,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "source_pre_post_sha256": {
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-front-witness/reuse.py": "bdda450b2e732cf15b1f21ce4533341beab27d8177d095dff4ef86afe4d194d0",
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-front-witness/test_reuse.py": "4f7f575440c2d539eaa3bd8814300afe7bc3327b34adc536a0aa45023e753b77"
+  },
+  "elapsed_s_lower_bound": 0.03930833699996583,
+  "CPU": [
+    1
+  ],
+  "source_context_commit": "92c0c089",
+  "child_processes_spawned": 0,
+  "real_object_header_tool_or_sensor_bodies_read": false,
+  "compiler_estimator_or_reference_executed": false,
+  "runtime_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+}

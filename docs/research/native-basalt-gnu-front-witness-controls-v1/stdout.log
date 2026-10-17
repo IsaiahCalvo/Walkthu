@@ -1,0 +1,25 @@
+test_changed_define (test_reuse.ReuseTests.test_changed_define) ... ok
+test_changed_optimization (test_reuse.ReuseTests.test_changed_optimization) ... ok
+test_changed_ordered_include (test_reuse.ReuseTests.test_changed_ordered_include) ... ok
+test_conflicting_header_pin (test_reuse.ReuseTests.test_conflicting_header_pin) ... ok
+test_depfile_set_not_admitted (test_reuse.ReuseTests.test_depfile_set_not_admitted) ... ok
+test_duplicate_object (test_reuse.ReuseTests.test_duplicate_object) ... ok
+test_duplicate_source (test_reuse.ReuseTests.test_duplicate_source) ... ok
+test_exact19_and_fresh3 (test_reuse.ReuseTests.test_exact19_and_fresh3) ... ok
+test_foreign_compiler (test_reuse.ReuseTests.test_foreign_compiler) ... ok
+test_foreign_target_even_with_matching_saved_signature (test_reuse.ReuseTests.test_foreign_target_even_with_matching_saved_signature) ... ok
+test_header_count_mismatch (test_reuse.ReuseTests.test_header_count_mismatch) ... ok
+test_historical_cleanup_unknown (test_reuse.ReuseTests.test_historical_cleanup_unknown) ... ok
+test_historical_failed_build (test_reuse.ReuseTests.test_historical_failed_build) ... ok
+test_legacy_wrapper_dependency (test_reuse.ReuseTests.test_legacy_wrapper_dependency) ... ok
+test_missing_core (test_reuse.ReuseTests.test_missing_core) ... ok
+test_missing_header_byte_pin (test_reuse.ReuseTests.test_missing_header_byte_pin) ... ok
+test_preflight_and_compile_same_options (test_reuse.ReuseTests.test_preflight_and_compile_same_options) ... ok
+test_unlinked_object (test_reuse.ReuseTests.test_unlinked_object) ... ok
+test_wrong_depfile (test_reuse.ReuseTests.test_wrong_depfile) ... ok
+test_wrong_math_cohort (test_reuse.ReuseTests.test_wrong_math_cohort) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.018s
+
+OK

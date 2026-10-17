@@ -1,0 +1,16 @@
+{
+  "files": {
+    "receipt.json": {
+      "bytes": 873,
+      "sha256": "95228660d3ea5e90f607c80ec279a278cae743760e388f0421f91f0b66467057"
+    },
+    "tool-terminal.json": {
+      "bytes": 211,
+      "sha256": "74c27020edbff1140af95e4d1232cb6c5573ad66ec0007034ca589bb53be7a11"
+    },
+    "stdout.log": {
+      "bytes": 1813,
+      "sha256": "c159cd6008b66ad2b4e8702d7cf4d8544bbd7c5a4f3e5e1857d140ccded59f72"
+    }
+  }
+}
