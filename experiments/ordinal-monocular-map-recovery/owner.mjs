@@ -17,12 +17,12 @@ export function createMapRecoveryOwner(options, tracker, capability) {
   let terminal = false, busy = false, calls = 0, phase = 'original-tracking', reason = 'awaiting-bootstrap';
   let archives = [], bound = null, original = null, gapStart = null, generation = 0, recovered = 0;
   let lastSource = null, attempts = 0;
-  const base = () => ({ protocol: RECOVERY_POLICY.protocol, phase, reason, calls,
+  const base = (current = null) => ({ protocol: RECOVERY_POLICY.protocol, phase, reason, calls,
     originalTrackerPhase: original?.phase ?? 'waiting', originalTrackerReason: original?.reason ?? null,
     recoveryEpoch: generation ? `${lastSource.ownerEpoch}:map-recovery:${generation}` : null,
     acceptedRecoveryPoses: recovered, actualRecoveryPnPCalls: attempts,
     archiveKeyframes: archives.length, archiveAssociations: archives.reduce((n, a) => n + a.descriptors.length, 0),
-    boundAssociations: bound?.ids.length ?? 0, sourceCurrent: lastSource, pose: null,
+    boundAssociations: bound?.ids.length ?? 0, sourceCurrent: current, lastConsumedSource: lastSource, pose: null,
     lostGap: gapStart === null ? null : { fromReadOrdinal: gapStart, interpolation: 'unknown-never-filled' },
     metricPose: null, positionM: null, metricScale: null, physicalUp: null,
     physicalFloor: null, walkingHeadingRad: null, captureClock: null, nativeFrameId: null,
@@ -45,40 +45,42 @@ export function createMapRecoveryOwner(options, tracker, capability) {
   return Object.freeze({
     model: input.model, modelKey: input.modelKey,
     accept(raw, grayscaleImage = null) {
-      if (terminal) return freeze(base());
-      if (busy) { withdraw('reentrant-recovery-input'); return freeze(base()); }
+      let currentSource = null;
+      if (terminal) return freeze(base(currentSource));
+      if (busy) { withdraw('reentrant-recovery-input'); return freeze(base(currentSource)); }
       busy = true;
       try {
-        if (++calls > RECOVERY_POLICY.maximumCalls) { withdraw('recovery-call-budget'); return freeze(base()); }
+        if (++calls > RECOVERY_POLICY.maximumCalls) { withdraw('recovery-call-budget'); return freeze(base(currentSource)); }
         const frame = input.accept(raw);
-        if (terminal) return freeze(base());
+        if (terminal) return freeze(base(currentSource));
         lastSource = freeze({ epoch: frame.epoch, ownerEpoch: frame.ownerEpoch, requestId: frame.requestId,
           requestSequence: frame.requestSequence, readOrdinal: frame.readOrdinal,
           imageFrameId: frame.imageFrameId, pixelTransformId: frame.pixelTransformId,
           modelKey: frame.modelKey, processingImplementationSha256: frame.processingImplementationSha256,
           receipt: frame.receipt, captureClock: null, nativeFrameId: null,
           imageBinding: 'same-call-caller-provided-software-image-not-acquisition-attested' });
+        currentSource = lastSource;
         // One synchronous owner consumes image+feature coordinates. Raw acquisition provenance stays unknown.
         const extraction = grayscaleImage === null ? null : extractor.extract(grayscaleImage,
           frame.features.map(p => ({ id: p.id, x: p.point[0], y: p.point[1] })));
-        if (terminal) return freeze(base());
+        if (terminal) return freeze(base(currentSource));
         if (grayscaleImage !== null && (grayscaleImage.width !== input.model.width ||
             grayscaleImage.height !== input.model.height || extraction.state === 'invalid-input')) {
-          withdraw('invalid-current-descriptor-image'); return freeze(base());
+          withdraw('invalid-current-descriptor-image'); return freeze(base(currentSource));
         }
         const descriptors = extraction?.descriptors ?? [];
         if (original === null || !['lost', 'failed', 'retired'].includes(original.phase)) {
           original = tracker.accept(frame);
-          if (terminal) return freeze(base());
+          if (terminal) return freeze(base(currentSource));
           reason = original.reason;
-          if (original.phase === 'failed' || original.phase === 'retired') { withdraw('original-tracker-' + original.phase); return freeze(base()); }
+          if (original.phase === 'failed' || original.phase === 'retired') { withdraw('original-tracker-' + original.phase); return freeze(base(currentSource)); }
           if (original.phase !== 'lost') {
             archive(frame, descriptors);
-            return freeze({ ...base(), pose: original.pose });
+            return freeze({ ...base(currentSource), pose: original.pose });
           }
           gapStart = frame.readOrdinal; phase = 'recovery-search';
           // The loss frame is preserved, never converted into an accepted recovery retrospectively.
-          return freeze(base());
+          return freeze(base(currentSource));
         }
         let solved = null;
         if (bound !== null) {
@@ -103,21 +105,21 @@ export function createMapRecoveryOwner(options, tracker, capability) {
               ...r.pose.currentFromAnchor.t.map((v, i) => Math.abs(v - first.t[i]))) <= 1e-5);
             if (!agree) {
               for (const r of results) capability.release(r.ticket);
-              reason = 'ambiguous-old-map-camera-hypotheses'; phase = 'recovery-search'; return freeze(base());
+              reason = 'ambiguous-old-map-camera-hypotheses'; phase = 'recovery-search'; return freeze(base(currentSource));
             }
           }
           solved = results.shift() ?? null;
           for (const r of results) capability.release(r.ticket);
           if (solved) generation++;
         }
-        if (terminal) { if (solved?.accepted) capability.release(solved.ticket); return freeze(base()); }
-        if (!solved?.accepted) { phase = 'recovery-search'; reason = 'no-geometrically-supported-old-map-recovery'; return freeze(base()); }
+        if (terminal) { if (solved?.accepted) capability.release(solved.ticket); return freeze(base(currentSource)); }
+        if (!solved?.accepted) { phase = 'recovery-search'; reason = 'no-geometrically-supported-old-map-recovery'; return freeze(base(currentSource)); }
         releaseBound(); bound = { ticket: solved.ticket, ids: solved.ids }; recovered++;
         phase = 'recovered-tracking'; reason = 'conditional-old-map-camera-gauge-only';
-        return freeze({ ...base(), pose: solved.pose, checks: solved.checks,
+        return freeze({ ...base(currentSource), pose: solved.pose, checks: solved.checks,
           recoveredAfterReadOrdinal: gapStart, newIdsBoundAfterCurrentPnP: true });
       } catch {
-        withdraw('invalid-or-failed-recovery-input'); return freeze(base());
+        withdraw('invalid-or-failed-recovery-input'); return freeze(base(currentSource));
       } finally { busy = false; }
     },
     snapshot() { return freeze(base()); },

@@ -1,0 +1,380 @@
+{
+  "schema": "walkthu-map-recovery-controls-plan/v1",
+  "input_scope": "all source closure and original/new tests; no raw public inputs",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "node_sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "--test-isolation=none",
+    "--test",
+    "experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+    "experiments/ordinal-monocular-map-recovery/owner.test.mjs"
+  ],
+  "limits": {
+    "whole_seconds": 60,
+    "work_seconds": 50,
+    "cpu": [
+      2
+    ],
+    "own_mib": 512,
+    "other_mib": 4096,
+    "shared_gib_strict": 15,
+    "tmp_floor_mib": 512,
+    "workspace_floor_mib": 128
+  },
+  "inputs": {
+    "experiments/ordinal-monocular-map-extension/candidates.mjs": {
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "experiments/ordinal-monocular-map-extension/candidates.test.mjs": {
+      "bytes": 5998,
+      "sha256": "51b088565e1985fc55bdfff781e65270ed1c2d634c8f0606a6a8aa0363ffeb69"
+    },
+    "experiments/ordinal-monocular-map-extension/results/authored14-v1/receipt.json": {
+      "bytes": 2235,
+      "sha256": "905749c09b7e69f44b90699ca8ad118c76e0092347b95525ae552d1d627b561f"
+    },
+    "experiments/ordinal-monocular-map-extension/results/authored14-v1/tap.txt": {
+      "bytes": 2878,
+      "sha256": "17aa4ed3a408950d33835c3c6bcb7ea06b77588a119cfadba49b8a220b89fecc"
+    },
+    "experiments/ordinal-monocular-map-extension/results/authored14-v1/tool-observation.json": {
+      "bytes": 1376,
+      "sha256": "048e00a3eea37ccb0c638da4c561f6ee3de7f7ec3678b37b310faa3dccfc84db"
+    },
+    "experiments/ordinal-monocular-map-recovery/evidence/attempt1/run.py": {
+      "bytes": 4323,
+      "sha256": "a24ba0715445cb81a7713651db8b8d3d207a5e95214f1a8bd1dfb38c2525275f"
+    },
+    "experiments/ordinal-monocular-map-recovery/owner.mjs": {
+      "bytes": 8142,
+      "sha256": "9dc88346c4c21a0291fc5a8ca9c4d42b2f0e4edb165d27c6501d379d8d5e4c91"
+    },
+    "experiments/ordinal-monocular-map-recovery/owner.test.mjs": {
+      "bytes": 9101,
+      "sha256": "97195941c6cfa1afc25ac2094df407bbd4f332ef21f8797dbc0d2898671ec0e4"
+    },
+    "experiments/ordinal-monocular-map-recovery/tracker-original.sha256": {
+      "bytes": 65,
+      "sha256": "0d505765c08532a15b56dce0893f1fd7eccd4f719be6d7ac6812b23a969f3b3e"
+    },
+    "experiments/ordinal-monocular-map-third-view/source-plan.json": {
+      "bytes": 2169,
+      "sha256": "918a3d8215e3c4490fa5733e71a6498838633e5bfd0d9f6cf84260e5947bd26a"
+    },
+    "experiments/ordinal-monocular-map-third-view/third-view.mjs": {
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "experiments/ordinal-monocular-map-third-view/third-view.test.mjs": {
+      "bytes": 9096,
+      "sha256": "ecfcb31aac68f3ecf564ffc94b585ac44aad182f1f745158c78c1adb27dc1541"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "bytes": 5829,
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs": {
+      "bytes": 11694,
+      "sha256": "59bab501dbd3c077cc4fafd659427fcd4e10fd6fa15234f7d194661031fab1e6"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/checks/plan.json": {
+      "bytes": 17225,
+      "sha256": "223e8d6fd320a05d05fec14891fa84e665a73c99697cf7457f2d0754c680b398"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/summary.json": {
+      "bytes": 5773,
+      "sha256": "1c76f4ba92a691dae78a04b6ead34d7c7a707976dead18a2e4baf010c97597d6"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/timing-scope.json": {
+      "bytes": 1756,
+      "sha256": "0a955b97bd32d8057ad076448d4352828580f8433dc5b1fe7e7fed317e74e28a"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/tool-observed-terminal.json": {
+      "bytes": 2923,
+      "sha256": "4184bc194b083a8b200f14eb18d1ec04992251c998d23e7cd5898ce970af4d96"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/worker.json": {
+      "bytes": 867,
+      "sha256": "1f60b52e4fd2bbffd9169acc5d90c20b0a4a87c11fa17421b04645290c7a43d6"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/controls-plan.json": {
+      "bytes": 1126,
+      "sha256": "a09489ee6598fae8d0dd27fa588d9ba3d3ff1ed17a01738234b0b7cdbfc7aec3"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs": {
+      "bytes": 710,
+      "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "bytes": 8789,
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/owner-port.json": {
+      "bytes": 4806,
+      "sha256": "6fa670216c081d12567d6b61da603a515a4a9e6e018d26d00c3d4820f3537abd"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/reviews/streaming-map-fixture-v1.json": {
+      "bytes": 5821,
+      "sha256": "9512b876cb06a7996598b893c26c705d9e16b8bbc0774d90e4e0bd42954e5e23"
+    },
+    "experiments/ordinal-monocular-streaming-bootstrap/source-pins.json": {
+      "bytes": 6535,
+      "sha256": "cef36919e50377d6a5432602998d8c1355f69f117b45cd6c27a82a7b9e1d4843"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/checks/plan.json": {
+      "bytes": 20048,
+      "sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/completed-proof.json": {
+      "bytes": 5338,
+      "sha256": "0d3ef004a98523ad51afb0d109a1c01fd40c48f5756f94c0eacd2bf24865faa9"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/timing-and-observation-scope.json": {
+      "bytes": 1198,
+      "sha256": "e1f6e43fc1871990403582829c3658dc9f59041e7ce5f7ca4b8721a4fa0fc706"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/tool-observed-terminal.json": {
+      "bytes": 2727,
+      "sha256": "7e08cda2ded2ce21b95fb6e1c602602b4e9e38b20911cd5c97ff19ef5de8df88"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/worker.json": {
+      "bytes": 870,
+      "sha256": "8907ace55a1592c1068392a15c4d8d7324292ec988c56d72e79ad3cf51ead45a"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "bytes": 15807,
+      "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc"
+    },
+    "experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs": {
+      "bytes": 7302,
+      "sha256": "d44b22f50009b29009b6d4201e3366e0a34e2680fe7cb66faa69bac33b62052a"
+    },
+    "experiments/ordinal-monocular-tracking-v2/controls-plan.json": {
+      "bytes": 1253,
+      "sha256": "7198888dd313f407fdc89ace7b20232c67750ef2ea2af34f577b8b489220fdbc"
+    },
+    "experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "bytes": 2225,
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs": {
+      "bytes": 2881,
+      "sha256": "010b945112d5b6098d3b6825ea21a05fef2c92b8e9cb91e5c86e1a7554310710"
+    },
+    "experiments/ordinal-monocular-tracking-v2/derivation.json": {
+      "bytes": 2375,
+      "sha256": "068de5a860cabacb4755ae7e62f62ace0da7b4f3a1dc0c4b61c179c13d9bf4ff"
+    },
+    "experiments/ordinal-monocular-tracking-v2/fixtures.mjs": {
+      "bytes": 1585,
+      "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973"
+    },
+    "experiments/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "bytes": 1685,
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "experiments/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "bytes": 11194,
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "experiments/ordinal-monocular-tracking-v2/source-pins.json": {
+      "bytes": 1596,
+      "sha256": "d98b5562c3b2b4fda648fd5517a5476be3c25eaa3dccceeb23498f88460cfd85"
+    },
+    "experiments/ordinal-monocular-tracking-v2/tracker.mjs": {
+      "bytes": 6416,
+      "sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52"
+    },
+    "experiments/ordinal-monocular-tracking-v2/tracking.test.mjs": {
+      "bytes": 9179,
+      "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a"
+    },
+    "experiments/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "experiments/ordinal-monocular-vo/contract.test.mjs": {
+      "bytes": 5138,
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    "experiments/ordinal-monocular-vo/controls-plan.json": {
+      "bytes": 1362,
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    "experiments/ordinal-monocular-vo/fixtures.mjs": {
+      "bytes": 2507,
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    "experiments/ordinal-monocular-vo/initializer.mjs": {
+      "bytes": 14781,
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    "experiments/ordinal-monocular-vo/initializer.test.mjs": {
+      "bytes": 5964,
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    "experiments/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "experiments/ordinal-monocular-vo/source-pins.json": {
+      "bytes": 3229,
+      "sha256": "42a8f06208b240efa0f4ae55f1c7ede515c5f35aea786dd55d686ac7b0d9202a"
+    },
+    "experiments/ordinal-monocular-vo/vendor/derivation.json": {
+      "bytes": 891,
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "experiments/ordinal-monocular-vo-v2/derivation.json": {
+      "bytes": 6969,
+      "sha256": "1485562b50ccd5ce5fe3b80e34ace7eb5b36ea65a0012f7b53b14f8f06a9c9d0"
+    },
+    "experiments/ordinal-monocular-vo-v2/initializer.mjs": {
+      "bytes": 14812,
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "experiments/ordinal-monocular-vo-v2/initializer.test.mjs": {
+      "bytes": 5986,
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    "experiments/ordinal-monocular-vo-v2/linalg.mjs": {
+      "bytes": 4961,
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "experiments/ordinal-monocular-vo-v2/linalg.test.mjs": {
+      "bytes": 1613,
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    },
+    "experiments/ordinal-streaming-lineage/lineage.mjs": {
+      "bytes": 5036,
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "experiments/ordinal-streaming-lineage/lineage.test.mjs": {
+      "bytes": 7555,
+      "sha256": "f0970ed019448c4d813ce70812e228e391fbd424b95ee2b2d65855bbf1d80475"
+    },
+    "experiments/ordinal-streaming-lineage/reviews/jsfeat-replenishment-reuse-v1.json": {
+      "bytes": 18511,
+      "sha256": "cb2266c7e35e80f4fd3ca925931b0f2602f87ab497b8207d1695f54be380eb08"
+    },
+    "experiments/ordinal-streaming-lineage/reviews/streaming-tracker-source-v1.json": {
+      "bytes": 4058,
+      "sha256": "06ec1dd4fb89f0185fab8077732979cd1602fb92a05d965da856414e9a98e755"
+    },
+    "experiments/ordinal-streaming-lineage/source-plan.json": {
+      "bytes": 2505,
+      "sha256": "776193b2db8c5a2e6d24b8e71be5d26439b798c4dd0ef430c2bdfa975f63bb36"
+    },
+    "experiments/visual-descriptor-recovery/extractor-profile.json": {
+      "bytes": 1020,
+      "sha256": "1fc38e2c6ea20205f9e6e3f42bec0fb06db2a00ac75fbea542777812acb67713"
+    },
+    "experiments/visual-descriptor-recovery/extractor-profile.mjs": {
+      "bytes": 1286,
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    "experiments/visual-descriptor-recovery/extractor-verify-sources.mjs": {
+      "bytes": 2321,
+      "sha256": "63d8aa3f45f6399ab76fe19801dd8c1781a0d8f1e7e2f822dbf043d50783931e"
+    },
+    "experiments/visual-descriptor-recovery/extractor.mjs": {
+      "bytes": 6580,
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    "experiments/visual-descriptor-recovery/extractor.test.mjs": {
+      "bytes": 11166,
+      "sha256": "9da2b85a7a627fedd9b0bc44920e4694b07da3cee4b16654998830bf34532895"
+    },
+    "experiments/visual-descriptor-recovery/matcher.mjs": {
+      "bytes": 5118,
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    "experiments/visual-descriptor-recovery/matcher.test.mjs": {
+      "bytes": 7687,
+      "sha256": "b8e697fbf6bff1b3edd63c81822c63e93e4a930420ff6d857e9eb1355e0963d1"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt": {
+      "bytes": 1770,
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt": {
+      "bytes": 20040,
+      "sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs": {
+      "bytes": 20211,
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    "experiments/visual-descriptor-recovery/vendor-orb/sources.json": {
+      "bytes": 2973,
+      "sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363"
+    },
+    "experiments/visual-features/authored-results.json": {
+      "bytes": 1916,
+      "sha256": "327b3147f1d9818b8b981472f9634df44dcdf8a9e3f79d6c05bfb99188a2c092"
+    },
+    "experiments/visual-features/continuous-tracker-actual-v1-postcheck.json": {
+      "bytes": 620,
+      "sha256": "93efb0446622c801039b7a4549cef254bfe936809121feacf1993cfc23b9431a"
+    },
+    "experiments/visual-features/continuous-tracker-actual-v1-receipt.json": {
+      "bytes": 1193,
+      "sha256": "a6c00b1c5e00a7c27f3237fc15b41e626b560ee5d41a519ec90dc84c3b3bbc41"
+    },
+    "experiments/visual-features/continuous-tracker-plan.json": {
+      "bytes": 3413,
+      "sha256": "4900518d718f2630073c836b9921afd9f38fade491484d3fa85c968f37c17ba5"
+    },
+    "experiments/visual-features/package.json": {
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "experiments/visual-features/vendor/jsfeat.js.txt": {
+      "bytes": 127,
+      "sha256": "9a5935c62394287e7d0a9bb4eb9c38e373740d6397bd8aafddb2141224522538"
+    },
+    "experiments/visual-features/vendor/jsfeat_cache.js.txt": {
+      "bytes": 2479,
+      "sha256": "1756bd112e5367b45506356bc3eedd2d6920a62108a5ca8d5577c6ba23cb3d4a"
+    },
+    "experiments/visual-features/vendor/jsfeat_export.js.txt": {
+      "bytes": 421,
+      "sha256": "148a6c2806b49935f4675646a79bb8802a0fa09b79b317e360f29fa2f22f477b"
+    },
+    "experiments/visual-features/vendor/jsfeat_fast_corners.js.txt": {
+      "bytes": 10464,
+      "sha256": "5765381b23a3fb84905346e3e28583ca2976af20c0db29c1f1c6fc59ab8f4508"
+    },
+    "experiments/visual-features/vendor/jsfeat_imgproc.js.txt": {
+      "bytes": 53802,
+      "sha256": "67359f010458ab08c9fe0a55ee466fa32c3963202addc2507c7cc76d6484b65f"
+    },
+    "experiments/visual-features/vendor/jsfeat_optical_flow_lk.js.txt": {
+      "bytes": 10735,
+      "sha256": "32ec74fa3bbb384a1edb54f2a0f61de488761cc771bed80b5e62c0de98300289"
+    },
+    "experiments/visual-features/vendor/jsfeat_struct.js.txt": {
+      "bytes": 7245,
+      "sha256": "91f74a2c323811c9a98a0b0927799b37ebfe704e9e02c0e783774c37560d8c5a"
+    },
+    "experiments/visual-features/vendor/sources.json": {
+      "bytes": 3189,
+      "sha256": "18ea6f6d17cd95f22bb12b2590f0394c95b189a825fb46eed16acf876fbd3697"
+    }
+  }
+}

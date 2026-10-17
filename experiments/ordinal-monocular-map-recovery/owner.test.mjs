@@ -58,6 +58,10 @@ test('real descriptors recover freshly minted IDs against privately triangulated
   assert.equal(next.actualRecoveryPnPCalls, recovered.actualRecoveryPnPCalls + 1);
   assert.equal(next.recoveryEpoch, recovered.recoveryEpoch);
   assert.equal(owner.snapshot().pose, null);
+  assert.equal(owner.snapshot().sourceCurrent, null);
+  assert.equal(owner.snapshot().lastConsumedSource.readOrdinal,4);
+  owner.close();
+  assert.equal(owner.accept(packet(owner.modelKey,features(.3,1000),6)).sourceCurrent,null);
   for (const key of ['positionM','metricScale','physicalUp','physicalFloor','walkingHeadingRad','captureClock','nativeFrameId']) assert.equal(next[key], null);
 });
 test('repeated descriptors cannot become a geometric recovery or physical revisit fix', () => {
