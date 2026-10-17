@@ -48,4 +48,9 @@ struct Contract {
 inline bool replyAvailable(Contract& owner,wb_reply* reply)noexcept{
  if(reply)return true;owner.poison();return false;
 }
+// JNI codec failures are fatal even before a valid handle was decoded. Keep
+// this shared path independent of the handle's truthiness.
+template<class Reject>inline void codecFailure(uint64_t handle,Reject reject){
+ wb_reply ignored{};reject(handle,&ignored);
+}
 }

@@ -27,6 +27,10 @@ def main():
    q=Path(name)
    if str(q.resolve())!=v['realpath']or q.stat().st_size!=v['bytes']or sha(q)!=v['sha256']:raise ValueError('source-or-tool-drift:'+name)
  def stop(*_):raise InterruptedError('owned-signal')
+ def group_state(pg):
+  try:os.killpg(pg,0);return {'pgid':pg,'absent':False}
+  except ProcessLookupError:return {'pgid':pg,'absent':True}
+  except BaseException as e:return {'pgid':pg,'absent':None,'error':type(e).__name__}
  save()
  try:
   signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGINT,stop)
@@ -60,9 +64,9 @@ def main():
      for sig in [signal.SIGTERM,signal.SIGKILL]:
       try:os.killpg(child.pid,sig)
       except ProcessLookupError:pass
-     row['exit_code']=child.wait(timeout=3);row['cleanup']=helper.cleanup_adopted();child=None
+     row['exit_code']=child.wait(timeout=3);row['cleanup']=helper.cleanup_adopted();row['group']=group_state(child.pid);child=None
      row['wall_s']=time.monotonic()-at;row['log_sha256']=sha(out/(job['name']+'.log'));save()
-   if row['exit_code']!=0 or row['wall_s']>job['cap_s']or row['cleanup']['remaining_owned_children']:raise RuntimeError('actual-command-failed:'+job['name'])
+   if row['exit_code']!=0 or row['wall_s']>job['cap_s']or row['cleanup']['remaining_owned_children']or row['group']['absent']is not True:raise RuntimeError('actual-command-failed:'+job['name'])
    row['status']='passed'
   text=(out/'host-controls.log').read_text()
   expected='authored_contract_checks='+str(plan['authored_controls'])+' estimator_executed=false native_qualified=false'
@@ -79,6 +83,8 @@ def main():
    except BaseException as e:r['last_child_wait_unknown']=type(e).__name__;r['status']='failed'
   try:r['final_cleanup']=helper.cleanup_adopted()if helper else {'remaining_owned_children':None,'scope':'helper admission failed, no commands authorized'}
   except BaseException as e:r['final_cleanup']={'remaining_owned_children':None,'error':type(e).__name__};r['status']='failed'
+  r['final_groups']=[group_state(pg)for pg in groups]
+  if any(row['absent']is not True for row in r['final_groups']):r['status']='failed'
   if r['final_cleanup']['remaining_owned_children']is None or r['final_cleanup']['remaining_owned_children']or time.monotonic()-START>=180:r['status']='failed'
   try:r['after_cleanup_resource_sample']=bound(work=False)
   except BaseException as e:r['final_resource_error']=type(e).__name__;r['status']='failed'

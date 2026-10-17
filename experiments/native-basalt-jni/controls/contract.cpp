@@ -45,5 +45,6 @@ int main(){
  check("poison cannot recover",[&]{c.poison();rejects([&]{c.owner(1);});rejects([&]{c.claim();});});
  check("precreate codec failure seals process",[&]{wb::Contract owner;owner.poison();rejects([&]{owner.claim();});});
  check("missing reply poisons fresh and active C boundary owners",[&]{wb::Contract fresh;wb::need(!wb::replyAvailable(fresh,nullptr),"null-reply");rejects([&]{fresh.claim();});wb::Contract active;active.claim();wb::need(!wb::replyAvailable(active,nullptr),"null-reply-active");rejects([&]{active.owner(1);});});
+ check("zero-handle codec failure always reaches poisoning handler",[&]{for(bool active:{false,true}){wb::Contract owner;if(active)owner.claim();unsigned calls=0;wb::codecFailure(0,[&](uint64_t handle,wb_reply*){wb::need(handle==0,"original-zero-handle");++calls;owner.poison();return -1;});wb::need(calls==1,"failure-handler-called-for-zero");rejects([&]{if(active)owner.owner(1);else owner.claim();});}});
  std::cout<<"authored_contract_checks="<<passed<<" estimator_executed=false native_qualified=false\n";
 }

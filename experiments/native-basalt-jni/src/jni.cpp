@@ -28,7 +28,7 @@ jbyteArray copyReply(JNIEnv* e,const wb_reply& r){
  wb::need(r.bytes&&r.length>0&&r.length<=WB_MAX_REPLY,"bounded-actual-native-reply");auto a=e->NewByteArray(jsize(r.length));wb::need(a&&!e->ExceptionCheck(),"JNI-reply-allocation");e->SetByteArrayRegion(a,0,jsize(r.length),reinterpret_cast<const jbyte*>(r.bytes));wb::need(!e->ExceptionCheck(),"JNI-reply-copy");return a;
 }
 void error(JNIEnv* e,const char* reason,uint64_t handle=0){
- if(handle){wb_reply r{};wb_reject(handle,&r);}
+ wb::codecFailure(handle,wb_reject);
  if(!e->ExceptionCheck()){auto c=e->FindClass("java/lang/IllegalStateException");if(c)e->ThrowNew(c,reason);}
 }
 }
@@ -36,8 +36,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_walkthu_nativebasalt_NativeBatch_cre
  std::lock_guard<std::mutex> lock(codecMutex);
  try{auto p=string(e,parent);auto c=bytes(e,cal,65536);auto g=bytes(e,cfg,65536);auto m=bytes(e,meta,8192);uint64_t handle=0;wb_reply r{};
   wb::need(wb_create(p.c_str(),c.data(),c.size(),g.data(),g.size(),reinterpret_cast<const char*>(m.data()),m.size(),&handle,&r)==0&&handle>0,"actual-native-create-failed");return jlong(handle);
- }catch(const std::exception&){wb_reply r{};wb_reject(0,&r);error(e,"native-create-failed-new-process-required");return 0;}
- catch(...){wb_reply r{};wb_reject(0,&r);error(e,"unknown-native-create-failure");return 0;}
+ }catch(const std::exception&){error(e,"native-create-failed-new-process-required");return 0;}
+ catch(...){error(e,"unknown-native-create-failure");return 0;}
 }
 extern "C" JNIEXPORT jbyteArray JNICALL Java_org_walkthu_nativebasalt_NativeBatch_submit(JNIEnv* e,jclass,jlong h,jlong target,jlong ordinal,jint width,jint height,jint stride,jobject gray,jstring capture,jboolean valid,jstring sourceClock,jstring clockEpoch,jstring frameEpoch,jlongArray ts,jdoubleArray values){
  std::lock_guard<std::mutex> lock(codecMutex);
