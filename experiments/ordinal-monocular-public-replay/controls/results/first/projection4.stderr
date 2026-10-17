@@ -1,0 +1,9 @@
+test_foreign_model_or_resolution_rejected (__main__.Projection.test_foreign_model_or_resolution_rejected) ... ok
+test_formula_against_independently_pinned_Basalt_project_helper (__main__.Projection.test_formula_against_independently_pinned_Basalt_project_helper) ... ok
+test_full_virtual_raster_repeatability_and_half_pixel_K (__main__.Projection.test_full_virtual_raster_repeatability_and_half_pixel_K) ... ok
+test_nonfinite_K_fails_without_source_pixels (__main__.Projection.test_nonfinite_K_fails_without_source_pixels) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.350s
+
+OK

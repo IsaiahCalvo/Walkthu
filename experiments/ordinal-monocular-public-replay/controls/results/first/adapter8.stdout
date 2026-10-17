@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: public virtual model is independently named and source ns never becomes ordinal capture time
+ok 1 - public virtual model is independently named and source ns never becomes ordinal capture time
+  ---
+  duration_ms: 15.113671
+  type: 'test'
+  ...
+# Subtest: old developer or fake physical-camera model cannot enter public model contract
+ok 2 - old developer or fake physical-camera model cannot enter public model contract
+  ---
+  duration_ms: 1.388494
+  type: 'test'
+  ...
+# Subtest: provided source clock/hash/current ordinal conflicts sticky-retire before acceptance
+ok 3 - provided source clock/hash/current ordinal conflicts sticky-retire before acceptance
+  ---
+  duration_ms: 6.505901
+  type: 'test'
+  ...
+# Subtest: K/transform/processing conflicts are not supplied from feature DTO claims
+ok 4 - K/transform/processing conflicts are not supplied from feature DTO claims
+  ---
+  duration_ms: 1.116148
+  type: 'test'
+  ...
+# Subtest: receipt-only provenance must match held authored schedule and exact local owner
+ok 5 - receipt-only provenance must match held authored schedule and exact local owner
+  ---
+  duration_ms: 7.235933
+  type: 'test'
+  ...
+# Subtest: empty/unknown features remain valid zero authority; ID resurrection fails
+ok 6 - empty/unknown features remain valid zero authority; ID resurrection fails
+  ---
+  duration_ms: 5.545431
+  type: 'test'
+  ...
+# Subtest: consecutive requests preserve read ordinals and close cannot reenter
+ok 7 - consecutive requests preserve read ordinals and close cannot reenter
+  ---
+  duration_ms: 1.054851
+  type: 'test'
+  ...
+# Subtest: fresh prefix input bytes preserve exact independently held geometry after explicit owner normalization
+ok 8 - fresh prefix input bytes preserve exact independently held geometry after explicit owner normalization
+  ---
+  duration_ms: 17.362375
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 614.70028

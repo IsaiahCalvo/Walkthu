@@ -1,0 +1,18 @@
+{
+  "actual_controls": 13,
+  "actual_outer_monotonic_s": 31.568439568,
+  "actual_tool_exit": 0,
+  "bash_time_real_s": 31.54,
+  "inputs_verified_pre_post_final": 254,
+  "minor_reserve_bytes": 2147483648,
+  "new_backend34_rebind_performed": false,
+  "original_public_source96_preserved": true,
+  "outer_group_absent": true,
+  "plan_sha256": "3ba75dfaa56cd4c0dc69a8402e6324a63964ca0802facc41cf94f889a828ac22",
+  "public_images_or_GT_or_VO_PnP_executed": false,
+  "remaining_owned": [],
+  "schema": "walkthu-ordinal-public-controls-tool-observation/v1",
+  "skipped": 0,
+  "terminal_tool_chunk": "67b9c1",
+  "tool_session": 3164
+}

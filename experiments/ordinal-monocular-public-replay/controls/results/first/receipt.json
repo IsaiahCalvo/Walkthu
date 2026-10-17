@@ -1,0 +1,136 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    1
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "484199": true,
+      "484200": true,
+      "484215": true,
+      "484221": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10817912832,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 975495168,
+      "tmp_free": 539213824
+    },
+    "wall_s": 29.367094752989942
+  },
+  "final_resources": {
+    "conservative_bytes": 10816430080,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 975495168,
+    "tmp_free": 539213824
+  },
+  "group_absence": {
+    "484199": true,
+    "484200": true,
+    "484215": true,
+    "484221": true
+  },
+  "id": "32d56db4-c7bb-48fd-97db-124525745624",
+  "initial_resources": {
+    "conservative_bytes": 11200364544,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 976297984,
+    "tmp_free": 539181056
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 8388608,
+  "owned_rss_sampled_peak_bytes": 77291520,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/command.py",
+        "derivation"
+      ],
+      "cap_s": 15,
+      "exit_code": 0,
+      "group": 484199,
+      "label": "derivation1",
+      "pid": 484199,
+      "status": "passed",
+      "system_s": 0.113576,
+      "user_s": 0.58482,
+      "wait4_maxrss_kib": 160264,
+      "wall_s": 2.921321319998242
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/command.py",
+        "node-adapter"
+      ],
+      "cap_s": 25,
+      "exit_code": 0,
+      "group": 484200,
+      "label": "adapter8",
+      "pid": 484200,
+      "status": "passed",
+      "system_s": 0.104945,
+      "user_s": 0.457789,
+      "wait4_maxrss_kib": 160264,
+      "wall_s": 1.492938924988266
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/command.py",
+        "projection"
+      ],
+      "cap_s": 25,
+      "exit_code": 0,
+      "group": 484215,
+      "label": "projection4",
+      "pid": 484215,
+      "status": "passed",
+      "system_s": 0.10703399999999999,
+      "user_s": 1.213841,
+      "wait4_maxrss_kib": 160264,
+      "wall_s": 3.9895698800100945
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/command.py",
+        "counts",
+        "/workspace/scratch/native-basalt-v2-android-api-external/32d56db4-c7bb-48fd-97db-124525745624"
+      ],
+      "cap_s": 10,
+      "exit_code": 0,
+      "group": 484221,
+      "label": "exact13counts",
+      "pid": 484221,
+      "status": "passed",
+      "system_s": 0.07979499999999999,
+      "user_s": 0.048851,
+      "wait4_maxrss_kib": 160264,
+      "wall_s": 1.576763541001128
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "walkthu-ordinal-public-thirteen-authored-controls/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11275460608,
+  "source_final_held": true,
+  "source_plan_sha256": "3ba75dfaa56cd4c0dc69a8402e6324a63964ca0802facc41cf94f889a828ac22",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/32d56db4-c7bb-48fd-97db-124525745624/tmp",
+  "wall_s_lower_bound": 29.367094752989942
+}

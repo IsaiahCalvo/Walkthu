@@ -1,0 +1,24 @@
+{
+  "NumPy_imported_only_for_authored_projection": true,
+  "VO_or_PnP_executed": false,
+  "adapter": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 8,
+    "skipped": 0,
+    "tests": 8,
+    "todo": 0
+  },
+  "derivation1": {
+    "passed": 1,
+    "skipped": 0,
+    "tests": 1
+  },
+  "projection4": {
+    "passed": 4,
+    "skipped": 0,
+    "tests": 4
+  },
+  "public_images_opened": false,
+  "total": 13
+}
