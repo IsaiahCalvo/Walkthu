@@ -1,0 +1,16 @@
+{
+  "schema": "partial80-305-outer-observer/v1",
+  "outer_bash": {
+    "pid": 18654,
+    "start": "237439",
+    "pgid": 18654
+  },
+  "outer_bash_epoch_remaining": false,
+  "exit_code": 0,
+  "elapsed_s": 41.779994518999956,
+  "stdout_bytes": 232,
+  "stderr_bytes": 31,
+  "plan_sha256": "c260b767eca98cfc92136a39d0e552cbd0bbc5419a88804094b26671d6e39c8a",
+  "stdout_sha256": "1a7229aa1673cdd0fe3bb96c0b6fcbf24e46932f76dfa8a3f7cd7944cfbcfa5a",
+  "stderr_sha256": "826139ee6f1b16ca0d4665a2845e30cc1b431b19171504bae48161cf8333f7ed"
+}
