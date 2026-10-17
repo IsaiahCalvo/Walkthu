@@ -1,0 +1,92 @@
+{
+  "schema": "walkthu-native-saved-metadata-wrapper/v1",
+  "released": false,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
+    "--plan-sha256",
+    "927b05807b2e30d0f2e2b47af554acd949fd4056ddff5c083b533b6f26e2506f",
+    "--output",
+    "/tmp/walkthu-frontend-witness-v2-metadata-v1/stage"
+  ],
+  "cwd": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1",
+  "inputs": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
+      "bytes": 8801,
+      "sha256": "67c6d1dd1f54fb9cf56c7b794e790f9717ec69d45955bddadbda3d7da42344c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py",
+      "bytes": 3889,
+      "sha256": "117d699e33d012789e6bd53ca143616594d3e80a8c198b64b3ffbcc7291989a8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/stage-plan.json",
+      "bytes": 2035341,
+      "sha256": "927b05807b2e30d0f2e2b47af554acd949fd4056ddff5c083b533b6f26e2506f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke-plan.json",
+      "bytes": 2039939,
+      "sha256": "a8395e50d1725950c2224266100004f2274e9190908a25dec9bc38c818f86d29"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/contract-v2/saved-output-pins.json",
+      "bytes": 16700,
+      "sha256": "03193711e3b958a04c86a13cdc75f22e6f1be19e30ed65af789435bdd616f857"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/receipt.json",
+      "bytes": 31934,
+      "sha256": "d78a442a920a5e5d95028eba3ddd5e190baa8701f9a9f089435a9535bd2805c5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/contract-v2/summary.json",
+      "bytes": 1971,
+      "sha256": "4ff7644889578482850c25d322620f936dded4b51ebb876c9b7dad418c9dc5dd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+      "bytes": 3694,
+      "sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/process_limits.py",
+      "bytes": 353,
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    }
+  ],
+  "whole_s": 90,
+  "execution_s": 80,
+  "file_cap_bytes": 16777216,
+  "output_cap_bytes": 33554432,
+  "additional_reservation_bytes": 1610612736,
+  "reservation_breakdown": {
+    "own_forecast": 536870912,
+    "root": 268435456,
+    "safety": 268435456,
+    "JS": 536870912
+  },
+  "cumulative_previous_failed_s": 209.96,
+  "cumulative_limit_s": 300,
+  "new_actual_tool_whole_must_not_exceed_s": 90.04,
+  "original_failed_outer_zombie_preserved": true,
+  "no_compiler_controls_or_kernel": true
+}
