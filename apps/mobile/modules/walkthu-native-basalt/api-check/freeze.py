@@ -29,7 +29,7 @@ def main():
   commands += [{'label':'javac-'+variant+'-constants','cap_s':10,'argv':[str(JDK/'bin/javac'),'-J-Xmx128m','-d','{OUT}/'+variant+'/constants','{OUT}/'+variant+'/BuildConfig.java']},
    {'label':'compile-real-api-'+variant,'cap_s':75,'argv':kotlin+['-classpath',':'.join(api)+':{OUT}/java:{OUT}/'+variant+'/constants','-d','{OUT}/'+variant+'/module']+sources}]
  inputs={}
- files=[p for p in MODULE.rglob('*')if p.is_file()and p.name not in ['plan.json','source-plan.json']and '.git'not in p.parts]
+ files=[p for p in MODULE.rglob('*')if p.is_file()and not p.name.endswith('plan.json')and '.git'not in p.parts]
  files += list((MODULE.parents[3]/'docs/research/native-basalt-android-host').rglob('*'))
  files += [pathlib.Path(x)for x in compiler+api]+[HEADER,REVIEWED,LEGACY,JDK/'bin/java',JDK/'bin/javac',JDK/'lib/modules',JDK/'lib/server/libjvm.so',JDK/'lib/libjava.so',JDK/'release',pathlib.Path('/usr/bin/timeout'),pathlib.Path('/workspace/scratch/rgbd-odometry-venv/bin/python')]
  for p in files:
@@ -43,6 +43,6 @@ def main():
   'reviewed_generated_header_sha256':sha(HEADER),'reviewed_java_sha256':sha(REVIEWED),
   'runtime_scope':'JVM/source compilation only; no service, Binder, ELF, NDK, sensor or estimator execution',
   'commands':commands,'inputs':inputs}
- data=(json.dumps(plan,indent=2,sort_keys=True)+'\n').encode();(HERE/'plan.json').write_bytes(data)
+ data=(json.dumps(plan,indent=2,sort_keys=True)+'\n').encode();(HERE/'owner-v2-plan.json').write_bytes(data)
  print(json.dumps({'plan_sha256':hashlib.sha256(data).hexdigest(),'inputs':len(inputs),'input_bytes':sum(v['bytes']for v in inputs.values()),'counts':plan['counts']}))
 if __name__=='__main__':main()
