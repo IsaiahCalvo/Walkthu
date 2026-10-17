@@ -1,0 +1,61 @@
+{
+  "schema": "walkthu-monotonic-lineage-source-plan/v1",
+  "status": "SOURCE-ONLY-24-CONTROLS-UNRUN",
+  "policy": "walkthu-bounded-monotonic-feature-lineage/v1",
+  "contract": "monotonic-mint/v1",
+  "sourcePins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 4757,
+      "sha256": "78ec2476448a966becca6a285e4a380a2c703cee715bc3ddb389ceadfecc97d9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/lineage.test.mjs",
+      "bytes": 6744,
+      "sha256": "5990eeb0ce55b748fc0eed69cb8f5b40d939d09f848346fc91f1000610dfa2b0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/README.md",
+      "bytes": 3572,
+      "sha256": "6eaff73fe781e684882732c77b2217cb68e14f0dc6ee650a6808235678b60425"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    }
+  ],
+  "inspectedSourceOnlyPins": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    }
+  ],
+  "sourceAuthorityLimits": [
+    "Original arbitrary-ID contract untouched",
+    "Feature adapter source mint behavior is not an input provenance attestation",
+    "Old ordinal31-bit bound unchanged; utility separately declares safe-integer cap",
+    "Actual chronological frame/model/receipt/currentowner validation is caller responsibility"
+  ],
+  "prospectiveControls": {
+    "tests": 24,
+    "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "argv": [
+      "--test",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-streaming-lineage/lineage.test.mjs"
+    ],
+    "CPU": 1,
+    "own_MiB": 128,
+    "whole_s": 35,
+    "work_s": 30,
+    "output_MiB": 4,
+    "executionAuthorized": false
+  },
+  "numericOrSensorInputs": false
+}
