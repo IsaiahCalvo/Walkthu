@@ -13,7 +13,81 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 02:33 UTC
+## Current execution checkpoint — 2026-10-17 02:58 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer links are delivered. Sustained usable tracking
+remains open; continue implementation rather than waiting for another owner walk.
+The following is actual execution, with qualification limits kept explicit.
+
+The original GNU core now actually compiles and links: all22 C++ objects including
+all14 math translation units, no old archive reuse. Initial dependency and final
+link admission failures are preserved; exact metadata-only completions admitted
+five canonical Linux UAPI aliases and the empty libpthread archive without any
+compiler rerun. Actual loaded ELF f932aa71/1,936,800B; full completion receipt
+b99f8244, conservative cumulative381.860s including failed attempts, OOM0/all owned
+groups absent. This is GNU x86_64 software, not NDK/Android/WASM equivalence.
+
+Fixed-first8 measured320x240/config15 case preparation actually passed15.150s.
+Real consumer then executed19 C ABI actions in0.853s and exited0, but its supervisor
+failed when original Basalt diagnostic stdout reached a JSON-only parser. Failure
+233eac43 remains preserved. Separate child-free saved-log completion with six
+negative framing controls and the unchanged full validator PASSED:21 exact protocol
+records,23 diagnostic lines counted/hashed,8 actual waiting-before-pump/emissions,
+current model/context/source clock/frame/capture/consumed-watermark/continuity and
+fully drained retirement. Actual completion exit0, conservative11.890+old3.040 =
+14.930s total case audit, receipt e2241f82. No kernel rerun, GT, Android execution,
+full-rank, metric-map accuracy or real-time acquisition qualification. Raw outputs
+and case coordinates remain external. Next freeze a longer same320 current-profile
+recorded replay before considering a separately branded480 profile.
+
+The camera ownership mailbox is now integrated into the explicit generic mobile
+capture route, not just a leaf prototype. Every arrival gets full current model
+validation before copy/replacement/early ownership ACK; the selected source frame
+alone advances processor clocks and is paired with its actual result. Baseline
+callers retain completion ACK. One active plus one latest pending frame, explicit
+replacement/retirement counters, actual backend completion kept separate, fatal
+raw128/derived64/camera250ms/RPC900ms guards retained. Independent source ACKeecae8c8.
+Exact72 authored mailbox/model/controller/capacity controls PASSED1.722662s/exit0,
+all38 pins held, owned/groups empty; receipt344c63d2. Actual mobile React/type/lint
+and continuous150-opportunity replay still required. Root also found and repaired
+exact reversible source derivation and cross-worktree proof portability; those
+three unchanged Python derivation controls await the focused integration gate.
+
+Root binds all15 production sources to processing827e5597 and freshly packaged
+optional assets8892ff08. Actual materialization PASS2.742923s, independent nine-body
+inspection9,206,061B PASS; native Gradle/web decoder agree. All compiled numerical
+module identities unchanged. Old0591/1a75 assets and APK remain preserved, not
+relabeled; current package has not been built into an APK or guest-qualified.
+
+Carry actual production helper→engine→viewer replay PASSED41.912828s, all906 inputs,
+32616 queries,14508 carry prefixes and705 raw prefix comparisons unchanged. Original
+long research IDs produce0 arrows. Separate actual-mobile-compatible ID arm can
+produce21 sparse nominal ideal-fix cues, but wrong-second also21 and longest display
+streak is1; no sustained walking/body heading or map accuracy. Publicationf4d342f7.
+
+Learned complete-clique guard actual1374-query pass withdrew10 of40 candidates,
+with all1334 abstentions unchanged. Separate offline join PASSED17.381876s using the
+unchanged reference function after the decision seal; all original label aggregates
+reconcile. Nine of37 old reference-negative false candidates withdrawn,28 remain
+retained; one additional withdrawn candidate lacks established-negative status.
+No positive truth, held-out FPR or automatic correction authority. Publicationd2470eaa.
+
+New optional Android Expo module/private :walkthu_vio Service and typed Binder/JNI
+source is integrated, API compile UNRUN. Review fixed total5000ms bind/create and
+final publication checks; one1000ms death/PID observation deadline correction is
+pending. Native destroy/Binder death/PID-starttick absence remain separate; no
+Service/library execution or NDK full-link claim. Real chronological witness harness
+source64e3a01d also awaits its new controls/compile, and does not yet run480 frame308.
+
+Whole verify:lint V13 remains FAILED1490.069s (lint/624shared/2341web/502mobile/11Node
+and shared/web types passed; old mobile fixture repaired by actual13-test/type pass).
+Fresh complete gate, production build/client audit and current APK binding remain
+required after app source settles. Preserve stable lab/QR/inbox, raw inputs, caches,
+old APK and quarantine. No paid service/build, required AI/survey, customer upload,
+new phone walk, production merge or hourly reminder. Advance focused integration,
+longer native/real-time replay, native app transport, then whole gate/artifact checks.
+
+## Earlier execution checkpoint — 2026-10-17 02:33 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered. Sustained usable
 tracking remains open; no research admission policy was mounted as an app default.
