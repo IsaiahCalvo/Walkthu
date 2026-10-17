@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/actual-v2-session-and-selector24.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/actual-v2-session-and-selector24.stdout",
+    "bytes": 222,
+    "sha256": "b7c79fd51817366065e89926682404effac73a75f27a94a8afcaf65a6906d836"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/injected/BuildConfig.java",
+    "bytes": 450,
+    "sha256": "a9803b0193d01cc21913e0f5c182eb261d396b82a321b2f37cbe47249a580eb3"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/missing/BuildConfig.java",
+    "bytes": 258,
+    "sha256": "709075cc18d7b6a2f3e027cc1610ede81aebc9a336de2efce9883c2583ba355b"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/new-witness-and-wire27.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/new-witness-and-wire27.stdout",
+    "bytes": 219,
+    "sha256": "75bafb6e53365b9288b8ff148ddfa5618ef12f828c573ab92a45a93f7a5ac7b0"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/post-write-observation.json",
+    "bytes": 442,
+    "sha256": "72560c5928ab578649ccddced014045236337242a3a767029f78891c1f21828f"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/receipt.json",
+    "bytes": 3465,
+    "sha256": "eb4f1bea573663972a4121f79ba85c207c9eae3b673e3368b91f1f0a8e9eacd8"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/strict-es2022-v2-current-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-android-host-external/79c0857a-bf6a-4a6e-97b5-a20d6f4293ab/strict-es2022-v2-current-source.stdout",
+    "bytes": 786,
+    "sha256": "260c18a06a11459e2a35942ca756c51b6f466eeffd15a8eb57fd74397d0881c4"
+  }
+]
