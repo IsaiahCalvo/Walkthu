@@ -30,7 +30,7 @@ function NativeSourceChoice({ request, onEvent, onAuxiliary, onClose }: NativeVi
   useEffect(()=>{let live=true;void probeOriginalFlowAssetCapability().then(value=>{
     if(live)setOriginalFlowAvailable(hasOriginalFlowAssetCapability(value));
   },()=>{if(live)setOriginalFlowAvailable(false);});return()=>{live=false;};},[]);
-  if (choice === "native-basalt-v2") return <NativeBasaltWitnessIndoorSession ownerScope={request.requestId} onEvent={onEvent} onClose={onClose} />;
+  if (choice === "native-basalt-v2") return <NativeBasaltWitnessIndoorSession ownerScope={request.requestId} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
   if (choice === "native-basalt") return <NativeBasaltIndoorSession ownerScope={request.requestId} onClose={onClose} />;
   if (choice === "generic-flow") return <OriginalFlowIndoorSession variant="generic321a" ownerScope={request.requestId} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
   if (choice === "original-flow") return <OriginalFlowIndoorSession ownerScope={request.requestId} onEvent={onEvent} onAuxiliary={onAuxiliary} onClose={onClose} />;
