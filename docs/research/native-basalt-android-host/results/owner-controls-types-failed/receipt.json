@@ -1,0 +1,107 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "command-failed:strict-es2022-async-types",
+  "final_before_publication": {
+    "group_absence": {
+      "417885": true,
+      "417886": true,
+      "417942": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10886762496,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 414896128,
+      "tmp_free": 586752000
+    },
+    "wall_s": 32.833492147998186
+  },
+  "final_resources": {
+    "conservative_bytes": 10856206336,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 414896128,
+    "tmp_free": 586752000
+  },
+  "group_absence": {
+    "417885": true,
+    "417886": true,
+    "417942": true
+  },
+  "id": "d182bdea-3ea3-45f6-ba57-af702f6add47",
+  "initial_resources": {
+    "conservative_bytes": 11043209216,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 414961664,
+    "tmp_free": 586772480
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 304746496,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py"
+      ],
+      "exit_code": 0,
+      "group": 417885,
+      "label": "authored-verification-controls",
+      "status": "passed",
+      "system_s": 0.030279999999999998,
+      "user_s": 0.13314499999999999,
+      "wait4_maxrss_kib": 139240,
+      "wall_s": 0.8793753109930549
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/vitest.config.ts"
+      ],
+      "exit_code": 0,
+      "group": 417886,
+      "label": "authored-typescript-controls",
+      "status": "passed",
+      "system_s": 0.8524959999999999,
+      "user_s": 3.525997,
+      "wait4_maxrss_kib": 173812,
+      "wall_s": 6.6661018269951455
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/tsconfig.async.json"
+      ],
+      "exit_code": 2,
+      "group": 417942,
+      "label": "strict-es2022-async-types",
+      "status": "failed",
+      "system_s": 1.527882,
+      "user_s": 13.144328,
+      "wait4_maxrss_kib": 281524,
+      "wall_s": 18.99758735499927
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-owner-source-controls-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11104993280,
+  "source_final_held": true,
+  "source_plan_sha256": "25ce35b5358b12022f09443c31ad3161e5d3aaac1fdaa4a416e92b2eeeaa898d",
+  "status": "failed",
+  "wall_s_lower_bound": 32.833492147998186
+}

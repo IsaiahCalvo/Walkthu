@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "actual_outer_s": 33.91,
+  "actual_exit": 1,
+  "source_plan_sha256": "25ce35b5358b12022f09443c31ad3161e5d3aaac1fdaa4a416e92b2eeeaa898d",
+  "typescript_controls_passed": 40,
+  "verification_controls_passed": 4,
+  "es2022_types": "failed:5 TS7016 original mjs boundary declarations missing",
+  "es2017_types": "unexecuted",
+  "source_final_held": true,
+  "remaining_owned": [],
+  "all3groups_absent": true,
+  "oom": 0,
+  "native_runtime_or_api_executed": false
+}

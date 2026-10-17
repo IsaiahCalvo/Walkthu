@@ -1,0 +1,44 @@
+{
+  "artifacts": {
+    "authored-typescript-controls.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-typescript-controls.stdout": {
+      "bytes": 219,
+      "sha256": "e5950f0c60d9217f136062452a00dfda82f429bc2f5908a860fd82d66bf37caa"
+    },
+    "authored-verification-controls.stderr": {
+      "bytes": 102,
+      "sha256": "b6a161abed43b9a0dba9259cd451b39b20b10425ac13cc14786554c0e6fac7f1"
+    },
+    "authored-verification-controls.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "caller-result.json": {
+      "bytes": 354,
+      "sha256": "49110ae92cd17f09fdac4d21a6882db36125ace0254706aa1b11ee014f3fc506"
+    },
+    "post-write-observation.json": {
+      "bytes": 443,
+      "sha256": "4c0558a3d70e30b2e778ee4b5a33e75ea15ba199838387d994eff758a59c9169"
+    },
+    "receipt.json": {
+      "bytes": 3297,
+      "sha256": "9dc5c8a1bac3cf02522a95fa5d4e36b3abaccd1cbbfd3b814756b134074bf406"
+    },
+    "strict-es2022-async-types.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-es2022-async-types.stdout": {
+      "bytes": 1508,
+      "sha256": "47d26232b41f4bd6b617bcd09c231ee1f0d4ec0bb4e250b609aa79b67c64614c"
+    },
+    "summary.json": {
+      "bytes": 487,
+      "sha256": "9beb0ac894da60ba6cb3261d2ddb36469432f393f2b75777a36ffefdecccb48e"
+    }
+  }
+}

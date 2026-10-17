@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /tmp/walkthu-native-basalt-async
+
+
+ Test Files  4 passed (4)
+      Tests  40 passed (40)
+   Start at  03:37:57
+   Duration  4.44s (transform 1.22s, setup 0ms, import 1.75s, tests 436ms, environment 1ms)
+
