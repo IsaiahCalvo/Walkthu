@@ -24,6 +24,16 @@ def guard(plan):
  for row in plan['pins']:
   p=pathlib.Path(row['path'])
   if p.resolve()!=pathlib.Path(row['realpath'])or p.stat().st_size!=row['bytes']or sha(p)!=row['sha256']:raise RuntimeError('source-tool-input-guard')
+def outer_chain():
+ result=[];current=identity(os.getpid());target=int(os.environ['WALKTHU_CONTINUOUS_OBSERVER_PID']);target_start=os.environ['WALKTHU_CONTINUOUS_OBSERVER_START']
+ for _ in range(6):
+  current=identity(current['ppid'])if current else None
+  if current is None:raise RuntimeError('outer-owner-chain-missing')
+  result.append(current)
+  if current['pid']==target:
+   if current['start']!=target_start:raise RuntimeError('outer-observer-epoch-changed')
+   return result
+ raise RuntimeError('outer-observer-not-in-chain')
 def tree(group):
  result=[]
  for entry in pathlib.Path('/proc').iterdir():
@@ -36,7 +46,7 @@ def main():
  planpath=pathlib.Path(sys.argv[1]);expected=sys.argv[2]
  if sha(planpath)!=expected:raise RuntimeError('exact-plan')
  plan=json.loads(planpath.read_text());out=pathlib.Path('/tmp')/('indoor-continuous-first201-'+str(uuid.uuid4()));out.mkdir()
- record={'schema':'walkthu-continuous305-owned-runtime/v1','status':'failed','plan_sha256':expected,'out':str(out),'self':identity(os.getpid()),'initial':resources(),'known':[],'phases':[],'source_pre_post_held':False,'source_final_held':False,'limits':plan['limits'],'source_runtime_s':None,'samples':[],'scope':'Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation'}
+ record={'schema':'walkthu-continuous305-owned-runtime/v1','status':'failed','plan_sha256':expected,'out':str(out),'self':identity(os.getpid()),'initial':resources(),'known':[],'outer_chain':outer_chain(),'phases':[],'source_pre_post_held':False,'source_final_held':False,'limits':plan['limits'],'source_runtime_s':None,'samples':[],'scope':'Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation'}
  child=None;groups=[];error=None;pre=False
  def interrupt(signum,frame):raise RuntimeError('owner-interrupted')
  signal.signal(signal.SIGTERM,interrupt);signal.signal(signal.SIGINT,interrupt)
@@ -55,7 +65,7 @@ def main():
     now=time.monotonic();gap=max(gap,now-last);last=now;rows=tree(child.pid)
     for row in rows:known[(row['pid'],row['start'])]=row
     record['known']=list(known.values())
-    rss=sum(row['rss']for row in rows)+(identity(os.getpid())or{'rss':0})['rss'];peak=max(peak,rss);resource=resources()
+    rss=sum(row['rss']for row in rows)+(identity(os.getpid())or{'rss':0})['rss']+sum(row['rss']for row in outer_chain());peak=max(peak,rss);resource=resources()
     record['samples'].append({'since_entry_s':now-START,'owned_rss':rss,**resource})
     if rss>limits['own_forecast_bytes']:raise RuntimeError('owned-RSS-cap')
     if resource['conservative_current']+limits['memory_floor_bytes']>resource['admission_ceiling']:raise RuntimeError('shared-memory-floor')

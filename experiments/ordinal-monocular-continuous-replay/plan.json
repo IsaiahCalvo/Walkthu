@@ -1255,13 +1255,13 @@
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/freeze.py",
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/freeze.py",
       "bytes": 4538,
-      "sha256": "997f1ac31017c0ee2be0da8c1617b2cc2620f97292d53b3a5378be349c34ad65"
+      "sha256": "b456a47d14546fec7f85c195f7e200b55ea576eb9af75b7d69fd5da89088d414"
     },
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/observe.py",
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/observe.py",
-      "bytes": 2327,
-      "sha256": "08bf5d8784fd4d92469360fa8c27d5c8a2e7bb2c38920c2e735cee1bdcfffe15"
+      "bytes": 2445,
+      "sha256": "1d769dcda161ff346efc402683ad9ddf8f48b5ce3997c3cdecf6bb4d19982025"
     },
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/producer.py",
@@ -1272,8 +1272,8 @@
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/run.py",
       "realpath": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/run.py",
-      "bytes": 7404,
-      "sha256": "02e14787fb2721ee034c84c195d3a2bbd862bd3f6a3387f0fef6bd6a3e720f95"
+      "bytes": 8006,
+      "sha256": "e9e34516e19ab3b850c2c9e9d81b880437d0c8602a1c24779905aac9ca849f10"
     },
     {
       "path": "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/source-controls-plan.json",
@@ -5145,7 +5145,7 @@
     "whole_seconds": 90,
     "work_seconds": 75,
     "own_forecast_bytes": 536870912,
-    "other_growth_bytes": 6442450944,
+    "other_growth_bytes": 4294967296,
     "memory_floor_bytes": 1073741824,
     "tmp_reserve_bytes": 536870912,
     "workspace_reserve_bytes": 134217728,

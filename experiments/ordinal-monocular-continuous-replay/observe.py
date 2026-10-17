@@ -16,7 +16,7 @@ command=['bash','-c','time -p timeout -k 5s 85s "$1" -B "$2" "$3" "$4"','continu
 launch={'schema':'continuous305-outer-observer/v1','self':identity(os.getpid()),'command':command,'plan_sha256':digest,'scope':'After observer stdlib imports through outer Bash exit and result publication; Bash time -p invocation-to-exit separately recorded.'}
 (caller/'launch.json').write_text(json.dumps(launch,indent=2)+'\n')
 with(caller/'stdout').open('xb')as stdout,(caller/'stderr').open('xb')as stderr:
- child=subprocess.Popen(command,stdout=stdout,stderr=stderr,start_new_session=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'},preexec_fn=lambda:os.sched_setaffinity(0,{3}))
+ child=subprocess.Popen(command,stdout=stdout,stderr=stderr,start_new_session=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','WALKTHU_CONTINUOUS_OBSERVER_PID':str(os.getpid()),'WALKTHU_CONTINUOUS_OBSERVER_START':identity(os.getpid())['start']},preexec_fn=lambda:os.sched_setaffinity(0,{3}))
  captured=identity(child.pid)
  try:child.wait(timeout=90)
  except subprocess.TimeoutExpired:
