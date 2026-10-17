@@ -13,7 +13,64 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 02:58 UTC
+## Current execution checkpoint — 2026-10-17 03:33 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
+tracking, the final app build and Android execution remain open. Continue code
+work without another owner walk or reminder.
+
+Real GNU native estimator source-paced replay now PASSED: all601 measured320x240
+frames over30.001022825 source seconds,1205 timed calls and5986 paired IMU callbacks
+(11972 scalar records). Longest native call50.195970ms; longest submit+pump66.112718ms;
+queue high-water12 paired/24 scalar and one camera. Observed callback gap26.308570ms
+is retained, not described as phone acquisition. Actual runtime whole40.09s,
+consumer32.065283s, receipt768c92b6; owned groups absent/OOM0/all source guards held.
+Preparation initially failed on venv lexical-path handling before any decoded frame;
+that failure remains charged and preserved. Corrected preparation29.990s, thin driver
+build26.100s using21 exact verified new GNU objects plus one new driver, runtime40.100s
+and initial16.150s total112.340s. Full original GNU build381.860s is separate.
+ELF bbaec91d/2,001,200B; safe publicationfc328dfb under
+docs/research/native-basalt-jni/long-profile-v1. Raw frames/poses/clocks stay external.
+This proves sustained software processing, not Android/camera transport, physical
+heading, full-rank geometry, or metric-map accuracy.
+
+Mounted capture source now has a commit-phase synchronous observer, owner-specific
+cleanup and exact selected-frame pairing. Constructor/render no longer installs
+parent callbacks. Fresh Node22 focused gate actually PASSED all86 mobile tests,
+full mobile types, strict10-file ESLint admission with zero errors/warnings, and
+all3 unchanged Python derivation controls. Inner elapsed20.200708/49.639300/
+18.714749/2.035548s; tool30073 actualexit0/source held/owned empty. Safe inventory
+294fffb5 in docs/research/native-camera-owned-mailbox/actual-focused-v4. Three
+earlier failed batches remain preserved, including a test that confused abandoned
+StrictMode cleanup with closing the current acquired owner. Corrected phase-aware
+instrumentation now verifies the current frame's ACK and live owner independently.
+
+Current15-source processing97bf59e5/asset manifest16ecf68a were actually materialized
+and independently inspected: nine bodies9,206,061B, materialize3.633153s/exit0.
+Old assets/APK remain unchanged. Actual150 continuous-controller replay planebf0bfa1
+is frozen but HELD at fresh memory admission:13,946,294,272 current +2.75GiB own
++512MiB minor exceeds the conservative15GiB cap. No replay process launched;
+do not shrink reservations or convert held into failed numerical throughput.
+
+Historical cached NDK strip is now actually reproduced: stripped libc++ bytes
+exactly equal the old APK member0a2c7afa, same BuildID734ab2ea and2487 dynamic rows.
+Actual comparison4.248453s/exit0, original files unchanged. This resolves static
+runtime identity only; no Android load/Service/Binder claim. Fresh NDK22-TU build
+685c8cc1 remains unexecuted pending exclusive resources and current ABI decision.
+
+Next executable lanes: (1) safely release reclaimable file pages and run the exact
+actual150 mailbox plan with unchanged guards; (2) finish native owner-scoped async
+port revision/race controls and mount the real app route; (3) expose a separate
+bounded frontend witness before backend enqueue. ABI1 discards independent frontend
+keys, so backend diagnostic rows must never masquerade as independent camera input.
+Keep ABI1 frozen; use a separately branded frontend-witness-v2 source/build target.
+Phone yaw remains distinct from walking direction. After source settles, run fresh
+whole verify:lint with the preserved Next output binding, then current artifact
+checks. V13 whole check still failed; focused passes do not replace it. Stable
+phone lab/QR/inbox and production remain unchanged. No paid service/build, required
+AI/survey, customer upload, new phone walk or production merge.
+
+## Earlier execution checkpoint — 2026-10-17 02:58 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer links are delivered. Sustained usable tracking
 remains open; continue implementation rather than waiting for another owner walk.
