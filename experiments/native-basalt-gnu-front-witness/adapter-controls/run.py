@@ -56,7 +56,7 @@ def main():
  if a.worker:return worker(a,p)
  raw=OWNER.read_bytes()
  if hashlib.sha256(raw).hexdigest()!=OWNER_SHA:raise ValueError('exact-v4-owner')
- owner=types.ModuleType('adapter13_owner');exec(compile(raw,str(OWNER),'exec'),owner.__dict__)
+ owner=types.ModuleType('adapter13_owner');owner.__file__=str(OWNER);exec(compile(raw,str(OWNER),'exec'),owner.__dict__)
  hard=resource.getrlimit(resource.RLIMIT_AS)[1]
  if hard!=resource.RLIM_INFINITY:raise ValueError('Node-VM-requires-unlimited-inherited-AS;heap-and-shared-watch-are-separate')
  resource.setrlimit(resource.RLIMIT_AS,(512*M,hard))

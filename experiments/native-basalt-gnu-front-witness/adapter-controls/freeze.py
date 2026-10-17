@@ -4,7 +4,7 @@ import hashlib,json,re,sys
 from pathlib import Path
 H=Path(__file__).resolve().parent;SRC=H.parent;ROOT=Path('/workspace/scratch/indoor-runtime')
 NODE=Path('/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node')
-OUT='/workspace/scratch/native-basalt-gnu-front-witness-external/adapter-controls-v1'
+OUT='/workspace/scratch/native-basalt-gnu-front-witness-external/adapter-controls-v2'
 def pin(p):
  p=Path(p);d=hashlib.sha256()
  with p.open('rb')as f:
@@ -15,7 +15,7 @@ def resolve(p):
   if v.is_file():return v.absolute()
  raise ValueError('unresolved-source-import:'+str(p))
 def main():
- dest=H/'plan.json'
+ dest=H/'plan-v2.json'
  if dest.exists():raise ValueError('fresh-plan-only')
  queue=[SRC/n for n in ['analysis-core.ts','analysis-cli.ts','analysis-fixtures.ts','analysis.test.ts']];pins={}
  while queue:

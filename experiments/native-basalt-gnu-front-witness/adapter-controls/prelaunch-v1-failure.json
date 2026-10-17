@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-GNU-adapter13-prelaunch-observation/v1",
+  "plan_sha256": "0e4ec31a9063cc2100a34fad458fca0af4bd2fe513c36d2f4cca2bfa6f89a14b",
+  "status": "failed-before-owner-bootstrap",
+  "actual_tool_exit": 1,
+  "actual_bash_real_s": 0.12,
+  "error": "NameError: __file__ is not defined while executing captured owner module",
+  "any_child_or_Node_or_types_or_public_input_started": false,
+  "output_created": false,
+  "fix": "Set captured module __file__ before executing exactly hashed owner bytes."
+}
