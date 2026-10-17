@@ -1,0 +1,105 @@
+{
+  "schema": "owned-worker-received-tree-consumer-source/v1",
+  "status": "source-inspected-controls-unrun",
+  "sourceRoot": "/workspace/scratch/indoor-basalt-generic-native-worker",
+  "actualFactoryReadPath": "entry.installNativeFlowWorker \u2192 createGenericOriginalFlowNativeFactory \u2192 returned actual pipeline.process",
+  "receivedTreeWritesFound": [],
+  "mutationsFound": "private synchronization/history arrays, new tuple/value/source objects, newly decoded bytes/new WASM buffers and backend/frontend response objects only",
+  "defaultChecksOrNumericsChanged": false,
+  "sourceHashes": [
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/factory.mjs",
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/backend.mjs",
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 12806,
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7827,
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/imu.mjs",
+      "bytes": 10366,
+      "sha256": "c628d2e4d6266bbc691d30e183c2aee8257437f462f404b9a6fa6b6c4a4addb8"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "bytes": 10254,
+      "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+    },
+    {
+      "logicalPath": "experiments/native-worker-vio/data.mjs",
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+    },
+    {
+      "logicalPath": "experiments/native-worker-vio/frame.mjs",
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "logicalPath": "experiments/go-webview-vio-bridge/bridge.cjs",
+      "bytes": 13016,
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    {
+      "logicalPath": "experiments/basalt-frontend-pipeline/wasi/client.mjs",
+      "bytes": 6552,
+      "sha256": "40350ed36ef711b656ddac520e7f9b8801c60d0a99effa3619cf0a2d346ce768"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-context/loader.mjs",
+      "bytes": 12243,
+      "sha256": "a811c26a7a40f10f1c71928cd25b0e29969d00b74749b6f46a0fc563b28210ca"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "logicalPath": "experiments/basalt-native-quality/native.ts",
+      "bytes": 13223,
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    {
+      "logicalPath": "experiments/basalt-native-quality/model-quality.ts",
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/software-smoke.mjs",
+      "bytes": 8014,
+      "sha256": "5f806f39bf1ecad16273a87e2c02cacafbcf58c1bab788ab3ec90491a228729a"
+    },
+    {
+      "logicalPath": "experiments/basalt-generic-native-worker/context-smoke.mjs",
+      "bytes": 10212,
+      "sha256": "0102c2259d0fae3adca09336eada18b1ff5ed717ddb7a048faf38deda028d907"
+    },
+    {
+      "externalSource": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js",
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+      "readBoundary": "call(input) spreads new request command; JSON encodes new UTF8/WASM memory, no received-tree writes"
+    },
+    {
+      "logicalPath": "experiments/go-vio-runtime/contract.cjs",
+      "bytes": 9155,
+      "sha256": "938382489e9be7208596220b8e08cb89a2c455a84e50c3851b14284770b6f56e"
+    }
+  ],
+  "controlCount": 15,
+  "actualFactoryControl": "No kernel or whole-factory fake is claimed; two controls use actual adapters/frame validator/synchronizer/Gray8 decoder;13 existing receive/runtime seams retained",
+  "runtimeQualification": "not executed; no new numerical/native/physical/throughput claim"
+}
