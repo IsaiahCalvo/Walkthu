@@ -1,0 +1,30 @@
+{
+  "schema": "walkthu-Level2-model-directory-source-closure-amendment/v1",
+  "status": "source-only-unrun",
+  "production_Kotlin_count": 13,
+  "production_with_facade_count": 14,
+  "external_source_commit": "41c7f165",
+  "package_consumer_amendment": "8dda8819",
+  "helper_basename": "ModelDirectory.kt",
+  "external_helper_sha256": "a6f5c58d2dc221b93256c2c7705dc4cad7adc2c38da9f8942a5bef63c73ec9c9",
+  "external_NativeCallsV2_sha256": "019d5ae9d35dfd78fec9dd25b3bca01721acb169710f74df334d8b28cdfa832a",
+  "own_source_pins": {
+    "experiments/native-basalt-v2-service-smoke/prepare.py": {
+      "bytes": 4639,
+      "sha256": "f90795ea29647d35ec9ed8cd7deba46ba40440a7e4d362c5d561487b9d4e63db"
+    },
+    "experiments/native-basalt-v2-service-smoke/build.py": {
+      "bytes": 22018,
+      "sha256": "83053255a4ae03731dd18d6c1965f59350b717a2062410b46718766d14b16e0f"
+    },
+    "experiments/native-basalt-v2-service-smoke/guest/publish.py": {
+      "bytes": 13172,
+      "sha256": "e11b5564db97bf0d512347058a0014d416ae660145aa7cd9522de06d414ca13f"
+    }
+  },
+  "builder_behavior": "all pinned .kt inputs compiled; unchanged body/derivation",
+  "publisher_behavior": "imports prepare.PRODUCTION; helper required in exact tested production map",
+  "genuine_Level1_required": true,
+  "production_default_or_ROOT_modified": false,
+  "compiler_tests_or_runtime_executed": false
+}

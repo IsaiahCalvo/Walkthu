@@ -13,7 +13,7 @@ from level1 import admit, read
 HERE = Path(__file__).resolve().parent
 PRODUCTION = ('NativeBasaltClientV2.kt', 'NativeBasaltServiceV2.kt', 'NativeCallsV2.kt', 'NativeWireV2.kt',
               'ExtractedElfV2.kt', 'NativeV2Contract.kt', 'OperationDeadline.kt', 'OwnerGate.kt',
-              'ProcessEvidence.kt', 'ProcessStat.kt', 'LifecycleExit.kt', 'NativeWire.kt')
+              'ProcessEvidence.kt', 'ProcessStat.kt', 'LifecycleExit.kt', 'NativeWire.kt', 'ModelDirectory.kt')
 
 
 def pin(path):
