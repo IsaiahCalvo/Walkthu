@@ -1,0 +1,25 @@
+--- experiments/native-realtime-budget/producer.mjs
++++ experiments/native-realtime-budget/retained-imu32/producer.mjs
+@@ -7,9 +7,9 @@
+  const record=(kind,value)=>onRecord({kind,...value});
+  const stamp=()=>{const n=nowNs();if(n<origin)throw Error('authored-monotonic-rollback');return n;};
+  const within=n=>!stopped&&n<end;
+- function flush(receipt){if(buffer.length<16&&receipt-lastDispatch<25000000n)return;if(imuToken){m.droppedBatchesForUnacknowledgedImu++;m.droppedSamples+=buffer.length;record('imu-unpublished-drop',{records:buffer.length,sourceReceiptNs:receipt.toString()});buffer=[];return;}
++ function flush(receipt){if(receipt<lastDispatch)throw Error('authored-imu-dispatch-clock-rollback');if(buffer.length===0||buffer.length<16&&receipt-lastDispatch<25000000n)return;if(imuToken)return;
+   if(batches>=256)throw Error('authored-imu-batch-cap');const token=`${epoch}:imu:callback-${++batches}`,samples=buffer;buffer=[];imuToken=token;lastDispatch=receipt;m.imuBatchesPublished++;m.rawRecordsPublished+=samples.length;
+-  const payload={protocol:'walkthu-android-capture-v1',kind:'imu-candidates',sessionEpoch:epoch,token,sourceClockId:'android-elapsed-realtime',sourceClockUnit:'ns',samples,requestedPeriodUs:5000,observedCadence:null,droppedSamples:String(m.droppedSamples),droppedBatchesForUnacknowledgedImu:String(m.droppedBatchesForUnacknowledgedImu),cameraImuClockMapping:null,cameraImuExtrinsics:null,metricPose:null,walkingHeadingRad:null,acquisitionQualification:'unknown'};
++  const payload={protocol:'walkthu-android-capture-v1',kind:'imu-candidates',imuTransportPolicy:'retain-pending-32/v1',pendingImuCapacity:32,sessionEpoch:epoch,token,sourceClockId:'android-elapsed-realtime',sourceClockUnit:'ns',samples,requestedPeriodUs:5000,observedCadence:null,droppedSamples:String(m.droppedSamples),droppedBatchesForUnacknowledgedImu:String(m.droppedBatchesForUnacknowledgedImu),cameraImuClockMapping:null,cameraImuExtrinsics:null,metricPose:null,walkingHeadingRad:null,acquisitionQualification:'unknown'};
+   record('imu-published',{payload});onImu(payload);
+  }
+  return Object.freeze({
+@@ -24,8 +24,8 @@
+    const payload=makeFrame({slot,ordinal:++ordinal,frameSequence:frames,token,sourceNs:n.toString(),receiptNs:stamp().toString(),droppedForUnacknowledgedFrame:String(m.cameraDroppedForPendingAck)});record('frame-published',{slot,payload});onFrame(payload);
+   },
+   acknowledgeFrame(token){if(stopped||token!==frameToken||token===null){m.frameAckRejected++;return false;}frameToken=null;m.frameAcks++;record('frame-transport-ack',{token,receiptNs:stamp().toString(),meaning:'transport-receipt-not-backend-consumption'});return true;},
+-  acknowledgeImu(token){if(stopped||token!==imuToken||token===null){m.imuAckRejected++;return false;}imuToken=null;m.imuAcks++;return true;},
++  acknowledgeImu(token){if(stopped||token!==imuToken||token===null){m.imuAckRejected++;return false;}imuToken=null;m.imuAcks++;record('imu-transport-ack',{token,receiptNs:stamp().toString(),meaning:'owned-transport-receipt-not-backend-consumption'});return true;},
+   stop(reason){if(stopped)return;stopped=true;m.retiredUnpublishedSamples=buffer.length;buffer=[];m.retiredPendingFrame=frameToken===null?0:1;m.retiredPendingImu=imuToken===null?0:1;record('producer-stop',{reason,sourceNs:stamp().toString()});},
+-  snapshot(){return{...m,sensorCallbacks:{...m.sensorCallbacks},stopped,originNs:origin.toString(),endNs:end.toString(),lastCameraSlot:lastSlot,notObservedCameraOpportunities:50-m.observedCameraOpportunities,remainingScheduledAfterLastObservedSlot:49-lastSlot,ownedRawRecords:buffer.length,oneFramePending:frameToken!==null,oneImuPending:imuToken!==null,observedSensorTiming:Object.fromEntries(Object.entries(timing).map(([kind,t])=>{const span=t.last===null||t.first===null?0n:t.last-t.first;return[kind,{callbacks:m.sensorCallbacks[kind],spanNs:span.toString(),minimumIntervalNs:t.min?.toString()??null,maximumIntervalNs:t.max.toString(),observedHz:span>0n?(m.sensorCallbacks[kind]-1)*1e9/Number(span):null}];})),maximumPublishedCameraGapNs:maxCameraGap.toString(),sourceKind:'authored-shared-JS-monotonic-contract-fixture',nativeQualified:false};}
++  snapshot(){return{imuTransportPolicy:'retain-pending-32/v1',pendingImuCapacity:32,...m,sensorCallbacks:{...m.sensorCallbacks},stopped,originNs:origin.toString(),endNs:end.toString(),lastCameraSlot:lastSlot,notObservedCameraOpportunities:50-m.observedCameraOpportunities,remainingScheduledAfterLastObservedSlot:49-lastSlot,ownedRawRecords:buffer.length,oneFramePending:frameToken!==null,oneImuPending:imuToken!==null,observedSensorTiming:Object.fromEntries(Object.entries(timing).map(([kind,t])=>{const span=t.last===null||t.first===null?0n:t.last-t.first;return[kind,{callbacks:m.sensorCallbacks[kind],spanNs:span.toString(),minimumIntervalNs:t.min?.toString()??null,maximumIntervalNs:t.max.toString(),observedHz:span>0n?(m.sensorCallbacks[kind]-1)*1e9/Number(span):null}];})),maximumPublishedCameraGapNs:maxCameraGap.toString(),sourceKind:'authored-shared-JS-monotonic-contract-fixture',nativeQualified:false};}
+  });
+ }

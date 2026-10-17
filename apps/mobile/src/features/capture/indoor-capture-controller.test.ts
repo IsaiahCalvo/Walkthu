@@ -584,3 +584,22 @@ describe("effect-owned synchronous capture observers",()=>{
     removeSecond();removeThrowing();observed.mockClear();controller.stop("later-stop");expect(observed).not.toHaveBeenCalled();
   });
 });
+
+describe("reported retained32 IMU transport provenance",()=>{
+  it("preserves the explicit native policy/capacity in the owned batch and scoped diagnostics without backend consumption",async()=>{
+    const received: Parameters<NonNullable<IndoorCaptureProcessor["processImu"]>>[0][]=[];
+    const h=await running({processFrame:()=>({state:"unknown",featureCount:0,reason:"authored"}),processImu:batch=>{received.push(batch);},reset(){}});
+    await h.controller.receiveImu(h.ticket,{...imuEvent(),imuTransportPolicy:"retain-pending-32/v1",pendingImuCapacity:32,droppedSamples:"7",droppedBatchesForUnacknowledgedImu:"0"});
+    expect(received).toHaveLength(1);
+    expect(received[0].nativeDiagnostics).toMatchObject({imuTransportPolicy:{state:"reported",value:"retain-pending-32/v1"},pendingImuCapacity:{state:"reported",value:32},droppedSamples:{value:"7"}});
+    expect(h.controller.snapshot().nativeDiagnostics.imu?.details).toEqual(received[0].nativeDiagnostics);
+    expect(h.controller.snapshot()).toMatchObject({imuAckSuccesses:1,backendConsumedWatermark:null,metricPose:null});
+  });
+  it("keeps absent older fields unknown and malformed or incompatible reports failed without inventing policy",async()=>{
+    const h=await running();await h.controller.receiveImu(h.ticket,imuEvent());
+    expect(h.controller.snapshot().nativeDiagnostics.imu?.details).toMatchObject({imuTransportPolicy:{state:"unknown",value:null},pendingImuCapacity:{state:"unknown",value:null}});
+    await h.controller.receiveImu(h.ticket,{...imuEvent(2),imuTransportPolicy:"unreviewed/v9",pendingImuCapacity:128});
+    expect(h.controller.snapshot().nativeDiagnostics.imu?.details).toMatchObject({imuTransportPolicy:{state:"failed",value:null},pendingImuCapacity:{state:"failed",value:null}});
+    expect(h.controller.snapshot()).toMatchObject({active:true,imuAckSuccesses:2,backendConsumedWatermark:null,metricPose:null});
+  });
+});

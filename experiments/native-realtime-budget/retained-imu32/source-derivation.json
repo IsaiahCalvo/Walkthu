@@ -1,0 +1,38 @@
+{
+  "schema": "retained-imu32-producer-derivation/v1",
+  "status": "source-prepared-unexecuted",
+  "original": "experiments/native-realtime-budget/producer.mjs",
+  "originalSha256": "4c1acdeebd14978e9a12762d623585ec4efa949fb1e14355bbeb442a3582fa81",
+  "derived": "experiments/native-realtime-budget/retained-imu32/producer.mjs",
+  "derivedSha256": "23a562eb7b34f4146dddf6e3bdf5ceacbe5f5e0583b621f358527b1d9d316bad",
+  "reverseByteIdentical": true,
+  "edits": [
+    {
+      "label": "same32 pending buffer retained; exact native takeReady clock/empty guards",
+      "old": "function flush(receipt){if(buffer.length<16&&receipt-lastDispatch<25000000n)return;if(imuToken){m.droppedBatchesForUnacknowledgedImu++;m.droppedSamples+=buffer.length;record('imu-unpublished-drop',{records:buffer.length,sourceReceiptNs:receipt.toString()});buffer=[];return;}",
+      "new": "function flush(receipt){if(receipt<lastDispatch)throw Error('authored-imu-dispatch-clock-rollback');if(buffer.length===0||buffer.length<16&&receipt-lastDispatch<25000000n)return;if(imuToken)return;"
+    },
+    {
+      "label": "explicit reported transport policy/capacity",
+      "old": "kind:'imu-candidates',sessionEpoch:epoch",
+      "new": "kind:'imu-candidates',imuTransportPolicy:'retain-pending-32/v1',pendingImuCapacity:32,sessionEpoch:epoch"
+    },
+    {
+      "label": "bounded exact future authored ACK receipt evidence",
+      "old": "imuToken=null;m.imuAcks++;return true;",
+      "new": "imuToken=null;m.imuAcks++;record('imu-transport-ack',{token,receiptNs:stamp().toString(),meaning:'owned-transport-receipt-not-backend-consumption'});return true;"
+    },
+    {
+      "label": "explicit authored transport variant in final ledger",
+      "old": "snapshot(){return{...m,",
+      "new": "snapshot(){return{imuTransportPolicy:'retain-pending-32/v1',pendingImuCapacity:32,...m,"
+    }
+  ],
+  "workerBytesIdenticalTo": "experiments/native-realtime-budget/producer-worker.mjs",
+  "workerSha256": "99f45260de69adeb4a427d925c312b9906685f45d834980d8c51bedc957d1e7b",
+  "workerImportResolution": "same bytes in distinct directory resolve to the new explicit producer; no timer/raster/source-clock/callback change",
+  "immutableOriginalProducerUnchanged": true,
+  "capacity": 32,
+  "timingAndSourceGuardsUnchanged": true,
+  "newAuthoredTelemetry": "exact IMU ACK receipt source timestamps; this changes observation overhead and precludes an isolated speedup attribution"
+}

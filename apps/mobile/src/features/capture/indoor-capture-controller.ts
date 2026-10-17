@@ -33,6 +33,9 @@ export type NativeFrameDiagnostics = Readonly<{
 export type NativeImuDiagnostics = Readonly<{
   requestedPeriodUs: NativeDiagnostic<number>; observedCadence: NativeDiagnostic<null>;
   droppedSamples: NativeDiagnostic<string>; droppedBatchesForUnacknowledgedImu: NativeDiagnostic<string>;
+  /** Optional reported implementation identity, never a loss/acquisition guarantee. */
+  imuTransportPolicy?: NativeDiagnostic<"retain-pending-32/v1">;
+  pendingImuCapacity?: NativeDiagnostic<32>;
 }>;
 export type NativeStatusDiagnostics = Readonly<{
   state: NativeDiagnostic<string>; reason: NativeDiagnostic<string>; receiptElapsedRealtimeNs: NativeDiagnostic<string>;
@@ -74,7 +77,9 @@ function frameDiagnostics(value: JsonMap): NativeFrameDiagnostics {
 }
 function imuDiagnostics(value: JsonMap): NativeImuDiagnostics {
   return Object.freeze({ requestedPeriodUs: period(value.requestedPeriodUs), observedCadence: unqualifiedCadence(value.observedCadence),
-    droppedSamples: diagnostic(value.droppedSamples, ns), droppedBatchesForUnacknowledgedImu: diagnostic(value.droppedBatchesForUnacknowledgedImu, ns) });
+    droppedSamples: diagnostic(value.droppedSamples, ns), droppedBatchesForUnacknowledgedImu: diagnostic(value.droppedBatchesForUnacknowledgedImu, ns),
+    imuTransportPolicy: diagnostic(value.imuTransportPolicy, (v): v is "retain-pending-32/v1" => v === "retain-pending-32/v1"),
+    pendingImuCapacity: diagnostic(value.pendingImuCapacity, (v): v is 32 => v === 32) });
 }
 function statusDiagnostics(value: JsonMap): NativeStatusDiagnostics {
   const sensors = value.sensors;
