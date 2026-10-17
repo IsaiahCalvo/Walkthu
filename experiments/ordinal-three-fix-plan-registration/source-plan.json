@@ -1,0 +1,69 @@
+{
+  "schema": "walkthu-three-fix-empirical-registration-source-plan/v1",
+  "status": "SOURCE-ONLY-29-CONTROLS-UNRUN",
+  "policy": "walkthu-three-fix-empirical-plan-similarity/v1",
+  "sourcePins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "bytes": 11367,
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "bytes": 10572,
+      "sha256": "aa6246a9bdc522c9ae3a93b986df4b7d109a7ae0ec314b33d50f81f19ca936e5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/README.md",
+      "bytes": 5713,
+      "sha256": "4abd910782a10b237a6848066a72321bbc33067340579803a82720d9bc0f70ed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "bytes": 1077,
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b"
+    }
+  ],
+  "inspectedExistingSourcePins": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts",
+      "bytes": 9824,
+      "sha256": "e6c745669b036631b10d4ef7174608e4d4a742dad2858db53500acf9f3d5136b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/README.md",
+      "bytes": 6193,
+      "sha256": "21d7d3582625c1d53f1fce6dcd57123707ea63a5e230199e09280d01097fc1be"
+    }
+  ],
+  "productionChanges": false,
+  "sourceFixOrPhysicalAuthority": false,
+  "exactAnchorDenominator": 3,
+  "futureRefit": false,
+  "prospectiveControls": {
+    "tests": 29,
+    "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "argv": [
+      "--test",
+      "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.test.mjs"
+    ],
+    "ownMiB": 128,
+    "whole_s": 35,
+    "work_s": 30,
+    "outputMiB": 4,
+    "executionAuthorized": false
+  },
+  "dataAccess": "source files only; no raw source, GT, camera or dataset body read",
+  "unknowns": [
+    "three confirmations must be independently owned in a future integration",
+    "empirical plane does not establish physical up/floor/horizontal frame",
+    "wrong but consistent taps can pass",
+    "pose/calibration/carry/scale drift unknown",
+    "pure query alone has no chronology/loss lifetime authority"
+  ]
+}
