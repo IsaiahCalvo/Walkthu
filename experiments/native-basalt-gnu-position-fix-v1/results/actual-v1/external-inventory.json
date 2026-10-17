@@ -1,0 +1,96 @@
+{
+  "schema": "walkthu-position-fix-external-inventory/v1",
+  "raw_bodies_external_only": true,
+  "files": [
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/.gitignore",
+      "bytes": 14,
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/aggregate.json",
+      "bytes": 31402,
+      "sha256": "c92108184fd5c8f8933fa1dcee48f256bdfa14a0027b0c51d90b786bf52104a8"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/bundle.meta.json",
+      "bytes": 2468,
+      "sha256": "6c3357b4e4007723450e38c1571aa3e6177adb8191edcd79070481399de988b7"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/bundle.txt",
+      "bytes": 97,
+      "sha256": "54bdac9cd8f3734719aac758abbf8bc018a020448119ab9b3eaee3e646567ae1"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/engine-input.json",
+      "bytes": 128205,
+      "sha256": "978ec8e87d9ab4f6d39402fdde849adc920048bfd5a68328d5eb072e96362232"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/engine-predictions.json",
+      "bytes": 9505814,
+      "sha256": "c58016165b283760f81b03091ae2de178fe8ce6287f1aa1ce042b239f13a90fd"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/experiment.cjs",
+      "bytes": 45427,
+      "sha256": "e26c10d07d9db4f51aedf1e760ded87953c83d250a8353d063847dcdf0b398b4"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/outer-one-shot.claim",
+      "bytes": 6,
+      "sha256": "f371121a2eaf1530434e679ba19d405c46fafcfc3880c75c224309a526a671f0"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/owner/inner.log",
+      "bytes": 206,
+      "sha256": "8a72b7485a2fcf852ab95f063555f3e270a6341fd48025f4bec842a05941bd3f"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/owner/receipt.json",
+      "bytes": 17474,
+      "sha256": "675d6b99c1bc97f4e4a36bfd1fcf35c30d7e626b656068be369c9e181b3bc629"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/prediction-completion-seal.json",
+      "bytes": 1367,
+      "sha256": "fa85b41da7e77bad74391e4eece79bd7775c844ea7ada67bfd4bd6d72abf9458"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/private-error-trace.json",
+      "bytes": 1078259,
+      "sha256": "3c67db6b3e515bd460edcef33db8f59b77a2f0b3f5a9ac739a3d3c2225278aac"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/seal-source-selection.txt",
+      "bytes": 216,
+      "sha256": "bd0198f0484e9421d9fd1ea3659fc1ecdc668589bb100b39c0f804b0d09a2767"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/selection-seal.json",
+      "bytes": 2315,
+      "sha256": "dcbb9295944de5e6d4ecb9d6db39fe64ca2c81cb9bff5a6cb836662f56c1ad94"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/shipped-engine-two-position-fixes.txt",
+      "bytes": 149,
+      "sha256": "f0167a32ddd4f2659ac649ff983393ef7a3c756866d85b5c01c77dabfa92bd5f"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/source-input.json",
+      "bytes": 127577,
+      "sha256": "74453dd1bbba7ba843829874696c0659c634bed84786350bedf704e6e9424fc6"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/strict-types.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/worker.json",
+      "bytes": 6695,
+      "sha256": "fcb6333543a79b825688d3bc4c86ae4dcdd374fce5fd54abbe54d198125bad62"
+    }
+  ]
+}

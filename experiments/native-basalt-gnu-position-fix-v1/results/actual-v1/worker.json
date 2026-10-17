@@ -1,0 +1,160 @@
+{
+  "schema": "walkthu-GNU-position-fix-worker/v1",
+  "stage": "actual",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "strict-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "commonjs",
+        "--moduleResolution",
+        "node",
+        "--esModuleInterop",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/experiment.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/position-fix.test.ts"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 457910,
+      "observed_wall_s": 7.887657120998483
+    },
+    {
+      "name": "bundle",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-position-fix-v1/experiment.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--format=cjs",
+        "--outfile=/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/experiment.cjs",
+        "--metafile=/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/bundle.meta.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 458071,
+      "observed_wall_s": 0.1438123120169621
+    },
+    {
+      "name": "seal-source-selection",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/experiment.cjs",
+        "select",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/source-input.json",
+        "74453dd1bbba7ba843829874696c0659c634bed84786350bedf704e6e9424fc6",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/selection-seal.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 458098,
+      "observed_wall_s": 0.17612641598680057
+    },
+    {
+      "name": "shipped-engine-two-position-fixes",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/experiment.cjs",
+        "engine",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/engine-input.json",
+        "978ec8e87d9ab4f6d39402fdde849adc920048bfd5a68328d5eb072e96362232",
+        "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/engine-predictions.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 458105,
+      "observed_wall_s": 1.9347369830065873
+    }
+  ],
+  "estimator_executed": false,
+  "reference_oracle_access_started": true,
+  "reference_metric_access_started": true,
+  "GT_orientation_parsed_or_used": false,
+  "physical_up_qualified": false,
+  "physical_floor_qualified": false,
+  "actual_bundle_inputs": 4,
+  "selection_seal_before_reference": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/selection-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/selection-seal.json",
+    "bytes": 2315,
+    "sha256": "dcbb9295944de5e6d4ecb9d6db39fe64ca2c81cb9bff5a6cb836662f56c1ad94"
+  },
+  "reference_oracle_opened": true,
+  "reference_oracle_metadata": {
+    "reference_rows": 16541,
+    "requested_targets": 3,
+    "available": 3,
+    "max_bracket_ns": 8333000,
+    "orientation_fields_parsed": 0,
+    "extrapolation": false,
+    "clock_offset_fit": false
+  },
+  "prediction_sealed_before_metric_reference": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/engine-predictions.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/engine-predictions.json",
+    "bytes": 9505814,
+    "sha256": "c58016165b283760f81b03091ae2de178fe8ce6287f1aa1ce042b239f13a90fd"
+  },
+  "reference_metric_opened": true,
+  "reference_metric_metadata": {
+    "reference_rows": 16541,
+    "requested_targets": 601,
+    "available": 601,
+    "max_bracket_ns": 8333000,
+    "orientation_fields_parsed": 0,
+    "extrapolation": false,
+    "clock_offset_fit": false
+  },
+  "queries": 601,
+  "source_proof_pre_post_held": true,
+  "source_input": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/source-input.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/source-input.json",
+    "bytes": 127577,
+    "sha256": "74453dd1bbba7ba843829874696c0659c634bed84786350bedf704e6e9424fc6"
+  },
+  "selection_seal": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/selection-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/selection-seal.json",
+    "bytes": 2315,
+    "sha256": "dcbb9295944de5e6d4ecb9d6db39fe64ca2c81cb9bff5a6cb836662f56c1ad94"
+  },
+  "prediction_seal": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/prediction-completion-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/prediction-completion-seal.json",
+    "bytes": 1367,
+    "sha256": "fa85b41da7e77bad74391e4eece79bd7775c844ea7ada67bfd4bd6d72abf9458"
+  },
+  "private_error_trace": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/private-error-trace.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/private-error-trace.json",
+    "bytes": 1078259,
+    "sha256": "3c67db6b3e515bd460edcef33db8f59b77a2f0b3f5a9ac739a3d3c2225278aac"
+  },
+  "aggregate": {
+    "path": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/aggregate.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/aggregate.json",
+    "bytes": 31402,
+    "sha256": "c92108184fd5c8f8933fa1dcee48f256bdfa14a0027b0c51d90b786bf52104a8"
+  }
+}

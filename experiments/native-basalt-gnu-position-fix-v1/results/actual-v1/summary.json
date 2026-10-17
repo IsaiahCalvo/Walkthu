@@ -1,0 +1,145 @@
+{
+  "schema": "walkthu-position-only-actual-summary/v1",
+  "status": "passed",
+  "queries_per_path": 601,
+  "paths": 12,
+  "engine_queries": 7212,
+  "pure_prefix_queries": 5628,
+  "exact_prefix_checks": 60,
+  "path_counts": [
+    {
+      "chordM": 0.5,
+      "mode": "unknown",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 0.5,
+      "mode": "normal",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 0.5,
+      "mode": "missing-second",
+      "queries": 601,
+      "attemptedFixEvents": 1,
+      "acceptedFixEvents": 1,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 0.5,
+      "mode": "late-second",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 0.5,
+      "mode": "coincident-second",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 0.5,
+      "mode": "wrong-second",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 1,
+      "mode": "unknown",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 1,
+      "mode": "normal",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 1,
+      "mode": "missing-second",
+      "queries": 601,
+      "attemptedFixEvents": 1,
+      "acceptedFixEvents": 1,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 1,
+      "mode": "late-second",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 1,
+      "mode": "coincident-second",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    },
+    {
+      "chordM": 1,
+      "mode": "wrong-second",
+      "queries": 601,
+      "attemptedFixEvents": 2,
+      "acceptedFixEvents": 2,
+      "prefixChecks": 5,
+      "prefixQueries": 469
+    }
+  ],
+  "source_and_input_postguards_held": true,
+  "selection_sealed_before_oracle": true,
+  "predictions_sealed_before_future_metric": true,
+  "oracle_unique_requested_positions": 3,
+  "oracle_positions_per_independent_chord": 2,
+  "reference_orientation_parsed": false,
+  "reference_rows_available_for_metrics": 601,
+  "estimator_execution": false,
+  "physical_up_qualified": false,
+  "physical_floor_qualified": false,
+  "actual_bash_wall_s": 22.82,
+  "whole_cap_s": 180,
+  "actual_tool_exit": 0,
+  "final_owned": [],
+  "oom_values": [
+    0
+  ],
+  "oom_kill_values": [
+    0
+  ],
+  "max_conservative_forecast_bytes": 12593971200,
+  "external_output_bytes_at_terminal": 10947691,
+  "output_cap_bytes": 33554432,
+  "workspace_free_observed_after_terminal": 1097220096,
+  "tmp_free_observed_after_terminal": 539660288,
+  "physical_same_world_recovery_or_hardware_accuracy_claim": false
+}

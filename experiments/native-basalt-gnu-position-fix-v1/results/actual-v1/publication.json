@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-position-fix-publication/v1",
+  "scope": "actual-sealed601-conditional-two-position-model-experiment",
+  "leaves": [
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/REPORT.md",
+      "bytes": 2485,
+      "sha256": "8cac4909fc67524a8fd1aa9845154fc056a168d9d2a569011009ad1bf3ccb06f"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/aggregate.json",
+      "bytes": 31402,
+      "sha256": "c92108184fd5c8f8933fa1dcee48f256bdfa14a0027b0c51d90b786bf52104a8"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/bundle.meta.json",
+      "bytes": 2468,
+      "sha256": "6c3357b4e4007723450e38c1571aa3e6177adb8191edcd79070481399de988b7"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/external-inventory.json",
+      "bytes": 4123,
+      "sha256": "921ba6e6b3aff7a79eb527dcd4a5aa4047968b6bfe39d38b6ec0641d9cc86e48"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/outer-receipt.json",
+      "bytes": 17474,
+      "sha256": "675d6b99c1bc97f4e4a36bfd1fcf35c30d7e626b656068be369c9e181b3bc629"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/prediction-completion-seal.json",
+      "bytes": 1367,
+      "sha256": "fa85b41da7e77bad74391e4eece79bd7775c844ea7ada67bfd4bd6d72abf9458"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/summary.json",
+      "bytes": 3480,
+      "sha256": "b2e48277d79d892d646baaac3fc0faadc2659da3e6c7b105b6abae3676617af3"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/tool-terminal.json",
+      "bytes": 1454,
+      "sha256": "19b6b58bc126efe063e164d8d0e5bb6798a299e13e1366cf62ae5bf87df643ea"
+    },
+    {
+      "path": "experiments/native-basalt-gnu-position-fix-v1/results/actual-v1/worker.json",
+      "bytes": 6695,
+      "sha256": "fcb6333543a79b825688d3bc4c86ae4dcdd374fce5fd54abbe54d198125bad62"
+    }
+  ]
+}

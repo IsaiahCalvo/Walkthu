@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-position-fix-tool-observation/v1",
+  "stage": "actual",
+  "source_commit": "76d33503",
+  "expected_plan_sha256": "f70f75c5e5b9b982f4cbb74037ee3cff751c1bf82455b611358d96cc11497067",
+  "actual_tool_exit": 0,
+  "actual_bash_wall_s": 22.82,
+  "session": 73609,
+  "outer_result": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 20.856641410995508,
+        "deadline_s_from_start": 32.761248288006755,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 18.004335948004154,
+        "deadline_s_from_start": 150.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 22.750391514011426,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/native-basalt-gnu-position-fix-external/actual-v1/owner/receipt.json",
+      "sha256": "675d6b99c1bc97f4e4a36bfd1fcf35c30d7e626b656068be369c9e181b3bc629"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 180
+  }
+}
