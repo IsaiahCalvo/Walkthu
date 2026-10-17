@@ -1,0 +1,199 @@
+{
+  "schema": "walkthu-three-fix29-authored-control-plan/v1",
+  "released": false,
+  "status": "SOURCE-PREPARED-UNRUN",
+  "source_commit": "858581c1",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "node_declared_cached_version": "v22.23.3",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "ps": "/usr/bin/ps",
+  "bash": "/usr/bin/bash",
+  "timeout": "/usr/bin/timeout",
+  "taskset": "/usr/bin/taskset",
+  "owner": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+    "bytes": 16953,
+    "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+  },
+  "observer": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py",
+    "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py",
+    "bytes": 7956,
+    "sha256": "c65153f0b45b97b8520ef5bc8b0852e12d2e415b26736016512c05a58ddf3f82"
+  },
+  "test_source": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "bytes": 11367,
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "bytes": 10572,
+      "sha256": "aa6246a9bdc522c9ae3a93b986df4b7d109a7ae0ec314b33d50f81f19ca936e5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/source-plan.json",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/source-plan.json",
+      "bytes": 2875,
+      "sha256": "66c0c778506118cadeef92731f997bcfbea8adaf850d5fcc3fdfe2366fd6b410"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/README.md",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/README.md",
+      "bytes": 5713,
+      "sha256": "4abd910782a10b237a6848066a72321bbc33067340579803a82720d9bc0f70ed"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "bytes": 1077,
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/run.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/run.py",
+      "bytes": 9951,
+      "sha256": "976650788260275ec14787ab95077035e4573ceea0d4653f042cb3636c99f827"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/observe.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/observe.py",
+      "bytes": 9892,
+      "sha256": "3e578d6304729d9832d9f8f3260ee874766263ab8356573deb2217d22803f379"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/README.md",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/README.md",
+      "bytes": 3207,
+      "sha256": "e71617d03e9285099f4552d7909f69009b0e9026362fc18fe88cfc044006e687"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/source-parse.json",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/source-parse.json",
+      "bytes": 855,
+      "sha256": "07ddaa2e1dc6afb00310b63a0452741b65471028b8d06281dd4d3f42d3565d69"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "bytes": 16953,
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py",
+      "realpath": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py",
+      "bytes": 7956,
+      "sha256": "c65153f0b45b97b8520ef5bc8b0852e12d2e415b26736016512c05a58ddf3f82"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    {
+      "path": "/usr/bin/ps",
+      "bytes": 154552,
+      "realpath": "/usr/bin/ps",
+      "sha256": "43b8d2d049183e9ebc409c86b89150b5a4a68fa19fe1815b16bed5561921a9c3"
+    },
+    {
+      "path": "/usr/bin/bash",
+      "realpath": "/usr/bin/bash",
+      "bytes": 1298416,
+      "sha256": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f"
+    },
+    {
+      "path": "/usr/bin/timeout",
+      "realpath": "/usr/bin/timeout",
+      "bytes": 47984,
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
+    },
+    {
+      "path": "/usr/bin/taskset",
+      "realpath": "/usr/bin/taskset",
+      "bytes": 67976,
+      "sha256": "0c34de807bc9c617406360836fca2c7505eb86ede4df5a34854bde6eeddad9f3"
+    },
+    {
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/position-fix.ts",
+      "bytes": 9824,
+      "sha256": "e6c745669b036631b10d4ef7174608e4d4a742dad2858db53500acf9f3d5136b"
+    },
+    {
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/README.md",
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-gnu-position-fix-v1/README.md",
+      "bytes": 6193,
+      "sha256": "21d7d3582625c1d53f1fce6dcd57123707ea63a5e230199e09280d01097fc1be"
+    }
+  ],
+  "output": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e",
+  "CPU": 2,
+  "whole_cap_s": 35,
+  "execution_cap_s": 30,
+  "owner_budgets_s": [
+    30,
+    2,
+    2,
+    1
+  ],
+  "Node_heap_MiB": 64,
+  "Node_test_concurrency": 1,
+  "own_growth_forecast_bytes": 536870912,
+  "own_RSS_bound": "UNKNOWN; forecast is not a quota",
+  "other_growth_reference_bytes": 3489660928,
+  "other_growth_reference_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+  "shared_conservative_cap_bytes": 16106127360,
+  "watch_s": 0.5,
+  "tmp_floor_bytes": 536870912,
+  "workspace_floor_bytes": 134217728,
+  "workspace_initial_admission_bytes": 402653184,
+  "output_cap_bytes": 4194304,
+  "file_cap_bytes": 1048576,
+  "tests": 29,
+  "required_positive_names": [
+    "three full anchors define only a conditional empirical mapping and all residual denominators",
+    "reflection relative to ordered empirical basis is explicit and preserves all three taps",
+    "tilted 3D camera basis does not require physical up or source XY projection",
+    "arbitrary positive camera-gauge scale leaves prediction invariant within numerical bounds"
+  ],
+  "expected_TAP_counts": {
+    "tests": 29,
+    "pass": 29,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "full_runtime_DSO_closure": "UNKNOWN; selected cached tools plus complete owned/helper source import closure pinned",
+  "source_body_or_tool_execution_during_preparation": false,
+  "data_or_reference_inputs": false,
+  "actual_control_completion": null,
+  "required_completion": [
+    "real caller tool exit0 and independently captured whole<35s",
+    "actual saved observer terminal exit0; real Bash exit0/time-p retained separately",
+    "exact29 unskipped TAP and named positives",
+    "real v4 inner/publisher/job/phase/receipt joins",
+    "source/tool pins held before and after",
+    "all3OOM0/live disks/forecast guard",
+    "scoped owned/adopted cleanup and knownPID/start postabsence; no global host claim"
+  ]
+}

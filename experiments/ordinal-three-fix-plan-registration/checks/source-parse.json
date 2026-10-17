@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-three-fix-control-wrapper-source-AST/v1",
+  "status": "SOURCE-PARSE-ONLY-not-controls",
+  "files": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/run.py",
+      "sha256": "976650788260275ec14787ab95077035e4573ceea0d4653f042cb3636c99f827",
+      "bytes": 9951,
+      "full_AST_parse": true,
+      "top_level_statements": 22,
+      "import_or_numerical_execution": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/observe.py",
+      "sha256": "3e578d6304729d9832d9f8f3260ee874766263ab8356573deb2217d22803f379",
+      "bytes": 9892,
+      "full_AST_parse": true,
+      "top_level_statements": 19,
+      "import_or_numerical_execution": false
+    }
+  ]
+}
