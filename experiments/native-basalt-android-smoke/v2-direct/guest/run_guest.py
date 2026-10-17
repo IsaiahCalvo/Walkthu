@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import signal
 import subprocess
@@ -19,6 +20,7 @@ import uuid
 from level1_audit import need,parse,sha
 
 PLAN_SHA='ce9cc95befa462165d148c67b301637627920cb2a21c6afcae8884f1019a45f8'
+DRAFT_SHA='49d744373039054c123f1a44a302705fd3818df0dc25b9f205079591e4e70d30'
 APK_SHA='23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d'
 PYTHON='/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12'
 HERE=Path(__file__).resolve().parent
@@ -56,6 +58,12 @@ def free(path):
     value=os.statvfs(path); return value.f_bavail*value.f_frsize
 
 
+def bound_run_root(draft_raw,plan):
+    need(sha(draft_raw)==DRAFT_SHA,'exact-bound-draft-root-metadata')
+    draft=parse(draft_raw); need(draft['admission_plan_sha256']==PLAN_SHA and draft['admission_plan']==plan,'same-bound-plan-and-root')
+    return Path(draft['new_run_output_root'])/plan['run_id']
+
+
 def terminal_pass(result):
     wall=result.get('actual_whole_s')
     return (result.get('status')=='terminal-observed' and type(result.get('actual_tool_exit')) is int
@@ -77,7 +85,7 @@ def main():
     need(free('/workspace')>=1067028480 and free('/tmp')>=512*1024**2,'fresh-full-copy-growth-floor-and-tmp512')
     need(ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)==0,'actual-caller-subreaper')
     out=Path('/workspace/scratch/native-basalt-android-smoke-external')/('dual-guest-caller-'+uuid.uuid4().hex); out.mkdir(mode=0o700)
-    run_root=Path(json.loads((p.parent/'draft.json').read_bytes())['new_run_output_root'])/plan['run_id']
+    run_root=bound_run_root((p.parent/'draft.json').read_bytes(),plan)
     command=['/usr/bin/timeout','--signal=TERM','--kill-after=20s','3990s','/usr/bin/taskset','-c','0',PYTHON,'-B',str(source/'verify_plan.py'),'--plan',str(p),'--expected-sha256',PLAN_SHA]
     caller_sources={name:sha((HERE/name).read_bytes()) for name in ('run_guest.py','level1_audit.py')}
     result={'schema':'walkthu-dual-guest-caller/v1','status':'started','plan_sha256':PLAN_SHA,'apk_sha256':APK_SHA,'declared_whole_s':3990,'TERM_s':3990,'KILL_grace_s':20,'PID':os.getpid(),'argv':command,'source_sha256':caller_sources,'initial_memory':before,'initial_workspace_free':free('/workspace'),'initial_tmp_free':free('/tmp'),'raw_journals_or_logcat_in_receipt':False,'run_root':str(run_root),'output_root':str(out),'owned_observed':[]}
@@ -120,6 +128,8 @@ def main():
                 need((out/'caller-output.log').stat().st_size<=8*1024**2,'caller-output-cap')
                 time.sleep(.5)
             result['actual_tool_exit']=child.returncode; result['actual_whole_s']=time.monotonic()-launch
+        timing=re.search(rb'(?m)^real ([0-9]+(?:\.[0-9]+)?)\nuser ([0-9]+(?:\.[0-9]+)?)\nsys ([0-9]+(?:\.[0-9]+)?)\s*$',(out/'caller-output.log').read_bytes())
+        result['Bash_time_p']={k:float(v) for k,v in zip(('real_s','user_s','sys_s'),timing.groups())} if timing else None
         discover(); stop_owned()
         result['status']='terminal-observed'
     except BaseException as error:

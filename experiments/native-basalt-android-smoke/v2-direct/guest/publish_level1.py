@@ -71,7 +71,7 @@ def main():
     observed_raw=raw_pin(args.root_tool,args.root_tool_sha256,1024**2); observed=parse(observed_raw)
     outer_raw=raw_pin(args.outer,args.outer_sha256,4*1024**2); outer=parse(outer_raw)
     receipt_raw=raw_pin(args.receipt,args.receipt_sha256,4*1024**2); receipt=parse(receipt_raw)
-    root=Path(args.run_root).absolute(); need(root==root.resolve() and Path(args.outer)==root/'outer.json' and Path(args.receipt)==root/'receipt.json' and root.name==plan['run_id'],'exact-new-run-metadata')
+    root=Path(args.run_root).absolute(); need(root==root.resolve() and Path(args.outer)==root/'outer.json' and Path(args.receipt)==root/'receipt.json' and root.name==plan['run_id'] and receipt['run_id']==plan['run_id'] and outer['new_workspace_identity']['run_id']==plan['run_id'] and outer['new_workspace_identity']['run_root']==str(root),'exact-new-run-metadata')
     need(str(root.parent).startswith('/workspace/scratch/native-basalt-android-smoke-guest-'),'owned-new-run-prefix')
     need(observed['schema']=='walkthu-dual-guest-tool-observation/v1' and observed.get('caller_status')=='terminal-observed' and observed.get('caller_terminal_conditions_passed') is True and type(observed['actual_tool_exit']) is int and observed['actual_tool_exit']==0 and observed['final_owned']==[] and observed['remaining_groups']==[] and observed['all_observed_owned_groups_absent'] is True and observed.get('source_pre_post_held') is True and observed.get('plan_pre_post_held') is True,'actual-independent-root-tool-and-process-observations')
     whole=observed['actual_whole_s']; declared=observed['declared_whole_s']; need(type(whole) in (int,float) and math.isfinite(whole) and 0<whole<=declared and type(declared) is int and declared<=3990,'actual-whole-guest-bound')

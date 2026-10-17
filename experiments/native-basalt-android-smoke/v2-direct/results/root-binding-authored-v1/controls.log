@@ -1,0 +1,7 @@
+test_actual_draft_hash_and_plan_semantic_join (root_binding_controls.Controls.test_actual_draft_hash_and_plan_semantic_join) ... ok
+test_same_publisher_run_id_join_refuses_foreign_receipt (root_binding_controls.Controls.test_same_publisher_run_id_join_refuses_foreign_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.013s
+
+OK

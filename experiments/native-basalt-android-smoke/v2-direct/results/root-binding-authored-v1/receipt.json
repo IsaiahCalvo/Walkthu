@@ -1,0 +1,21 @@
+{
+  "AST_files": 4,
+  "AS_bytes": 268435456,
+  "CPU": 0,
+  "actual_APK_or_SDK_or_AVD_or_guest_or_rawjournal_read": false,
+  "actual_pid": 457159,
+  "authored_control_methods": 2,
+  "elapsed_s": 0.06831646800856106,
+  "prior14_8_1_controls_repeated": false,
+  "remaining_owned": [],
+  "schema": "walkthu-dual-root-binding-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "observe_publisher.py": "90bade89564c885b300cd2ebe2e83bd053c4b043f6dcca2c129dbb28de353f9d",
+    "publish_level1.py": "b73c19e33bbabb2e5404a99eeb51fce2ce6e7bdcb1ff7253d78f6526bfaf0634",
+    "root_binding_controls.py": "261600d703a265f8e7f7d4d95f3be8585f5d4f70599cc740183656ca87913781",
+    "run_guest.py": "d33f182fe155721f4264c169989c40254ba9d352183d96d7f4c9a58e39d49fb7"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 20
+}
