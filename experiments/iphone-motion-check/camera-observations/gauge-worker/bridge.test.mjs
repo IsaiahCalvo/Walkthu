@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fixture,producer,read,walk,points,I,R} from './test-fixture.mjs';
 import {createWorkerViewLease} from './view-lifetime.mjs';
+import {createWorkerBoundary} from './view-boundary.mjs';
 import sourceCheck from './source-check.cjs';
 import {PROTOCOL,LIMITS} from './protocol.mjs';
 import {createGaugeWorkerHtml,workerInjection} from './html.mjs';
@@ -13,7 +14,7 @@ import {createGaugeWorkerHtml,workerInjection} from './html.mjs';
 test('construction/off is inert; native hello and exact source initialization precede reads',()=>{
  const f=fixture(),p=producer();f.host.attachPipeline(p);assert.equal(f.wire.length,0);
  f.host.setActive(true);f.host.attachPipeline(p);f.host.onLocalFeatures(read(p,0));assert.equal(f.wire.length,0);
- f.worker.ready();assert.equal(JSON.parse(f.wire[0]).kind,'init');f.flush();
+ f.worker.ready();assert.equal(f.wire.length,0);f.host.transportAttached();assert.equal(JSON.parse(f.wire[0]).kind,'hello');f.flush();
  assert.equal(f.host.snapshot().queued,0);assert.equal(f.events.at(-1).cameraGauge,null);
 });
 test('actual isolated runtime consumer executes bootstrap/PnP; full original receipt survives independently',()=>{
@@ -101,7 +102,7 @@ test('reentrant UI cannot install a replacement before old authority withdrawal 
 });
 test('UI promise/transport/native failure cannot pause or dispose the recorder producer',async()=>{
  const f=fixture({onChange:()=>Promise.reject(Error('authored'))}),p=producer();f.host.setActive(true);f.worker.ready();f.host.attachPipeline(p);await new Promise(resolve=>setImmediate(resolve));assert.equal(f.host.snapshot().generation,null);
- const g=fixture({send:()=>{throw Error('native absent');}});g.host.setActive(true);g.worker.ready();g.host.attachPipeline(producer());assert.equal(g.events.at(-1).state,'unavailable');
+ const g=fixture({send:()=>{throw Error('native absent');}});g.host.setActive(true);g.worker.ready();g.host.attachPipeline(producer());g.host.transportAttached();assert.equal(g.events.at(-1).state,'unavailable');
  const h=fixture();h.start();h.host.workerFailed();assert.equal(h.events.at(-1).reason,'worker-native-host-unavailable');
 });
 test('worker accepts no caller pose/seed/fix command and ignores retired close without killing new map',()=>{
@@ -134,12 +135,12 @@ test('same-parent receipt age bounds display expiry and future/unknown freshness
 });
 
 test('retained native callbacks, ref clearing and old cleanup cannot affect a successor lease',()=>{
- const seen=[],transport={current:null},make=name=>({receive:m=>seen.push(name+':'+m),workerFailed:()=>seen.push(name+':failed'),workerDetached:()=>seen.push(name+':detached')});
+ const seen=[],transport={current:null},make=name=>({receive:m=>seen.push(name+':'+m),workerFailed:()=>seen.push(name+':failed'),transportAttached:()=>seen.push(name+':attached'),workerDetached:()=>seen.push(name+':detached')});
  const old=createWorkerViewLease(make('old'),transport,x=>x),next=createWorkerViewLease(make('next'),transport,x=>x);
  next.bindView({injectJavaScript:x=>seen.push('next:sent:'+x)});const currentSend=transport.current;
  old.close();old.onFailure();old.onMessage({nativeEvent:{data:'stale'}});old.bindView(null);
  assert.equal(transport.current,currentSend);transport.current('owned');next.onMessage({nativeEvent:{data:'current'}});
- assert.deepEqual(seen,['old:detached','next:sent:owned','next:current']);next.close();assert.equal(transport.current,null);
+ assert.deepEqual(seen,['next:attached','old:detached','next:sent:owned','next:current']);next.close();assert.equal(transport.current,null);
 });
 test('local navigation is exact and generated standalone source/complete notices verify before export',()=>{
  const seen=[],lease=createWorkerViewLease({receive(){},workerFailed:()=>seen.push('failed'),workerDetached(){}},{current:null},x=>x);
@@ -147,14 +148,15 @@ test('local navigation is exact and generated standalone source/complete notices
  assert.match(sourceCheck.checkWorkerSource(),/^[a-f0-9]{64}$/);
 });
 
-test('a child native-effect cleanup/replay cannot irreversibly dispose its parent-owned bridge',()=>{
- const f=fixture(),transport={current:null};f.host.setActive(true);
- const first=createWorkerViewLease(f.host,transport,x=>x);first.close();assert.equal(f.host.snapshot().disposed,false);
- const next=createWorkerViewLease(f.host,transport,x=>x);f.worker.ready();const p=producer();f.host.attachPipeline(p);f.flush();walk(f,p);
- assert.equal(f.events.at(-1).kind,'camera-gauge');assert.equal(f.host.snapshot().disposed,false);
+test('same-document native-effect replay actively re-handshakes on ref attachment without another load-ready event',()=>{
+ const transport={current:null},f=fixture({send:message=>transport.current(message)});f.host.setActive(true);
+ const view={injectJavaScript:message=>f.wire.push(message)};
+ const first=createWorkerViewLease(f.host,transport,x=>x);first.bindView(view);f.worker.ready();f.flush();assert.equal(f.host.snapshot().ready,true);
+ first.close();assert.equal(f.host.snapshot().disposed,false);assert.equal(f.host.snapshot().ready,false);
+ const next=createWorkerViewLease(f.host,transport,x=>x);next.bindView(view);f.flush();assert.equal(f.host.snapshot().ready,true);
+ const p=producer();f.host.attachPipeline(p);f.flush();walk(f,p);assert.equal(f.events.at(-1).kind,'camera-gauge');
  next.close();assert.equal(f.events.at(-1).cameraGauge,null);f.host.dispose();assert.equal(f.host.snapshot().disposed,true);
 });
-
 test('SDK57 dependency is exact verified13.16.1 and a55-era13.16.0 substitution is rejected',()=>{
  const require=createRequire(import.meta.url);
  const packagePath=process.env.WALKTHU_GAUGE_WEBVIEW_PATH||path.dirname(require.resolve('react-native-webview/package.json'));
@@ -162,4 +164,24 @@ test('SDK57 dependency is exact verified13.16.1 and a55-era13.16.0 substitution 
  const fake=mkdtempSync(path.join(tmpdir(),'walkthu-authored-webview-version-'));
  writeFileSync(path.join(fake,'package.json'),JSON.stringify({name:'react-native-webview',version:'13.16.0'}));
  assert.throws(()=>sourceCheck.checkWorkerDependency(fake),/Exact SDK57/);
+});
+
+test('initial availability plus ref hello duplicate acknowledgments are idempotent, foreign hello is not',()=>{
+ const f=fixture(),p=f.start();const ack=f.responses.map(JSON.parse).find(r=>r.kind==='ready');
+ f.host.receive(JSON.stringify(ack));assert.equal(f.host.snapshot().generation,1);assert.equal(f.host.snapshot().ready,true);
+ f.host.receive(JSON.stringify({...ack,helloId:ack.helloId+100}));assert.equal(f.host.snapshot().generation,null);assert.equal(f.host.snapshot().ready,false);
+});
+
+test('an actual React render failure is contained within the worker and preserves observation/recorder siblings',async()=>{
+ const require=createRequire('/workspace/Walkthu/package.json'),React=require('react'),{createRoot}=require('react-dom/client'),{flushSync}=require('react-dom'),{JSDOM}=require('jsdom');
+ const dom=new JSDOM('<div id="root"></div>'),oldWindow=globalThis.window,oldDocument=globalThis.document;
+ globalThis.window=dom.window;globalThis.document=dom.window.document;
+ const root=createRoot(document.getElementById('root')),Boundary=createWorkerBoundary(React),failures=[];
+ const oldError=console.error;console.error=()=>{};
+ try{
+  function Throws(){throw Error('authored native manager render unavailable');}
+  flushSync(()=>root.render(React.createElement('main',null,React.createElement('span',null,'recording'),React.createElement('span',null,'camera observations'),
+   React.createElement(Boundary,{onFailure:()=>failures.push('worker-only')},React.createElement(Throws)))));
+  assert.equal(document.querySelector('main').textContent,'recordingcamera observations');assert.deepEqual(failures,['worker-only']);
+ }finally{flushSync(()=>root.unmount());await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));console.error=oldError;globalThis.window=oldWindow;globalThis.document=oldDocument;dom.window.close();}
 });

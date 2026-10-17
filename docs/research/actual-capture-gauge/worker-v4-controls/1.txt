@@ -1,0 +1,39 @@
+(node:25486) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/gauge-worker/worker-program.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ construction/off is inert; native hello and exact source initialization precede reads (23.396566ms)
+✔ actual isolated runtime consumer executes bootstrap/PnP; full original receipt survives independently (614.815799ms)
+✔ one in-flight read and bounded FIFO never rebase or skip raw ordinals (12.211132ms)
+✔ overflow withdraws synchronously instead of silently dropping/rebasing or disposing camera (3.43132ms)
+✔ stop/background withdraw before delayed result; replacement ignores only known retired scope (4.437247ms)
+✔ an old cleanup cannot close a replacement and final disposal never revives (2.25929ms)
+✔ ack and native-start timeouts are explicit; no current pose survives (1.42022ms)
+✔ processing lag/backlog cannot authorize a current gauge (5.684076ms)
+✔ a genuine displayed gauge expires and the next read clears it before processing (439.203208ms)
+✔ wrong source dimensions or ordinal rollback retire before a worker request (2.888094ms)
+✔ receipt rollback, getter mutation and unreadable source fail closed (4.222338ms)
+✔ malformed/foreign/oversized/unknown response cannot inject a pose or retain authority (9.575767ms)
+✔ actual estimator chronology/model/receipt is independently checked beyond callback header echo (7.371626ms)
+✔ extra fields, fabricated physical scale and inconsistent actual camera transform are refused (1197.98645ms)
+✔ reentrant UI cannot install a replacement before old authority withdrawal completes (219.64688ms)
+✔ UI promise/transport/native failure cannot pause or dispose the recorder producer (54.177724ms)
+✔ worker accepts no caller pose/seed/fix command and ignores retired close without killing new map (12.514144ms)
+✔ HTML is local/CSP closed; channel cannot escape script; native injection is a JSON string call (1.705114ms)
+✔ native host is guarded after opt-in and actual main wrapper imports no consumer/legacy solver controller (1.012386ms)
+✔ stale original receipt with recent enqueue cannot publish a genuine newly computed gauge as current (366.995115ms)
+✔ same-parent receipt age bounds display expiry and future/unknown freshness cannot show a pose (324.082976ms)
+✔ retained native callbacks, ref clearing and old cleanup cannot affect a successor lease (0.808482ms)
+✔ local navigation is exact and generated standalone source/complete notices verify before export (9.818097ms)
+✔ same-document native-effect replay actively re-handshakes on ref attachment without another load-ready event (172.469928ms)
+✔ SDK57 dependency is exact verified13.16.1 and a55-era13.16.0 substitution is rejected (7.815019ms)
+✔ initial availability plus ref hello duplicate acknowledgments are idempotent, foreign hello is not (0.988536ms)
+✔ an actual React render failure is contained within the worker and preserves observation/recorder siblings (2687.711321ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6472.193262

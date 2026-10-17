@@ -7,7 +7,7 @@ let nextChannel=0;
  */
 export function createIsolatedGaugeBridge({sessionKey,model,onChange,send,now=()=>performance.now(),setTimer=setTimeout,clearTimer=clearTimeout}){
  text(sessionKey);model=copyModel(model);const retired=new Map();const channel=`phone-lab-worker:${sessionKey}:${++nextChannel}`;
- let active=false,disposed=false,ready=false,everReady=false,current=null,generation=0,pumping=false,publishing=false;
+ let active=false,disposed=false,ready=false,everReady=false,current=null,generation=0,pumping=false,publishing=false,transportBound=false,helloSequence=0,pendingHello=null,acceptedHello=0;
  const authority={sourceQualified:false,calibrationQualified:false,hardwareQualified:false,positionM:null,metricScale:null,
   physicalUp:null,physicalFloorId:null,walkingHeadingRad:null,captureClock:null,nativeFrameId:null};
  function publish(entry,state,reason,fields={}){
@@ -42,6 +42,12 @@ export function createIsolatedGaugeBridge({sessionKey,model,onChange,send,now=()
   try{send(message);}catch{retire('worker-transport-failed',true);}
   if(current===entry&&!held(entry))retire('worker-owner-or-producer-changed');
  }
+ function requestHello(){
+  if(disposed||!transportBound||ready)return;
+  if(pendingHello===null){if(helloSequence>=1024){retire('worker-hello-lifetime-cap',true);return;}pendingHello=++helloSequence;}
+  try{send(JSON.stringify({protocol:PROTOCOL,channel,kind:'hello',helloId:pendingHello}));}
+  catch{retire('worker-transport-unavailable',true);}
+ }
  function pump(){
   const entry=current;if(!entry||!ready||entry.flight||pumping)return;
   pumping=true;
@@ -63,7 +69,7 @@ export function createIsolatedGaugeBridge({sessionKey,model,onChange,send,now=()
     generation:g,owner,queue:[],flight:null,timer:null,displayTimer:null,displayedOrdinal:null,initialized:false,last:-1,lastReceipt:null};
    current=entry;publish(entry,'waiting',ready?'worker-initializing':'worker-host-starting');
    if(!ready)entry.timer=setTimer(()=>{if(current===entry)retire('worker-host-unavailable',true);},LIMITS.ackMs);
-   if(!ready&&everReady){try{send(JSON.stringify({protocol:PROTOCOL,channel,kind:'hello'}));}catch{retire('worker-native-host-unavailable',true);}}
+   if(!ready&&everReady)requestHello();
    pump();return()=>{if(current===entry)retire('camera-source-closed');};
   },
   onLocalFeatures(raw){
@@ -82,10 +88,20 @@ export function createIsolatedGaugeBridge({sessionKey,model,onChange,send,now=()
    if(disposed)return;
    let row;try{row=parse(message);if(row.protocol!==PROTOCOL||row.channel!==channel)throw Error('worker-channel');}
    catch{retire('worker-response-invalid',true);return;}
+   if(row.kind==='available'){
+    try{data(row,['protocol','channel','kind']);
+     if(ready){ready=false;pendingHello=null;retire('worker-document-reloaded',true);}
+     requestHello();
+    }catch{ready=false;retire('worker-hello-invalid',true);}return;
+   }
    if(row.kind==='ready'){
-    try{data(row,['protocol','channel','kind']);if(ready)throw Error('worker-duplicate-hello');ready=true;everReady=true;
+    try{
+     data(row,['protocol','channel','kind','helloId']);integer(row.helloId,1,1024);
+     if(row.helloId===acceptedHello||row.helloId<acceptedHello)return;
+     if(row.helloId!==pendingHello)throw Error('worker-unrequested-hello');
+     ready=true;everReady=true;acceptedHello=row.helloId;pendingHello=null;
      if(current?.timer!==null&&current){clearTimer(current.timer);current.timer=null;}pump();
-    }catch{retire('worker-hello-invalid',true);}return;
+    }catch{ready=false;retire('worker-hello-invalid',true);}return;
    }
    const entry=current;
    // Queued replies from a retired native context have no authority over a replacement.
@@ -131,8 +147,9 @@ export function createIsolatedGaugeBridge({sessionKey,model,onChange,send,now=()
     pump();
    }catch{retire('worker-response-invalid',true);}
   },
-  workerFailed(){ready=false;retire('worker-native-host-unavailable',true);},
-  workerDetached(){ready=false;retire('worker-native-view-detached');},
+  transportAttached(){transportBound=true;requestHello();},
+  workerFailed(){ready=false;pendingHello=null;retire('worker-native-host-unavailable',true);},
+  workerDetached(){ready=false;pendingHello=null;transportBound=false;retire('worker-native-view-detached');},
   dispose(){disposed=true;active=false;retire('worker-host-disposed');},
   snapshot(){return freeze({active,disposed,ready,generation:current?.generation??null,queued:current?.queue.length??0,
    inFlight:current?.flight?.kind??null,cameraGauge:null});},

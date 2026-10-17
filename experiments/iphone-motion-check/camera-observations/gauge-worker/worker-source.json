@@ -2,15 +2,15 @@
   "protocol": "walkthu-generated-isolated-gauge-source/v1",
   "esbuildVersion": "0.28.1",
   "implementationAuthority": "reviewed-javascript-source-not-native-runtime-attestation",
-  "programSha256": "95de22924191dc192404544277c1710a249e2c1a7b0c166f47db5d8019788993",
-  "programBytes": 128302,
+  "programSha256": "763cbe9632cf6afa9434c69770c30b1ab4cee956362967e678c31406c263c88e",
+  "programBytes": 128465,
   "inputs": {
     "apps/mobile/src/indoor/live-gauge/consumer.mjs": "5d4604601b67b483633f90f8a0a6ed13bad3d38b47076e13abe98e073bbd7056",
     "experiments/iphone-motion-check/camera-observations/LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
     "experiments/iphone-motion-check/camera-observations/gauge-worker/protocol.mjs": "cb255532e1d809992e8a94e86ff567088f4dadd99e04db545a40e9d08f5a614f",
     "experiments/iphone-motion-check/camera-observations/gauge-worker/vendor-notices/REACT-NATIVE-WEBVIEW-MIT-LICENSE": "22a28f29cff8f5ecf9f463301d9c03b8245a2952ebae0bcab633fd654c0792fb",
     "experiments/iphone-motion-check/camera-observations/gauge-worker/worker-entry.mjs": "65fcaff98fc6ddd90a547c2fb4e98898004ab83d38caac527bc3aaf8641ec84f",
-    "experiments/iphone-motion-check/camera-observations/gauge-worker/worker-runtime.mjs": "11df8e3f9b9ec813c0adbac17b4deecb4e6aa92693011c39f516a5e52d175bda",
+    "experiments/iphone-motion-check/camera-observations/gauge-worker/worker-runtime.mjs": "742f1691c43d41ab53e45f3b4e8d47a5c6d2ae47c9695d7497b5238a78e0f1fa",
     "experiments/ordinal-monocular-live-session/feature-port.mjs": "0dcdadcee90acb83de219284f9b6a3903b363b4d7b7edba99e22ce8e12f819dc",
     "experiments/ordinal-monocular-map-extension/candidates.mjs": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
     "experiments/ordinal-monocular-map-recovery/owner.mjs": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
@@ -40,5 +40,5 @@
     "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
     "experiments/visual-features/vendor/jsfeat-selected.cjs": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
   },
-  "moduleSha256": "d819db9c48663ffea4528786869449ee3e83155aa639f09fa2cbf101180cd597"
+  "moduleSha256": "4f295cc9efb1481ecb0382fc416c47c20d9cdf74ae403590a40e42e8b4b77dd3"
 }
