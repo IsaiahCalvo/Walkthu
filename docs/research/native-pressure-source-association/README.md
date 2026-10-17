@@ -85,7 +85,9 @@ pose/registration from pressure. Physical level confirmation remains the user's
 explicit location action, independent of the browsed sheet.
 
 Required future controls are concrete: REALTIME/current source succeeds; UNKNOWN,
-foreign native epoch, future-only pressure, stale source support, batch loss,
+foreign native epoch, future-only pressure, stale source support, lost pairing evidence,
 missing fix tie and rollback abstain; same-native-epoch backend-world change
 clears the baseline; a manual fix without a provider source creates no baseline;
 page browsing creates none. No such control or runtime was executed in this review.
+Retain loss counters, but do not require zero historical loss for a scalar cue:
+two actual bounded, current endpoint samples need no inferred continuous cadence.
