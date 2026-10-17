@@ -1,0 +1,92 @@
+{
+  "actual_plan_sha256": "bb71a2b5a7f8d37655109e909fbe991919cc261a8411f283bb3a0530d4269fe0",
+  "actual_runtime_released": false,
+  "authored_controls_executed": false,
+  "budget": {
+    "cleanup_reserve_s": 6,
+    "core_bytes": 0,
+    "cpu": 1,
+    "external_tree_bytes": 33554432,
+    "forecast_basis": "fresh anon+shmem+kernel +896MiB own/root/safety +required CLI full-gate reserve; zero ONLY with root-declared inactive mode",
+    "forecast_growth_bytes_without_full_gate": 939524096,
+    "memory_definition": "anon+shmem+kernel",
+    "one_test_process_at_a_time": true,
+    "oom_delta_allowed": 0,
+    "oom_kill_delta_allowed": 0,
+    "overlay_reserve_bytes": 134217728,
+    "per_file_bytes": 8388608,
+    "process_address_space_bytes": 536870912,
+    "publication_s": 3,
+    "shared_guard_bytes": 16106127360,
+    "tail_s": 1,
+    "tmp_basis": "retain512MiB plus32MiB prospective outputs and16MiB margin throughout this small control batch",
+    "tmp_reserve_bytes": 587202560,
+    "watch_period_s": 0.5,
+    "whole_s": 60,
+    "work_s": 50
+  },
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/learned-revisit-clique-guard",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/generic-web-cache-admission",
+      "expected_tests": 24
+    }
+  ],
+  "expected_total_tests": 24,
+  "forbidden": [
+    "cached vectors/reference reads",
+    "actual matcher/reference replay",
+    "NumPy import",
+    "package-body hashing",
+    "new input acquisition"
+  ],
+  "joint_full_gate_reserve": {
+    "active_mode": "positive explicit reserve and basis; no inactive flag",
+    "basis_required_flag": "--full-gate-reserve-basis",
+    "cli_flag": "--full-gate-growth-reserve-bytes",
+    "confirmed_by_root": false,
+    "formula": "fresh anon+shmem+kernel +896MiB own/root/safety +root-selected full-gate remaining-growth bytes <15GiB",
+    "inactive_mode": "explicit0 with --full-gate-inactive and root terminal/release basis",
+    "positive_only": false,
+    "proposed_basis": "proposed-full-gate-remaining-growth-3GiB-not-measured-bound",
+    "proposed_conservative_bytes": 3221225472,
+    "required": true,
+    "root_may_select_different_positive_value": true
+  },
+  "outer_owner": "checked v4 independent owner, budgets50+6+3+1, mandatory published receipt+terminal+actual exit0/final owned[]; same observed completion gates",
+  "output_root_prefix": "/tmp/walkthu-learned-support-v4-controls-",
+  "owner_source": "experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+  "owner_source_sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+  "previous_controls_plan_sha256": "9c05cb8d13901600f5cf62faf2bbb5248f21708dc1f63452e8b5637e09300664",
+  "python_resolved_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "resource_admission_executed": false,
+  "schema": "walkthu-clique-guard24-authored-controls-plan-v1",
+  "source_sha256": {
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/prediction-seal.json": "304bf0d33513d97bb7e0ec339b0515cc188be85ad9af70604223402bb1498ee6",
+    "experiments/learned-revisit-clique-guard/controls-wrapper/run.py": "fb53654e050459013be57fe89aed2cd5cbf6fddcb18e2dae65f9f8566cfc113f",
+    "experiments/learned-revisit-clique-guard/evaluate_saved.py": "51981bf4898c68fac523e83c0c5b5da1f50601c2472cb9cca64b1a515197d53c",
+    "experiments/learned-revisit-clique-guard/guard.py": "d961717dd355738f65d318177c665b24ebde0e673a5c2a94b01ac16c4fd278cf",
+    "experiments/learned-revisit-clique-guard/plan.json": "bb71a2b5a7f8d37655109e909fbe991919cc261a8411f283bb3a0530d4269fe0",
+    "experiments/learned-revisit-clique-guard/run_saved.py": "9729c9fa6df4d6955acdd3f92e4d62332b255e238552ad098b8f92b3ad6118e0",
+    "experiments/learned-revisit-clique-guard/saved_support.py": "321f3512cd13bf05b7254c81a39aef5ad1a4311328c6384a9f2f6a2b6e4c4719",
+    "experiments/learned-revisit-clique-guard/test_guard.py": "4659b10f2f2d2ab28706f127827b271b0b07befb00169639bb9f32f2a8e7e021",
+    "experiments/learned-revisit-clique-guard/test_saved_support.py": "9cb917d3b55a4c358c284adcb52994a8b1faa6864c1b85266d83eaa076e9eed3",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+  },
+  "stages": "single24-case clique and serialized-support authored suite; one worker",
+  "status": "source-prepared-root-lease-held",
+  "test_process_memory_note": "512MiB per-process AS caps are inherited by dummy children;512MiB declared incremental process-tree estimate is not a cgroup reservation. Actual .5s combined memory/OOM guard applies.",
+  "wrapper_source": "experiments/learned-revisit-clique-guard/controls-wrapper/run.py"
+}

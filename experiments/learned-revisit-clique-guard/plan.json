@@ -1,0 +1,67 @@
+{
+  "all_decisions_sealed_before_future_label_join": true,
+  "automatic_fix_authorized": false,
+  "budget": {
+    "actual_output_admission_bytes": 369098752,
+    "actual_output_reserve_bytes": 167772160,
+    "cleanup_s": 6,
+    "cpu": 1,
+    "external_owner_required": true,
+    "external_tree_bytes": 33554432,
+    "joint_forecast_without_active_gate_bytes": 939524096,
+    "memory_guard_bytes": 16106127360,
+    "per_file_bytes": 8388608,
+    "process_address_space_bytes": 536870912,
+    "publication_s": 3,
+    "source_reserve_bytes": 134217728,
+    "tail_s": 1,
+    "tmp_reserve_bytes": 536870912,
+    "whole_s": 60,
+    "work_s": 50
+  },
+  "contract": "walkthu-original-temporal-overlap-clique-v1",
+  "expected_original_classifier_unchanged": true,
+  "expected_original_statuses": {
+    "ambiguous": 277,
+    "candidate": 40,
+    "low_information": 950,
+    "no_match": 107
+  },
+  "expected_query_count": 1374,
+  "expected_training_count": 171,
+  "guard_relation": "all unordered member pairs overlap under that same closed-interval predicate; equivalent max(start_us)<=min(end_us)",
+  "historical_false_candidates_fixed": null,
+  "new_decisions_output_root": "/workspace/scratch/learned-revisit-clique-guard-output-v1",
+  "new_numerical_thresholds": 0,
+  "no_extra_dtw_or_training": true,
+  "original_matcher_source_sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+  "original_relation": "next.start_us <= previous.end_us on source-ordered threshold matches; equality joins",
+  "physical_revisit_qualified": false,
+  "predictions": {
+    "bytes": 336956,
+    "path": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/predictions.json",
+    "sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+  },
+  "reference_inputs": [],
+  "reference_labels_allowed_online": false,
+  "research_guard_is_development_not_independent_heldout_validation": true,
+  "schema": "walkthu-original-temporal-overlap-clique-plan-v1",
+  "source_sha256": {
+    "experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/prediction-seal.json": "304bf0d33513d97bb7e0ec339b0515cc188be85ad9af70604223402bb1498ee6",
+    "experiments/learned-revisit-clique-guard/controls-wrapper/run.py": "fb53654e050459013be57fe89aed2cd5cbf6fddcb18e2dae65f9f8566cfc113f",
+    "experiments/learned-revisit-clique-guard/evaluate_saved.py": "51981bf4898c68fac523e83c0c5b5da1f50601c2472cb9cca64b1a515197d53c",
+    "experiments/learned-revisit-clique-guard/guard.py": "d961717dd355738f65d318177c665b24ebde0e673a5c2a94b01ac16c4fd278cf",
+    "experiments/learned-revisit-clique-guard/run_saved.py": "9729c9fa6df4d6955acdd3f92e4d62332b255e238552ad098b8f92b3ad6118e0",
+    "experiments/learned-revisit-clique-guard/saved_support.py": "321f3512cd13bf05b7254c81a39aef5ad1a4311328c6384a9f2f6a2b6e4c4719",
+    "experiments/learned-revisit-clique-guard/test_guard.py": "4659b10f2f2d2ab28706f127827b271b0b07befb00169639bb9f32f2a8e7e021",
+    "experiments/learned-revisit-clique-guard/test_saved_support.py": "9cb917d3b55a4c358c284adcb52994a8b1faa6864c1b85266d83eaa076e9eed3",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+  },
+  "status": "frozen-before-candidate-level-reference-labels-controls-and-evaluation-unrun",
+  "support": {
+    "bytes": 18667588,
+    "path": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/support.jsonl",
+    "sha256": "8a2b1ff70d22c786ca0f247891d056071e08fc20d097e68d63a14ce93fba7866"
+  }
+}

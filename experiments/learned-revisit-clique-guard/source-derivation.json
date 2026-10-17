@@ -1,0 +1,14 @@
+{
+  "actual_counterexample_basis": "Previously published aggregate only:4 candidate components contain provided-reference-separated alternative pairs. No candidate IDs/reference labels read for this policy.",
+  "candidate_level_reference_labels_read": false,
+  "controls_executed": false,
+  "controls_prepared": 24,
+  "exact_original_relation": "next.start_us <= previous.end_us on source-ordered threshold matches; equality joins",
+  "new_relation": "all unordered member pairs overlap under that same closed-interval predicate; equivalent max(start_us)<=min(end_us)",
+  "original_classifier_modified": false,
+  "original_source_sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+  "relation_equivalence": "For closed one-dimensional intervals a pairwise clique exists iff maximum start<=minimum end; source order makes every missing pair exactly b.start>a.end. No distance/fraction/duration threshold selected.",
+  "saved_support_evaluation_executed": false,
+  "schema": "walkthu-clique-guard-source-derivation-v1",
+  "source_lines": "engine.py163-165 grouping,166-167 abstention,168-170 minimum-distance winner/anchor; actual bytes pinned"
+}

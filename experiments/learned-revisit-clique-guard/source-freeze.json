@@ -1,0 +1,22 @@
+{
+  "controls_executed": false,
+  "controls_prepared": 24,
+  "files": {
+    "experiments/learned-revisit-clique-guard/.gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "experiments/learned-revisit-clique-guard/LICENSE": "b19932f9c1e530bb1739f2eb941560165d33d16d04ba1c76332d904a2725b0dd",
+    "experiments/learned-revisit-clique-guard/README.md": "a2e8b46dd66330a6c6d26cfaadf4fec9758b7d4e807934e5214f007d59a6c3b4",
+    "experiments/learned-revisit-clique-guard/controls-wrapper/plan.json": "b39336398f185f18c9092dc513988e3eb8e743d4a5ab63ebea4cc71c8bb22c69",
+    "experiments/learned-revisit-clique-guard/controls-wrapper/run.py": "fb53654e050459013be57fe89aed2cd5cbf6fddcb18e2dae65f9f8566cfc113f",
+    "experiments/learned-revisit-clique-guard/evaluate_saved.py": "51981bf4898c68fac523e83c0c5b5da1f50601c2472cb9cca64b1a515197d53c",
+    "experiments/learned-revisit-clique-guard/guard.py": "d961717dd355738f65d318177c665b24ebde0e673a5c2a94b01ac16c4fd278cf",
+    "experiments/learned-revisit-clique-guard/plan.json": "bb71a2b5a7f8d37655109e909fbe991919cc261a8411f283bb3a0530d4269fe0",
+    "experiments/learned-revisit-clique-guard/run_saved.py": "9729c9fa6df4d6955acdd3f92e4d62332b255e238552ad098b8f92b3ad6118e0",
+    "experiments/learned-revisit-clique-guard/saved_support.py": "321f3512cd13bf05b7254c81a39aef5ad1a4311328c6384a9f2f6a2b6e4c4719",
+    "experiments/learned-revisit-clique-guard/source-derivation.json": "2af9fe6f79df32ec77e71c9529f89257122c0ff0e4dd9fe767f37fcf8cae50b7",
+    "experiments/learned-revisit-clique-guard/test_guard.py": "4659b10f2f2d2ab28706f127827b271b0b07befb00169639bb9f32f2a8e7e021",
+    "experiments/learned-revisit-clique-guard/test_saved_support.py": "9cb917d3b55a4c358c284adcb52994a8b1faa6864c1b85266d83eaa076e9eed3"
+  },
+  "frozen_before_candidate_level_reference_labels": true,
+  "saved_support_evaluation_executed": false,
+  "schema": "walkthu-clique-guard-source-freeze-v1"
+}
