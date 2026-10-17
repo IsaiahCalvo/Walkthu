@@ -1,0 +1,94 @@
+{
+  "schema": "walkthu-old-map-real2107-diagnostics-attempt/v1",
+  "status": "pass",
+  "failure": null,
+  "plan_sha256": "767762a244e0c1d66fe6489982fbc896ede274fe11414f7a8429c1c92958575b",
+  "supervisor_sha256": "e0aef477da700e74b692c7fb8e014d33ba4e81b614903fefae2bf56a26a0daf8",
+  "caller_epochs_at_start": [
+    {
+      "pid": 16364,
+      "start_ticks": 202245,
+      "comm": "timeout"
+    },
+    {
+      "pid": 16297,
+      "start_ticks": 202230,
+      "comm": "bash"
+    },
+    {
+      "pid": 462,
+      "start_ticks": 2258,
+      "comm": "codex"
+    }
+  ],
+  "source_pre_post_held": true,
+  "pin_count": 1161,
+  "child_pid": 16366,
+  "child_returncode": 0,
+  "known_group_pid_epochs": [
+    {
+      "pid": 16366,
+      "start_ticks": 202373,
+      "rss_bytes": 0
+    },
+    {
+      "pid": 16373,
+      "start_ticks": 202396,
+      "rss_bytes": 51490816
+    },
+    {
+      "pid": 16767,
+      "start_ticks": 206305,
+      "rss_bytes": 51388416
+    },
+    {
+      "pid": 16918,
+      "start_ticks": 208199,
+      "rss_bytes": 33452032
+    },
+    {
+      "pid": 16919,
+      "start_ticks": 208228,
+      "rss_bytes": 50909184
+    },
+    {
+      "pid": 16920,
+      "start_ticks": 208270,
+      "rss_bytes": 51908608
+    },
+    {
+      "pid": 16957,
+      "start_ticks": 210940,
+      "rss_bytes": 51802112
+    }
+  ],
+  "remaining_group": [],
+  "observed_group_absent": true,
+  "sampled_own_rss_peak_bytes": 360005632,
+  "sampled_shared_peak_bytes": 8211881984,
+  "memory_baseline_bytes": 7480537088,
+  "own_reserve_bytes": 1073741824,
+  "other_reserve_bytes": 1610612736,
+  "shared_unallocated_floor_bytes": 1073741824,
+  "conservative_admission_bytes": 11238633472,
+  "memory_events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "memory_events_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "largest_sample_gap_seconds": 0.6154571550000583,
+  "sampling_interval_target_seconds": 0.1,
+  "supervisor_elapsed_seconds": 123.06855048000034,
+  "work_timed_out": false,
+  "evidence_limits": [
+    "Process/RSS observations are sampled; maxima and identities can miss between samples.",
+    "No full OS/DSO/stdlib attestation; inherited exact source/tool closure retained in plan.",
+    "Outer invocation-to-exit Bash time must be recorded separately.",
+    "Raw public image/feature/pose records remain external; no GT, phone, calibration, physical position or app mount qualification."
+  ]
+}

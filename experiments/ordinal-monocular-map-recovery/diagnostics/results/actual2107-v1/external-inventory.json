@@ -1,0 +1,116 @@
+{
+  "files": [
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/driver.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/driver.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/driver.stdout",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/driver.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/empty.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/empty.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/empty.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/empty.recovery.jsonl",
+      "bytes": 6397,
+      "sha256": "a0ac15cbeb6a7d47abca094a209e6efadc9667827a8d26c8b56b99569cad3bb0",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/frozen.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/frozen.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/frozen.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/frozen.recovery.jsonl",
+      "bytes": 12841,
+      "sha256": "1378c039914eee77ee3b235304252387aba439aeafee6653a07cecc29a5c6b45",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/nominal.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/nominal.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/nominal.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/nominal.recovery.jsonl",
+      "bytes": 6566817,
+      "sha256": "d1dca81760db6ad2c982f423bbd92053e8096c2de4cb98b45b9feb2f9045fc24",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/prefix.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/prefix.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/prefix.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/prefix.recovery.jsonl",
+      "bytes": 3504928,
+      "sha256": "4625b4f41040ada281e736bf2f07b0f8568900e4d5fee8cfd871d2b07d2444fb",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/proof.json",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/proof.json",
+      "bytes": 2446,
+      "sha256": "e6fae357fa2a246129276a7fd083fa210df283a808df3a1eea31f25e6c71b548",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/shuffle.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/shuffle.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/shuffle.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/shuffle.recovery.jsonl",
+      "bytes": 6587252,
+      "sha256": "f6e4a3131d1e1cb21b6ba20b511553cff5587ef1a7374ef76df34e4c5fde15c3",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/summary.json",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/summary.json",
+      "bytes": 15490,
+      "sha256": "93e731545ab7ddb9c4227ff8dde028eb85ad315d38891ce85ee6185d39d79424",
+      "private_rows_or_source_values_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/wrong-image.producer.stderr",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/wrong-image.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "private_rows_or_source_values_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/wrong-image.recovery.jsonl",
+      "realpath": "/tmp/walkthu-old-map-real2107-diagnostics-attempt1/wrong-image.recovery.jsonl",
+      "bytes": 6566660,
+      "sha256": "f9c4e3c0a6b6642f3fea8852f69ceef5559838ffd098c5f6376e740d40550fda",
+      "private_rows_or_source_values_retained_external": true
+    }
+  ]
+}
