@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-current-app-v19-tool-observation/v1",
+  "actual_tool_exit": 1,
+  "actual_tool_chunk": "8e8826",
+  "independent_whole_s": 713.5247030860046,
+  "Bash_real_s": 713.5,
+  "owned_outer_pids_absent": {
+    "caller": true,
+    "wrapper": true,
+    "Bash": true,
+    "timeout": true
+  },
+  "phase_groups_independently_absent": true,
+  "final_oom": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

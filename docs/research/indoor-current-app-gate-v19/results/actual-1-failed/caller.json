@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-current-app-v19-external-caller/v1",
+  "source_commit": "2866c8166d13adda6122cd27cb1b4ce4d4f7718c",
+  "plan_sha256": "b3eb1c4f74c1052f461c93623c5748811c2fe83253910d98a926345b345fb446",
+  "admission_sha256": "7b2ee00ba034117eec03e707de7cf7106e4cd54d8d76490d42b9563ffc6942c2",
+  "caller_pid": 476346,
+  "argv": [
+    "/bin/bash",
+    "-c",
+    "time -p \"$@\"",
+    "walkthu-current-app-v19",
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=5s",
+    "1505s",
+    "/usr/bin/taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/docs/research/indoor-current-app-gate-v19/run.py",
+    "--plan",
+    "/workspace/scratch/indoor-current-app-gate-v19-external/root-20261017T0718/plan.json",
+    "--expected-plan-sha256",
+    "b3eb1c4f74c1052f461c93623c5748811c2fe83253910d98a926345b345fb446",
+    "--minor-reserve-bytes",
+    "1073741824",
+    "--admission",
+    "/workspace/scratch/indoor-current-app-gate-v19-external/root-20261017T0718/admission.json",
+    "--admission-sha256",
+    "7b2ee00ba034117eec03e707de7cf7106e4cd54d8d76490d42b9563ffc6942c2"
+  ],
+  "actual_exit": 1,
+  "whole_s": 713.5247030860046,
+  "actual_tool_exit_still_required": true,
+  "child_pid": 476348,
+  "within_success_bound": true,
+  "outputs": {
+    "stdout.log": {
+      "bytes": 236,
+      "sha256": "cb00b8f3a22cef8f80155e35748f50157bef2889041e8ea05ce78c2cf5b545c2"
+    },
+    "stderr-time.log": {
+      "bytes": 35,
+      "sha256": "f8024e4aa7214edf9c5f65adb59755db610cfd4f0752aeb4e7403b16fa95c3ee"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "agent-recorded actual preparation tool result",
+  "actual_exit": 1,
+  "error": "wrong full root-commit argument; stopped before inventory or checks",
+  "incorrect_argument": "2866c81665dfe29b12f7c44237d09e3796a85774",
+  "corrected_from_actual_git_rev_parse": "2866c8166d13adda6122cd27cb1b4ce4d4f7718c",
+  "failed_tool_chunk": "4e4dda",
+  "no_runtime_or_tests_started": true
+}
