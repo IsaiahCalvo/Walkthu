@@ -1,0 +1,131 @@
+{
+  "tracker": [
+    [
+      "from './vendor/",
+      "from '../../visual-features/vendor/"
+    ],
+    [
+      "PartialVisualFeatureTracker",
+      "Partial80VisualFeatureTracker"
+    ],
+    [
+      "visual-feature-individual-frontend-v1",
+      "visual-feature-individual-frontend-quota80-v1"
+    ],
+    [
+      "visual-feature-individual-support-v1",
+      "visual-feature-individual-support-quota80-v1"
+    ],
+    [
+      "fields.futurePoolTarget.value !== 60",
+      "fields.futurePoolTarget.value !== 80"
+    ],
+    [
+      "explicit-partial-future-pool-null-or60-required",
+      "explicit-partial-future-pool-null-or80-required"
+    ],
+    [
+      "this.futurePoolTarget === 60",
+      "this.futurePoolTarget === 80"
+    ],
+    [
+      "this.previous.points.length < 60",
+      "this.previous.points.length < 80"
+    ],
+    [
+      "60 - retained.length",
+      "80 - retained.length"
+    ]
+  ],
+  "adapter": [
+    [
+      "from './partial-tracker.js'",
+      "from './tracker.js'"
+    ],
+    [
+      "PartialFeatureObservationAdapter",
+      "Partial80FeatureObservationAdapter"
+    ],
+    [
+      "visual-feature-individual-observations-v1",
+      "visual-feature-individual-observations-quota80-v1"
+    ],
+    [
+      "[null, 60]",
+      "[null, 80]"
+    ]
+  ],
+  "port": [
+    [
+      "walkthu-provided-public-individual-feature-read/320x240-v1",
+      "walkthu-provided-public-individual-feature-read/320x240-quota80-v1"
+    ],
+    [
+      "visual-feature-individual-observations-v1",
+      "visual-feature-individual-observations-quota80-v1"
+    ],
+    [
+      "visual-feature-individual-support-v1",
+      "visual-feature-individual-support-quota80-v1"
+    ],
+    [
+      "[null, 60]",
+      "[null, 80]"
+    ]
+  ],
+  "binding": [
+    [
+      "createPartialOrdinalInput",
+      "createPartial80OrdinalInput"
+    ],
+    [
+      "public-room1-partial320-first201-",
+      "public-room1-partial80-320-first201-"
+    ],
+    [
+      "walkthu-provided-public-individual-feature-read/320x240-v1",
+      "walkthu-provided-public-individual-feature-read/320x240-quota80-v1"
+    ],
+    [
+      "visual-feature-individual-support-v1",
+      "visual-feature-individual-support-quota80-v1"
+    ],
+    [
+      "p.futurePoolTarget!==60",
+      "p.futurePoolTarget!==80"
+    ]
+  ],
+  "driver": [
+    [
+      "walkthu-partial-pipeline-first201/v1",
+      "walkthu-partial80-pipeline-first201/v1"
+    ],
+    [
+      "walkthu-partial-pipeline-first201-result/v1",
+      "walkthu-partial80-pipeline-first201-result/v1"
+    ],
+    [
+      "PartialVisualFeatureTracker",
+      "Partial80VisualFeatureTracker"
+    ],
+    [
+      "PartialFeatureObservationAdapter",
+      "Partial80FeatureObservationAdapter"
+    ],
+    [
+      "futurePoolTarget: 60",
+      "futurePoolTarget: 80"
+    ],
+    [
+      "createPartialOrdinalInput",
+      "createPartial80OrdinalInput"
+    ],
+    [
+      "public-room1-partial320-first201-",
+      "public-room1-partial80-320-first201-"
+    ]
+  ],
+  "mathematical_gates_changed": false,
+  "producer_changed": false,
+  "initial_seed_and_feature_cap": 80
+}
