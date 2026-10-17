@@ -1,0 +1,195 @@
+{
+  "schema": "walkthu-causal-solver-accuracy-execution-v1",
+  "status": "completed",
+  "plan_sha256": "31d89528721812ce67a386540c9558ac0359189efa7c7e3908bddc5c12590b84",
+  "uuid": "44bbea23a79343218caf0ad14a1ee38f",
+  "binding_path": "/tmp/walkthu-causal-solver-accuracy/44bbea23a79343218caf0ad14a1ee38f/binding.json",
+  "analysis_output": "/tmp/walkthu-causal-solver-accuracy/44bbea23a79343218caf0ad14a1ee38f/analysis",
+  "stages": [
+    {
+      "name": "authored-controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cap_s": 30,
+      "status": "passed",
+      "pid": 377395,
+      "exit_code": 0,
+      "wall_s": 0.5133280180161819,
+      "log_sha256": "c7a2f84deba234e7a0ce3fb71a54957995881db96b89618d389162d722429994"
+    },
+    {
+      "name": "sealed402-post-only-score",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/cli.py",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/plan.json",
+        "31d89528721812ce67a386540c9558ac0359189efa7c7e3908bddc5c12590b84",
+        "/tmp/walkthu-causal-solver-accuracy/44bbea23a79343218caf0ad14a1ee38f/analysis",
+        "--admit-postseal-GT"
+      ],
+      "cap_s": 60,
+      "status": "passed",
+      "pid": 377396,
+      "exit_code": 0,
+      "wall_s": 1.52059779301635,
+      "log_sha256": "cccc208ea0500901b45ee39db24808db26c4bbf87b180a4ab09a8fa16f62fd2d"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.4266460099897813,
+      "conservative_bytes": 10446700544,
+      "memory_current_bytes": 13723000832,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967733248,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 0.4280713929911144,
+      "conservative_bytes": 10446700544,
+      "memory_current_bytes": 13723000832,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967733248,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 0.5982265429920517,
+      "conservative_bytes": 10474315776,
+      "memory_current_bytes": 13750464512,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967733248,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 0.6113339420116972,
+      "conservative_bytes": 10474680320,
+      "memory_current_bytes": 13750874112,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967733248,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 1.25036130900844,
+      "conservative_bytes": 10474352640,
+      "memory_current_bytes": 13749972992,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967725056,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 1.2574299710104242,
+      "conservative_bytes": 10474627072,
+      "memory_current_bytes": 13750403072,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967725056,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 1.7668687469849829,
+      "conservative_bytes": 10482479104,
+      "memory_current_bytes": 13758173184,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967725056,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 2.2696605210076086,
+      "conservative_bytes": 10490621952,
+      "memory_current_bytes": 13741228032,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967725056,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 3.252162535005482,
+      "conservative_bytes": 10474864640,
+      "memory_current_bytes": 13725540352,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967618560,
+      "overlay_free_bytes": 155934720
+    },
+    {
+      "at_s": 3.2531114619923756,
+      "conservative_bytes": 10474864640,
+      "memory_current_bytes": 13725540352,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967618560,
+      "overlay_free_bytes": 155934720
+    }
+  ],
+  "phase_caps_s": {
+    "shared_work": 100,
+    "authored_controls": 30,
+    "sealed_postscore": 60,
+    "owned_cleanup": 10,
+    "final_pin_postcheck": 10,
+    "whole": 120
+  },
+  "whole_cap_s": 120,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_access_authorized_postseal": true,
+  "scoring_stage_may_read_GT": true,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    2
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 4294967296,
+    "conservative_plus_forecast_bytes": 15278538752,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 107634,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "analysis_summary_sha256": "1269a034206f782e9a6c3c0ef766c1537eab1d047a236fbf13e7cc4a3fb3a872",
+  "work_elapsed_s": 2.776839819998713,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.3093385749962181,
+  "outputs": {
+    "sealed402-post-only-score.txt": {
+      "bytes": 92,
+      "sha256": "cccc208ea0500901b45ee39db24808db26c4bbf87b180a4ab09a8fa16f62fd2d"
+    },
+    "authored-controls.txt": {
+      "bytes": 5253,
+      "sha256": "c7a2f84deba234e7a0ce3fb71a54957995881db96b89618d389162d722429994"
+    },
+    "analysis/aggregate.json": {
+      "bytes": 97333,
+      "sha256": "1269a034206f782e9a6c3c0ef766c1537eab1d047a236fbf13e7cc4a3fb3a872"
+    }
+  },
+  "post_elapsed_s": 0.22570954100228846,
+  "whole_elapsed_s": 3.311953424999956,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

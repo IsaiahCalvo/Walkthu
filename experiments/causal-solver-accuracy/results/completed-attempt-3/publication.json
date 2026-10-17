@@ -1,0 +1,195 @@
+{
+  "protocol": "walkthu-causal-solver-accuracy-publication/v1",
+  "status": "completed-post-only-no-admission-policy-change",
+  "sourceCommit": "731b5903",
+  "planSha256": "31d89528721812ce67a386540c9558ac0359189efa7c7e3908bddc5c12590b84",
+  "uuid": "44bbea23a79343218caf0ad14a1ee38f",
+  "actualToolExitCode": 0,
+  "checkedAfterTerminalPublicationWholeSeconds": 3.4235083959938493,
+  "fullExitWallNotSeparatelyMeasured": true,
+  "execution": {
+    "argv": [
+      "timeout",
+      "--kill-after=5s",
+      "130s",
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "experiments/causal-solver-accuracy/run.py",
+      "31d89528721812ce67a386540c9558ac0359189efa7c7e3908bddc5c12590b84",
+      "--admit-postseal-GT"
+    ],
+    "cwd": "/workspace/scratch/indoor-basalt-native-quality",
+    "actualAffinity": [
+      2
+    ],
+    "stages": [
+      {
+        "name": "authored-controls",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy",
+          "-p",
+          "test_*.py",
+          "-v"
+        ],
+        "cap_s": 30,
+        "status": "passed",
+        "pid": 377395,
+        "exit_code": 0,
+        "wall_s": 0.5133280180161819,
+        "log_sha256": "c7a2f84deba234e7a0ce3fb71a54957995881db96b89618d389162d722429994"
+      },
+      {
+        "name": "sealed402-post-only-score",
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+          "-B",
+          "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/cli.py",
+          "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/plan.json",
+          "31d89528721812ce67a386540c9558ac0359189efa7c7e3908bddc5c12590b84",
+          "/tmp/walkthu-causal-solver-accuracy/44bbea23a79343218caf0ad14a1ee38f/analysis",
+          "--admit-postseal-GT"
+        ],
+        "cap_s": 60,
+        "status": "passed",
+        "pid": 377396,
+        "exit_code": 0,
+        "wall_s": 1.52059779301635,
+        "log_sha256": "cccc208ea0500901b45ee39db24808db26c4bbf87b180a4ab09a8fa16f62fd2d"
+      }
+    ],
+    "phaseCaps": {
+      "shared_work": 100,
+      "authored_controls": 30,
+      "sealed_postscore": 60,
+      "owned_cleanup": 10,
+      "final_pin_postcheck": 10,
+      "whole": 120
+    },
+    "outerAndAllChildPidsAbsentObserved": [
+      377394,
+      377395,
+      377396
+    ]
+  },
+  "authoredControls": {
+    "passed": 44,
+    "failed": 0,
+    "existingNonunitQuaternionRegressionNowPassed": true,
+    "assertionsChanged": false
+  },
+  "scoring": {
+    "queries": 402,
+    "cases": {
+      "source20Hz": {
+        "queries": 201,
+        "sameSourceWindowQueries": 201,
+        "fresh101PrefixExact": 101,
+        "traceSha256": "94b7a3dbf71d3b44bec22e148a4a197a283c482a2ff6be573d4c14b07aeb3887",
+        "prefixTraceSha256": "da5703913cd7e6336de49c3cbd1d99cde9482b327be76399a3fe3cdc69772435"
+      },
+      "authored10Hz": {
+        "queries": 201,
+        "sameSourceWindowQueries": 101,
+        "fresh101PrefixExact": 101,
+        "traceSha256": "85882c474700d80824084a5748f7410a8125aaf8db57c98ce0e620ac1f08f43a",
+        "prefixTraceSha256": "d465e8725ccdcf092c7851a5447233fa11a113d1cbffbb0da0d95def1b09b7ed"
+      }
+    },
+    "rawInputs": {
+      "source20Hz": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
+        "bytes": 20563451,
+        "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+      },
+      "authored10Hz": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
+        "bytes": 20799646,
+        "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+      }
+    },
+    "groundTruth": {
+      "path": "/workspace/scratch/basalt-public-replay-external/room1-extracted/dataset-room1_512_16/mav0/mocap0/data.csv",
+      "bytes": 1876721,
+      "sha256": "24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5"
+    },
+    "GTReadOnlyAfterAllFrozenOutputsAdmitted": true,
+    "GTInputToEstimator": false,
+    "estimatorRerun": false,
+    "rawCoordinatesOrNumericTracesExported": false,
+    "physicalAccuracyQualification": null,
+    "currentAppGateOrCandidatesChanged": false
+  },
+  "resource": {
+    "admission": {
+      "analysis_forecast_bytes": 536870912,
+      "concurrent_forecast_bytes": 4294967296,
+      "conservative_plus_forecast_bytes": 15278538752,
+      "forecast_is_not_quota": true
+    },
+    "oomPeak": 0,
+    "oomKillPeak": 0,
+    "finalCheckedResourceSample": {
+      "at_s": 3.3702536250057165,
+      "conservative_bytes": 10474885120,
+      "memory_current_bytes": 13725532160,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 967614464,
+      "overlay_free_bytes": 155934720
+    },
+    "forecastIsNotQuota": true
+  },
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "mandatoryReceiptTerminalAndMarkerHashesMatched": true,
+  "cpu2ReleasedToRoot": true,
+  "priorFailuresPreserved": [
+    "../admission-attempt-1",
+    "../controls-attempt-2"
+  ],
+  "files": {
+    "aggregate.json": {
+      "bytes": 97333,
+      "sha256": "1269a034206f782e9a6c3c0ef766c1537eab1d047a236fbf13e7cc4a3fb3a872"
+    },
+    "stdout.txt": {
+      "bytes": 1054,
+      "sha256": "d67a051bb4c9b8c66bd39b04dc222ae7abd0d241d9687235ef8dcb901f5baa5b"
+    },
+    "frozen-plan.json": {
+      "bytes": 16265,
+      "sha256": "31d89528721812ce67a386540c9558ac0359189efa7c7e3908bddc5c12590b84"
+    },
+    "sealed402-post-only-score.txt": {
+      "bytes": 92,
+      "sha256": "cccc208ea0500901b45ee39db24808db26c4bbf87b180a4ab09a8fa16f62fd2d"
+    },
+    "authored-controls.txt": {
+      "bytes": 5253,
+      "sha256": "c7a2f84deba234e7a0ce3fb71a54957995881db96b89618d389162d722429994"
+    },
+    "receipt.json": {
+      "bytes": 6308,
+      "sha256": "a3279447f6274a963dc71a786029bee46de4f5738b45163c4e49e362736a1a81"
+    },
+    "terminal.json": {
+      "bytes": 774,
+      "sha256": "0db22f72388246868b3b688275ac5719b443a159c910702574783e7366384070"
+    }
+  },
+  "limits": [
+    "One fixed first initialized source pose plus same-time reference orientation/position, scale1; anchor excluded from error statistics. This reference orientation is not available from one user map tap.",
+    "Different full-rate trajectories have different extents; report the predeclared common source-camera0..200 window separately.",
+    "Raw initialized finite states after strict provider loss are diagnostic outputs, never revived app candidates.",
+    "No pose alignment, raw vectors, coordinates, or per-row numeric trace is published; only aggregates and hashes.",
+    "One provided-public room1 development sequence; no independent device calibration, conditioning, hardware, floor/up/walking or physical accuracy qualification.",
+    "Even low-error maximum-damping rows remain failed solver outcomes; error scores do not make them eligible.",
+    "Causal estimator inputs were already sealed before any GT read; reference interpolation itself is post-only and uses a closed<=20ms bracket without extrapolation."
+  ]
+}

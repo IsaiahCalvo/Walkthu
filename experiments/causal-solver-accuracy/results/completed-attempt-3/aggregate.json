@@ -1,0 +1,2718 @@
+{
+  "protocol": "walkthu-causal-solver-accuracy-post-only/v1",
+  "status": "completed-post-only-no-pipeline-promotion",
+  "cases": {
+    "source20Hz": {
+      "all201": {
+        "queries": 201,
+        "firstFiniteInitializedSourceIndex": 0,
+        "firstSourceAnchorReferenceAvailable": true,
+        "alignmentStatus": "fixed-first-initialized-source-SE3",
+        "groups": {
+          "all201": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "provider:waiting": {
+            "queries": 35,
+            "poseAdmitted": 35,
+            "referenceAvailable": 35,
+            "alignedQueries": 35,
+            "anchorForced": 1,
+            "ate": {
+              "count": 34,
+              "mean": 0.02123697660175635,
+              "rmse": 0.02855326296266294,
+              "median": 0.013578632494474618,
+              "p95_nearest_rank": 0.06001965387586556,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 34,
+              "mean": 0.002226260214502055,
+              "rmse": 0.002925322619733597,
+              "median": 0.0012906235404194985,
+              "p95_nearest_rank": 0.00634806329334252,
+              "max": 0.0064834403609087465
+            },
+            "adjacentTranslation": {
+              "count": 34,
+              "mean": 0.004187668621262264,
+              "rmse": 0.01062445116854369,
+              "median": 0.0024505565167684054,
+              "p95_nearest_rank": 0.0069280452125028485,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 34,
+              "mean": 0.0015475454117694276,
+              "rmse": 0.0017755244930330973,
+              "median": 0.0015952429629035184,
+              "p95_nearest_rank": 0.003135138646855778,
+              "max": 0.003931499873098253
+            },
+            "fixedLagTranslation": {
+              "count": 15,
+              "mean": 0.03156235395051017,
+              "rmse": 0.036289630331562704,
+              "median": 0.038425612120429095,
+              "p95_nearest_rank": 0.05673203742880499,
+              "max": 0.05673203742880499
+            },
+            "fixedLagRotation": {
+              "count": 15,
+              "mean": 0.0038710521633948387,
+              "rmse": 0.004331986091717053,
+              "median": 0.003924710629850234,
+              "p95_nearest_rank": 0.006798186256853752,
+              "max": 0.006798186256853752
+            },
+            "fixedLagSpanNs": {
+              "count": 15,
+              "min": 1000042948,
+              "max": 1000134860
+            }
+          },
+          "solver:warmup": {
+            "queries": 4,
+            "poseAdmitted": 4,
+            "referenceAvailable": 4,
+            "alignedQueries": 4,
+            "anchorForced": 1,
+            "ate": {
+              "count": 3,
+              "mean": 0.0014864445108121122,
+              "rmse": 0.0016581160616534066,
+              "median": 0.0014198500130651456,
+              "p95_nearest_rank": 0.0024177513726278445,
+              "max": 0.0024177513726278445
+            },
+            "orientation": {
+              "count": 3,
+              "mean": 0.0009610519621185354,
+              "rmse": 0.0009903250228522668,
+              "median": 0.0010673158614964173,
+              "p95_nearest_rank": 0.0011857961597685467,
+              "max": 0.0011857961597685467
+            },
+            "adjacentTranslation": {
+              "count": 3,
+              "mean": 0.0008087998431391185,
+              "rmse": 0.0008234232690678355,
+              "median": 0.0008045722552047892,
+              "p95_nearest_rank": 0.0010000951274692163,
+              "max": 0.0010000951274692163
+            },
+            "adjacentRotation": {
+              "count": 3,
+              "mean": 0.0012539977903857171,
+              "rmse": 0.0014384419038230814,
+              "median": 0.0008929828489924138,
+              "p95_nearest_rank": 0.0022389666570740954,
+              "max": 0.0022389666570740954
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "initialized:true": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "poseAdmission:finite-initialized-source-pose-not-candidate-admission": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "initialized-finite-current": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "solver:converged": {
+            "queries": 186,
+            "poseAdmitted": 186,
+            "referenceAvailable": 186,
+            "alignedQueries": 186,
+            "anchorForced": 0,
+            "ate": {
+              "count": 186,
+              "mean": 0.010545028700374253,
+              "rmse": 0.014514511389838202,
+              "median": 0.00834232633819091,
+              "p95_nearest_rank": 0.03222309462360635,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 186,
+              "mean": 0.005791148678745615,
+              "rmse": 0.006497316543323918,
+              "median": 0.005533280088506055,
+              "p95_nearest_rank": 0.011519031979052564,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 178,
+              "mean": 0.001542674995812021,
+              "rmse": 0.002073053668691809,
+              "median": 0.0010053854014263686,
+              "p95_nearest_rank": 0.004126664471787839,
+              "max": 0.0074136935343644475
+            },
+            "adjacentRotation": {
+              "count": 178,
+              "mean": 0.002041875875944704,
+              "rmse": 0.0026958436828736754,
+              "median": 0.0016341150358200672,
+              "p95_nearest_rank": 0.005270138209346025,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 156,
+              "mean": 0.011279981430449134,
+              "rmse": 0.016120854976275686,
+              "median": 0.0076265601951543156,
+              "p95_nearest_rank": 0.043691802712943734,
+              "max": 0.05848038182218597
+            },
+            "fixedLagRotation": {
+              "count": 156,
+              "mean": 0.00543653992736355,
+              "rmse": 0.006479136579774085,
+              "median": 0.004824745196695521,
+              "p95_nearest_rank": 0.0142894056789073,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 156,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "solver:budget-exhausted-with-accepted-step": {
+            "queries": 11,
+            "poseAdmitted": 11,
+            "referenceAvailable": 11,
+            "alignedQueries": 11,
+            "anchorForced": 0,
+            "ate": {
+              "count": 11,
+              "mean": 0.006940896269970953,
+              "rmse": 0.008078100383773863,
+              "median": 0.00605954437270545,
+              "p95_nearest_rank": 0.013622349439910055,
+              "max": 0.013622349439910055
+            },
+            "orientation": {
+              "count": 11,
+              "mean": 0.005331412446210558,
+              "rmse": 0.005422332887916647,
+              "median": 0.005448566831853775,
+              "p95_nearest_rank": 0.006637925435922853,
+              "max": 0.006637925435922853
+            },
+            "adjacentTranslation": {
+              "count": 4,
+              "mean": 0.004335477337690385,
+              "rmse": 0.004865096610095316,
+              "median": 0.004700083023970425,
+              "p95_nearest_rank": 0.0069280452125028485,
+              "max": 0.0069280452125028485
+            },
+            "adjacentRotation": {
+              "count": 4,
+              "mean": 0.0021627806062054574,
+              "rmse": 0.002256502225219929,
+              "median": 0.0020557871072987605,
+              "p95_nearest_rank": 0.003135138646855778,
+              "max": 0.003135138646855778
+            },
+            "fixedLagTranslation": {
+              "count": 1,
+              "mean": 0.00970686936335124,
+              "rmse": 0.00970686936335124,
+              "median": 0.00970686936335124,
+              "p95_nearest_rank": 0.00970686936335124,
+              "max": 0.00970686936335124
+            },
+            "fixedLagRotation": {
+              "count": 1,
+              "mean": 0.0035352949205530904,
+              "rmse": 0.0035352949205530904,
+              "median": 0.0035352949205530904,
+              "p95_nearest_rank": 0.0035352949205530904,
+              "max": 0.0035352949205530904
+            },
+            "fixedLagSpanNs": {
+              "count": 1,
+              "min": 1000034789,
+              "max": 1000034789
+            }
+          },
+          "provider:conditional": {
+            "queries": 8,
+            "poseAdmitted": 8,
+            "referenceAvailable": 8,
+            "alignedQueries": 8,
+            "anchorForced": 0,
+            "ate": {
+              "count": 8,
+              "mean": 0.003204353312654757,
+              "rmse": 0.003227379051651719,
+              "median": 0.0031247957194474613,
+              "p95_nearest_rank": 0.003868173969415518,
+              "max": 0.003868173969415518
+            },
+            "orientation": {
+              "count": 8,
+              "mean": 0.005421079817119071,
+              "rmse": 0.005477292965843716,
+              "median": 0.005517318259820931,
+              "p95_nearest_rank": 0.006372873365903874,
+              "max": 0.006372873365903874
+            },
+            "adjacentTranslation": {
+              "count": 7,
+              "mean": 0.0006737132065148244,
+              "rmse": 0.0006795577188931964,
+              "median": 0.0006278960366027958,
+              "p95_nearest_rank": 0.0008517318765472999,
+              "max": 0.0008517318765472999
+            },
+            "adjacentRotation": {
+              "count": 7,
+              "mean": 0.0024048442057471803,
+              "rmse": 0.002510400990254996,
+              "median": 0.0027684252432330697,
+              "p95_nearest_rank": 0.0032022385453776944,
+              "max": 0.0032022385453776944
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "provider:lost": {
+            "queries": 158,
+            "poseAdmitted": 158,
+            "referenceAvailable": 158,
+            "alignedQueries": 158,
+            "anchorForced": 0,
+            "ate": {
+              "count": 158,
+              "mean": 0.00819299050513148,
+              "rmse": 0.008753923725396668,
+              "median": 0.00821574652247287,
+              "p95_nearest_rank": 0.013622349439910055,
+              "max": 0.01505484523704124
+            },
+            "orientation": {
+              "count": 158,
+              "mean": 0.006453296589945151,
+              "rmse": 0.006957107410808227,
+              "median": 0.006050614825277049,
+              "p95_nearest_rank": 0.011729542104159753,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 157,
+              "mean": 0.0013997315032449197,
+              "rmse": 0.0019585251125483487,
+              "median": 0.0009384886335136151,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.0074136935343644475
+            },
+            "adjacentRotation": {
+              "count": 157,
+              "mean": 0.0021259448170553308,
+              "rmse": 0.002812356968010386,
+              "median": 0.0015835236047858677,
+              "p95_nearest_rank": 0.005303216283508945,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 138,
+              "mean": 0.008084640397537191,
+              "rmse": 0.009247750823423625,
+              "median": 0.007059843175374741,
+              "p95_nearest_rank": 0.01695379800673573,
+              "max": 0.01841994854822076
+            },
+            "fixedLagRotation": {
+              "count": 138,
+              "mean": 0.005551282034683902,
+              "rmse": 0.006665327468277823,
+              "median": 0.004817078475489017,
+              "p95_nearest_rank": 0.01434065372484731,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 138,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          }
+        },
+        "initializationSolverProviderCounts": {
+          "true|warmup|waiting": 4,
+          "true|converged|waiting": 27,
+          "true|budget-exhausted-with-accepted-step|waiting": 4,
+          "true|converged|conditional": 8,
+          "true|budget-exhausted-with-accepted-step|lost": 7,
+          "true|converged|lost": 151
+        },
+        "rawConvergedTerminatedCounts": {
+          "none|none": 4,
+          "true|true": 186,
+          "false|false": 11
+        },
+        "acceptedAttemptCounts": {
+          "count": 197,
+          "mean": 3.746192893401015,
+          "rmse": 4.167800184226029,
+          "median": 3.0,
+          "p95_nearest_rank": 8,
+          "max": 8
+        },
+        "referenceBracketNs": {
+          "count": 201,
+          "max": 8333000
+        },
+        "fixedLagFrames": 20,
+        "translationUnit": "m",
+        "rotationUnit": "rad",
+        "fixedScale": 1,
+        "futureAlignmentUses": 0,
+        "sourceToHostMapping": null,
+        "nativePhysicalAccuracy": null,
+        "appGateChanged": false,
+        "newCandidateAuthority": false,
+        "additionalCameraOrMarkerTransformApplied": false
+      },
+      "sameSourceWindow0to200": {
+        "queries": 201,
+        "firstFiniteInitializedSourceIndex": 0,
+        "firstSourceAnchorReferenceAvailable": true,
+        "alignmentStatus": "fixed-first-initialized-source-SE3",
+        "groups": {
+          "all201": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "provider:waiting": {
+            "queries": 35,
+            "poseAdmitted": 35,
+            "referenceAvailable": 35,
+            "alignedQueries": 35,
+            "anchorForced": 1,
+            "ate": {
+              "count": 34,
+              "mean": 0.02123697660175635,
+              "rmse": 0.02855326296266294,
+              "median": 0.013578632494474618,
+              "p95_nearest_rank": 0.06001965387586556,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 34,
+              "mean": 0.002226260214502055,
+              "rmse": 0.002925322619733597,
+              "median": 0.0012906235404194985,
+              "p95_nearest_rank": 0.00634806329334252,
+              "max": 0.0064834403609087465
+            },
+            "adjacentTranslation": {
+              "count": 34,
+              "mean": 0.004187668621262264,
+              "rmse": 0.01062445116854369,
+              "median": 0.0024505565167684054,
+              "p95_nearest_rank": 0.0069280452125028485,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 34,
+              "mean": 0.0015475454117694276,
+              "rmse": 0.0017755244930330973,
+              "median": 0.0015952429629035184,
+              "p95_nearest_rank": 0.003135138646855778,
+              "max": 0.003931499873098253
+            },
+            "fixedLagTranslation": {
+              "count": 15,
+              "mean": 0.03156235395051017,
+              "rmse": 0.036289630331562704,
+              "median": 0.038425612120429095,
+              "p95_nearest_rank": 0.05673203742880499,
+              "max": 0.05673203742880499
+            },
+            "fixedLagRotation": {
+              "count": 15,
+              "mean": 0.0038710521633948387,
+              "rmse": 0.004331986091717053,
+              "median": 0.003924710629850234,
+              "p95_nearest_rank": 0.006798186256853752,
+              "max": 0.006798186256853752
+            },
+            "fixedLagSpanNs": {
+              "count": 15,
+              "min": 1000042948,
+              "max": 1000134860
+            }
+          },
+          "solver:warmup": {
+            "queries": 4,
+            "poseAdmitted": 4,
+            "referenceAvailable": 4,
+            "alignedQueries": 4,
+            "anchorForced": 1,
+            "ate": {
+              "count": 3,
+              "mean": 0.0014864445108121122,
+              "rmse": 0.0016581160616534066,
+              "median": 0.0014198500130651456,
+              "p95_nearest_rank": 0.0024177513726278445,
+              "max": 0.0024177513726278445
+            },
+            "orientation": {
+              "count": 3,
+              "mean": 0.0009610519621185354,
+              "rmse": 0.0009903250228522668,
+              "median": 0.0010673158614964173,
+              "p95_nearest_rank": 0.0011857961597685467,
+              "max": 0.0011857961597685467
+            },
+            "adjacentTranslation": {
+              "count": 3,
+              "mean": 0.0008087998431391185,
+              "rmse": 0.0008234232690678355,
+              "median": 0.0008045722552047892,
+              "p95_nearest_rank": 0.0010000951274692163,
+              "max": 0.0010000951274692163
+            },
+            "adjacentRotation": {
+              "count": 3,
+              "mean": 0.0012539977903857171,
+              "rmse": 0.0014384419038230814,
+              "median": 0.0008929828489924138,
+              "p95_nearest_rank": 0.0022389666570740954,
+              "max": 0.0022389666570740954
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "initialized:true": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "poseAdmission:finite-initialized-source-pose-not-candidate-admission": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "initialized-finite-current": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.010210922653858638,
+              "rmse": 0.014126371511340682,
+              "median": 0.008285356162564981,
+              "p95_nearest_rank": 0.029417188322505044,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.0056934117352067815,
+              "rmse": 0.006394674974346193,
+              "median": 0.005407215041923316,
+              "p95_nearest_rank": 0.01128951919989649,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.0018431318850335604,
+              "rmse": 0.00471429432905075,
+              "median": 0.001006107200015979,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.05968262220248468
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002030384093994185,
+              "rmse": 0.0026438607138803277,
+              "median": 0.0016564505488391946,
+              "p95_nearest_rank": 0.004438989862884811,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 181,
+              "mean": 0.012343524763257266,
+              "rmse": 0.01764009497177338,
+              "median": 0.008513249826885234,
+              "p95_nearest_rank": 0.046443123008363674,
+              "max": 0.06286047808077454
+            },
+            "fixedLagRotation": {
+              "count": 181,
+              "mean": 0.005145696748724025,
+              "rmse": 0.006168632872988702,
+              "median": 0.004542396269208161,
+              "p95_nearest_rank": 0.011963306088153053,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 181,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "solver:converged": {
+            "queries": 186,
+            "poseAdmitted": 186,
+            "referenceAvailable": 186,
+            "alignedQueries": 186,
+            "anchorForced": 0,
+            "ate": {
+              "count": 186,
+              "mean": 0.010545028700374253,
+              "rmse": 0.014514511389838202,
+              "median": 0.00834232633819091,
+              "p95_nearest_rank": 0.03222309462360635,
+              "max": 0.06399315562784803
+            },
+            "orientation": {
+              "count": 186,
+              "mean": 0.005791148678745615,
+              "rmse": 0.006497316543323918,
+              "median": 0.005533280088506055,
+              "p95_nearest_rank": 0.011519031979052564,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 178,
+              "mean": 0.001542674995812021,
+              "rmse": 0.002073053668691809,
+              "median": 0.0010053854014263686,
+              "p95_nearest_rank": 0.004126664471787839,
+              "max": 0.0074136935343644475
+            },
+            "adjacentRotation": {
+              "count": 178,
+              "mean": 0.002041875875944704,
+              "rmse": 0.0026958436828736754,
+              "median": 0.0016341150358200672,
+              "p95_nearest_rank": 0.005270138209346025,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 156,
+              "mean": 0.011279981430449134,
+              "rmse": 0.016120854976275686,
+              "median": 0.0076265601951543156,
+              "p95_nearest_rank": 0.043691802712943734,
+              "max": 0.05848038182218597
+            },
+            "fixedLagRotation": {
+              "count": 156,
+              "mean": 0.00543653992736355,
+              "rmse": 0.006479136579774085,
+              "median": 0.004824745196695521,
+              "p95_nearest_rank": 0.0142894056789073,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 156,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          },
+          "solver:budget-exhausted-with-accepted-step": {
+            "queries": 11,
+            "poseAdmitted": 11,
+            "referenceAvailable": 11,
+            "alignedQueries": 11,
+            "anchorForced": 0,
+            "ate": {
+              "count": 11,
+              "mean": 0.006940896269970953,
+              "rmse": 0.008078100383773863,
+              "median": 0.00605954437270545,
+              "p95_nearest_rank": 0.013622349439910055,
+              "max": 0.013622349439910055
+            },
+            "orientation": {
+              "count": 11,
+              "mean": 0.005331412446210558,
+              "rmse": 0.005422332887916647,
+              "median": 0.005448566831853775,
+              "p95_nearest_rank": 0.006637925435922853,
+              "max": 0.006637925435922853
+            },
+            "adjacentTranslation": {
+              "count": 4,
+              "mean": 0.004335477337690385,
+              "rmse": 0.004865096610095316,
+              "median": 0.004700083023970425,
+              "p95_nearest_rank": 0.0069280452125028485,
+              "max": 0.0069280452125028485
+            },
+            "adjacentRotation": {
+              "count": 4,
+              "mean": 0.0021627806062054574,
+              "rmse": 0.002256502225219929,
+              "median": 0.0020557871072987605,
+              "p95_nearest_rank": 0.003135138646855778,
+              "max": 0.003135138646855778
+            },
+            "fixedLagTranslation": {
+              "count": 1,
+              "mean": 0.00970686936335124,
+              "rmse": 0.00970686936335124,
+              "median": 0.00970686936335124,
+              "p95_nearest_rank": 0.00970686936335124,
+              "max": 0.00970686936335124
+            },
+            "fixedLagRotation": {
+              "count": 1,
+              "mean": 0.0035352949205530904,
+              "rmse": 0.0035352949205530904,
+              "median": 0.0035352949205530904,
+              "p95_nearest_rank": 0.0035352949205530904,
+              "max": 0.0035352949205530904
+            },
+            "fixedLagSpanNs": {
+              "count": 1,
+              "min": 1000034789,
+              "max": 1000034789
+            }
+          },
+          "provider:conditional": {
+            "queries": 8,
+            "poseAdmitted": 8,
+            "referenceAvailable": 8,
+            "alignedQueries": 8,
+            "anchorForced": 0,
+            "ate": {
+              "count": 8,
+              "mean": 0.003204353312654757,
+              "rmse": 0.003227379051651719,
+              "median": 0.0031247957194474613,
+              "p95_nearest_rank": 0.003868173969415518,
+              "max": 0.003868173969415518
+            },
+            "orientation": {
+              "count": 8,
+              "mean": 0.005421079817119071,
+              "rmse": 0.005477292965843716,
+              "median": 0.005517318259820931,
+              "p95_nearest_rank": 0.006372873365903874,
+              "max": 0.006372873365903874
+            },
+            "adjacentTranslation": {
+              "count": 7,
+              "mean": 0.0006737132065148244,
+              "rmse": 0.0006795577188931964,
+              "median": 0.0006278960366027958,
+              "p95_nearest_rank": 0.0008517318765472999,
+              "max": 0.0008517318765472999
+            },
+            "adjacentRotation": {
+              "count": 7,
+              "mean": 0.0024048442057471803,
+              "rmse": 0.002510400990254996,
+              "median": 0.0027684252432330697,
+              "p95_nearest_rank": 0.0032022385453776944,
+              "max": 0.0032022385453776944
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "provider:lost": {
+            "queries": 158,
+            "poseAdmitted": 158,
+            "referenceAvailable": 158,
+            "alignedQueries": 158,
+            "anchorForced": 0,
+            "ate": {
+              "count": 158,
+              "mean": 0.00819299050513148,
+              "rmse": 0.008753923725396668,
+              "median": 0.00821574652247287,
+              "p95_nearest_rank": 0.013622349439910055,
+              "max": 0.01505484523704124
+            },
+            "orientation": {
+              "count": 158,
+              "mean": 0.006453296589945151,
+              "rmse": 0.006957107410808227,
+              "median": 0.006050614825277049,
+              "p95_nearest_rank": 0.011729542104159753,
+              "max": 0.013988501593389551
+            },
+            "adjacentTranslation": {
+              "count": 157,
+              "mean": 0.0013997315032449197,
+              "rmse": 0.0019585251125483487,
+              "median": 0.0009384886335136151,
+              "p95_nearest_rank": 0.004937033087522587,
+              "max": 0.0074136935343644475
+            },
+            "adjacentRotation": {
+              "count": 157,
+              "mean": 0.0021259448170553308,
+              "rmse": 0.002812356968010386,
+              "median": 0.0015835236047858677,
+              "p95_nearest_rank": 0.005303216283508945,
+              "max": 0.01153443394662229
+            },
+            "fixedLagTranslation": {
+              "count": 138,
+              "mean": 0.008084640397537191,
+              "rmse": 0.009247750823423625,
+              "median": 0.007059843175374741,
+              "p95_nearest_rank": 0.01695379800673573,
+              "max": 0.01841994854822076
+            },
+            "fixedLagRotation": {
+              "count": 138,
+              "mean": 0.005551282034683902,
+              "rmse": 0.006665327468277823,
+              "median": 0.004817078475489017,
+              "p95_nearest_rank": 0.01434065372484731,
+              "max": 0.02089732321204453
+            },
+            "fixedLagSpanNs": {
+              "count": 138,
+              "min": 999474245,
+              "max": 1001037123
+            }
+          }
+        },
+        "initializationSolverProviderCounts": {
+          "true|warmup|waiting": 4,
+          "true|converged|waiting": 27,
+          "true|budget-exhausted-with-accepted-step|waiting": 4,
+          "true|converged|conditional": 8,
+          "true|budget-exhausted-with-accepted-step|lost": 7,
+          "true|converged|lost": 151
+        },
+        "rawConvergedTerminatedCounts": {
+          "none|none": 4,
+          "true|true": 186,
+          "false|false": 11
+        },
+        "acceptedAttemptCounts": {
+          "count": 197,
+          "mean": 3.746192893401015,
+          "rmse": 4.167800184226029,
+          "median": 3.0,
+          "p95_nearest_rank": 8,
+          "max": 8
+        },
+        "referenceBracketNs": {
+          "count": 201,
+          "max": 8333000
+        },
+        "fixedLagFrames": 20,
+        "translationUnit": "m",
+        "rotationUnit": "rad",
+        "fixedScale": 1,
+        "futureAlignmentUses": 0,
+        "sourceToHostMapping": null,
+        "nativePhysicalAccuracy": null,
+        "appGateChanged": false,
+        "newCandidateAuthority": false,
+        "additionalCameraOrMarkerTransformApplied": false
+      },
+      "fresh101PrefixExact": 101,
+      "traceSha256": "94b7a3dbf71d3b44bec22e148a4a197a283c482a2ff6be573d4c14b07aeb3887",
+      "prefixTraceSha256": "da5703913cd7e6336de49c3cbd1d99cde9482b327be76399a3fe3cdc69772435"
+    },
+    "authored10Hz": {
+      "all201": {
+        "queries": 201,
+        "firstFiniteInitializedSourceIndex": 0,
+        "firstSourceAnchorReferenceAvailable": true,
+        "alignmentStatus": "fixed-first-initialized-source-SE3",
+        "groups": {
+          "all201": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.011674025539191304,
+              "rmse": 0.014738820687622847,
+              "median": 0.008975749912495275,
+              "p95_nearest_rank": 0.028338355903196336,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.008754495515695238,
+              "rmse": 0.00955292449504461,
+              "median": 0.00933114367886368,
+              "p95_nearest_rank": 0.01439757444865775,
+              "max": 0.015062664111030395
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.002726682312785243,
+              "rmse": 0.005053284392533009,
+              "median": 0.0020878616503271436,
+              "p95_nearest_rank": 0.0063096790142478905,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002554034784517255,
+              "rmse": 0.0031427765531522127,
+              "median": 0.002183972217762022,
+              "p95_nearest_rank": 0.006140990127859407,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 191,
+              "mean": 0.009421156043154572,
+              "rmse": 0.013470206278334574,
+              "median": 0.007668965721557377,
+              "p95_nearest_rank": 0.028422789238917983,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 191,
+              "mean": 0.004410508719822462,
+              "rmse": 0.005048933487340124,
+              "median": 0.004157361398626705,
+              "p95_nearest_rank": 0.00800122576721216,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 191,
+              "min": 999056983,
+              "max": 1001029667
+            }
+          },
+          "provider:waiting": {
+            "queries": 19,
+            "poseAdmitted": 19,
+            "referenceAvailable": 19,
+            "alignedQueries": 19,
+            "anchorForced": 1,
+            "ate": {
+              "count": 18,
+              "mean": 0.01951025857377827,
+              "rmse": 0.026630986572883,
+              "median": 0.01073374261939231,
+              "p95_nearest_rank": 0.06001963694790558,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 18,
+              "mean": 0.0025553029248350594,
+              "rmse": 0.0032518131893037516,
+              "median": 0.0013434906681540795,
+              "p95_nearest_rank": 0.0067783116396163525,
+              "max": 0.0067783116396163525
+            },
+            "adjacentTranslation": {
+              "count": 18,
+              "mean": 0.0075637675272484765,
+              "rmse": 0.014457729235242928,
+              "median": 0.00434650071233173,
+              "p95_nearest_rank": 0.057596113307999755,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 18,
+              "mean": 0.0018619761603229869,
+              "rmse": 0.002075897751734309,
+              "median": 0.00173999367882456,
+              "p95_nearest_rank": 0.003723004545447762,
+              "max": 0.003723004545447762
+            },
+            "fixedLagTranslation": {
+              "count": 9,
+              "mean": 0.030791451047496213,
+              "rmse": 0.03440304726142804,
+              "median": 0.028422789238917983,
+              "p95_nearest_rank": 0.05422291201321584,
+              "max": 0.05422291201321584
+            },
+            "fixedLagRotation": {
+              "count": 9,
+              "mean": 0.0040227427716644565,
+              "rmse": 0.004537096001731877,
+              "median": 0.004002661635922334,
+              "p95_nearest_rank": 0.006781138650568535,
+              "max": 0.006781138650568535
+            },
+            "fixedLagSpanNs": {
+              "count": 9,
+              "min": 1000042948,
+              "max": 1000134860
+            }
+          },
+          "solver:warmup": {
+            "queries": 4,
+            "poseAdmitted": 4,
+            "referenceAvailable": 4,
+            "alignedQueries": 4,
+            "anchorForced": 1,
+            "ate": {
+              "count": 3,
+              "mean": 0.0036271161358132097,
+              "rmse": 0.0040697209417990925,
+              "median": 0.0035241220774257197,
+              "p95_nearest_rank": 0.005937380481512788,
+              "max": 0.005937380481512788
+            },
+            "orientation": {
+              "count": 3,
+              "mean": 0.0011733315623530143,
+              "rmse": 0.0011791014147629986,
+              "median": 0.0011171135453595495,
+              "p95_nearest_rank": 0.0013355652797869954,
+              "max": 0.0013355652797869954
+            },
+            "adjacentTranslation": {
+              "count": 3,
+              "mean": 0.001989901288186226,
+              "rmse": 0.002034717047399906,
+              "median": 0.0021111392459984843,
+              "p95_nearest_rank": 0.002438718770059083,
+              "max": 0.002438718770059083
+            },
+            "adjacentRotation": {
+              "count": 3,
+              "mean": 0.0013089140925099368,
+              "rmse": 0.0015248497833484642,
+              "median": 0.0010673158619124976,
+              "p95_nearest_rank": 0.0023646404036582903,
+              "max": 0.0023646404036582903
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "initialized:true": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.011674025539191304,
+              "rmse": 0.014738820687622847,
+              "median": 0.008975749912495275,
+              "p95_nearest_rank": 0.028338355903196336,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.008754495515695238,
+              "rmse": 0.00955292449504461,
+              "median": 0.00933114367886368,
+              "p95_nearest_rank": 0.01439757444865775,
+              "max": 0.015062664111030395
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.002726682312785243,
+              "rmse": 0.005053284392533009,
+              "median": 0.0020878616503271436,
+              "p95_nearest_rank": 0.0063096790142478905,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002554034784517255,
+              "rmse": 0.0031427765531522127,
+              "median": 0.002183972217762022,
+              "p95_nearest_rank": 0.006140990127859407,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 191,
+              "mean": 0.009421156043154572,
+              "rmse": 0.013470206278334574,
+              "median": 0.007668965721557377,
+              "p95_nearest_rank": 0.028422789238917983,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 191,
+              "mean": 0.004410508719822462,
+              "rmse": 0.005048933487340124,
+              "median": 0.004157361398626705,
+              "p95_nearest_rank": 0.00800122576721216,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 191,
+              "min": 999056983,
+              "max": 1001029667
+            }
+          },
+          "poseAdmission:finite-initialized-source-pose-not-candidate-admission": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.011674025539191304,
+              "rmse": 0.014738820687622847,
+              "median": 0.008975749912495275,
+              "p95_nearest_rank": 0.028338355903196336,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.008754495515695238,
+              "rmse": 0.00955292449504461,
+              "median": 0.00933114367886368,
+              "p95_nearest_rank": 0.01439757444865775,
+              "max": 0.015062664111030395
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.002726682312785243,
+              "rmse": 0.005053284392533009,
+              "median": 0.0020878616503271436,
+              "p95_nearest_rank": 0.0063096790142478905,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002554034784517255,
+              "rmse": 0.0031427765531522127,
+              "median": 0.002183972217762022,
+              "p95_nearest_rank": 0.006140990127859407,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 191,
+              "mean": 0.009421156043154572,
+              "rmse": 0.013470206278334574,
+              "median": 0.007668965721557377,
+              "p95_nearest_rank": 0.028422789238917983,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 191,
+              "mean": 0.004410508719822462,
+              "rmse": 0.005048933487340124,
+              "median": 0.004157361398626705,
+              "p95_nearest_rank": 0.00800122576721216,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 191,
+              "min": 999056983,
+              "max": 1001029667
+            }
+          },
+          "initialized-finite-current": {
+            "queries": 201,
+            "poseAdmitted": 201,
+            "referenceAvailable": 201,
+            "alignedQueries": 201,
+            "anchorForced": 1,
+            "ate": {
+              "count": 200,
+              "mean": 0.011674025539191304,
+              "rmse": 0.014738820687622847,
+              "median": 0.008975749912495275,
+              "p95_nearest_rank": 0.028338355903196336,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 200,
+              "mean": 0.008754495515695238,
+              "rmse": 0.00955292449504461,
+              "median": 0.00933114367886368,
+              "p95_nearest_rank": 0.01439757444865775,
+              "max": 0.015062664111030395
+            },
+            "adjacentTranslation": {
+              "count": 200,
+              "mean": 0.002726682312785243,
+              "rmse": 0.005053284392533009,
+              "median": 0.0020878616503271436,
+              "p95_nearest_rank": 0.0063096790142478905,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 200,
+              "mean": 0.002554034784517255,
+              "rmse": 0.0031427765531522127,
+              "median": 0.002183972217762022,
+              "p95_nearest_rank": 0.006140990127859407,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 191,
+              "mean": 0.009421156043154572,
+              "rmse": 0.013470206278334574,
+              "median": 0.007668965721557377,
+              "p95_nearest_rank": 0.028422789238917983,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 191,
+              "mean": 0.004410508719822462,
+              "rmse": 0.005048933487340124,
+              "median": 0.004157361398626705,
+              "p95_nearest_rank": 0.00800122576721216,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 191,
+              "min": 999056983,
+              "max": 1001029667
+            }
+          },
+          "solver:converged": {
+            "queries": 183,
+            "poseAdmitted": 183,
+            "referenceAvailable": 183,
+            "alignedQueries": 183,
+            "anchorForced": 0,
+            "ate": {
+              "count": 183,
+              "mean": 0.012039778848010716,
+              "rmse": 0.015188637102947641,
+              "median": 0.009158842036473954,
+              "p95_nearest_rank": 0.0302903866347635,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 183,
+              "mean": 0.008995148881364825,
+              "rmse": 0.0097522523121771,
+              "median": 0.00952026374907549,
+              "p95_nearest_rank": 0.014408716327374442,
+              "max": 0.015062664111030395
+            },
+            "adjacentTranslation": {
+              "count": 174,
+              "mean": 0.0023291876553713934,
+              "rmse": 0.002851136653990639,
+              "median": 0.001802026382176208,
+              "p95_nearest_rank": 0.005891983620585827,
+              "max": 0.008507362189514119
+            },
+            "adjacentRotation": {
+              "count": 174,
+              "mean": 0.002533093532491369,
+              "rmse": 0.0031317472226898286,
+              "median": 0.002112555795273542,
+              "p95_nearest_rank": 0.006140990127859407,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 160,
+              "mean": 0.008867592074346654,
+              "rmse": 0.012299091416002664,
+              "median": 0.00746986877369323,
+              "p95_nearest_rank": 0.02553360304841452,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 160,
+              "mean": 0.004412118738474491,
+              "rmse": 0.00509860357868112,
+              "median": 0.004154266234419194,
+              "p95_nearest_rank": 0.008335696025396218,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 160,
+              "min": 999056983,
+              "max": 1001029667
+            }
+          },
+          "solver:budget-exhausted-with-accepted-step": {
+            "queries": 8,
+            "poseAdmitted": 8,
+            "referenceAvailable": 8,
+            "alignedQueries": 8,
+            "anchorForced": 0,
+            "ate": {
+              "count": 8,
+              "mean": 0.007595885171910758,
+              "rmse": 0.008169677078231559,
+              "median": 0.007267851882300672,
+              "p95_nearest_rank": 0.012361600779403353,
+              "max": 0.012361600779403353
+            },
+            "orientation": {
+              "count": 8,
+              "mean": 0.007079177693691959,
+              "rmse": 0.007585495509145252,
+              "median": 0.006296530949354021,
+              "p95_nearest_rank": 0.012811615272362608,
+              "max": 0.012811615272362608
+            },
+            "adjacentTranslation": {
+              "count": 1,
+              "mean": 0.009479262232683593,
+              "rmse": 0.009479262232683593,
+              "median": 0.009479262232683593,
+              "p95_nearest_rank": 0.009479262232683593,
+              "max": 0.009479262232683593
+            },
+            "adjacentRotation": {
+              "count": 1,
+              "mean": 0.003723004545447762,
+              "rmse": 0.003723004545447762,
+              "median": 0.003723004545447762,
+              "p95_nearest_rank": 0.003723004545447762,
+              "max": 0.003723004545447762
+            },
+            "fixedLagTranslation": {
+              "count": 1,
+              "mean": 0.010181212564357993,
+              "rmse": 0.010181212564357993,
+              "median": 0.010181212564357993,
+              "p95_nearest_rank": 0.010181212564357993,
+              "max": 0.010181212564357993
+            },
+            "fixedLagRotation": {
+              "count": 1,
+              "mean": 0.006039084294048521,
+              "rmse": 0.006039084294048521,
+              "median": 0.006039084294048521,
+              "p95_nearest_rank": 0.006039084294048521,
+              "max": 0.006039084294048521
+            },
+            "fixedLagSpanNs": {
+              "count": 1,
+              "min": 999867772,
+              "max": 999867772
+            }
+          },
+          "provider:conditional": {
+            "queries": 37,
+            "poseAdmitted": 37,
+            "referenceAvailable": 37,
+            "alignedQueries": 37,
+            "anchorForced": 0,
+            "ate": {
+              "count": 37,
+              "mean": 0.004832970258384867,
+              "rmse": 0.005041206101690182,
+              "median": 0.0047729804033369285,
+              "p95_nearest_rank": 0.007864845702481396,
+              "max": 0.009979318804587767
+            },
+            "orientation": {
+              "count": 37,
+              "mean": 0.005743957692586158,
+              "rmse": 0.005820335766464804,
+              "median": 0.005668851164203032,
+              "p95_nearest_rank": 0.006956480360189589,
+              "max": 0.007456542160688187
+            },
+            "adjacentTranslation": {
+              "count": 36,
+              "mean": 0.0009493504595275002,
+              "rmse": 0.001112404935781779,
+              "median": 0.0008290460688715475,
+              "p95_nearest_rank": 0.002245460333824355,
+              "max": 0.002344125639233576
+            },
+            "adjacentRotation": {
+              "count": 36,
+              "mean": 0.0018661920006392422,
+              "rmse": 0.002117667576450882,
+              "median": 0.0015392556747694862,
+              "p95_nearest_rank": 0.0037464711075305217,
+              "max": 0.004249031087769623
+            },
+            "fixedLagTranslation": {
+              "count": 27,
+              "mean": 0.001997520722277712,
+              "rmse": 0.0022331884046739568,
+              "median": 0.0018421685807198432,
+              "p95_nearest_rank": 0.0033283772413479663,
+              "max": 0.005353287348477412
+            },
+            "fixedLagRotation": {
+              "count": 27,
+              "mean": 0.0025735501944049483,
+              "rmse": 0.002790461667786182,
+              "median": 0.0024076250069410624,
+              "p95_nearest_rank": 0.004501756540009871,
+              "max": 0.004656383191251906
+            },
+            "fixedLagSpanNs": {
+              "count": 27,
+              "min": 999995298,
+              "max": 1000085456
+            }
+          },
+          "provider:lost": {
+            "queries": 145,
+            "poseAdmitted": 145,
+            "referenceAvailable": 145,
+            "alignedQueries": 145,
+            "anchorForced": 0,
+            "ate": {
+              "count": 145,
+              "mean": 0.012446900372069048,
+              "rmse": 0.014321550663888927,
+              "median": 0.01081041966107495,
+              "p95_nearest_rank": 0.02519648065315912,
+              "max": 0.03899161475742782
+            },
+            "orientation": {
+              "count": 145,
+              "mean": 0.010292256661147093,
+              "rmse": 0.010766458985394349,
+              "median": 0.010637800474746783,
+              "p95_nearest_rank": 0.014637182394762012,
+              "max": 0.015062664111030395
+            },
+            "adjacentTranslation": {
+              "count": 144,
+              "mean": 0.0025584729557078367,
+              "rmse": 0.0029784417063803245,
+              "median": 0.0022645034077804684,
+              "p95_nearest_rank": 0.005765559027051522,
+              "max": 0.008507362189514119
+            },
+            "adjacentRotation": {
+              "count": 144,
+              "mean": 0.0028268967507646702,
+              "rmse": 0.003467894465714481,
+              "median": 0.002299943561995761,
+              "p95_nearest_rank": 0.007148105595740384,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 135,
+              "mean": 0.008662768196207543,
+              "rmse": 0.009606948617019509,
+              "median": 0.008109075749693462,
+              "p95_nearest_rank": 0.014259338453583008,
+              "max": 0.028263391799120505
+            },
+            "fixedLagRotation": {
+              "count": 135,
+              "mean": 0.004844176473299425,
+              "rmse": 0.005499584540011862,
+              "median": 0.004576021863718217,
+              "p95_nearest_rank": 0.00875636558183259,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 135,
+              "min": 999056983,
+              "max": 1001029667
+            }
+          },
+          "solver:maximum-damping": {
+            "queries": 6,
+            "poseAdmitted": 6,
+            "referenceAvailable": 6,
+            "alignedQueries": 6,
+            "anchorForced": 0,
+            "ate": {
+              "count": 6,
+              "mean": 0.009979524811595685,
+              "rmse": 0.010374653560520539,
+              "median": 0.01054505533164379,
+              "p95_nearest_rank": 0.013580889232992506,
+              "max": 0.013580889232992506
+            },
+            "orientation": {
+              "count": 6,
+              "mean": 0.0074389069354483285,
+              "rmse": 0.00798653762971514,
+              "median": 0.005938369052196437,
+              "p95_nearest_rank": 0.012661594789161049,
+              "max": 0.012661594789161049
+            },
+            "adjacentTranslation": {
+              "count": 2,
+              "mean": 0.002740699559843837,
+              "rmse": 0.0028179589649060463,
+              "median": 0.002740699559843837,
+              "p95_nearest_rank": 0.0033960305072026162,
+              "max": 0.0033960305072026162
+            },
+            "adjacentRotation": {
+              "count": 2,
+              "mean": 0.0021932518513576938,
+              "rmse": 0.002193256292679799,
+              "median": 0.0021932518513576938,
+              "p95_nearest_rank": 0.0021976656813934197,
+              "max": 0.0021976656813934197
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          }
+        },
+        "initializationSolverProviderCounts": {
+          "true|warmup|waiting": 4,
+          "true|converged|waiting": 13,
+          "true|budget-exhausted-with-accepted-step|waiting": 2,
+          "true|converged|conditional": 37,
+          "true|budget-exhausted-with-accepted-step|lost": 6,
+          "true|converged|lost": 133,
+          "true|maximum-damping|lost": 6
+        },
+        "rawConvergedTerminatedCounts": {
+          "none|none": 4,
+          "true|true": 183,
+          "false|false": 8,
+          "false|true": 6
+        },
+        "acceptedAttemptCounts": {
+          "count": 197,
+          "mean": 3.3807106598984773,
+          "rmse": 3.6398806250297557,
+          "median": 3.0,
+          "p95_nearest_rank": 6,
+          "max": 8
+        },
+        "referenceBracketNs": {
+          "count": 201,
+          "max": 8333000
+        },
+        "fixedLagFrames": 10,
+        "translationUnit": "m",
+        "rotationUnit": "rad",
+        "fixedScale": 1,
+        "futureAlignmentUses": 0,
+        "sourceToHostMapping": null,
+        "nativePhysicalAccuracy": null,
+        "appGateChanged": false,
+        "newCandidateAuthority": false,
+        "additionalCameraOrMarkerTransformApplied": false
+      },
+      "sameSourceWindow0to200": {
+        "queries": 101,
+        "firstFiniteInitializedSourceIndex": 0,
+        "firstSourceAnchorReferenceAvailable": true,
+        "alignmentStatus": "fixed-first-initialized-source-SE3",
+        "groups": {
+          "all201": {
+            "queries": 101,
+            "poseAdmitted": 101,
+            "referenceAvailable": 101,
+            "alignedQueries": 101,
+            "anchorForced": 1,
+            "ate": {
+              "count": 100,
+              "mean": 0.008352161833052651,
+              "rmse": 0.012686072816637533,
+              "median": 0.005445286522534379,
+              "p95_nearest_rank": 0.026512006529604844,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 100,
+              "mean": 0.005816597480225702,
+              "rmse": 0.00644888992621157,
+              "median": 0.005637714183377718,
+              "p95_nearest_rank": 0.01118384281815457,
+              "max": 0.014079396468234178
+            },
+            "adjacentTranslation": {
+              "count": 100,
+              "mean": 0.0028900515779368653,
+              "rmse": 0.00651041269668149,
+              "median": 0.0017404882747856843,
+              "p95_nearest_rank": 0.006772003919959119,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 100,
+              "mean": 0.0023913834078814,
+              "rmse": 0.0029240632151615806,
+              "median": 0.002112555795273542,
+              "p95_nearest_rank": 0.004372431236729288,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 91,
+              "mean": 0.009827071105605338,
+              "rmse": 0.01640291329696144,
+              "median": 0.005353287348477412,
+              "p95_nearest_rank": 0.04539884724667686,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 91,
+              "mean": 0.004308913440592753,
+              "rmse": 0.005073537311402313,
+              "median": 0.003939517247472094,
+              "p95_nearest_rank": 0.008335696025396218,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 91,
+              "min": 999474245,
+              "max": 1000988123
+            }
+          },
+          "provider:waiting": {
+            "queries": 19,
+            "poseAdmitted": 19,
+            "referenceAvailable": 19,
+            "alignedQueries": 19,
+            "anchorForced": 1,
+            "ate": {
+              "count": 18,
+              "mean": 0.01951025857377827,
+              "rmse": 0.026630986572883,
+              "median": 0.01073374261939231,
+              "p95_nearest_rank": 0.06001963694790558,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 18,
+              "mean": 0.0025553029248350594,
+              "rmse": 0.0032518131893037516,
+              "median": 0.0013434906681540795,
+              "p95_nearest_rank": 0.0067783116396163525,
+              "max": 0.0067783116396163525
+            },
+            "adjacentTranslation": {
+              "count": 18,
+              "mean": 0.0075637675272484765,
+              "rmse": 0.014457729235242928,
+              "median": 0.00434650071233173,
+              "p95_nearest_rank": 0.057596113307999755,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 18,
+              "mean": 0.0018619761603229869,
+              "rmse": 0.002075897751734309,
+              "median": 0.00173999367882456,
+              "p95_nearest_rank": 0.003723004545447762,
+              "max": 0.003723004545447762
+            },
+            "fixedLagTranslation": {
+              "count": 9,
+              "mean": 0.030791451047496213,
+              "rmse": 0.03440304726142804,
+              "median": 0.028422789238917983,
+              "p95_nearest_rank": 0.05422291201321584,
+              "max": 0.05422291201321584
+            },
+            "fixedLagRotation": {
+              "count": 9,
+              "mean": 0.0040227427716644565,
+              "rmse": 0.004537096001731877,
+              "median": 0.004002661635922334,
+              "p95_nearest_rank": 0.006781138650568535,
+              "max": 0.006781138650568535
+            },
+            "fixedLagSpanNs": {
+              "count": 9,
+              "min": 1000042948,
+              "max": 1000134860
+            }
+          },
+          "solver:warmup": {
+            "queries": 4,
+            "poseAdmitted": 4,
+            "referenceAvailable": 4,
+            "alignedQueries": 4,
+            "anchorForced": 1,
+            "ate": {
+              "count": 3,
+              "mean": 0.0036271161358132097,
+              "rmse": 0.0040697209417990925,
+              "median": 0.0035241220774257197,
+              "p95_nearest_rank": 0.005937380481512788,
+              "max": 0.005937380481512788
+            },
+            "orientation": {
+              "count": 3,
+              "mean": 0.0011733315623530143,
+              "rmse": 0.0011791014147629986,
+              "median": 0.0011171135453595495,
+              "p95_nearest_rank": 0.0013355652797869954,
+              "max": 0.0013355652797869954
+            },
+            "adjacentTranslation": {
+              "count": 3,
+              "mean": 0.001989901288186226,
+              "rmse": 0.002034717047399906,
+              "median": 0.0021111392459984843,
+              "p95_nearest_rank": 0.002438718770059083,
+              "max": 0.002438718770059083
+            },
+            "adjacentRotation": {
+              "count": 3,
+              "mean": 0.0013089140925099368,
+              "rmse": 0.0015248497833484642,
+              "median": 0.0010673158619124976,
+              "p95_nearest_rank": 0.0023646404036582903,
+              "max": 0.0023646404036582903
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "initialized:true": {
+            "queries": 101,
+            "poseAdmitted": 101,
+            "referenceAvailable": 101,
+            "alignedQueries": 101,
+            "anchorForced": 1,
+            "ate": {
+              "count": 100,
+              "mean": 0.008352161833052651,
+              "rmse": 0.012686072816637533,
+              "median": 0.005445286522534379,
+              "p95_nearest_rank": 0.026512006529604844,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 100,
+              "mean": 0.005816597480225702,
+              "rmse": 0.00644888992621157,
+              "median": 0.005637714183377718,
+              "p95_nearest_rank": 0.01118384281815457,
+              "max": 0.014079396468234178
+            },
+            "adjacentTranslation": {
+              "count": 100,
+              "mean": 0.0028900515779368653,
+              "rmse": 0.00651041269668149,
+              "median": 0.0017404882747856843,
+              "p95_nearest_rank": 0.006772003919959119,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 100,
+              "mean": 0.0023913834078814,
+              "rmse": 0.0029240632151615806,
+              "median": 0.002112555795273542,
+              "p95_nearest_rank": 0.004372431236729288,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 91,
+              "mean": 0.009827071105605338,
+              "rmse": 0.01640291329696144,
+              "median": 0.005353287348477412,
+              "p95_nearest_rank": 0.04539884724667686,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 91,
+              "mean": 0.004308913440592753,
+              "rmse": 0.005073537311402313,
+              "median": 0.003939517247472094,
+              "p95_nearest_rank": 0.008335696025396218,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 91,
+              "min": 999474245,
+              "max": 1000988123
+            }
+          },
+          "poseAdmission:finite-initialized-source-pose-not-candidate-admission": {
+            "queries": 101,
+            "poseAdmitted": 101,
+            "referenceAvailable": 101,
+            "alignedQueries": 101,
+            "anchorForced": 1,
+            "ate": {
+              "count": 100,
+              "mean": 0.008352161833052651,
+              "rmse": 0.012686072816637533,
+              "median": 0.005445286522534379,
+              "p95_nearest_rank": 0.026512006529604844,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 100,
+              "mean": 0.005816597480225702,
+              "rmse": 0.00644888992621157,
+              "median": 0.005637714183377718,
+              "p95_nearest_rank": 0.01118384281815457,
+              "max": 0.014079396468234178
+            },
+            "adjacentTranslation": {
+              "count": 100,
+              "mean": 0.0028900515779368653,
+              "rmse": 0.00651041269668149,
+              "median": 0.0017404882747856843,
+              "p95_nearest_rank": 0.006772003919959119,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 100,
+              "mean": 0.0023913834078814,
+              "rmse": 0.0029240632151615806,
+              "median": 0.002112555795273542,
+              "p95_nearest_rank": 0.004372431236729288,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 91,
+              "mean": 0.009827071105605338,
+              "rmse": 0.01640291329696144,
+              "median": 0.005353287348477412,
+              "p95_nearest_rank": 0.04539884724667686,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 91,
+              "mean": 0.004308913440592753,
+              "rmse": 0.005073537311402313,
+              "median": 0.003939517247472094,
+              "p95_nearest_rank": 0.008335696025396218,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 91,
+              "min": 999474245,
+              "max": 1000988123
+            }
+          },
+          "initialized-finite-current": {
+            "queries": 101,
+            "poseAdmitted": 101,
+            "referenceAvailable": 101,
+            "alignedQueries": 101,
+            "anchorForced": 1,
+            "ate": {
+              "count": 100,
+              "mean": 0.008352161833052651,
+              "rmse": 0.012686072816637533,
+              "median": 0.005445286522534379,
+              "p95_nearest_rank": 0.026512006529604844,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 100,
+              "mean": 0.005816597480225702,
+              "rmse": 0.00644888992621157,
+              "median": 0.005637714183377718,
+              "p95_nearest_rank": 0.01118384281815457,
+              "max": 0.014079396468234178
+            },
+            "adjacentTranslation": {
+              "count": 100,
+              "mean": 0.0028900515779368653,
+              "rmse": 0.00651041269668149,
+              "median": 0.0017404882747856843,
+              "p95_nearest_rank": 0.006772003919959119,
+              "max": 0.057596113307999755
+            },
+            "adjacentRotation": {
+              "count": 100,
+              "mean": 0.0023913834078814,
+              "rmse": 0.0029240632151615806,
+              "median": 0.002112555795273542,
+              "p95_nearest_rank": 0.004372431236729288,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 91,
+              "mean": 0.009827071105605338,
+              "rmse": 0.01640291329696144,
+              "median": 0.005353287348477412,
+              "p95_nearest_rank": 0.04539884724667686,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 91,
+              "mean": 0.004308913440592753,
+              "rmse": 0.005073537311402313,
+              "median": 0.003939517247472094,
+              "p95_nearest_rank": 0.008335696025396218,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 91,
+              "min": 999474245,
+              "max": 1000988123
+            }
+          },
+          "solver:converged": {
+            "queries": 86,
+            "poseAdmitted": 86,
+            "referenceAvailable": 86,
+            "alignedQueries": 86,
+            "anchorForced": 0,
+            "ate": {
+              "count": 86,
+              "mean": 0.008622233227775321,
+              "rmse": 0.01335671869261184,
+              "median": 0.005359722746465567,
+              "p95_nearest_rank": 0.03222308470692468,
+              "max": 0.06001963694790558
+            },
+            "orientation": {
+              "count": 86,
+              "mean": 0.005958185979149158,
+              "rmse": 0.00659213357001719,
+              "median": 0.005657250419799595,
+              "p95_nearest_rank": 0.011450558203550941,
+              "max": 0.014079396468234178
+            },
+            "adjacentTranslation": {
+              "count": 79,
+              "mean": 0.002140535340977587,
+              "rmse": 0.0028526048408328533,
+              "median": 0.0014425581500888472,
+              "p95_nearest_rank": 0.006715444659579006,
+              "max": 0.0076528618824476344
+            },
+            "adjacentRotation": {
+              "count": 79,
+              "mean": 0.0023416294542415146,
+              "rmse": 0.0028878573875326594,
+              "median": 0.00207466100643285,
+              "p95_nearest_rank": 0.004372431236729288,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 66,
+              "mean": 0.008531673586767635,
+              "rmse": 0.014841394843439467,
+              "median": 0.0037477898715434555,
+              "p95_nearest_rank": 0.03841132109494393,
+              "max": 0.060722378931382714
+            },
+            "fixedLagRotation": {
+              "count": 66,
+              "mean": 0.004374144408436212,
+              "rmse": 0.005263315720292051,
+              "median": 0.0036891116672152224,
+              "p95_nearest_rank": 0.010020629411751683,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 66,
+              "min": 999474245,
+              "max": 1000988123
+            }
+          },
+          "solver:budget-exhausted-with-accepted-step": {
+            "queries": 7,
+            "poseAdmitted": 7,
+            "referenceAvailable": 7,
+            "alignedQueries": 7,
+            "anchorForced": 0,
+            "ate": {
+              "count": 7,
+              "mean": 0.006915068656554674,
+              "rmse": 0.007378925731639023,
+              "median": 0.006576429003070758,
+              "p95_nearest_rank": 0.01165377844061847,
+              "max": 0.01165377844061847
+            },
+            "orientation": {
+              "count": 7,
+              "mean": 0.006260258039596151,
+              "rmse": 0.006504728511596857,
+              "median": 0.0058147502590916895,
+              "p95_nearest_rank": 0.009594947064027286,
+              "max": 0.009594947064027286
+            },
+            "adjacentTranslation": {
+              "count": 1,
+              "mean": 0.009479262232683593,
+              "rmse": 0.009479262232683593,
+              "median": 0.009479262232683593,
+              "p95_nearest_rank": 0.009479262232683593,
+              "max": 0.009479262232683593
+            },
+            "adjacentRotation": {
+              "count": 1,
+              "mean": 0.003723004545447762,
+              "rmse": 0.003723004545447762,
+              "median": 0.003723004545447762,
+              "p95_nearest_rank": 0.003723004545447762,
+              "max": 0.003723004545447762
+            },
+            "fixedLagTranslation": {
+              "count": 1,
+              "mean": 0.010181212564357993,
+              "rmse": 0.010181212564357993,
+              "median": 0.010181212564357993,
+              "p95_nearest_rank": 0.010181212564357993,
+              "max": 0.010181212564357993
+            },
+            "fixedLagRotation": {
+              "count": 1,
+              "mean": 0.006039084294048521,
+              "rmse": 0.006039084294048521,
+              "median": 0.006039084294048521,
+              "p95_nearest_rank": 0.006039084294048521,
+              "max": 0.006039084294048521
+            },
+            "fixedLagSpanNs": {
+              "count": 1,
+              "min": 999867772,
+              "max": 999867772
+            }
+          },
+          "provider:conditional": {
+            "queries": 37,
+            "poseAdmitted": 37,
+            "referenceAvailable": 37,
+            "alignedQueries": 37,
+            "anchorForced": 0,
+            "ate": {
+              "count": 37,
+              "mean": 0.004832970258384867,
+              "rmse": 0.005041206101690182,
+              "median": 0.0047729804033369285,
+              "p95_nearest_rank": 0.007864845702481396,
+              "max": 0.009979318804587767
+            },
+            "orientation": {
+              "count": 37,
+              "mean": 0.005743957692586158,
+              "rmse": 0.005820335766464804,
+              "median": 0.005668851164203032,
+              "p95_nearest_rank": 0.006956480360189589,
+              "max": 0.007456542160688187
+            },
+            "adjacentTranslation": {
+              "count": 36,
+              "mean": 0.0009493504595275002,
+              "rmse": 0.001112404935781779,
+              "median": 0.0008290460688715475,
+              "p95_nearest_rank": 0.002245460333824355,
+              "max": 0.002344125639233576
+            },
+            "adjacentRotation": {
+              "count": 36,
+              "mean": 0.0018661920006392422,
+              "rmse": 0.002117667576450882,
+              "median": 0.0015392556747694862,
+              "p95_nearest_rank": 0.0037464711075305217,
+              "max": 0.004249031087769623
+            },
+            "fixedLagTranslation": {
+              "count": 27,
+              "mean": 0.001997520722277712,
+              "rmse": 0.0022331884046739568,
+              "median": 0.0018421685807198432,
+              "p95_nearest_rank": 0.0033283772413479663,
+              "max": 0.005353287348477412
+            },
+            "fixedLagRotation": {
+              "count": 27,
+              "mean": 0.0025735501944049483,
+              "rmse": 0.002790461667786182,
+              "median": 0.0024076250069410624,
+              "p95_nearest_rank": 0.004501756540009871,
+              "max": 0.004656383191251906
+            },
+            "fixedLagSpanNs": {
+              "count": 27,
+              "min": 999995298,
+              "max": 1000085456
+            }
+          },
+          "provider:lost": {
+            "queries": 45,
+            "poseAdmitted": 45,
+            "referenceAvailable": 45,
+            "alignedQueries": 45,
+            "anchorForced": 0,
+            "ate": {
+              "count": 45,
+              "mean": 0.006782480653711471,
+              "rmse": 0.007284023985838312,
+              "median": 0.007169279829763413,
+              "p95_nearest_rank": 0.01165377844061847,
+              "max": 0.013287573628613441
+            },
+            "orientation": {
+              "count": 45,
+              "mean": 0.007180841349996694,
+              "rmse": 0.0077675357362702036,
+              "median": 0.006665363949845788,
+              "p95_nearest_rank": 0.011618093508619035,
+              "max": 0.014079396468234178
+            },
+            "adjacentTranslation": {
+              "count": 44,
+              "mean": 0.002547472746785601,
+              "rmse": 0.0030482904206651875,
+              "median": 0.0020878616503271436,
+              "p95_nearest_rank": 0.005891983620585827,
+              "max": 0.0071546029431901964
+            },
+            "adjacentRotation": {
+              "count": 44,
+              "mean": 0.003077375363518217,
+              "rmse": 0.003727635515692272,
+              "median": 0.0026124232894941617,
+              "p95_nearest_rank": 0.007530540053053612,
+              "max": 0.01193164198760688
+            },
+            "fixedLagTranslation": {
+              "count": 35,
+              "mean": 0.007551324938730878,
+              "rmse": 0.008084200451892058,
+              "median": 0.007885483313626035,
+              "p95_nearest_rank": 0.012551792351853053,
+              "max": 0.012608142757182346
+            },
+            "fixedLagRotation": {
+              "count": 35,
+              "mean": 0.00581907947152208,
+              "rmse": 0.006668955400974056,
+              "median": 0.005521007577938644,
+              "p95_nearest_rank": 0.014550637857601263,
+              "max": 0.016258043209670735
+            },
+            "fixedLagSpanNs": {
+              "count": 35,
+              "min": 999474245,
+              "max": 1000988123
+            }
+          },
+          "solver:maximum-damping": {
+            "queries": 4,
+            "poseAdmitted": 4,
+            "referenceAvailable": 4,
+            "alignedQueries": 4,
+            "anchorForced": 0,
+            "ate": {
+              "count": 4,
+              "mean": 0.00860432417831628,
+              "rmse": 0.00894776936605696,
+              "median": 0.008190213784867256,
+              "p95_nearest_rank": 0.01228509695844831,
+              "max": 0.01228509695844831
+            },
+            "orientation": {
+              "count": 4,
+              "mean": 0.005478488212877615,
+              "rmse": 0.005505258534071312,
+              "median": 0.005484593956867597,
+              "p95_nearest_rank": 0.006219510173887856,
+              "max": 0.006219510173887856
+            },
+            "adjacentTranslation": {
+              "count": 2,
+              "mean": 0.002740699559843837,
+              "rmse": 0.0028179589649060463,
+              "median": 0.002740699559843837,
+              "p95_nearest_rank": 0.0033960305072026162,
+              "max": 0.0033960305072026162
+            },
+            "adjacentRotation": {
+              "count": 2,
+              "mean": 0.0021932518513576938,
+              "rmse": 0.002193256292679799,
+              "median": 0.0021932518513576938,
+              "p95_nearest_rank": 0.0021976656813934197,
+              "max": 0.0021976656813934197
+            },
+            "fixedLagTranslation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagRotation": {
+              "count": 0,
+              "mean": null,
+              "rmse": null,
+              "median": null,
+              "p95_nearest_rank": null,
+              "max": null
+            },
+            "fixedLagSpanNs": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          }
+        },
+        "initializationSolverProviderCounts": {
+          "true|warmup|waiting": 4,
+          "true|converged|waiting": 13,
+          "true|budget-exhausted-with-accepted-step|waiting": 2,
+          "true|converged|conditional": 37,
+          "true|budget-exhausted-with-accepted-step|lost": 5,
+          "true|converged|lost": 36,
+          "true|maximum-damping|lost": 4
+        },
+        "rawConvergedTerminatedCounts": {
+          "none|none": 4,
+          "true|true": 86,
+          "false|false": 7,
+          "false|true": 4
+        },
+        "acceptedAttemptCounts": {
+          "count": 97,
+          "mean": 3.5051546391752577,
+          "rmse": 3.884943179141059,
+          "median": 3.0,
+          "p95_nearest_rank": 6,
+          "max": 8
+        },
+        "referenceBracketNs": {
+          "count": 101,
+          "max": 8333000
+        },
+        "fixedLagFrames": 10,
+        "translationUnit": "m",
+        "rotationUnit": "rad",
+        "fixedScale": 1,
+        "futureAlignmentUses": 0,
+        "sourceToHostMapping": null,
+        "nativePhysicalAccuracy": null,
+        "appGateChanged": false,
+        "newCandidateAuthority": false,
+        "additionalCameraOrMarkerTransformApplied": false
+      },
+      "fresh101PrefixExact": 101,
+      "traceSha256": "85882c474700d80824084a5748f7410a8125aaf8db57c98ce0e620ac1f08f43a",
+      "prefixTraceSha256": "d465e8725ccdcf092c7851a5447233fa11a113d1cbffbb0da0d95def1b09b7ed"
+    }
+  },
+  "GTInputToEstimator": false,
+  "physicalAccuracyQualification": null,
+  "appHealthGateChanged": false,
+  "alignmentSelection": "first finite initialized source pose only; no best-fit/scale/clock/lever-arm adjustment",
+  "rawSourceVectorsOrCoordinatesInOutput": false,
+  "sourceAndInputsUnchanged": true
+}
