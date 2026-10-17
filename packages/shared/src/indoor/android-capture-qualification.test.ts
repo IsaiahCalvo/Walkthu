@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { qualifyAndroidCaptureFrame } from "./android-capture-qualification";
 import type { AndroidCaptureOwner } from "./android-capture-qualification";
+import { ownFactoryCameraBinding } from "./android-factory-camera-rotation";
 
 // Authored DTOs matching native stage-C 512f8ca; these are not hardware recordings.
 const stamp = "1000000000123456789", receipt = "1000000000124456789";
@@ -62,6 +63,70 @@ function fixture() {
 }
 const qualify = (f = fixture()) => qualifyAndroidCaptureFrame(f, current());
 const data = (value: unknown) => value as Record<string, unknown>;
+
+function factoryFixture() {
+  const event = { ...fixture(), factoryCameraIdentity: {
+    protocol: "walkthu-single-camera-identity/v1", sessionEpoch: "session", cameraBindingEpoch: "camera", androidApi: 35,
+    availableCapabilitiesRaw: [0, 1], activePhysicalCameraToken: null, boundCameraToken: "0", characteristicsCameraToken: "0",
+    captureSessionDeviceCameraToken: "0", poseReferenceCameraToken: "0", poseResultCameraToken: "0",
+    characteristicsSource: "Camera2CameraInfo.getCameraCharacteristic", resultSource: "CameraCaptureSession.device.id+TotalCaptureResult",
+    characteristicsReadBeforeElapsedRealtimeNs: "50", characteristicsReadAfterElapsedRealtimeNs: "60",
+    lensPoseReferenceRaw: 1, lensPoseReferenceSource: "CameraCharacteristics.LENS_POSE_REFERENCE",
+  } };
+  const owner: AndroidCaptureOwner = { ...current(), factoryCameraBinding: ownFactoryCameraBinding(event.factoryCameraIdentity, current()),
+    factoryObservationOrdinal: 100, factoryCaptureResultFrameNumber: "42" };
+  return { event, owner };
+}
+
+describe("optional factory rotation qualification", () => {
+  it("joins the independently retained bind and leaves all existing physical authorities unchanged", () => {
+    const { event, owner } = factoryFixture(), out = qualifyAndroidCaptureFrame(event, owner);
+    expect(out.factoryRotation).toMatchObject({ status: "candidate", cameraToSelectedImu: null, cameraPositionInBodyM: null, rasterOpticalAxes: null, estimatorAdmission: false });
+    expect(out.status).toBe("candidate");
+    expect(out.binding?.deviceToCameraRotation.value).toBeNull(); expect(out.binding?.cameraToBody.value).toBeNull();
+    expect(out.geometry?.geometry).toBeNull(); expect(out.cameraToImu).toBeNull(); expect(out.sourceQualifiedHardware).toBe(false);
+    event.factoryCameraIdentity.availableCapabilitiesRaw.push(11);
+    expect(data(out.raw?.factoryCameraIdentity).availableCapabilitiesRaw).toEqual([0, 1]);
+  });
+  it("does not borrow a frame's own bind claim when owner evidence is missing", () => {
+    const { event } = factoryFixture(), out = qualifyAndroidCaptureFrame(event, current());
+    expect(out.factoryRotation).toMatchObject({ status: "unknown", rotation: null });
+    expect(out.status).toBe("candidate");
+  });
+  it("rejects a logical actual bind changed to nonlogical only in the frame", () => {
+    const { event, owner } = factoryFixture();
+    owner.factoryCameraBinding = ownFactoryCameraBinding({ ...event.factoryCameraIdentity, availableCapabilitiesRaw: [0, 11] }, current());
+    expect(qualifyAndroidCaptureFrame(event, owner).factoryRotation).toMatchObject({ status: "failed", rotation: null });
+  });
+  it("keeps consistently reported logical-camera metadata unsupported", () => {
+    const { event, owner } = factoryFixture(); event.factoryCameraIdentity.availableCapabilitiesRaw.push(11);
+    owner.factoryCameraBinding = ownFactoryCameraBinding(event.factoryCameraIdentity, current());
+    expect(qualifyAndroidCaptureFrame(event, owner).factoryRotation).toMatchObject({ status: "unknown", reason: "logical-multicamera-unsupported", rotation: null });
+  });
+  it("checks independent ordinal and frame number, not just image timestamp", () => {
+    const { event, owner } = factoryFixture();
+    expect(qualifyAndroidCaptureFrame(event, { ...owner, factoryObservationOrdinal: 99 }).factoryRotation?.status).toBe("failed");
+    expect(qualifyAndroidCaptureFrame(event, { ...owner, factoryCaptureResultFrameNumber: "41" }).factoryRotation?.status).toBe("failed");
+  });
+  it("keeps retirement sticky without retiring unrelated current capture components", () => {
+    const { event, owner } = factoryFixture(), out = qualifyAndroidCaptureFrame(event, { ...owner, factoryCameraBindingFailed: true });
+    expect(out.factoryRotation).toMatchObject({ status: "failed", reason: "factory-camera-binding-retired", rotation: null });
+    expect(out.status).toBe("candidate"); expect(out.binding?.clockFamily.status).toBe("candidate");
+  });
+  it("fails malformed optional metadata without changing the existing profile qualification", () => {
+    const { event, owner } = factoryFixture();
+    Object.defineProperty(event.factoryCameraIdentity, "availableCapabilitiesRaw", { value: [true] });
+    const out = qualifyAndroidCaptureFrame(event, owner);
+    expect(out.factoryRotation).toMatchObject({ status: "failed", rotation: null });
+    expect(out.status).toBe("candidate"); expect(out.raw?.factoryCameraIdentity).toBeNull();
+  });
+  it("does not execute an optional identity accessor or promote it", () => {
+    const { event, owner } = factoryFixture(); let invoked = false;
+    Object.defineProperty(event, "factoryCameraIdentity", { get() { invoked = true; return {}; } });
+    const out = qualifyAndroidCaptureFrame(event, owner);
+    expect(invoked).toBe(false); expect(out.factoryRotation?.status).toBe("failed"); expect(out.status).toBe("candidate");
+  });
+});
 
 describe("native frame normalization without added authority", () => {
   it("calls the checked helpers, keeping geometry, rotation and full origin unknown", () => {

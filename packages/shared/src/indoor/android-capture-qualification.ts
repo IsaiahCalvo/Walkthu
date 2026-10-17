@@ -3,6 +3,8 @@ import { qualifyAndroidVideoCalibration } from "./android-video-calibration";
 import type { CalibrationDecision } from "./android-video-calibration";
 import { deriveCameraImuBinding } from "./android-camera-imu-binding";
 import type { AndroidBindingSensor, AndroidCameraImuBindingDecision, AndroidCameraImuScope } from "./android-camera-imu-binding";
+import { deriveBoundFactoryCameraRotation } from "./android-factory-camera-rotation";
+import type { FactoryCameraBinding, FactoryCameraRotation } from "./android-factory-camera-rotation";
 
 export type AndroidCaptureOwner = {
   sessionEpoch: string; cameraBindingEpoch: string; frameId: string; frameEpoch: string;
@@ -10,6 +12,11 @@ export type AndroidCaptureOwner = {
   sourceClock: { id: string; epoch: string; value: string; unit: "ns"; semantics: "api-image-timestamp" };
   sensorRegistrationEpoch: string;
   accelerometerRegistrationId: string | null; gyroscopeRegistrationId: string | null;
+  /** Optional source-owned bind snapshot, independently retained before frame delivery. */
+  factoryCameraBinding?: FactoryCameraBinding | null;
+  factoryCameraBindingFailed?: boolean;
+  factoryObservationOrdinal?: number | null;
+  factoryCaptureResultFrameNumber?: string | null;
 };
 export type AndroidCaptureQualification = {
   status: "candidate" | "unknown" | "failed"; reason: string;
@@ -18,6 +25,7 @@ export type AndroidCaptureQualification = {
   scope: AndroidCaptureOwner | null;
   geometry: CalibrationDecision | null;
   binding: AndroidCameraImuBindingDecision | null;
+  factoryRotation?: FactoryCameraRotation | null;
   estimatorAdmission: false; sourceQualifiedHardware: false;
   nativeHardwareQualification: null; clockMappingErrorNs: null; sourceToSessionMapping: null;
   cameraToImu: null; metricPose: null; walkingHeadingRad: null;
@@ -112,6 +120,12 @@ const resultSpec: Spec = { sensorTimestampNs: nanos, exposureDurationNs: nanos, 
   distortionCorrectionModeRaw: rawInteger, sensorPixelModeRaw: rawInteger, zoomRatioRaw: finite,
   rotateAndCropModeRaw: rawInteger, videoStabilizationModeRaw: rawInteger, opticalStabilizationModeRaw: rawInteger,
   extensionModeRaw: rawInteger, extensionRequestedByModule: flag, modeInterpretation: text };
+const factoryIdentitySpec: Spec = { protocol: text, sessionEpoch: text, cameraBindingEpoch: text, androidApi: rawInteger,
+  boundCameraToken: text, characteristicsCameraToken: text, poseReferenceCameraToken: text,
+  captureSessionDeviceCameraToken: text, poseResultCameraToken: text, activePhysicalCameraToken: text,
+  availableCapabilitiesRaw: value => array(value, 64, rawInteger), characteristicsSource: text, resultSource: text,
+  characteristicsReadBeforeElapsedRealtimeNs: nanos, characteristicsReadAfterElapsedRealtimeNs: nanos,
+  lensPoseReferenceRaw: rawInteger, lensPoseReferenceSource: text };
 const payloadSpec: Spec = {
   protocol: text, kind: text, sessionEpoch: text, cameraBindingEpoch: text, frameId: text, frameEpoch: text,
   opticalFrameId: text, opticalEpoch: text, observationOrdinal: value => integer(value),
@@ -226,7 +240,7 @@ function validateRaster(raw: Data): void {
  */
 export function qualifyAndroidCaptureFrame(event: unknown, current: unknown): AndroidCaptureQualification {
   const out: AndroidCaptureQualification = { status: "unknown", reason: "capture-metadata-unavailable", raw: null, scope: null,
-    geometry: null, binding: null, estimatorAdmission: false, sourceQualifiedHardware: false, nativeHardwareQualification: null,
+    geometry: null, binding: null, factoryRotation: null, estimatorAdmission: false, sourceQualifiedHardware: false, nativeHardwareQualification: null,
     clockMappingErrorNs: null, sourceToSessionMapping: null, cameraToImu: null, metricPose: null, walkingHeadingRad: null };
   try {
     const nested = own(event, "nativeEvent"), payload = nested === null ? event : nested;
@@ -289,6 +303,17 @@ export function qualifyAndroidCaptureFrame(event: unknown, current: unknown): An
         timestampSource: commonApiClock ? 1 : null, opticalAxes: null, rigidity: null },
       accelerometer: bindingSensor(sensors.find(s => s.typeRaw === 1)), gyroscope: bindingSensor(sensors.find(s => s.typeRaw === 4)),
       primaryGyroscopeBinding: null, declaredPrior: null }, scope);
+    // Malformed optional factory metadata fails that component, not the existing profile path.
+    raw.factoryCameraIdentity = null;
+    try {
+      const identity = own(payload, "factoryCameraIdentity");
+      raw.factoryCameraIdentity = identity === null ? null : record(identity, factoryIdentitySpec);
+    } catch { /* The independent component decoder reports the original malformed input below. */ }
+    const factoryBinding = own(current, "factoryCameraBinding") as FactoryCameraBinding | null;
+    out.factoryRotation = deriveBoundFactoryCameraRotation(payload, { ...observed, imageTimestampNs: observed.sourceClock.value,
+      cameraToken: factoryBinding === null ? null : own(factoryBinding, "boundCameraToken"), observationOrdinal: own(current, "factoryObservationOrdinal"),
+      captureResultFrameNumber: own(current, "factoryCaptureResultFrameNumber") }, factoryBinding,
+    own(current, "factoryCameraBindingFailed") === true);
     out.status = out.geometry.status === "failed" || out.binding.status === "failed" ? "failed" :
       out.binding.clockFamily.status === "candidate" ? "candidate" : "unknown";
     out.reason = out.status === "failed" ? "invalid-checked-metadata" : "per-component-only-physical-optical-and-origin-binding-unknown";

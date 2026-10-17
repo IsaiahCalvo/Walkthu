@@ -34,6 +34,91 @@ async function running(processor?: IndoorCaptureProcessor) {
   controller.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "warming" });
   return { controller, ticket, acknowledgements };
 }
+function factoryBindingEvidence() {
+  return { protocol: "walkthu-single-camera-identity/v1", sessionEpoch: epoch, cameraBindingEpoch: `${epoch}:camera-binding`, androidApi: 35,
+    boundCameraToken: "0", characteristicsCameraToken: "0", poseReferenceCameraToken: "0", availableCapabilitiesRaw: [0, 1],
+    characteristicsSource: "Camera2CameraInfo.getCameraCharacteristic", resultSource: "CameraCaptureSession.device.id+TotalCaptureResult",
+    characteristicsReadBeforeElapsedRealtimeNs: "10", characteristicsReadAfterElapsedRealtimeNs: "20",
+    lensPoseReferenceRaw: 1, lensPoseReferenceSource: "CameraCharacteristics.LENS_POSE_REFERENCE" };
+}
+function factoryFrame(index = 1) {
+  const p = event(index);
+  return { ...p, cameraBindingEpoch: `${epoch}:camera-binding`, opticalFrameId: `${epoch}:logical-camera-output`, opticalEpoch: "0", observationOrdinal: index,
+    opticalContextMatched: true, captureResultMatched: true, captureResultFrameNumber: String(index),
+    sensorMetadata: { registrationEpoch: `${epoch}:sensor-registrations`, sensors: [] },
+    rawCameraCharacteristics: { source: "Camera2CameraInfo.getCameraCharacteristic-at-logical-camera-bind",
+      scope: "logical-camera-info;physical-lens-characteristics-binding-unknown", readBeforeElapsedRealtimeNs: "10", readAfterElapsedRealtimeNs: "20",
+      readClockSemantics: "native-processing-bracket-not-acquisition", lensPoseReferenceRaw: 1, lensPoseReferenceSource: "CameraCharacteristics.LENS_POSE_REFERENCE" },
+    factoryCameraIdentity: { ...factoryBindingEvidence(), captureSessionDeviceCameraToken: "0", poseResultCameraToken: "0", activePhysicalCameraToken: null },
+    captureResult: { sensorTimestampNs: p.sourceClock.value, exposureDurationNs: null, rollingShutterSkewNs: null,
+      androidLensIntrinsicCalibration: null, androidLensDistortion: null, cropRegion: null,
+      interpretation: "raw-android-camera2-fields-not-transformed-video-calibration", poseSource: "capture-result", poseReference: null,
+      poseRotationXyzw: [0, 0, Math.SQRT1_2, Math.SQRT1_2], opticalStabilizationModeRaw: 0, videoStabilizationModeRaw: 0, rotateAndCropModeRaw: 0 },
+  };
+}
+function bindFactory(c: IndoorCaptureController, ticket: number, evidence = factoryBindingEvidence()) {
+  c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates",
+    reason: "camera-bound-calibration-unknown", receiptElapsedRealtimeNs: "100", cameraBindingEvidence: evidence });
+}
+
+describe("generation-owned optional factory camera binding", () => {
+  it("latches the actual bind status independently and preserves it across sensor-status omissions", async () => {
+    const { controller: c, ticket } = await running(), evidence = factoryBindingEvidence(); bindFactory(c, ticket, evidence);
+    evidence.availableCapabilitiesRaw.push(11); // callback-owned data must not mutate the retained witness.
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: "imu-availability" });
+    await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "candidate", cameraToSelectedImu: null, physicalUp: null });
+    expect(c.snapshot().active).toBe(true); expect(c.snapshot().cameraImuExtrinsics).toBeNull(); c.stop();
+  });
+  it("cannot admit a frame's bind claim without the matching native bind status", async () => {
+    const { controller: c, ticket } = await running(); await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "unknown", rotation: null }); c.stop();
+  });
+  it("does not latch binding data attached to an unrelated sensor status", async () => {
+    const { controller: c, ticket } = await running();
+    c.status(ticket, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "capturing-candidates", reason: "imu-availability", cameraBindingEvidence: factoryBindingEvidence() });
+    await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation?.status).toBe("unknown"); c.stop();
+  });
+  it("invalidates a conflicting bind immediately and never relatches within that generation", async () => {
+    const { controller: c, ticket } = await running(); bindFactory(c, ticket); await c.receiveFrame(ticket, factoryFrame());
+    bindFactory(c, ticket, { ...factoryBindingEvidence(), androidApi: 36 });
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", rotation: null });
+    bindFactory(c, ticket); await c.receiveFrame(ticket, factoryFrame(2));
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", reason: "factory-camera-binding-retired" });
+    expect(c.snapshot().active).toBe(true); c.stop();
+  });
+  it("does not turn an actual logical-camera bind into single-camera evidence in a later frame", async () => {
+    const { controller: c, ticket } = await running(); bindFactory(c, ticket, { ...factoryBindingEvidence(), availableCapabilitiesRaw: [0, 11] });
+    await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", rotation: null }); c.stop();
+  });
+  it("rejects a binding read after its status receipt and keeps legacy frame processing available", async () => {
+    const { controller: c, ticket, acknowledgements } = await running();
+    bindFactory(c, ticket, { ...factoryBindingEvidence(), characteristicsReadAfterElapsedRealtimeNs: "101" });
+    bindFactory(c, ticket); await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation?.status).toBe("failed");
+    expect(acknowledgements.acknowledgeFrame).toHaveBeenCalledOnce(); expect(c.snapshot().active).toBe(true); c.stop();
+  });
+  it("rejects repeated factory observation ordinals despite increasing image timestamps", async () => {
+    const { controller: c, ticket } = await running(); bindFactory(c, ticket); await c.receiveFrame(ticket, factoryFrame());
+    await c.receiveFrame(ticket, { ...factoryFrame(2), observationOrdinal: 1 });
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", rotation: null }); c.stop();
+  });
+  it("clears bind custody on stop and ignores an old ticket after restart", async () => {
+    const { controller: c, ticket, acknowledgements } = await running(); bindFactory(c, ticket); c.stop();
+    await c.start(); const next = c.snapshot().generation; c.setTransport(next, acknowledgements);
+    c.status(next, { protocol: "walkthu-android-capture-v1", sessionEpoch: epoch, state: "warming" });
+    bindFactory(c, ticket); await c.receiveFrame(next, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "unknown", rotation: null }); c.stop();
+  });
+  it("does not transfer bind custody to a replacement transport", async () => {
+    const { controller: c, ticket } = await running(); bindFactory(c, ticket);
+    c.setTransport(ticket, { acknowledgeFrame: async () => true, acknowledgeImu: async () => true });
+    await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", rotation: null }); c.stop();
+  });
+});
 async function runningOwned(processFrame: IndoorCaptureProcessor["processFrame"], admitFrame: (frame: NativeCaptureFrame) => string | null = () => "authored-current-full-model") {
   const reset = vi.fn(), dispose = vi.fn(async () => {}), admission = vi.fn(admitFrame), journal = vi.fn();
   const acknowledgements = { acknowledgeFrame: vi.fn<(token: string) => Promise<boolean>>(async () => true), acknowledgeImu: vi.fn(async () => true) };

@@ -41,6 +41,8 @@ export type {
 } from "./indoor/android-camera-imu-binding";
 
 export { qualifyAndroidCaptureFrame } from "./indoor/android-capture-qualification";
+export { ownFactoryCameraBinding } from "./indoor/android-factory-camera-rotation";
+export type { FactoryCameraBinding } from "./indoor/android-factory-camera-rotation";
 export type {
   AndroidCaptureOwner, AndroidCaptureQualification,
 } from "./indoor/android-capture-qualification";

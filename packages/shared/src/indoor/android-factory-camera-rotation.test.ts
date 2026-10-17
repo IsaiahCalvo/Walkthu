@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deriveFactoryCameraRotation } from "./android-factory-camera-rotation";
+import { deriveFactoryCameraRotation, deriveBoundFactoryCameraRotation, ownFactoryCameraBinding } from "./android-factory-camera-rotation";
 import type { FactoryRotationFrame } from "./android-factory-camera-rotation";
 
 function fixture() {
@@ -113,5 +113,46 @@ describe("single-camera factory rotation component", () => {
     const { current, event } = fixture(); let invoked = false;
     Object.defineProperty(event.factoryCameraIdentity, "boundCameraToken", { get() { invoked = true; return "0"; } });
     expect(deriveFactoryCameraRotation(event, current).status).toBe("failed"); expect(invoked).toBe(false);
+  });
+});
+
+describe("independent factory bind snapshot", () => {
+  function bound() {
+    const f = fixture();
+    const identity = { ...f.event.factoryCameraIdentity, characteristicsReadBeforeElapsedRealtimeNs: "10", characteristicsReadAfterElapsedRealtimeNs: "20",
+      lensPoseReferenceRaw: 1, lensPoseReferenceSource: "CameraCharacteristics.LENS_POSE_REFERENCE" };
+    const event = { ...f.event, factoryCameraIdentity: identity };
+    return { ...f, event, identity, binding: ownFactoryCameraBinding(identity, { ...f.current, receiptElapsedRealtimeNs: "50" }) };
+  }
+  it("joins the owned bind snapshot without treating a frame as its own bind authority", () => {
+    const f = bound();
+    expect(deriveBoundFactoryCameraRotation(f.event, f.current, f.binding).status).toBe("candidate");
+    expect(deriveBoundFactoryCameraRotation(f.event, f.current, null)).toMatchObject({ status: "unknown", rotation: null });
+  });
+  it("cannot replace a logical bind with a consistently nonlogical per-frame claim", () => {
+    const f = bound(), logical = ownFactoryCameraBinding({ ...f.identity, availableCapabilitiesRaw: [0, 11] }, f.current);
+    expect(deriveBoundFactoryCameraRotation(f.event, f.current, logical)).toMatchObject({ status: "failed", rotation: null });
+  });
+  it.each(["androidApi", "lensPoseReferenceRaw", "characteristicsReadAfterElapsedRealtimeNs"] as const)("rejects changed frame binding field %s", key => {
+    const f = bound();
+    const event = { ...f.event, factoryCameraIdentity: { ...f.identity, [key]: key === "characteristicsReadAfterElapsedRealtimeNs" ? "21" : 2 } };
+    expect(deriveBoundFactoryCameraRotation(event, f.current, f.binding).status).toBe("failed");
+  });
+  it("rejects substituted characteristics even when its per-frame pose is otherwise valid", () => {
+    const f = bound(); f.event.rawCameraCharacteristics.readBeforeElapsedRealtimeNs = "11";
+    expect(deriveBoundFactoryCameraRotation(f.event, f.current, f.binding).reason).toBe("factory-characteristics-bind-snapshot-conflict");
+  });
+  it("owns capabilities independently of the original status object", () => {
+    const f = bound(); f.identity.availableCapabilitiesRaw.push(11);
+    expect(f.binding.availableCapabilitiesRaw).toEqual([0, 1]);
+    expect(Object.isFrozen(f.binding.availableCapabilitiesRaw)).toBe(true);
+  });
+  it("does not reactivate a retired binding with a valid current packet", () => {
+    const f = bound();
+    expect(deriveBoundFactoryCameraRotation(f.event, f.current, f.binding, true)).toMatchObject({ status: "failed", reason: "factory-camera-binding-retired", rotation: null });
+  });
+  it("rejects a read bracket that ends after the actual bound-status receipt", () => {
+    const f = bound();
+    expect(() => ownFactoryCameraBinding(f.identity, { ...f.current, receiptElapsedRealtimeNs: "19" })).toThrow("camera-binding-read-after-status");
   });
 });

@@ -5,6 +5,15 @@ export type FactoryRotationFrame = Readonly<{
   imageTimestampNs: string; captureResultFrameNumber: string; cameraToken: string;
 }>;
 type Quaternion = readonly [number, number, number, number];
+export type FactoryCameraBinding = Readonly<{
+  protocol: "walkthu-single-camera-identity/v1";
+  sessionEpoch: string; cameraBindingEpoch: string; androidApi: number;
+  boundCameraToken: string; characteristicsCameraToken: string; poseReferenceCameraToken: string;
+  availableCapabilitiesRaw: readonly number[] | null;
+  characteristicsSource: string; resultSource: string;
+  characteristicsReadBeforeElapsedRealtimeNs: string; characteristicsReadAfterElapsedRealtimeNs: string;
+  lensPoseReferenceRaw: number | null; lensPoseReferenceSource: string;
+}>;
 export type FactoryCameraRotation = Readonly<{
   protocol: "walkthu-android-factory-camera-rotation/v1";
   status: "candidate" | "unknown" | "failed"; reason: string;
@@ -78,6 +87,56 @@ function frame(value: unknown): FactoryRotationFrame {
   if (imageTimestampNs === "0") throw new Error("nonpositive-image-timestamp");
   return { ...out, observationOrdinal: integer(own(value, "observationOrdinal"), 1), imageTimestampNs,
     captureResultFrameNumber: ns(own(value, "captureResultFrameNumber")), cameraToken: text(own(value, "cameraToken")) } as FactoryRotationFrame;
+}
+
+/** Called only on the matching native camera-bound status by the generation owner.
+ * This snapshot carries source metadata, not a successful calibration or estimator admission.
+ */
+export function ownFactoryCameraBinding(value: unknown, current: { sessionEpoch: string; cameraBindingEpoch: string; receiptElapsedRealtimeNs?: string }): FactoryCameraBinding {
+  if (own(value, "protocol") !== "walkthu-single-camera-identity/v1") throw new Error("unsupported-camera-binding-protocol");
+  const sessionEpoch = text(own(value, "sessionEpoch")), cameraBindingEpoch = text(own(value, "cameraBindingEpoch"));
+  if (sessionEpoch !== current.sessionEpoch || cameraBindingEpoch !== current.cameraBindingEpoch) throw new Error("camera-binding-owner-conflict");
+  const before = ns(own(value, "characteristicsReadBeforeElapsedRealtimeNs")), after = ns(own(value, "characteristicsReadAfterElapsedRealtimeNs"));
+  if (BigInt(before) > BigInt(after)) throw new Error("camera-binding-read-bracket-conflict");
+  if (current.receiptElapsedRealtimeNs !== undefined && BigInt(after) > BigInt(ns(current.receiptElapsedRealtimeNs))) throw new Error("camera-binding-read-after-status");
+  const bound = text(own(value, "boundCameraToken")), characteristics = text(own(value, "characteristicsCameraToken")), referenceCamera = text(own(value, "poseReferenceCameraToken"));
+  if (bound !== characteristics || bound !== referenceCamera) throw new Error("camera-binding-camera-role-conflict");
+  const rawCapabilities = own(value, "availableCapabilitiesRaw");
+  const capabilities = rawCapabilities === null ? null : list(rawCapabilities, 64).map(v => integer(v, 0, 2147483647));
+  if (capabilities && new Set(capabilities).size !== capabilities.length) throw new Error("duplicate-camera-capabilities");
+  const reference = own(value, "lensPoseReferenceRaw");
+  return freeze({ protocol: "walkthu-single-camera-identity/v1", sessionEpoch, cameraBindingEpoch,
+    androidApi: integer(own(value, "androidApi"), 1, 1000), boundCameraToken: bound,
+    characteristicsCameraToken: characteristics, poseReferenceCameraToken: referenceCamera,
+    availableCapabilitiesRaw: capabilities, characteristicsSource: text(own(value, "characteristicsSource")), resultSource: text(own(value, "resultSource")),
+    characteristicsReadBeforeElapsedRealtimeNs: before, characteristicsReadAfterElapsedRealtimeNs: after,
+    lensPoseReferenceRaw: reference === null ? null : integer(reference, -2147483648, 2147483647),
+    lensPoseReferenceSource: text(own(value, "lensPoseReferenceSource")) });
+}
+
+/** The capture qualifier uses this entry, joining frame claims to the separately latched bind snapshot.
+ * Keeping the low-level component decoder separate avoids treating that decoder as owner evidence.
+ */
+export function deriveBoundFactoryCameraRotation(event: unknown, current: unknown, binding: FactoryCameraBinding | null,
+  bindingFailed = false): FactoryCameraRotation {
+  const result = deriveFactoryCameraRotation(event, current);
+  const refuse = (status: "failed" | "unknown", reason: string) => freeze({ ...result, status, reason, rotation: null });
+  if (bindingFailed) return refuse("failed", "factory-camera-binding-retired");
+  if (!binding) return refuse("unknown", "independent-camera-binding-unavailable");
+  try {
+    const expected = frame(current), held = ownFactoryCameraBinding(binding, expected);
+    if (held.boundCameraToken !== expected.cameraToken) throw new Error("factory-binding-camera-conflict");
+    const payload = own(event, "nativeEvent") ?? event, identity = own(payload, "factoryCameraIdentity");
+    if (JSON.stringify(ownFactoryCameraBinding(identity, expected)) !== JSON.stringify(held)) throw new Error("factory-frame-bind-snapshot-conflict");
+    const characteristics = own(payload, "rawCameraCharacteristics");
+    if (own(characteristics, "readBeforeElapsedRealtimeNs") !== held.characteristicsReadBeforeElapsedRealtimeNs ||
+      own(characteristics, "readAfterElapsedRealtimeNs") !== held.characteristicsReadAfterElapsedRealtimeNs ||
+      own(characteristics, "lensPoseReferenceRaw") !== held.lensPoseReferenceRaw ||
+      own(characteristics, "lensPoseReferenceSource") !== held.lensPoseReferenceSource) throw new Error("factory-characteristics-bind-snapshot-conflict");
+    return result;
+  } catch (error) {
+    return refuse(error instanceof Missing ? "unknown" : "failed", error instanceof Error ? error.message : "unreadable-factory-binding");
+  }
 }
 
 /** `current` is held by the capture owner; never construct it from this event inside the decoder.

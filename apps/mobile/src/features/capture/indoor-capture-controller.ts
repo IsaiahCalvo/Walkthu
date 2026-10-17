@@ -3,7 +3,7 @@ import { createOwnedCameraMailbox, type OwnedCameraMailbox, type OwnedCameraSnap
 import { DEFAULT_NATIVE_CAPTURE_OUTPUT_PROFILE, NATIVE_CAPTURE_OUTPUT_PROFILES, isNativeCaptureOutputProfile, type NativeCaptureOutputProfile } from "../../../modules/walkthu-indoor-capture/capture-output-profile";
 import { VisualFeatureTracker } from "../../../../../experiments/visual-features/tracker.js";
 import { FeatureObservationAdapter, type FeatureObservationResult } from "../../../../../experiments/visual-features/feature-observations.js";
-import { mapIndoorClockBracket, qualifyAndroidCaptureFrame, type AndroidCaptureOwner, type AndroidCaptureQualification,
+import { mapIndoorClockBracket, qualifyAndroidCaptureFrame, ownFactoryCameraBinding, type FactoryCameraBinding, type AndroidCaptureOwner, type AndroidCaptureQualification,
   type IndoorClockBracket, type IndoorClockBracketResult, type IndoorClockScope } from "@walkthrough/shared";
 
 const PROTOCOL = "walkthu-android-capture-v1";
@@ -112,6 +112,8 @@ export type NativeCaptureFrame = Readonly<{
   sourceDimensions: readonly [number, number]; cropRect: readonly [number, number, number, number];
   sourceRowStride: number; sourcePixelStride: number; pixelTransform: string;
   captureResult: RawCaptureResult | null; captureResultFrameNumber: string | null;
+  /** Optional original producer ordinal, validated before forming the factory component expectation. */
+  observationOrdinal?: number | null;
   nativeDiagnostics: NativeFrameDiagnostics;
   metadataQualification: AndroidCaptureQualification | null;
   nativeClockRead: NativeClockReadDiagnostic | null;
@@ -225,6 +227,7 @@ function frame(value: unknown, expectedProfile: NativeCaptureOutputProfile): Nat
     sourceDimensions: Object.freeze([sourceWidth, sourceHeight]) as readonly [number, number],
     cropRect: Object.freeze([left, top, right, bottom]) as readonly [number, number, number, number], sourceRowStride: value.sourceRowStride, sourcePixelStride: value.sourcePixelStride,
     pixelTransform: value.pixelTransform, captureResult, captureResultFrameNumber: value.captureResultFrameNumber as string | null,
+    observationOrdinal: integer(value.observationOrdinal, 1, Number.MAX_SAFE_INTEGER) ? value.observationOrdinal as number : null,
     nativeDiagnostics: frameDiagnostics(value), metadataQualification: null, nativeClockRead: null });
 }
 function imu(value: unknown): NativeImuBatch | null {
@@ -276,6 +279,9 @@ export class IndoorCaptureController {
   private mounted = false;
   private appActive = true;
   private nativeEpoch: string | null = null;
+  private factoryCameraBinding: FactoryCameraBinding | null = null;
+  private factoryCameraBindingFailed = false;
+  private factoryObservationOrdinal: number | null = null;
   private transport: CaptureTransport | null = null;
   private pendingStart: { generation: number; cancel(): void } | null = null;
   private frameBusy: { ticket: number } | null = null;
@@ -337,12 +343,21 @@ export class IndoorCaptureController {
     if (this.mounted) this.options.onChange?.(snapshot);
   }
   private owns(ticket: number) { return this.mounted && this.appActive && this.state.active && this.state.generation === ticket; }
+  private invalidateFactoryBinding() {
+    this.factoryCameraBindingFailed = true;
+    const prior = this.state.frameMetadata;
+    if (prior?.factoryRotation) this.update({ frameMetadata: Object.freeze({ ...prior, factoryRotation: Object.freeze({ ...prior.factoryRotation,
+      status: "failed", reason: "factory-camera-binding-retired", rotation: null }) }) });
+  }
   setMounted(value: boolean) { this.mounted = value; if (!value) this.stop("unmounted"); }
   setAppActive(value: boolean) { this.appActive = value; if (!value) this.stop("app-backgrounded"); }
   setTransport(ticket: number, value: CaptureTransport | null) {
     if (ticket === this.state.generation) {
       if (this.frameMailbox && this.transport !== value) { this.stop("owned-camera-transport-replaced"); this.update({ phase: "failed" }); return; }
-      if (this.transport !== value) { this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false; this.update({ nativeClockRead: null }); }
+      if (this.transport !== value) {
+        if (this.factoryCameraBinding) this.invalidateFactoryBinding();
+        this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false; this.update({ nativeClockRead: null });
+      }
       this.transport = value; if (value && this.nativeEpoch) void this.readNativeClock(ticket);
     }
   }
@@ -434,6 +449,7 @@ export class IndoorCaptureController {
       }
       if (!this.mounted || !this.appActive || this.pendingStart?.generation !== ticket || this.state.generation !== ticket) return false;
       this.nativeEpoch = null; this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null; this.frameMailbox = null;
+      this.factoryCameraBinding = null; this.factoryCameraBindingFailed = false; this.factoryObservationOrdinal = null;
       this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
       this.update({ phase: "starting", reason: "native-session-pending", active: true, pixelsEnabled: this.options.processor !== undefined,
         cameraHandoffHistory: history === "unavailable" ? Object.freeze({ state: "unknown", value: null, reason: "native-handoff-capability-unavailable" }) :
@@ -450,6 +466,7 @@ export class IndoorCaptureController {
     this.stopping = true;
     try {
     this.pendingStart?.cancel(); this.pendingStart = null; this.transport = null; this.nativeEpoch = null;
+    this.factoryCameraBinding = null; this.factoryCameraBindingFailed = false; this.factoryObservationOrdinal = null;
     this.frameNs = null; this.frameReceiptNs = null; this.imuNs = {}; this.processedReceiptNs = null;
     this.auxiliaryNs = {}; this.auxiliaryReceiptNs = {}; this.auxiliaryOrdinal = null; this.lastClockRequestMs = null; this.lastNativeReadNs = null; this.nativeReadScopeFailed = false;
     // In-flight local JS work cannot be preempted. Its eventual completion cannot touch a later owner.
@@ -472,6 +489,23 @@ export class IndoorCaptureController {
     }
     if (accepted) {
       this.nativeEpoch = sourceEpoch;
+      if (value.state === "capturing-candidates" && value.reason === "camera-bound-calibration-unknown") {
+        const field = Object.getOwnPropertyDescriptor(value, "cameraBindingEvidence");
+        if (field) {
+          try {
+            if (!("value" in field)) throw new Error("camera-binding-accessor");
+            if (field.value === null) {
+              if (this.factoryCameraBinding) this.invalidateFactoryBinding();
+            } else {
+              if (!ns(value.receiptElapsedRealtimeNs)) throw new Error("camera-binding-receipt-unavailable");
+              const held = ownFactoryCameraBinding(field.value, { sessionEpoch: sourceEpoch!, cameraBindingEpoch: `${sourceEpoch}:camera-binding`,
+                receiptElapsedRealtimeNs: value.receiptElapsedRealtimeNs });
+              if (this.factoryCameraBinding && JSON.stringify(this.factoryCameraBinding) !== JSON.stringify(held)) this.invalidateFactoryBinding();
+              else if (!this.factoryCameraBinding && !this.factoryCameraBindingFailed) this.factoryCameraBinding = held;
+            }
+          } catch { this.invalidateFactoryBinding(); }
+        }
+      }
       const reportsImu = object(value.sensors) ? Object.prototype.hasOwnProperty.call(value.sensors, "accelerometer") || Object.prototype.hasOwnProperty.call(value.sensors, "gyroscope") : Object.prototype.hasOwnProperty.call(value, "sensors");
       const reportsAuxiliary = object(value.sensors) && (Object.prototype.hasOwnProperty.call(value.sensors, "magnetic-field") || Object.prototype.hasOwnProperty.call(value.sensors, "pressure"));
       this.update({ phase: value.state === "warming" ? "starting" : "capturing", reason: "position-unavailable",
@@ -547,6 +581,10 @@ export class IndoorCaptureController {
     const acceptedFrame = frame(raw, this.outputProfile), handle = this.transport;
     if (!acceptedFrame || !handle || acceptedFrame.sessionEpoch !== this.nativeEpoch) { this.stop("invalid-frame-envelope"); this.update({ phase: "failed" }); return; }
     const imuStatus = this.state.nativeDiagnostics.sensorReport?.details.sensors;
+    if (this.factoryCameraBinding && acceptedFrame.observationOrdinal != null) {
+      if (this.factoryObservationOrdinal !== null && acceptedFrame.observationOrdinal <= this.factoryObservationOrdinal) this.invalidateFactoryBinding();
+      else this.factoryObservationOrdinal = acceptedFrame.observationOrdinal;
+    }
     // Independent current expectation comes from admitted session/frame ownership and the
     // producer's declared namespace, not the new raw metadata claiming its own identity.
     const owner: AndroidCaptureOwner = { sessionEpoch: this.nativeEpoch!, cameraBindingEpoch: `${this.nativeEpoch}:camera-binding`,
@@ -555,7 +593,9 @@ export class IndoorCaptureController {
       sourceClock: { id: acceptedFrame.sourceClock.id, epoch: acceptedFrame.sourceClock.epoch, value: acceptedFrame.sourceClock.value,
         unit: "ns", semantics: "api-image-timestamp" }, sensorRegistrationEpoch: `${this.nativeEpoch}:sensor-registrations`,
       accelerometerRegistrationId: imuStatus?.accelerometer.value === "requested" ? `${this.nativeEpoch}:registered-accelerometer` : null,
-      gyroscopeRegistrationId: imuStatus?.gyroscope.value === "requested" ? `${this.nativeEpoch}:registered-gyroscope` : null };
+      gyroscopeRegistrationId: imuStatus?.gyroscope.value === "requested" ? `${this.nativeEpoch}:registered-gyroscope` : null,
+      factoryCameraBinding: this.factoryCameraBinding, factoryCameraBindingFailed: this.factoryCameraBindingFailed,
+      factoryObservationOrdinal: acceptedFrame.observationOrdinal ?? null, factoryCaptureResultFrameNumber: acceptedFrame.captureResultFrameNumber };
     const metadataQualification = qualifyAndroidCaptureFrame(raw, owner);
     void this.readNativeClock(ticket);
     const packet: NativeCaptureFrame = Object.freeze({ ...acceptedFrame, metadataQualification, nativeClockRead: this.state.nativeClockRead });

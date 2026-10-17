@@ -103,6 +103,15 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
     val auxBatch = ArrayList<Map<String, Any?>>(32)
     var auxDropped = 0L
     var lastAuxDispatch = 0L
+    // Recording-local aliases preserve actual Camera2 identity equality without exporting device IDs.
+    private val cameraTokens = HashMap<String, String>()
+    @Synchronized fun cameraToken(id: String): String? {
+      if (id.isBlank() || id.length > 256) return null
+      cameraTokens[id]?.let { return it }
+      if (cameraTokens.size >= 64) return null
+      return cameraTokens.getOrPut(id) { "$key:camera:${cameraTokens.size}" }
+    }
+    @Volatile var factoryCameraIdentity: Map<String, Any?>? = null
     @Volatile var rawCameraCharacteristics: Map<String, Any?>? = null
     var geometry: ImageGeometry? = null
     var projectionMetadataKey: Map<String, Any?>? = null
@@ -247,7 +256,8 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
             val physical: String?
             try {
               stamp = result.get(CaptureResult.SENSOR_TIMESTAMP) ?: return
-              fields = captureFields(result)
+              val resultCameraToken = session.cameraToken(cameraSession.device.id)
+              fields = captureFields(result) + mapOf("sessionDeviceCameraToken" to resultCameraToken)
               physical = if (android.os.Build.VERSION.SDK_INT >= 28) result.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID) else null
             } catch (_: Exception) {
               fail(session, "capture-result-unreadable")
@@ -289,11 +299,32 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
           }
         } catch (_: Exception) { "unknown" }
         session.rawCameraCharacteristics = cameraCharacteristics(camera.cameraInfo)
+        session.factoryCameraIdentity = singleCameraIdentity(session, camera.cameraInfo)
         startImu(session)
-        status("capturing-candidates", "camera-bound-calibration-unknown", session)
+        status("capturing-candidates", "camera-bound-calibration-unknown", session,
+          mapOf("cameraBindingEvidence" to session.factoryCameraIdentity))
       } catch (_: Exception) { if (live(session)) halt("failed", "camera-bind-failed") }
     }, main)
   }
+
+  // Snapshot only at actual bind. Missing capabilities are unknown, never an implicit single camera.
+  private fun singleCameraIdentity(session: Session, info: androidx.camera.core.CameraInfo): Map<String, Any?>? = try {
+    val camera = Camera2CameraInfo.from(info)
+    val token = session.cameraToken(camera.cameraId)
+    val capabilities = camera.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
+      ?.takeIf { it.size in 1..64 }?.toList()
+    val characteristics = session.rawCameraCharacteristics ?: error("camera-characteristics-unavailable")
+    mapOf("protocol" to "walkthu-single-camera-identity/v1", "sessionEpoch" to session.key,
+      "cameraBindingEpoch" to "${session.key}:camera-binding", "androidApi" to android.os.Build.VERSION.SDK_INT,
+      "boundCameraToken" to token, "characteristicsCameraToken" to token, "poseReferenceCameraToken" to token,
+      "availableCapabilitiesRaw" to capabilities,
+      "characteristicsReadBeforeElapsedRealtimeNs" to characteristics["readBeforeElapsedRealtimeNs"],
+      "characteristicsReadAfterElapsedRealtimeNs" to characteristics["readAfterElapsedRealtimeNs"],
+      "lensPoseReferenceRaw" to characteristics["lensPoseReferenceRaw"],
+      "lensPoseReferenceSource" to characteristics["lensPoseReferenceSource"],
+      "characteristicsSource" to "Camera2CameraInfo.getCameraCharacteristic",
+      "resultSource" to "CameraCaptureSession.device.id+TotalCaptureResult")
+  } catch (_: Exception) { null }
 
   private fun cameraCharacteristics(info: androidx.camera.core.CameraInfo): Map<String, Any?>? = try {
     val before = SystemClock.elapsedRealtimeNanos()
@@ -451,6 +482,11 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
         "opticalFrameId" to "${session.key}:logical-camera-output", "opticalEpoch" to session.geometryEpoch.toString(),
         "opticalFrameQualification" to "logical-output-candidate;physical-lens-binding-unknown",
         "rawCameraCharacteristics" to session.rawCameraCharacteristics,
+        "factoryCameraIdentity" to matched?.let { result -> session.factoryCameraIdentity?.plus(mapOf(
+          "captureSessionDeviceCameraToken" to result.fields["sessionDeviceCameraToken"],
+          "poseResultCameraToken" to result.fields["sessionDeviceCameraToken"],
+          "activePhysicalCameraToken" to result.opticalKey?.let { session.cameraToken(it) }
+        )) },
         "sensorToBufferTransformMatrix" to rawMatrix,
         "matrixSource" to "ImageInfo.getSensorToBufferTransformMatrix;ACTIVE-to-buffer",
         "imageInfoImplementationClass" to image.imageInfo.javaClass.name.takeIf { it.length <= 256 },
