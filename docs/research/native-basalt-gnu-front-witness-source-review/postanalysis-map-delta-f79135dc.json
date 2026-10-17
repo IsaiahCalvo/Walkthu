@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "status": "source-ack-narrow-delta",
+  "source_commit": "f79135dc",
+  "source_pins": {
+    "analysis-cli.ts": {
+      "bytes": 8867,
+      "sha256": "ce370b394f068568808d7ad0091be4d078387b12e4e9fe1216a916b68b8bed4d"
+    },
+    "analysis-v1/plan-v2.json": {
+      "bytes": 410393,
+      "sha256": "5743dcdb346b07c842ff76119137c453add36780b6d3cdc7824fdf78efedefff"
+    },
+    "analysis-v1/sealed-analysis-plan-v2.json": {
+      "bytes": 409365,
+      "sha256": "c51e356bcd546fbd5c5283166cb2029df77ef3ceb95398642ba5c4aad03e4e08"
+    },
+    "analysis-v1/freeze.py": {
+      "bytes": 5652,
+      "sha256": "677dfc7ba87405b6a84840ba20f151757c2a5fe22c20f8e3ee7c95830e48d375"
+    }
+  },
+  "delta": "Both pre/post sourcePins verification loops derive path from Object.entries map key and retain independent hash/size/realpath checks",
+  "block_scope": "Loop file binding does not change original analysis-plan filename postguard",
+  "prior_scope": "3152ce08 source review retained for unchanged owner/core/AND/export semantics",
+  "history": {
+    "prior_postanalysis_failed": true,
+    "reported_wall_s": 14.7,
+    "reported_failure_before_saved_rows": true,
+    "reclassified": false
+  },
+  "limits": {
+    "reviewer_execution_or_raw_GT_reads": false,
+    "actual_new_postanalysis_proof_required": true
+  },
+  "remaining_source_blocker_in_delta": null
+}
