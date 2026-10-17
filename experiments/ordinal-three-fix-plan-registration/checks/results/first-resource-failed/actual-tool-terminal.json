@@ -1,0 +1,43 @@
+{
+  "schema": "walkthu-three-fix29-actual-caller-tool-terminal/v1",
+  "actual_tool_exit": 1,
+  "actual_session": 11592,
+  "actual_terminal_observed": true,
+  "Bash_reserved_time_p": "real 19.69\nuser 10.96\nsys 7.67\n",
+  "full_Bash_command_wall_s": 19.69,
+  "observer_after_publication_lower_bound_s": 19.549910314002773,
+  "report_sha256": "cfcda9397c2c6128f4d48393ba023ca311f38d38bd74bc747dda8d37cd99312b",
+  "actual_contained_Bash_exit": -15,
+  "plan_sha256": "89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd",
+  "tool_wall_clock_limits": "Actual exec session terminal exit is observed. Full reserved Bash time is measured; complete API start-to-final wall is not independently available. Observer elapsed is its own lower-bound scope, not invented API inclusive wall.",
+  "source": "serialized actual exec_command/write_stdin returned output, not worker self-attestation",
+  "remaining_owned": [],
+  "known_identity_postcheck": [
+    {
+      "pid": 496175,
+      "same_identity_present": false,
+      "start": "19662197"
+    },
+    {
+      "pid": 496176,
+      "same_identity_present": false,
+      "start": "19662198"
+    },
+    {
+      "pid": 496177,
+      "same_identity_present": false,
+      "start": "19662198"
+    },
+    {
+      "pid": 496178,
+      "same_identity_present": false,
+      "start": "19662298"
+    },
+    {
+      "pid": 496218,
+      "same_identity_present": false,
+      "start": "19662587"
+    }
+  ],
+  "CPU2_released": true
+}

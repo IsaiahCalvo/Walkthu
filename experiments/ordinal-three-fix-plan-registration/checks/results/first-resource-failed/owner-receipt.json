@@ -1,0 +1,236 @@
+{
+  "budgets_s": {
+    "cleanup": 2,
+    "publication": 2,
+    "tail": 1,
+    "work": 30
+  },
+  "expected_plan_sha256": "89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "43624c2a168085b2e6f6d1dc05199ca0e51892e446edb4b724d73889b0e38698",
+  "inner_receipt_verified": false,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": "terminal outer resource guard: RuntimeError",
+  "job_exit": 0,
+  "job_passed": false,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 8.141793215007056,
+      "deadline_s_from_start": 30.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 12.938010886020493,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 11889344512,
+      "forecast": 15915876352,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": null,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901025792,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11889344512,
+      "forecast": 15915876352,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": null,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901025792,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11889344512,
+      "forecast": 15915876352,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 901005312,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901005312,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11946463232,
+      "forecast": 15972995072,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 901005312,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901005312,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11950043136,
+      "forecast": 15976574976,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 901005312,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901005312,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11639832576,
+      "forecast": 15666364416,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 901005312,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901005312,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11743985664,
+      "forecast": 15770517504,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 901005312,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901005312,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11745910784,
+      "forecast": 15772442624,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 901001216,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 901001216,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11753107456,
+      "forecast": 15779639296,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900997120,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900997120,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11763630080,
+      "forecast": 15790161920,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900993024,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900993024,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11778187264,
+      "forecast": 15804719104,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900993024,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900993024,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11788890112,
+      "forecast": 15815421952,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900988928,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900988928,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11765481472,
+      "forecast": 15792013312,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900988928,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900988928,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11771432960,
+      "forecast": 15797964800,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900988928,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900988928,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11849883648,
+      "forecast": 15876415488,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900988928,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900988928,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 11916890112,
+      "forecast": 15943421952,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900988928,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900988928,
+      "tmp_free": 538030080
+    },
+    {
+      "anon_shmem_kernel": 12085313536,
+      "forecast": 16111845376,
+      "oom": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 3489660928,
+      "output_free": 900956160,
+      "own_growth_forecast_bytes": 536870912,
+      "reserve_basis": "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB",
+      "source_free": 900956160,
+      "tmp_free": 538030080
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

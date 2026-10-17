@@ -1,0 +1,27 @@
+{
+  "external-Bash-observation.json": {
+    "path": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e/external-Bash-observation.json",
+    "bytes": 6034,
+    "sha256": "cfcda9397c2c6128f4d48393ba023ca311f38d38bd74bc747dda8d37cd99312b"
+  },
+  "worker.json": {
+    "path": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e/worker.json",
+    "bytes": 1014,
+    "sha256": "35a767e4f1555e109e110c22b39fef12097d8069b2467100f76ec738db0d2f6c"
+  },
+  "controls.tap": {
+    "path": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e/controls.tap",
+    "bytes": 6635,
+    "sha256": "73c480f22cd286a1e92f853538ddc920b220e8d82abbffd5454f850bba8356b6"
+  },
+  "owner/receipt.json": {
+    "path": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e/owner/receipt.json",
+    "bytes": 7518,
+    "sha256": "d56c7d9088afea936c439240f09d49e6ccf055dcb11707620c417fdf69fb7489"
+  },
+  "owner/inner.log": {
+    "path": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e/owner/inner.log",
+    "bytes": 247,
+    "sha256": "43624c2a168085b2e6f6d1dc05199ca0e51892e446edb4b724d73889b0e38698"
+  }
+}

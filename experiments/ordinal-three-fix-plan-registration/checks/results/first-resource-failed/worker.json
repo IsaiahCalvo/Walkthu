@@ -1,0 +1,28 @@
+{
+  "TAP_sha256": "73c480f22cd286a1e92f853538ddc920b220e8d82abbffd5454f850bba8356b6",
+  "actual_child_pid": 496218,
+  "actual_test_exit": 0,
+  "camera_or_reference_read": false,
+  "child_exit": 0,
+  "numerical_authored_controls_completed": true,
+  "observed_TAP_counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 29,
+    "skipped": 0,
+    "tests": 29,
+    "todo": 0
+  },
+  "physical_registration_qualified": false,
+  "required_positive_names": [
+    "three full anchors define only a conditional empirical mapping and all residual denominators",
+    "reflection relative to ordered empirical basis is explicit and preserves all three taps",
+    "tilted 3D camera basis does not require physical up or source XY projection",
+    "arbitrary positive camera-gauge scale leaves prediction invariant within numerical bounds"
+  ],
+  "schema": "walkthu-three-fix-authored29-worker/v1",
+  "source_unchanged": true,
+  "status": "passed",
+  "tests_expected": 29,
+  "worker_elapsed_lower_bound_s": 5.393192584015196
+}

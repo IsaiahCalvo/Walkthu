@@ -1,0 +1,247 @@
+{
+  "Bash_launch_through_reaped_exit_s": null,
+  "Bash_reserved_time_p_stderr": "",
+  "actual_caller_tool_exit_required": true,
+  "actual_contained_Bash_exit": -15,
+  "actual_v4_terminal": null,
+  "argv": [
+    "/usr/bin/bash",
+    "--noprofile",
+    "--norc",
+    "-c",
+    "time -p /usr/bin/timeout --signal=TERM --kill-after=3 37 /usr/bin/taskset -c 2 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B /workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/run.py --execute --plan-sha256 89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd --other-growth-bytes 3489660928 --reserve-basis 'main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB'"
+  ],
+  "captured_stdout": "",
+  "clock_limits": "Bash time covers contained command only. Observer clock starts before preflight and ends below after report write. Actual caller tool exit and whole wall remain independently required.",
+  "failure": "ValueError: fresh-conservative-forecast-or-OOM",
+  "known_identity_postcheck": [
+    {
+      "pid": 496175,
+      "same_identity_present": false,
+      "start": "19662197"
+    },
+    {
+      "pid": 496176,
+      "same_identity_present": false,
+      "start": "19662198"
+    },
+    {
+      "pid": 496177,
+      "same_identity_present": false,
+      "start": "19662198"
+    },
+    {
+      "pid": 496178,
+      "same_identity_present": false,
+      "start": "19662298"
+    },
+    {
+      "pid": 496218,
+      "same_identity_present": false,
+      "start": "19662587"
+    }
+  ],
+  "known_live_owned_identities": [
+    {
+      "group": 496175,
+      "pid": 496175,
+      "ppid": 496170,
+      "start": "19662197",
+      "state": "S"
+    },
+    {
+      "group": 496176,
+      "pid": 496176,
+      "ppid": 496175,
+      "start": "19662198",
+      "state": "S"
+    },
+    {
+      "group": 496176,
+      "pid": 496177,
+      "ppid": 496176,
+      "start": "19662198",
+      "state": "R"
+    },
+    {
+      "group": 496178,
+      "pid": 496178,
+      "ppid": 496177,
+      "start": "19662298",
+      "state": "R"
+    },
+    {
+      "group": 496178,
+      "pid": 496218,
+      "ppid": 496178,
+      "start": "19662587",
+      "state": "S"
+    }
+  ],
+  "observer_elapsed_before_publication_lower_bound_s": 19.52662533801049,
+  "outer_cleanup": {
+    "initial": [
+      {
+        "group": 496175,
+        "pid": 496175,
+        "ppid": 496170,
+        "start": "19662197",
+        "state": "S"
+      },
+      {
+        "group": 496176,
+        "pid": 496176,
+        "ppid": 496175,
+        "start": "19662198",
+        "state": "S"
+      },
+      {
+        "group": 496176,
+        "pid": 496177,
+        "ppid": 496176,
+        "start": "19662198",
+        "state": "R"
+      }
+    ],
+    "remaining": []
+  },
+  "physical_qualification": false,
+  "plan_sha256": "89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd",
+  "resource_samples": [
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11742146560,
+      "forecast_bytes": 15768678400,
+      "tmp_free": 538030080,
+      "workspace_free": 901025792
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11889344512,
+      "forecast_bytes": 15915876352,
+      "tmp_free": 538030080,
+      "workspace_free": 901025792
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11889344512,
+      "forecast_bytes": 15915876352,
+      "tmp_free": 538030080,
+      "workspace_free": 901021696
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11599384576,
+      "forecast_bytes": 15625916416,
+      "tmp_free": 538030080,
+      "workspace_free": 901005312
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11753107456,
+      "forecast_bytes": 15779639296,
+      "tmp_free": 538030080,
+      "workspace_free": 900997120
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11783790592,
+      "forecast_bytes": 15810322432,
+      "tmp_free": 538030080,
+      "workspace_free": 900993024
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11769810944,
+      "forecast_bytes": 15796342784,
+      "tmp_free": 538030080,
+      "workspace_free": 900988928
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11741052928,
+      "forecast_bytes": 15767584768,
+      "tmp_free": 538030080,
+      "workspace_free": 900984832
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11761385472,
+      "forecast_bytes": 15787917312,
+      "tmp_free": 538030080,
+      "workspace_free": 900984832
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11910340608,
+      "forecast_bytes": 15936872448,
+      "tmp_free": 538030080,
+      "workspace_free": 900956160
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 11955077120,
+      "forecast_bytes": 15981608960,
+      "tmp_free": 538030080,
+      "workspace_free": 900956160
+    },
+    {
+      "OOM3": {
+        "oom": 0,
+        "oom_group_kill": 0,
+        "oom_kill": 0
+      },
+      "conservative_bytes": 12089888768,
+      "forecast_bytes": 16116420608,
+      "tmp_free": 538030080,
+      "workspace_free": 900956160
+    }
+  ],
+  "schema": "walkthu-three-fix29-external-Bash-observation/v1",
+  "source_held": false,
+  "status": "failed"
+}
