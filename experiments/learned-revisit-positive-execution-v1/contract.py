@@ -89,3 +89,27 @@ def worker_admitted(receipt, plan_sha, output, return_code, observed_wall):
             seal.get('categories_opened') is not False or seal.get('new_classifier_or_guard_execution') is not False):
         raise ValueError('complete-all-query-pre-category-seal')
     return files
+
+
+DEPENDENCY_KEYS = {'new_decisions', 'new_seal', 'new_observation', 'new_tool', 'old_categories', 'old_predictions'}
+
+
+class DependencyError(ValueError):
+    def __init__(self, key, cause_class):
+        super().__init__('bounded-input-dependency-preflight-failed')
+        self.dependency_key = key
+        self.dependency_failure_class = cause_class if cause_class in {'FileNotFoundError', 'PermissionError', 'ValueError', 'OSError'} else 'UNKNOWN'
+
+
+def verify_dependencies(pins):
+    """Hash exact six saved metadata dependencies, without semantic label parsing."""
+    if set(pins) != DEPENDENCY_KEYS: raise ValueError('exact-six-saved-dependencies')
+    hashes = {}; sizes = {}
+    for key in sorted(DEPENDENCY_KEYS):
+        pin = dict(pins[key]); pin['realpath'] = pin['path']
+        try: raw = captured(pin)
+        except Exception as error: raise DependencyError(key, type(error).__name__) from None
+        hashes[key] = hashlib.sha256(raw).hexdigest(); sizes[key] = len(raw)
+    return {'verified_count': 6, 'sha256_by_key': hashes, 'bytes_by_key': sizes,
+            'saved_category_dependency_hashed': True, 'semantic_label_parse': False,
+            'provided_reference_body_opened': False}

@@ -14,7 +14,7 @@ from pathlib import Path
 import resource
 import signal
 import sys
-from contract import captured, controls_admitted, inventory, observed_completion, worker_admitted
+from contract import captured, controls_admitted, inventory, observed_completion, worker_admitted, verify_dependencies, DEPENDENCY_KEYS
 
 H = Path(__file__).resolve().parent
 M = 1024**2
@@ -67,14 +67,19 @@ def main():
         with receipt_path.open('xb') as f: f.write(body); f.flush(); os.fsync(f.fileno())
         return hashlib.sha256(body).hexdigest()
     try:
+        state['stage'] = 'source-admission'
         bodies = verify(); tool()
+        state['stage'] = 'controls-admission'
         controls_admitted(json.loads(captured(plan['controls_receipt'])), json.loads(captured(plan['controls_tool'])),
             plan['controls_receipt']['sha256'], plan['worker_plan']['sha256'])
+        state['stage'] = 'worker-plan-admission'
         wp = json.loads(captured(plan['worker_plan']))
         if wp['cohort']['queries'] != 1374 or wp['cohort']['training'] != 171 or wp['released'] is not False:
             raise ValueError('unchanged1374-171-unreleased-worker-plan')
-        # No input or reference body read here: the exact existing worker admits
-        # all six saved inputs, then seals decisions before categories/reference.
+        # The saved metadata dependencies are byte-hashed without semantic
+        # parsing; reference access remains solely in the unchanged worker.
+        state['stage'] = 'metadata-dependency-preflight'
+        state['metadata_dependency_preflight'] = verify_dependencies(wp['inputs'])
         output = Path(plan['worker_output'])
         if output.exists() or output.parent != Path(wp['output_parent']) or any(p.is_symlink() for p in output.parents):
             raise ValueError('fresh-exact-immutable-worker-output')
@@ -87,14 +92,17 @@ def main():
         argv = [worker_path, '--execute', '--plan-sha256', plan['worker_plan']['sha256'], '--output', plan['worker_output']]
         sys.argv = argv
         state.update(worker_execution_started=True, worker_argv=argv, executed_worker_sha256=hashlib.sha256(worker_raw).hexdigest())
+        state['stage'] = 'worker-execution'
         start = time.monotonic()
         try:
             with contextlib.redirect_stdout(transcript):
                 exec(compile(worker_raw, worker_path, 'exec'), {'__name__': '__main__', '__file__': worker_path})
         except SystemExit as e:
             state['worker_return_exit'] = e.code if type(e.code) is int else (0 if e.code is None else 1)
+        state['stage'] = 'worker-return-observed'
         now = time.monotonic(); state['worker_observed_wall_s'] = now-start
         observed_completion(start, now, 160)
+        state['stage'] = 'worker-output-admission'
         worker_receipt_pin = plan['worker_output']+'/receipt.json'
         raw = Path(worker_receipt_pin).read_bytes()
         actual = json.loads(raw)
@@ -102,6 +110,7 @@ def main():
         terminal = json.loads(transcript.getvalue().strip())
         if terminal.get('status') != 'passed' or terminal.get('queries') != 1374 or terminal.get('physical_positive_recall') is not None or terminal.get('population_false_positive_rate') is not None or terminal.get('useful_detector_qualified') is not False:
             raise ValueError('actual-safe-worker-terminal-required')
+        state['stage'] = 'final-source-and-tool-postguards'
         verify(); tool(); captured(plan['controls_receipt']); captured(plan['controls_tool'])
         state.update(status='passed', child_exit=0, source_unchanged=True,
             worker_receipt={'path': worker_receipt_pin, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()},
@@ -109,6 +118,9 @@ def main():
             reference_open_intent_observed=True, reference_body_read_completed=True)
     except BaseException as e:
         state.update(status='failed', child_exit=1, error_class=type(e).__name__)
+        if getattr(e, 'dependency_key', None) in DEPENDENCY_KEYS:
+            state['failed_dependency'] = e.dependency_key
+            state['dependency_failure_class'] = e.dependency_failure_class
         if start is not None: state['worker_observed_wall_s'] = time.monotonic()-start
         # Existence is only an observed read intent, never completion proof.
         state['reference_open_intent_observed'] = (Path(plan['worker_output'])/'reference-open-intent.json').exists()

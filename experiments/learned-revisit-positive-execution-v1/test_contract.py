@@ -8,7 +8,7 @@ import tempfile
 import types
 from unittest.mock import patch
 import unittest
-from contract import captured, controls_admitted, inventory, observed_completion, worker_admitted, RESULT_FILES
+from contract import captured, controls_admitted, inventory, observed_completion, worker_admitted, RESULT_FILES, verify_dependencies, DEPENDENCY_KEYS, DependencyError
 
 
 class ContractTests(unittest.TestCase):
@@ -19,6 +19,20 @@ class ContractTests(unittest.TestCase):
         keyword=next((k for k in calls[0].keywords if k.arg=='publisher'),None)
         self.assertIsNotNone(keyword)
         self.assertEqual(ast.unparse(keyword.value),'owner.PUBLISH')
+    def test_all_six_dependencies_before_worker_and_missing_tool_refuses(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);pins={}
+            for key in DEPENDENCY_KEYS:
+                f=root/key;raw=b'authored dependency, not a cached label';f.write_bytes(raw)
+                pins[key]=dict(path=str(f),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+            result=verify_dependencies(pins)
+            self.assertEqual(result['verified_count'],6)
+            self.assertFalse(result['semantic_label_parse'])
+            (root/'new_tool').unlink();touched=[]
+            def launch():verify_dependencies(pins);touched.append('worker')
+            with self.assertRaises(DependencyError) as caught:launch()
+            self.assertEqual(caught.exception.dependency_key,'new_tool')
+            self.assertEqual(touched,[])
     def controls(self):
         r = dict(status='passed', plan_sha256='plan', source_held=True, tests_run=22,
             control_count=22, failures=0, errors=0, skipped=0, final_owned_children=[],

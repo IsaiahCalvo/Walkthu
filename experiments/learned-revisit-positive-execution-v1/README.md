@@ -18,7 +18,7 @@ before categories/reference and independently hash-checks the provided reference
 The corrected22-control actual receipt6f3dbb0b… and actual tool69890e38… are
 pinned, parsed from authenticated bytes and joined before worker execution.
 The original failed controls attempt remains historical. These22 controls do
-not test this new supervisor. Fifteen NEW authored receipt/output/late-return
+not test this new supervisor. Sixteen authored receipt/output/late-return
 controls are prepared in test_contract.py and UNRUN. They use only authored
 fixtures, never the qualification worker or cached input/reference bodies.
 
@@ -32,8 +32,11 @@ Its worker-side adapter executes the EXACT existing worker bytes and exact
 arguments, with its original __file__/HERE and plan. The four project imports
 are compiled from their verified source bytes, avoiding unrelated installed
 `coverage` modules or stale bytecode. The worker's own source/input/reference
-checks and160s alarm/2GiB AS remain intact. No cached body is pre-read by this
-wrapper. The interpreter body is streamed/verified before and after execution;
+checks and160s alarm/2GiB AS remain intact. The V4 caller hashes all six saved metadata dependencies before worker
+execution, including saved categories, without semantic parsing. This is an
+explicit dependency-availability check of previously sealed historical inputs;
+provided-reference body access remains inside the unchanged worker. It does
+not claim category bytes were unopened before the worker's own fresh seal. The interpreter body is streamed/verified before and after execution;
 source and corrected-control metadata are verified again by the publisher.
 
 Actual work160s includes source/tool/control admission, unchanged worker,
@@ -86,11 +89,11 @@ joint resource grant; no execution lease is embedded in the plan.
 
 ```sh
 time -p python -B experiments/learned-revisit-positive-execution-v1/run.py \
-  --execute --stage controls --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v3.json \
+  --execute --stage controls --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v4.json \
   --sha256 PLAN_SHA --other-growth-bytes ROOT_BYTES --reserve-basis ROOT_BASIS
 
 time -p python -B experiments/learned-revisit-positive-execution-v1/run.py \
-  --execute --stage actual --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v3.json \
+  --execute --stage actual --plan experiments/learned-revisit-positive-execution-v1/execution-plan-v4.json \
   --sha256 PLAN_SHA --other-growth-bytes ROOT_BYTES --reserve-basis ROOT_BASIS
 ```
 
@@ -109,3 +112,14 @@ because creating1MiB+1 violated the unchanged1MiB OS cap. V3 changes only the
 authored overflow fixture to a one-byte file plus an explicit synthetic lstat
 size observation, retaining the actual symlink fixture and physical cap. The
 old source/plan/tool1 failure remains preserved; no actual data followed it.
+
+V3 controls passed15/15, then its actual audit failed before reference intent
+on a missing historical tool-observation path in the sparse Tracking checkout.
+The original failed actual is retained; some saved input metadata had already
+been read. Root authorized exact Git materialization of the1105B/d8a19547
+metadata only, owned by Mono/Tracking. V4 adds prospective six-dependency
+canonical size/hash preflight (no reference body or semantic category parse),
+safe fixed stage/dependency-failure fields and one authored missing-tool
+before-worker control. It uses a fresh owner/actual-output nonce. The immutable
+worker/11fe plan and all numerical/cohort/resource limits are unchanged. No
+quiet retry or actual v4 execution is authorized by this source freeze.
