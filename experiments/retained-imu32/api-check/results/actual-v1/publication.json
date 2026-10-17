@@ -1,0 +1,47 @@
+{
+  "schema": "retained-imu32-API-actual-publication/v1",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1143,
+      "sha256": "79dfabc827bfac48e0fe9dda817da0797aa903a21c1839ec96ac7df146a9cccf"
+    },
+    {
+      "path": "compiler.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "outer.json",
+      "bytes": 1766,
+      "sha256": "b75d39b68d4081f4ed25f2719185fdd023eb3125619975bdb4f7e93e34ca39e6"
+    },
+    {
+      "path": "outer.log",
+      "bytes": 188,
+      "sha256": "0533171f0dbc5b916ac444042d6aaeca7adfb8f80765421d8d8e7190dbf4ccc5"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 19136,
+      "sha256": "f1e79dc10adb636ea3e2004f7546a2d2b485ffcd4d0f6668abf903b2ae85fb19"
+    },
+    {
+      "path": "resources.jsonl",
+      "bytes": 32393,
+      "sha256": "02071a53a685d573fdc789bc05ac39802be57f5a9395aeb993f65d7d715c7544"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 2147,
+      "sha256": "d68594f788c3e1fc6518e4711c1a6b0c0d19c92fe7da6bdca6b2d0059733b13f"
+    },
+    {
+      "path": "terminal.json",
+      "bytes": 318,
+      "sha256": "2b5a3f8f52b8444f8d248ebe58338a46fec2b7b48ca1b0a93d88679c43718d52"
+    }
+  ],
+  "manifest_excludes_itself": true,
+  "no_raw_samples_or_compiled_classes_copied": true
+}

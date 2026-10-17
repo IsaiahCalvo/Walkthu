@@ -1,0 +1,56 @@
+{
+  "schema": "retained-imu32-current-Android-API-actual-summary/v1",
+  "status": "passed",
+  "source_plan_sha256": "13d32e05551231cca127796c622beb2e91076b1ce99677da88afac30745d7a6c",
+  "admission_sha256": "02f5d37af3c94dfea829df4c55d15a5c75140ec2ffbc9672af01a025038de0af",
+  "source_commits": [
+    "9a842c4b587a996f222f42e32e4b4d49b7f3c422",
+    "415e401d24f83822f17b18bb0f21ea8caa4fa863"
+  ],
+  "current_capture_source_commit": "42f663a7",
+  "actual_outer_exit_code": 0,
+  "actual_outer_command_wall_s": 58.692196967982454,
+  "inclusive_inner_cap_s": 300,
+  "inner_receipt_wall_lower_bound_s": 58.53003320400603,
+  "post_terminal_stdout_wall_lower_bound_s": 58.6130283579987,
+  "compiler_exit_code": 0,
+  "compiler_wall_s": 54.95939141800045,
+  "source_count": 7,
+  "inputs_pre_post_guarded": 44,
+  "real_API_jars_class_presence_checked": 5,
+  "class_outputs_hashed": 66,
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "owned": {
+    "outer_group_absent": true,
+    "compiler_group_absent": true,
+    "remaining_adopted_children": []
+  },
+  "resources": {
+    "samples": 116,
+    "peak_conservative_bytes": 11388141568,
+    "min_tmp_free_bytes": 585146368,
+    "min_overlay_free_bytes": 362790912,
+    "OOM_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "OOM_final": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "final_stage": "post-stdout",
+    "max_sample_gap_s": 0.8047163849987555
+  },
+  "external_classes_and_output": "/tmp/walkthu-retained-imu32-api-ef0a0e47-b652-47f5-829f-d58d8b36995a",
+  "androidExecuted": false,
+  "sensorExecuted": false,
+  "estimatorExecuted": false,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "downloadBytes": 0,
+  "scope": "Actual current production Kotlin calls compile against selected genuine cached Android36/Expo/CameraX/RN API classes. No full APK/Gradle/on-device/runtime/physical-loss qualification; known Java launcher/runtime leaves only, complete dynamic OS DSO closure unknown.",
+  "concurrency": "Mono source controls CPU3/512MiB; root256MiB; no NDK/guest/timing replay; root future allowance1.5GiB"
+}

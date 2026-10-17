@@ -1,0 +1,171 @@
+{
+  "schema": "retained-imu32-actual-API-result/v1",
+  "status": "passed",
+  "androidExecuted": false,
+  "sensorExecuted": false,
+  "estimatorExecuted": false,
+  "nativeQualified": false,
+  "downloadBytes": 0,
+  "elapsed_s_lower_bound": 58.53003320400603,
+  "ownership": {
+    "linux_child_subreaper": true,
+    "owner_pid": 421849,
+    "historical_pid1_zombies_claimed": false
+  },
+  "source_pre_guard": true,
+  "actual_API_class_presence": [
+    {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+      "required": [
+        "android/hardware/SensorEventCallback.class",
+        "android/hardware/SensorAdditionalInfo.class",
+        "android/hardware/camera2/TotalCaptureResult.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
+      "required": [
+        "expo/modules/kotlin/AppContext.class",
+        "expo/modules/kotlin/views/ExpoView.class",
+        "expo/modules/kotlin/modules/Module.class",
+        "expo/modules/kotlin/modules/ModuleDefinitionBuilder.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar",
+      "required": [
+        "androidx/camera/core/ImageAnalysis.class",
+        "androidx/camera/core/resolutionselector/ResolutionSelector.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar",
+      "required": [
+        "androidx/camera/camera2/interop/Camera2Interop.class",
+        "androidx/camera/camera2/interop/Camera2CameraInfo.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar",
+      "required": [
+        "androidx/camera/view/PreviewView.class"
+      ],
+      "source_preparation_read": "ZIP central-directory class names only; no JVM/Android execution"
+    }
+  ],
+  "command": {
+    "argv": [
+      "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+      "-Xmx512m",
+      "-XX:ActiveProcessorCount=1",
+      "-cp",
+      "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+      "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+      "-jvm-target",
+      "17",
+      "-no-stdlib",
+      "-no-reflect",
+      "-classpath",
+      "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/217cd111004326a79a6bdc0d50793b3b/transformed/camera-lifecycle-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7c9154771e5ece119a9ae15f7ddcea8f/transformed/lifecycle-livedata-core-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar",
+      "-d",
+      "/tmp/walkthu-retained-imu32-api-ef0a0e47-b652-47f5-829f-d58d8b36995a/classes",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+      "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt"
+    ],
+    "status": "exited",
+    "cap_s": 240,
+    "pid": 421850,
+    "exit_code": 0,
+    "wall_s": 54.95939141800045,
+    "group_absent": true
+  },
+  "classes": {
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$$inlined$View$1.class": "0615eb4c3e42c3dd8f1710983e0a25b9776583f954f02d4a591d71eaa7722edd",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$OnViewDestroys$1.class": "0b1e47091eef0ffe02012d05d23a0843727bdeb7474b77a49b58f83dc538edc3",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$12.class": "f5225e8b433479d7ffa468dee48765731ff0b2455953ce2d9a87efe741946c00",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$11.class": "7e4ddb7c1a33743c19be324a37cf1b85c35f4971bcf9ae3117d105bff6d822e7",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$10.class": "478072e630f56eda6c96e679a8a188855404f8270a89a729e8ba5fafb9526ff1",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$9.class": "ee5ea0bac34d86b438db3698ade5a33ab7abbfa7584f98300cdad7b7657a14c1",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$8.class": "e9c9b4bb70532cb8628c6df85bdc27e8ec1fac62aa782a91fe54af2c91b9fbb6",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$7.class": "32dcde1930c6731ce9c1475eda36cf2f5e10c4ad67c6f51ecac269b7a9fa58d9",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$6.class": "faf013b63e91d733ebc7892c7c445dbb0a566e1393ec3ce2eaf74cb018097edc",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$5.class": "cb0cf4ef3ecccab81e093b61cc1a2cd5f0d6cad4ebf6acdf678bfb1ffb403fc0",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$4.class": "70c42f44d2ef48182c063429d9c49aa71dd84b3fd3962ad2323eca7983447924",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$3.class": "f4f79cda70dcc50f3df38c7287755dc6357a28a5cd4abf2a0a9282cfebddb485",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$2.class": "5fba393c84367b77237aa91d76fe4ecc8e3846ab6eade35a7cebd83419e9b6e3",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$AsyncFunction$1.class": "cd8f8873914224e3b2d97bccd7b728d6ecc8eeb1aacb53e36eb08f47c2ae47f6",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$Prop$3.class": "55c795c297881bdb8fe9aa41ed777739288091d89f33adb904e00f0075d5107d",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$2$4.class": "098eb851eb33c81a18d041ca623be08a9292eec0234ac08ae5f050da03f4cdea",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$OnViewDidUpdateProps$1.class": "a251434f30c883e5a2b425ba26f3e165bf5018df185a66b017a7054cf9bbf5d2",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$Prop$2.class": "8318453dd9db00dbf39a0ede8519ab5f91030bf96d4f38bce0eed0b3eac5d0fa",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$2$2.class": "21f62cefb4cc95d97a0422fbfaef79b24974ff84d54951482d2dbb7dd0df289b",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$lambda$7$$inlined$Prop$1.class": "86d3f30ff327b93d28ac4055739a9c3e30507326c4258ead2d6e898765a3df9e",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$1$2$1.class": "871e4cab17ae715909164a9ad626dc68e45f55bc4ca0f2da406398b68ab90a8f",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule$definition$lambda$8$$inlined$FunctionWithoutArgs$1.class": "26556421877065769ff4a4379608c4cba07b948deaee0431944c6866f1c0b436",
+    "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class": "f748e084e14f1223991c13ea9c322db7776d01fc7a0d93305c76789090408d66",
+    "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch$Delivery.class": "fcf3133f6171c77b377d1d7269a566a22a72396cabf8b7710c12c0aa8315512c",
+    "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch$Companion.class": "4f2cff06c30373224f80a947fdffc63593344e42e3e6ba8f7a2a654a7d5eafc3",
+    "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch.class": "7f825c774bd2745996c9f74f24b114f1e7351f74f0e3bf913e9a7ba238a4c153",
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView$Companion.class": "7be3720a5568cd3d850ffdcade6ef8bbca0c01b7bdd073749908995e461416c5",
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView$Session.class": "e7c2bc73316626d221b722813ed0970c9e2244a76687673c262a858aeff53f72",
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView$SensorSlot.class": "75e77aee9b4d0c4286ec82091702d8570d04eee33b17283cd1dae4b87737b39f",
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView$begin$1$1.class": "5cac4ff64480b692693d5d19a689fc03d4912f8e67ac3457d6b0e3d2802f2a1a",
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView$startImu$listener$1.class": "43b720a6f0be7c846da23dba17d13e8ae7cd6af7eebc391d37ef0e6a5dc374a3",
+    "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView.class": "ecdc294087bfed6be84bbf82eacb6fac01b2434730e5f43db2ff213f35d1f59e",
+    "classes/expo/modules/walkthuindoorcapture/CaptureContractsKt.class": "a54fab374f20f2b32f3abbf6474f484bdaac0381c61bd7c524aca33491498f2d",
+    "classes/expo/modules/walkthuindoorcapture/AdditionalInfoFrames.class": "8fd757ffcb3ee79dc30313c2a9addf07d805d084e78201991e781ab0d8aa5f14",
+    "classes/expo/modules/walkthuindoorcapture/AdditionalInfoFrame.class": "bd14e5fbde1878795498a9ff1a8ad7b462c79d2ef5b2e5296c216bafdfcf0cea",
+    "classes/expo/modules/walkthuindoorcapture/ObservationCounter.class": "14149761410bd7e4309cf48244630bc96c6a2ab82247c651e754bd8fad6b2b6e",
+    "classes/expo/modules/walkthuindoorcapture/GrayFrame.class": "6fee81f00ed25852cfff805cb7ed2b404ff8c6eb9c3e7c585e7c8ce0b5ddf280",
+    "classes/expo/modules/walkthuindoorcapture/CaptureOutputSettings.class": "c6894914e109761e52c72564e7b975230577844ded85ec6fc03308914027af68",
+    "classes/expo/modules/walkthuindoorcapture/CaptureOutputProfile$Companion.class": "022d3a5aa543f11d3c4893c79be91f1fd3896f920b6d3879e6522a177633c33d",
+    "classes/expo/modules/walkthuindoorcapture/CaptureOutputProfile.class": "e86db226eb06c474c64c56c20acbe216689736e25cfb3561627aa54f0036dc27",
+    "classes/expo/modules/walkthuindoorcapture/ImageGeometry.class": "3fe62c1e0d7cf2afe15efd1b334c29926f70bdfbd20d83608ff7b67d47831c6a",
+    "classes/expo/modules/walkthuindoorcapture/AckWindow.class": "18dfbc5789ddb919e329864070329b423c86b3598e14e7a5a1971f70e1433b97",
+    "classes/expo/modules/walkthuindoorcapture/TimestampJoin.class": "3d750e3db6630cc68b28dd9921eaf566a2630eb32cf73f4353dde202f23adadb",
+    "classes/expo/modules/walkthuindoorcapture/ResultMetadata.class": "717c040505ac161b2dc41d882081725266029c707d1066acad3e09a1b69b3c66",
+    "classes/expo/modules/walkthuindoorcapture/Mailbox.class": "f53df747e76a8f2474db998c04d3cf5c93af5bf6792de1c2f9c386c01d997861",
+    "classes/expo/modules/walkthuindoorcapture/MailboxOffer.class": "c94fcc1ce4163243fcdfeec5044900909feadf4badbf9f2e452771073fb93922",
+    "classes/expo/modules/walkthuindoorcapture/Generation.class": "c5f3e4f7c98aa67d96f04bffc2a4eb90c6857d9ab9c597375f2ab26b87da8c4b",
+    "classes/expo/modules/walkthuindoorcapture/SourceClock.class": "14f1e27669db153e230735dfb7e62738aaa549c51d74d4e74950890a9530c026",
+    "classes/expo/modules/walkthuindoorcapture/CameraCloseParticipation$Companion.class": "8e22a70f3bda8baa712351f9c03afe059854a51111e75f4f567701098bf429ce",
+    "classes/expo/modules/walkthuindoorcapture/CameraCloseParticipation.class": "8eb1b059df2ab6eb7dd3c57ab9b16a687f2e3a7c1ca20c5555cd92d900d8f390",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$FunctionWithoutArgs$3.class": "67dbdda416b1a891e2aca0a1a5437f8f63e3f37e4b517a69c97dfd014b12b58a",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$FunctionWithoutArgs$2.class": "a0eeef90b9a13577c4268b89e4551323495ebaaefef203c8615055a1f6bbe6c1",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$Function$4.class": "3b4478d3170b761a09af5d574ae2ff73c8ec0db349a5b6b19a6a4f053c735fa1",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$Function$3.class": "41e415d621419b4820def6b43c2d4e8d816a55234b254cb2db9c1d3127a6aaa2",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$Function$2.class": "31c2c055cb8ea6a76a36c198eab0497a511a5d54fa83e881fafa26238a4df502",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$Function$1.class": "7fc3593add41b7b7bb12ac3fc5b15f5fa3661309ea2ff9ca761b7d8c6804dc91",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule$definition$lambda$5$$inlined$FunctionWithoutArgs$1.class": "3ebda8c2fe9adc8adad5dbc1054b6a1abc8cbfcf31d2019ef248281cebe8150e",
+    "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.class": "1785685bc1f0a998fd69d59c47afce580a2a2469a9cfb3225990388f1928fa91",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoff$core$1.class": "5b4d253b52a01abafda31ff5f01e0c815d4f253b44c63f2bb955ac8ac52d07df",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoff.class": "8c9cc130446fe20d2e4b969024087773e98bda0e1221c5eba6b8ac2cd5d009e5",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoffCore$Arcore.class": "2aacb68c87dd7de05d1688a54e339ad3caf81e4b2b0bf926a1886b84dc0e5d12",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoffCore$Capture.class": "cbb8ed371a943785d7e78534acd114ca5e2969e96ff02cfccc6b4934722f95f4",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoffCore$Closed.class": "a8aa127eb920132b3dd7d743f00103f358ce17f0671c2e65982a8dbfd86956f8",
+    "classes/expo/modules/walkthucamerahandoff/CameraHandoffCore.class": "66467afeef29b5a7458d1564d55e227639af1ca653443b943f4ad6f0418ca92f",
+    "classes/expo/modules/walkthucamerahandoff/ArcoreTicket.class": "2680fce4836f85b7c91262410c9e35b8a0bc6f49da8e861efcff9abfb3622ceb",
+    "classes/expo/modules/walkthucamerahandoff/CaptureTicket.class": "c0ded5189dbdf11ff32a430de460ab4715b1158f07c087c9fdd1da168a36a66f"
+  },
+  "compiler_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_post_guard": true,
+  "cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "group_absent": true,
+  "output_bytes_lower_bound": 354504,
+  "plan_sha256": "13d32e05551231cca127796c622beb2e91076b1ce99677da88afac30745d7a6c",
+  "admission_sha256": "02f5d37af3c94dfea829df4c55d15a5c75140ec2ffbc9672af01a025038de0af"
+}

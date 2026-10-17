@@ -1,0 +1,9 @@
+{
+  "schema": "retained-imu32-API-terminal/v1",
+  "status": "passed",
+  "receipt_sha256": "f1e79dc10adb636ea3e2004f7546a2d2b485ffcd4d0f6668abf903b2ae85fb19",
+  "post_receipt_s_lower_bound": 58.532402715005446,
+  "actual_exit0_and_outer_whole_required": true,
+  "group_absent": true,
+  "remaining_owned_children": []
+}
