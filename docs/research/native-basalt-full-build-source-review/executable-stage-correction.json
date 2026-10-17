@@ -1,0 +1,115 @@
+{
+  "protocol": "walkthu-native-basalt-GNU-supervisor-correction-independent-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "760b2cf63e0b95c8d5cdcf33fac7080c7e39eb9d",
+  "parent_plan_sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+  "dependency_plan_sha256": "cd367f4cbe8d0a47eb3e40951832474e877c62f8748ec3eee7bcff768ef15a37",
+  "prior_review_commit": "88968d4ebe33dc849b36423403da915e548f5ec6",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-jni/full-build/supervise.py",
+      "sha256": "1e6e5151311ea605355a66c9b75132833e7c2060cb23a59538111ba24c5d6c81",
+      "git_blob": "7db3e899a05f59c5e8108a0d509027643f1e4940"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/stage_plans.py",
+      "sha256": "c83b624df4518926ca3c59576cea2fb47afd8b22abe7a23b749cf15dda536fd5",
+      "git_blob": "11b9b663bc3b352c3511714939a07905d9f9ce39"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/prepare_case.py",
+      "sha256": "f4137f6bcb05bced2caadc6aba1a91a630409c2c73f5ccbc0898c6ed0568bab0",
+      "git_blob": "244a6e5c3089680dbd3e74a069966920eb640c56"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/validate_case.py",
+      "sha256": "f260d4262d703f3fc2228805d156d667b2e34deb4a1a977f0ddb4667726f6c69",
+      "git_blob": "a3b8602cd96eefab16b2364757eccac190bf8520"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/protocol_controls.py",
+      "sha256": "42d1cc0c13c7e56a5012342160c18b80c3986e28a9f345459118ec8da010dda9",
+      "git_blob": "311a162c2b10b933be9852432d7c3eb241592e1b"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/CMakeLists.txt",
+      "sha256": "99c0a8edfe6da2a11489875aa30fd486ee60559a690765500844b5eaf9792ac5",
+      "git_blob": "cb8957ee0529f810f603e42a264dc1f72d9a6aba"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/host_consumer.cpp",
+      "sha256": "a87716b6a7462c33f010c2717b46e31b295047c7ffd7969252a51a387bc02a72",
+      "git_blob": "95da9c34f905cd6ac0ce82bcd9af3cf6ceb43c8e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/inspect_elf.py",
+      "sha256": "20f5fee7da86b60463ac38cc81fb53d06faa1b771f6537abd94bee15c59b0aa8",
+      "git_blob": "d48b3b3fd09bad7bb8e661dffaff8fb005936872"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/README.md",
+      "sha256": "3769f697a3fd12d7ec58b7bb56afe34e3a4fd3c6b9baa8ecc621064dab70b3c0",
+      "git_blob": "21c9fb3bf986db2e26e6c18c2bbb5a47d8b15b48"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/plan.py",
+      "sha256": "84fe277082db095b7f25751abae785c8630721384ba21d7bfa9a9c7f3e87d721",
+      "git_blob": "cb2728fb0eafdeeac14e2d1c4524ad35022f7023"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/plan.json",
+      "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+      "git_blob": "714f84a0b4fab761709ee449b5a3aa5537b9b9dd"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/dependency-plan.json",
+      "sha256": "cd367f4cbe8d0a47eb3e40951832474e877c62f8748ec3eee7bcff768ef15a37",
+      "git_blob": "7167069d10c668a089d15ab7b04fda95fc23bd29"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/host-build-plan.json",
+      "sha256": "2b0a9e70b5c4ef5a919552ce02d7aee46c8d3720459e6d68cc3cd4d16be1d858",
+      "git_blob": "464430b0f120a582075f6be13ebe7b6680da855b"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/case-preparation-plan.json",
+      "sha256": "1a205138fbfeb06452ca73ee3fa2b2891de63cab324f6edd271d7b57fcffad9f",
+      "git_blob": "dccf7a9a9204d2e051343edfc5b1806a7331f32a"
+    },
+    {
+      "path": "experiments/native-basalt-jni/full-build/case-run-plan.json",
+      "sha256": "d4f0477646bbacbcc7738483f275f6f93dbafb3d654689a85d47786dcea3ec94",
+      "git_blob": "d24e93cabd2df8689a8479b9f55b7a21fe7ad74c"
+    }
+  ],
+  "dependency_stage": {
+    "remaining_concrete_source_blockers": [],
+    "unchanged_22_M_commands": true,
+    "authored_metadata_controls": 17,
+    "controls_executed_by_reviewer": false,
+    "bounds_unchanged": "180s whole/160s work;512MiB unmeasured additional forecast,384MiB child AS,CPU0 serial; fresh exact external root admission required.",
+    "pass_admission": "Receipt passed status plus matching terminal stdout receipt SHA and actual supervisor exit0; actual groups and adopted children absent. Post-stdout guard can still fail, so receipt/printed status alone is insufficient.",
+    "new_header_admission": "Discovery-only GNU system-header candidates remain unapproved for expensive compilation until the separately exact dependency receipt and charged wall are accepted."
+  },
+  "resolved_findings": [
+    {
+      "prior": "No actual consumed compiler-header closure after full build.",
+      "resolution": "plan.py retains compiler .o.d files using reviewed Ninja keepdepfile. supervise.py:152 reads every compile command object depfile, requires exact per-TU preflight path set, verifies admitted path/body hashes and records22 actual depfile identities before success."
+    },
+    {
+      "prior": "Returned context could be consistently foreign while internally self-consistent.",
+      "resolution": "supervise.py independently checks declaration bytes/length/SHA from the actual pinned case; validate_case.py:17 derives source clock/frame scope from that declaration and compares actual context vector/processing/profile/model fields plus registration scope/model against it."
+    },
+    {
+      "prior": "Continuity complete/registration equality alone did not bind current target or sequence.",
+      "resolution": "validate_case.py:36 requires exact current target and sequential frame index+1; final retirement must match final source target and sequence n. Authored foreign context/profile/stale-target/final-sequence negatives added, unrun."
+    }
+  ],
+  "remaining_concrete_source_blockers": [],
+  "claim_limits": [
+    "Source ACK is not actual preprocessing/controls/build/ELF/consumer success; no new runtime lease inferred.",
+    "Full GNU build still separately requires successful actual dependency receipt and measured charged wall, closure admission, actual compile/dependency/link/ELF evidence and exact cleanup/terminal.",
+    "Case preparation/execution are separate unreleased phases and have no Android, physical-camera, clock-mapping, geometric/observability or eligible-tracking promotion. Raw case/logs remain external; Git publication must use sanitized aggregates/hashes only.",
+    "No project imports/tests/compilers/CMake/SDK tools/estimator/image decoding/IMU samples/GT vectors executed or read by reviewer; only small source/Git/plan bytes and stdlib AST reviewed."
+  ]
+}
