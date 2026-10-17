@@ -1,0 +1,17 @@
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx
+  66:99  error  Error: Cannot reassign variable after render completes
+
+Reassigning `acquired` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead.
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx:66:99
+  64 |    // Only actual active controller admission binds an unacquired owner. An old
+  65 |    // inactive cleanup cannot attach to the replacement effect lifetime.
+> 66 |    if(scope.active&&!acquired){const owner=lifetime.current;if(!owner?.live||owner.retired)return;acquired=owner;}
+     |                                                                                                   ^^^^^^^^ Cannot reassign `acquired` after render completes
+  67 |    const owner=acquired;if(owner?.live&&!owner.retired&&lifetime.current===owner)owner.auxiliary?.scope(scope);
+  68 |   }};
+  69 |  },[runtime.processor,runtime.close,retire]);  react-hooks/immutability
+
+✖ 1 problem (1 error, 0 warnings)
+{"schema":"native-basalt-current-production-rules-scoped-lint/v1","files":55,"errorCount":1,"warningCount":0,"fatalErrorCount":0,"rules":"unchanged actual apps/web/eslint.config.mjs export; ROOT base for explicit cross-workspace scope","fixed":false,"cache":false,"runtimeExecuted":false}

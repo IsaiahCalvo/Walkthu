@@ -1,0 +1,147 @@
+{
+  "schema": "native-basalt-metro-host-phases/v1",
+  "clock": "node-process-hrtime-monotonic",
+  "elapsedMs": 223275.44400000572,
+  "marks": [
+    {
+      "phase": "before-metro-import",
+      "elapsedMs": 0.1397009789943695
+    },
+    {
+      "phase": "metro-imported",
+      "elapsedMs": 1751.5410639941692
+    },
+    {
+      "phase": "production-config-loaded",
+      "elapsedMs": 2484.676082998514
+    },
+    {
+      "phase": "before-run-build",
+      "elapsedMs": 2804.7801339924335
+    },
+    {
+      "phase": "graph-begin",
+      "elapsedMs": 2818.770971983671
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 65286.42878198624
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 66666.69223099947
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 68272.02225798368
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 75110.3671849966
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 99613.75252598524
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 137124.44931599498
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 137130.24434298277
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 152560.92411398888
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 152565.61672499776
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 165638.23941799998
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 167774.42333298922
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 176628.15684899688
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 182256.62944099307
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 191211.78410997987
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 191212.29501500726
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 204730.57900997996
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 209279.46673998237
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 211587.77314600348
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 211934.06520599127
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 212267.76965400577
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 215168.84736400843
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 217926.39050999284
+    },
+    {
+      "phase": "graph-progress",
+      "elapsedMs": 218450.4250330031
+    },
+    {
+      "phase": "graph-complete-before-save",
+      "elapsedMs": 222939.64705699682
+    },
+    {
+      "phase": "run-build-returned-after-end",
+      "elapsedMs": 223113.11908698082
+    },
+    {
+      "phase": "bundle-and-resolver-guards-passed",
+      "elapsedMs": 223275.4309349954
+    }
+  ],
+  "reporterEventCounts": {
+    "initialize_started": 1,
+    "dep_graph_loading": 1,
+    "dep_graph_loaded": 1,
+    "transformer_load_started": 1,
+    "transformer_load_done": 1,
+    "initialize_done": 1,
+    "bundle_save_log": 2
+  },
+  "progress": {
+    "done": 1163,
+    "total": 1163
+  },
+  "omittedMarks": 0,
+  "sourceOrCaptureClock": false,
+  "causeInferred": false
+}
