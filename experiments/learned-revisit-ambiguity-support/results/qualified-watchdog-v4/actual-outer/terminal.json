@@ -1,0 +1,43 @@
+{
+  "actual_tool_exit": 0,
+  "copied_tool_stdout": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 34.64662008799496,
+        "deadline_s_from_start": 40.53997792900191,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 33.12010508700041,
+        "deadline_s_from_start": 280.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 35.71848854899872,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/learned-revisit-support-actual-output-v4/supervision-037c777a-ee91-44ba-9c3f-27a382f1c008/receipt.json",
+      "sha256": "0164fa91bdef6491920ca9f27d6669f3681ef821da9e225c5f7df206e1dfbcdf"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 300
+  },
+  "measurement_semantics": "post-publication lower bound; final interpreter/tool tail not separately measured",
+  "tool_session_id": 30750
+}

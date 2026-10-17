@@ -1,0 +1,15 @@
+test_actual_output_path_has_its_own_statvfs_call (test_overlay_plan.OverlayPlanControls.test_actual_output_path_has_its_own_statvfs_call) ... ok
+test_both_oom_counters_are_fatal (test_overlay_plan.OverlayPlanControls.test_both_oom_counters_are_fatal) ... ok
+test_initial_exact_352mib_boundary (test_overlay_plan.OverlayPlanControls.test_initial_exact_352mib_boundary) ... ok
+test_initial_one_byte_below_capacity_refuses (test_overlay_plan.OverlayPlanControls.test_initial_one_byte_below_capacity_refuses) ... ok
+test_large_tmp_does_not_mask_output_shortfall (test_overlay_plan.OverlayPlanControls.test_large_tmp_does_not_mask_output_shortfall) ... ok
+test_memory_equality_fails (test_overlay_plan.OverlayPlanControls.test_memory_equality_fails) ... ok
+test_runtime_all192mib_output_still_preserves160mib (test_overlay_plan.OverlayPlanControls.test_runtime_all192mib_output_still_preserves160mib) ... ok
+test_source_reserve_not_replaced_by_large_output_volume (test_overlay_plan.OverlayPlanControls.test_source_reserve_not_replaced_by_large_output_volume) ... ok
+test_tmp_stays_independent_at512mib (test_overlay_plan.OverlayPlanControls.test_tmp_stays_independent_at512mib) ... ok
+test_worker_and_all_numerical_helpers_are_byte_identical (test_overlay_plan.OverlayPlanControls.test_worker_and_all_numerical_helpers_are_byte_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.021s
+
+OK

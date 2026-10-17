@@ -1,0 +1,578 @@
+{
+  "budgets_s": {
+    "cleanup": 12,
+    "publication": 6,
+    "tail": 2,
+    "work": 280
+  },
+  "expected_plan_sha256": "9aa3eb0908018bbd4aaa226bc2419d280707fae43bced5fb321ed6edd117c985",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "42632cd1e6d885179f1090f351108104a72dd6410a1ee8fc66f0a07e4007f822",
+  "inner_receipt": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/receipt.json",
+  "inner_receipt_sha256": "33926fbc3b8d1d06215e736339f3f2fbd152464515b0eb49f66e84fa6786c4a7",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 33.12010508700041,
+      "deadline_s_from_start": 280.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 34.539960934984265,
+  "resource_samples": [
+    {
+      "forecast": 14150283264,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "source_free": 525733888,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14150561792,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": null,
+      "source_free": 525733888,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14155456512,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525717504,
+      "source_free": 525717504,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14160191488,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525717504,
+      "source_free": 525717504,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14160609280,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525717504,
+      "source_free": 525717504,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14172700672,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525705216,
+      "source_free": 525705216,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14174674944,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14180806656,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14192058368,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14204542976,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14215966720,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14231015424,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14240628736,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 525701120,
+      "source_free": 525701120,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14245728256,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 524746752,
+      "source_free": 524746752,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14248148992,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 523386880,
+      "source_free": 523382784,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14251495424,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 521629696,
+      "source_free": 521629696,
+      "tmp_free": 636227584
+    },
+    {
+      "forecast": 14253043712,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 520929280,
+      "source_free": 520929280,
+      "tmp_free": 636223488
+    },
+    {
+      "forecast": 14256295936,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 519221248,
+      "source_free": 519221248,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14258098176,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 518365184,
+      "source_free": 518365184,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14258098176,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 518283264,
+      "source_free": 518283264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14260064256,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 517210112,
+      "source_free": 517210112,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14262476800,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 516014080,
+      "source_free": 516014080,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14264836096,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 514863104,
+      "source_free": 514863104,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14267822080,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 513335296,
+      "source_free": 513335296,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14269825024,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 512286720,
+      "source_free": 512286720,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14270988288,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 510939136,
+      "source_free": 510930944,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14270988288,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 510160896,
+      "source_free": 510160896,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14270988288,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 508858368,
+      "source_free": 508858368,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14281998336,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 506687488,
+      "source_free": 506687488,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14274985984,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 506687488,
+      "source_free": 506687488,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14276399104,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 506687488,
+      "source_free": 506687488,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14276407296,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 506687488,
+      "source_free": 506687488,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14276403200,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 506687488,
+      "source_free": 506687488,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14288875520,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 505851904,
+      "source_free": 505835520,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14293192704,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14306689024,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14320328704,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14328975360,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14344585216,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14355288064,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14363545600,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14375809024,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14390243328,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14398885888,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14410944512,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14423814144,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503975936,
+      "source_free": 503975936,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14437199872,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14456041472,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14456770560,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14470430720,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14486216704,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14501785600,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14504263680,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14517989376,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14522195968,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14534807552,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14534807552,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14550487040,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14550487040,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14550487040,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14550487040,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503947264,
+      "source_free": 503947264,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14535458816,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503832576,
+      "source_free": 503832576,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14564835328,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503832576,
+      "source_free": 503832576,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14397710336,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503832576,
+      "source_free": 503832576,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14445056000,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503828480,
+      "source_free": 503828480,
+      "tmp_free": 636215296
+    },
+    {
+      "forecast": 14198902784,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503828480,
+      "source_free": 503828480,
+      "tmp_free": 636207104
+    },
+    {
+      "forecast": 14280466432,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503828480,
+      "source_free": 503828480,
+      "tmp_free": 636207104
+    },
+    {
+      "forecast": 14165643264,
+      "oom": 0,
+      "oom_kill": 0,
+      "output_free": 503808000,
+      "source_free": 503808000,
+      "tmp_free": 636203008
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

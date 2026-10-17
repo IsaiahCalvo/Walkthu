@@ -1,0 +1,10 @@
+{
+  "all_predictions_sealed_before_reference_access": true,
+  "extra_dtw_calls_by_observer": 0,
+  "historical_metadata_and_counters_equal": true,
+  "historical_score_binary64_equality_available": false,
+  "instrumented_matcher_passes": 1,
+  "original_matcher_passes_this_attempt": 0,
+  "predictions_sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c",
+  "support_sha256": "8a2b1ff70d22c786ca0f247891d056071e08fc20d097e68d63a14ce93fba7866"
+}

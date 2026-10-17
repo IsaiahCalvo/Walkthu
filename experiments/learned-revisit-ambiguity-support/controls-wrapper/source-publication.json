@@ -1,0 +1,19 @@
+{
+  "actual_control_proof": "results/qualified-watchdog-v4/controls",
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/README.md": {
+      "bytes": 2352,
+      "sha256": "0411b3c12afd1e4ac3076056feeb06afa51c42478f640495560a0fc6e581e562"
+    },
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/plan.json": {
+      "bytes": 7614,
+      "sha256": "9c05cb8d13901600f5cf62faf2bbb5248f21708dc1f63452e8b5637e09300664"
+    },
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/run.py": {
+      "bytes": 8822,
+      "sha256": "28f7577fe501f1ac4ee615669216c6f4a86ee0fe34d2117149b2c3994c609d6f"
+    }
+  },
+  "raw_reference_dispatcher_present": false,
+  "schema": "walkthu-magnetic-support-controls-wrapper-source-publication-v1"
+}

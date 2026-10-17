@@ -1,0 +1,83 @@
+{
+  "files": {
+    "/tmp/walkthu-learned-support-v4-controls-686a79ed-a4bd-4ced-9aa9-0f82f2ed1e95/supervision": {
+      "controls-0.log": {
+        "bytes": 1441,
+        "content_committed": true,
+        "sha256": "4279071ba0494683259b6faef25a0ea64a6d6a52ecdc4a4559497c31cf7b4f2f"
+      },
+      "controls-1.log": {
+        "bytes": 2152,
+        "content_committed": true,
+        "sha256": "60416c11d9e47f68d0de3bfddba64f8daf80fd2369e6142bc3e3e783dead8106"
+      },
+      "controls-worker.json": {
+        "bytes": 1425,
+        "content_committed": true,
+        "sha256": "6d52be3869590f03a3c723717c269fc90ec4dcb4b5e4c58da8416e8f82ff94fa"
+      },
+      "inner.log": {
+        "bytes": 236,
+        "content_committed": true,
+        "sha256": "9478bfd58e64a6bbed3522a38630c97a26811f8418ab4cead05d55c521bec0e6"
+      },
+      "receipt.json": {
+        "bytes": 40272,
+        "content_committed": true,
+        "sha256": "f912b86ec6025422bea4cc3becdbb9cdfbafc38e81cdd723ff3c0c0b60b50fb2"
+      }
+    },
+    "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5": {
+      "aggregate.json": {
+        "bytes": 2669,
+        "content_committed": true,
+        "sha256": "89af5ee413336dbb2916f52827794f1df726e52c9cfdd797f65a64b3a7c80658"
+      },
+      "prediction-seal.json": {
+        "bytes": 465,
+        "content_committed": true,
+        "sha256": "304bf0d33513d97bb7e0ec339b0515cc188be85ad9af70604223402bb1498ee6"
+      },
+      "predictions.json": {
+        "bytes": 336956,
+        "content_committed": false,
+        "sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+      },
+      "receipt.json": {
+        "bytes": 20819,
+        "content_committed": true,
+        "sha256": "33926fbc3b8d1d06215e736339f3f2fbd152464515b0eb49f66e84fa6786c4a7"
+      },
+      "support.jsonl": {
+        "bytes": 18667588,
+        "content_committed": false,
+        "sha256": "8a2b1ff70d22c786ca0f247891d056071e08fc20d097e68d63a14ce93fba7866"
+      },
+      "worker.json": {
+        "bytes": 325,
+        "content_committed": true,
+        "sha256": "a33a2a37a107b29d5ac50e21dedced4a1f0a17416952bd4a74c82da71a5f9660"
+      },
+      "worker.log": {
+        "bytes": 0,
+        "content_committed": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "/workspace/scratch/learned-revisit-support-actual-output-v4/supervision-037c777a-ee91-44ba-9c3f-27a382f1c008": {
+      "inner.log": {
+        "bytes": 313,
+        "content_committed": true,
+        "sha256": "42632cd1e6d885179f1090f351108104a72dd6410a1ee8fc66f0a07e4007f822"
+      },
+      "receipt.json": {
+        "bytes": 12889,
+        "content_committed": true,
+        "sha256": "0164fa91bdef6491920ca9f27d6669f3681ef821da9e225c5f7df206e1dfbcdf"
+      }
+    }
+  },
+  "raw_support_or_prediction_rows_committed": false,
+  "raw_support_or_prediction_rows_parsed_for_publication": false,
+  "schema": "walkthu-magnetic-support-opaque-artifact-inventory-v1"
+}

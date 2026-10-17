@@ -1,0 +1,96 @@
+{
+  "actual_tool_exit": 0,
+  "control_tool_exit": 0,
+  "excludes": [
+    "this manifest",
+    "all raw support/prediction rows"
+  ],
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/README.md": {
+      "bytes": 2352,
+      "sha256": "0411b3c12afd1e4ac3076056feeb06afa51c42478f640495560a0fc6e581e562"
+    },
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/plan.json": {
+      "bytes": 7614,
+      "sha256": "9c05cb8d13901600f5cf62faf2bbb5248f21708dc1f63452e8b5637e09300664"
+    },
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/run.py": {
+      "bytes": 8822,
+      "sha256": "28f7577fe501f1ac4ee615669216c6f4a86ee0fe34d2117149b2c3994c609d6f"
+    },
+    "experiments/learned-revisit-ambiguity-support/controls-wrapper/source-publication.json": {
+      "bytes": 788,
+      "sha256": "37b8e92a9e3b58a15ec247050646b13ff0fe4cf55ddfadb10e5e2d5138bbc8ec"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/REPORT.md": {
+      "bytes": 3936,
+      "sha256": "b5702051bf0e4696ac66519548d368f9db151a2a1bb4d8be3013734c382596d3"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/aggregate.json": {
+      "bytes": 2669,
+      "sha256": "89af5ee413336dbb2916f52827794f1df726e52c9cfdd797f65a64b3a7c80658"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/prediction-seal.json": {
+      "bytes": 465,
+      "sha256": "304bf0d33513d97bb7e0ec339b0515cc188be85ad9af70604223402bb1498ee6"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/receipt.json": {
+      "bytes": 20819,
+      "sha256": "33926fbc3b8d1d06215e736339f3f2fbd152464515b0eb49f66e84fa6786c4a7"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/worker.json": {
+      "bytes": 325,
+      "sha256": "a33a2a37a107b29d5ac50e21dedced4a1f0a17416952bd4a74c82da71a5f9660"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-inner/worker.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-outer/inner.log": {
+      "bytes": 313,
+      "sha256": "42632cd1e6d885179f1090f351108104a72dd6410a1ee8fc66f0a07e4007f822"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-outer/receipt.json": {
+      "bytes": 12889,
+      "sha256": "0164fa91bdef6491920ca9f27d6669f3681ef821da9e225c5f7df206e1dfbcdf"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/actual-outer/terminal.json": {
+      "bytes": 1377,
+      "sha256": "518b3633e21c027a91336138bab5ea6f1d133587adeec0162390a7c5163853db"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/controls/controls-0.log": {
+      "bytes": 1441,
+      "sha256": "4279071ba0494683259b6faef25a0ea64a6d6a52ecdc4a4559497c31cf7b4f2f"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/controls/controls-1.log": {
+      "bytes": 2152,
+      "sha256": "60416c11d9e47f68d0de3bfddba64f8daf80fd2369e6142bc3e3e783dead8106"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/controls/controls-worker.json": {
+      "bytes": 1425,
+      "sha256": "6d52be3869590f03a3c723717c269fc90ec4dcb4b5e4c58da8416e8f82ff94fa"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/controls/inner.log": {
+      "bytes": 236,
+      "sha256": "9478bfd58e64a6bbed3522a38630c97a26811f8418ab4cead05d55c521bec0e6"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/controls/receipt.json": {
+      "bytes": 40272,
+      "sha256": "f912b86ec6025422bea4cc3becdbb9cdfbafc38e81cdd723ff3c0c0b60b50fb2"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/controls/terminal.json": {
+      "bytes": 1531,
+      "sha256": "5f124aac66438d518d12c07fa6f912e51d876caa49cbc75dca5f3854f5927496"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/external-artifacts.json": {
+      "bytes": 3035,
+      "sha256": "86150b181d80fcfeb1ef39f3bcbbd458c1c5ac41f6baff003926e4341f13e283"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/qualified-watchdog-v4/summary.json": {
+      "bytes": 1944,
+      "sha256": "90a345bca5c861fdf7864dbe346284ff20cf111220156988bda7b32350fa62f8"
+    }
+  },
+  "raw_rows_published": false,
+  "schema": "walkthu-magnetic-support-qualified-publication-v1"
+}

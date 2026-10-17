@@ -1,0 +1,52 @@
+{
+  "authored_fixtures_only": true,
+  "child_exit": 0,
+  "expected_tests": 24,
+  "full_gate_inactive_declared_by_root": true,
+  "full_gate_remaining_growth_reserve_bytes": 0,
+  "full_gate_reserve_basis": "root-V13-terminal-outerexit1-owned-empty",
+  "raw_or_reference_execution": false,
+  "schema": "walkthu-magnetic-support24-controls-worker-v1",
+  "source_unchanged": true,
+  "status": "passed",
+  "steps": [
+    {
+      "actual_exit": 0,
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/learned-revisit-ambiguity-support/execution-overlay-v2",
+        "-p",
+        "test_overlay_plan.py",
+        "-v"
+      ],
+      "expected_tests": 10,
+      "log_sha256": "4279071ba0494683259b6faef25a0ea64a6d6a52ecdc4a4559497c31cf7b4f2f",
+      "pid": 399819,
+      "status": "completed"
+    },
+    {
+      "actual_exit": 0,
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "experiments/learned-revisit-ambiguity-support/execution-watchdog-v4",
+        "-p",
+        "test_watchdog.py",
+        "-v"
+      ],
+      "expected_tests": 14,
+      "log_sha256": "60416c11d9e47f68d0de3bfddba64f8daf80fd2369e6142bc3e3e783dead8106",
+      "pid": 399820,
+      "status": "completed"
+    }
+  ]
+}

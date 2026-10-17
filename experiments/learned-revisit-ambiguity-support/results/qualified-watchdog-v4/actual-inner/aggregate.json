@@ -1,0 +1,69 @@
+{
+  "automatic_fix_authorized": false,
+  "extra_dtw_calls_by_observer": 0,
+  "frozen_training_windows": 171,
+  "heldout_queries": 1374,
+  "historical_binary64_score_equality_available": false,
+  "historical_counters_exact": true,
+  "historical_status_anchor_direction_exact": true,
+  "negative_rule_m": 8.0,
+  "parse_counts": {
+    "invalid_magnetic_rows": 0,
+    "rows": 269979
+  },
+  "physical_truth_qualified": false,
+  "policy_changed": false,
+  "population_false_positive_rate": null,
+  "source_rows": 269979,
+  "source_rows_parsed_once": true,
+  "spatial_revisit_positives_inferred": false,
+  "support_counts": {
+    "all_queries": 1374,
+    "candidate_queries": 40,
+    "candidate_queries_with_separated_alternatives": 4,
+    "candidate_queries_with_unknown_alternative_coverage": 0,
+    "matched_alternatives": 8430,
+    "matched_groups": 4020,
+    "not_established_separated_pairs": 7665,
+    "reference_separated_pairs": 139,
+    "unknown_reference_pairs": 0,
+    "within_group_pairs": 7804
+  },
+  "unchanged_all_query_labels": {
+    "automatic_fix_authorized": false,
+    "conditional_false_candidate_fraction_provided_reference_negatives": 0.032830523513753325,
+    "counts": {
+      "all_queries": 1374,
+      "candidate_queries": 40,
+      "false_candidate_on_nominal_negative": 37,
+      "negative_abstentions": 1090,
+      "no_eligible_training_opportunity": 0,
+      "nominal_reference_negative_queries": 1127,
+      "not_established_as_negative": 225,
+      "unknown_reference_coverage": 22
+    },
+    "excluded_split_boundary_windows": 3,
+    "independent_instrument_noise_claimed": false,
+    "label_curve": "declared-piecewise-linear-provided-reference-with-boundary-brackets",
+    "limits": [
+      "Cross-modal reference-defined benchmark, not independent absolute physical truth",
+      "Published trajectory uses odometry interpolation and shares inertial hardware",
+      "Bounding boxes conservatively enclose the provided curve, not all possible physical motion",
+      "Reference, clock and sensing-origin error bounds are unreported",
+      "Query windows and episodes remain correlated, not independent population trials"
+    ],
+    "magnetic_values_or_scores_accepted_by_label_adapter": false,
+    "maximum_reference_gap_us": 100000,
+    "negative_rule_m": 8.0,
+    "physical_negative_truth_qualified": false,
+    "population_false_positive_rate": null,
+    "query_statuses": {
+      "ambiguous": 277,
+      "candidate": 40,
+      "low_information": 950,
+      "no_match": 107
+    },
+    "reference": "official-lidar-RTK-odometry-provided-NED-body-trajectory",
+    "source_covariance_or_time_error_used_as_guaranteed_bound": false
+  }
+}

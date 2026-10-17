@@ -1,0 +1,46 @@
+{
+  "actual_tool_exit": 0,
+  "copied_tool_stdout": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "full_gate_inactive_declared_by_root": true,
+    "full_gate_remaining_growth_reserve_bytes": 0,
+    "full_gate_reserve_basis": "root-V13-terminal-outerexit1-owned-empty",
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 38.400516034977045,
+        "deadline_s_from_start": 41.3255504219851,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 37.51712394299102,
+        "deadline_s_from_start": 50.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 39.35705558100017,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/tmp/walkthu-learned-support-v4-controls-686a79ed-a4bd-4ced-9aa9-0f82f2ed1e95/supervision/receipt.json",
+      "sha256": "f912b86ec6025422bea4cc3becdbb9cdfbafc38e81cdd723ff3c0c0b60b50fb2"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 60
+  },
+  "measurement_semantics": "post-publication lower bound; final interpreter/tool tail not separately measured",
+  "tool_session_id": 51805
+}

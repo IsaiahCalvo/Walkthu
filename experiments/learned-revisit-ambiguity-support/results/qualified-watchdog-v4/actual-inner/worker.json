@@ -1,0 +1,11 @@
+{
+  "actual_work_wall_lower_bound_s": 31.781244574987795,
+  "phase": "terminal",
+  "predictions_sealed_before_reference_access": true,
+  "reference_access_attempted": true,
+  "reference_access_started": true,
+  "reference_factory_entered": true,
+  "reference_opened": true,
+  "source_unchanged": true,
+  "status": "passed"
+}
