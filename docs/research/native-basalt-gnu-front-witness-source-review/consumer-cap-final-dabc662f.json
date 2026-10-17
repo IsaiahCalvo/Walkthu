@@ -1,0 +1,66 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "status": "source-ack",
+  "source_commit": "dabc662f",
+  "prior_unexecuted_plan": "68df55059d56f18e8a606da13fd8a842c3aad83c886e70c5bcb3034b5deb1dfa",
+  "plan_sha256": "530079310fb4759dd1505fc276879dd8cb903b2106942012d9ef4ff64621e29c",
+  "source_pins": {
+    "run.py": {
+      "bytes": 6805,
+      "sha256": "6f4dfc3f32cb1bf4f5a0d8f9fa6bb1fdd1cb9a0c1518cb00475ea149f130ea6b"
+    },
+    "worker.py": {
+      "bytes": 4448,
+      "sha256": "f09dc7d90f89c0dabc32076f3d487ca9cb5f1f9d046e88a692b5dd31cf655319"
+    },
+    "freeze.py": {
+      "bytes": 4025,
+      "sha256": "1fade2b7038f754f2c7da9594be18bb2185b6898a3581558730d1e27556793c0"
+    },
+    "consumer.cpp": {
+      "bytes": 6656,
+      "sha256": "15788019bc8687c9f851218ae49a7950f0718a1dcd06bdc3b4f877bf6d22bdf6"
+    },
+    "README.md": {
+      "bytes": 2683,
+      "sha256": "2821e28d8778c0e3bb36c7616474d3ac37632b58d2c2e6e5c5ccd511ff389f8d"
+    },
+    "test_cap.py": {
+      "bytes": 2181,
+      "sha256": "4be829247a16eb7f34db15c2aa01e02d80690ff586619def9b0313f63bb4f6d8"
+    },
+    "plan-v2.json": {
+      "bytes": 367598,
+      "sha256": "530079310fb4759dd1505fc276879dd8cb903b2106942012d9ef4ff64621e29c"
+    }
+  },
+  "scope": "Source-only compatibility repair; no compiler/tests/runtime/raw/GT/artifact body reads by reviewer",
+  "verified": [
+    "Selected small source bytes equal frozen Git commit",
+    "Canonical consumer equals original after exactly one evidence-document cap replacement: 65536 to 1024*1024",
+    "Existing case/algorithm/model/front/backend unchanged",
+    "One fresh GNU consumer TU, 21 pinned GNU object reuses and exact ordered22-object link",
+    "Measured preflight closure only replaces old wrapper/canonical consumer; actual .d equality and current body pins required",
+    "Admitted link trace/dependency/order and x86-64 ELF checks required",
+    "Pre/post source pins and same-byte plan/owner admission retained",
+    "Actual command start/exit/observed-deadline failure evidence retained; partial compiler outcome not falsely marked unexecuted",
+    "Qualified v4 owner/subreaper and original180=145+15+15+5 bound",
+    "GNU7 CPATH/CPLUS_INCLUDE_PATH/C_INCLUDE_PATH/LIBRARY_PATH/COMPILER_PATH/GCC_EXEC_PREFIX/GCC_SPECS cleared before bootstrap/compiler, with runtime overrides; names only reported"
+  ],
+  "resolved_finding": "Initial cap launcher omitted inherited GNU compiler overrides; dabc662f clears them and authors actual helper mutation/removal control",
+  "history": {
+    "failed_runtime_proof": "34d9b13f",
+    "actual_prior_runtime_wall_s": 5.22,
+    "prior_native_launch": false,
+    "failure": "Opaque881319-byte derivation evidence exceeded65536 cap",
+    "reclassified": false
+  },
+  "limits": {
+    "reviewer_tests_compiler_or_estimator_executed": false,
+    "reviewer_large_tool_header_object_hashes": false,
+    "actual_build_and_runtime_receipts_still_required": true,
+    "runtime_qualification": false,
+    "physical_accuracy": null
+  },
+  "remaining_source_blocker_in_scope": null
+}
