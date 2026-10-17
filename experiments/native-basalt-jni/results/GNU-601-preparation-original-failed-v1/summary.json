@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-safe-GNU-601-preparation-failure/v1",
+  "status": "failed-before-public-input-decoding",
+  "source_commit_at_launch": "8716266c",
+  "original_plan_sha256": "f01ff1c918261bcaaa787a93a34856d4577b7b089e736cbabc5a4d426e733c55",
+  "external_receipt_sha256": "35727e95d3566702f5f257876701a0b07a6cd4aa5ae8fa344231b3359c0e8189",
+  "actual_child_exit_code": 1,
+  "actual_child_wall_s": 4.157630267989589,
+  "failure_class": "ModuleNotFoundError: cv2",
+  "cause": "resolved base Python entry lost lexical venv prefix/site discovery",
+  "gray_files_created": 0,
+  "estimator_executed": false,
+  "ground_truth_read": false,
+  "actual_outer_tool_exit_code": 1,
+  "conservative_whole_charge_s": 16.15,
+  "whole_cap_s": 180,
+  "final_groups": [
+    {
+      "pgid": 413070,
+      "absent": true
+    }
+  ],
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "conservative_shared_peak_bytes": 10961633280,
+  "OOM_or_OOMkill_increase": false,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "3b035bf77117401b24e9f92b23f59eec9e330150618f96ba20ea4b10cfd1db68",
+  "native_qualified": false,
+  "physical_accuracy": null,
+  "raw_case_and_logs_published": false,
+  "original_failure_retained": true
+}
