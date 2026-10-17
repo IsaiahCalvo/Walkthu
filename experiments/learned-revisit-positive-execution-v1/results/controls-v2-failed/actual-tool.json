@@ -1,0 +1,31 @@
+{
+  "schema": "positive-execution-controls-tool/v1",
+  "plan_sha256": "ec47e7d71b9feba397c0a1f059cee70ac3282532e35f5ef52c95e0c1c49eb250",
+  "actual_tool_session": 37226,
+  "actual_tool_exit": 1,
+  "bash_reserved_time_p": {
+    "real_s": 3.8,
+    "user_s": 2.22,
+    "sys_s": 1.33
+  },
+  "outer_status": "failed",
+  "actual_inner_exit": 1,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication": {
+    "receipt": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-controls-supervision-80b92f42-f716-4fec-a6a8-cf14e2951bcc/owner/receipt.json",
+    "sha256": "fee754728df6fe1cfffbc8711252cdd4e68d96e514a02b3fe5bb7f5af67bc7d7",
+    "job_passed": false,
+    "inner_receipt_verified": false
+  },
+  "postpublication_wall_s_lower_bound": 3.67324035501224,
+  "reference_or_cached_data_executed": false
+}

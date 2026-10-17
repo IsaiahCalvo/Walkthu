@@ -1,0 +1,32 @@
+test_captured_source_is_exact_same_bytes (positive_execution_authored_tests.ContractTests.test_captured_source_is_exact_same_bytes) ... ok
+test_changed_output_hash_refuses (positive_execution_authored_tests.ContractTests.test_changed_output_hash_refuses) ... ok
+test_clock_rollback_or_nonfinite_refuses (positive_execution_authored_tests.ContractTests.test_clock_rollback_or_nonfinite_refuses) ... ok
+test_complete_worker_hashes_are_admitted (positive_execution_authored_tests.ContractTests.test_complete_worker_hashes_are_admitted) ... ok
+test_control_tool_failure_cannot_be_laundered (positive_execution_authored_tests.ContractTests.test_control_tool_failure_cannot_be_laundered) ... ok
+test_controls_actual_receipt_and_terminal_join (positive_execution_authored_tests.ContractTests.test_controls_actual_receipt_and_terminal_join) ... ok
+test_custom_publisher_is_explicit_not_captured_old_default (positive_execution_authored_tests.ContractTests.test_custom_publisher_is_explicit_not_captured_old_default) ... ok
+test_late_zero_return_is_failure (positive_execution_authored_tests.ContractTests.test_late_zero_return_is_failure) ... ok
+test_missing_or_invalid_precategory_seal_refuses (positive_execution_authored_tests.ContractTests.test_missing_or_invalid_precategory_seal_refuses) ... ok
+test_return_observed_after_deadline_is_failure (positive_execution_authored_tests.ContractTests.test_return_observed_after_deadline_is_failure) ... ok
+test_skipped_or_partial_controls_refuse (positive_execution_authored_tests.ContractTests.test_skipped_or_partial_controls_refuse) ... ok
+test_symlink_or_oversize_output_refuses (positive_execution_authored_tests.ContractTests.test_symlink_or_oversize_output_refuses) ... ERROR
+test_timely_observation (positive_execution_authored_tests.ContractTests.test_timely_observation) ... ok
+test_tool_receipt_mismatch_refuses_before_worker (positive_execution_authored_tests.ContractTests.test_tool_receipt_mismatch_refuses_before_worker) ... ok
+test_zero_exit_with_partial_denominator_refuses (positive_execution_authored_tests.ContractTests.test_zero_exit_with_partial_denominator_refuses) ... ok
+
+======================================================================
+ERROR: test_symlink_or_oversize_output_refuses (positive_execution_authored_tests.ContractTests.test_symlink_or_oversize_output_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/native-source-capability/experiments/learned-revisit-positive-execution-v1/test_contract.py", line 79, in test_symlink_or_oversize_output_refuses
+    (root/'alias').unlink(); (root/'oversize').write_bytes(b'x'*(1024**2+1))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1036, in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 27] File too large
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.090s
+
+FAILED (errors=1)
