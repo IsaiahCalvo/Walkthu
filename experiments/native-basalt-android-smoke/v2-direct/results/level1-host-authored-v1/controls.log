@@ -1,0 +1,19 @@
+test_authored_baseline_only (level1_controls.Controls.test_authored_baseline_only) ... ok
+test_bool_integer_and_fractional_identity_are_distinct (level1_controls.Controls.test_bool_integer_and_fractional_identity_are_distinct) ... ok
+test_changed_original_pump_witness_reject (level1_controls.Controls.test_changed_original_pump_witness_reject) ... ok
+test_duplicate_json_reject (level1_controls.Controls.test_duplicate_json_reject) ... ok
+test_failed_load_scope_reject (level1_controls.Controls.test_failed_load_scope_reject) ... ok
+test_foreign_consumption_reject (level1_controls.Controls.test_foreign_consumption_reject) ... ok
+test_foreign_source_clock_reject (level1_controls.Controls.test_foreign_source_clock_reject) ... ok
+test_fractional_world_count_reject (level1_controls.Controls.test_fractional_world_count_reject) ... ok
+test_independent_gray_reject (level1_controls.Controls.test_independent_gray_reject) ... ok
+test_nonfinite_json_reject (level1_controls.Controls.test_nonfinite_json_reject) ... ok
+test_numeric_generation_reject (level1_controls.Controls.test_numeric_generation_reject) ... ok
+test_original_reply_digest_reject (level1_controls.Controls.test_original_reply_digest_reject) ... ok
+test_pending_retirement_reject (level1_controls.Controls.test_pending_retirement_reject) ... ok
+test_reinitialized_world_reject (level1_controls.Controls.test_reinitialized_world_reject) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.117s
+
+OK
