@@ -1,0 +1,67 @@
+{
+  "schema": "walkthu-ordinal-bootstrap-controls-actual/v2",
+  "status": "PASSED42-authored-only",
+  "algorithm_commit": "ca89b452",
+  "plan_sha256": "4483fa638c4a426955048502ad4feaafaa6e934eadb366d755bc24902d8b1d90",
+  "actual_counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 42,
+    "skipped": 0,
+    "tests": 42,
+    "todo": 0
+  },
+  "actual_test_exit": 0,
+  "actual_Node_wall_s": 12.192926697985968,
+  "actual_Bash_wall_s": 36.06,
+  "actual_outer_lower_bound_s": 35.597625736991176,
+  "source_pre_held": true,
+  "source_post_held": true,
+  "source_unchanged": true,
+  "owned_remaining": [],
+  "actual_tool_exit": 0,
+  "publisher_exit": 0,
+  "old_c388_result": "FAILED37executed33pass4fail;notrewritten",
+  "old_original37_rerun": false,
+  "actions": "original21owned+16identicalinitializeractions through explicitv2+5newfactorfalsifiers",
+  "positive_methods": [
+    "nonplanar parallax recovers actual analytic camera motion up to a unit scale gauge",
+    "bounded RANSAC retains genuine geometry while excluding mismatched correspondences"
+  ],
+  "unchanged_tolerance": 0.0001,
+  "captured_live_owner_ids": {
+    "476439": true,
+    "476441": true,
+    "476443": true
+  },
+  "own_RSS_coverage": "UNKNOWN;forecastnotquota",
+  "camera_data_OpenCV_Basalt_compiler_app_mount": false,
+  "metric_up_hardware_or_steady_tracking_qualified": false,
+  "evidence": {
+    "worker.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/worker.json",
+      "bytes": 861,
+      "sha256": "bbe9a1f9ddcfaca2693bcd10a592d8df6586e78311f06011c97b692305f305c8"
+    },
+    "controls.tap": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/controls.tap",
+      "bytes": 8874,
+      "sha256": "b28c19b43622729ce69dc8f9e89cb268489a374bf7d8bdc259d1d26fd401c8f4"
+    },
+    "receipt.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/owner/receipt.json",
+      "bytes": 17283,
+      "sha256": "f11c41fceeb5f38d5f404b5c7e5ad37fdc7991948ecb30e544e00dbaef915886"
+    },
+    "caller-live-owner-identity.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/caller-live-owner-identity.json",
+      "bytes": 544,
+      "sha256": "579cf599b01203e848cbd704dce568c73c4fceab6b175a3b5cdcd398a0222f89"
+    },
+    "tool-observed-terminal.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v2/tool-observed-terminal.json",
+      "bytes": 2115,
+      "sha256": "ac8f6ba09ec23cb10594c50847028647957666250ec6af4201ff4844762337bc"
+    }
+  }
+}
