@@ -1,0 +1,1531 @@
+{
+  "schema": "walkthu-GNU601-health-post-plan/v1",
+  "released": false,
+  "frames": 601,
+  "estimatorExecution": false,
+  "GTRead": false,
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/README.md",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/README.md",
+      "bytes": 2541,
+      "sha256": "8713806e7271e412e6fe055c03bf571c7c03d2ee513ce0a0d12cdda451f393e1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/analyze.ts",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/analyze.ts",
+      "bytes": 7870,
+      "sha256": "65f7a1403d4428ce44ac1840140bbbf1ab944488159095523d1afe43c2a332ad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/controls.ts",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/controls.ts",
+      "bytes": 3799,
+      "sha256": "dfebae494a687356d80803e77a0b62c377a706e4c3491f1483a0ba5029477b6c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/fixtures.ts",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/fixtures.ts",
+      "bytes": 2634,
+      "sha256": "98a5f4bb93f2824f029ad87ea78dfe62d0a4260d4aa9dd1b3c8db68c4268bcb3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/freeze.py",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/freeze.py",
+      "bytes": 3672,
+      "sha256": "1a4dd73b702fc8265d0831300d6e07991ee59bb88de78f5f768a792fe8a42ac5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/native-proof.ts",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/native-proof.ts",
+      "bytes": 6719,
+      "sha256": "8dc907c584cf227f132942d44d234bf5cc6a7746ead6c30d586ed120d46e0598"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-port.json",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-port.json",
+      "bytes": 1355,
+      "sha256": "9dccb0e3d462a7ae260f1f76c8335293c614a3e49265599796a4ccd16f1ff56b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-strict.ts",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-strict.ts",
+      "bytes": 18899,
+      "sha256": "5bd0ace54ab18ec9717e49d43d3f6fe01810d13d8df607ea1a9e33412142f1f5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/qualification.ts",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/qualification.ts",
+      "bytes": 2834,
+      "sha256": "b81eda8dcf834d25c3e7218e93384334e09e0a67dc41b0ea8cbbe6223b5a16a6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/run.py",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/run.py",
+      "bytes": 8278,
+      "sha256": "62ac67cc2f40393bae6db988ee393e4924a14871cd1d5a9d2cdd45c3ff802cb6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/../../packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/../basalt-native-quality/fixtures.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/fixtures.ts",
+      "bytes": 6125,
+      "sha256": "affaaa4cff0a7e43b72a3ca23e0317b2b46718a2d6eb06e207cae1d69c3f67d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/fixtures.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/fixtures.ts",
+      "bytes": 6573,
+      "sha256": "8a42ac1f3d92b60e610421b2618e0e0fa996701519d39b540d8e825a659104c4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/model-quality.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/model-quality.ts",
+      "bytes": 23789,
+      "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/policy.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/policy.ts",
+      "bytes": 6652,
+      "sha256": "4eac81e66cef0dcc15f2d9551140532be1f5005351bd6780ae334e4028cfe315"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/proof.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/proof.ts",
+      "bytes": 8994,
+      "sha256": "85b7e896a98d240a4ea540247a1d76f5b61767223b4b62c35f753943da04a8d1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/provider.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/provider.ts",
+      "bytes": 19258,
+      "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/../../packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/../../packages/shared/src/indoor/basalt-provider-state.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-provider-state.ts",
+      "bytes": 18030,
+      "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/model-quality.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/model-quality.ts",
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/readiness.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/readiness.ts",
+      "bytes": 6959,
+      "sha256": "e2fab875a2eda70534220d9538730cba550a751afb8f807365832ce49b6b5cba"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/assert/strict.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/assert/strict.d.ts",
+      "bytes": 201,
+      "sha256": "7394959e5a741b185456e1ef5d64599c36c60a323207450991e7a42e08911419"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/assert.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/assert.d.ts",
+      "bytes": 44590,
+      "sha256": "e2677634fe27e87348825bb041651e22d50a613e2fdf6a4a3ade971d71bac37e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/async_hooks.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/async_hooks.d.ts",
+      "bytes": 25601,
+      "sha256": "8c0bcd6c6b67b4b503c11e91a1fb91522ed585900eab2ab1f61bba7d7caa9d6f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/buffer.buffer.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/buffer.buffer.d.ts",
+      "bytes": 22704,
+      "sha256": "ba481bca06f37d3f2c137ce343c7d5937029b2468f8e26111f3c9d9963d6568d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/buffer.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/buffer.d.ts",
+      "bytes": 88372,
+      "sha256": "8cd19276b6590b3ebbeeb030ac271871b9ed0afc3074ac88a94ed2449174b776"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/child_process.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/child_process.d.ts",
+      "bytes": 66686,
+      "sha256": "696eb8d28f5949b87d894b26dc97318ef944c794a9a4e4f62360cd1d1958014b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/cluster.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/cluster.d.ts",
+      "bytes": 27918,
+      "sha256": "3f8fa3061bd7402970b399300880d55257953ee6d3cd408722cb9ac20126460c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/disposable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/disposable.d.ts",
+      "bytes": 473,
+      "sha256": "70521b6ab0dcba37539e5303104f29b721bfb2940b2776da4cc818c07e1fefc1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/index.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/index.d.ts",
+      "bytes": 533,
+      "sha256": "21d819c173c0cf7cc3ce57c3276e77fd9a8a01d35a06ad87158781515c9a438a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/indexable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/indexable.d.ts",
+      "bytes": 990,
+      "sha256": "ab41ef1f2cdafb8df48be20cd969d875602483859dc194e9c97c8a576892c052"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/iterators.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/compatibility/iterators.d.ts",
+      "bytes": 1303,
+      "sha256": "d153a11543fd884b596587ccd97aebbeed950b26933ee000f94009f1ab142848"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/console.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/console.d.ts",
+      "bytes": 21255,
+      "sha256": "35ec8b6760fd7138bbf5809b84551e31028fb2ba7b6dc91d95d098bf212ca8b4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/constants.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/constants.d.ts",
+      "bytes": 816,
+      "sha256": "5524481e56c48ff486f42926778c0a3cce1cc85dc46683b92b1271865bcf015a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/crypto.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/crypto.d.ts",
+      "bytes": 196548,
+      "sha256": "68bd56c92c2bd7d2339457eb84d63e7de3bd56a69b25f3576e1568d21a162398"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/dgram.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/dgram.d.ts",
+      "bytes": 27968,
+      "sha256": "3e93b123f7c2944969d291b35fed2af79a6e9e27fdd5faa99748a51c07c02d28"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/diagnostics_channel.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/diagnostics_channel.d.ts",
+      "bytes": 25227,
+      "sha256": "9d19808c8c291a9010a6c788e8532a2da70f811adb431c97520803e0ec649991"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/dns/promises.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/dns/promises.d.ts",
+      "bytes": 20383,
+      "sha256": "4aacb0dd020eeaef65426153686cc639a78ec2885dc72ad220be1d25f1a439df"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/dns.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/dns.d.ts",
+      "bytes": 35556,
+      "sha256": "87aad3dd9752067dc875cfaa466fc44246451c0c560b820796bdd528e29bef40"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/domain.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/domain.d.ts",
+      "bytes": 7815,
+      "sha256": "f0bd7e6d931657b59605c44112eaf8b980ba7f957a5051ed21cb93d978cf2f45"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/events.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/events.d.ts",
+      "bytes": 44280,
+      "sha256": "8db0ae9cb14d9955b14c214f34dae1b9ef2baee2fe4ce794a4cd3ac2531e3255"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/fs/promises.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/fs/promises.d.ts",
+      "bytes": 55422,
+      "sha256": "58adba1a8ab2d10b54dc1dced4e41f4e7c9772cbbac40939c0dc8ce2cdb1d442"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/fs.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/fs.d.ts",
+      "bytes": 188318,
+      "sha256": "15fc6f7512c86810273af28f224251a5a879e4261b4d4c7e532abfbfc3983134"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/globals.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/globals.d.ts",
+      "bytes": 6114,
+      "sha256": "6d9ef24f9a22a88e3e9b3b3d8c40ab1ddb0853f1bfbd5c843c37800138437b61"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/globals.typedarray.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/globals.typedarray.d.ts",
+      "bytes": 1825,
+      "sha256": "98cffbf06d6bab333473c70a893770dbe990783904002c4f1a960447b4b53dca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/http.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/http.d.ts",
+      "bytes": 91405,
+      "sha256": "641942a78f9063caa5d6b777c99304b7d1dc7328076038c6d94d8a0b81fc95c1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/http2.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/http2.d.ts",
+      "bytes": 131592,
+      "sha256": "1123a83f35cf56c97de746f0a7250012153c61a167e4a61668bf50e558162d14"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/https.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/https.d.ts",
+      "bytes": 25837,
+      "sha256": "855cd5f7eb396f5f1ab1bc0f8580339bff77b68a770f84c6b254e319bbfd1ac7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/index.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/index.d.ts",
+      "bytes": 3967,
+      "sha256": "b1810689b76fd473bd12cc9ee219f8e62f54a7d08019a235d07424afbf074d25"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/inspector.generated.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/inspector.generated.d.ts",
+      "bytes": 197533,
+      "sha256": "5650cf3dace09e7c25d384e3e6b818b938f68f4e8de96f52d9c5a1b3db068e86"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/module.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/module.d.ts",
+      "bytes": 23396,
+      "sha256": "1354ca5c38bd3fd3836a68e0f7c9f91f172582ba30ab15bb8c075891b91502b7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/net.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/net.d.ts",
+      "bytes": 47623,
+      "sha256": "7e20d899c28ca26a2a7afc98beaa69e63ff7fba0a8bc47b4e3bf3ede5e09e424"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/os.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/os.d.ts",
+      "bytes": 19443,
+      "sha256": "2d2fcaab481b31a5882065c7951255703ddbe1c0e507af56ea42d79ac3911201"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/path.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/path.d.ts",
+      "bytes": 8337,
+      "sha256": "a192fe8ec33f75edbc8d8f3ed79f768dfae11ff5735e7fe52bfa69956e46d78d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/perf_hooks.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/perf_hooks.d.ts",
+      "bytes": 38089,
+      "sha256": "ca867399f7db82df981d6915bcbb2d81131d7d1ef683bc782b59f71dda59bc85"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/process.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/process.d.ts",
+      "bytes": 98931,
+      "sha256": "372413016d17d804e1d139418aca0c68e47a83fb6669490857f4b318de8cccb3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/punycode.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/punycode.d.ts",
+      "bytes": 5482,
+      "sha256": "9e043a1bc8fbf2a255bccf9bf27e0f1caf916c3b0518ea34aa72357c0afd42ec"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/querystring.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/querystring.d.ts",
+      "bytes": 7128,
+      "sha256": "b4f70ec656a11d570e1a9edce07d118cd58d9760239e2ece99306ee9dfe61d02"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/readline/promises.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/readline/promises.d.ts",
+      "bytes": 6456,
+      "sha256": "6e70e9570e98aae2b825b533aa6292b6abd542e8d9f6e9475e88e1d7ba17c866"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/readline.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/readline.d.ts",
+      "bytes": 25921,
+      "sha256": "3bc2f1e2c95c04048212c569ed38e338873f6a8593930cf5a7ef24ffb38fc3b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/repl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/repl.d.ts",
+      "bytes": 19510,
+      "sha256": "f9d9d753d430ed050dc1bf2667a1bab711ccbb1c1507183d794cc195a5b085cc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/sea.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/sea.d.ts",
+      "bytes": 6207,
+      "sha256": "9eece5e586312581ccd106d4853e861aaaa1a39f8e3ea672b8c3847eedd12f6e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream/consumers.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream/consumers.d.ts",
+      "bytes": 1619,
+      "sha256": "45650f47bfb376c8a8ed39d4bcda5902ab899a3150029684ee4c10676d9fbaee"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream/promises.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream/promises.d.ts",
+      "bytes": 2971,
+      "sha256": "37ba7b45141a45ce6e80e66f2a96c8a5ab1bcef0fc2d0f56bb58df96ec67e972"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream/web.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream/web.d.ts",
+      "bytes": 25444,
+      "sha256": "007faacc9268357caa21d24169f3f3f2497af3e9241308df2d89f6e6d9bb3f2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/stream.d.ts",
+      "bytes": 87071,
+      "sha256": "085f552d005479e2e6a7311cdbbe5d8c55c497b4d19274285df161ee9684cd9c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/string_decoder.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/string_decoder.d.ts",
+      "bytes": 2812,
+      "sha256": "74cf591a0f63db318651e0e04cb55f8791385f86e987a67fd4d2eaab8191f730"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/test.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/test.d.ts",
+      "bytes": 82395,
+      "sha256": "5eab9b3dc9b34f185417342436ec3f106898da5f4801992d8ff38ab3aff346b5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/timers/promises.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/timers/promises.d.ts",
+      "bytes": 3780,
+      "sha256": "f3ffabc95802521e1e4bcba4c88d8615176dc6e09111d920c7a213bdda6e1d65"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/timers.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/timers.d.ts",
+      "bytes": 14568,
+      "sha256": "12ed4559eba17cd977aa0db658d25c4047067444b51acfdcbf38470630642b23"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/tls.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/tls.d.ts",
+      "bytes": 59378,
+      "sha256": "809821b8a065e3234a55b3a9d7846231ed18d66dd749f2494c66288d890daf7f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/trace_events.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/trace_events.d.ts",
+      "bytes": 8929,
+      "sha256": "ae56f65caf3be91108707bd8dfbccc2a57a91feb5daabf7165a06a945545ed26"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/ts5.6/buffer.buffer.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/ts5.6/buffer.buffer.d.ts",
+      "bytes": 22077,
+      "sha256": "a98aedd64ad81793f146d36d1611ed9ba61b8b49ff040f0d13a103ed626595d9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/ts5.6/globals.typedarray.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/ts5.6/globals.typedarray.d.ts",
+      "bytes": 1160,
+      "sha256": "1456e80bd8a3870034d89f91bd7df12ac29acfb083e31c0bb1fb38ca7bf5fbc2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/ts5.6/index.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/ts5.6/index.d.ts",
+      "bytes": 4164,
+      "sha256": "0ea329e5eab6719ff83bcb97e8bd03f1faab4feb74704010783b881fc9d80f92"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/tty.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/tty.d.ts",
+      "bytes": 10056,
+      "sha256": "a136d5de521da20f31631a0a96bf712370779d1c05b7015d7019a9b2a0446ca9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/url.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/url.d.ts",
+      "bytes": 42470,
+      "sha256": "c3b41e74b9a84b88b1dca61ec39eee25c0dbc8e7d519ba11bb070918cfacf656"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/util.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/util.d.ts",
+      "bytes": 89927,
+      "sha256": "4737a9dc24d0e68b734e6cfbcea0c15a2cfafeb493485e27905f7856988c6b29"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/v8.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/v8.d.ts",
+      "bytes": 34873,
+      "sha256": "36d8d3e7506b631c9582c251a2c0b8a28855af3f76719b12b534c6edf952748d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/vm.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/vm.d.ts",
+      "bytes": 46095,
+      "sha256": "1ca69210cc42729e7ca97d3a9ad48f2e9cb0042bada4075b588ae5387debd318"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/wasi.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/wasi.d.ts",
+      "bytes": 7942,
+      "sha256": "f5ebe66baaf7c552cfa59d75f2bfba679f329204847db3cec385acda245e574e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/abortcontroller.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/abortcontroller.d.ts",
+      "bytes": 1145,
+      "sha256": "1db0b7dca579049ca4193d034d835f6bfe73096c73663e5ef9a0b5779939f3d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/domexception.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/domexception.d.ts",
+      "bytes": 2565,
+      "sha256": "9798340ffb0d067d69b1ae5b32faa17ab31b82466a3fc00d8f2f2df0c8554aaa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/events.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/events.d.ts",
+      "bytes": 2871,
+      "sha256": "f26b11d8d8e4b8028f1c7d618b22274c892e4b0ef5b3678a8ccbad85419aef43"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/fetch.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/web-globals/fetch.d.ts",
+      "bytes": 2700,
+      "sha256": "b52476feb4a0cbcb25e5931b930fc73cb6643fb1a5060bf8a3dda0eeae5b4b68"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/worker_threads.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/worker_threads.d.ts",
+      "bytes": 35148,
+      "sha256": "ed59add13139f84da271cafd32e2171876b0a0af2f798d0c663e8eeb867732cf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@types/node/zlib.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/@types/node/zlib.d.ts",
+      "bytes": 22117,
+      "sha256": "b7c5e2ea4a9749097c347454805e933844ed207b6eefec6b7cfd418b5f5f7b28"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/_tsc.js",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/_tsc.js",
+      "bytes": 6213092,
+      "sha256": "e8f349eabd48486bdb2bf9dc1a00c89d58297270c54b745838879e2859194419"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.d.ts",
+      "bytes": 992,
+      "sha256": "a7297ff837fcdf174a9524925966429eb8e5feecc2cc55cc06574e6b092c1eaa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.decorators.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.decorators.d.ts",
+      "bytes": 13192,
+      "sha256": "8e7f8264d0fb4c5339605a15daadb037bf238c10b654bb3eee14208f860a32ea"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.decorators.legacy.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.decorators.legacy.d.ts",
+      "bytes": 1326,
+      "sha256": "782dec38049b92d4e85c1585fbea5474a219c6984a35b004963b00beb1aab538"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.dom.asynciterable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.dom.asynciterable.d.ts",
+      "bytes": 1887,
+      "sha256": "d7a3c8b952931daebdfc7a2897c53c0a1c73624593fa070e46bd537e64dcd20a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.dom.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.dom.d.ts",
+      "bytes": 1874901,
+      "sha256": "080941d9f9ff9307f7e27a83bcd888b7c8270716c39af943532438932ec1d0b9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.dom.iterable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.dom.iterable.d.ts",
+      "bytes": 29802,
+      "sha256": "2e80ee7a49e8ac312cc11b77f1475804bee36b3b2bc896bead8b6e1266befb43"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.collection.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.collection.d.ts",
+      "bytes": 5229,
+      "sha256": "dc2df20b1bcdc8c2d34af4926e2c3ab15ffe1160a63e58b7e09833f616efff44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.core.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.core.d.ts",
+      "bytes": 22866,
+      "sha256": "c57796738e7f83dbc4b8e65132f11a377649c00dd3eee333f672b8f0a6bea671"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.d.ts",
+      "bytes": 1241,
+      "sha256": "45b7ab580deca34ae9729e97c13cfd999df04416a79116c3bfb483804f85ded4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.generator.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.generator.d.ts",
+      "bytes": 2557,
+      "sha256": "515d0b7b9bea2e31ea4ec968e9edd2c39d3eebf4a2d5cbd04e88639819ae3b71"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.iterable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.iterable.d.ts",
+      "bytes": 18200,
+      "sha256": "0559b1f683ac7505ae451f9a96ce4c3c92bdc71411651ca6ddb0e88baaaad6a3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.promise.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.promise.d.ts",
+      "bytes": 3200,
+      "sha256": "0dc1e7ceda9b8b9b455c3a2d67b0412feab00bd2f66656cd8850e8831b08b537"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.proxy.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.proxy.d.ts",
+      "bytes": 5251,
+      "sha256": "ce691fb9e5c64efb9547083e4a34091bcbe5bdb41027e310ebba8f7d96a98671"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.reflect.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.reflect.d.ts",
+      "bytes": 6493,
+      "sha256": "8d697a2a929a5fcb38b7a65594020fcef05ec1630804a33748829c5ff53640d0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.symbol.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.symbol.d.ts",
+      "bytes": 1649,
+      "sha256": "4ff2a353abf8a80ee399af572debb8faab2d33ad38c4b4474cff7f26e7653b8d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2015.symbol.wellknown.d.ts",
+      "bytes": 11010,
+      "sha256": "fb0f136d372979348d59b3f5020b4cdb81b5504192b1cacff5d1fbba29378aa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.array.include.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.array.include.d.ts",
+      "bytes": 5204,
+      "sha256": "d15bea3d62cbbdb9797079416b8ac375ae99162a7fba5de2c6c505446486ac0a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.d.ts",
+      "bytes": 965,
+      "sha256": "3facaf05f0c5fc569c5649dd359892c98a85557e3e0c847964caeb67076f4d75"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.full.d.ts",
+      "bytes": 1032,
+      "sha256": "807e0e0bdc67605dd28efe18f20ab5fcd75d944ef95936120702335f9379094b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2016.intl.d.ts",
+      "bytes": 1484,
+      "sha256": "68d18b664c9d32a7336a70235958b8997ebc1c3b8505f4f1ae2b7e7753b87618"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.arraybuffer.d.ts",
+      "bytes": 915,
+      "sha256": "eb3d66c8327153d8fa7dd03f9c58d351107fe824c79e9b56b462935176cdf12a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.d.ts",
+      "bytes": 1162,
+      "sha256": "e44bb8bbac7f10ecc786703fe0a6a4b952189f908707980ba8f3c8975a760962"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.date.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.date.d.ts",
+      "bytes": 1916,
+      "sha256": "38f0219c9e23c915ef9790ab1d680440d95419ad264816fa15009a8851e79119"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.full.d.ts",
+      "bytes": 1032,
+      "sha256": "1d242d5c24cf285c88bc4fb93c5ff903de8319064e282986edeb6247ba028d5e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.intl.d.ts",
+      "bytes": 1449,
+      "sha256": "4de680d5bb41c17f7f68e0419412ca23c98d5749dcaaea1896172f06435891fc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.object.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.object.d.ts",
+      "bytes": 2473,
+      "sha256": "69ab18c3b76cd9b1be3d188eaf8bba06112ebbe2f47f6c322b5105a6fbc45a2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.sharedmemory.d.ts",
+      "bytes": 7209,
+      "sha256": "a680117f487a4d2f30ea46f1b4b7f58bef1480456e18ba53ee85c2746eeca012"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.string.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.string.d.ts",
+      "bytes": 2378,
+      "sha256": "2f11ff796926e0832f9ae148008138ad583bd181899ab7dd768a2666700b1893"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2017.typedarrays.d.ts",
+      "bytes": 1542,
+      "sha256": "954296b30da6d508a104a3a0b5d96b76495c709785c1d11610908e63481ee667"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.asyncgenerator.d.ts",
+      "bytes": 2692,
+      "sha256": "ac9538681b19688c8eae65811b329d3744af679e0bdfa5d842d0e32524c73e1c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.asynciterable.d.ts",
+      "bytes": 2257,
+      "sha256": "0a969edff4bd52585473d24995c5ef223f6652d6ef46193309b3921d65dd4376"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.d.ts",
+      "bytes": 1088,
+      "sha256": "5e1c4c362065a6b95ff952c0eab010f04dcd2c3494e813b493ecfd4fcb9fc0d8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.full.d.ts",
+      "bytes": 1074,
+      "sha256": "95f1023b824c2c511c48f1201e2d1188bcb0ca1138a309a870b956d2e92e44ab"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.intl.d.ts",
+      "bytes": 3021,
+      "sha256": "9e9fbd7030c440b33d021da145d3232984c8bb7916f277e8ffd3dc2e3eae2bdb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.promise.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.promise.d.ts",
+      "bytes": 1353,
+      "sha256": "811ec78f7fefcabbda4bfa93b3eb67d9ae166ef95f9bff989d964061cbf81a0c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.regexp.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2018.regexp.d.ts",
+      "bytes": 1232,
+      "sha256": "717937616a17072082152a2ef351cb51f98802fb4b2fdabd32399843875974ca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.array.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.array.d.ts",
+      "bytes": 3163,
+      "sha256": "d7e7d9b7b50e5f22c915b525acc5a49a7a6584cf8f62d0569e557c5cfc4b2ac2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.d.ts",
+      "bytes": 1071,
+      "sha256": "68d73b4a11549f9c0b7d352d10e91e5dca8faa3322bfb77b661839c42b1ddec7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.full.d.ts",
+      "bytes": 1074,
+      "sha256": "08f6861df84fba9719c14d5adc3ba40be9f0c687639e6c4df3c05b9301b8ff94"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.intl.d.ts",
+      "bytes": 958,
+      "sha256": "74f7fa2d027d5b33eb0471c8e82a6c87216223181ec31247c357a3e8e2fddc5b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.object.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.object.d.ts",
+      "bytes": 1473,
+      "sha256": "71c37f4c9543f31dfced6c7840e068c5a5aacb7b89111a4364b1d5276b852557"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.string.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.string.d.ts",
+      "bytes": 1528,
+      "sha256": "576711e016cf4f1804676043e6a0a5414252560eb57de9faceee34d79798c850"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.symbol.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2019.symbol.d.ts",
+      "bytes": 1006,
+      "sha256": "89c1b1281ba7b8a96efc676b11b264de7a8374c5ea1e6617f11880a13fc56dc6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.bigint.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.bigint.d.ts",
+      "bytes": 38185,
+      "sha256": "d6d7ae4d1f1f3772e2a3cde568ed08991a8ae34a080ff1151af28b7f798e22ca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.d.ts",
+      "bytes": 1201,
+      "sha256": "5efce4fc3c29ea84e8928f97adec086e3dc876365e0982cc8479a07954a3efd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.date.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.date.d.ts",
+      "bytes": 2956,
+      "sha256": "063600664504610fe3e99b717a1223f8b1900087fab0b4cad1496a114744f8df"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.full.d.ts",
+      "bytes": 1074,
+      "sha256": "1305d1e76ca44e30fb8b2b8075fa522b83f60c0bcf5d4326a9d2cf79b53724f8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.intl.d.ts",
+      "bytes": 22438,
+      "sha256": "639e512c0dfc3fad96a84caad71b8834d66329a1f28dc95e3946c9b58176c73a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.number.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.number.d.ts",
+      "bytes": 1587,
+      "sha256": "368af93f74c9c932edd84c58883e736c9e3d53cec1fe24c0b0ff451f529ceab1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.promise.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.promise.d.ts",
+      "bytes": 1803,
+      "sha256": "934019d7e3c81950f9a8426d093458b65d5aff2c7c1511233c0fd5b941e608ab"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.sharedmemory.d.ts",
+      "bytes": 5128,
+      "sha256": "52ada8e0b6e0482b728070b7639ee42e83a9b1c22d205992756fe020fd9f4a47"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.string.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.string.d.ts",
+      "bytes": 2556,
+      "sha256": "3bdefe1bfd4d6dee0e26f928f93ccc128f1b64d5d501ff4a8cf3c6371200e5e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2020.symbol.wellknown.d.ts",
+      "bytes": 1606,
+      "sha256": "59fb2c069260b4ba00b5643b907ef5d5341b167e7d1dbf58dfd895658bda2867"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.d.ts",
+      "bytes": 1036,
+      "sha256": "feecb1be483ed332fad555aff858affd90a48ab19ba7272ee084704eb7167569"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.full.d.ts",
+      "bytes": 1074,
+      "sha256": "4a66df3ab5de5cfcda11538cffddd67ff6a174e003788e270914c1e0248483cf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.intl.d.ts",
+      "bytes": 8245,
+      "sha256": "965f36eae237dd74e6cca203a43e9ca801ce38824ead814728a2807b1910117d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.promise.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.promise.d.ts",
+      "bytes": 2262,
+      "sha256": "af3dd424cf267428f30ccfc376f47a2c0114546b55c44d8c0f1d57d841e28d74"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.string.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.string.d.ts",
+      "bytes": 1592,
+      "sha256": "995c005ab91a498455ea8dfb63aa9f83fa2ea793c3d8aa344be4a1678d06d399"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.weakref.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2021.weakref.d.ts",
+      "bytes": 3171,
+      "sha256": "959d36cddf5e7d572a65045b876f2956c973a586da58e5d26cde519184fd9b8a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.array.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.array.d.ts",
+      "bytes": 4676,
+      "sha256": "3925a6c820dcb1a06506c90b1577db1fdbf7705d65b62b99dce4be75c637e26b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.d.ts",
+      "bytes": 1108,
+      "sha256": "ee7bad0c15b58988daa84371e0b89d313b762ab83cb5b31b8a2d1162e8eb41c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.error.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.error.d.ts",
+      "bytes": 2379,
+      "sha256": "0a3d63ef2b853447ec4f749d3f368ce642264246e02911fcb1590d8c161b8005"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.full.d.ts",
+      "bytes": 1074,
+      "sha256": "3cbad9a1ba4453443026ed38e4b8be018abb26565fa7c944376463ad9df07c41"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.intl.d.ts",
+      "bytes": 7692,
+      "sha256": "8cdf8847677ac7d20486e54dd3fcf09eda95812ac8ace44b4418da1bbbab6eb8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.object.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.object.d.ts",
+      "bytes": 1085,
+      "sha256": "8444af78980e3b20b49324f4a16ba35024fef3ee069a0eb67616ea6ca821c47a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.regexp.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.regexp.d.ts",
+      "bytes": 1331,
+      "sha256": "b4b67b1a91182421f5df999988c690f14d813b9850b40acd06ed44691f6727ad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.string.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2022.string.d.ts",
+      "bytes": 1155,
+      "sha256": "3287d9d085fbd618c3971944b65b4be57859f5415f495b33a6adc994edd2f004"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.array.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.array.d.ts",
+      "bytes": 40236,
+      "sha256": "df83c2a6c73228b625b0beb6669c7ee2a09c914637e2d35170723ad49c0f5cd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.collection.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.collection.d.ts",
+      "bytes": 900,
+      "sha256": "436aaf437562f276ec2ddbee2f2cdedac7664c1e4c1d2c36839ddd582eeb3d0a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.d.ts",
+      "bytes": 999,
+      "sha256": "27bdc30a0e32783366a5abeda841bc22757c1797de8681bbe81fbc735eeb1c10"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.full.d.ts",
+      "bytes": 1074,
+      "sha256": "785921608325fa246b450f05b238f4b3ed659f1099af278ce9ebbc9416a13f1d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2023.intl.d.ts",
+      "bytes": 2645,
+      "sha256": "8e3c06ea092138bf9fa5e874a1fdbc9d54805d074bee1de31b99a11e2fec239d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.arraybuffer.d.ts",
+      "bytes": 2637,
+      "sha256": "87dc0f382502f5bbce5129bdc0aea21e19a3abbc19259e0b43ae038a9fc4e326"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.collection.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.collection.d.ts",
+      "bytes": 1224,
+      "sha256": "b1cb28af0c891c8c96b2d6b7be76bd394fddcfdb4709a20ba05a7c1605eea0f9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.d.ts",
+      "bytes": 1166,
+      "sha256": "8fd575e12870e9944c7e1d62e1f5a73fcf23dd8d3a321f2a2c74c20d022283fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.full.d.ts",
+      "bytes": 1074,
+      "sha256": "b3e9cef4eed59f8a2249ed834ba4aabe9d0d4e9037d4679487fa17dad99004a3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.object.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.object.d.ts",
+      "bytes": 1259,
+      "sha256": "2fef54945a13095fdb9b84f705f2b5994597640c46afeb2ce78352fab4cb3279"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.promise.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.promise.d.ts",
+      "bytes": 1389,
+      "sha256": "ac77cb3e8c6d3565793eb90a8373ee8033146315a3dbead3bde8db5eaf5e5ec6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.regexp.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.regexp.d.ts",
+      "bytes": 1073,
+      "sha256": "56e4ed5aab5f5920980066a9409bfaf53e6d21d3f8d020c17e4de584d29600ad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.sharedmemory.d.ts",
+      "bytes": 3077,
+      "sha256": "4ece9f17b3866cc077099c73f4983bddbcb1dc7ddb943227f1ec070f529dedd1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.string.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es2024.string.d.ts",
+      "bytes": 1194,
+      "sha256": "0a6282c8827e4b9a95f4bf4f5c205673ada31b982f50572d27103df8ceb8013c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es5.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es5.d.ts",
+      "bytes": 218439,
+      "sha256": "c430d44666289dae81f30fa7b2edebf186ecc91a2d4c71266ea6ae76388792e1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es6.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.es6.d.ts",
+      "bytes": 1032,
+      "sha256": "df039a67536fe2acc3affdcbfb645892f842db36fe599e8e652e2f0c640a90d1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.array.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.array.d.ts",
+      "bytes": 1791,
+      "sha256": "1c9319a09485199c1f7b0498f2988d6d2249793ef67edda49d1e584746be9032"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.collection.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.collection.d.ts",
+      "bytes": 3878,
+      "sha256": "e3a2a0cee0f03ffdde24d89660eba2685bfbdeae955a6c67e8c4c9fd28928eeb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.d.ts",
+      "bytes": 1282,
+      "sha256": "2ab096661c711e4a81cc464fa1e6feb929a54f5340b46b0a07ac6bbf857471f0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.decorators.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.decorators.d.ts",
+      "bytes": 1070,
+      "sha256": "d4b1d2c51d058fc21ec2629fff7a76249dec2e36e12960ea056e3ef89174080f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.disposable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.disposable.d.ts",
+      "bytes": 6806,
+      "sha256": "51ad4c928303041605b4d7ae32e0c1ee387d43a24cd6f1ebf4a2699e1076d4fa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.error.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.error.d.ts",
+      "bytes": 1029,
+      "sha256": "73f78680d4c08509933daf80947902f6ff41b6230f94dd002ae372620adb0f60"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.float16.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.float16.d.ts",
+      "bytes": 20528,
+      "sha256": "196cb558a13d4533a5163286f30b0509ce0210e4b316c56c38d4c0fd2fb38405"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.full.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.full.d.ts",
+      "bytes": 1074,
+      "sha256": "bde31fd423cd93b0eff97197a3f66df7c93e8c0c335cbeb113b7ff1ac35c23f4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.intl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.intl.d.ts",
+      "bytes": 893,
+      "sha256": "811c71eee4aa0ac5f7adf713323a5c41b0cf6c4e17367a34fbce379e12bbf0a4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.iterator.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.iterator.d.ts",
+      "bytes": 8676,
+      "sha256": "22adec94ef7047a6c9d1af3cb96be87a335908bf9ef386ae9fd50eeb37f44c47"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.promise.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.promise.d.ts",
+      "bytes": 1658,
+      "sha256": "60037901da1a425516449b9a20073aa03386cce92f7a1fd902d7602be3a7c2e9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.esnext.sharedmemory.d.ts",
+      "bytes": 1067,
+      "sha256": "c5239f5c01bcfa9cd32f37c496cf19c61d69d37e48be9de612b541aac915805b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.scripthost.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.scripthost.d.ts",
+      "bytes": 9451,
+      "sha256": "cd034f499c6cdca722b60c04b5b1b78e058487a7085a8e0d6fb50809947ee573"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.asynciterable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.asynciterable.d.ts",
+      "bytes": 1887,
+      "sha256": "ca417afee74054e99d5a8252b35bef26ca6e2942d67d343fce6b42fc9f432993"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.d.ts",
+      "bytes": 609557,
+      "sha256": "6d08cde2bfb6ff909efbf7cb7d6d55be412cf4b9f48fd0430185986973fa91f5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.importscripts.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.importscripts.d.ts",
+      "bytes": 1041,
+      "sha256": "80e18897e5884b6723488d4f5652167e7bb5024f946743134ecc4aa4ee731f89"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.iterable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/lib.webworker.iterable.d.ts",
+      "bytes": 22768,
+      "sha256": "d6c6331ce67c41b2ad5bfb0c8c022403980b479a377a44da8f16b61120418f66"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+      "bytes": 267,
+      "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsserverlibrary.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsserverlibrary.d.ts",
+      "bytes": 865,
+      "sha256": "73b15a0b7cf5c6df9076b9408c5ce682f11813453bf54c54cb284f075b5224cf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/typescript.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/typescript.d.ts",
+      "bytes": 588085,
+      "sha256": "e134052a6b1ded61693b4037f615dc72f14e2881e79c1ddbff6c514c8a516b05"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/agent.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/agent.d.ts",
+      "bytes": 1065,
+      "sha256": "4893a895ea92c85345017a04ed427cbd6a1710453338df26881a6019432febdd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/api.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/api.d.ts",
+      "bytes": 1455,
+      "sha256": "0db18c6e78ea846316c012478888f33c11ffadab9efd1cc8bcc12daded7a60b6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/balanced-pool.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/balanced-pool.d.ts",
+      "bytes": 961,
+      "sha256": "ba7bc87d01492633cb5a0e5da8a4a42a1c86270e7b3d2dea5d156828a84e4882"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/cache.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/cache.d.ts",
+      "bytes": 1251,
+      "sha256": "c46e079fe54c76f95c67fb89081b3e399da2c7d109e7dca8e4b58d83e332e605"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/client.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/client.d.ts",
+      "bytes": 4964,
+      "sha256": "1d6e127068ea8e104a912e42fc0a110e2aa5a66a356a917a163e8cf9a65e4a75"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/connector.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/connector.d.ts",
+      "bytes": 1029,
+      "sha256": "c6fd2c5a395f2432786c9cb8deb870b9b0e8ff7e22c029954fabdd692bff6195"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/content-type.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/content-type.d.ts",
+      "bytes": 561,
+      "sha256": "2e85db9e6fd73cfa3d7f28e0ab6b55417ea18931423bd47b409a96e4a169e8e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/cookies.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/cookies.d.ts",
+      "bytes": 635,
+      "sha256": "89167d696a849fce5ca508032aabfe901c0868f833a8625d5a9c6e861ef935d2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/diagnostics-channel.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/diagnostics-channel.d.ts",
+      "bytes": 1579,
+      "sha256": "4732aec92b20fb28c5fe9ad99521fb59974289ed1e45aecb282616202184064f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/dispatcher.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/dispatcher.d.ts",
+      "bytes": 14222,
+      "sha256": "7f182617db458e98fc18dfb272d40aa2fff3a353c44a89b2c0ccb3937709bfb5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/env-http-proxy-agent.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/env-http-proxy-agent.d.ts",
+      "bytes": 675,
+      "sha256": "24c6a117721e606c9984335f71711877293a9651e44f59f3d21c1ea0856f9cc9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/errors.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/errors.d.ts",
+      "bytes": 4280,
+      "sha256": "5ded6427296cdf3b9542de4471d2aa8d3983671d4cac0f4bf9c637208d1ced43"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/eventsource.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/eventsource.d.ts",
+      "bytes": 1648,
+      "sha256": "8bd86b8e8f6a6aa6c49b71e14c4ffe1211a0e97c80f08d2c8cc98838006e4b88"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/fetch.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/fetch.d.ts",
+      "bytes": 5575,
+      "sha256": "c464d66b20788266e5353b48dc4aa6bc0dc4a707276df1e7152ab0c9ae21fad8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/file.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/file.d.ts",
+      "bytes": 1707,
+      "sha256": "25c8056edf4314820382a5fdb4bb7816999acdcb929c8f75e3f39473b87e85bc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/filereader.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/filereader.d.ts",
+      "bytes": 1433,
+      "sha256": "317e63deeb21ac07f3992f5b50cdca8338f10acd4fbb7257ebf56735bf52ab00"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/formdata.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/formdata.d.ts",
+      "bytes": 4998,
+      "sha256": "78d0d27c130d35c60b5e5566c9f1e5be77caf39804636bc1a40133919a949f21"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/global-dispatcher.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/global-dispatcher.d.ts",
+      "bytes": 276,
+      "sha256": "cadc8aced301244057c4e7e73fbcae534b0f5b12a37b150d80e5a45aa4bebcbd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/global-origin.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/global-origin.d.ts",
+      "bytes": 175,
+      "sha256": "385aab901643aa54e1c36f5ef3107913b10d1b5bb8cbcd933d4263b80a0d7f20"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/handlers.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/handlers.d.ts",
+      "bytes": 447,
+      "sha256": "11396ed8a44c02ab9798b7dca436009f866e8dae3c9c25e8c1fbc396880bf1bb"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/header.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/header.d.ts",
+      "bytes": 133,
+      "sha256": "5929864ce17fba74232584d90cb721a89b7ad277220627cc97054ba15a98ea8f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/index.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/index.d.ts",
+      "bytes": 3387,
+      "sha256": "bf67d53d168abc1298888693338cb82854bdb2e69ef83f8a0092093c2d562107"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/interceptors.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/interceptors.d.ts",
+      "bytes": 922,
+      "sha256": "e61be3f894b41b7baa1fbd6a66893f2579bfad01d208b4ff61daef21493ef0a8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-agent.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-agent.d.ts",
+      "bytes": 2535,
+      "sha256": "13f6f39e12b1518c6650bbb220c8985999020fe0f21d818e28f512b7771d00f9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-client.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-client.d.ts",
+      "bytes": 1002,
+      "sha256": "9b5369969f6e7175740bf51223112ff209f94ba43ecd3bb09eefff9fd675624a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-errors.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-errors.d.ts",
+      "bytes": 338,
+      "sha256": "24515859bc0b836719105bb6cc3d68255042a9f02a6022b3187948b204946bd2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-interceptor.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-interceptor.d.ts",
+      "bytes": 3902,
+      "sha256": "c21dc52e277bcfc75fac0436ccb75c204f9e1b3fa5e12729670910639f27343e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-pool.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/mock-pool.d.ts",
+      "bytes": 974,
+      "sha256": "4fe9e626e7164748e8769bbf74b538e09607f07ed17c2f20af8d680ee49fc1da"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/patch.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/patch.d.ts",
+      "bytes": 691,
+      "sha256": "615ba88d0128ed16bf83ef8ccbb6aff05c3ee2db1cc0f89ab50a4939bfc1943f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/pool-stats.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/pool-stats.d.ts",
+      "bytes": 669,
+      "sha256": "9670d44354bab9d9982eca21945686b5c24a3f893db73c0dae0fd74217a4c219"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/pool.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/pool.d.ts",
+      "bytes": 1336,
+      "sha256": "0b8a9268adaf4da35e7fa830c8981cfa22adbbe5b3f6f5ab91f6658899e657a7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/proxy-agent.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/proxy-agent.d.ts",
+      "bytes": 780,
+      "sha256": "ea0148f897b45a76544ae179784c95af1bd6721b8610af9ffa467a518a086a43"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/readable.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/readable.d.ts",
+      "bytes": 1738,
+      "sha256": "763fe0f42b3d79b440a9b6e51e9ba3f3f91352469c1e4b3b67bfa4ff6352f3f4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/retry-agent.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/retry-agent.d.ts",
+      "bytes": 232,
+      "sha256": "405822be75ad3e4d162e07439bac80c6bcc6dbae1929e179cf467ec0b9ee4e2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/retry-handler.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/retry-handler.d.ts",
+      "bytes": 2983,
+      "sha256": "dd3273ead9fbde62a72949c97dbec2247ea08e0c6952e701a483d74ef92d6a17"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/util.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/util.d.ts",
+      "bytes": 623,
+      "sha256": "bd0532fd6556073727d28da0edfd1736417a3f9f394877b6d5ef6ad88fba1d1a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/webidl.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/webidl.d.ts",
+      "bytes": 5921,
+      "sha256": "99c42860a78963ee66048ef3536dbd9eb59858e6a06f2feba845105ed411e658"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/undici-types/websocket.d.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/undici-types/websocket.d.ts",
+      "bytes": 3840,
+      "sha256": "a4d551dbf8746780194d550c88f26cf937caf8d56f102969a110cfaed4b06656"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  ],
+  "dataPins": [
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/receipt.json",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/receipt.json",
+      "bytes": 19324,
+      "sha256": "768c92b6bbddded5b3c55016efad53765b984184bafba2a25455f19ba8501044"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/case.json",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/case.json",
+      "bytes": 1528415,
+      "sha256": "a653a7ecf00fc10411ae3a254d25dbcb4793b9bab9cc48980b5811c974920736"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/source-paced-consumer.log",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/source-paced-consumer.log",
+      "bytes": 32004742,
+      "sha256": "f83e77b405da7089a41bddd656553ca3968633334b7196f3512788058de80473"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-thin-build-v1/walkthu_replay",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-thin-build-v1/walkthu_replay",
+      "bytes": 2001200,
+      "sha256": "bbaec91d2604fb617dec366f34e6a84d93d72b838f4557fee0586a9586603b4d"
+    }
+  ],
+  "runtimeReceipt": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/receipt.json",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/receipt.json",
+    "bytes": 19324,
+    "sha256": "768c92b6bbddded5b3c55016efad53765b984184bafba2a25455f19ba8501044"
+  },
+  "case": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/case.json",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/case.json",
+    "bytes": 1528415,
+    "sha256": "a653a7ecf00fc10411ae3a254d25dbcb4793b9bab9cc48980b5811c974920736"
+  },
+  "protocolLog": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/source-paced-consumer.log",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-runtime-v1/source-paced-consumer.log",
+    "bytes": 32004742,
+    "sha256": "f83e77b405da7089a41bddd656553ca3968633334b7196f3512788058de80473"
+  },
+  "elf": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-thin-build-v1/walkthu_replay",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-thin-build-v1/walkthu_replay",
+    "bytes": 2001200,
+    "sha256": "bbaec91d2604fb617dec366f34e6a84d93d72b838f4557fee0586a9586603b4d"
+  },
+  "tools": {
+    "node": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    "esbuild": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+    },
+    "tsc": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+      "realpath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+      "bytes": 267,
+      "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+    }
+  },
+  "reaper": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+    "bytes": 2653,
+    "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93"
+  },
+  "nodeTypeRoots": "/workspace/scratch/indoor-runtime/node_modules/@types",
+  "prefixes": [
+    1,
+    8,
+    32,
+    128,
+    300
+  ],
+  "controls": {
+    "whole_s": 120,
+    "work_s": 100,
+    "forecast_bytes": 536870912,
+    "expected_tests": 23
+  },
+  "analyze": {
+    "whole_s": 180,
+    "work_s": 160,
+    "forecast_bytes": 805306368
+  },
+  "independentFrontendKeysAvailable": false,
+  "source_only_freeze": true,
+  "sealedProtocolOrCaseBodiesReadDuringFreeze": false,
+  "physicalAccuracy": null,
+  "nativeQualified": false
+}

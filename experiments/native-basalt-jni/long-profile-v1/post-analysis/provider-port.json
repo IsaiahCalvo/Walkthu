@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-GNU-strict-provider-identity-port/v1",
+  "source": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+  "original_sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
+  "derived_sha256": "5bd0ace54ab18ec9717e49d43d3f6fe01810d13d8df607ea1a9e33412142f1f5",
+  "edits": [
+    {
+      "original": "export const BASALT_OBSERVED_MODULE_SHA256 = \"321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516\";",
+      "replacement": "// GNU identity is supplied only after separate native creation/file/receipt admission."
+    },
+    {
+      "original": "export function createBasaltProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration) {",
+      "replacement": "export function createBasaltProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration, admittedArtifactSha256: string) {\n  if (!/^[0-9a-f]{64}$/.test(admittedArtifactSha256)) throw Error(\"independently-admitted-native-ELF-required\");"
+    },
+    {
+      "original": "owner.artifactSha256 !== BASALT_OBSERVED_MODULE_SHA256",
+      "replacement": "owner.artifactSha256 !== admittedArtifactSha256"
+    }
+  ],
+  "reverse_byte_exact": true,
+  "numerical_or_geometry_gates_changed": false,
+  "WASI_identity_reused": false
+}
