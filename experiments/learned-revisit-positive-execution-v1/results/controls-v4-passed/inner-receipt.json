@@ -1,0 +1,13 @@
+{
+  "actual_worker_executed": false,
+  "authored_controls": 16,
+  "cached_data_or_reference_read": false,
+  "child_exit": 0,
+  "errors": 0,
+  "execution_plan_sha256": "9d0cfbc2698c5cd0dbb57c0127ff330af8bf4cb5abd64001d5798d629ded3fd0",
+  "failures": 0,
+  "schema": "learned-revisit-positive-execution-authored/v1",
+  "skipped": 0,
+  "source_unchanged": true,
+  "status": "passed"
+}

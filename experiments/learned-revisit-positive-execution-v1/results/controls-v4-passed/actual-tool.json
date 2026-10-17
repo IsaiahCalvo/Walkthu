@@ -1,0 +1,47 @@
+{
+  "schema": "positive-execution-controls-tool/v1",
+  "plan_sha256": "9d0cfbc2698c5cd0dbb57c0127ff330af8bf4cb5abd64001d5798d629ded3fd0",
+  "actual_tool_session": 45959,
+  "actual_tool_exit": 0,
+  "bash_reserved_time_p": {
+    "real_s": 23.02,
+    "user_s": 14.39,
+    "sys_s": 9.55
+  },
+  "outer_status": "passed",
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication": {
+    "receipt": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-controls-supervision-b9134e28-4c15-4f1e-9437-1efc36faa7e3/owner/receipt.json",
+    "sha256": "c63ea316dc3ae20f6e9a9154dc916c1afb85f7988ee5c59b789646ed8abe1777",
+    "job_passed": true,
+    "inner_receipt_verified": true
+  },
+  "phase_observations": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 18.376988456002437,
+      "deadline_s_from_start": 35.0,
+      "within_declared_phase": true
+    },
+    "publication": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 20.98590987100033,
+      "deadline_s_from_start": 29.7706131330051,
+      "within_declared_phase": true
+    }
+  },
+  "postpublication_wall_s_lower_bound": 22.94375044500339,
+  "reference_or_cached_data_executed": false,
+  "cpu_scope": "frozen CPU1 shared with Mono11; no timing qualification",
+  "transient_successful_leader_pid_start": "UNKNOWN: not exported by inherited v4 receipt; no identity invented"
+}
