@@ -1,0 +1,128 @@
+{
+  "protocol": "walkthu-retirement-witness-source-publication/v1",
+  "status": "source-prepared-controls-and-compiled-comparison-unrun",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1077,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "LICENSE.basalt",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6321,
+      "sha256": "1a3f3e740dd843f9f56154a00fdc90f9c93f089bc3677ba44f82db514e24739d"
+    },
+    {
+      "path": "bridge.cpp",
+      "bytes": 1879,
+      "sha256": "0385688a61219a6015061a8cbf0c6201bb006ee632b452246330e67e90e674b4"
+    },
+    {
+      "path": "bridge.h",
+      "bytes": 633,
+      "sha256": "ef3a105cf388a1fbec44b1ff58fc84ea0cb4d5cf6337e1a89309be983108045e"
+    },
+    {
+      "path": "collector.h",
+      "bytes": 10713,
+      "sha256": "b5e5a2d694d0febbe71e12827b094a3a4aeba32d883c23f65311190a9f227ce7"
+    },
+    {
+      "path": "kernel-comparison.plan.json",
+      "bytes": 4019,
+      "sha256": "df18942e2bd705c910eeee8f86c449198e5ff861fd31107755de27591e332b20"
+    },
+    {
+      "path": "prepare.py",
+      "bytes": 6501,
+      "sha256": "3e0aeb6c7749c04c1eaceefe05baf6b401a424a3218ebb49dbdc12ca96eaf26e"
+    },
+    {
+      "path": "retirement.patch",
+      "bytes": 7614,
+      "sha256": "157e441818bf736c092cc16dcb6ad7ff8b386707c551da71a124cb93d5a0f35a"
+    },
+    {
+      "path": "serialize.h",
+      "bytes": 5903,
+      "sha256": "0ab59274d8c693d1766694e40c2151d2042d39ffa52441ed586d789d139d8788"
+    },
+    {
+      "path": "source-derivation.json",
+      "bytes": 1039,
+      "sha256": "ef589ffb4d6b96cffe73fa787cd95c43d32f1ce2c9dfb55845c4439e2e038e21"
+    },
+    {
+      "path": "source-plan.json",
+      "bytes": 4177,
+      "sha256": "864093554a0d7f60354ca36c274390755f9ea95c6591017005f4879a2cd1695c"
+    },
+    {
+      "path": "test_bridge.cc",
+      "bytes": 2153,
+      "sha256": "7b8530d8ca64a5b91e5ef0ca0818398ed9ac921479a3d774a4d953d0de5f5f82"
+    },
+    {
+      "path": "test_collector.cc",
+      "bytes": 10112,
+      "sha256": "84ded4b612b9df44dcf9ea721f4789c96a6be1c433b7e095a117e92e7f2dafb8"
+    },
+    {
+      "path": "test_serialize.cc",
+      "bytes": 1342,
+      "sha256": "5cf51748f7e17bb8d83f6f77c2beefad61f6ac4cf30bf0f2282109033e105543"
+    },
+    {
+      "path": "test_source.py",
+      "bytes": 2869,
+      "sha256": "2a237cbe9246af9b00d342e4ebfd6412c83e7e8529d2857d726b9a68cba16b47"
+    },
+    {
+      "path": "witness_abi.h",
+      "bytes": 2558,
+      "sha256": "acb927ed3a3348573df115065651f8a472a4355e0ead9bc5fa48035de2ddd8b9"
+    }
+  ],
+  "source_derivation": {
+    "pinned_input": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+    "generated_output": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169",
+    "additions": 13,
+    "original_exact_after_removal": true,
+    "numeric_expression_or_original_branch_replacements": 0
+  },
+  "actual_work": [
+    "source text generation into new external directory",
+    "own Python AST and JSON syntax checks",
+    "own source hash manifest verification",
+    "source review amendments for unproved public restore and late/rebinding lifetime"
+  ],
+  "not_executed": [
+    "authored controls",
+    "compiler",
+    "kernel",
+    "saved-row replay",
+    "GT",
+    "WASM",
+    "app or JNI integration"
+  ],
+  "code_not_imported_by_current_app": true,
+  "canonical_source_untouched": true,
+  "resource_lease_for_future_execution": false,
+  "owned_numeric_or_build_processes": 0,
+  "remaining_work": [
+    "execute meaningful authored controls under fresh grant",
+    "freeze research harness that binds actual preframe creation before real source frames",
+    "actual new compiled closure and numeric/packet parity comparison; no current wrapper exposes sidecar"
+  ],
+  "source_generation_note": "Unified patch uses zero context; immutable source SHA and reverse-byte derivation are required. Generated Python bytecode is excluded."
+}

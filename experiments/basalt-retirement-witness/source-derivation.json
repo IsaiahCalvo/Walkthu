@@ -1,0 +1,20 @@
+{
+  "protocol": "walkthu-retirement-source-derivation/v1",
+  "source": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+  "source_sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+  "prepared_sha256": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169",
+  "additive_blocks": 13,
+  "whole_original_exact_after_removing_additions": true,
+  "arithmetic_or_branch_replacements": 0,
+  "new_object_required": true,
+  "compiled": false,
+  "kernel_executed": false,
+  "retained_objective_reevaluation": "unavailable-not-implemented-no-new-cost-evaluation",
+  "new_gradient_rank_conditioning_computation": false,
+  "generation_scope": "source text generation only; no authored controls/compiler/kernel/data",
+  "generated_source_external": {
+    "path": "/tmp/walkthu-retirement-witness-source-99d3c0ed5ff34d92a5da8a676b2f5b47/sqrt_keypoint_vio.cpp",
+    "bytes": 73885,
+    "sha256": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169"
+  }
+}

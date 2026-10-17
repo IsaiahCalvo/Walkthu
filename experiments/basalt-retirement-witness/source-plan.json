@@ -1,0 +1,127 @@
+{
+  "protocol": "walkthu-retirement-witness-source-plan/v1",
+  "release": false,
+  "status": "source-only-no-control-execution-lease",
+  "source_sha256": {
+    "prepare.py": "3e0aeb6c7749c04c1eaceefe05baf6b401a424a3218ebb49dbdc12ca96eaf26e",
+    "witness_abi.h": "acb927ed3a3348573df115065651f8a472a4355e0ead9bc5fa48035de2ddd8b9",
+    "collector.h": "b5e5a2d694d0febbe71e12827b094a3a4aeba32d883c23f65311190a9f227ce7",
+    "bridge.h": "ef3a105cf388a1fbec44b1ff58fc84ea0cb4d5cf6337e1a89309be983108045e",
+    "bridge.cpp": "0385688a61219a6015061a8cbf0c6201bb006ee632b452246330e67e90e674b4",
+    "serialize.h": "0ab59274d8c693d1766694e40c2151d2042d39ffa52441ed586d789d139d8788",
+    "test_source.py": "2a237cbe9246af9b00d342e4ebfd6412c83e7e8529d2857d726b9a68cba16b47",
+    "test_collector.cc": "84ded4b612b9df44dcf9ea721f4789c96a6be1c433b7e095a117e92e7f2dafb8",
+    "test_serialize.cc": "5cf51748f7e17bb8d83f6f77c2beefad61f6ac4cf30bf0f2282109033e105543",
+    "test_bridge.cc": "7b8530d8ca64a5b91e5ef0ca0818398ed9ac921479a3d774a4d953d0de5f5f82",
+    "README.md": "1a3f3e740dd843f9f56154a00fdc90f9c93f089bc3677ba44f82db514e24739d",
+    "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "retirement.patch": "157e441818bf736c092cc16dcb6ad7ff8b386707c551da71a124cb93d5a0f35a",
+    "source-derivation.json": "ef589ffb4d6b96cffe73fa787cd95c43d32f1ce2c9dfb55845c4439e2e038e21",
+    "LICENSE.basalt": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+  },
+  "canonical_estimator": {
+    "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+    "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917"
+  },
+  "future_control_commands": [
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_source.py"
+    ],
+    [
+      "/usr/bin/c++",
+      "-std=c++17",
+      "-O0",
+      "-g0",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "test_collector.cc",
+      "-o",
+      "${FRESH_OUTPUT}/collector"
+    ],
+    [
+      "${FRESH_OUTPUT}/collector"
+    ],
+    [
+      "/usr/bin/c++",
+      "-std=c++17",
+      "-O0",
+      "-g0",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-pthread",
+      "test_bridge.cc",
+      "bridge.cpp",
+      "-o",
+      "${FRESH_OUTPUT}/bridge"
+    ],
+    [
+      "${FRESH_OUTPUT}/bridge"
+    ],
+    [
+      "${FRESH_OUTPUT}/bridge",
+      "late-bind"
+    ],
+    [
+      "${FRESH_OUTPUT}/bridge",
+      "prebind-null"
+    ],
+    [
+      "/usr/bin/c++",
+      "-std=c++17",
+      "-O0",
+      "-g0",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+      "test_serialize.cc",
+      "-o",
+      "${FRESH_OUTPUT}/serialize"
+    ],
+    [
+      "${FRESH_OUTPUT}/serialize"
+    ]
+  ],
+  "future_control_bounds": {
+    "whole_seconds": 180,
+    "work_seconds": 150,
+    "cleanup_seconds": 15,
+    "post_seconds": 15,
+    "AS_bytes": 536870912,
+    "owned_memory_forecast_bytes": 805306368,
+    "one_command_at_a_time": true,
+    "fresh_root_resource_grant_required": true,
+    "shared_conservative_limit_bytes": 16106127360,
+    "OOM_counter_drift_allowed": 0,
+    "tmp_reserve_bytes": 536870912,
+    "overlay_reserve_bytes": 134217728,
+    "monitor_interval_seconds": 0.5
+  },
+  "known_tool_metadata_only": {
+    "c++_requested": "/usr/bin/c++",
+    "c++_observed_realpath": "/usr/bin/x86_64-linux-gnu-g++-14",
+    "fresh_tool_body_pins": "not acquired; must be frozen before execution grant"
+  },
+  "controls": {
+    "python_methods": 9,
+    "collector_assertions_authored": 29,
+    "serializer_assertions_authored": 6,
+    "bridge_scenarios": 3,
+    "executed": false
+  },
+  "mandatory_actual_pass": [
+    "all commands exit0",
+    "original canonical source SHA unchanged",
+    "all source pins before/after identical",
+    "actual resource guard/cleanup/receipt/terminal and no owned processes"
+  ],
+  "compile_or_runtime_claim": false
+}

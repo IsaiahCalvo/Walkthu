@@ -1,0 +1,70 @@
+{
+  "protocol": "walkthu-retirement-witness-small-kernel-comparison-plan/v1",
+  "release": false,
+  "status": "prospective-source-only-no-build-or-runtime-grant",
+  "baseline_module": {
+    "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+    "bytes": 5295052,
+    "body_rehashed_in_this_stage": false
+  },
+  "estimator_original": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+  "candidate_estimator_source": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169",
+  "candidate_module_sha256": null,
+  "case_selection_before_any_new_outputs": {
+    "source": "authored API fixtures only; no GT or public/private rows",
+    "geometry": [
+      240,
+      240
+    ],
+    "full_frames": 20,
+    "fresh_prefix_frames": 10,
+    "solver_config_maximum_index": [
+      7,
+      15
+    ],
+    "config7_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+    "config15_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+    "empty_case_frames": 1,
+    "frozen_case_frames": 2,
+    "baseline_and_new_observer_use_same_full_pre_call_packets": true,
+    "fixed_model_source": "independently authored Camera2-prior profile, no TUM calibration authority; immutable calibration bytes/hash must be captured before real replay",
+    "raster_and_IMU_fixture_source_to_reuse": "authored construction in existing generic context-smoke.mjs; no current mutable app/pipeline import may be silently admitted"
+  },
+  "unexecuted_prerequisites": [
+    "source/phase/unknown/fatal/prefix controls pass",
+    "freeze compiler/tool/header/objects/link closure under separate build plan",
+    "baseline321a byte-exact relink prerequisite",
+    "compile new observation estimator/bridge only with exact existing numeric flags and independent actual depfile maps",
+    "implement and freeze a research native harness that binds actual preframe creation after create before any camera, copies witness after every real emitted frame, and retires diagnostic storage only after actual disposal; no current wrapper/Worker exposes this sidecar",
+    "freeze that harness and full deterministic authored packet generation/calibration/config bytes",
+    "pin real candidate module and independent actual creation receipts; no descriptor placeholder or source-proof-only admission"
+  ],
+  "future_execution_plan_must_be_refrozen_with_actual_artifact_and_exact_argv": true,
+  "numeric_gates": [
+    "full baseline/new source clocks/consumed/pose/state/solver/source/residual packets and strict decisions exact outside ONLY newly added witness, four declared host emission/receipt times, and explicitly bound baseline/candidate artifact identity fields",
+    "all original outcomes remain raw including unconverged and MAX_DAMPING",
+    "at least one actual optimizer attempt in each nominal full run or mark observation coverage unqualified rather than passing no-work",
+    "all observed original trial and finish counts match witness per frame; no unknown count silently becomes0",
+    "new fresh10 prefix matches corresponding full prefix in original outputs and witness fields",
+    "empty/frozen/source fault cases retain original outcome; no poisoned-module reentry",
+    "actual ABI dispose and no owned processes; no physical continuity claim"
+  ],
+  "unknowns_preserved": [
+    "final retained objective",
+    "immutable graph/prior identity",
+    "gradient",
+    "undamped rank",
+    "conditioning",
+    "physical accuracy",
+    "same-world recovery"
+  ],
+  "budgets": "No real compile/replay bound released here; next outer plan must declare compiled phase and separate small backend comparison budgets from actual closure/tool measurements, with fresh resource grant. This source plan cannot launch a numerical job.",
+  "no_changes": [
+    "source thresholds",
+    "original optimizer equations or branches",
+    "eligibility/defaults",
+    "model/source authority",
+    "automatic provider reentry",
+    "canonical/JNI sources"
+  ]
+}

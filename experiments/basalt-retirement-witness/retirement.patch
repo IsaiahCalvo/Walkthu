@@ -1,0 +1,143 @@
+--- pinned529a/sqrt_keypoint_vio.cpp
++++ retirement-witness/sqrt_keypoint_vio.cpp
+@@ -61,0 +62,4 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++#include "witness_abi.h"
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1337,0 +1342,8 @@
++
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::ResetBefore, -1, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee)));
++// END WALKTHU RETIREMENT WITNESS V1
+@@ -1338,0 +1351,12 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::SolverBegin, -1, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee))
++            .i(walkthu_retirement::I::MaximumIndex, int64_t(config.vio_max_iterations))
++            .n(walkthu_retirement::N::InitialLambda, double(config.vio_lm_lambda_initial))
++            .n(walkthu_retirement::N::MinLambda, double(min_lambda))
++            .n(walkthu_retirement::N::MaxLambda, double(max_lambda)));
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1396,0 +1421,8 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::Linearization, it, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::BaseCost, double(error_total))
++            .i(walkthu_retirement::I::LinearizationValid, int64_t(numerically_valid)));
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1496,0 +1529,12 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::Factorization, it, iter,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee))
++            .i(walkthu_retirement::I::Rows, int64_t(H_copy.rows()))
++            .i(walkthu_retirement::I::Columns, int64_t(H_copy.cols()))
++            .i(walkthu_retirement::I::RightHandSideSize, int64_t(b.size()))
++            .i(walkthu_retirement::I::DecompositionInfo, int64_t(ldlt.info())));
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1497,0 +1542,9 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::Solve, it, iter,
++      walkthu_retirement::Values{}
++            .i(walkthu_retirement::I::SolveInfo, int64_t(ldlt.info()))
++            .i(walkthu_retirement::I::IncrementSize, int64_t(inc.size()))
++            .i(walkthu_retirement::I::IncrementFinite, int64_t(inc.array().isFinite().all())));
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1609,0 +1663,18 @@
++
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::TrialEvaluated, it, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee))
++            .n(walkthu_retirement::N::BaseCost, double(error_total))
++            .n(walkthu_retirement::N::TrialVisionImuCost, double(after_update_vision_and_inertial_error))
++            .n(walkthu_retirement::N::TrialPriorCost, double(after_update_marg_prior_error))
++            .n(walkthu_retirement::N::TrialTotalCost, double(after_error_total))
++            .n(walkthu_retirement::N::ActualDecrease, double(f_diff))
++            .n(walkthu_retirement::N::PredictedDecrease, double(l_diff))
++            .n(walkthu_retirement::N::RelativeDecrease, double(relative_decrease))
++            .n(walkthu_retirement::N::StepInfinityNorm, double(step_norminf))
++            .i(walkthu_retirement::I::StepValid, int64_t(step_is_valid))
++            .i(walkthu_retirement::I::StepSuccessful, int64_t(step_is_successful)));
++// END WALKTHU RETIREMENT WITNESS V1
+@@ -1646,0 +1718,8 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::AcceptedUpdated, it, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee)));
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1687,0 +1767,10 @@
++
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::RestoreReturned, it, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee))
++            .i(walkthu_retirement::I::RestoreSnapshotComplete, int64_t(walkthu_trial_snapshot.complete && walkthu_restored_snapshot.complete))
++            .i(walkthu_retirement::I::RestoreSnapshotEqual, int64_t(walkthu_trial_snapshot.equals(walkthu_restored_snapshot))));
++// END WALKTHU RETIREMENT WITNESS V1
+@@ -1703,0 +1793,13 @@
++
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::OptimizerFinish, -1, -1,
++      walkthu_retirement::Values{}
++            .n(walkthu_retirement::N::Lambda, double(lambda))
++            .n(walkthu_retirement::N::Vee, double(lambda_vee))
++            .i(walkthu_retirement::I::Iterations, int64_t(it))
++            .i(walkthu_retirement::I::Rejected, int64_t(it_rejected))
++            .i(walkthu_retirement::I::Converged, int64_t(converged))
++            .i(walkthu_retirement::I::Terminated, int64_t(terminated))
++            .text(message.data(), message.size()));
++// END WALKTHU RETIREMENT WITNESS V1
+@@ -1736,0 +1839,6 @@
++
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::FrameBegin, -1, -1,
++      walkthu_retirement::Values{});
++// END WALKTHU RETIREMENT WITNESS V1
+@@ -1737,0 +1846,10 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::PreMarginalize, -1, -1,
++      walkthu_retirement::Values{}
++            .i(walkthu_retirement::I::StateCount, int64_t(frame_states.size()))
++            .i(walkthu_retirement::I::PoseCount, int64_t(frame_poses.size()))
++            .i(walkthu_retirement::I::LandmarkCount, int64_t(lmdb.numLandmarks()))
++            .i(walkthu_retirement::I::ObservationCount, int64_t(lmdb.numObservations())));
++// END WALKTHU RETIREMENT WITNESS V1
++
+@@ -1738,0 +1857,10 @@
++// BEGIN WALKTHU RETIREMENT WITNESS V1
++  walkthu_retirement::emit(this, incremental->continuity_generation, last_state_t_ns,
++      walkthu_retirement::Phase::PostMarginalize, -1, -1,
++      walkthu_retirement::Values{}
++            .i(walkthu_retirement::I::StateCount, int64_t(frame_states.size()))
++            .i(walkthu_retirement::I::PoseCount, int64_t(frame_poses.size()))
++            .i(walkthu_retirement::I::LandmarkCount, int64_t(lmdb.numLandmarks()))
++            .i(walkthu_retirement::I::ObservationCount, int64_t(lmdb.numObservations())));
++// END WALKTHU RETIREMENT WITNESS V1
++
