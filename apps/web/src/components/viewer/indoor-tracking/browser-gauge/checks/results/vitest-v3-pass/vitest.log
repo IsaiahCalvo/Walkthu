@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /tmp/walkthu-viewer-browser-gauge/apps/web
+
+
+ Test Files  9 passed (9)
+      Tests  201 passed (201)
+   Start at  22:48:22
+   Duration  23.15s (transform 3.13s, setup 136ms, import 5.32s, tests 9.47s, environment 5.42s)
+

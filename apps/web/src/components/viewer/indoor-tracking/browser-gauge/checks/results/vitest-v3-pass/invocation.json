@@ -1,0 +1,10 @@
+{
+  "command": "time -p timeout -k 2s 88s env PYTHONDONTWRITEBYTECODE=1 BROWSER_GAUGE_EVIDENCE_DIR=/tmp/browser-gauge-vitest-controls-v3 python -B /tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/vitest-check.py",
+  "toolSession": 20172,
+  "terminalChunk": "7d6c74",
+  "toolExit": 0,
+  "bashRealSeconds": 24.66,
+  "supervisorAbsentPostcheck": true,
+  "actualResult": "9files/201tests PASS. Actual panel with mocked Worker transport executes real numerical owner, three later current fixes and actual marker, first manual fix separate, focus keeps source alive, asset change hides marker and readonly retires. Existing capture/frontend/native/archive controls pass.",
+  "evidenceLimit": "Authored fake hardware/transport tests; no genuine emitted Worker/browser or hardware accuracy proof. Full npm verify/typecheck/build not run here. Source snapshot/base41b2 exact1002pins; installed dependency transitive contents not independently attested. Combined RSS supervisor+owned PG excludes external Bash/timeout; outer shell identity UNKNOWN."
+}
