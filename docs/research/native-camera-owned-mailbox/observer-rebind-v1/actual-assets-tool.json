@@ -1,0 +1,13 @@
+{
+  "actualToolSession": 6293,
+  "actualToolExitCode": 0,
+  "packagingElapsedSeconds": 3.633153234986821,
+  "planSha256": "ba8438b7006bca77dc396a79c5b32705e8a0e7cda0d09d046eb7d6658099bf49",
+  "materializeReceiptSha256": "be746bac8ab65d33093e9ad83afe62173d10744b71b11815abc943d4574ebec5",
+  "inspectionExitCode": 0,
+  "assetManifestSha256": "16ecf68ad2e252858b524d644c236c317d2692271ca103962236679b33d6ce6a",
+  "assetFiles": 9,
+  "totalBytes": 9206061,
+  "noEstimatorExecuted": true,
+  "oldAssetsPreserved": true
+}

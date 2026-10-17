@@ -1,0 +1,8 @@
+{
+  "toolSession": 45158,
+  "actualExitCode": 1,
+  "phase": "preflight disk reserve; no child launched",
+  "processingSha256": "9f392739f821db26ba9d09b50a748d8a2316b8ed9a0cb10f628304abd2e11f53",
+  "receiptSha256": "26335c2f932657bb03cea90d150a11ae1f4ed1550ea01b6d1d7818046b2b481a",
+  "oldAssetsUnchanged": true
+}

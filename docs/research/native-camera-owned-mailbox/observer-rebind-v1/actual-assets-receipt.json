@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "ba8438b7006bca77dc396a79c5b32705e8a0e7cda0d09d046eb7d6658099bf49",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/native-worker-host/mobile-materialize.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/observer-final-materialize-3942c221-3838-4cd1-bfc1-af9089c8a44b/assets"
+  ],
+  "pid": 414633,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 3.633153234986821,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11027599360,
+    "peak_memory_current_bytes": 14189268992,
+    "minimum_disk_free_bytes": 603885568,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 238706688,
+      "shmem": 8862240768,
+      "kernel": 1926651904,
+      "memory_current": 14189268992,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 603885568,
+      "conservative_bytes": 11027599360,
+      "stage": "running",
+      "monotonic_s": 177874.28309375,
+      "ordinal": 3
+    }
+  },
+  "remaining_groups": []
+}

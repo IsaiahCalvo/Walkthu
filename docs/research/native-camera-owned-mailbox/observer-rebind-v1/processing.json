@@ -1,0 +1,19 @@
+{
+  "schema": "owned-camera-observer-processing-rebind-v1",
+  "previousProcessingSha256": "827e55975e65206ba8cc01737de9dc2f6a3c943f1483faea08ac0b2d17a47efb",
+  "processingSha256": "97bf59e54ae39bac656aca6a5adda141fe761a3a839c68f097fb7a995146af67",
+  "runtimeSources": 15,
+  "changedProductionSources": [
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx"
+  ],
+  "reason": "effect-installed synchronous source observer, current mailbox memo dependency and no owner binding on unadmitted StrictMode withdrawal; no clock/algorithm/cap relaxation",
+  "numericalArtifactsChanged": false,
+  "nativeQualified": false,
+  "newAssetsMaterialized": true,
+  "intermediateUnpublishedProcessingSha256": "9f392739f821db26ba9d09b50a748d8a2316b8ed9a0cb10f628304abd2e11f53",
+  "newManifestSha256": "16ecf68ad2e252858b524d644c236c317d2692271ca103962236679b33d6ce6a",
+  "totalAssetBytes": 9206061,
+  "currentApkBuilt": false
+}
