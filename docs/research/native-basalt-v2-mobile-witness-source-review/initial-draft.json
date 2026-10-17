@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-native-v2-mobile-witness-source-review/v1",
+  "status": "initial-draft-finding-not-final-ACK",
+  "scope": "read-only source; no tests, compiler, Metro, Android load, raw data, or dependency body audit",
+  "observed_UTC": "2026-10-17T04:35:55.587284+00:00",
+  "draft_source": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
+  "draft_source_sha256": "c9b6d9a5f3c9450146bd93d1983027deb452e659386a7f9aa2d0fe7fe2ba3fc2",
+  "findings": [
+    {
+      "id": "shadowed-text-validator",
+      "status": "sent-to-source-owner",
+      "source": "ownFrontendWitness local text binding and final return",
+      "issue": "Local text=bytes(...) shadows imported text field validator; final return invokes local string as a function. Rename the local body text binding without changing gates."
+    }
+  ],
+  "integration_checks_pending": [
+    "Actual private packed gray bytes must be the same bytes hashed before submit and never exposed for mutation across await",
+    "Expected dimensions must match independently admitted current model resolution",
+    "Full actual context, registration, Service owner/epoch and source watermark joins before geometry gates",
+    "Submit witness digest must remain exact through pump and feature ID zero must be retained",
+    "Artifact/Java/class/library variant must be explicitly admitted separately from ABI1; packaged runtime manifest may remain null until actual Android proof"
+  ],
+  "positive_draft_observations": [
+    "Portable proof uses CryptoJS and shared strict JSON; no Node Buffer/native crypto fallback observed",
+    "Gray SHA hashes binary WordArray, not UTF8 pixel bytes",
+    "Affine IDs are validated with nonnegative integer including zero; exact camera_keys comparison remains"
+  ],
+  "authority": "No Android runtime, physical accuracy, body/walking heading, or geometry success established by this review"
+}
