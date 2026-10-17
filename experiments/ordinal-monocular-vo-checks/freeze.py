@@ -35,7 +35,7 @@ def main():
             'output_cap_bytes': 16*1024**2, 'individual_file_cap_bytes': 8*1024**2,
             'tmp_reserve_bytes': 512*1024**2, 'source_reserve_bytes': 128*1024**2,
             'actual_owner_output_reserve_bytes': 160*1024**2, 'actual_owner_output_admission_bytes': 352*1024**2,
-            'prospective_output_admission_bytes': (512+16)*1024**2,
+            'prospective_output_admission_bytes': 384*1024**2,
             'large_tool_pins': 'copied unchanged from exact pinned historical heading plan; fresh body verification occurs inside bounded worker before AND after controls',
             'ps_runtime_DSO_closure': 'UNKNOWN; pinned cached OS executable, no Android/runtime identity claim',
             'required_actual_evidence': ['actual outer tool exit0 and Bash whole time below60; not worker self-assertion',

@@ -91,24 +91,24 @@
       "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
     },
     "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/freeze.py": {
-      "bytes": 3788,
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/freeze.py",
-      "sha256": "acd5c49ffe3bfbcd9db2107617c5518a099331086d5f7317d1402511c4e4a757"
+      "bytes": 3783,
+      "sha256": "e9e32bc94e6ab9a78943188b0a517f4e59d45ec223e51f4c0e4f25887320bed0"
     },
     "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/README.md": {
-      "bytes": 3189,
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/README.md",
-      "sha256": "bcfe60d3b0c3c15b2b3329662f52520505bd9e1fac41239293f7dada4a658e49"
+      "bytes": 3276,
+      "sha256": "7aba43691d6628afb5e4bf7f0e22343fc2e8774ce231fd2e6f14d1f24bb38a0a"
     },
     "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/worker.py": {
-      "bytes": 3772,
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/worker.py",
-      "sha256": "1219a0e4ec6228a56649a34ca273ba383150c848b90e9b5f1040ebc12ccb1013"
+      "bytes": 3990,
+      "sha256": "c6503444cf4eecdd29b50b4038a1dc7f0e54a83e6405c14fc1fa086521e36d05"
     },
     "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/run.py": {
-      "bytes": 7705,
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/run.py",
-      "sha256": "09147a4990bcf04558bbdb642d47beb308245ffd9dcf0d735c8a286cefe26e57"
+      "bytes": 7714,
+      "sha256": "9c3cfa00063b094f168820f691647d4e17ccd42f9ab8c515d495d9d5251b5a54"
     },
     "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py": {
       "bytes": 16953,
@@ -156,7 +156,7 @@
   "source_reserve_bytes": 134217728,
   "actual_owner_output_reserve_bytes": 167772160,
   "actual_owner_output_admission_bytes": 369098752,
-  "prospective_output_admission_bytes": 553648128,
+  "prospective_output_admission_bytes": 402653184,
   "large_tool_pins": "copied unchanged from exact pinned historical heading plan; fresh body verification occurs inside bounded worker before AND after controls",
   "ps_runtime_DSO_closure": "UNKNOWN; pinned cached OS executable, no Android/runtime identity claim",
   "required_actual_evidence": [
@@ -166,5 +166,6 @@
     "actual final caller resource/OOM/disk/output sample and entry PID absence",
     "positive algorithm failures preserved; no tests/controls rerun without a new lease"
   ],
-  "camera_data_OpenCV_Basalt_SDK_compiler_app_mount": false
+  "camera_data_OpenCV_Basalt_SDK_compiler_app_mount": false,
+  "amends_unexecuted_plan_sha256": "faae03082cea7856875938f9b2b17cdecc2b5d2b46deff5b4567fd478f4949d9"
 }

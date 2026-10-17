@@ -8,7 +8,7 @@ The exact v4 owner (`32f031f6…`) is reused, including bounded bootstrap, pre/p
 
 All phases share60s from entry start:50work,4cleanup,4publication,2tail. CPU1/256MiB is a growth forecast, not an enforced RSS quota. Node uses explicit128MiB old heap/16MiB semispace; virtual memory is unlimited because the VM reserves address space. The independent live15GiB conservative guard samples shared anon+shmem+kernel and OOM deltas. Parent must supply current `--other-growth-bytes` and a truthful `--reserve-basis` after a new lease.
 
-Fresh one-shot WORKSPACE output, TMPDIR and Node cache are explicit. No inherited Node/loader flags reach the actual test process. Whole output16MiB/file8MiB, tmp512MiB and source128MiB reserves apply; the reused owner also enforces its stricter output-filesystem admission352MiB/remaining160MiB. The entry preflight reserves output16MiB+512MiB. Failed waits/source/publication cannot become a pass; direct child absence alone is not full cleanup—the actual outer terminal must prove all groups/adopted children absent.
+Fresh one-shot WORKSPACE output, TMPDIR and Node cache are explicit. No inherited Node/loader flags reach the actual test process. Whole output16MiB/file8MiB, tmp512MiB and source128MiB reserves apply; the reused owner also enforces its stricter output-filesystem admission352MiB/remaining160MiB. The entry preflight reserves384MiB (owner352+bounded output16+margin16), preserving the unchanged owner352/160MiB and tmp512MiB checks. Failed waits/source/publication cannot become a pass; direct child absence alone is not full cleanup—the actual outer terminal must prove all groups/adopted children absent.
 
 Prospective command (NEVER execution authorization):
 

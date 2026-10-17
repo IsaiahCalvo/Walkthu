@@ -104,7 +104,7 @@ def main():
         def free(path): s = os.statvfs(path); return s.f_bavail*s.f_frsize
         ancestor = out.parent
         while not ancestor.exists(): ancestor = ancestor.parent
-        if not out.exists() and free(ancestor) < (512+16)*M: raise ValueError('output16-plus-owner512-admission')
+        if not out.exists() and free(ancestor) < 384*M: raise ValueError('owner352-plus-output16-plus-margin16-admission')
         if out.exists():
             files = [f for f in out.rglob('*') if f.is_file() or f.is_symlink()]
             if any(f.is_symlink() or f.stat().st_size >= 8*M for f in files) or sum(f.stat().st_size for f in files) >= 16*M: raise ValueError('whole-output-cap')
