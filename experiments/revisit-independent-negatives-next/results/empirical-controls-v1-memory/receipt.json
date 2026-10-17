@@ -1,0 +1,41 @@
+{
+  "status": "failed",
+  "plan_sha256": "ea53d2f95b5263ccd5cf1caf7ec953f4d3d4fa33f382b6a1b71565a2a69a52aa",
+  "initial": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 9592688640,
+    "memory_current": 12162138112,
+    "filecache": 10593239040,
+    "ceiling": 16106127360,
+    "tmp_free": 1441214464,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_held": false,
+  "source_final_held": false,
+  "phases": [],
+  "known": [],
+  "remaining_owned": [],
+  "final": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 9592688640,
+    "memory_current": 12162138112,
+    "filecache": 10593239040,
+    "ceiling": 16106127360,
+    "tmp_free": 1441214464,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "owned_peak_rss": 0,
+  "samples": [],
+  "seconds": 0.0010942720000457484,
+  "error": "MemoryError: ; final-guard:",
+  "scope": "Authored source-only tests. Owner AS64MiB/child AS48MiB, combined RSS64MiB, whole15s external timeout, work10s, output1MiB. Active browser pool: fresh anon+shmem+kernel plus remaining512MiB other pool plus1GiB floor below15GiB. OS/stdlib/DSO closure not attested.",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

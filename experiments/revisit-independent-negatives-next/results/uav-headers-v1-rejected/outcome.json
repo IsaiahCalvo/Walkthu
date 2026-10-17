@@ -1,0 +1,9 @@
+{
+  "tool_exit": 1,
+  "bash_real_s": 2.42,
+  "receipt_sha256": "9253103ff0dfda87214af4ca8516e06e31b6095f1aa3a5657ff4999011ac4157",
+  "exact_command": "time -p timeout -k 1s 20s python -B experiments/revisit-independent-negatives-next/inspect_uav_headers.py experiments/revisit-independent-negatives-next/uav-header-plan-v1.json 2ba4de1a8d05efdb7ab57c7d1b42d4267486af21516ea39a0e16736584ce57f2 /tmp/revisit-uav-header-prefixes-20261017-v1",
+  "actual_rejection": "bounded textual header schema failed; exact column class not retained, UNKNOWN",
+  "partial_first_member_discarded": "compressed prefix was not persisted before validation; no usable actual source rows retained",
+  "calibration_or_matcher_or_reference_evaluation": false
+}

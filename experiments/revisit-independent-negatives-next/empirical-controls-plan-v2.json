@@ -1,0 +1,53 @@
+{
+  "protocol": "authored-empirical-reference-controls-v2-streaming-pins",
+  "purpose": "eight new authored controls only; no sensor input/download or baseline matcher",
+  "expected_tests": 8,
+  "resource_pool": "active browser admits4GiB plusOTHER512MiB; these64MiB insideOTHER512; freshanon+shmem+kernel+remainingOTHER512MiB+inside1GiB<15GiB; do not doublecount5GiB aftergrowth",
+  "own_rss_cap": 67108864,
+  "owner_as_cap": 67108864,
+  "child_as_cap": 50331648,
+  "whole_s": 15,
+  "work_s": 10,
+  "output_cap": 1048576,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_reference.py"
+      ]
+    ]
+  ],
+  "pins": [
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav_source.py",
+      "bytes": 2499,
+      "sha256": "9ee6d3e21f3ac06d4ded0b300164514b57b83d467d47df60f8f801702cacfd0e"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_reference.py",
+      "bytes": 4816,
+      "sha256": "ce34297be511464c04bb07ab3a763658a62f2424a5e864d877ac967d399c70d8"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_controls.py",
+      "bytes": 5656,
+      "sha256": "bfbcf4cc78d3f89f0c8e4c6a688607b28554dcc66c63c013e9e05e7aa96d5f1b"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "preserved_failure": "v1 owner-AS memory rejection before child; binary streaming hash replaces whole-read, same identity/bounds"
+}

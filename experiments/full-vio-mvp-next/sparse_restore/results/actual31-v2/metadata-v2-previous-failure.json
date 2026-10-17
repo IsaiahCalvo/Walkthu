@@ -1,0 +1,14 @@
+{
+  "status": "failed-metadata-generation",
+  "actual_tool_exit_code": 1,
+  "tool_completion_chunk": "116cde",
+  "failure_class": "AttributeError",
+  "bounded_cause": "This Python zlib module is built-in and has no __file__.",
+  "actual_complete_Bash_seconds": null,
+  "source_preexecution_hash": null,
+  "source_hash_limit": "No preexecution source seal for that metadata-only attempt; source edits and bounded traceback are recorded in the tool history.",
+  "new_plan_written": false,
+  "old_v1_plan_was_unchanged": true,
+  "SDK_AVD_image_network_bodies_read": false,
+  "correction": "Record zlib.__spec__.origin and pinned Python identity; do not fabricate a zlib extension path or full transitive DSO attestation."
+}

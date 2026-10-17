@@ -13,7 +13,83 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 23:21 UTC
+## Current execution checkpoint — 2026-10-17 23:38 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer page-link UI is integrated, but automatic
+camera position remains unqualified. Stable phone0.5/lab/QR/inbox and production
+remain unchanged. No new phone walk, paid service or hourly reminder.
+
+Canonical checkout stays FROZEN at local b8fc9a7d during the ACTUAL full default
+npm run verify:lint. An independent exact source/dependency checkout now exists
+at /dev/shm/walkthu-current-app-full-source-v1; true production configuration,
+fonts, tests, types, shared/web builds and client audit are unchanged. Source web
+tree remains d03dd32517af6347404e4110d12aeadf1ef39c2b. Input-copy PASS/tool0/full
+Bash74.46s is NOT a full-gate PASS. Exact copy receipt297e51a35f0da0273d1261e9b7faa1dfff5834dce2bac2cba363ef3e49645669,
+source manifestf3f509433f1db67dfd343d5205b8089fbb1423ac165a7df7790515ceca5400e6,
+dependency manifestd8d1ce9d6d6dfc77e69349d99870985c05673e5b97ad52a78cb4105c5d8aa0ad.
+Actual command session27135 runs under separately reviewed plan9fa1b91a8ec4ae0ff55b1610af068ab323b1526033f8cfe6e0c5892de4162b6b and
+runner e21f681ea6dcbcc29392e0cf03eef476561f1e0ed3a6a1302d9a69bf68ee07f7.
+Current milestones: lint PASS0errors5warnings, shared679 cases PASS; full web
+suite is running, final full result/terminal body guards/outer cleanup UNKNOWN.
+Its only heavy lease is3GiB plus other128MiB and1GiB floor inside strict15GiB.
+No additional browser/guest/replay/test/acquisition lease while it runs.
+
+ACTUAL browser v6 now PASSES both real Next-camera-emittedWorker-viewer cases,
+including complete licenses, controls/browsing/link-focus/lifecycle/source revocation,
+publication body guards and cleanup. Tool0/full Bash301.283s, all16 observed process
+epochs absent, OOM0; receiptaced2924e4c8a924fff070c7265a66de5909102f8927e84bafa5433e2e9120a7.
+Safe observation20a4015555990c21bce2af61f8187d911874fc089b3bf626a0e5f71a53379168,
+owner source2129dfae/evidence1ed37904. This is an integration PASS with a numerical
+NEGATIVE: zero confirmable poses, so three-fix registration/projection are not
+exercised. Do not call Worker/control success reliable tracking. Raw pixels,
+features, coordinates, poses and trace logs remain outside Git.
+
+Actual aggregate-only diagnostic inspection found zero duplicate/dropped frames;
+50 repeated insufficient-map replies represent one actual PnP call and a sticky
+reason, not50 solves. Actual next post-seed observations were empty; receipt gaps
+and authored scene motion windows warrant investigation. No diagnostic allows
+relabeling yaw as walking direction or loosening quality/clock gates. Source owner
+continuous_frontend_delivery has UNRUN b4bd176f/2c5fe654 bounded diagnostic and
+real capture-to-JSfeat regression changes; do not integrate as tested. After full
+gate terminal, review fresh plan and execute numerical/capture/controller/panel
+controls, then a separately admitted genuine continuously moving scene experiment.
+
+New learned-revisit code15a65e2e/1d4f3098 is integrated in pending tree. Actual tiny
+CC-BY4 UAV BBG header diagnosis PASS2.45s; only16KiB compressed/64KiB expansion,
+not whole-member integrity or sensor rows. The17-field BBG adapter preserves
+receipt-vs-optical capture uncertainty, uint32 source clock and raw NTP offset;
+no invented epoch shift, calibrated magnetics, optical units or metric frame.
+Ten authored controls PASS0.62s; proof999668fc789b032cc352b142c60e98cf07f55e971241e708aace8f7a694071fd.
+New empirical supplied-reference scorer is separate from physically bounded8m
+negative universe/FPR. No actual matcher/revisit FPR has run. Next after resources:
+fixed Maggie header plus existing109B calibration file, separately bounded and
+without asserting applicability from its filename; then freeze feature-only
+inventory before loading reference and running a budgeted empirical replay.
+
+Native SDK historical absence remains a genuine blocker, not a new guest result.
+Exact official free archive endpoints were checked with HEAD only. New forward-only
+sparse writer/restore gate b1adcea9/3732c6a3/b251dae4 now passes31 authored controls,
+tool0/full Bash0.881s,59,539,456B combined RSS, source guards/OOM0/groups absent.
+Proof3064c17634301dbc75a911bdf274bf828bf0e6c28857fd8cb755e4fd4cadcbbe.
+It verifies publisher/archive hashes, CRC/member closure and allocation bounds;
+real SDK/warm checkpoint restoration is NOT executed or authorized by its false
+admission template. Conservative SDK+guest+inside-floor footprint exceeds current
+capacity; do not use /dev/shm to evade memory accounting or delete old unique data.
+No native production registry or hardware qualification is enabled.
+
+Shell Git/gh credentials expired. Connected GitHub app DID publish identical local
+b8 content as remote db6591c30cf833e737f7df1429a36bed826e6d32 (same tree24da5c38216325cce57eabc0c95e41fb09117284), with expected-parent non-force ref update.
+Commit IDs differ; local history stays intact. See indoor-connected-publishing.md
+and external /workspace/scratch/indoor-git-connector-state.json. Use connected app
+Git object APIs for subsequent exact-tree publication; do not ask for credentials,
+retry failed shell auth, force refs or change billing. Pending evidence integration
+uses refs/heads/feature/indoor-pending-20261017 without touching frozen main.
+After full-gate terminal it can fast-forward main. Every published HEAD retains
+[skip ci]. Source full-gate proof must name its frozen app tree even if later docs
+are published. Keep new product diagnostics qualified independently before changing
+app tree, and rerun appropriate required full verification after product edits.
+
+## Previous execution checkpoint — 2026-10-17 23:21 UTC
 
 Goal ACTIVE/UNFINISHED. Canonical /workspace/scratch/indoor-runtime is current;
 push feature/indoor-runtime HEAD to feature/indoor-foundation/draft106. Product

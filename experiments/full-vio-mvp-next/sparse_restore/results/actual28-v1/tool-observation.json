@@ -1,0 +1,7 @@
+{
+  "actual_tool_exit_code": 0,
+  "complete_Bash_seconds": 0.458,
+  "tool_completion_chunk": "9c1fd6",
+  "scope": "Entire timeout plus Python invocation, all guards and final evidence output; authored tiny fixtures only.",
+  "actual_SDK_AVD_image_or_network_body_read": false
+}

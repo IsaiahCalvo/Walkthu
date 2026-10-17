@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "tool_exit": 0,
+  "bash_real_s": 2.45,
+  "plan_sha256": "29ee95825dfd1234c828085f0d0b70e43bb81ba4787637ab085a2b9e2b1b21d7",
+  "receipt_sha256": "3ea45fcbd6104921e4093a2946df9c00f51b52a5ec2405212fbeaddd55c01f1b",
+  "exact_command": "time -p timeout -k 1s 20s python -B experiments/revisit-independent-negatives-next/inspect_uav_headers.py experiments/revisit-independent-negatives-next/uav-header-diagnostic-plan-v2.json 29ee95825dfd1234c828085f0d0b70e43bb81ba4787637ab085a2b9e2b1b21d7 /tmp/revisit-uav-header-diagnostic-20261017-v2",
+  "partial_compressed_bytes": 16384,
+  "expanded_prefix_bytes": 65536,
+  "actual_header_fields": 17,
+  "empty_padding_indices": [
+    16
+  ],
+  "source_pre_post_final_pins_held": 6,
+  "raw_prefix_stays_external": "/tmp/revisit-uav-header-diagnostic-20261017-v2/member-0-compressed-prefix.bin",
+  "source_scope": "test2_bbg header only; no body-row parsing/Maggie/calibration",
+  "full_crc_or_member_hash_validated": false,
+  "optical_capture_time_or_error_bounds_established": false,
+  "peak_rss_bytes": 19267584,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "snapshot_note": "uav_source body reconstructed before new BBG adapter addition and exact original pinned SHA verified"
+}

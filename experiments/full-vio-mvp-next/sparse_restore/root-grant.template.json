@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-exact-sparse-SDK-root-grant/v1",
+  "root_authorized": false,
+  "plan_sha256": "af29030f59596fa3348d3995c26c3f153000e9981eab0d85f5371f72597e9905",
+  "license_text_sha256": "1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16",
+  "new_root": null,
+  "SDK_allocated_cap_bytes": null,
+  "later_guest_growth_bytes": 4820930560,
+  "new_immutable_warm_source_budget_bytes": null,
+  "other_growth_bytes": 0,
+  "source_plan_is_not_permission": true,
+  "requires": "Browser/full-gate terminal and fresh joint review; explicit positive source allocation abort cap and separate positive new warm-source bound, all exact hashes/rights, no assumed sparse savings. No SDK body acquired by this template."
+}

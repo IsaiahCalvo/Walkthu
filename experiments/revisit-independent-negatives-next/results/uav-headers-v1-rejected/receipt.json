@@ -1,0 +1,34 @@
+{
+  "status": "failed",
+  "plan_sha256": "2ba4de1a8d05efdb7ab57c7d1b42d4267486af21516ea39a0e16736584ce57f2",
+  "initial": {
+    "anon_shmem_kernel": 9223483392,
+    "ceiling": 16106127360,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "members": [],
+  "source_pre_held": true,
+  "source_post_held": false,
+  "whole_member_crc_validated": false,
+  "actual_matcher_or_pose_evaluation": false,
+  "source_final_held": true,
+  "error": "ValueError: bounded header schema",
+  "final": {
+    "anon_shmem_kernel": 9354252288,
+    "ceiling": 16106127360,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "seconds": 2.2993570380003803,
+  "peak_rss_bytes": 18087936,
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "limits": "own128MiB AS/RSS, CPU0/10CPU-s/18work-s/outer20s; two16KiB compressed payload prefixes and two30B local headers; each expands at most64KiB; output<1MiB; no retry",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

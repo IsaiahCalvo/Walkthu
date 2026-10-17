@@ -1,0 +1,7 @@
+{
+  "actual_tool_exit_code": 0,
+  "complete_Bash_seconds": 0.881,
+  "tool_completion_chunk": "9dad1d",
+  "scope": "Complete timeout plus Python invocation, source/resource guards,31 authored controls and final evidence. No SDK/image/AVD/network input.",
+  "Android_or_JNI_executed": false
+}

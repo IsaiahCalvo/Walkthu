@@ -1,0 +1,35 @@
+test_allocation_cap_leaves_partial_ineligible (test_sparse.Controls.test_allocation_cap_leaves_partial_ineligible) ... ok
+test_archive_symlink_mode_rejected_without_creating_link (test_sparse.Controls.test_archive_symlink_mode_rejected_without_creating_link) ... ok
+test_archive_traversal_rejected (test_sparse.Controls.test_archive_traversal_rejected) ... ok
+test_central_local_disagreement_rejected (test_sparse.Controls.test_central_local_disagreement_rejected) ... ok
+test_crc_corruption_fails_even_if_archive_hash_rebound (test_sparse.Controls.test_crc_corruption_fails_even_if_archive_hash_rebound) ... ok
+test_deflate_descriptor_forward_stream (test_sparse.Controls.test_deflate_descriptor_forward_stream) ... ok
+test_directory_and_exact_rights_preserved (test_sparse.Controls.test_directory_and_exact_rights_preserved) ... ok
+test_duplicate_member_rejected (test_sparse.Controls.test_duplicate_member_rejected) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/zipfile/__init__.py:1625: UserWarning: Duplicate name: 'a'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+ok
+test_encryption_and_ZIP64_explicitly_unsupported (test_sparse.Controls.test_encryption_and_ZIP64_explicitly_unsupported) ... ok
+test_extra_bytes_after_EOCD_refuse (test_sparse.Controls.test_extra_bytes_after_EOCD_refuse) ... ok
+test_foreign_postclosure_file_rejected (test_sparse.Controls.test_foreign_postclosure_file_rejected) ... ok
+test_fully_zero_file_logical_hash_and_size (test_sparse.Controls.test_fully_zero_file_logical_hash_and_size) ... ok
+test_mismatching_central_rights_refuse (test_sparse.Controls.test_mismatching_central_rights_refuse) ... ok
+test_missing_package_and_member_no_eligibility (test_sparse.Controls.test_missing_package_and_member_no_eligibility) ... ok
+test_multiple_archives_require_complete_union (test_sparse.Controls.test_multiple_archives_require_complete_union) ... ok
+test_nonzero_preserved_stored (test_sparse.Controls.test_nonzero_preserved_stored) ... ok
+test_official_metadata_keeps_all434_modes_hashes_sizes (test_sparse.Controls.test_official_metadata_keeps_all434_modes_hashes_sizes) ... ok
+test_partial_archive_truncation_never_eligible (test_sparse.Controls.test_partial_archive_truncation_never_eligible) ... ok
+test_path_traversal_rejected (test_sparse.Controls.test_path_traversal_rejected) ... ok
+test_postclosure_payload_or_rights_mutation_refuses (test_sparse.Controls.test_postclosure_payload_or_rights_mutation_refuses) ... ok
+test_stored_descriptor_forward_stream (test_sparse.Controls.test_stored_descriptor_forward_stream) ... ok
+test_symlink_parent_cannot_write_outside (test_sparse.Controls.test_symlink_parent_cannot_write_outside) ... ok
+test_unknown_guard_failure_preserves_failed_state (test_sparse.Controls.test_unknown_guard_failure_preserves_failed_state) ... ok
+test_wrong_archive_hash_is_ineligible (test_sparse.Controls.test_wrong_archive_hash_is_ineligible) ... ok
+test_wrong_member_hash_is_ineligible (test_sparse.Controls.test_wrong_member_hash_is_ineligible) ... ok
+test_wrong_publisher_SHA1_refuses (test_sparse.Controls.test_wrong_publisher_SHA1_refuses) ... ok
+test_wrong_size_fails_before_eligibility (test_sparse.Controls.test_wrong_size_fails_before_eligibility) ... ok
+test_zero_runs_nonzero_and_trailing_zero_exact_length (test_sparse.Controls.test_zero_runs_nonzero_and_trailing_zero_exact_length) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.046s
+
+OK

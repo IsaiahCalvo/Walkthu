@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "actual_tests": 10,
+  "scope": "authored tests only; no actual BBG/Maggie row or matcher evaluation",
+  "tool_exit": 0,
+  "bash_real_s": 0.62,
+  "plan_sha256": "0c993d3609d99e24659fcf101713f6a9925f2a6d09b589447cd52fd8671460e7",
+  "receipt_sha256": "3852f18647109044d1f4992b42c2ab25010d81154cf7b48563d30a0910d9c19c",
+  "exact_command": "time -p timeout -k 1s 15s python -B experiments/revisit-independent-negatives-next/run_empirical_controls.py experiments/revisit-independent-negatives-next/empirical-controls-plan-v4.json 0c993d3609d99e24659fcf101713f6a9925f2a6d09b589447cd52fd8671460e7 /tmp/revisit-empirical-controls-20261017-v4",
+  "source_tool_pins": 5,
+  "pre_post_final_held": true,
+  "peak_owner_child_rss_bytes": 25059328,
+  "owned_groups_remaining": [],
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "no_fpr_or_physical_calibration_qualification": true
+}

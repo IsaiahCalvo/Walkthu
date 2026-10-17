@@ -1,5 +1,11 @@
 # Continue the stronger existing full VIO core
 
+New recovery implementation: [forward-only sparse SDK source closure](sparse-sdk-stream-restore.md)
+passed31 authored controls (Bash0.881s), including CLI/source/resource guards,
+while preserving all434 logical hashes, sizes and rights. It retains no full
+archive copy and never qualifies partial output. No real SDK acquisition has
+occurred; runtime is held until full-gate release and fresh joint root admission.
+
 The exact v3 guest was attempted: mandatory SDK admission **failed before
 Android**, tool1/Bash0.634s, because its SDK434 and original warm checkpoint are
 now absent. See [actual refusal, free exact-source restore and capacity

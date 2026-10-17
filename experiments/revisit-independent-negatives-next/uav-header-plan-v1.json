@@ -1,0 +1,59 @@
+{
+  "protocol": "two-fixed-uav-header-prefixes-v1",
+  "status": "UNRUN; awaiting fresh acquisition lease",
+  "url": "https://zenodo.org/api/records/7814818/files/UAV_and_mocap_data_20220214_to_20221027.zip/content",
+  "archive_bytes": 3114077566,
+  "data_license": "CC-BY-4.0; Prince Kuevor, Ella Atkins, James Cutler; DOI10.5281/zenodo.7814818",
+  "no_full_archive_or_member_validation": true,
+  "no_gt_values_or_matcher_evaluation": true,
+  "selection": "exact test2_bbg/test2_maggie only; first complete scan after documented rigid-body change, chosen before sensor values",
+  "members": [
+    {
+      "name": "20220414_researchData/flight_data/test2_bbg.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 2277751075,
+      "compressed": 893861,
+      "uncompressed": 4405202,
+      "offset": 231491277
+    },
+    {
+      "name": "20220414_researchData/flight_data/test2_maggie.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 3735570751,
+      "compressed": 7767438,
+      "uncompressed": 34327091,
+      "offset": 232385215
+    }
+  ],
+  "resource_pool": "own128MiB inside active browser remainingOTHER512MiB, freshanon+shmem+kernel+512MiB+1GiBfloor<15GiB; CPU0/18work/20whole; AS/RSS128MiB; output<1MiB; no retry",
+  "http_caps": "four exact206 requests total; two30B local headers plus two(name\u2264512+extra\u22644096+payload16384B), response read exactcount+1; two64KiB maximum expansions; fail if range ignored",
+  "pins": [
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/inspect_uav_headers.py",
+      "bytes": 7619,
+      "sha256": "e9e304770ab40202d703ea28ac70e53b4efd145375a64b0a2b910b003942cc68"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.bin",
+      "bytes": 271466,
+      "sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.json",
+      "bytes": 546614,
+      "sha256": "8d3b81e1bc0c51a984d1725a9d745ad9cf17683e05d1c113a23672d8348b5b3f"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-record.json",
+      "bytes": 5954,
+      "sha256": "7e7d7edc7b5c2db0e41747bc471b444149762051412cd0de04fb7bbb5cad8721"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ]
+}

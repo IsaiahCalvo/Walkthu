@@ -64,3 +64,24 @@ Next: use this checker to admit an actual independently measured full-window
 reference and complete predeclared episode universe before magnetic matching.
 UCI's endpoint labels do not fill that gap. Do not interpolate corridor centerlines
 or label partial source coverage as measured false-positive performance.
+
+Added executable empirical tier: `empirical_reference.py` reports supplied-reference
+source-point separation without claiming physical error bounds or FPR. It retains
+every query status and declared training window, fails internal tracking/gaps and
+frame/clock mismatches, and consumes a closed feature-only inventory. `uav_source.py`
+preserves raw RM3100 integer ns/uT and **calibrated=False**; no estimated pose,
+optical-attitude rotation or raw-scale/calibration equivalence enters features.
+Eight new authored controls PASS/tool0/Bash0.95s, combined peak23,252,992B under
+64MiB, five pins held and groups absent/OOM0. Initial whole-read tool-hash memory
+failure and unchanged-limit streaming fix are preserved in `results/empirical-*`.
+No actual UAV source matcher or row evaluation was run by these controls. A separate
+two-header source attempt failed the textual validator; its exact failure is retained.
+The separately authorized ONE-BBG diagnostic passes/Bash2.45s and establishes17
+header fields including `time_Since_Epoch_us`, `trackingValid`, bracketed weights and
+terminal empty padding. Only one16KiB compressed prefix/64KiB expansion was read;
+partial source hash/receipt are preserved, whole-member CRC/hash remains unknown.
+New exact BBG source adapter preserves epoch-us receipt time, wrapped-clock text,
+NTP-offset text, tracking failures and exposure/unit/error unknowns; ten final
+authored controls PASS/Bash0.62s (`results/empirical-controls-v4`). No actual rows,
+Maggie member or calibration values were analyzed. Next separately admitted task is
+Maggie header/calibration provenance after the full-app gate; no automatic NTP shift.

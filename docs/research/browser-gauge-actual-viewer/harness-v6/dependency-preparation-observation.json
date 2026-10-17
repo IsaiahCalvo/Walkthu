@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "failure": null,
+  "source": "/tmp/walkthu-browser-gauge-actual-viewer",
+  "root": "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+  "files": 64826,
+  "bytes_shared": 1537783532,
+  "symlinks": 82,
+  "source_manifest_sha256": "79ded05d04e7a8f2062409770ecb1208f9201fbae8f8f0b59ce8f9ebf673bc7d",
+  "dependency_manifest_sha256": "aac6c6ee224df4cf4d3f8a33c4e52aefa1fb88871fe3b4aa998e0af12cda3b92",
+  "links_manifest_sha256": "1dda3f7624945511f3adbef88448c1cfebf8d06e2e3b86a03940a4395c802ae6",
+  "elapsed_s": 92.5405043969995,
+  "limits": "No install/cache/old output write; expected original new-copy ctime/nlink changed by hardlinks, body/path/mtime/identity held. Not independent inodes or an immutable mount.",
+  "tool_exit": 0,
+  "tool_chunk": "efcc18",
+  "whole_Bash_s": 93.159,
+  "receipt_sha256": "3bd3868e146972332236e5fd55f524aa530ceeddc25da7cf5511104e179f69fd"
+}
