@@ -1,0 +1,1 @@
+{"status": "failed", "out": "/tmp/indoor-partial-first201-db354507-48a2-4464-828a-2e759e7a431b", "receipt_sha256": "2a0e47dcb7e5bb3aff101e7aae7424cf424fc9e700276519cdb4ba0f1d8e0f18", "elapsed_s": 5.168560381000134, "error": "RuntimeError:worker-nonzero"}

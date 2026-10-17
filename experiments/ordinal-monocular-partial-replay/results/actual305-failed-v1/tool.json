@@ -1,0 +1,18 @@
+{
+  "actual_tool": "178893",
+  "actual_exit": 1,
+  "full_bash_s": 5.23,
+  "plan_sha256": "835b0fdb8edfc273599bc9631377a338bfd72af6dedffbd7ee68b34a5dc0f43d",
+  "consumed_or_journaled_feature_rows": 0,
+  "decoded_images": null,
+  "decoded_image_scope": "Producer spawned before setup failure and may have decoded first image; UNKNOWN, not zero.",
+  "geometry_calls": 0,
+  "failure": "plan.cases missing; producer spawned before binding construction threw.",
+  "group_absence": false,
+  "original_zombie_pid": 15644,
+  "original_zombie_start": "192888",
+  "original_zombie_pgid": 15637,
+  "source_pre_final_held": true,
+  "source_post_success_held": false,
+  "no_input_or_threshold_changed": true
+}

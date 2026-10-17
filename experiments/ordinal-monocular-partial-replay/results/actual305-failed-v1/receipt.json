@@ -1,0 +1,164 @@
+{
+  "error": "RuntimeError:worker-nonzero",
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7611629568,
+    "memory_current": 7613009920,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4298379264,
+    "workspace_free": 568377344
+  },
+  "group_absence": {
+    "15637": false
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7643930624,
+    "memory_current": 7645642752,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4298387456,
+    "workspace_free": 568377344
+  },
+  "known": [
+    {
+      "pgid": 15637,
+      "pid": 15637,
+      "ppid": 15636,
+      "rss": 0,
+      "start": "192861"
+    },
+    {
+      "pgid": 15637,
+      "pid": 15644,
+      "ppid": 1,
+      "rss": 49377280,
+      "start": "192888"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 4294967296,
+    "output_cap_bytes": 33554432,
+    "own_forecast_bytes": 1073741824,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 175,
+    "work_seconds": 150,
+    "workspace_reserve_bytes": 134217728
+  },
+  "max_sample_gap_s": 0.21282289800001308,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-partial-first201-db354507-48a2-4464-828a-2e759e7a431b",
+  "outer_chain": [
+    {
+      "pgid": 15635,
+      "pid": 15635,
+      "ppid": 15634,
+      "rss": 655360,
+      "start": "192755"
+    },
+    {
+      "pgid": 15634,
+      "pid": 15634,
+      "ppid": 15631,
+      "rss": 1703936,
+      "start": "192755"
+    },
+    {
+      "pgid": 15631,
+      "pid": 15631,
+      "ppid": 462,
+      "rss": 11685888,
+      "start": "192743"
+    }
+  ],
+  "owned_peak_rss": 98586624,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/driver.mjs",
+        "/tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/plan.json",
+        "835b0fdb8edfc273599bc9631377a338bfd72af6dedffbd7ee68b34a5dc0f43d",
+        "/tmp/indoor-partial-first201-db354507-48a2-4464-828a-2e759e7a431b"
+      ],
+      "elapsed_s": 0.4301491490000444,
+      "exit": 1
+    }
+  ],
+  "plan_sha256": "835b0fdb8edfc273599bc9631377a338bfd72af6dedffbd7ee68b34a5dc0f43d",
+  "remaining_owned": [
+    {
+      "pgid": 15637,
+      "pid": 15644,
+      "ppid": 1,
+      "rss": 0,
+      "start": "192888"
+    }
+  ],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7643299840,
+      "memory_current": 7644770304,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 30937088,
+      "since_entry_s": 1.0051602109999749,
+      "tmp_free": 4298383360,
+      "workspace_free": 568377344
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7662608384,
+      "memory_current": 7664123904,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 98586624,
+      "since_entry_s": 1.217983108999988,
+      "tmp_free": 4298383360,
+      "workspace_free": 568377344
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7663652864,
+      "memory_current": 7665082368,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 75743232,
+      "since_entry_s": 1.4262802519999696,
+      "tmp_free": 4298379264,
+      "workspace_free": 568377344
+    }
+  ],
+  "schema": "walkthu-partial305-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 15635,
+    "pid": 15636,
+    "ppid": 15635,
+    "rss": 12414976,
+    "start": "192755"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": false,
+  "source_runtime_s": 5.168560381000134,
+  "status": "failed"
+}

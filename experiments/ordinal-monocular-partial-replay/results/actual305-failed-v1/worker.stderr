@@ -1,0 +1,9 @@
+file:///tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/geometry-binding.mjs:4
+ const schedule=plan.cases.find(c=>c.name===caseName);if(!schedule)throw Error('fixed-case');
+                           ^
+
+TypeError: Cannot read properties of undefined (reading 'find')
+    at createPartialOrdinalInput (file:///tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/geometry-binding.mjs:4:28)
+    at file:///tmp/indoor-partial-policy/experiments/ordinal-monocular-partial-replay/driver.mjs:42:19
+
+Node.js v22.23.3
