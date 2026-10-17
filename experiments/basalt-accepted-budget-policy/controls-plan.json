@@ -29,8 +29,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts",
-      "bytes": 8753,
-      "sha256": "9cc386f626ef017283d4b48a6116bc3f972efa34f2ba78888785a5f1c392b0d6"
+      "bytes": 8994,
+      "sha256": "85b7e896a98d240a4ea540247a1d76f5b61767223b4b62c35f753943da04a8d1"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/LICENSE",
@@ -44,8 +44,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/fixtures.ts",
-      "bytes": 6594,
-      "sha256": "555a0f20d227bb7179d483dc0cd706cc69535e4bc545efa96b86ed6855cad10d"
+      "bytes": 6573,
+      "sha256": "8a42ac1f3d92b60e610421b2618e0e0fa996701519d39b540d8e825a659104c4"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive.py",
@@ -70,7 +70,7 @@
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py",
       "bytes": 11964,
-      "sha256": "fe5e62264048ffa25b8444ba608ffe86ebda2172c9698c579b93eb612f89c822"
+      "sha256": "8109ea6065b675d8bcfbd2b0ecfdccbc05faa069564edcc2a4f22b874747ea17"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts",
@@ -84,8 +84,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
-      "bytes": 11385,
-      "sha256": "5b4db2a691ef20881f30936d5c6f5b94638b2d2a291073a8cf53c9ab53ebaf35"
+      "bytes": 12265,
+      "sha256": "c914e100d1b6fb5efaed3c9d0bc879c0fbeff3a5c03002635332ecabcdc8a5b4"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.patch",
@@ -197,7 +197,7 @@
     "post": 10,
     "whole": 120
   },
-  "controlsExpected": 49,
+  "controlsExpected": 52,
   "resource": {
     "cpu": 0,
     "NodeHeapBytes": 402653184,

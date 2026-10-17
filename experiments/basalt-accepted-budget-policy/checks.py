@@ -87,7 +87,7 @@ try:
  command('authored-controls',[plan['node'],'--max-old-space-size=384',str(OUT/'controls.cjs')],40)
  import re
  counts={k:int(re.search(r'(?:#|ℹ)\s+'+k+r'\s+(\d+)',(OUT/'authored-controls.txt').read_text()).group(1))for k in ['tests','pass','fail']};r['authored_counts']=counts
- if counts!={'tests':49,'pass':49,'fail':0}:raise RuntimeError('exact49-controls-required')
+ if counts!={'tests':52,'pass':52,'fail':0}:raise RuntimeError('exact52-controls-required')
  command('isolated-types',[plan['node'],'--max-old-space-size=384',plan['tsc'],'--noEmit','--strict','--skipLibCheck','--target','ES2017','--module','ESNext','--moduleResolution','Bundler','--lib','ES2022,DOM','--types','node',str(HERE/'policy.test.ts'),str(HERE/'replay.ts')],35)
  command('bundle-sealed-replay-source-only',[plan['esbuild'],str(HERE/'replay.ts'),'--bundle','--platform=node','--format=cjs','--target=node22','--log-level=warning','--outfile='+str(OUT/'replay.cjs')],20)
  r['status']='completed'

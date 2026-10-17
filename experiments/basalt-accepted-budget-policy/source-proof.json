@@ -172,12 +172,12 @@
     "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
   },
   "pureChecks": {
-    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/results/final-source-checks/publication.json",
-    "bytes": 2091,
-    "sha256": "b2ac2d7e753c342d534a3e736266115372eeb47074b6a6a6f4b5762bc6385ff5"
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/results/schema-corrected-source-checks/publication.json",
+    "bytes": 2235,
+    "sha256": "2e6b06f0696199bda292bacd6969231403b80aab2efc80239df31d6e9be6282d"
   },
   "allCurrentTestedSourcePinsHeld": true,
-  "currentNumericalEvaluationExecuted": false,
+  "currentNumericalEvaluationExecuted": true,
   "independentValidation": false,
   "knownDevelopmentSequence": true,
   "GTInputOrThresholdSelection": false,
@@ -196,5 +196,25 @@
     "Actual live callers must own source lifetime and incoming ABI keys and consumed-after-mirror evidence; saved witnesses are scoped to their completed case only.",
     "Original strict result and raw packet remain unchanged; geometry takes new policy only, never the lost strict result.",
     "Failure/unknowns are not zero error or filled trajectories; all states/cases/taps remain in denominators."
-  ]
+  ],
+  "currentNumericalComparisonCompleted": false,
+  "priorFailure": {
+    "commit": "26a1e88e",
+    "publicationSha256": "87d676096646715cdcac9bd9ad1bac66acf00623aa64bbbbab9e30d0b5c3677b",
+    "error": "actual-engine-and-world-generation",
+    "sourceHeld": true
+  },
+  "schemaCorrection": {
+    "primarySource": {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/continuity_collector.h",
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+    },
+    "registrationDefinition": "registration world_generation is e.source_generation; source_owned_engine_generation is same value",
+    "emissionDefinition": "seal emits engine_generation and source_owned_engine_generation, not world_generation",
+    "requiredEquality": "both emitted generation values exactly equal actual registration; registered world_generation equals registered source_owned_engine_generation",
+    "optionalWorldField": "if present must equal registered world_generation; omission does not synthesize a value",
+    "authoredControls": "actual field omission accepted; contradictory present world and contradictory registration rejected",
+    "thresholdsChanged": false
+  }
 }

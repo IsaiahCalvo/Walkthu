@@ -1,0 +1,64 @@
+{
+  "schema": "accepted-budget-source-check-publication/v1",
+  "status": "passed-52-controls-reversals-ES2017-types-and-replay-bundle-only",
+  "actualToolExitCode": 0,
+  "planSha256": "d589ec33e0e3fd8cff587cfb42be686e9c957aa1401b2d277b18e04089f356e8",
+  "checkedPostterminalSeconds": 14.386777480976889,
+  "controls": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0
+  },
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "6c6de1506f62a8cdd12e4d1c6b685a6a1241fc9c8aadd4cd22e875d5fbd9b602",
+    "terminal_sha256": "047b90aad59c9d8c9fecd59737097520634d31d32366e33ce227ade1905ae951"
+  },
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "savedRowsAndGTRead": false,
+  "estimatorOrWASMExecuted": false,
+  "replayWasBundledButNotExecuted": true,
+  "priorBootstrapInvocationFailure": {
+    "actualToolExitCode": 1,
+    "suppliedHash": "c965002d",
+    "expectedExactHash": "d589ec33e0e3fd8cff587cfb42be686e9c957aa1401b2d277b18e04089f356e8",
+    "error": "AssertionError: exact plan digest mismatch",
+    "receiptCreated": false,
+    "childCreated": false,
+    "savedRowsRead": false
+  },
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bundle-sealed-replay-source-only.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 9994,
+      "sha256": "7c34dabe69643f0616100db279a86e7da01210c41b42720f0a9266b4ba301f66"
+    },
+    "receipt.json": {
+      "bytes": 13303,
+      "sha256": "6c6de1506f62a8cdd12e4d1c6b685a6a1241fc9c8aadd4cd22e875d5fbd9b602"
+    },
+    "executed-plan.json": {
+      "bytes": 9318,
+      "sha256": "d589ec33e0e3fd8cff587cfb42be686e9c957aa1401b2d277b18e04089f356e8"
+    },
+    "terminal.json": {
+      "bytes": 811,
+      "sha256": "047b90aad59c9d8c9fecd59737097520634d31d32366e33ce227ade1905ae951"
+    }
+  }
+}
