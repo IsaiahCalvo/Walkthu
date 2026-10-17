@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import api from '/workspace/scratch/indoor-runtime/node_modules/eslint/lib/api.js';
+import config from '/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs';
+const scope=JSON.parse(process.argv[2]);
+const eslint=new api.ESLint({cwd:'/workspace/scratch/indoor-runtime',overrideConfigFile:true,overrideConfig:config,cache:false,fix:false});
+const results=await eslint.lintFiles(scope);
+if(results.length!==scope.length||results.some(r=>r.messages.some(m=>/File ignored|outside of the base path/.test(m.message))))throw Error('all-four-files-must-actually-be-linted');
+process.stdout.write(await(await eslint.loadFormatter('stylish')).format(results));
+const summary={files:results.length,errors:results.reduce((n,r)=>n+r.errorCount,0),warnings:results.reduce((n,r)=>n+r.warningCount,0),rules:'unchanged actual web config; explicit mobile scope',fix:false,cache:false};
+fs.writeFileSync(process.argv[3],JSON.stringify(summary,null,2)+String.fromCharCode(10));console.log(JSON.stringify(summary));
+if(summary.errors)process.exitCode=1;

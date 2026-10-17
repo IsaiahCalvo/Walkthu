@@ -1,0 +1,14 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+ ✓ src/features/capture/NativeTrackingProvider.test.ts (28 tests) 2434ms
+     ✓ mounts no camera until a source is explicitly chosen, then forwards exact OSS events  573ms
+ ✓ modules/walkthu-native-basalt/witness-v2/NativeBasaltWitnessIndoorSession.test.tsx (7 tests) 994ms
+   ✓ requires explicit opt-in before capture is mounted  604ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  07:41:41
+   Duration  13.82s (transform 1.65s, setup 0ms, import 2.98s, tests 3.43s, environment 6.00s)
+
+JSON report written to /workspace/scratch/native-basalt-v2-android-api-external/6544733c-fdee-4e22-989d-cc171c9a27fd/V2-UI.json

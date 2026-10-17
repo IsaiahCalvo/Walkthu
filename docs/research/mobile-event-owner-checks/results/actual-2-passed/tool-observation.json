@@ -1,0 +1,31 @@
+{
+  "schema": "mobile-event-owner-checks-actual/v2",
+  "status": "PASSED63-and-current-types-and-four-leaf-lint",
+  "actual_tool_exit": 0,
+  "actual_tool_chunk": "98034d",
+  "independent_whole_s": 112.74761626397958,
+  "Bash_real_s": 112.72,
+  "source_commit": "3f262dbb8fcc2bed58787bed440e089089aff7a8",
+  "source_final_held": true,
+  "owned_pids_and_groups_independently_absent": true,
+  "three_OOM_counters": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "tests": {
+    "Host": 11,
+    "event_port": 10,
+    "auxiliary": 7,
+    "V2_UI_session": 7,
+    "full_Provider": 28,
+    "total": 63,
+    "failed": 0,
+    "skipped": 0
+  },
+  "mobile_types_exit": 0,
+  "four_leaf_lint_errors": 0,
+  "four_leaf_lint_warnings": 0,
+  "full_verify_lint_pass": false,
+  "limitations": "Authored component/port tests with native rendering mocks; no camera, Android, JNI, sensor replay or phone hardware qualification. Selected tool/source pins, dynamic installed dependency/DSO closure UNKNOWN."
+}

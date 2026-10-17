@@ -1,0 +1,15 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+ ✓ src/features/capture/NativeViewerHost.test.ts (11 tests) 2080ms
+     ✓ mounts the real default source in external-viewer mode only after a current web request  1085ms
+ ✓ src/features/capture/native-basalt-witness-capture-port.test.ts (10 tests) 57ms
+ ✓ src/features/capture/native-basalt-witness-auxiliary.test.ts (7 tests) 1071ms
+   ✓ auxiliary waits actual active controller admission without binding inactive cleanup  403ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  07:41:21
+   Duration  17.94s (transform 4.25s, setup 0ms, import 6.50s, tests 3.21s, environment 6.48s)
+
+JSON report written to /workspace/scratch/native-basalt-v2-android-api-external/6544733c-fdee-4e22-989d-cc171c9a27fd/mobile-28.json

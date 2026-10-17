@@ -1,0 +1,6 @@
+{
+  "actual_tool_exit": 1,
+  "tool_chunk": "002eaf",
+  "error": "external lint serializer replacement assertion failed before any runtime or test launch",
+  "changed_repository_source": false
+}
