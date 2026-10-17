@@ -1,0 +1,13 @@
+{
+  "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/native-proof.ts",
+  "source_sha256": "d8000232eb2c22b54766b190e929ac23d4c8a418224b045c74987558dd757bec",
+  "derived_sha256": "e7bcdc35604ad5ae0930b92bf7d5da14ff9ac75f5a7e4b7e1c51afb45d313022",
+  "edits": [
+    {
+      "original": "created.native_runtime_contract==='walkthu-native-jni-batch/v1'",
+      "replacement": "created.native_runtime_contract==='walkthu-native-jni-batch/v2'"
+    }
+  ],
+  "reverse_byte_exact": true,
+  "other_model_current_retirement_gates_changed": false
+}

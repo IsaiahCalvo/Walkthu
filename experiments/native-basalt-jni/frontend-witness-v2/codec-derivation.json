@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-parallel-native-v2-codec-derivation/v1",
+  "records": [
+    {
+      "original": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/NativeBatch.java",
+      "original_sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb",
+      "derived": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/NativeBatchV2.java",
+      "derived_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+      "edits": "NativeBatch -> NativeBatchV2 only",
+      "reverse_byte_exact": true
+    },
+    {
+      "original": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/jni.cpp",
+      "original_sha256": "2e60c78b3c7a1bca4505c4fdaa98176b85857584bd5b8419117692b4d9a3cd99",
+      "derived": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/jni_v2.cpp",
+      "derived_sha256": "fe10fbde5e11f817f6a79af674d2bfed149b075c538733cbf0b1f93629acd0db",
+      "edits": "NativeBatch -> NativeBatchV2 only",
+      "reverse_byte_exact": true
+    }
+  ],
+  "executed": false,
+  "ABI1_written": false
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "walkthu-parallel-native-frontend-v2-derivation/v1",
+  "records": [
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/batch.h",
+      "target": "include/batch.h",
+      "original_sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3",
+      "derived_sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+      "parallel_internal_v2_compatibility_header": true
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/contract.hpp",
+      "target": "include/contract.hpp",
+      "original_sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+      "derived_sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+      "parallel_internal_v2_compatibility_header": false
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/exports.map",
+      "target": "include/exports.map",
+      "original_sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401",
+      "derived_sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401",
+      "parallel_internal_v2_compatibility_header": false
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/model_store.hpp",
+      "target": "include/model_store.hpp",
+      "original_sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+      "derived_sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+      "parallel_internal_v2_compatibility_header": false
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h",
+      "target": "include/native_context_adapter.h",
+      "original_sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+      "derived_sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+      "parallel_internal_v2_compatibility_header": false
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/reply_buffer.hpp",
+      "target": "include/reply_buffer.hpp",
+      "original_sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+      "derived_sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+      "parallel_internal_v2_compatibility_header": false
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/sha256.hpp",
+      "target": "include/sha256.hpp",
+      "original_sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+      "derived_sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+      "parallel_internal_v2_compatibility_header": false
+    },
+    {
+      "source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp",
+      "original_sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad",
+      "derived_sha256": "e20c9c2ba1188b000f55999fcb65e5f0b36ad0cd2340dd7e61b46205a8e16072",
+      "append_source": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/backend_batch.inc",
+      "changes": [
+        {
+          "original": "#include \"reply_buffer.hpp\"",
+          "replacement": "#include \"reply_buffer.hpp\"\n#include \"witness.hpp\""
+        },
+        {
+          "original": "if(current->pending){reply(\"backpressure\",4,Json{{\"reason\",\"one-pending-camera\"}});return;}",
+          "replacement": "if(current->pending){reply(\"backpressure\",4,Json{{\"reason\",\"one-pending-camera\"}});response=wb2::envelope(response,nativeFrontendWitness);return;}"
+        },
+        {
+          "original": "uint64_t nativeRequests=0;",
+          "replacement": "uint64_t nativeRequests=0;\nJson nativeFrontendWitness=nullptr;"
+        },
+        {
+          "original": "created[\"native_runtime_contract\"]=\"walkthu-native-jni-batch/v1\";",
+          "replacement": "created[\"native_runtime_contract\"]=\"walkthu-native-jni-batch/v2\";"
+        },
+        {
+          "original": "ingestTyped(values,count);auto front=wb_front_frame(*f,current->scope);Json points=Json::array();",
+          "replacement": "std::vector<wb_imu> ownedImu;if(count)ownedImu.assign(values,values+count);\n  wb2::OwnedFrame ownedFrame(*f);wb::models()->checkScope(ownedFrame.frame.scope);nativeOwner.frame(ownedFrame.frame,current->calibration.resolution[0].x(),current->calibration.resolution[0].y());\n  auto front=wb_front_frame(ownedFrame.frame,current->scope);\n  // This snapshot/hash/copy precedes the first backend camera enqueue below.\n  nativeFrontendWitness=wb2::snapshot(ownedFrame,front,current->genericContext,Json::parse(nativeCreation).at(\"continuity_registration\"));\n  ingestTyped(ownedImu.data(),ownedImu.size());\n  Json points=Json::array();"
+        },
+        {
+          "original": "std::to_string(f->source_ns)},{\"capture_id\",std::string(f->capture_id,f->capture_id_bytes)},{\"source_valid\",f->source_valid==1}",
+          "replacement": "std::to_string(ownedFrame.frame.source_ns)},{\"capture_id\",std::string(ownedFrame.frame.capture_id,ownedFrame.frame.capture_id_bytes)},{\"source_valid\",ownedFrame.frame.source_valid==1}"
+        },
+        {
+          "original": "nativeOwner.last_frame=f->source_ns;++nativeOwner.frames;",
+          "replacement": "nativeOwner.last_frame=ownedFrame.frame.source_ns;++nativeOwner.frames;"
+        },
+        {
+          "original": "callOwned(Json{{\"action\",\"pump\"}});wb::models()->verify();\n });",
+          "replacement": "callOwned(Json{{\"action\",\"pump\"}});wb::models()->verify();response=wb2::envelope(response,nativeFrontendWitness);\n });"
+        },
+        {
+          "original": "ingestTyped(values,count);callOwned(Json{{\"action\",\"pump\"}});wb::models()->verify();});",
+          "replacement": "ingestTyped(values,count);callOwned(Json{{\"action\",\"pump\"}});wb::models()->verify();response=wb2::envelope(response,nativeFrontendWitness);});"
+        }
+      ],
+      "entire_original_backend_reverse_byte_exact": true,
+      "numerical_equations_changed": false
+    }
+  ],
+  "compiled": false,
+  "old_ABI1_written": false
+}

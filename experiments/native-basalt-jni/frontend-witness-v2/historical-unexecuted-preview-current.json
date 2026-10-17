@@ -1,0 +1,7 @@
+{
+  "schema": "walkthu-unexecuted-source-preview-history/v1",
+  "derivation_sha256": "53d4314c4a349b6695a9570768bc8f8508d92b746e5c41416f7cba8b2009b04c",
+  "compiled": false,
+  "executed": false,
+  "reason": "regenerated current source-only preview to use the v2 export whitelist at both generated include locations"
+}

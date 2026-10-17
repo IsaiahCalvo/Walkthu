@@ -1,0 +1,9 @@
+WALKTHU_NATIVE_BATCH_V2 {
+ global: wb2_create; wb2_creation; wb2_submit; wb2_pump; wb2_close; wb2_reject;
+ Java_org_walkthu_nativebasalt_NativeBatchV2_create;
+ Java_org_walkthu_nativebasalt_NativeBatchV2_creation;
+ Java_org_walkthu_nativebasalt_NativeBatchV2_submit;
+ Java_org_walkthu_nativebasalt_NativeBatchV2_pump;
+ Java_org_walkthu_nativebasalt_NativeBatchV2_close;
+ local: *;
+};
