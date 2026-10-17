@@ -41,7 +41,7 @@ def main():
     caller = pathlib.Path('/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-research64-runtime-callers') / str(uuid.uuid4())
     caller.mkdir(parents=True)
     command = ('time -p timeout --signal=TERM --kill-after=5s 355s ' + PYTHON +
-               ' -B ' + str(H / 'research-owner.py') + ' --plan ' + str(H / 'plan.json') +
+               ' -B ' + str(H / 'research-owner.py') + ' --plan ' + str(H / 'research64-plan.json') +
                ' --expected-plan-sha256 ' + args.expected_plan_sha256 +
                ' --minor-reserve-bytes ' + str(args.minor_reserve_bytes))
     started = time.monotonic()
