@@ -1,0 +1,9 @@
+test_exact_caller_derivation_is_fail_closed_and_keeps_terminal_helper (binding_controls.Controls.test_exact_caller_derivation_is_fail_closed_and_keeps_terminal_helper) ... ok
+test_initial_forecast_charges_copy_and_actual_lower_configured_RAM (binding_controls.Controls.test_initial_forecast_charges_copy_and_actual_lower_configured_RAM) ... ok
+test_observer_actual_caller_argv_must_bind_same_new_plan (binding_controls.Controls.test_observer_actual_caller_argv_must_bind_same_new_plan) ... ok
+test_publisher_observer_requires_actual_root_observation_same_new_plan (binding_controls.Controls.test_publisher_observer_requires_actual_root_observation_same_new_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK

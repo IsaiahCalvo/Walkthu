@@ -1,0 +1,76 @@
+{
+  "schema": "walkthu-RAM-warm-small-actual-rebind/v1",
+  "status": "passed-unreleased-source-APK-binding",
+  "argv": [
+    "bind_ram.py",
+    "--historical-draft",
+    "/workspace/scratch/indoor-runtime/docs/research/generic-native-warm-binding/actual-draft.json",
+    "--apk",
+    "/workspace/scratch/native-basalt-android-smoke-external/dual-finish-49125c4f7b5d4a45a97828b4afb6deba/smoke.apk",
+    "--build-receipt",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/results/finish-v2-passed/receipt.json",
+    "--inspection",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/results/finish-v2-passed/apk-inspection.json",
+    "--publication-directory",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/results/finish-v2-passed",
+    "--output",
+    "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound"
+  ],
+  "actual_pid": 465983,
+  "actual_elapsed_s": 0.13077054999303073,
+  "CPU": 0,
+  "AS_bytes": 268435456,
+  "whole_cap_s": 45,
+  "initial_snapshot": {
+    "shared_anon_shmem_kernel_bytes": 11068420096,
+    "workspace_free": 1161547776,
+    "tmp_free": 539279360,
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "post_workspace_free": 1161068544,
+  "post_tmp_free": 539279360,
+  "sources_sha256": {
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/bind_ram.py": "155d6607cd47d9659a372991ec2a2ad2168f16a7922df572627c6290730c6efb",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/prepare_ram.py": "cbb0c84cbe55a33708ee52e95cd1f3b71dfd7e067e6557c97456264aaa77969a",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/ram_watch.py": "476e9a2f816d5dd535726ebd7e099be73078b5556f5bd1bd1f606cb710abc145",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/bind_guest.py": "ac3932524ee4d87cbfa852f1dfbb6f52398a280a389e6b26d1762f51e89d8d48",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/prepare_guest.py": "fce05eae03895b8d6da5abb800eee5b2ba9953cd59713e80e92e1f9a28a7aa94",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/run_guest.py": "ada86156d9db19c5a4b18da1545c8a15c23a9d7a481e8ab042232d88a30f2730",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/observe_publisher.py": "438e8d57da2fbaea7265e8b8bbb7b87ce0eff54193d4636f769d46abfea7f4cb"
+  },
+  "source_pre_post_held": true,
+  "post_events": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "error": null,
+  "remaining_owned": [],
+  "SDK_or_AVD_body_read_mount_diskcopy_emulator_or_Android_proof": false,
+  "plan.json_sha256": "f487aab5bca3a0f0a3ba3ac80f0142852c483b91ccbce73c83059677242469a9",
+  "draft.json_sha256": "e4eaedbe6ccf664c718e9d50cc620e201fe14312b6d90faaf88509f5ddca5557",
+  "RAM-binding.json_sha256": "ba6c7f6635d1391e801174c96d2e27566e61dbfabd3ff88b3c202c2e82555fd8",
+  "runtime_source_files": 17,
+  "caller_sources_sha256": {
+    "level1_audit.py": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1",
+    "run_guest.py": "9d62881b0aea599d3549edd9e8a3af0a3d4d23a1ac80810434d58bdbaff6d18d"
+  },
+  "forecast": {
+    "new_guest_writes_bytes": 268435456,
+    "other_work_estimate_bytes": 134217728,
+    "private_copy_bytes": 660180992,
+    "qemu_estimate_bytes": 3758096384,
+    "sampled_shared_stop_bytes": 16106127360,
+    "workspace_full_forensic_copy_logs_floor_bytes": 1129943040
+  }
+}

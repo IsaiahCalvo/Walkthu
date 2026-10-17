@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-RAM-binding-observer-authored-controls/v1",
+  "status": "passed-authored-only",
+  "actual_pid": 465773,
+  "CPU": 0,
+  "AS_bytes": 268435456,
+  "whole_cap_s": 30,
+  "actual_elapsed_s": 0.06796542002120987,
+  "authored_methods": 4,
+  "errors": 0,
+  "failures": 0,
+  "AST_files": 8,
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/bind_ram.py": "155d6607cd47d9659a372991ec2a2ad2168f16a7922df572627c6290730c6efb",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/binding_controls.py": "34bc283a715d1ff4a5a1c7b2032f4a97ea042d6717fc8e1e528b971673012626",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/prepare_ram.py": "cbb0c84cbe55a33708ee52e95cd1f3b71dfd7e067e6557c97456264aaa77969a",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/ram-warm-guest/ram_watch.py": "476e9a2f816d5dd535726ebd7e099be73078b5556f5bd1bd1f606cb710abc145",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/observe_publisher.py": "438e8d57da2fbaea7265e8b8bbb7b87ce0eff54193d4636f769d46abfea7f4cb",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/run_guest.py": "ada86156d9db19c5a4b18da1545c8a15c23a9d7a481e8ab042232d88a30f2730",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/guest/level1_audit.py": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1",
+    "/workspace/scratch/indoor-runtime/experiments/android-cloud-runtime/verify_plan.py": "1aee1d9316162d720acc627fe7afb498524b974f564d9fb378ae5855b1ba6bc4"
+  },
+  "initial_snapshot": {
+    "shared_anon_shmem_kernel_bytes": 11072421888,
+    "workspace_free": 1161887744,
+    "tmp_free": 539279360,
+    "events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "post_events": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remaining_owned": [],
+  "no_child_compiler_guest_SDK_body_or_realcopy": true
+}

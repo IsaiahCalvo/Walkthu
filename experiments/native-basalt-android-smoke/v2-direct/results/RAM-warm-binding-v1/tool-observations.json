@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-RAM-binding-small-tool-observations/v1",
+  "controls": {
+    "actual_tool_exit": 0,
+    "actual_tool_chunk": "d0f596",
+    "tool_reported_wall_s": 0.23193526,
+    "receipt_sha256": "c0541b51e1d02b48f355bcd7013995a1cfe878ac9f7d0c93e3654e9262990d8e"
+  },
+  "rebind": {
+    "actual_tool_exit": 0,
+    "actual_tool_chunk": "f727f9",
+    "tool_reported_wall_s": 0.08675545,
+    "receipt_sha256": "b580fe63fdfc9219e0178150695a1f8167bb7a20ff8e82679f15ad942bcab7bb"
+  },
+  "tool_wall_and_internal_monotonic_elapsed_are_separate_observations": true,
+  "actual_Android_executed": false,
+  "raw_journals_or_frames_in_Git": false
+}
