@@ -1,0 +1,175 @@
+{
+  "schema": "walkthu-current-source-type-lint-proof/v1",
+  "status": "passed",
+  "actualToolExit": 0,
+  "sourceHead": "04fa3368e98f9909f770bfef5f135dccfda8890d",
+  "sourceTrees": {
+    "apps": "96e6121643428d9d01c04eabc7de7bd7de686c13",
+    "packages": "434edfdbc7892c9e595b12c8c5f03d9a28c1a791",
+    "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+    "experiments": "537226889001e6852286a545996c1442ec0bbf98"
+  },
+  "planSha256": "c11a07758daac31db5b1e9b2b3a189fdade4e905e66a833f822031c32c97af05",
+  "receiptSha256": "2013b477bdd392ba39c9d988945d4b8bdc2e7cc316b418a9d42526286c08f378",
+  "pinnedBodies": 10387,
+  "sourcePrePostHeld": true,
+  "stages": [
+    {
+      "stage": "shared-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "run",
+        "lint",
+        "-w",
+        "@walkthrough/shared"
+      ],
+      "exit": 0,
+      "seconds": 7.372921263000535
+    },
+    {
+      "stage": "web-types-no-incremental",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=2048",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "apps/web/tsconfig.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "exit": 0,
+      "seconds": 55.210536476000016
+    },
+    {
+      "stage": "mobile-types-no-incremental",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=2048",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "apps/mobile/tsconfig.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "exit": 0,
+      "seconds": 18.016352908000044
+    },
+    {
+      "stage": "changed-web-source-eslint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=2048",
+        "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+        "--no-cache",
+        "src/components/viewer/indoor-tracking/browser-camera-frames.ts",
+        "src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts",
+        "src/components/viewer/indoor-tracking/browser-gauge/checks/vitest.config.mts",
+        "src/components/viewer/indoor-tracking/browser-gauge/controller.test.ts",
+        "src/components/viewer/indoor-tracking/browser-gauge/controller.ts",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/license-notices.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx",
+        "src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+        "src/components/viewer/indoor-tracking/browser-gauge/types.ts",
+        "src/components/viewer/indoor-tracking/browser-gauge/worker.ts",
+        "src/components/viewer/indoor-tracking/camera-observations.ts",
+        "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx"
+      ],
+      "exit": 0,
+      "seconds": 12.432853402000546
+    }
+  ],
+  "logs": {
+    "shared-lint": {
+      "bytes": 275,
+      "sha256": "fbdb89b9f338450d87cec2e3dd1963d40631144a4f3aefddb98cbd72dfa3735c"
+    },
+    "web-types-no-incremental": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mobile-types-no-incremental": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "changed-web-source-eslint": {
+      "bytes": 927,
+      "sha256": "c9b02933ace49312f3b943dd03f5ae503d3908f81fe4bd362b9d8461d3712cb1"
+    }
+  },
+  "supervisorPrepublicationSeconds": 98.86813712800085,
+  "supervisorTerminalSeconds": 98.88716898600069,
+  "wholeOuterBashSeconds": "not independently time-p measured; UNKNOWN",
+  "peakSampledOwnRssBytes": 1432084480,
+  "peakConservativeCgroupBytes": 9855369216,
+  "samples": 310,
+  "maximumSampleGapSeconds": 4.926054261999525,
+  "oomEvents": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "knownInnerEpochsAbsent": {
+    "33970": true,
+    "33982": true,
+    "33983": true,
+    "33990": true,
+    "34106": true,
+    "34156": true
+  },
+  "knownInnerGroupsAbsent": {
+    "34156": true,
+    "33970": true,
+    "34106": true,
+    "33990": true
+  },
+  "remainingInnerProcesses": {},
+  "targetedLintFiles": 35,
+  "targetedLintErrors": 0,
+  "targetedLintWarnings": 5,
+  "bounds": {
+    "ownBytes": 3221225472,
+    "otherBytes": 2147483648,
+    "wholeSeconds": 360,
+    "executionSeconds": 300
+  },
+  "cpuAffinity": [
+    1,
+    3,
+    4
+  ],
+  "externalOutput": "/tmp/walkthu-current-types-lint-856af617-a1dc-4b62-a7f5-09a2f5382e58",
+  "limits": [
+    "All tracked non-documentation source bodies; inherited generated web types pinned separately, not freshly regenerated. NoEmit/nonincremental/shared lint/targeted web lint only; not full verify/build.",
+    "Installed dependencies reused read-only; this selected check does not rehash every installed dependency body.",
+    "Resource sampling is best effort; outer tool PID/start epoch not independently captured.",
+    "This does not establish a current full npm verify:lint/build or real browser/native camera pass.",
+    "Outer process PID/start epoch was not captured; only known sampled inner epochs/groups are asserted absent.",
+    "Original early six-error lint failure remains preserved separately."
+  ]
+}

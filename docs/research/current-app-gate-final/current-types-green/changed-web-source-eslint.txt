@@ -1,0 +1,12 @@
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs
+  3:55  warning  'mul' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs
+  283:10  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  295:9   warning  'img' is assigned a value but never used                               @typescript-eslint/no-unused-vars
+  295:25  warning  'w' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+  295:39  warning  'h' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
