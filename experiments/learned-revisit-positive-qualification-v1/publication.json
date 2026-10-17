@@ -1,0 +1,50 @@
+{
+  "schema": "learned-revisit-positive-proxy-source-publication/v1",
+  "status": "SOURCE-ONLY-UNRUN",
+  "authored_controls": 16,
+  "source_AST_parsed": true,
+  "source_import_or_tests_executed": false,
+  "cached_prediction_category_sensor_or_reference_bodies_read": false,
+  "files": [
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/LICENSE",
+      "bytes": 1234,
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/README.md",
+      "bytes": 7624,
+      "sha256": "315bb572bedcba07e0318a1d2a9e6ce61712f697ef8eb133e5881355560d4711"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/coverage.py",
+      "bytes": 5906,
+      "sha256": "380a7216a1c5b8416d270ad3e8a4ed4be7a9b9280b50e41041087aa92a66a563"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/plan.json",
+      "bytes": 6857,
+      "sha256": "71173b7f439f13814ee895d79d624ab61564af378c98ba91f8735b10547af952"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/positive_proxy.py",
+      "bytes": 9196,
+      "sha256": "f0904a6f4dd45c71d3114c1413416981feb42feeb84762ad4ef1b7b27ce67fbe"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/source_loader.py",
+      "bytes": 911,
+      "sha256": "ff690fc39cbd863959b5806277bea61308e282f8b2ef9d29f81d9e5c599012a0"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/test_qualification.py",
+      "bytes": 8675,
+      "sha256": "01be9eb98b097cb5c370a19815f925cb4d54d0c531bdfbbe9628f67b3b66c3f8"
+    },
+    {
+      "path": "experiments/learned-revisit-positive-qualification-v1/worker.py",
+      "bytes": 9321,
+      "sha256": "6a9433a64c7b686b33c7beb257210eefe1efe82ba094affeda45fef760c17912"
+    }
+  ]
+}
