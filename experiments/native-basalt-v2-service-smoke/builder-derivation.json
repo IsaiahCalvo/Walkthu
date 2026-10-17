@@ -2,7 +2,7 @@
   "schema": "walkthu-V2-Service-builder-derivation/v1",
   "base_path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/build_dual.py",
   "base_sha256": "b3783a1db329db78f95455c3c529d270115ac785e22a01cc2cc587b1c726e591",
-  "derived_sha256": "4701b8ce3520716c56b88942a5dc1649f4010e42fac9f213d19701501f281b76",
+  "derived_sha256": "83053255a4ae03731dd18d6c1965f59350b717a2062410b46718766d14b16e0f",
   "edits": [
     {
       "original": "import zipfile\n",
@@ -51,6 +51,10 @@
     {
       "original": "\"--output\", str(out / \"dex\"), str(classes), plan[\"stdlib\"]], 70)",
       "replacement": "\"--output\", str(out / \"dex\"), str(classes), plan[\"stdlib\"]], 150)"
+    },
+    {
+      "original": "            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)",
+      "replacement": "            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)\n            assert phase[\"wall_s\"] < cap, \"child-completion-observed-late:\" + label"
     }
   ],
   "docstring_replacement": [

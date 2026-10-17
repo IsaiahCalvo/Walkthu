@@ -124,6 +124,7 @@ def main():
                 assert time.monotonic() - at < cap, "child-cap:" + label
                 time.sleep(.5)
             phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)
+            assert phase["wall_s"] < cap, "child-completion-observed-late:" + label
             code = current.returncode
             current = None
             assert code == 0, "child-failed:" + label

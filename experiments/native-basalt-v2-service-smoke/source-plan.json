@@ -24,12 +24,12 @@
       "sha256": "c118e32b81337e736a77590517960d7e333e6b13d531bed247bc9babddb64865"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/build.py": {
-      "bytes": 21934,
-      "sha256": "4701b8ce3520716c56b88942a5dc1649f4010e42fac9f213d19701501f281b76"
+      "bytes": 22018,
+      "sha256": "83053255a4ae03731dd18d6c1965f59350b717a2062410b46718766d14b16e0f"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/builder-derivation.json": {
-      "bytes": 4161,
-      "sha256": "3ca4b3dad6a557e221d53963401687b61622f5f319ffe1951b76dc17d66a214f"
+      "bytes": 4477,
+      "sha256": "ef93c4385151b94acd2fb85816c7cb25e5d241b9a45d932b16fe3febee2f17d7"
     },
     "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/level1.py": {
       "bytes": 5617,
@@ -102,6 +102,10 @@
     "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/ContinuityChecks.kt": {
       "bytes": 9378,
       "sha256": "ad49935257bc2b2a45eedb0883e31501ea62cd30aa4fbf82f60cf29deb19f6ff"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/plan.template.json": {
+      "bytes": 1092,
+      "sha256": "b21dce68cb941619ab2c0dd4aa8bb0d4c138f4c30cfffc44a0fd5709c934c54f"
     }
   },
   "ownership": "ONLY NEW experiments/native-basalt-v2-service-smoke/**",
