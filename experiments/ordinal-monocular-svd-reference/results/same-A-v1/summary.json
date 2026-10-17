@@ -13,7 +13,6 @@
   "outer_group_absent": true,
   "OOM0": true,
   "resource_samples": 33,
-  "active_checks_under_unchanged_1e4_gate": true,
   "old_fullU_unused_failure_preserved": true,
   "initializer37_rerun": false,
   "algorithm_or_threshold_changed": false,
@@ -95,5 +94,7 @@
       "bytes": 744,
       "sha256": "4d49cce7db11a28d08ef43b6bd971a1befd42ecf34eaed302f272a65a7b1d769"
     }
-  ]
+  ],
+  "active_checks_under_unchanged_1e_minus4_gate": true,
+  "unchanged_arithmetic_gate": 0.0001
 }
