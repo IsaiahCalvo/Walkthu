@@ -1,0 +1,51 @@
+{
+  "schema": "accepted-budget-pure-controls-publication/v1",
+  "status": "passed-49-controls-and-ES2017-types",
+  "sourceCommit": "5ea78ffb",
+  "planSha256": "f3d6101c8401ae136c65881efa1e41ee90c02d3c1b2d6cc306cc64d9e73c6649",
+  "actualExitCode": 0,
+  "checkedAfterTerminalPublicationSeconds": 11.219056406000163,
+  "controls": {
+    "tests": 49,
+    "pass": 49,
+    "fail": 0
+  },
+  "isolatedTypeTarget": "ES2017",
+  "reverseByteExact": true,
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "GTRead": false,
+  "savedRowsRead": false,
+  "estimatorExecuted": false,
+  "physicalQualified": false,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 98,
+      "sha256": "dfe622e0736f0f1feaa232aa3efcd69ca785175b8263b4a7582cc7bc587dbdb5"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 9359,
+      "sha256": "c255e59b3794bde660c6bc561444fd92278f8869fa995db307cebd99ab216fc6"
+    },
+    "receipt.json": {
+      "bytes": 10769,
+      "sha256": "e5ccf9945fd66aa0e131017a48ec877312d4b32e6c906cb847c3beceefaff0d0"
+    },
+    "executed-plan.json": {
+      "bytes": 7348,
+      "sha256": "f3d6101c8401ae136c65881efa1e41ee90c02d3c1b2d6cc306cc64d9e73c6649"
+    },
+    "terminal.json": {
+      "bytes": 812,
+      "sha256": "77506de9abca4e088a95cc11dd403da32e48fe2a03aced52702bdca505dcfec1"
+    }
+  }
+}

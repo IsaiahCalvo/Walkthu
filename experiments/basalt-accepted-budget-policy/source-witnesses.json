@@ -1,0 +1,509 @@
+{
+  "protocol": "accepted-budget-independent-actual-create-witnesses/v1",
+  "sourceSummary": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
+    "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3",
+    "bytes": 822425
+  },
+  "sourceManifest": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
+    "sha256": "de60a5bb3849e01c711de6e9561ceeb8f85e454bd920b56dfabbf2e872c0ed73",
+    "bytes": 29244
+  },
+  "sourceSeal": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/results/public-first/external-output-seal.json",
+    "sha256": "1b8dac2fddd1d219422c8c0ecb285c70974904a7f275b493e0c076f99cfa9db7",
+    "bytes": 6510
+  },
+  "sourceChain": "Actual loader.open calls real session.create and validates returned context/registration; pipeline.admission returned in Worker init response; run.mjs saves actualGenericAdmission before first input frame. No creation/epoch inferred from diagnostic rows.",
+  "contexts": {
+    "source20Hz": {
+      "authority": "provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1",
+      "sourceStep": 1,
+      "owner": {
+        "sourceClock": "TUMVI-author-common-nanoseconds",
+        "clockEpoch": "room1-author-export-1",
+        "frameEpoch": "high-detail-public-source20Hz-world-v1",
+        "worldEpoch": "high-detail-public-source20Hz-world-v1",
+        "reactorHandle": 1,
+        "artifactSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+      },
+      "declaration": {
+        "profileId": "provided-room1-DS480-native-floor-source20Hz",
+        "profileRestartKey": "provided-restart-sha256:4722eb8cf7596f3059dc5fc66e1bb61e982d8fd7b0d4fe4f6bba2420d79aa453",
+        "allowUnmeasuredExperimentalModel": true,
+        "allowConfiguredGravityZUpAssumption": true,
+        "lineagePolicy": "rolling-four-mature-sets-v1"
+      }
+    },
+    "authored10Hz": {
+      "authority": "provided-TUMVI-room1-calibration-no-phone-authority/high-detail-v1",
+      "sourceStep": 2,
+      "owner": {
+        "sourceClock": "TUMVI-author-common-nanoseconds",
+        "clockEpoch": "room1-author-export-1",
+        "frameEpoch": "high-detail-public-authored10Hz-world-v1",
+        "worldEpoch": "high-detail-public-authored10Hz-world-v1",
+        "reactorHandle": 1,
+        "artifactSha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+      },
+      "declaration": {
+        "profileId": "provided-room1-DS480-native-floor-authored10Hz",
+        "profileRestartKey": "provided-restart-sha256:6e2030df39ce7900a543b2347d3f759d0db5619d9174115575fc6b0fc722de57",
+        "allowUnmeasuredExperimentalModel": true,
+        "allowConfiguredGravityZUpAssumption": true,
+        "lineagePolicy": "rolling-four-mature-sets-v1"
+      }
+    }
+  },
+  "cases": {
+    "source20Hz-nominal": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
+          "processing_implementation_sha256": "6a86576694269c34cd7bec60713f7879d9c8f309b3de1ebe0f51dea939d4d23d",
+          "profile_restart_key": "provided-restart-sha256:4722eb8cf7596f3059dc5fc66e1bb61e982d8fd7b0d4fe4f6bba2420d79aa453",
+          "module_instance_token": "bdb7bec1-d8ef-4a42-9717-c093bc4855d6",
+          "owner_binding": "49158946-caac-46e5-b12c-f933fb9d92b6",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-source20Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 201,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
+        "bytes": 20563451,
+        "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+      }
+    },
+    "source20Hz-prefix": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
+          "processing_implementation_sha256": "6a86576694269c34cd7bec60713f7879d9c8f309b3de1ebe0f51dea939d4d23d",
+          "profile_restart_key": "provided-restart-sha256:4722eb8cf7596f3059dc5fc66e1bb61e982d8fd7b0d4fe4f6bba2420d79aa453",
+          "module_instance_token": "e69b5ad4-f792-4737-b1e4-aaf395b4695f",
+          "owner_binding": "8f434380-7f2f-4207-b6c3-d3143c7721be",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-source20Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 101,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl",
+        "bytes": 8939943,
+        "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011"
+      }
+    },
+    "source20Hz-empty": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
+          "processing_implementation_sha256": "6a86576694269c34cd7bec60713f7879d9c8f309b3de1ebe0f51dea939d4d23d",
+          "profile_restart_key": "provided-restart-sha256:4722eb8cf7596f3059dc5fc66e1bb61e982d8fd7b0d4fe4f6bba2420d79aa453",
+          "module_instance_token": "c7e98b34-a4b9-4e74-b447-3a369fb4baf2",
+          "owner_binding": "0d5cac0d-64f4-428d-a9ab-57cdfa8f9439",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-source20Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 1,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-empty/raw.jsonl",
+        "bytes": 2086,
+        "sha256": "a12f3bd2f074e7d2403f657cdd3c712c5ff5856a59227ac40d02cede56d8f25e"
+      }
+    },
+    "source20Hz-frozen": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
+          "processing_implementation_sha256": "6a86576694269c34cd7bec60713f7879d9c8f309b3de1ebe0f51dea939d4d23d",
+          "profile_restart_key": "provided-restart-sha256:4722eb8cf7596f3059dc5fc66e1bb61e982d8fd7b0d4fe4f6bba2420d79aa453",
+          "module_instance_token": "8b514a00-e00f-4234-a0fe-6722d751e5bb",
+          "owner_binding": "1873365c-99d8-4ef3-86b9-c70709f1a185",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-source20Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-source20Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 2,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-frozen/raw.jsonl",
+        "bytes": 61579,
+        "sha256": "56875eebfd4fecbfaaa3c3f03f96a4cfc0266eb8bf33fdd47c61873284c86130"
+      }
+    },
+    "authored10Hz-nominal": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
+          "processing_implementation_sha256": "41ea58776579a68faef90543b684a86d667f166f446eeaee9947e92bc4fdebe9",
+          "profile_restart_key": "provided-restart-sha256:6e2030df39ce7900a543b2347d3f759d0db5619d9174115575fc6b0fc722de57",
+          "module_instance_token": "6cc88190-5c53-44ee-91a7-efd1a32f9629",
+          "owner_binding": "bb749c4f-f0f1-4c13-8a43-13c36c1f0449",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-authored10Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 201,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
+        "bytes": 20799646,
+        "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+      }
+    },
+    "authored10Hz-prefix": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
+          "processing_implementation_sha256": "41ea58776579a68faef90543b684a86d667f166f446eeaee9947e92bc4fdebe9",
+          "profile_restart_key": "provided-restart-sha256:6e2030df39ce7900a543b2347d3f759d0db5619d9174115575fc6b0fc722de57",
+          "module_instance_token": "9e6ce76c-068a-40b0-9f0a-d61399af8ead",
+          "owner_binding": "613c3012-28ce-48c2-a66c-d41d63cd74de",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-authored10Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 101,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl",
+        "bytes": 10076889,
+        "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4"
+      }
+    },
+    "authored10Hz-empty": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
+          "processing_implementation_sha256": "41ea58776579a68faef90543b684a86d667f166f446eeaee9947e92bc4fdebe9",
+          "profile_restart_key": "provided-restart-sha256:6e2030df39ce7900a543b2347d3f759d0db5619d9174115575fc6b0fc722de57",
+          "module_instance_token": "d39080cc-877d-4ad8-84a5-19fe77bfaea0",
+          "owner_binding": "155d18aa-735a-4f49-a9a7-7ff588a922d5",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-authored10Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 1,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-empty/raw.jsonl",
+        "bytes": 2088,
+        "sha256": "b6ef0a77c8886333bf1ffbc7fb24ef9d33a668467385e1e4878a17cfa9f29440"
+      }
+    },
+    "authored10Hz-frozen": {
+      "actualGenericAdmission": {
+        "context": {
+          "schema": "basalt-owned-model-context-v1",
+          "trust_boundary": "owned-worker-verified-immutable-wasi-files",
+          "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+          "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1",
+          "processing_implementation_sha256": "41ea58776579a68faef90543b684a86d667f166f446eeaee9947e92bc4fdebe9",
+          "profile_restart_key": "provided-restart-sha256:6e2030df39ce7900a543b2347d3f759d0db5619d9174115575fc6b0fc722de57",
+          "module_instance_token": "5f632d46-40d9-48d9-85a9-655579f65b79",
+          "owner_binding": "a9bdc4fb-52f4-432b-a552-0486fdcaee79",
+          "loader_generation": "1",
+          "module_sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "host_sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "clock_epoch": "room1-author-export-1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "physical_accuracy": null,
+          "native_qualified": false
+        },
+        "registration": {
+          "clock_epoch": "room1-author-export-1",
+          "complete": true,
+          "context": {
+            "calibration_sha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+            "config_sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+            "image_processing_identity": "tumvi-provided-gray8-floor-nearest480-authored10Hz/v1"
+          },
+          "contract": "basalt-trial-continuity-registration-v1",
+          "diagnostic_owner_epoch": "1",
+          "engine_generation": "1",
+          "frame_epoch": "high-detail-public-authored10Hz-world-v1",
+          "frame_sequence_at_registration": 0,
+          "handle": 1,
+          "initialization_count": 1,
+          "observer_local_instance_epoch": "1",
+          "physical_same_world": null,
+          "restart_key": "high-detail-public-authored10Hz-world-v1:1",
+          "source_clock": "TUMVI-author-common-nanoseconds",
+          "source_owned_engine_generation": "1",
+          "world_establishment_count": 0,
+          "world_generation": "1"
+        },
+        "status": "actual-created-before-first-frame",
+        "artifactId": "basalt-generic-context-software321a/v1",
+        "qualificationReceiptSha256": "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3"
+      },
+      "wholeCaseStatus": "passed",
+      "completed": 2,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-frozen/raw.jsonl",
+        "bytes": 64265,
+        "sha256": "f77c449d761bb2a05c04516181597bfb9dc7e663dbc75e59e22a03bef4a18252"
+      }
+    }
+  }
+}

@@ -12,3 +12,12 @@ for record in p['records']:
  assert out==source
 assert(H/'strict-provider.ts').read_bytes()==Path(p['records'][0]['source']).read_bytes()
 print(json.dumps({'reverseByteExact':True,'ports':len(p['records']),'oldPoliciesChanged':False,'geometryMathChanged':False}))
+replay=H/'replay-derivation.json'
+if replay.exists():
+ p=json.loads(replay.read_bytes())
+ for v in p['engineCopies']:
+  a=Path(v['source']).read_bytes();b=(H/v['target']).read_bytes();assert a==b and hashlib.sha256(a).hexdigest()==v['sha256']
+ v=p['publicHelper'];a=Path(v['source']).read_text();b=(H/'usability.ts').read_text();assert hashlib.sha256(a.encode()).hexdigest()==v['sourceSha256']and hashlib.sha256(b.encode()).hexdigest()==v['targetSha256']
+ for c in reversed(v['changes']):assert b.count(c['to'])==c['count'];b=b.replace(c['to'],c['from'])
+ assert a==b
+ print(json.dumps({'engineAndHelperReverseByteExact':True,'replayOnlySyntaxAndImportPort':True}))

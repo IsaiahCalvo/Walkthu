@@ -1,0 +1,200 @@
+{
+  "schema": "accepted-budget-policy-source-proof/v1",
+  "newPolicy": "walkthu-all-accepted-exact-budget-and-surviving-hosts/v1",
+  "sourceDerivedOnly": true,
+  "scope": "Explicit software-policy exception for exact independent configured budget with every trial accepted; no app/ABI/default modification.",
+  "primarySource": {
+    "upstreamCommit": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+    "originalSqrtKeypointVioSha256": "141dc9747dfb60e19e8ab93eab3b5600a6bb95fc249afdd5e15f4d844276c5c9",
+    "evidence": "optimize is void, inclusive it<=max, source accepts predicted decrease and positive relative decrease, tolerance convergence distinct; later state publication is unconditional. Prior causal-solver-accuracy source/GT results do not grant any new admission authority."
+  },
+  "reversibleProviderAndModelPorts": {
+    "protocol": "accepted-budget-reversible-source/v1",
+    "records": [
+      {
+        "name": "provider",
+        "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/variant/experiments/basalt-generic-native-worker/provider.ts",
+        "sourceSha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
+        "targetSha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120",
+        "changes": [
+          {
+            "from": "export const BASALT_OBSERVED_MODULE_SHA256",
+            "to": "import {POLICY,type OwnedOptimizerProof,type OptimizerEvidence} from \"./proof\";\nexport const BASALT_OBSERVED_MODULE_SHA256",
+            "count": 1
+          },
+          {
+            "from": "qualificationBasis: \"explicit-unmeasured-Basalt-model-and-current-graph-lineage\"",
+            "to": "qualificationBasis: \"explicit-unmeasured-Basalt-all-accepted-exact-budget-and-current-graph-lineage/v1\"",
+            "count": 2
+          },
+          {
+            "from": "export type BasaltConditionalCandidate = Readonly<{",
+            "to": "export type BasaltConditionalCandidate = Readonly<{\n  qualificationPolicy: typeof POLICY; optimizerAdmission: OptimizerEvidence;",
+            "count": 1
+          },
+          {
+            "from": "export type BasaltProviderResult = Readonly<{",
+            "to": "export type BasaltProviderResult = Readonly<{\n  qualificationPolicy: typeof POLICY;",
+            "count": 1
+          },
+          {
+            "from": "export function createBasaltProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration)",
+            "to": "export function createAcceptedBudgetProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration, proof: OwnedOptimizerProof)",
+            "count": 1
+          },
+          {
+            "from": "    return Object.freeze({ lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired:",
+            "to": "    return Object.freeze({ qualificationPolicy: POLICY, lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired:",
+            "count": 1
+          },
+          {
+            "from": "      if (own(d, \"target_ns\")",
+            "to": "      proof.checkCurrent(d,input.expectedTargetNs,capture);\n      if (own(d, \"target_ns\")",
+            "count": 1
+          },
+          {
+            "from": "      instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;\n      if (!originalVisualSupport)",
+            "to": "      const optimizerAdmission=proof.optimizer(d,iterations,rejected,converged,terminated,sourceReason,linearizations);\n      instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;\n      if (!originalVisualSupport)",
+            "count": 1
+          },
+          {
+            "from": "      if (!converged) return unsupported(\"optimizer-not-converged\");\n",
+            "to": "",
+            "count": 1
+          },
+          {
+            "from": "      const candidate: BasaltConditionalCandidate = Object.freeze({\n        lineagePolicy:",
+            "to": "      const candidate: BasaltConditionalCandidate = Object.freeze({\n        qualificationPolicy:POLICY,optimizerAdmission,\n        lineagePolicy:",
+            "count": 1
+          }
+        ],
+        "reverseByteExact": true,
+        "sourceNotWritten": true
+      },
+      {
+        "name": "model-quality",
+        "source": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/model-quality.ts",
+        "sourceSha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292",
+        "targetSha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587",
+        "changes": [
+          {
+            "from": "import type { BasaltConditionalCandidate } from '../../packages/shared/src/indoor/basalt-provider-state';",
+            "to": "import type { BasaltConditionalCandidate } from './provider';",
+            "count": 1
+          },
+          {
+            "from": "candidate.qualificationBasis === 'explicit-unmeasured-Basalt-model-and-current-graph-lineage'",
+            "to": "candidate.qualificationBasis === 'explicit-unmeasured-Basalt-all-accepted-exact-budget-and-current-graph-lineage/v1'",
+            "count": 1
+          }
+        ],
+        "reverseByteExact": true,
+        "sourceNotWritten": true
+      }
+    ],
+    "geometryMathChanged": false,
+    "thresholdsChanged": false,
+    "newPolicyOnly": true,
+    "runtimeOrTestsExecuted": false
+  },
+  "existingEngineAndHelperPort": {
+    "protocol": "accepted-budget-existing-engine-port/v1",
+    "engineCopies": [
+      {
+        "source": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+        "target": "engine/engine.ts",
+        "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+        "byteExact": true
+      },
+      {
+        "source": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+        "target": "engine/registration.ts",
+        "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+        "byteExact": true
+      },
+      {
+        "source": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts",
+        "target": "engine/types.ts",
+        "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+        "byteExact": true
+      }
+    ],
+    "publicHelper": {
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/usability/experiments/public-tracking-usability/evaluator.ts",
+      "sourceSha256": "981231966595461c0fb75d778de1f43e3f4e3218ada59d3834a8af884d66cc91",
+      "targetSha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd",
+      "changes": [
+        {
+          "from": "'../../packages/shared/src/indoor/engine'",
+          "to": "'./engine/engine'",
+          "count": 1
+        },
+        {
+          "from": "'../../packages/shared/src/indoor/types'",
+          "to": "'./engine/types'",
+          "count": 1
+        },
+        {
+          "from": "type BasaltConditionalCandidate,",
+          "to": "type BasaltConditionalCandidate as StrictCandidate,",
+          "count": 1
+        },
+        {
+          "from": "from '../basalt-frontend-pipeline/rolling/provider';",
+          "to": "from './strict-provider';\nimport type {BasaltConditionalCandidate as AcceptedCandidate} from './provider';\ntype BasaltConditionalCandidate=StrictCandidate|AcceptedCandidate;",
+          "count": 1
+        },
+        {
+          "from": "9223372036854775807n",
+          "to": "BigInt(\"9223372036854775807\")",
+          "count": 1
+        },
+        {
+          "from": "1n",
+          "to": "BigInt(\"1\")",
+          "count": 2
+        },
+        {
+          "from": "0n",
+          "to": "BigInt(\"0\")",
+          "count": 1
+        }
+      ],
+      "reverseByteExact": true
+    },
+    "registrationThresholdsChanged": false,
+    "syntheticFixedTapsChanged": false,
+    "rawCoordinatesRead": false
+  },
+  "actualCreationWitnesses": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-witnesses.json",
+    "bytes": 27511,
+    "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
+  },
+  "pureChecks": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/results/final-source-checks/publication.json",
+    "bytes": 2091,
+    "sha256": "b2ac2d7e753c342d534a3e736266115372eeb47074b6a6a6f4b5762bc6385ff5"
+  },
+  "allCurrentTestedSourcePinsHeld": true,
+  "currentNumericalEvaluationExecuted": false,
+  "independentValidation": false,
+  "knownDevelopmentSequence": true,
+  "GTInputOrThresholdSelection": false,
+  "noClaims": [
+    "full rank",
+    "conditioning",
+    "all trial numeric costs known",
+    "physical accuracy",
+    "hardware calibration",
+    "current live device ownership from saved evidence",
+    "automatic same-world recovery",
+    "mounted native/app delivery"
+  ],
+  "limits": [
+    "The raw native restart declaration binding remains separate from this provided-profile context-key binding.",
+    "Actual live callers must own source lifetime and incoming ABI keys and consumed-after-mirror evidence; saved witnesses are scoped to their completed case only.",
+    "Original strict result and raw packet remain unchanged; geometry takes new policy only, never the lost strict result.",
+    "Failure/unknowns are not zero error or filled trajectories; all states/cases/taps remain in denominators."
+  ]
+}

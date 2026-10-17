@@ -1,0 +1,69 @@
+{
+  "protocol": "accepted-budget-existing-engine-port/v1",
+  "engineCopies": [
+    {
+      "source": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+      "target": "engine/engine.ts",
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "byteExact": true
+    },
+    {
+      "source": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "target": "engine/registration.ts",
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1",
+      "byteExact": true
+    },
+    {
+      "source": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts",
+      "target": "engine/types.ts",
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "byteExact": true
+    }
+  ],
+  "publicHelper": {
+    "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/usability/experiments/public-tracking-usability/evaluator.ts",
+    "sourceSha256": "981231966595461c0fb75d778de1f43e3f4e3218ada59d3834a8af884d66cc91",
+    "targetSha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd",
+    "changes": [
+      {
+        "from": "'../../packages/shared/src/indoor/engine'",
+        "to": "'./engine/engine'",
+        "count": 1
+      },
+      {
+        "from": "'../../packages/shared/src/indoor/types'",
+        "to": "'./engine/types'",
+        "count": 1
+      },
+      {
+        "from": "type BasaltConditionalCandidate,",
+        "to": "type BasaltConditionalCandidate as StrictCandidate,",
+        "count": 1
+      },
+      {
+        "from": "from '../basalt-frontend-pipeline/rolling/provider';",
+        "to": "from './strict-provider';\nimport type {BasaltConditionalCandidate as AcceptedCandidate} from './provider';\ntype BasaltConditionalCandidate=StrictCandidate|AcceptedCandidate;",
+        "count": 1
+      },
+      {
+        "from": "9223372036854775807n",
+        "to": "BigInt(\"9223372036854775807\")",
+        "count": 1
+      },
+      {
+        "from": "1n",
+        "to": "BigInt(\"1\")",
+        "count": 2
+      },
+      {
+        "from": "0n",
+        "to": "BigInt(\"0\")",
+        "count": 1
+      }
+    ],
+    "reverseByteExact": true
+  },
+  "registrationThresholdsChanged": false,
+  "syntheticFixedTapsChanged": false,
+  "rawCoordinatesRead": false
+}

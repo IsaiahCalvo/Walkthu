@@ -1,0 +1,47 @@
+{
+  "schema": "accepted-budget-check-publication/v1",
+  "status": "failed-replay-types-only",
+  "planSha256": "d8d172207cb5376f8b76f3b56b4bdd077f6ccca50fefa8e998e89dd5e340bc0a",
+  "actualExitCode": 1,
+  "checkedPostterminalSeconds": 14.1419391699892,
+  "core49ControlsPassed": true,
+  "coreProviderChanged": false,
+  "replaySourceExecuted": false,
+  "savedRowsOrGTRead": false,
+  "sourceUnchanged": true,
+  "owned": [],
+  "errors": [
+    "Copied existing helper uses BigInt literal syntax incompatible with ES2017.",
+    "Old geometry leaf declaration lacks lineagePolicy; actual candidate is unchanged rolling candidate and should be deep-checked then reuse original typed baseline candidate."
+  ],
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 98,
+      "sha256": "dfe622e0736f0f1feaa232aa3efcd69ca785175b8263b4a7582cc7bc587dbdb5"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 2136,
+      "sha256": "3fc1abc2813d6379ab9dd43b837bfba2fe41d899019509a82dc94c7bc18360a1"
+    },
+    "authored-controls.txt": {
+      "bytes": 9353,
+      "sha256": "5d62676ec2907dad0fbdafde52e90ee31be4e20a778850ba4e4a00f99cd863aa"
+    },
+    "receipt.json": {
+      "bytes": 12144,
+      "sha256": "a64832f65ad32cafa278e262f713dd44fb82281fa4415ed7bc6b8f6f5680fa6e"
+    },
+    "executed-plan.json": {
+      "bytes": 9318,
+      "sha256": "d8d172207cb5376f8b76f3b56b4bdd077f6ccca50fefa8e998e89dd5e340bc0a"
+    },
+    "terminal.json": {
+      "bytes": 811,
+      "sha256": "b853dc0419c6f2b77b69e4bc33be46ea641dd60c817e9e1e48d08d944be80525"
+    }
+  }
+}

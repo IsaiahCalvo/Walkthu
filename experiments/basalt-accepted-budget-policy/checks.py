@@ -88,7 +88,8 @@ try:
  import re
  counts={k:int(re.search(r'(?:#|ℹ)\s+'+k+r'\s+(\d+)',(OUT/'authored-controls.txt').read_text()).group(1))for k in ['tests','pass','fail']};r['authored_counts']=counts
  if counts!={'tests':49,'pass':49,'fail':0}:raise RuntimeError('exact49-controls-required')
- command('isolated-types',[plan['node'],'--max-old-space-size=384',plan['tsc'],'--noEmit','--strict','--skipLibCheck','--target','ES2017','--module','ESNext','--moduleResolution','Bundler','--lib','ES2022,DOM','--types','node',str(HERE/'policy.test.ts')],35)
+ command('isolated-types',[plan['node'],'--max-old-space-size=384',plan['tsc'],'--noEmit','--strict','--skipLibCheck','--target','ES2017','--module','ESNext','--moduleResolution','Bundler','--lib','ES2022,DOM','--types','node',str(HERE/'policy.test.ts'),str(HERE/'replay.ts')],35)
+ command('bundle-sealed-replay-source-only',[plan['esbuild'],str(HERE/'replay.ts'),'--bundle','--platform=node','--format=cjs','--target=node22','--log-level=warning','--outfile='+str(OUT/'replay.cjs')],20)
  r['status']='completed'
 except BaseException as error:r.update(status='failed',error={'type':type(error).__name__,'reason':str(error)[:400]})
 finally:
@@ -117,7 +118,7 @@ finally:
  def final_checks():
   sample=watch(work=False);owned=members();elapsed={'post_elapsed_s':time.monotonic()-post,'whole_elapsed_s':time.monotonic()-START}
   if owned or not r['source_unchanged'] or r['work_elapsed_s']>100 or r['cleanup_elapsed_s']>10 or elapsed['post_elapsed_s']>10 or elapsed['whole_elapsed_s']>120:raise RuntimeError('terminal-resource-owned-or-duration-gate')
-  if r['status']=='completed'and(len(r['stages'])!=4 or any(s['status']!='passed'or s['exit_code']!=0 or s['wall_s']>s['cap_s']for s in r['stages'])):raise RuntimeError('exact-four-stages-exit0-required')
+  if r['status']=='completed'and(len(r['stages'])!=5 or any(s['status']!='passed'or s['exit_code']!=0 or s['wall_s']>s['cap_s']for s in r['stages'])):raise RuntimeError('exact-five-stages-exit0-required')
   return {'sample':sample,'owned':owned,**elapsed}
  terminalPath=OUT/'terminal.json'
  def publish_terminal(value):

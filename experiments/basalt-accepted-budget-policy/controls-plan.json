@@ -9,13 +9,23 @@
   "pins": [
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py",
-      "bytes": 1005,
-      "sha256": "e0292ffc31b50de4526fca492f77db0c1c4a7d3e2d8bc41bcdfac19a068b0fc0"
+      "bytes": 1671,
+      "sha256": "2dca01e8dfcd9aba90b98d08cf6de307b0d18b2fa7233768436ac13aa78ac30c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-derivation.json",
+      "bytes": 2396,
+      "sha256": "4009d74a18192021b20a30fcf644a1b31b3f18c2db8e5d02d3c3139a14e2b0f7"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.ts",
       "bytes": 23789,
       "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-witnesses.json",
+      "bytes": 27511,
+      "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts",
@@ -26,6 +36,11 @@
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/LICENSE",
       "bytes": 1077,
       "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/usability.ts",
+      "bytes": 12406,
+      "sha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/fixtures.ts",
@@ -54,13 +69,18 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py",
-      "bytes": 11735,
-      "sha256": "94afce54f176e9d651b09d229d2d5dab9f2c0c24c76213fb6db902c92d066e4f"
+      "bytes": 11964,
+      "sha256": "fe5e62264048ffa25b8444ba608ffe86ebda2172c9698c579b93eb612f89c822"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts",
       "bytes": 19258,
       "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive-replay.py",
+      "bytes": 2202,
+      "sha256": "0ac099e911004b12c1201a810c0cd41c50b5b8e607fcdd7a55c7e0c51c182bc3"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
@@ -76,6 +96,26 @@
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.patch",
       "bytes": 1431,
       "sha256": "554debbc121e7414267751abc5e7e31577508c4884d1fb7af37d8cfd19632be9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts",
+      "bytes": 9762,
+      "sha256": "7c326352908aa320e2a2ee2a900e139da6efd0974b01a33fe964cea3b88a0a6d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/fixtures.ts",
@@ -152,6 +192,7 @@
     "bundle": 20,
     "controls": 40,
     "types": 35,
+    "bundleReplaySourceOnly": 20,
     "cleanup": 10,
     "post": 10,
     "whole": 120

@@ -1,0 +1,9 @@
+# Separately versioned solver admission experiment
+
+Upstream publishes retained states without a convergence-veto branch. The fixed-first-initialized-pose post-evaluation in causal-solver-accuracy found near-reference diagnostic poses despite sticky strict loss, but it used a known development sequence and a reference-orientation anchor. It does not authorize changing app gates or accepting a failed solver.
+
+The new source proposal only admits an unconverged exact independent configured budget with every attempt accepted and no rejection, complete contiguous source-valid linearizations, and matching current creation/model/continuity evidence. It preserves false convergence flags and uses a distinct conditional qualification basis. Damping failure, invalid or incomplete proof, stale ownership and true loss remain unavailable/sticky. Geometry and all existing visual/lineage/source thresholds are unchanged.
+
+The code and49 authored controls are in experiments/basalt-accepted-budget-policy. Source derivations reverse byte-for-byte to the original strict and surviving-host leaves. The current engine and public fixed-schedule evaluator are reused with import/type and exact BigInt-syntax ports only. ES2017 types, source reversal and controls pass; the initial replay-entry type failure remains recorded.
+
+The frozen saved-output comparison is prospective and GT-free. It retains every one of610 source rows and all three selector states, reports all four fixed synthetic-tap schedules and checks independent101-prefix decisions/engine records. Actual pre-frame creation witnesses come from sealed Worker initialization metadata, not output packets. Numerical evaluation is unexecuted pending root review/lease. No native app, ABI, policy default or old verdict was edited; no software result here would qualify physical positioning or automatic recovery.
