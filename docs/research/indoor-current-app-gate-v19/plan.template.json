@@ -1,0 +1,227 @@
+{
+  "schema": "walkthu-current-mobile-and-capture-API-plan/v19",
+  "released": false,
+  "source_frozen": false,
+  "source_commit": "ROOT_APPROVED_FINAL_COMMIT_REQUIRED",
+  "source_root": "/workspace/scratch/indoor-runtime",
+  "cpu": 1,
+  "whole_cap_s": 1350,
+  "work_cap_s": 1300,
+  "outer_TERM_s": 1355,
+  "outer_KILL_grace_s": 5,
+  "owned_rss_bytes": 1610612736,
+  "physical_estimate_bytes": 2147483648,
+  "output_cap_bytes": 134217728,
+  "receipt_schema": "walkthu-current-mobile-and-capture-API-actual/v19",
+  "expected_authored_cases": 88,
+  "test_count_basis": "7aux+3port+16capabilities+11controller+43factoryhelper+8qualifier; must independently match actualselected JSON reports",
+  "commands": [
+    {
+      "label": "default-auxiliary7",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/native-basalt-witness-auxiliary.test.ts",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile={OUT}/default-auxiliary7.json"
+      ],
+      "cap_s": 60,
+      "cwd": "/workspace/scratch/indoor-runtime/apps/mobile",
+      "expected_tests": 7,
+      "report": "default-auxiliary7.json",
+      "fixture_limits": "unchanged default5s case; no test/hook timeout option"
+    },
+    {
+      "label": "pure-capture-port3",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/native-basalt-witness-owned-port.test.ts",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile={OUT}/pure-capture-port3.json"
+      ],
+      "cap_s": 40,
+      "cwd": "/workspace/scratch/indoor-runtime/apps/mobile",
+      "expected_tests": 3,
+      "report": "pure-capture-port3.json",
+      "fixture_limits": "unchanged default5s case; no test/hook timeout option"
+    },
+    {
+      "label": "current-capability16",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/NativeTrackingProvider.test.ts",
+        "src/features/capture/NativeViewerHost.test.ts",
+        "src/features/capture/NativeViewerHostBridge.test.ts",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile={OUT}/current-capability16.json",
+        "--testNamePattern",
+        "reports\\ settled\\ absent\\ modules\\ once|does\\ not\\ declare\\ absence\\ while\\ a\\ current\\ capability\\ remains\\ pending|requires\\ both\\ capture\\ and\\ asset\\ modules|handles\\ optional\\-module\\ lookup\\ failures|ignores\\ an\\ absent\\ reply\\ from\\ a\\ retired\\ request|does\\ not\\ offer\\ a\\ verified\\ artifact\\ without\\ its\\ required\\ native\\ capture\\ source|restarts\\ capability\\ ownership\\ for\\ a\\ new\\ navigation|uses\\ the\\ existing\\ unsupported\\ response|cannot\\ let\\ a\\ retired\\ capability\\ callback|ignores\\ capability\\ absence\\ after|does\\ not\\ report\\ successful\\ unsupported\\ delivery|keeps\\ the\\ real\\ engine's\\ manual\\ fix|forwards\\ request\\-scoped\\ absence|rejects\\ stale\\ absence\\ after\\ readonly\\ navigation"
+      ],
+      "cap_s": 100,
+      "cwd": "/workspace/scratch/indoor-runtime/apps/mobile",
+      "expected_tests": 16,
+      "report": "current-capability16.json",
+      "fixture_limits": "unchanged default5s case; no test/hook timeout option"
+    },
+    {
+      "label": "factory-controller11",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/features/capture/indoor-capture-controller.test.ts",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile={OUT}/factory-controller11.json",
+        "--testNamePattern",
+        "generation-owned optional factory camera binding"
+      ],
+      "cap_s": 60,
+      "cwd": "/workspace/scratch/indoor-runtime/apps/mobile",
+      "expected_tests": 11,
+      "report": "factory-controller11.json",
+      "fixture_limits": "unchanged default5s case; no test/hook timeout option"
+    },
+    {
+      "label": "factory-helper-and-qualifier51",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "src/indoor/android-factory-camera-rotation.test.ts",
+        "src/indoor/android-capture-qualification.test.ts",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile={OUT}/factory-helper-and-qualifier51.json",
+        "--testNamePattern",
+        "single-camera factory rotation component|independent factory bind snapshot|optional factory rotation qualification"
+      ],
+      "cap_s": 90,
+      "cwd": "/workspace/scratch/indoor-runtime/packages/shared",
+      "expected_tests": 51,
+      "report": "factory-helper-and-qualifier51.json",
+      "fixture_limits": "unchanged default5s case; no test/hook timeout option"
+    },
+    {
+      "label": "current-module-es2022",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+      ],
+      "cap_s": 120,
+      "cwd": "/workspace/scratch/indoor-runtime"
+    },
+    {
+      "label": "full-mobile-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=1024",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+      ],
+      "cap_s": 300,
+      "cwd": "/workspace/scratch/indoor-runtime"
+    },
+    {
+      "label": "scoped-mobile-production-lint",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "{WRAPPER}/lint.mjs",
+        "{OUT}"
+      ],
+      "cap_s": 120,
+      "cwd": "/workspace/scratch/indoor-runtime"
+    },
+    {
+      "label": "actual-current-seven-Kotlin-API",
+      "argv": [
+        "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "-Xmx512m",
+        "-XX:ActiveProcessorCount=1",
+        "-cp",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/annotations-13.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-kotlin-tools/jars/trove4j-1.0.20200330.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-kotlin-tools/jars/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/c7392c04f57c3f924d7a260fd3298fe3/transformed/react-android-0.83.6-debug-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/27e5427893a268e2248a1b42647df4a0/transformed/core-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/30c38b1188c0b9d539747c237883efa5/transformed/core-ktx-1.17.0-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7cf91a6131e97308a424bd821e6db996/transformed/lifecycle-runtime-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/androidx.lifecycle/lifecycle-common/2.6.2/10f354fdb64868baecd67128560c5a0d6312c495/lifecycle-common-2.6.2.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/1d78764d739c6e4ef931e565b4296270/transformed/camera-core-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/da97b808ea4dac91112d6a8bae359320/transformed/camera-camera2-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/217cd111004326a79a6bdc0d50793b3b/transformed/camera-lifecycle-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/bac52dc6791d36e0d89c8768b120c5cd/transformed/camera-view-1.5.1-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/9.0.0/transforms/7c9154771e5ece119a9ae15f7ddcea8f/transformed/lifecycle-livedata-core-2.6.2-api.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/com.google.guava/listenablefuture/1.0/c949a840a6acbc5268d088e47b04177bf90b3cad/listenablefuture-1.0.jar",
+        "-d",
+        "{OUT}/classes",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt"
+      ],
+      "cap_s": 240,
+      "cwd": "/workspace/scratch/indoor-runtime",
+      "required_outputs": [
+        "classes/expo/modules/walkthuindoorcapture/IndoorCaptureView.class",
+        "classes/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.class",
+        "classes/expo/modules/walkthuindoorcapture/CaptureContractsKt.class",
+        "classes/expo/modules/walkthuindoorcapture/AckWindow.class",
+        "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch.class",
+        "classes/expo/modules/walkthuindoorcapture/RetainedImuBatch$Delivery.class",
+        "classes/expo/modules/walkthuindoorcapture/CameraCloseParticipation.class",
+        "classes/expo/modules/walkthucamerahandoff/CameraHandoffCore.class",
+        "classes/expo/modules/walkthucamerahandoff/CameraHandoff.class",
+        "classes/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.class"
+      ],
+      "basis": "historical successful genuinecached API recipe; source list resolves CURRENTroot bodies only; old source hashes will be refreshed after integration"
+    }
+  ],
+  "inputs": {},
+  "input_manifest_status": "UNFROZEN; root approval and current inventory required",
+  "base_API_plan": "/workspace/scratch/indoor-runtime/experiments/retained-imu32/api-check/plan.json",
+  "no_Metro_or_Gradle_or_APK_or_native_runtime": true,
+  "admission": {
+    "released": false,
+    "plan_sha256": "AFTER_CURRENT_SOURCE_FREEZE",
+    "source_commit": "FINAL_ROOT",
+    "other_future_growth_bytes": "ROOT_EXACT_INTEGER_REQUIRED"
+  }
+}

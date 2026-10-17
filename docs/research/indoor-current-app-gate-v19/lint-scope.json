@@ -1,0 +1,16 @@
+[
+  "apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+  "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
+  "apps/mobile/src/features/capture/NativeViewerHost.tsx",
+  "apps/mobile/src/features/capture/NativeViewerHost.test.ts",
+  "apps/mobile/src/features/capture/NativeViewerHostBridge.ts",
+  "apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts",
+  "apps/mobile/src/features/capture/native-basalt-witness-auxiliary.test.ts",
+  "apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts",
+  "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+  "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+  "apps/mobile/src/features/capture/native-auxiliary-source.ts",
+  "apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+  "apps/mobile/modules/walkthu-native-basalt/witness-v2/owned-capture-port.ts",
+  "apps/mobile/modules/walkthu-native-basalt/witness-v2/native-session.test-fixture.tsx"
+]

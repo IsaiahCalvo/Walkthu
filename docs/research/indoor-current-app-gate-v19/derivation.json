@@ -1,0 +1,105 @@
+{
+  "schema": "walkthu-current-app-check-v19-derivation/v1",
+  "source_only_unexecuted": true,
+  "base": {
+    "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py",
+    "sha256": "6fa5484a42528293794567a3e8046d0d9d84ecdc5e9e081cc744d75c9b16ec41"
+  },
+  "derived_sha256": "5705933c1c53bb6cf61fd3b323bf1bbc732735bda8cf96d39a4a546d73fd4554",
+  "edits": [
+    {
+      "old": "import argparse,ctypes,hashlib,json,os,pathlib,resource,signal,subprocess,time,uuid",
+      "new": "import time\nSTART=time.monotonic()\nimport argparse,ctypes,hashlib,json,os,pathlib,resource,signal,subprocess,uuid"
+    },
+    {
+      "old": "'oom_kill':events.get('oom_kill',0)",
+      "new": "'oom_kill':events.get('oom_kill',0),'oom_group_kill':events.get('oom_group_kill',0)"
+    },
+    {
+      "old": "started=time.monotonic();a=argparse.ArgumentParser();",
+      "new": "started=START;a=argparse.ArgumentParser();"
+    },
+    {
+      "old": "args=a.parse_args()",
+      "new": "a.add_argument('--admission',required=True);a.add_argument('--admission-sha256',required=True);args=a.parse_args()"
+    },
+    {
+      "old": "plan=json.loads(plan_bytes); out=pathlib.Path('/workspace/scratch/native-basalt-current-app-closure-external')/str(uuid.uuid4());out.mkdir(parents=True)",
+      "new": "plan=json.loads(plan_bytes)\n admission_bytes=pathlib.Path(args.admission).read_bytes();assert hashlib.sha256(admission_bytes).hexdigest()==args.admission_sha256\n admission=json.loads(admission_bytes);assert admission['released']is True and admission['plan_sha256']==plan_sha and admission['source_commit']==plan['source_commit']\n assert type(admission['other_future_growth_bytes'])is int and admission['other_future_growth_bytes']>=0 and admission['other_future_growth_bytes']==args.minor_reserve_bytes\n assert plan['schema']=='walkthu-current-mobile-and-capture-API-plan/v19' and plan['source_frozen']is True\n out=pathlib.Path('/workspace/scratch/indoor-current-app-gate-v19-external')/str(uuid.uuid4());out.mkdir(parents=True)\n (out/'tmp').mkdir();(out/'node-compile-cache').mkdir()\n sample_stream=(out/'resources.jsonl').open('x');sample_count=0"
+    },
+    {
+      "old": "if x['conservative_bytes']>LIMIT or x['oom']!=initial['oom']or x['oom_kill']!=initial['oom_kill']",
+      "new": "if x['conservative_bytes']>=LIMIT or any(x[k]!=initial[k]for k in ('oom','oom_kill','oom_group_kill'))"
+    },
+    {
+      "old": "if sum(f.stat().st_size for f in out.rglob('*') if f.is_file())>16*1024**2",
+      "new": "if sum(f.stat().st_size for f in out.rglob('*') if f.is_file())>plan['output_cap_bytes']"
+    },
+    {
+      "old": "nonlocal own_peak,shared_peak",
+      "new": "nonlocal own_peak,shared_peak,sample_count"
+    },
+    {
+      "old": "  return x\n def verify",
+      "new": "  sample_count+=1\n  if sample_count>5000:raise RuntimeError('resource-sample-capacity')\n  sample_stream.write(json.dumps({'elapsed_s':time.monotonic()-started,'sample':sample_count,'owned_rss_bytes':rss,**x})+'\\n');sample_stream.flush()\n  return x\n def verify"
+    },
+    {
+      "old": "assert initial['oom']==0 and initial['oom_kill']==0",
+      "new": "assert all(initial[k]==0 for k in ('oom','oom_kill','oom_group_kill'))"
+    },
+    {
+      "old": "  source=pathlib.Path(plan['module_root'])\n  for name,value in [('missing',''),('injected','0'*64)]:\n   d=out/name;d.mkdir();(d/'BuildConfig.java').write_text('package expo.modules.walkthunativebasalt; public final class BuildConfig { '+''.join('public static final String '+k+'=\"'+value+'\";'for k in ['NATIVE_BASALT_ARM64_SHA256','NATIVE_BASALT_X86_64_SHA256','NATIVE_BASALT_SOURCE_RECEIPT_SHA256'])+' }')\n",
+      "new": "  assert pathlib.Path(plan['source_root']).resolve()==pathlib.Path('/workspace/scratch/indoor-runtime')\n"
+    },
+    {
+      "old": "current=subprocess.Popen(argv,stdout=stdout,stderr=stderr,start_new_session=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'});groups.append(current.pid);phase['group']=current.pid;t=time.monotonic();timed_out=False",
+      "new": "env={k:v for k,v in os.environ.items()if k not in ('NODE_OPTIONS','NODE_PATH','PYTHONPATH','PYTHONHOME','LD_PRELOAD','LD_LIBRARY_PATH','JAVA_TOOL_OPTIONS','JDK_JAVA_OPTIONS','_JAVA_OPTIONS','KOTLIN_OPTS','JAVA_OPTS','CLASSPATH')}\n    env.update(PYTHONDONTWRITEBYTECODE='1',EXPO_NO_DOTENV='1',TMPDIR=str(out/'tmp'),TMP=str(out/'tmp'),TEMP=str(out/'tmp'),NODE_COMPILE_CACHE=str(out/'node-compile-cache'))\n    t=time.monotonic();current=subprocess.Popen(argv,cwd=command['cwd'],stdout=stdout,stderr=stderr,start_new_session=True,env=env);groups.append(current.pid);phase['group']=current.pid;timed_out=False"
+    },
+    {
+      "old": "timed_out=phase['wall_s']>command['cap_s']",
+      "new": "timed_out=phase['wall_s']>=command['cap_s']"
+    },
+    {
+      "old": "if time.monotonic()-t>command['cap_s']:",
+      "new": "if time.monotonic()-t>=command['cap_s']:"
+    },
+    {
+      "old": "   failed=timed_out or phase['exit_code']!=0",
+      "new": "   if not timed_out and phase['exit_code']==0:\n    try:\n     if 'expected_tests'in command:\n      result=json.loads((out/command['report']).read_bytes());assert result['numPassedTests']==command['expected_tests']and result['numFailedTests']==0,'exact-selected-case-count'\n     for name in command.get('required_outputs',[]):assert (out/name).is_file()and(out/name).stat().st_size>0,'required-current-API-class'\n    except BaseException as e:phase['result_contract_error']=str(e)[:200]\n   failed=timed_out or phase['exit_code']!=0 or'result_contract_error'in phase"
+    },
+    {
+      "old": "if final['conservative_bytes']>LIMIT or final['oom']!=initial['oom']or final['oom_kill']!=initial['oom_kill']",
+      "new": "if final['conservative_bytes']>=LIMIT or any(final[k]!=initial[k]for k in ('oom','oom_kill','oom_group_kill'))"
+    },
+    {
+      "old": " return publish_checked(out,receipt,terminal_observe)",
+      "new": " code=publish_checked(out,receipt,terminal_observe)\n sample_stream.flush();os.fsync(sample_stream.fileno());sample_stream.close()\n terminal_observe() # final resource/time check includes sample stream close/fsync\n return code"
+    },
+    {
+      "old": "  sample_stream.write(json.dumps({'elapsed_s':time.monotonic()-started,'sample':sample_count,'owned_rss_bytes':rss,**x})+'\\n');sample_stream.flush()",
+      "new": "  if not sample_stream.closed:\n   sample_stream.write(json.dumps({'elapsed_s':time.monotonic()-started,'sample':sample_count,'owned_rss_bytes':rss,**x})+'\\n');sample_stream.flush()"
+    },
+    {
+      "old": "argv=[v.replace('{OUT}',str(out))for v in command['argv']]",
+      "new": "argv=[v.replace('{OUT}',str(out)).replace('{WRAPPER}',str(HERE))for v in command['argv']]"
+    },
+    {
+      "old": "  verify();guard()\n  assert pathlib",
+      "new": "  assert initial['overlay_free']>=128*1024**2+plan['output_cap_bytes'],'forecast-workspace-output-plus128floor'\n  verify();guard()\n  assert pathlib"
+    },
+    {
+      "old": " def reap():\n  while True:",
+      "new": " def reap():\n  nonlocal current\n  while True:"
+    },
+    {
+      "old": "    pid,_,_=os.wait4(-1,os.WNOHANG)\n    if pid==0:break",
+      "new": "    pid,status,usage=os.wait4(-1,os.WNOHANG)\n    if pid==0:break\n    if current is not None and pid==current.pid:\n     current.returncode=os.waitstatus_to_exitcode(status)\n     phase.update(exit_code=current.returncode,wall_s=time.monotonic()-t,wait4_maxrss_kib=usage.ru_maxrss,observed_during_cleanup=True)\n     current=None"
+    },
+    {
+      "old": " def verify(final=False):\n  def check_input(item):",
+      "new": " def verify(final=False):\n  root=pathlib.Path(plan['source_root'])\n  head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True,timeout=10).strip()\n  dirty=subprocess.check_output(['git','status','--porcelain','--untracked-files=all','--',*plan['protected_trees']],cwd=root,text=True,timeout=10).strip()\n  if head!=plan['source_commit']or dirty:raise RuntimeError('current-source-commit-or-clean-guard')\n  def check_input(item):"
+    }
+  ],
+  "verification_copy_sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9",
+  "scope": "source-only prepared; no AST/control/compiler/Node execution"
+}
