@@ -20,6 +20,9 @@ for path in plan['helper_absence_paths']:
  if Path(path).exists()or Path(path).is_symlink():raise ValueError('higher-priority-helper-shadow-not-admitted')
 output=Path(plan['output'])
 if output.exists()or any(q.is_symlink()for q in output.parents):raise ValueError('fresh-owned-wrapper-output')
+for root,reserve in [('/workspace',576*1024**2),('/tmp',512*1024**2)]:
+ fs=os.statvfs(root)
+ if fs.f_bavail*fs.f_frsize<reserve:raise ValueError('forecast-output-cap-plus-effective-filesystem-reserve')
 if time.monotonic()-START>=15:raise TimeoutError('bounded-pre-import-launch-source-check')
 env={k:v for k,v in os.environ.items()if k not in ['PYTHONPATH','PYTHONHOME','LD_PRELOAD','LD_LIBRARY_PATH','CPATH','CPLUS_INCLUDE_PATH','C_INCLUDE_PATH','LIBRARY_PATH','JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','NODE_OPTIONS','NODE_PATH','TMPDIR']}
 env.update(PYTHONDONTWRITEBYTECODE='1',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',CMAKE_BUILD_PARALLEL_LEVEL='1',LANG='C.UTF-8',LC_ALL='C.UTF-8')

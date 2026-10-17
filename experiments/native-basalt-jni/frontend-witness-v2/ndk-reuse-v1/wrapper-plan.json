@@ -8,7 +8,7 @@
     "--plan",
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
     "--plan-sha256",
-    "c2a58183f630444e86073ccdc254ea2eaf60e4fd21e8bc6de13f3f055f731ea1",
+    "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
     "--output",
     "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build"
   ],
@@ -21,13 +21,13 @@
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py",
-      "bytes": 2705,
-      "sha256": "7994d7f218969ece9067acf5bea6128b5f7658ca8ce557887ab9d6c6e16a91b6"
+      "bytes": 2907,
+      "sha256": "a65bbc98b3dc3c12c5833d280f64e73775bb0eeefbea4c6252f1799cc900ec8a"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py",
-      "bytes": 12102,
-      "sha256": "e50819839bf375578ea7c215108c782057ae5e020d46d5d6997dc968cbcde78c"
+      "bytes": 12280,
+      "sha256": "7bac2f02923f07c64cf81e40a1769074a6f50353f0250e5957318515b67aff7b"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py",
@@ -46,8 +46,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
-      "bytes": 185769,
-      "sha256": "c2a58183f630444e86073ccdc254ea2eaf60e4fd21e8bc6de13f3f055f731ea1"
+      "bytes": 185873,
+      "sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
@@ -104,11 +104,13 @@
   "execution_s": 840,
   "file_cap_bytes": 16777216,
   "output_cap_bytes": 67108864,
+  "effective_overlay_reserve_bytes": 536870912,
+  "tmp_reserve_bytes": 536870912,
   "additional_reservation_bytes": 4563402752,
   "own4096MiB_forecast_not_RSS_quota": true,
   "root256MiB_allowance": true,
   "output": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1",
-  "stage_plan_sha256": "c2a58183f630444e86073ccdc254ea2eaf60e4fd21e8bc6de13f3f055f731ea1",
+  "stage_plan_sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
   "source_only": true,
   "owned_CPU": 0,
   "preimport_verified_launcher_required": true,

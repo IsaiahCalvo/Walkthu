@@ -132,18 +132,18 @@
   },
   "new_local_pins": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py": {
-      "bytes": 12102,
-      "sha256": "e50819839bf375578ea7c215108c782057ae5e020d46d5d6997dc968cbcde78c",
+      "bytes": 12280,
+      "sha256": "7bac2f02923f07c64cf81e40a1769074a6f50353f0250e5957318515b67aff7b",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py": {
-      "bytes": 2705,
-      "sha256": "7994d7f218969ece9067acf5bea6128b5f7658ca8ce557887ab9d6c6e16a91b6",
+      "bytes": 2907,
+      "sha256": "a65bbc98b3dc3c12c5833d280f64e73775bb0eeefbea4c6252f1799cc900ec8a",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/launch.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/README.md": {
-      "bytes": 3685,
-      "sha256": "9eb8caa2a647ab91c2a49a441090112df53477651afba3b13ca639babe9753d1",
+      "bytes": 4044,
+      "sha256": "8b7eb2e6528dc2ae25f4620306a5b23d428b38f1ea283bb2ac52011405a33f62",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py": {
@@ -3068,7 +3068,9 @@
   "per_compiler_RSS_bound_coverage": "UNKNOWN; originalABI1 sampler defect not repaired; transitive PID/start and shared resource observations are sampled, not own-RSS quota",
   "output_cap_bytes": 67108864,
   "individual_file_cap_bytes": 16777216,
-  "overlay_reserve_bytes": 134217728,
+  "overlay_reserve_bytes": 536870912,
+  "worker_local_overlay_reserve_bytes": 134217728,
+  "root_output_filesystem_reserve_bytes": 536870912,
   "tmp_reserve_bytes": 536870912,
   "compiler_execution": false,
   "estimator_executed": false,
