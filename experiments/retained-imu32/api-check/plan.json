@@ -15,11 +15,11 @@
   "output_parent": "/tmp",
   "output_name_prefix": "walkthu-retained-imu32-api-",
   "python": {
-    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
-    "bytes": 30894944,
-    "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
-    "identity_basis": "current-small-source-body"
+    "path": "/usr/bin/python3",
+    "realpath": "/usr/bin/python3.13",
+    "bytes": 6832784,
+    "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+    "identity_basis": "explicit-system-interpreter-body-hash"
   },
   "resource_helper": {
     "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
@@ -277,8 +277,8 @@
     {
       "path": "/workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/prepare.py",
       "realpath": "/workspace/scratch/indoor-final-gate-v12/experiments/retained-imu32/api-check/prepare.py",
-      "bytes": 7626,
-      "sha256": "0d6ac2e2be1acb2a8cc7d6256afbbd840d8d6eab94f272ee38b2933a20d4e97f",
+      "bytes": 7806,
+      "sha256": "92e083f4a23d95daf781e39693da4fec0a2fbcf1abfcc7213dc6b20d836f50e8",
       "identity_basis": "current-small-source-body"
     },
     {
@@ -338,11 +338,11 @@
       "identity_basis": "current-small-source-body"
     },
     {
-      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
-      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
-      "bytes": 30894944,
-      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
-      "identity_basis": "current-small-source-body"
+      "path": "/usr/bin/python3",
+      "realpath": "/usr/bin/python3.13",
+      "bytes": 6832784,
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "identity_basis": "explicit-system-interpreter-body-hash"
     }
   ],
   "sources": [
@@ -444,7 +444,8 @@
     "current_Expo_release_jar": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build/intermediates/compile_library_classes_jar/release/bundleLibCompileToJarRelease/classes.jar",
     "stale_historical_View_used": false,
     "SDK_API_stubs": false,
-    "large_tool_bodies_rehashed_during_preparation": false
+    "large_cached_Java_JAR_bodies_rehashed_during_preparation": false,
+    "python_launcher_body_hashed_during_preparation": true
   },
   "scope": {
     "direct_Kotlin_API_compile": true,
