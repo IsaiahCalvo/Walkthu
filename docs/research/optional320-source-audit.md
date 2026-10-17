@@ -27,12 +27,11 @@ cannot legitimately emit this transition inside one epoch.
 
 Required correction: hold the accepted grid for the current capture epoch;
 reject a same-epoch dimension/profile change before mutating accepted state.
-Accept a profile change under a fresh legitimate capture epoch. Add sequential
-regressions for both directions, and retain the original profile after a rejected
-change. Root acknowledged this finding and is implementing the correction.
+Accept a profile change under a fresh legitimate capture epoch. Add a sequential
+regression exposing the grid change, and retain the original profile after a rejected
+change. Root acknowledged this finding and implemented the correction reviewed below.
 
-This is a source-derived finding, not an executed regression result. The audit
-will separately record source review of the correction below.
+This is a source-derived finding, not an executed regression result. The correction was subsequently source-reviewed below.
 
 ## Other reviewed behavior
 
@@ -74,3 +73,30 @@ Other initial source hashes:
 No other actionable source defect was identified in this review. This is not a
 runtime pass; root's targeted controls, shared tests and mobile types remain the
 verification dependency.
+
+
+## Corrected source review
+
+Corrected decoder SHA256:
+`6d28169978b1112885d72aa7aeb98efbfe576b9f74397a6d84200ca68a307cfa`.
+Corrected test SHA256:
+`d1f4bc0a96ed24ddac6522dd073722b6c5fe65443498a3448197e9ea8af2adcc`.
+
+The decoder now stores a `captureGrid` only after a completely accepted pixel
+summary. A same-epoch grid mismatch returns
+`camera-output-grid-changed-within-epoch` with unknown status before accepted
+state changes. An accepted fresh capture epoch replaces the held grid. Grid
+identity is sufficient for this fixed whitelist because each allowed dimension
+pair has exactly one validated UV formula and pixel-transform contract.
+
+The new sequential regression first accepts the original profile, rejects a
+well-formed higher profile under that same epoch, then accepts the original next
+summary. This exposes the original bug and checks that rejection did not consume
+its read/clock state or replace its held grid. The new-epoch test updates the
+capture epoch, frameId and receipt-clock epoch together before accepting the new
+profile. Existing invalid mixed-grid/UV and positive higher-profile tests remain.
+
+The concrete finding is resolved **by source inspection**. No tests, builds,
+numerical modules or phone runtime executed in this audit. Root's independent
+104 Node controls, shared tests and typechecks remain the actual verification
+record. No additional actionable source defect was found in the reviewed scope.
