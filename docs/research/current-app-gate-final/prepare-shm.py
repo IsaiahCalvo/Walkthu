@@ -5,11 +5,14 @@ Run only after browser and guest leases end. Preserve failed attempts normally.
 """
 import time
 START=time.monotonic()
-import argparse,hashlib,json,os,shutil,subprocess
+import argparse,hashlib,json,os,shutil,subprocess,signal
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--main',type=Path,required=True);p.add_argument('--installed',type=Path,required=True);p.add_argument('--dependencies',type=Path,required=True);p.add_argument('--head',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--leases-released',action='store_true');a=p.parse_args();assert a.leases_released
 root=a.root.resolve();main=a.main.resolve();installed=a.installed.resolve();out=a.output.resolve();assert root.is_relative_to('/dev/shm')and out.is_relative_to('/dev/shm')and not out.exists();out.mkdir(mode=0o700)
 G=1024**3;M=1024**2;copies=[];sources=[];omitted=[];aliases={};samples=[];failure=None
+(out/'receipt.json').write_text(json.dumps({'schema':'walkthu-current-shm-copy/v1','status':'pending','sourceHead':a.head})+'\n')
+def interrupted(number,_):raise InterruptedError('signal'+str(number))
+signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
 
 def sha(path):
  with Path(path).open('rb')as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -77,6 +80,14 @@ try:
  assert git(main,'rev-parse','HEAD')==a.head,'main HEAD moved during exact source preparation'
  assert not git(root,'status','--porcelain','--untracked-files=all');observe('post-copy')
 except BaseException as e:failure=repr(e)
-(out/'dependencies.json').write_text(json.dumps({'files':copies,'aliases':aliases,'omitted_generated_caches':omitted},indent=2)+'\n');(out/'source-materialization.json').write_text(json.dumps(sources,indent=2)+'\n')
+# Stream bounded individual rows: avoid a second whole 64k-row JSON string.
+with(out/'dependencies.json').open('w')as stream:
+ stream.write('{\"files\":[\n')
+ for i,row in enumerate(copies):stream.write((','if i else'')+json.dumps(row,separators=(',',':'))+'\n')
+ stream.write('],\"aliases\":'+json.dumps(aliases)+',\"omitted_generated_caches\":'+json.dumps(omitted)+'}\n')
+with(out/'source-materialization.json').open('w')as stream:
+ stream.write('[\n')
+ for i,row in enumerate(sources):stream.write((','if i else'')+json.dumps(row,separators=(',',':'))+'\n')
+ stream.write(']\n')
 receipt={'schema':'walkthu-current-shm-copy/v1','status':'passed'if failure is None else'failed','failure':failure,'sourceHead':a.head,'sourceBodies':len(sources),'sourceBytes':sum(x['bytes']for x in sources),'installedRegularBodies':len(copies),'installedBytes':sum(x['bytes']for x in copies),'dependencyManifestSha256':sha(out/'dependencies.json'),'sourceManifestSha256':sha(out/'source-materialization.json'),'originalInstalledManifestSha256':sha(a.dependencies),'aliases':len(aliases),'samples':samples,'elapsedSeconds':time.monotonic()-START,'bounds':{'preCopyWholeFutureBytes':5*G,'afterCopyRuntimeFutureBytes':3*G,'otherFutureBytes':128*M,'insideMarginBytes':G},'limits':['All regular source/dependency bodies copied to independent inode identities on existing /dev/shm; no mount/config/install/hardlink.','Preparation copies all tracked source to avoid default-test fixture/import closure omissions. Git metadata/index is owned separately.','Python RSS/global observations are sampled; short Git subprocess RSS and unsampled transients remain unknown.','Every source original stat+body is held across preparation; pre-existing/browser bytes, alias paths, cache and outputs are untouched.','This is materialization only, never an application verification result.']}
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps({k:v for k,v in receipt.items()if k not in ['samples','limits']}),flush=True);raise SystemExit(0 if failure is None else 1)
