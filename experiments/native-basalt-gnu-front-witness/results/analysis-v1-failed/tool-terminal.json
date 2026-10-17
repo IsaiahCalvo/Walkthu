@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-GNU-v2-analysis-tool-observation/v1",
+  "actual_tool_exit": 1,
+  "tool_session": 13020,
+  "actual_bash_wall_s": 14.7,
+  "bash_user_s": 10.73,
+  "bash_sys_s": 3.79,
+  "outer_status": "failed",
+  "actual_inner_exit": 1,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "postpublication_wall_s_lower_bound": 14.584074974991381,
+  "whole_cap_s": 180,
+  "owner_plan_sha256": "1b3b54e04cdb11d2c5a8a5afc8972862e675f864ca5242c473f6c9bd105fd2f0",
+  "sealed_analysis_plan_sha256": "55ffbbe53e99aa74f801c0eb4b17cef691c91712a38407fbedbf672609930c5b",
+  "strict_types_exit": 0,
+  "bundle_exit": 0,
+  "analysis_exit": 1,
+  "analysis_observed_wall_s": 0.16875830900971778,
+  "saved_protocol_or_case_rows_read": false,
+  "completion_seal_created": false,
+  "cause": "CLI iterated sourcePins values without map-key path before any saved data read",
+  "GT_or_estimator_execution": false
+}

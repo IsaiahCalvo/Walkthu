@@ -15,5 +15,7 @@ python -B experiments/native-basalt-gnu-front-witness/analysis-v1/freeze.py --ru
 Then publish exact plan/source commit for the separate bounded root lease:
 
 ```sh
-time -p python -B experiments/native-basalt-gnu-front-witness/analysis-v1/run.py --execute --plan experiments/native-basalt-gnu-front-witness/analysis-v1/plan.json --sha256 OWNER_PLAN_SHA --other-growth-bytes ROOT_RESERVE --reserve-basis 'ROOT_BASIS'
+time -p python -B experiments/native-basalt-gnu-front-witness/analysis-v1/run.py --execute --plan experiments/native-basalt-gnu-front-witness/analysis-v1/plan-v2.json --sha256 OWNER_PLAN_SHA --other-growth-bytes ROOT_RESERVE --reserve-basis 'ROOT_BASIS'
 ```
+
+The first actual analysis failed14.70s before saved-data access because sourcePins values omit the path held in each map key. Corrected CLI pairs Object.entries map keys with the same authenticated pin values for both pre/postguards. Original plans and failed outputs remain intact; plan-v2 uses new external analysis-v2. No classifier, source-proof, policy or readiness logic changes.

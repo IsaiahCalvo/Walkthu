@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-GNU-v2-failed-analysis-safe-publication/v1",
+  "leaves": {
+    "inner-stdout.txt": {
+      "bytes": 209,
+      "sha256": "00c2b1cf1c1a6d7e1969d2f1dc6f0f4c84544fec674dd44a5625d80d2fd43ba1"
+    },
+    "bundle.txt": {
+      "bytes": 98,
+      "sha256": "88b53651d64e780bfa94bf8ff757635a453af5bf62da8f10cd4cd617c16569ae"
+    },
+    "tests.meta.json": {
+      "bytes": 9867,
+      "sha256": "38c945cfd550245953aca3732f3cb47c9fc78db8d8438f5a5a2b685facc47f4f"
+    },
+    "owner-receipt.json": {
+      "bytes": 12226,
+      "sha256": "19838af4a03676eda847f55205c5ad589c7653b48f426ebc6c85ed256af5fe05"
+    },
+    "strict-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "worker.json": {
+      "bytes": 3327,
+      "sha256": "e8dcbe3299537c20e22174a4e7e951f7a8179c814d25b23910674552c30403c7"
+    },
+    "tool-terminal.json": {
+      "bytes": 1025,
+      "sha256": "08db70a63d5221bb75f4385f502673aa883e98f51fb7e58c80850ba69a9c254d"
+    },
+    "analysis.txt": {
+      "bytes": 95,
+      "sha256": "899ced3af771cfb88f7b3269594c3116b2eed931748325e45a46a2c38a254a3c"
+    }
+  },
+  "raw_inputs_or_results_included": false
+}

@@ -25,7 +25,7 @@ async function main(){
  const[file,wanted,outdir]=process.argv.slice(2),b=fs.readFileSync(file);need(sha(b)===wanted,'externally-pinned-analysis-plan');const p=JSON.parse(b.toString());
  need(p.schema==='walkthu-GNU-v2-sealed-analysis-plan/v1'&&p.estimatorExecution===false&&p.GTRead===false&&p.frames===601,'fixed-post-seal-only-analysis');
  need(canonical(p.prefixes)===canonical([1,8,32,128,300]),'predeclared-fixed-prefixes');
- for(const pin of Object.values(p.sourcePins) as any[])await verify(pin);
+ for(const [file,pin] of Object.entries(p.sourcePins) as [string,any][])await verify({...pin,path:file});
  const runtime=JSON.parse(read(p.runtimeReceipt).toString()),outer=JSON.parse(read(p.runtimeOuterReceipt).toString()),tool=JSON.parse(read(p.runtimeToolObservation).toString());
  need(runtime.status==='passed'&&runtime.source_unchanged===true&&runtime.child_exit===0&&runtime.actual_consumer_exit===0&&runtime.frames===601,'actual-complete-source-ordered-runtime');
  need(outer.job_passed===true&&outer.inner_receipt_verified===true&&outer.job_exit===0&&outer.job_cleanup.remaining.length===0,'actual-runtime-owner-receipt');
@@ -52,7 +52,7 @@ async function main(){
  const readiness=[];for(const minimumChordM of [.5,1] as const)for(const variant of ['normal','missing-second','late-second','same-page-second','wrong-second'] as const){const result=evaluate(full.samples,{minimumChordM,variant});readiness.push({minimumChordM,variant,summary:result.summary});}
  await verify(p.protocolLog);await verify(p.elf);read(p.case);read(p.runtimeReceipt);read(p.runtimeOuterReceipt);read(p.runtimeToolObservation);
  for(const pin of Object.values(fixture.model) as any[])read({...pin,realpath:fs.realpathSync(pin.path)});
- for(const pin of Object.values(p.sourcePins) as any[])await verify(pin);need(sha(fs.readFileSync(file))===wanted,'analysis-plan-postguard');
+ for(const [file,pin] of Object.entries(p.sourcePins) as [string,any][])await verify({...pin,path:file});need(sha(fs.readFileSync(file))===wanted,'analysis-plan-postguard');
  const normalizedScope=full.scope;
  const summary={...full.summary,prefixes:p.prefixes,prefixRecords,decisionSha256:sha(fs.readFileSync(decisions)),readiness,normalizedScope,
   rawPoseMetricRowsProduced:false,rawVerifiedRowsProduced:rawCount,rawVerifiedSha256,rawVerifiedBytes:rawBytes,rawCoordinatesPublished:false,sourceOrderedOfflineReplay:true,sourcePacedTimingQualified:false,
