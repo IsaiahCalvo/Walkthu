@@ -1,0 +1,51 @@
+{
+  "schema": "capacity-v19-actual-retirement-publication/v1",
+  "actual_external_output": "/workspace/scratch/indoor-capacity-emulator-v19-external/actual-4c6b4f4ee1ba4b2ba19a23f3c7d0195c",
+  "executor_sha256": "10a8a9df81df3a6c22a9fec78b28b7f7c36db5a8af3376131fa5454b03a617a5",
+  "guards_sha256": "c8db4c71657d5bed80c462ec9b5b797baec9c5731f2309c65f75a07eabfa9b99",
+  "proposal_sha256": "ee7f9ee698e013da9d5607139fce7b0cfcc1ec6f6ae9aa40143af6e6b56e1bdd",
+  "retirement_executed": true,
+  "raw_or_customer_data_in_Git": false,
+  "files": [
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/admission.json",
+      "bytes": 598,
+      "sha256": "a8daddbed1986b144632779d61530bfc95a4eda7280d984583aea67959612906"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/committed-approval.json",
+      "bytes": 3232,
+      "sha256": "29e4b6ced31146dd0dcef5f76d6ee50e161dff71a3e59a8118b227175dea8cda"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/receipt.json",
+      "bytes": 30305,
+      "sha256": "1f9c38bc8e887cabc5d04ad3b202d5f0bb0a9340d5a93f295badb1bd94c7cc26"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/start.json",
+      "bytes": 598,
+      "sha256": "fa7cfbe05c29642c37484d4c8b937410a046c1afcb6889e501f78e159cf225a4"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/stdout.log",
+      "bytes": 1505,
+      "sha256": "a08cee3796a5d7a4b665fc596d275bfee6e6e013d3202cad12e05af8bad47503"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/summary.json",
+      "bytes": 2505,
+      "sha256": "b83a2bb0602f508d83dbd5d728a095d82519f6272b7e2f38141f89a7260d6be1"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/retirement-actual-v1/terminal.json",
+      "bytes": 5720,
+      "sha256": "26277b8da3436d23fcbfbc0142a29201a8e4cea5011077ee2fb8d57ef26064e4"
+    }
+  ]
+}

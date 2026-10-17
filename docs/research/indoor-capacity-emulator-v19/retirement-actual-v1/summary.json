@@ -1,0 +1,97 @@
+{
+  "schema": "capacity-v19-four-normal-retirement-result/v1",
+  "status": "passed",
+  "actual_tool_exit_code": 0,
+  "actual_outer_observed_wall_s": 21.170247147005284,
+  "whole_cap_s": 240,
+  "exact_approval_commit": "2f52fc4398e0d2f06b5e20a99cfcb0d8006de21a",
+  "retired_count": 4,
+  "retired_paths": [
+    "/workspace/scratch/motion-20hz-admission",
+    "/workspace/scratch/indoor-openvins-innovations",
+    "/workspace/scratch/indoor-openvins-calibration",
+    "/workspace/scratch/indoor-feature-observations"
+  ],
+  "all_original_refs_retained": true,
+  "protected_root_unique_file_count": 26,
+  "protected_root_post_held": true,
+  "known_dependency_alias_count_held": 91,
+  "readable_process_scope_before": {
+    "checked_non_zombie": 10,
+    "matches": [],
+    "unreadable_infrastructure_unknown": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "readable_process_scope_after": {
+    "checked_non_zombie": 10,
+    "matches": [],
+    "unreadable_infrastructure_unknown": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "global_process_absence_claimed": false,
+  "all57_commands_exited_zero": true,
+  "owned_groups_absent": 57,
+  "final_owned": [],
+  "outer_group_state": "absent",
+  "oom_observed_after": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "spaces_before": {
+    "/workspace": 1024376832,
+    "/tmp": 539279360
+  },
+  "spaces_after": {
+    "/workspace": 1162227712,
+    "/tmp": 539279360
+  },
+  "observed_net_workspace_free_delta_bytes": 137850880,
+  "observed_net_tmp_free_delta_bytes": 0,
+  "free_delta_limits": "Observed filesystem net change during the attempt; not a guaranteed exclusive allocator attribution and not a claim of meeting emulator2/5GiB requirements.",
+  "no_force_prune_branch_object_raw_cache_SDK_AVD_deletion": true,
+  "CPU1_released": true,
+  "receipt_sha256": "1f9c38bc8e887cabc5d04ad3b202d5f0bb0a9340d5a93f295badb1bd94c7cc26"
+}

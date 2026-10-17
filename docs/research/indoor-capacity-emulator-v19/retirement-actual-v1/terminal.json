@@ -1,0 +1,315 @@
+{
+  "actual_exit_code": 0,
+  "outer_observed_wall_s": 21.170247147005284,
+  "outer_group_state": "absent",
+  "pid": 465393,
+  "pgid": 465393,
+  "receipt_exists": true,
+  "stdout_sha256": "a08cee3796a5d7a4b665fc596d275bfee6e6e013d3202cad12e05af8bad47503",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": "passed",
+  "receipt_sha256": "1f9c38bc8e887cabc5d04ad3b202d5f0bb0a9340d5a93f295badb1bd94c7cc26",
+  "entry_count": 4,
+  "entries": [
+    {
+      "path": "/workspace/scratch/motion-20hz-admission",
+      "head": "ae5f2b3229da2cbb4f85a3b89c2e2f2285e62af2",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "--",
+        "/workspace/scratch/motion-20hz-admission"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-innovations",
+      "head": "4cd07b902972f7a6ab3025dc0cf927e622f4cd37",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "--",
+        "/workspace/scratch/indoor-openvins-innovations"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-calibration",
+      "head": "0408e631bbb553f02f30d316a594c4a42ff8c77e",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "--",
+        "/workspace/scratch/indoor-openvins-calibration"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    },
+    {
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "head": "749e25d896b58825f4d3bb343d63b2491f763df7",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "--",
+        "/workspace/scratch/indoor-feature-observations"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    }
+  ],
+  "final_owned": [],
+  "final_groups": [
+    {
+      "pgid": 465395,
+      "state": "absent"
+    },
+    {
+      "pgid": 465396,
+      "state": "absent"
+    },
+    {
+      "pgid": 465397,
+      "state": "absent"
+    },
+    {
+      "pgid": 465398,
+      "state": "absent"
+    },
+    {
+      "pgid": 465399,
+      "state": "absent"
+    },
+    {
+      "pgid": 465400,
+      "state": "absent"
+    },
+    {
+      "pgid": 465401,
+      "state": "absent"
+    },
+    {
+      "pgid": 465402,
+      "state": "absent"
+    },
+    {
+      "pgid": 465403,
+      "state": "absent"
+    },
+    {
+      "pgid": 465404,
+      "state": "absent"
+    },
+    {
+      "pgid": 465405,
+      "state": "absent"
+    },
+    {
+      "pgid": 465406,
+      "state": "absent"
+    },
+    {
+      "pgid": 465407,
+      "state": "absent"
+    },
+    {
+      "pgid": 465408,
+      "state": "absent"
+    },
+    {
+      "pgid": 465414,
+      "state": "absent"
+    },
+    {
+      "pgid": 465415,
+      "state": "absent"
+    },
+    {
+      "pgid": 465416,
+      "state": "absent"
+    },
+    {
+      "pgid": 465417,
+      "state": "absent"
+    },
+    {
+      "pgid": 465418,
+      "state": "absent"
+    },
+    {
+      "pgid": 465420,
+      "state": "absent"
+    },
+    {
+      "pgid": 465421,
+      "state": "absent"
+    },
+    {
+      "pgid": 465422,
+      "state": "absent"
+    },
+    {
+      "pgid": 465423,
+      "state": "absent"
+    },
+    {
+      "pgid": 465424,
+      "state": "absent"
+    },
+    {
+      "pgid": 465425,
+      "state": "absent"
+    },
+    {
+      "pgid": 465426,
+      "state": "absent"
+    },
+    {
+      "pgid": 465427,
+      "state": "absent"
+    },
+    {
+      "pgid": 465428,
+      "state": "absent"
+    },
+    {
+      "pgid": 465429,
+      "state": "absent"
+    },
+    {
+      "pgid": 465430,
+      "state": "absent"
+    },
+    {
+      "pgid": 465431,
+      "state": "absent"
+    },
+    {
+      "pgid": 465433,
+      "state": "absent"
+    },
+    {
+      "pgid": 465434,
+      "state": "absent"
+    },
+    {
+      "pgid": 465435,
+      "state": "absent"
+    },
+    {
+      "pgid": 465436,
+      "state": "absent"
+    },
+    {
+      "pgid": 465437,
+      "state": "absent"
+    },
+    {
+      "pgid": 465438,
+      "state": "absent"
+    },
+    {
+      "pgid": 465439,
+      "state": "absent"
+    },
+    {
+      "pgid": 465440,
+      "state": "absent"
+    },
+    {
+      "pgid": 465442,
+      "state": "absent"
+    },
+    {
+      "pgid": 465443,
+      "state": "absent"
+    },
+    {
+      "pgid": 465444,
+      "state": "absent"
+    },
+    {
+      "pgid": 465445,
+      "state": "absent"
+    },
+    {
+      "pgid": 465446,
+      "state": "absent"
+    },
+    {
+      "pgid": 465447,
+      "state": "absent"
+    },
+    {
+      "pgid": 465448,
+      "state": "absent"
+    },
+    {
+      "pgid": 465514,
+      "state": "absent"
+    },
+    {
+      "pgid": 465516,
+      "state": "absent"
+    },
+    {
+      "pgid": 465517,
+      "state": "absent"
+    },
+    {
+      "pgid": 465518,
+      "state": "absent"
+    },
+    {
+      "pgid": 465519,
+      "state": "absent"
+    },
+    {
+      "pgid": 465520,
+      "state": "absent"
+    },
+    {
+      "pgid": 465521,
+      "state": "absent"
+    },
+    {
+      "pgid": 465522,
+      "state": "absent"
+    },
+    {
+      "pgid": 465547,
+      "state": "absent"
+    },
+    {
+      "pgid": 465591,
+      "state": "absent"
+    },
+    {
+      "pgid": 465592,
+      "state": "absent"
+    }
+  ],
+  "error": null,
+  "spaces_before": {
+    "/workspace": 1024376832,
+    "/tmp": 539279360
+  },
+  "spaces_after": {
+    "/workspace": 1162227712,
+    "/tmp": 539279360
+  }
+}

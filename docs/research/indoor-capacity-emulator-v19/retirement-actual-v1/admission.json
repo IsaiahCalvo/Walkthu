@@ -1,0 +1,18 @@
+{
+  "utc": "2026-10-17T06:24:53.495186+00:00",
+  "approval_commit": "2f52fc4398e0d2f06b5e20a99cfcb0d8006de21a",
+  "approval_sha256": "29e4b6ced31146dd0dcef5f76d6ee50e161dff71a3e59a8118b227175dea8cda",
+  "conservative_before": 11091623936,
+  "forecast_before": 13910196224,
+  "spaces_before": {
+    "/tmp": 539279360,
+    "/workspace": 1024389120
+  },
+  "oom_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "output": "/workspace/scratch/indoor-capacity-emulator-v19-external/actual-4c6b4f4ee1ba4b2ba19a23f3c7d0195c",
+  "retirement_not_started_at_this_observation": true
+}

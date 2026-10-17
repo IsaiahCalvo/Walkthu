@@ -1,0 +1,22 @@
+{
+  "pid": 465393,
+  "pgid": 465393,
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "245",
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/docs/research/indoor-capacity-emulator-v19/retire.py",
+    "--approval-sha256",
+    "29e4b6ced31146dd0dcef5f76d6ee50e161dff71a3e59a8118b227175dea8cda",
+    "--approval-commit",
+    "2f52fc4398e0d2f06b5e20a99cfcb0d8006de21a",
+    "--root-confirms-committed-approval"
+  ],
+  "utc": "2026-10-17T06:25:01.831759+00:00"
+}
