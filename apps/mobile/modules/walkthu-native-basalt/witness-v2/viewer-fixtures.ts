@@ -1,7 +1,7 @@
 // Authored event-boundary fixture, not a geometry/solver/native success result.
 import type {NativeWitnessV2Candidate,NativeWitnessV2Evidence} from "./capture";
 import type {WitnessV2Emission} from "./session";
-export function authoredViewerCandidate(e:WitnessV2Emission):NativeWitnessV2Candidate{
+export function authoredViewerCandidate(e:WitnessV2Emission):NativeWitnessV2Candidate&Readonly<{lineagePolicy:"rolling-four-mature-sets-v1"}>{
  const c=e.owner.context,r=e.owner.registration;
  return Object.freeze({lineagePolicy:"rolling-four-mature-sets-v1",xM:1,yM:2,upM:3,quaternionWxyz:[1,0,0,0],qualification:"conditional",qualificationBasis:"explicit-unmeasured-Basalt-model-and-current-graph-lineage",coordinateBasis:"Basalt-world-XY-and-positive-Z-from-configured-gravity-model",
  physicalUp:null,reportedErrorM:null,walkingHeading:null,physicalFloor:null,nativeQualified:false,geometricInlierVerification:null,visualObservability:null,sameWorldRecoveryQualified:null,
