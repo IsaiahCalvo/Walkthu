@@ -1,0 +1,125 @@
+{
+  "files": [
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/empty.jsonl",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/empty.jsonl",
+      "bytes": 2152,
+      "sha256": "964b051d62cdb77cabb54416052d12d1d4bba6ee54e4f777bea5254903060395",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/empty.producer.stderr",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/empty.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/frozen.jsonl",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/frozen.jsonl",
+      "bytes": 4299,
+      "sha256": "912e49294e80c0d597545ba3b828372887496b668353d2016602d877e4f47c27",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/frozen.producer.stderr",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/frozen.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/launch.json",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/launch.json",
+      "bytes": 784,
+      "sha256": "f57012c64fa19032287bc59cb74ab4a6d0c62aaf1948151b4b4d60beca03c2b9",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/nominal.jsonl",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/nominal.jsonl",
+      "bytes": 1082964,
+      "sha256": "96aca40faa68ffa05857c7e4e277532d5d8d196dc86765abac62fc80fbde3faf",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/nominal.producer.stderr",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/nominal.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/prefix.jsonl",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/prefix.jsonl",
+      "bytes": 555224,
+      "sha256": "ab794c647d0a116acec831b56d030456e6139b6035c5d65fcebc6eda7e1b02c8",
+      "raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/prefix.producer.stderr",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/prefix.producer.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/receipt.json",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/receipt.json",
+      "bytes": 51153,
+      "sha256": "3e1bde6e923cfc2c25d82fb917f1993087d7bc4b2380072353baef68a418a5f7",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/stderr",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/stdout",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/summary.json",
+      "realpath": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d/summary.json",
+      "bytes": 11465,
+      "sha256": "1be17773da4a572d78c673b4863a997c27e4ae06f627683141744612bcdb56eb",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/launch.json",
+      "realpath": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/launch.json",
+      "bytes": 823,
+      "sha256": "fd0183fd8c2431b5f59f910ca96bb513545a95947d3db5be7250b51cd7d349ed",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/result.json",
+      "realpath": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/result.json",
+      "bytes": 525,
+      "sha256": "c0c8d5fa429547b23a8db942bed3e563b09effbb2d6458db57356e6c4fa88d02",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/stderr",
+      "realpath": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/stderr",
+      "bytes": 31,
+      "sha256": "b203a950ef93717c396d331cc7e151c3cfe17de84de7c495cc12e9b0d0c3a951",
+      "raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/stdout",
+      "realpath": "/tmp/indoor-continuous305-caller-95cbba7a-816d-42db-88b2-a1b3a09af1b4/stdout",
+      "bytes": 233,
+      "sha256": "bb9936ebf59863436aef3dfb496385008dd3cbb009c4b7548ee15657660dde5f",
+      "raw_coordinates": false
+    }
+  ],
+  "none_deleted": true,
+  "original905_and_actual201_unchanged": true
+}

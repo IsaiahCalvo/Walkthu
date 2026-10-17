@@ -1,0 +1,56 @@
+{
+  "schema": "continuous305-actual-tool-postcheck/v1",
+  "actualToolChunk": "dc2706",
+  "actualToolExitCode": 0,
+  "externalBashRealSecondsDisplay": 20.46,
+  "externalBashTimerPrecisionSeconds": 0.01,
+  "outerObserverElapsedSeconds": 20.50539548100005,
+  "knownEpochs": [
+    {
+      "pid": 8224,
+      "start": "116381"
+    },
+    {
+      "pid": 8227,
+      "start": "116393"
+    },
+    {
+      "pid": 8228,
+      "start": "116395"
+    },
+    {
+      "pid": 8229,
+      "start": "116395"
+    },
+    {
+      "pid": 8230,
+      "start": "116650"
+    },
+    {
+      "pid": 8237,
+      "start": "116676"
+    },
+    {
+      "pid": 8278,
+      "start": "117609"
+    },
+    {
+      "pid": 8283,
+      "start": "118130"
+    },
+    {
+      "pid": 8284,
+      "start": "118168"
+    }
+  ],
+  "knownEpochsRemaining": [],
+  "sourcePrePostFinalHeld": true,
+  "oomDeltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "geometryExecuted": false,
+  "phoneTimingOrAccuracy": "unknown-not-measured",
+  "resourceObservationScope": "Sampled combined observer+Bash+timeout+controller+Node+producer RSS; no continuous capture claim."
+}

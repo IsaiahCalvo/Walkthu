@@ -1,0 +1,20 @@
+{
+  "schema": "continuous305-outer-observer/v1",
+  "self": {
+    "pid": 8224,
+    "start": "116381",
+    "pgid": 8224
+  },
+  "command": [
+    "bash",
+    "-c",
+    "time -p timeout -k 5s 85s \"$1\" -B \"$2\" \"$3\" \"$4\"",
+    "continuous305",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/run.py",
+    "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/plan.json",
+    "16a6adde191ba165bcf40cf9acb4a3bca267f44184b7cde08750d8b0acefc6e1"
+  ],
+  "plan_sha256": "16a6adde191ba165bcf40cf9acb4a3bca267f44184b7cde08750d8b0acefc6e1",
+  "scope": "After observer stdlib imports through outer Bash exit and result publication; Bash time -p invocation-to-exit separately recorded."
+}

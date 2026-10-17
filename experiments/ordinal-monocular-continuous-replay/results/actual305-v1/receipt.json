@@ -1,0 +1,1762 @@
+{
+  "error": null,
+  "final": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 7208103936,
+    "memory_current": 7234600960,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4788994048,
+    "workspace_free": 582782976
+  },
+  "group_absence": {
+    "8230": true
+  },
+  "initial": {
+    "admission_ceiling": 16106127360,
+    "conservative_current": 6977904640,
+    "memory_current": 7006633984,
+    "memory_max": 17179869184,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "tmp_free": 4791361536,
+    "workspace_free": 582782976
+  },
+  "known": [
+    {
+      "pgid": 8230,
+      "pid": 8230,
+      "ppid": 8229,
+      "rss": 0,
+      "start": "116650"
+    },
+    {
+      "pgid": 8230,
+      "pid": 8237,
+      "ppid": 8230,
+      "rss": 51961856,
+      "start": "116676"
+    },
+    {
+      "pgid": 8230,
+      "pid": 8278,
+      "ppid": 8230,
+      "rss": 52207616,
+      "start": "117609"
+    },
+    {
+      "pgid": 8230,
+      "pid": 8283,
+      "ppid": 8230,
+      "rss": 25247744,
+      "start": "118130"
+    },
+    {
+      "pgid": 8230,
+      "pid": 8284,
+      "ppid": 8230,
+      "rss": 48238592,
+      "start": "118168"
+    }
+  ],
+  "limits": {
+    "memory_floor_bytes": 1073741824,
+    "other_growth_bytes": 4294967296,
+    "output_cap_bytes": 16777216,
+    "own_forecast_bytes": 536870912,
+    "tmp_reserve_bytes": 536870912,
+    "whole_seconds": 90,
+    "work_seconds": 75,
+    "workspace_reserve_bytes": 134217728
+  },
+  "max_sample_gap_s": 0.34895882899991193,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "out": "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d",
+  "outer_chain": [
+    {
+      "pgid": 8228,
+      "pid": 8228,
+      "ppid": 8227,
+      "rss": 655360,
+      "start": "116395"
+    },
+    {
+      "pgid": 8227,
+      "pid": 8227,
+      "ppid": 8224,
+      "rss": 1703936,
+      "start": "116393"
+    },
+    {
+      "pgid": 8224,
+      "pid": 8224,
+      "ppid": 462,
+      "rss": 11825152,
+      "start": "116381"
+    }
+  ],
+  "owned_peak_rss": 260042752,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=192",
+        "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/driver.mjs",
+        "/workspace/scratch/continuous-public-replay/experiments/ordinal-monocular-continuous-replay/plan.json",
+        "16a6adde191ba165bcf40cf9acb4a3bca267f44184b7cde08750d8b0acefc6e1",
+        "/tmp/indoor-continuous-first201-e59ed261-5910-4bac-9c4c-77a1e08f3b5d"
+      ],
+      "elapsed_s": 15.690935428000103,
+      "exit": 0
+    }
+  ],
+  "plan_sha256": "16a6adde191ba165bcf40cf9acb4a3bca267f44184b7cde08750d8b0acefc6e1",
+  "remaining_owned": [],
+  "samples": [
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7087054848,
+      "memory_current": 7116316672,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 35520512,
+      "since_entry_s": 2.453675647999944,
+      "tmp_free": 4791197696,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7104577536,
+      "memory_current": 7133548544,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 93687808,
+      "since_entry_s": 2.6629412029999457,
+      "tmp_free": 4791197696,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7122608128,
+      "memory_current": 7151706112,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 120135680,
+      "since_entry_s": 2.87507094700004,
+      "tmp_free": 4791197696,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7131480064,
+      "memory_current": 7160590336,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 142774272,
+      "since_entry_s": 3.08560773399995,
+      "tmp_free": 4791197696,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7145279488,
+      "memory_current": 7174340608,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 159154176,
+      "since_entry_s": 3.2970156339999903,
+      "tmp_free": 4791197696,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7156088832,
+      "memory_current": 7185338368,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 169115648,
+      "since_entry_s": 3.5074590169999738,
+      "tmp_free": 4791193600,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7171010560,
+      "memory_current": 7200280576,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 179339264,
+      "since_entry_s": 3.7268404930000543,
+      "tmp_free": 4791193600,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7172800512,
+      "memory_current": 7201968128,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 180895744,
+      "since_entry_s": 3.9398024659999464,
+      "tmp_free": 4791189504,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7177011200,
+      "memory_current": 7206162432,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 184303616,
+      "since_entry_s": 4.16463179099992,
+      "tmp_free": 4791189504,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7144218624,
+      "memory_current": 7192416256,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 194002944,
+      "since_entry_s": 4.38711988099999,
+      "tmp_free": 4791181312,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7050735616,
+      "memory_current": 7079858176,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 200708096,
+      "since_entry_s": 4.598523775000103,
+      "tmp_free": 4791160832,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7085445120,
+      "memory_current": 7115268096,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 214609920,
+      "since_entry_s": 4.807263850000027,
+      "tmp_free": 4791001088,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7141875712,
+      "memory_current": 7171788800,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213499904,
+      "since_entry_s": 5.01522536199991,
+      "tmp_free": 4790972416,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7063756800,
+      "memory_current": 7093395456,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213409792,
+      "since_entry_s": 5.226572007999948,
+      "tmp_free": 4790951936,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7089631232,
+      "memory_current": 7119572992,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 220925952,
+      "since_entry_s": 5.431123540000044,
+      "tmp_free": 4790935552,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7092473856,
+      "memory_current": 7122534400,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 221024256,
+      "since_entry_s": 5.637968165000075,
+      "tmp_free": 4790894592,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7108481024,
+      "memory_current": 7138029568,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 222146560,
+      "since_entry_s": 5.842081905999976,
+      "tmp_free": 4790857728,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7149613056,
+      "memory_current": 7179354112,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 222670848,
+      "since_entry_s": 6.074841963999916,
+      "tmp_free": 4790845440,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7166320640,
+      "memory_current": 7195926528,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 223424512,
+      "since_entry_s": 6.306936270000051,
+      "tmp_free": 4790804480,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7198425088,
+      "memory_current": 7228121088,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232468480,
+      "since_entry_s": 6.514058558999977,
+      "tmp_free": 4790788096,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7201619968,
+      "memory_current": 7231528960,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232468480,
+      "since_entry_s": 6.760501790000035,
+      "tmp_free": 4790771712,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7212249088,
+      "memory_current": 7242223616,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 232468480,
+      "since_entry_s": 7.109460618999947,
+      "tmp_free": 4790693888,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7215816704,
+      "memory_current": 7245824000,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 234958848,
+      "since_entry_s": 7.322907086999976,
+      "tmp_free": 4790665216,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7077183488,
+      "memory_current": 7106801664,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 234958848,
+      "since_entry_s": 7.525827847000073,
+      "tmp_free": 4790628352,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7083679744,
+      "memory_current": 7113228288,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 234958848,
+      "since_entry_s": 7.741308986999911,
+      "tmp_free": 4790587392,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7098568704,
+      "memory_current": 7128166400,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 237318144,
+      "since_entry_s": 7.951132515999916,
+      "tmp_free": 4790444032,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7099932672,
+      "memory_current": 7129886720,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 237318144,
+      "since_entry_s": 8.158611507999922,
+      "tmp_free": 4790394880,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7111700480,
+      "memory_current": 7139999744,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 247410688,
+      "since_entry_s": 8.366732895000041,
+      "tmp_free": 4790349824,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7111806976,
+      "memory_current": 7139913728,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 247410688,
+      "since_entry_s": 8.578179154000054,
+      "tmp_free": 4790308864,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7122374656,
+      "memory_current": 7150583808,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 257896448,
+      "since_entry_s": 8.788016467000034,
+      "tmp_free": 4790272000,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7122489344,
+      "memory_current": 7150997504,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 257896448,
+      "since_entry_s": 9.004485308000085,
+      "tmp_free": 4790231040,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7122989056,
+      "memory_current": 7151050752,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 257896448,
+      "since_entry_s": 9.211097292999966,
+      "tmp_free": 4790194176,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7112699904,
+      "memory_current": 7140896768,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 258060288,
+      "since_entry_s": 9.422152724999933,
+      "tmp_free": 4790165504,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7124992000,
+      "memory_current": 7153246208,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 259510272,
+      "since_entry_s": 9.633115054999962,
+      "tmp_free": 4790087680,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7086231552,
+      "memory_current": 7114506240,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 233553920,
+      "since_entry_s": 9.843133357999932,
+      "tmp_free": 4790042624,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7101497344,
+      "memory_current": 7129743360,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 234831872,
+      "since_entry_s": 10.050930563000065,
+      "tmp_free": 4789948416,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7112347648,
+      "memory_current": 7140810752,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 234786816,
+      "since_entry_s": 10.26013049800008,
+      "tmp_free": 4789817344,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7125471232,
+      "memory_current": 7153717248,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 233775104,
+      "since_entry_s": 10.479057357000102,
+      "tmp_free": 4789788672,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7143239680,
+      "memory_current": 7171309568,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 233758720,
+      "since_entry_s": 10.688120204999905,
+      "tmp_free": 4789780480,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7156801536,
+      "memory_current": 7185072128,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 241229824,
+      "since_entry_s": 10.906052364000061,
+      "tmp_free": 4789727232,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7166664704,
+      "memory_current": 7195095040,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244588544,
+      "since_entry_s": 11.114678408999907,
+      "tmp_free": 4789682176,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7173251072,
+      "memory_current": 7201501184,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244686848,
+      "since_entry_s": 11.322221077999984,
+      "tmp_free": 4789649408,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7179341824,
+      "memory_current": 7207616512,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244064256,
+      "since_entry_s": 11.53037889899997,
+      "tmp_free": 4789624832,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7184113664,
+      "memory_current": 7212392448,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244076544,
+      "since_entry_s": 11.743514299000026,
+      "tmp_free": 4789600256,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7191535616,
+      "memory_current": 7219830784,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 245223424,
+      "since_entry_s": 11.968073963000052,
+      "tmp_free": 4789579776,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7184023552,
+      "memory_current": 7212171264,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 213143552,
+      "since_entry_s": 12.174908531000028,
+      "tmp_free": 4789575680,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7195684864,
+      "memory_current": 7223705600,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 220127232,
+      "since_entry_s": 12.39895882399992,
+      "tmp_free": 4789575680,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7209127936,
+      "memory_current": 7237492736,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 247513088,
+      "since_entry_s": 12.637549247999914,
+      "tmp_free": 4789567488,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7207604224,
+      "memory_current": 7235895296,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 242003968,
+      "since_entry_s": 12.847161092000078,
+      "tmp_free": 4789538816,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7214698496,
+      "memory_current": 7242993664,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 242561024,
+      "since_entry_s": 13.066604718999997,
+      "tmp_free": 4789526528,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7219306496,
+      "memory_current": 7247478784,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 242528256,
+      "since_entry_s": 13.298036937000006,
+      "tmp_free": 4789506048,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7223316480,
+      "memory_current": 7251578880,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 241905664,
+      "since_entry_s": 13.5166027329999,
+      "tmp_free": 4789485568,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7227838464,
+      "memory_current": 7256051712,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 241643520,
+      "since_entry_s": 13.731815172000097,
+      "tmp_free": 4789456896,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7234924544,
+      "memory_current": 7263358976,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 241643520,
+      "since_entry_s": 13.95728067999994,
+      "tmp_free": 4789415936,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7241887744,
+      "memory_current": 7269986304,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 241741824,
+      "since_entry_s": 14.169971867999948,
+      "tmp_free": 4789374976,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7248576512,
+      "memory_current": 7276765184,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244576256,
+      "since_entry_s": 14.385081024000101,
+      "tmp_free": 4789346304,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7253065728,
+      "memory_current": 7281274880,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244576256,
+      "since_entry_s": 14.620676497999966,
+      "tmp_free": 4789313536,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7260307456,
+      "memory_current": 7288238080,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244576256,
+      "since_entry_s": 14.837951646999954,
+      "tmp_free": 4789268480,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7262625792,
+      "memory_current": 7290560512,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244576256,
+      "since_entry_s": 15.051381220999929,
+      "tmp_free": 4789252096,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7265742848,
+      "memory_current": 7294177280,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244576256,
+      "since_entry_s": 15.268776875999947,
+      "tmp_free": 4789223424,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7269142528,
+      "memory_current": 7297519616,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 244576256,
+      "since_entry_s": 15.510232266000003,
+      "tmp_free": 4789194752,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7273861120,
+      "memory_current": 7302189056,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 246804480,
+      "since_entry_s": 15.730268369999976,
+      "tmp_free": 4789178368,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7275413504,
+      "memory_current": 7303540736,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 246804480,
+      "since_entry_s": 15.940297554999916,
+      "tmp_free": 4789157888,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7278407680,
+      "memory_current": 7306461184,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 246804480,
+      "since_entry_s": 16.181769515000042,
+      "tmp_free": 4789141504,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7282647040,
+      "memory_current": 7310831616,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 247721984,
+      "since_entry_s": 16.398805280000033,
+      "tmp_free": 4789108736,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7296442368,
+      "memory_current": 7324413952,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 258076672,
+      "since_entry_s": 16.626175182999987,
+      "tmp_free": 4789084160,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7301648384,
+      "memory_current": 7329619968,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 260042752,
+      "since_entry_s": 16.853368474000035,
+      "tmp_free": 4789067776,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7284277248,
+      "memory_current": 7312343040,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 239489024,
+      "since_entry_s": 17.063976696000054,
+      "tmp_free": 4789035008,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7272497152,
+      "memory_current": 7300313088,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 198684672,
+      "since_entry_s": 17.278957797999965,
+      "tmp_free": 4789018624,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7288373248,
+      "memory_current": 7316705280,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 219082752,
+      "since_entry_s": 17.495995945999994,
+      "tmp_free": 4789018624,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7287054336,
+      "memory_current": 7315025920,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 209616896,
+      "since_entry_s": 17.714576824000005,
+      "tmp_free": 4789014528,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7303540736,
+      "memory_current": 7331516416,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 243384320,
+      "since_entry_s": 17.922995081999943,
+      "tmp_free": 4789006336,
+      "workspace_free": 582782976
+    },
+    {
+      "admission_ceiling": 16106127360,
+      "conservative_current": 7167860736,
+      "memory_current": 7196090368,
+      "memory_max": 17179869184,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "owned_rss": 26591232,
+      "since_entry_s": 18.131475849000026,
+      "tmp_free": 4788994048,
+      "workspace_free": 582782976
+    }
+  ],
+  "schema": "walkthu-continuous305-owned-runtime/v1",
+  "scope": "Python entry after stdlib imports through receipt publication; whole Bash/tool timing separate; no continuous resource attestation",
+  "self": {
+    "pgid": 8228,
+    "pid": 8229,
+    "ppid": 8228,
+    "rss": 12279808,
+    "start": "116395"
+  },
+  "source_final_held": true,
+  "source_pre_guard_held": true,
+  "source_pre_post_held": true,
+  "source_runtime_s": 20.34884228100009,
+  "status": "passed",
+  "summary": {
+    "cases": [
+      {
+        "addedForFutureFlow": 118,
+        "baselinePixelEqual": 201,
+        "case": "nominal",
+        "divergentFrames": 191,
+        "firstConsistentLoss": 158,
+        "firstDivergence": 2,
+        "firstUnobserved": 158,
+        "framesWith24PixelFeatures": 192,
+        "freshPrefixEqual": 0,
+        "inputReasons": {
+          "features-reseeded": 4,
+          "insufficient-consistent-tracks": 4,
+          "pixel-correspondences-only": 192,
+          "source-context-seeded": 1
+        },
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "qualifiedContinued": 11106,
+        "qualifiedNew": 294,
+        "selected": [
+          {
+            "baselineFeatures": 0,
+            "baselineState": "seeded",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-context-change",
+                "source-seeded"
+              ],
+              "error": null,
+              "inputReadAttempt": 0,
+              "inputReason": "source-context-seeded",
+              "inputState": "seeded",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 0,
+                "previous": 0,
+                "retained": 0,
+                "retainedRatio": null,
+                "seeded": 51
+              },
+              "reason": "source-seeded",
+              "retired": 0,
+              "sequence": 0,
+              "state": "seeded",
+              "status": "observed"
+            },
+            "readOrdinal": 0,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 51,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          },
+          {
+            "baselineFeatures": 50,
+            "baselineState": "observed",
+            "diagnostic": {
+              "continuityResetReasons": [],
+              "error": null,
+              "inputReadAttempt": 1,
+              "inputReason": "pixel-correspondences-only",
+              "inputState": "tracked",
+              "lineage": {
+                "continued": 0,
+                "new": 50,
+                "unknown": 0
+              },
+              "observations": 50,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 51,
+                "previous": 51,
+                "retained": 50,
+                "retainedRatio": 0.9803921568627451,
+                "seeded": 0
+              },
+              "reason": "current-pixel-observations-only",
+              "retired": 0,
+              "sequence": 1,
+              "state": "observed",
+              "status": "observed"
+            },
+            "readOrdinal": 1,
+            "replenishment": {
+              "added": 5,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 55,
+              "futurePoolTarget": 60,
+              "retained": 50
+            },
+            "sameCanonicalLocalPort": true
+          },
+          {
+            "baselineFeatures": 50,
+            "baselineState": "observed",
+            "diagnostic": {
+              "continuityResetReasons": [],
+              "error": null,
+              "inputReadAttempt": 2,
+              "inputReason": "pixel-correspondences-only",
+              "inputState": "tracked",
+              "lineage": {
+                "continued": 50,
+                "new": 5,
+                "unknown": 0
+              },
+              "observations": 55,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 55,
+                "previous": 55,
+                "retained": 55,
+                "retainedRatio": 1,
+                "seeded": 0
+              },
+              "reason": "current-pixel-observations-only",
+              "retired": 0,
+              "sequence": 2,
+              "state": "observed",
+              "status": "observed"
+            },
+            "readOrdinal": 2,
+            "replenishment": {
+              "added": 4,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 59,
+              "futurePoolTarget": 60,
+              "retained": 55
+            },
+            "sameCanonicalLocalPort": false
+          },
+          {
+            "baselineFeatures": 40,
+            "baselineState": "observed",
+            "diagnostic": {
+              "continuityResetReasons": [],
+              "error": null,
+              "inputReadAttempt": 197,
+              "inputReason": "pixel-correspondences-only",
+              "inputState": "tracked",
+              "lineage": {
+                "continued": 53,
+                "new": 2,
+                "unknown": 0
+              },
+              "observations": 55,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 59,
+                "previous": 60,
+                "retained": 55,
+                "retainedRatio": 0.9166666666666666,
+                "seeded": 0
+              },
+              "reason": "current-pixel-observations-only",
+              "retired": 2,
+              "sequence": 197,
+              "state": "observed",
+              "status": "observed"
+            },
+            "readOrdinal": 197,
+            "replenishment": {
+              "added": 5,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 60,
+              "futurePoolTarget": 60,
+              "retained": 55
+            },
+            "sameCanonicalLocalPort": false
+          },
+          {
+            "baselineFeatures": 39,
+            "baselineState": "observed",
+            "diagnostic": {
+              "continuityResetReasons": [],
+              "error": null,
+              "inputReadAttempt": 198,
+              "inputReason": "pixel-correspondences-only",
+              "inputState": "tracked",
+              "lineage": {
+                "continued": 54,
+                "new": 2,
+                "unknown": 0
+              },
+              "observations": 56,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 58,
+                "previous": 60,
+                "retained": 56,
+                "retainedRatio": 0.9333333333333333,
+                "seeded": 0
+              },
+              "reason": "current-pixel-observations-only",
+              "retired": 1,
+              "sequence": 198,
+              "state": "observed",
+              "status": "observed"
+            },
+            "readOrdinal": 198,
+            "replenishment": {
+              "added": 4,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 60,
+              "futurePoolTarget": 60,
+              "retained": 56
+            },
+            "sameCanonicalLocalPort": false
+          },
+          {
+            "baselineFeatures": 0,
+            "baselineState": "unknown",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-unknown"
+              ],
+              "error": null,
+              "inputReadAttempt": 199,
+              "inputReason": "insufficient-consistent-tracks",
+              "inputState": "unknown",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 58,
+                "previous": 60,
+                "retained": 27,
+                "retainedRatio": 0.45,
+                "seeded": 0
+              },
+              "reason": "source-unknown",
+              "retired": 56,
+              "sequence": 199,
+              "state": "unknown",
+              "status": "observed"
+            },
+            "readOrdinal": 199,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 0,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          },
+          {
+            "baselineFeatures": 0,
+            "baselineState": "seeded",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-seeded"
+              ],
+              "error": null,
+              "inputReadAttempt": 200,
+              "inputReason": "features-reseeded",
+              "inputState": "seeded",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 0,
+                "previous": 0,
+                "retained": 0,
+                "retainedRatio": null,
+                "seeded": 71
+              },
+              "reason": "source-seeded",
+              "retired": 0,
+              "sequence": 200,
+              "state": "seeded",
+              "status": "observed"
+            },
+            "readOrdinal": 200,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 71,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          }
+        ],
+        "states": {
+          "seeded": 5,
+          "tracked": 192,
+          "unknown": 4
+        },
+        "stderrBytes": 0,
+        "transactions": 201
+      },
+      {
+        "addedForFutureFlow": 28,
+        "baselinePixelEqual": 101,
+        "case": "prefix",
+        "divergentFrames": 99,
+        "firstConsistentLoss": null,
+        "firstDivergence": 2,
+        "firstUnobserved": null,
+        "framesWith24PixelFeatures": 100,
+        "freshPrefixEqual": 101,
+        "inputReasons": {
+          "pixel-correspondences-only": 100,
+          "source-context-seeded": 1
+        },
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "qualifiedContinued": 5891,
+        "qualifiedNew": 73,
+        "selected": [
+          {
+            "baselineFeatures": 0,
+            "baselineState": "seeded",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-context-change",
+                "source-seeded"
+              ],
+              "error": null,
+              "inputReadAttempt": 0,
+              "inputReason": "source-context-seeded",
+              "inputState": "seeded",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 0,
+                "previous": 0,
+                "retained": 0,
+                "retainedRatio": null,
+                "seeded": 51
+              },
+              "reason": "source-seeded",
+              "retired": 0,
+              "sequence": 0,
+              "state": "seeded",
+              "status": "observed"
+            },
+            "readOrdinal": 0,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 51,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          },
+          {
+            "baselineFeatures": 50,
+            "baselineState": "observed",
+            "diagnostic": {
+              "continuityResetReasons": [],
+              "error": null,
+              "inputReadAttempt": 1,
+              "inputReason": "pixel-correspondences-only",
+              "inputState": "tracked",
+              "lineage": {
+                "continued": 0,
+                "new": 50,
+                "unknown": 0
+              },
+              "observations": 50,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 51,
+                "previous": 51,
+                "retained": 50,
+                "retainedRatio": 0.9803921568627451,
+                "seeded": 0
+              },
+              "reason": "current-pixel-observations-only",
+              "retired": 0,
+              "sequence": 1,
+              "state": "observed",
+              "status": "observed"
+            },
+            "readOrdinal": 1,
+            "replenishment": {
+              "added": 5,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 55,
+              "futurePoolTarget": 60,
+              "retained": 50
+            },
+            "sameCanonicalLocalPort": true
+          },
+          {
+            "baselineFeatures": 50,
+            "baselineState": "observed",
+            "diagnostic": {
+              "continuityResetReasons": [],
+              "error": null,
+              "inputReadAttempt": 2,
+              "inputReason": "pixel-correspondences-only",
+              "inputState": "tracked",
+              "lineage": {
+                "continued": 50,
+                "new": 5,
+                "unknown": 0
+              },
+              "observations": 55,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 55,
+                "previous": 55,
+                "retained": 55,
+                "retainedRatio": 1,
+                "seeded": 0
+              },
+              "reason": "current-pixel-observations-only",
+              "retired": 0,
+              "sequence": 2,
+              "state": "observed",
+              "status": "observed"
+            },
+            "readOrdinal": 2,
+            "replenishment": {
+              "added": 4,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 59,
+              "futurePoolTarget": 60,
+              "retained": 55
+            },
+            "sameCanonicalLocalPort": false
+          }
+        ],
+        "states": {
+          "seeded": 1,
+          "tracked": 100
+        },
+        "stderrBytes": 0,
+        "transactions": 101
+      },
+      {
+        "addedForFutureFlow": 0,
+        "baselinePixelEqual": 1,
+        "case": "empty",
+        "divergentFrames": 0,
+        "firstConsistentLoss": null,
+        "firstDivergence": null,
+        "firstUnobserved": null,
+        "framesWith24PixelFeatures": 0,
+        "freshPrefixEqual": 0,
+        "inputReasons": {
+          "insufficient-seed-features": 1
+        },
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "qualifiedContinued": 0,
+        "qualifiedNew": 0,
+        "selected": [
+          {
+            "baselineFeatures": 0,
+            "baselineState": "unknown",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-context-change",
+                "source-unknown"
+              ],
+              "error": null,
+              "inputReadAttempt": 0,
+              "inputReason": "insufficient-seed-features",
+              "inputState": "unknown",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 0,
+                "previous": 0,
+                "retained": 0,
+                "retainedRatio": null,
+                "seeded": 0
+              },
+              "reason": "source-unknown",
+              "retired": 0,
+              "sequence": 0,
+              "state": "unknown",
+              "status": "observed"
+            },
+            "readOrdinal": 0,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 0,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          }
+        ],
+        "states": {
+          "unknown": 1
+        },
+        "stderrBytes": 0,
+        "transactions": 1
+      },
+      {
+        "addedForFutureFlow": 0,
+        "baselinePixelEqual": 2,
+        "case": "frozen",
+        "divergentFrames": 0,
+        "firstConsistentLoss": null,
+        "firstDivergence": null,
+        "firstUnobserved": 1,
+        "framesWith24PixelFeatures": 0,
+        "freshPrefixEqual": 0,
+        "inputReasons": {
+          "repeated-pixels-capture-freshness-unknown": 1,
+          "source-context-seeded": 1
+        },
+        "producer": {
+          "code": 0,
+          "signal": null
+        },
+        "qualifiedContinued": 0,
+        "qualifiedNew": 0,
+        "selected": [
+          {
+            "baselineFeatures": 0,
+            "baselineState": "seeded",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-context-change",
+                "source-seeded"
+              ],
+              "error": null,
+              "inputReadAttempt": 0,
+              "inputReason": "source-context-seeded",
+              "inputState": "seeded",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 0,
+                "previous": 0,
+                "retained": 0,
+                "retainedRatio": null,
+                "seeded": 51
+              },
+              "reason": "source-seeded",
+              "retired": 0,
+              "sequence": 0,
+              "state": "seeded",
+              "status": "observed"
+            },
+            "readOrdinal": 0,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 51,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          },
+          {
+            "baselineFeatures": 0,
+            "baselineState": "unknown",
+            "diagnostic": {
+              "continuityResetReasons": [
+                "source-unknown"
+              ],
+              "error": null,
+              "inputReadAttempt": 1,
+              "inputReason": "repeated-pixels-capture-freshness-unknown",
+              "inputState": "unknown",
+              "lineage": {
+                "continued": 0,
+                "new": 0,
+                "unknown": 0
+              },
+              "observations": 0,
+              "operation": "accept",
+              "protocol": "walkthu-feature-adapter-diagnostic/v1",
+              "quality": {
+                "forwardAccepted": 0,
+                "previous": 0,
+                "retained": 0,
+                "retainedRatio": null,
+                "seeded": 0
+              },
+              "reason": "source-unknown",
+              "retired": 0,
+              "sequence": 1,
+              "state": "unknown",
+              "status": "observed"
+            },
+            "readOrdinal": 1,
+            "replenishment": {
+              "added": 0,
+              "deferredUntilFutureFlow": true,
+              "futurePool": 0,
+              "futurePoolTarget": 60,
+              "retained": 0
+            },
+            "sameCanonicalLocalPort": true
+          }
+        ],
+        "states": {
+          "seeded": 1,
+          "unknown": 1
+        },
+        "stderrBytes": 0,
+        "transactions": 2
+      }
+    ],
+    "geometryExecuted": false,
+    "journalBytes": 1644639,
+    "poseAvailability": "unknown-not-executed",
+    "processingDeclaration": {
+      "deferredUntilFutureFlow": true,
+      "futurePoolTarget": 60,
+      "id": "visual-feature-continuous-quota60-v1",
+      "initialSeedMaximum": 80,
+      "minimumCurrentSupport": 30,
+      "qualification": "software-processing-declaration-not-acquisition-attestation"
+    },
+    "processingSha256": "c4a81ba582a3647cf30818729bb0eb3cbdb088ce4607724d8a6eb2f5a9d043aa",
+    "schema": "walkthu-continuous-frontend-first201-result/v1",
+    "sourceIndices": "FIRST0..200-with-fresh101-prefix",
+    "status": "worker-complete-not-whole-proof",
+    "transactions": 305
+  }
+}
