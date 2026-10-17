@@ -5,7 +5,7 @@ import type {NativeProfile} from "../../../../../experiments/native-worker-vio/p
 import type {PairedNativeGrid} from "../paired-imu";
 import {exactNs,object,same,utf8,type PreparedNativeModel} from "../native-context";
 import {assertV2Admission,inspectV2Admission,ownV2Completion,ownV2Created,type NativeWitnessV2Admission,type NativeWitnessV2Owner} from "./context";
-import {bindV2Frame,type BoundV2Frame} from "./binding";
+import {bindV2Frame,prepareV2Model,type BoundV2Frame} from "./binding";
 import {ownFrontendWitness,currentInputFromPump,type FrontendSnapshot} from "./proof";
 import type {BasaltGeometricCurrentInput} from "../../../../../experiments/basalt-native-quality/model-quality";
 
@@ -32,15 +32,21 @@ function gridPacket(owner:NativeWitnessV2Owner,grid:PairedNativeGrid,sourceProve
  * Existing raw128→derived64 synchronizer owns interpolation/commit; this session
  * consumes its prepared grid and returns only a fulfilled actual watermark. */
 export function createWitnessV2Session(options:WitnessV2Options){
- const port=options.port;let owner:NativeWitnessV2Owner|null=null,initialization:Promise<NativeWitnessV2Owner>|null=null;
+ const settings=Object.freeze({...options}),port=settings.port;
+ // Snapshot independent model/admission before any asynchronous inspection/create.
+ const capturedModel=freeze(JSON.parse(JSON.stringify(settings.model)) as PreparedNativeModel);
+ const model=prepareV2Model(capturedModel.profile,capturedModel.declaration.processing_implementation_sha256);
+ if(!same(model,capturedModel))throw Error("native-v2-independent-prepared-model-required");
+ const admission=Object.freeze({...settings.admission});
+ let owner:NativeWitnessV2Owner|null=null,initialization:Promise<NativeWitnessV2Owner>|null=null;
  let stopped=false,closing=false,attempted=false,flight=false,nextOrdinal=0,request=1n,lastTarget:bigint|null=null,lastReceipt:bigint|null=null,lastEmission:bigint|null=null,lastConsumed:bigint|null=null,lastClock:number|null=null;
  let cancelPending:((error:Error)=>void)|null=null,closeResult:Promise<WitnessV2Close>|null=null;
  let retirement:NativeCompletion|null=null;
  let detach:(()=>void)|null=null;
  const pendingWithdrawals:{ownerLease:string;owner:string;processEpoch:string|null}[]=[];
- const now=()=>{const value=(options.nowMs??(()=>performance.now()))();if(!Number.isFinite(value)||value<0||lastClock!==null&&value<lastClock)throw Error("native-v2-monotonic-clock-required");lastClock=value;return value;};
+ const now=()=>{const value=(settings.nowMs??(()=>performance.now()))();if(!Number.isFinite(value)||value<0||lastClock!==null&&value<lastClock)throw Error("native-v2-monotonic-clock-required");lastClock=value;return value;};
  const remove=()=>{const fn=detach;detach=null;try{fn?.();}catch{/* Detachment cannot preserve candidate authority. */}};
- const retire=(why:string)=>{if(stopped)return;stopped=true;const cancel=cancelPending;cancelPending=null;cancel?.(Error(why));remove();try{options.onWithdrawal?.();}catch{}try{port.withdraw();}catch{}};
+ const retire=(why:string)=>{if(stopped)return;stopped=true;const cancel=cancelPending;cancelPending=null;cancel?.(Error(why));remove();try{settings.onWithdrawal?.();}catch{}try{port.withdraw();}catch{}};
  async function bounded<T>(work:()=>Promise<T>,deadline:number):Promise<T>{
   let timer:ReturnType<typeof setTimeout>|undefined;let rejectCancel!:(error:Error)=>void;
   const cancellation=new Promise<never>((_resolve,reject)=>{rejectCancel=reject;});cancelPending=rejectCancel;
@@ -48,19 +54,19 @@ export function createWitnessV2Session(options:WitnessV2Options){
    const result=await Promise.race([work(),cancellation]);if(stopped||now()>=deadline)throw Error("native-v2-result-observed-late");return result;
   }finally{if(timer!==undefined)clearTimeout(timer);if(cancelPending===rejectCancel)cancelPending=null;}
  }
- const captureRetirement=(value:NativeCompletion)=>{if(value.nativeFailed||value.status==="retired"){retirement=freeze({...value});try{options.onRetirementEvidence?.(value);}catch{}throw Error("native-v2-actual-failed-response");}};
+ const captureRetirement=(value:NativeCompletion)=>{if(value.nativeFailed||value.status==="retired"){retirement=freeze({...value});try{settings.onRetirementEvidence?.(value);}catch{}throw Error("native-v2-actual-failed-response");}};
  function ready():Promise<NativeWitnessV2Owner>{
   if(initialization)return initialization;
   if(stopped||closing||attempted)return Promise.reject(Error("native-v2-no-reentry"));attempted=true;
-  initialization=(async()=>{try{assertV2Admission(options.admission);const deadline=now()+5000;
-   const inspection=await bounded(()=>port.inspect(),deadline);inspectV2Admission(inspection,options.admission);
+  initialization=(async()=>{try{assertV2Admission(admission);const deadline=now()+5000;
+   const inspection=await bounded(()=>port.inspect(),deadline);inspectV2Admission(inspection,admission);
    const subscription=port.onWithdrawal(event=>{
     if(owner){if(event.ownerLease===owner.ownerLease&&event.owner===owner.owner&&event.processEpoch===owner.processEpoch)retire("native-v2-exact-owner-withdrawal");}
     else if(pendingWithdrawals.length>=8)retire("native-v2-precreate-withdrawal-cap");
     else pendingWithdrawals.push({ownerLease:event.ownerLease,owner:event.owner,processEpoch:event.processEpoch});
    });detach=()=>subscription.remove();
-   const created=fulfilled(await bounded(()=>port.create(options.model.request),deadline));captureRetirement(created);
-   owner=ownV2Created(options.model,options.admission,created);
+   const created=fulfilled(await bounded(()=>port.create(model.request),deadline));captureRetirement(created);
+   owner=ownV2Created(model,admission,created);
    if(pendingWithdrawals.some(event=>owner&&event.ownerLease===owner.ownerLease&&event.owner===owner.owner&&event.processEpoch===owner.processEpoch))throw Error("native-v2-owner-withdrawn-during-create");pendingWithdrawals.length=0;
    if(stopped||now()>=deadline)throw Error("native-v2-create-observed-late");return owner;
   }catch(error){retire("native-v2-initialization-failed");throw error;}})();return initialization;
@@ -70,7 +76,7 @@ export function createWitnessV2Session(options:WitnessV2Options){
   if(stopped||closing||!owner)throw Error("native-v2-ready-single-flight-required");flight=true;
   try{const start=now(),deadline=start+900,currentOwner=owner;
    // Capture/model/pixels are owned synchronously before any native promise exists.
-   const bound=bindV2Frame(frame,currentOwner,nextOrdinal,options.deriveProfile),target=exactNs(bound.expected.sourceNs),receipt=exactNs(bound.rawCamera.receiptClock.value);
+   const bound=bindV2Frame(frame,currentOwner,nextOrdinal,settings.deriveProfile),target=exactNs(bound.expected.sourceNs),receipt=exactNs(bound.rawCamera.receiptClock.value);
    if(preparedGrid.targetNs!==bound.expected.sourceNs||lastTarget!==null&&(target<=lastTarget||target-lastTarget>250000000n)||lastReceipt!==null&&receipt<lastReceipt)throw Error("native-v2-current-frame-order-or-gap");
    const sourceProvenance:NativeSourceProvenance=freeze({authority:"caller-owned-current-native-input-not-hardware-attestation",captureId:bound.expected.captureId,
     rawCameraFrameId:bound.rawCamera.frameId,rawCameraFrameEpoch:bound.rawCamera.frameEpoch,rawCameraSourceClock:{...bound.rawCamera.sourceClock},rawCameraReceiptClock:{...bound.rawCamera.receiptClock},
@@ -100,7 +106,7 @@ export function createWitnessV2Session(options:WitnessV2Options){
  function close():Promise<WitnessV2Close>{
   if(closeResult)return closeResult;closing=true;
   if(stopped||flight||!owner){retire("native-v2-close-cancelled-pending-or-failed");closeResult=Promise.resolve(failedClose("native-v2-retirement-evidence-unknown"));return closeResult;}
-  const exact=owner;remove();try{options.onWithdrawal?.();}catch{}
+  const exact=owner;remove();try{settings.onWithdrawal?.();}catch{}
   closeResult=(async()=>{try{const result=fulfilled(await bounded(()=>port.close(),now()+1900));captureRetirement(result);const reply=ownV2Completion(exact,result,++request);
    const destroyed=reply.status==="destroyed",disposed=destroyed&&result.disposed&&result.binderDeathObserved&&result.processExitObserved;stopped=true;
    return Object.freeze({disposed,nativeDestroyed:destroyed,binderDeathObserved:result.binderDeathObserved,processExitObserved:result.processExitObserved,reason:disposed?"native-v2-actual-destroy-death-exit":"native-v2-retirement-evidence-incomplete"});
