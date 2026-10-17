@@ -1,0 +1,39 @@
+{
+  "bash_time_display_precision_seconds": 0.01,
+  "bash_time_p_seconds": {
+    "real": 10.21,
+    "sys": 0.71,
+    "user": 5.48
+  },
+  "command": "time -p timeout 40s python -B /tmp/indoor-live-gauge-evidence/owner-lookup-red/run.py",
+  "cwd": "/tmp/indoor-app-live-gauge",
+  "initial_response": {
+    "chunk_id": "7d0779",
+    "session_id": 2714
+  },
+  "integrated_source_commit": "c18227b7db413a4d7a75615d29062999fffc46c5",
+  "measurement_limits": [
+    "Authored synthetic scene and lifecycle controls only; no GPU, native camera, phone, physical accuracy, metric/up/floor/walking-heading qualification.",
+    "Resource observer sampled at nominal50ms best effort, with no continuous-sampling claim.",
+    "Outer Bash/observer PID epochs were not captured as proven absent; terminal tool response observed command exit.",
+    "Original48 attempts recorded process group absence but not individual epoch postchecks; later explicit lookup confirmed GREEN48 PIDs absent. RED49/GREEN49 observers include exact known-epoch postchecks.",
+    "Original30-pin48 plans omitted nearest pipeline package pre/post guard; package was subsequently verified against baseline. Both31-pin49 plans include it.",
+    "Python observer interpreter/library identities were not frozen; no fully hermetic runtime claim is made."
+  ],
+  "node_version": "v24.19.0",
+  "node_version_provenance": "Actual pinned executable --version output after the first48 failed run; the same executable SHA-256 is pinned in all four original plans.",
+  "observed_counts": {
+    "fail": 1,
+    "pass": 48,
+    "tests": 49
+  },
+  "plan_head_semantics": "Original plan baseline HEAD; newly authored source/test bytes are pinned independently and preserved in recorded/integrated commits.",
+  "protocol": "walkthu-live-gauge-actual-tool-transcription/v1",
+  "provenance": "Manually transcribed from actual exec_command and write_stdin responses in this task; not a native tool-response export. No tests or measurements rerun to create this file.",
+  "recorded_source_commit": "b77145bc",
+  "reporter": "TAP",
+  "terminal_response": {
+    "chunk_id": "182280",
+    "exit_code": 1
+  }
+}

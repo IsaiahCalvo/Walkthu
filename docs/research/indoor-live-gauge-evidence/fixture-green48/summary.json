@@ -1,0 +1,48 @@
+{
+  "elapsed_seconds": 5.68399628200001,
+  "expected_tests": 48,
+  "group": 3085,
+  "known_epochs": [
+    {
+      "pid": 3085,
+      "start": 29803
+    },
+    {
+      "pid": 3091,
+      "start": 29812
+    },
+    {
+      "pid": 3098,
+      "start": 30016
+    },
+    {
+      "pid": 3117,
+      "start": 30125
+    }
+  ],
+  "node_exit": 0,
+  "observer": "50ms best effort; sampled group RSS and cgroup current; no continuous claim",
+  "oom_after": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "oom_before": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "oom_delta": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "peak_owned_group_rss_bytes": 91525120,
+  "peak_shared_bytes": 970276864,
+  "plan_sha256": "cd67a93de1f2baba141253d45c960a522534a87f2e7007bc1c2879ddb583a356",
+  "protocol": "walkthu-app-live-gauge-bounded48/v1",
+  "remaining_group": [],
+  "source_post": true,
+  "source_pre": true,
+  "status": "passed"
+}

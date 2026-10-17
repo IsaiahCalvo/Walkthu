@@ -43,6 +43,14 @@ physical floor or walking-direction fields. Real phone camera/model calibration,
 continuous availability, image latency, carry heading and hardware accuracy
 remain unqualified. The existing public-image negative results still apply.
 
+## Durable evidence archive
+
+Exact original plans, runners, summaries, authored Node output, source-pin
+manifest and labelled actual-tool metadata for all four executions are now
+[archived in Git](indoor-live-gauge-evidence/README.md). Historical `/tmp` paths
+below preserve the original execution identities; their bytes no longer depend
+on that runtime surviving. No tests or measurements were rerun for archival.
+
 ## First attempt: preserved failed authored control
 
 The first bounded Node check covers 19 consumer lifecycle/adversarial controls,

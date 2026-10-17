@@ -1,0 +1,171 @@
+{
+  "concurrent_reserve_bytes": 6442450944,
+  "cpu": 3,
+  "expected_tests": 48,
+  "group_rss_bytes": 268435456,
+  "head": "bc1c11a3629aff83b3412c0f38943b3b11e38e43",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "output_cap_bytes": 1048576,
+  "pins": [
+    {
+      "bytes": 125989464,
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+    },
+    {
+      "bytes": 1534,
+      "path": "/tmp/indoor-app-live-gauge/apps/mobile/package.json",
+      "sha256": "b311a8d16a78f17d6778cf5d31cf79b55321305bd55aebd5f15f0dd26b974c72"
+    },
+    {
+      "bytes": 3617,
+      "path": "/tmp/indoor-app-live-gauge/apps/mobile/src/indoor/live-gauge/consumer.d.mts",
+      "sha256": "622397c0e0b23770c8a7ca7b4d067b27c7a6efe0d5197bada895813d335a360a"
+    },
+    {
+      "bytes": 9919,
+      "path": "/tmp/indoor-app-live-gauge/apps/mobile/src/indoor/live-gauge/consumer.mjs",
+      "sha256": "fcebbffb872993815c6a15671f7e37a18b50b7c4a4d74d7c8dbcc8e7556eb7e3"
+    },
+    {
+      "bytes": 14127,
+      "path": "/tmp/indoor-app-live-gauge/apps/mobile/src/indoor/live-gauge/consumer.test.mjs",
+      "sha256": "acf241469a61b367e43be934455e87b505e616729c73d1c9766520cf666fff21"
+    },
+    {
+      "bytes": 6018,
+      "path": "/tmp/indoor-app-live-gauge/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    {
+      "bytes": 12837,
+      "path": "/tmp/indoor-app-live-gauge/experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "sha256": "fef14291f52638983495f77e30849b7bbc9ede545f4c9a5074d9c1a3b88bb32d"
+    },
+    {
+      "bytes": 6027,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-live-session/feature-port.mjs",
+      "sha256": "3e14540ea7489ea908aea57b7c079cad63ff4f4fc6dc53a038b1fa193cd13b62"
+    },
+    {
+      "bytes": 4606,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-live-session/session.mjs",
+      "sha256": "727e4fcabc0faca61cad97ac701ed59d73bbb93fe9407d6bbfa01d4578144353"
+    },
+    {
+      "bytes": 13778,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-live-session/session.test.mjs",
+      "sha256": "08bf3287bad54bd873e9ce4a64d31b00c749c1bcf316bd8158eba2937dbcb807"
+    },
+    {
+      "bytes": 6092,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "bytes": 10291,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "bytes": 5548,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-plan-session/live-session.mjs",
+      "sha256": "6e3ddc3971af8b2a0f1dd326e8edb59e18b106295d20a12ea92bb2e4e7877174"
+    },
+    {
+      "bytes": 7767,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+      "sha256": "00a08e42f63db35ab4fa3f1f6e6e2fa4d6872e162c8ffe58f730daf665a24cad"
+    },
+    {
+      "bytes": 7977,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466"
+    },
+    {
+      "bytes": 5829,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    {
+      "bytes": 8789,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    {
+      "bytes": 11800,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    {
+      "bytes": 2225,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "bytes": 1685,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "bytes": 11194,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "bytes": 7859,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "bytes": 2507,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "bytes": 4216,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "bytes": 43665,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "bytes": 14812,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "bytes": 4961,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "bytes": 5036,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "bytes": 11367,
+      "path": "/tmp/indoor-app-live-gauge/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "bytes": 1942,
+      "path": "/tmp/indoor-app-live-gauge/package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    }
+  ],
+  "protocol": "walkthu-app-live-gauge-bounded48/v1",
+  "root": "/tmp/indoor-app-live-gauge",
+  "shared_ceiling_bytes": 16106127360,
+  "tests": [
+    "apps/mobile/src/indoor/live-gauge/consumer.test.mjs",
+    "experiments/ordinal-monocular-live-session/session.test.mjs",
+    "experiments/ordinal-monocular-plan-session/live-session.test.mjs"
+  ],
+  "whole_seconds": 40,
+  "work_seconds": 35
+}

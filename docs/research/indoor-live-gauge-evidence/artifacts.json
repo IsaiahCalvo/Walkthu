@@ -1,0 +1,215 @@
+{
+  "attempts": [
+    {
+      "attempt": "fixture-red48",
+      "counts": {
+        "fail": 1,
+        "pass": 47,
+        "tests": 48
+      },
+      "integrated_source_commit": "86ec62a91d0b7a97a730cb6979519ec2ac079cc2",
+      "plan_sha256": "46b1c1d1b75002355ae3535ba2b185a2d22bf47cc538c5fd85d5a7f37e4c504e",
+      "source_commit": "86e2007d",
+      "status": "failed",
+      "summary_sha256": "24f1d12690698d8c87f1550cb8cdc7f1f63b2bbefe052b6730ee8fde70beebbd"
+    },
+    {
+      "attempt": "fixture-green48",
+      "counts": {
+        "fail": 0,
+        "pass": 48,
+        "tests": 48
+      },
+      "integrated_source_commit": "cfd2b34ef74dafe6132fe30d44c9a43e73aee0b8",
+      "plan_sha256": "cd67a93de1f2baba141253d45c960a522534a87f2e7007bc1c2879ddb583a356",
+      "source_commit": "bc1c11a3",
+      "status": "passed",
+      "summary_sha256": "24698c517ba64178c17b458c39b79fa762d0bf890d1466132e79a8402af12077"
+    },
+    {
+      "attempt": "owner-lookup-red49",
+      "counts": {
+        "fail": 1,
+        "pass": 48,
+        "tests": 49
+      },
+      "integrated_source_commit": "c18227b7db413a4d7a75615d29062999fffc46c5",
+      "plan_sha256": "13001b613b759a3190bc2e76dd1fc15c57af82aded90091fbb2884e42bc58791",
+      "source_commit": "b77145bc",
+      "status": "failed",
+      "summary_sha256": "62023a94afced384a6582cf8d61c0f03f8ad15a61f39a59b16d83f2a2cc0b84d"
+    },
+    {
+      "attempt": "owner-lookup-green49",
+      "counts": {
+        "fail": 0,
+        "pass": 49,
+        "tests": 49
+      },
+      "integrated_source_commit": "8633cb5050575febce69a901519fcd0cbe9a45e6",
+      "plan_sha256": "bacbdd250169d6704030a425c14fa2a5c1b469ff9525fd7e7b66202c9b573535",
+      "source_commit": "4d4ae04b",
+      "status": "passed",
+      "summary_sha256": "5c8c34026112238a70a334ba0e85b9294bdcc1f6a7cffa681337cc3433f68624"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 5151,
+      "origin": "new archival index/documentation; no runtime measurement",
+      "path": "README.md",
+      "sha256": "af1cd5afbb5dccf028da705fa8bf2b402673592e1d4b5914b2dc84fc2b63fb10"
+    },
+    {
+      "bytes": 2137,
+      "origin": "labelled transcription of actual tool responses",
+      "path": "fixture-green48/actual-tool.json",
+      "sha256": "dc4fe75bd94381cfc79727c1deb0293308184bd8e5ef22253ba17d7b7a086d53"
+    },
+    {
+      "bytes": 1883,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-green48/freeze.py",
+      "sha256": "8e01f1631be2c69b2108c6c5d26301aed0dfbbd94c73a5363699821ad728a455"
+    },
+    {
+      "bytes": 11147,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-green48/node-output.txt",
+      "sha256": "2e91e1037ac3792743f425add6b5c742721984c9aeff01410039a8a3efbea726"
+    },
+    {
+      "bytes": 7138,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-green48/plan.json",
+      "sha256": "cd67a93de1f2baba141253d45c960a522534a87f2e7007bc1c2879ddb583a356"
+    },
+    {
+      "bytes": 4337,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-green48/run.py",
+      "sha256": "43c95a2310281aae856306cabda6b880159fa14bdc3450abb2612ce77665d029"
+    },
+    {
+      "bytes": 974,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-green48/summary.json",
+      "sha256": "24698c517ba64178c17b458c39b79fa762d0bf890d1466132e79a8402af12077"
+    },
+    {
+      "bytes": 2152,
+      "origin": "labelled transcription of actual tool responses",
+      "path": "fixture-red48/actual-tool.json",
+      "sha256": "f7e1d05ffbc456924c8cb1436a10db96e2bd200153a17da8f769b86bc3ff0764"
+    },
+    {
+      "bytes": 1873,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-red48/freeze.py",
+      "sha256": "e3da1ecd7f1a093c294ddea4aaa347bf7353d420a87450d7075c1aa6538a51ee"
+    },
+    {
+      "bytes": 5843,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-red48/node-output.txt",
+      "sha256": "84e16e6a9fdeb64af10a20130425e392156624f9d512a7b32797b034e5be79bd"
+    },
+    {
+      "bytes": 7138,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-red48/plan.json",
+      "sha256": "46b1c1d1b75002355ae3535ba2b185a2d22bf47cc538c5fd85d5a7f37e4c504e"
+    },
+    {
+      "bytes": 4305,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-red48/run.py",
+      "sha256": "47772ca95be649239f2438d6be528d959aa7da9566b54cb75c9a86d5c6107c45"
+    },
+    {
+      "bytes": 1034,
+      "origin": "exact original file bytes; no rerun",
+      "path": "fixture-red48/summary.json",
+      "sha256": "24f1d12690698d8c87f1550cb8cdc7f1f63b2bbefe052b6730ee8fde70beebbd"
+    },
+    {
+      "bytes": 2146,
+      "origin": "labelled transcription of actual tool responses",
+      "path": "owner-lookup-green49/actual-tool.json",
+      "sha256": "545659655a7332174060e804bf0ff425a1c37d9946cc2a8261f4c67c2101c036"
+    },
+    {
+      "bytes": 1944,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-green49/freeze.py",
+      "sha256": "60fc66e2f9146ea83ba64f553ff7a88a4d715b98a70c0eba8384aeca36f899db"
+    },
+    {
+      "bytes": 11390,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-green49/node-output.txt",
+      "sha256": "0c30cfa2e41614e0a9fa5a24c8881e0fe0ad93c4044cd33ad1f407279ebfe7df"
+    },
+    {
+      "bytes": 7344,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-green49/plan.json",
+      "sha256": "bacbdd250169d6704030a425c14fa2a5c1b469ff9525fd7e7b66202c9b573535"
+    },
+    {
+      "bytes": 4747,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-green49/run.py",
+      "sha256": "da74fc88ce08adc408e89f85d955154d024cb1b44e4c580bd9fe5b012383310d"
+    },
+    {
+      "bytes": 1008,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-green49/summary.json",
+      "sha256": "5c8c34026112238a70a334ba0e85b9294bdcc1f6a7cffa681337cc3433f68624"
+    },
+    {
+      "bytes": 2144,
+      "origin": "labelled transcription of actual tool responses",
+      "path": "owner-lookup-red49/actual-tool.json",
+      "sha256": "79cdf5a19cca7e720db0a8b921157bba318c610b38e37fd3e19f6cb0065b2e58"
+    },
+    {
+      "bytes": 1942,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-red49/freeze.py",
+      "sha256": "faea1e8e0b07d6f4f51ad2888b0cd68895757e999030d310aea0b4d24e290813"
+    },
+    {
+      "bytes": 12350,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-red49/node-output.txt",
+      "sha256": "0436843b37548ab86cde7e3c5d3f921ee120902f895ad2d612e61dd153c5a4b7"
+    },
+    {
+      "bytes": 7344,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-red49/plan.json",
+      "sha256": "13001b613b759a3190bc2e76dd1fc15c57af82aded90091fbb2884e42bc58791"
+    },
+    {
+      "bytes": 4745,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-red49/run.py",
+      "sha256": "19b6606bde575b94ed8af22d2e2256e2e18ac8b5fc8082a6e469e1f01c0c1506"
+    },
+    {
+      "bytes": 1068,
+      "origin": "exact original file bytes; no rerun",
+      "path": "owner-lookup-red49/summary.json",
+      "sha256": "62023a94afced384a6582cf8d61c0f03f8ad15a61f39a59b16d83f2a2cc0b84d"
+    },
+    {
+      "bytes": 21064,
+      "origin": "new archival index/documentation; no runtime measurement",
+      "path": "source-pins.json",
+      "sha256": "0effc3d5c16fcff16866128524451b8c11760c52fe531588d6088c0e5cbd28cf"
+    }
+  ],
+  "protocol": "walkthu-live-gauge-evidence-artifacts/v1"
+}

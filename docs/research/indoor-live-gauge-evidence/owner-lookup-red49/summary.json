@@ -1,0 +1,51 @@
+{
+  "elapsed_seconds": 10.108774497000013,
+  "exception": "AssertionError",
+  "expected_tests": 49,
+  "failure": "node-exit",
+  "group": 4218,
+  "known_epochs": [
+    {
+      "pid": 4218,
+      "start": 46323
+    },
+    {
+      "pid": 4224,
+      "start": 46334
+    },
+    {
+      "pid": 4276,
+      "start": 46670
+    },
+    {
+      "pid": 4299,
+      "start": 46872
+    }
+  ],
+  "node_exit": 1,
+  "observer": "50ms best effort; sampled group RSS and cgroup current; no continuous claim",
+  "oom_after": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "oom_before": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "oom_delta": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "peak_owned_group_rss_bytes": 89722880,
+  "peak_shared_bytes": 1053831168,
+  "plan_sha256": "13001b613b759a3190bc2e76dd1fc15c57af82aded90091fbb2884e42bc58791",
+  "protocol": "walkthu-app-live-gauge-bounded49/v1",
+  "remaining_group": [],
+  "remaining_known_epochs": [],
+  "source_post": true,
+  "source_pre": true,
+  "status": "failed"
+}
