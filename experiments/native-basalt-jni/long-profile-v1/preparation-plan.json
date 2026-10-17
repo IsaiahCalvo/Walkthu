@@ -16,8 +16,8 @@
   "tmp_reserve_bytes": 536870912,
   "extra_inputs": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/README.md": {
-      "bytes": 3879,
-      "sha256": "301041227fb4671d18cd24cbb3d58b4910f40597c2244e9491a126b35058da55",
+      "bytes": 4412,
+      "sha256": "c7d7bd2848543a521932589a17ea5a430bc5c2ed2fdce5f3d182e65fd1cf6239",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp": {
@@ -26,8 +26,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/plan.py": {
-      "bytes": 7137,
-      "sha256": "ba1ad54f351e55ca141aaf5b93417273daea58dfca45d1815e5b316e025b6c2f",
+      "bytes": 7440,
+      "sha256": "d6431f0a9bed8a53eaf534df05112949e90eba5c3dcefafd15c9548ed5cf1662",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/plan.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/preparation-port.json": {
@@ -56,8 +56,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay_limits.hpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/run.py": {
-      "bytes": 18111,
-      "sha256": "02096330d3100245cb0a43cf8e015820f9cabf7421cbd9ff60fe946a275c4257",
+      "bytes": 18286,
+      "sha256": "5d56b7cdcad90e9023bd7a3c3339dc570ce569264debc76dfcb524dbdbe6756a",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/run.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/validate_stream.py": {
@@ -90,10 +90,20 @@
       "sha256": "56fda3ca917925a9aa345816b3fb456833956d51b74a4b13b749d212d502d602",
       "realpath": "/workspace/scratch/native-basalt-jni-external/long-profile601-inputs-v1.json"
     },
+    "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v1/receipt.json": {
+      "bytes": 8926,
+      "sha256": "35727e95d3566702f5f257876701a0b07a6cd4aa5ae8fa344231b3359c0e8189",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v1/receipt.json"
+    },
     "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/controller.mjs": {
       "bytes": 11087,
       "sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
       "realpath": "/workspace/scratch/indoor-runtime/experiments/original-flow-native-runtime/controller.mjs"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/pyvenv.cfg": {
+      "bytes": 347,
+      "sha256": "7e6c9980fffea2885909175ee7156f6d062515a72e97a89ceca6c4d7c24c9e45",
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/pyvenv.cfg"
     },
     "/usr/lib/x86_64-linux-gnu/Scrt1.o": {
       "bytes": 1640,
@@ -414,6 +424,11 @@
   "height": 240,
   "configuration_maximum_index": 15,
   "no_GT_or_output_metric_selection": true,
+  "prior_charged_wall_s": 16.15,
+  "prior_failure_receipt": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v1/receipt.json",
+    "sha256": "35727e95d3566702f5f257876701a0b07a6cd4aa5ae8fa344231b3359c0e8189"
+  },
   "stage": "prepare-public-case",
   "whole_cap_s": 180,
   "work_cap_s": 160,
@@ -426,7 +441,7 @@
     "sha256": "56fda3ca917925a9aa345816b3fb456833956d51b74a4b13b749d212d502d602"
   },
   "command": [
-    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
     "-B",
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/prepare_case.py",
     "--plan",

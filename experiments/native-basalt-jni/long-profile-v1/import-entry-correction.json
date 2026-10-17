@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-601-preparation-import-entry-correction/v1",
+  "original_failed_plan_sha256": "f01ff1c918261bcaaa787a93a34856d4577b7b089e736cbabc5a4d426e733c55",
+  "original_failed_receipt_sha256": "35727e95d3566702f5f257876701a0b07a6cd4aa5ae8fa344231b3359c0e8189",
+  "cause": "newphase used resolved basePython entry rather than successful old8 lexicalvenv entry; same ELF target does not imply same Python prefix/sitepackages",
+  "successful_old8_receipt_sha256": "0a17da06d4fc23e1bb05cd8bfe2bfcb8e0bd8f0705ced20e389ce49c25a82fde",
+  "successful_old8_actual_entry": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+  "oldfailed_entry": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "newchild_entry": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+  "resolved_binary_identity_same": true,
+  "pyvenv_configuration_pinned": true,
+  "include_system_site_packages": false,
+  "dynamic_scope": "existing exact cv2/numpy Python sources, extension .so, numpy.libs/opencv_python.libs plus existing loader native_closure; no pip/install/download",
+  "pixel_model_pairing_or_source_schema_changes": false,
+  "prior_failed_charge_s": 16.15,
+  "cumulative_preparation_whole_cap_s": 180,
+  "new_whole_allowance_at_most_s": 163.85,
+  "cv2_import_or_generation_retried": false
+}

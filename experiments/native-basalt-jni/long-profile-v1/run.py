@@ -120,6 +120,8 @@ def main():
   plan=read_json(a.plan,a.plan_sha256);full=read_json(plan['parent_plan']['path'],plan['parent_plan']['sha256']);admission=read_json(a.admission,a.admission_sha256)
   if admission.get('schema')!='walkthu-native-basalt-execution-admission/v1'or admission.get('released')is not True or admission.get('stage_plan_sha256')!=a.plan_sha256:raise ValueError('explicit-exact-root-admission-required')
   if str(Path(sys.executable).resolve())!=full['python']or plan['whole_cap_s']>1800:raise ValueError('interpreter-and-finite-stage-cap')
+  charged=plan.get('prior_charged_wall_s',0.0)
+  if type(charged)not in [int,float]or not math.isfinite(charged)or charged<0:raise ValueError('finite-preserved-prior-charge')
   r.update(stage=plan['stage'],plan_sha256=a.plan_sha256,parent_plan_sha256=plan['parent_plan']['sha256'],whole_cap_s=plan['whole_cap_s'],admission_sha256=a.admission_sha256,original_genuine_GNU_build_prerequisite_charged_s=381.860,original_first8_prerequisite_charged_s=14.930)
   os.sched_setaffinity(0,{0});r['affinity']=sorted(os.sched_getaffinity(0));baseline=sample(True)
   extra=admission.get('other_future_growth_bytes')
