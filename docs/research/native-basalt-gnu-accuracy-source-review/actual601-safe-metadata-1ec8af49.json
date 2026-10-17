@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-independent-safe-metadata-review/v1",
+  "status": "no-blocker-in-reviewed-scope",
+  "publication_commit": "1ec8af49",
+  "metric_receipt_sha256": "c8b017c6d3b9997e751b1938b2f423359fc2bed0d35da63706144be4d84d7105",
+  "safe_file_pins": {
+    "plan.json": {
+      "bytes": 8043,
+      "sha256": "8b2fbf24f6316e29ec08bb0d91da1d2c818d72b996132007f7ed9e3dfe34d5bb"
+    },
+    "receipt.json": {
+      "bytes": 4040,
+      "sha256": "c8b017c6d3b9997e751b1938b2f423359fc2bed0d35da63706144be4d84d7105"
+    },
+    "tool-terminal.json": {
+      "bytes": 1021,
+      "sha256": "cac7563b92cb14e1c99fb37e61ecf2d6c6448093665a66f8efb6b9590995ba64"
+    },
+    "aggregate.json": {
+      "bytes": 106477,
+      "sha256": "d1e1fb28b14a91aa8a4f659a9e806748a4475808a53c25c175b93504b7474c54"
+    },
+    "publication.json": {
+      "bytes": 963,
+      "sha256": "e9cf9fccf26c7243d16bc15bde719d457492e094cc8c76c01c32848379a6e444"
+    },
+    "REPORT.md": {
+      "bytes": 2631,
+      "sha256": "389585f8184b10be34504ed0d9f8b0cae0e6dd124e2c6e9a45e6a78b89819fd7"
+    }
+  },
+  "audit_scope": "Safe published metadata/aggregate/report plus numerical-source and source-hash review; not independent raw numerical recomputation",
+  "verified": [
+    "Five published file bodies equal publication manifest hashes and sizes",
+    "Exact plan/receipt/tool/aggregate joins and actual exit0/9.05s<60 mandatory tool flags",
+    "All7 executable source hashes match actual plan; old evaluator port exactly201-to601 and pinned source hashes",
+    "Twelve input proof hashes in receipt match released input binding",
+    "601 total with600 absolute errors+one forced anchor;568 conditional+33 waiting;581 fixed20-frame relative pairs",
+    "Five fixed prefixes1/8/32/128/300 total469 report identical traces",
+    "First finite initialized SOURCE anchor index0, fixed SE3/scale1; no future best-fit/reseed/clockfit/additional camera transform",
+    "Closed immediate reference brackets bounded20ms; aggregate observed maximum8333000ns",
+    "Runner prepares/revalidates sealed raw proof before opening reference and after score; final source/resource/OOM/disk/time guards and actual external exit requirement",
+    "Report preserves offline calibrated public-sequence/development and unavailable ordinary-map-tap orientation limitations"
+  ],
+  "reported_metrics_not_recomputed": {
+    "queries": 601,
+    "absolute_translation": {
+      "count": 600,
+      "max": 0.06399315562784803,
+      "mean": 0.018716296739219623,
+      "median": 0.01169948536504319,
+      "p95_nearest_rank": 0.055110789888038636,
+      "rmse": 0.025766224708801157
+    },
+    "relative_translation_20frames": {
+      "count": 581,
+      "max": 0.0635407374462373,
+      "mean": 0.01206077186176327,
+      "median": 0.00970269286538379,
+      "p95_nearest_rank": 0.029424118010581733,
+      "rmse": 0.01537343588524207
+    },
+    "conditional_queries": 568,
+    "waiting_queries": 33,
+    "reference_bracket_max_ns": 8333000
+  },
+  "limits": {
+    "review_cpu": 1,
+    "review_AS_bytes": 134217728,
+    "reviewer_scoring_rerun": false,
+    "raw_protocol_or_raw_verified_or_GT_or_private_trace_bodies_opened": false,
+    "independent_raw_numeric_recomputation": false,
+    "actual_runtime_or_hardware_requalified": false,
+    "phone_accuracy_map_registration_carry_floor_heading_qualified": false
+  },
+  "findings": []
+}
