@@ -1,0 +1,34 @@
+{
+  "status": "actual-apk-bound-unreleased-no-guest",
+  "draft_sha256": "de07fdfe23f1e2703f513079da408e39bb817493e21b51b0c01090c5c1bb58d7",
+  "binder_sha256": "c89accda7989734ad1eaa4147003e9184829a543831042d9e4451209c80f7454",
+  "apk": {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk",
+    "sha256": "41ee745902d2d35be042714bc0618a05da66c232d5563ab2de680912186a5178",
+    "bytes": 58695471,
+    "actual_packaged_fingerprint": "f61096cb12f90d1274847e640c783d0c68c01671"
+  },
+  "collector": "walkthu-cloud-selftest-collection/v6",
+  "six_lane_count": 6,
+  "runtime_source_files": 11,
+  "expected_sdk_files": 434,
+  "sdk_bodies_rehashed_now": false,
+  "original_stopped_manifest": {
+    "sha256": "86fd3e572b74a4269ebb3549882fa201461f5100f60c232452a2d6149139f821",
+    "bytes": 11173,
+    "body_hash_verified_now": true,
+    "disk_bodies_read_now": false,
+    "restoration_ready": false
+  },
+  "actual_apk_hash_and_three_packaged_manifest_hashes_verified": true,
+  "actual_fingerprint_matches_fresh_sdk_receipt": true,
+  "tool_observed_terminal_provenance": "Root serialized actual session67807 stdout object plus actual exit0; not runner-created file or byte-exact stdout",
+  "terminal_provenance_sha256": "ce4f8ac4c9bf9ba28802a797c48bc29b595beae4a81c45348a4f56447148016f",
+  "binding_execution_tool_wall_s": 0.274215188,
+  "binding_internal_wall_s_lower_bound": 0.313936618011212,
+  "release": false,
+  "execution_ready": false,
+  "resource_admission": false,
+  "guest_launched": false,
+  "no_runtime_helpers_modified": true
+}

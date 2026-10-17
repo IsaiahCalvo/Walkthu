@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-generic-native-apk-terminal/v1",
+  "status": "passed-build-and-inspection-not-guest",
+  "receipt_status_lower_bound": "passed-build-and-inspection-not-guest",
+  "receipt": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/receipt.json",
+  "receipt_sha256": "bd29cb7b99314923119721b5a52d59b7437cc8e521d3279c55e254f0fdb7dd28",
+  "post_publication_s": 478.237421658996,
+  "within_whole_cap": true,
+  "remaining_owned": [],
+  "admission_requires": "terminal pass AND receipt pass AND process exit0; receipt alone is insufficient",
+  "publication_within_phase_cap": true
+}
