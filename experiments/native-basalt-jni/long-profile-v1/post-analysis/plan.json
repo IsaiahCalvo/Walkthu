@@ -20,8 +20,8 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/controls.ts",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/controls.ts",
-      "bytes": 4039,
-      "sha256": "2f3f15bf2b80d65c36c5ef04104811c06625ce8d27976d024ce5ef96e1fb7266"
+      "bytes": 4056,
+      "sha256": "57271eb08ea6286aca3308dfcd26087b8a1c24dd81046e12ad3590af85af20d0"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/fixtures.ts",
@@ -32,8 +32,8 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/freeze.py",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/freeze.py",
-      "bytes": 4117,
-      "sha256": "c77755d0eae0e5423ae5c071d64613a4f18465f283feede709e237c93c5b3f14"
+      "bytes": 4167,
+      "sha256": "0ecb2193812edd60aa3d64b8b016a4239586cb338061865907ecb58f5f5ad3b0"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/native-proof.ts",
@@ -68,8 +68,8 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/typing-correction.json",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/typing-correction.json",
-      "bytes": 637,
-      "sha256": "22d47fdc2a94db24eeca51589c5b4acc6faf320279e8170735aaab223a8fd83d"
+      "bytes": 986,
+      "sha256": "2649d11e8237462290f7567bf780b138016742d033d72cda24d9063cfaaf5360"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/../../packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
@@ -1450,6 +1450,12 @@
       "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-post-controls-v1/bundle-controls.log",
       "bytes": 98,
       "sha256": "788badee7d0270decb10305faa7df90a43c83688eda9352b249d9bb8f6f591e2"
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-post-controls-v2/receipt.json",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-post-controls-v2/receipt.json",
+      "bytes": 53074,
+      "sha256": "9bf2070c0dde9163e621ffab3e5961ba78474597d9226dfd171ce3e9afba1ed6"
     }
   ],
   "dataPins": [
@@ -1552,7 +1558,7 @@
   "sealedProtocolOrCaseBodiesReadDuringFreeze": false,
   "physicalAccuracy": null,
   "nativeQualified": false,
-  "controls_prior_charge_s": 13.59,
+  "controls_prior_charge_s": 26.4,
   "prior_controls": {
     "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-post-controls-v1/receipt.json",
     "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-post-controls-v1/receipt.json",

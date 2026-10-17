@@ -9,7 +9,7 @@ for(const [name,mutate]of Object.entries({
  'WASI context':(a:any):unknown=>a.created.native_context.schema='basalt-owned-model-context-v1',
  'foreign declaration scope':(a:any):unknown=>a.declaration.frame_epoch='foreign',
  'model bytes changed':(a:any):unknown=>a.calibration+=' ',
- 'config7 not config15':(a:any):unknown=>{a.config=JSON.stringify({value0:{'config.vio_max_iterations':7}});},
+ 'config7 not config15':(a:any):unknown=>{a.config=JSON.stringify({value0:{'config.vio_max_iterations':7}});return undefined;},
  'physical accuracy promotion':(a:any):unknown=>a.created.native_context.physical_accuracy=0,
  'nonfresh registration':(a:any):unknown=>a.created.continuity_registration.frame_sequence_at_registration=1,
  'wrong registered model':(a:any):unknown=>a.created.continuity_registration.context.config_sha256='d'.repeat(64),

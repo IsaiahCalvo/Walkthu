@@ -38,6 +38,6 @@ case=sealed(prep['case_path'],prep['case']);elf=sealed(build['elf_path'],build['
 plan={'schema':'walkthu-GNU601-health-post-plan/v1','released':False,'frames':601,'estimatorExecution':False,'GTRead':False,'pins':[pin(p)for p in sorted(seen)],'dataPins':[receipt,case,log,elf],'runtimeReceipt':receipt,'case':case,'protocolLog':log,'elf':elf,'tools':tools,'reaper':reaper,'nodeTypeRoots':str(ROOT/'node_modules/@types'),'prefixes':[1,8,32,128,300],'controls':{'whole_s':120,'work_s':100,'forecast_bytes':512*1024**2,'expected_tests':24},'analyze':{'whole_s':180,'work_s':160,'forecast_bytes':768*1024**2},'independentFrontendKeysAvailable':False,'source_only_freeze':True,'sealedProtocolOrCaseBodiesReadDuringFreeze':False,'physicalAccuracy':None,'nativeQualified':False}
 prior=BASE/'gnu-601-post-controls-v1/receipt.json';log=BASE/'gnu-601-post-controls-v1/authored-controls.log';bundle=BASE/'gnu-601-post-controls-v1/bundle-controls.log'
 assert pin(prior)['sha256']=='b1214a730741d770fec57b3b2877dd31463286c7ddc84f8af8107ccdb349d2e9'
-plan.update(controls_prior_charge_s=13.590,prior_controls=pin(prior),prior_control_log=pin(log))
-plan['pins'].extend([pin(prior),pin(log),pin(bundle)])
+plan.update(controls_prior_charge_s=26.400,prior_controls=pin(prior),prior_control_log=pin(log))
+plan['pins'].extend([pin(prior),pin(log),pin(bundle),pin(BASE/'gnu-601-post-controls-v2/receipt.json')])
 (H/'plan.json').write_text(json.dumps(plan,indent=2)+'\n');print(json.dumps({'source_plan_sha256':pin(H/'plan.json')['sha256'],'source_pins':len(seen),'sealed_bodies_read':False,'released':False}))

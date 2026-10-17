@@ -1,7 +1,7 @@
 {
   "schema": "walkthu-post-controls-annotation-only-correction/v1",
   "original_sha256": "32070688fd7e7a167f0f062db71410807a421548de89c8ca88c927bbd21b62f7",
-  "derived_sha256": "2f3f15bf2b80d65c36c5ef04104811c06625ce8d27976d024ce5ef96e1fb7266",
+  "derived_sha256": "57271eb08ea6286aca3308dfcd26087b8a1c24dd81046e12ad3590af85af20d0",
   "replacements": [
     {
       "from": "(a:any)=>",
@@ -10,11 +10,16 @@
     {
       "from": "(d:any)=>",
       "to": "(d:any):unknown=>"
+    },
+    {
+      "from": "(a:any):unknown=>{a.config=JSON.stringify({value0:{'config.vio_max_iterations':7}});}",
+      "to": "(a:any):unknown=>{a.config=JSON.stringify({value0:{'config.vio_max_iterations':7}});return undefined;}"
     }
   ],
   "reverse_byte_exact": true,
   "policy_or_assertion_change": false,
   "prior_receipt_sha256": "b1214a730741d770fec57b3b2877dd31463286c7ddc84f8af8107ccdb349d2e9",
   "prior_actual_controls": 24,
-  "prior_charged_s": 13.59
+  "prior_charged_s": 26.4,
+  "additional_type_only_failure_receipt_sha256": "9bf2070c0dde9163e621ffab3e5961ba78474597d9226dfd171ce3e9afba1ed6"
 }
