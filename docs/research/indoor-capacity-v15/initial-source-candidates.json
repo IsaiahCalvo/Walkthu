@@ -1,0 +1,239 @@
+{
+  "candidates": [
+    {
+      "branch": "refs/heads/research/go-camera-clock-contract",
+      "head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Audit stock Go camera clock APIs and add causal lag diagnostics",
+      "materialized_regular_files": 5398,
+      "materialized_regular_logical_bytes": 193776353,
+      "materialized_tracked_allocated_bytes": 205905920,
+      "max_tracked_file_bytes": 12964463,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 5398,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/axis-controls",
+      "head": "ab34dcd155e096a8677ff8885912bb4bce1fff19",
+      "head_is_root_ancestor": true,
+      "last_commit_subject": "Record reproducible axis-control failures and next real activity qualifier",
+      "materialized_regular_files": 1368,
+      "materialized_regular_logical_bytes": 20841040,
+      "materialized_tracked_allocated_bytes": 23842816,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-axis-controls",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! experiments/axis-controls/__pycache__/",
+        "!! experiments/carry-heading/__pycache__/",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/ipin-axis-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ],
+      "tracked_files": 1368,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-axis-replay",
+      "head": "ad9e622e0580a10642b40185cc205eefcf8a4d02",
+      "head_is_root_ancestor": true,
+      "last_commit_subject": "Record real axis availability and fresh first-fix replay evidence",
+      "materialized_regular_files": 1304,
+      "materialized_regular_logical_bytes": 17846697,
+      "materialized_tracked_allocated_bytes": 20680704,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-axis-replay",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! experiments/carry-heading/__pycache__/",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/ipin-axis-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ],
+      "tracked_files": 1304,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-cloud-worker-diagnostics",
+      "head": "7078be77479b8dbab7ce150e7f547a2747ba855c",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "docs: preserve final mobile Worker menu and lint checks",
+      "materialized_regular_files": 4969,
+      "materialized_regular_logical_bytes": 167357684,
+      "materialized_tracked_allocated_bytes": 178483200,
+      "max_tracked_file_bytes": 12964463,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/mobile/node_modules",
+        "!! node_modules"
+      ],
+      "tracked_files": 4969,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/android-cloud-runtime",
+      "head": "0d529539c9f7b341f2aef6ed7da5db12829cc91e",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Record actual bounded TCG startup and unknown guest boot with all failed attempts",
+      "materialized_regular_files": 3561,
+      "materialized_regular_logical_bytes": 94572325,
+      "materialized_tracked_allocated_bytes": 102576128,
+      "max_tracked_file_bytes": 7906589,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-android-cloud-runtime",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 3561,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-frequency-axis",
+      "head": "37a25b1dc565c15a2416e6f0c4b1b23976d53179",
+      "head_is_root_ancestor": true,
+      "last_commit_subject": "Record fixed frequency-axis replay coverage and false-activity limits",
+      "materialized_regular_files": 1313,
+      "materialized_regular_logical_bytes": 17919198,
+      "materialized_tracked_allocated_bytes": 20774912,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-frequency-axis",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! experiments/carry-heading/__pycache__/",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/ipin-axis-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ],
+      "tracked_files": 1313,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-entrance-ablation",
+      "head": "5f70e2225ff46f06da3fe0a6e0b5f85b7647cef9",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Replay magnetic tracking from initial fix without prerecorded preparation",
+      "materialized_regular_files": 1293,
+      "materialized_regular_logical_bytes": 17778057,
+      "materialized_tracked_allocated_bytes": 20590592,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-entrance-ablation",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/magnetic-revisit/__pycache__/"
+      ],
+      "tracked_files": 1293,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-replay-lab",
+      "head": "fc22fd099f9d0379d60c01a11bee13d0fda7934c",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Add causal indoor sensor replay lab and real public-data baselines",
+      "materialized_regular_files": 1226,
+      "materialized_regular_logical_bytes": 17271657,
+      "materialized_tracked_allocated_bytes": 19943424,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-replay-lab",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! experiments/indoor-replay/__pycache__/"
+      ],
+      "tracked_files": 1226,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-feature-observations",
+      "head": "749e25d896b58825f4d3bb343d63b2491f763df7",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Add causal current-frame feature identity adapter",
+      "materialized_regular_files": 1687,
+      "materialized_regular_logical_bytes": 23000753,
+      "materialized_tracked_allocated_bytes": 26775552,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 1687,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/webxr-unknown-state",
+      "head": "d78d4e143354a0e3182a84a8aefb69cd2ab9504f",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Fail closed on unknown WebXR pose quality and visibility",
+      "materialized_regular_files": 2464,
+      "materialized_regular_logical_bytes": 28128746,
+      "materialized_tracked_allocated_bytes": 33718272,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-webxr-unknown-state",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/web/node_modules/",
+        "!! node_modules"
+      ],
+      "tracked_files": 2464,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/webxr-start-cancel",
+      "head": "d95acc6e6cedd73d724d1686ff52638dd2f995af",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Save independent WebXR start cancellation review",
+      "materialized_regular_files": 2599,
+      "materialized_regular_logical_bytes": 31955565,
+      "materialized_tracked_allocated_bytes": 37842944,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-webxr-start-cancel",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/web/node_modules/",
+        "!! node_modules"
+      ],
+      "tracked_files": 2599,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-basalt-session",
+      "head": "aa74cd49497dee60f99f6353c98a767993c8610f",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "docs(mobile): retain Basalt composition checks and unresolved timeout scopes",
+      "materialized_regular_files": 4102,
+      "materialized_regular_logical_bytes": 153575546,
+      "materialized_tracked_allocated_bytes": 162746368,
+      "max_tracked_file_bytes": 12964463,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-basalt-session",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/mobile/node_modules",
+        "!! node_modules"
+      ],
+      "tracked_files": 4102,
+      "tracked_symlinks": 0
+    }
+  ],
+  "inventory_method": "git status including ignored/untracked; lstat only tracked materialized files; no file content hashes or ignored target traversal",
+  "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+  "status": "read-only-unapproved-candidates",
+  "utc_epoch": 1792209095.4327965
+}

@@ -1,0 +1,862 @@
+{
+  "candidates": [
+    "/workspace/scratch/indoor-go-camera-clock-contract",
+    "/workspace/scratch/indoor-overlay-diagnosis",
+    "/workspace/scratch/indoor-feature-observations",
+    "/workspace/scratch/indoor-basalt-device-envelope",
+    "/workspace/scratch/indoor-solver-health-score"
+  ],
+  "external_source_alias_scan": [
+    {
+      "entries_checked": 5,
+      "max_depth": 6,
+      "path": "/workspace/scratch/basalt-vio-incremental-external/port"
+    },
+    {
+      "entries_checked": 10,
+      "max_depth": 6,
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port"
+    },
+    {
+      "entries_checked": 4,
+      "max_depth": 6,
+      "path": "/workspace/scratch/basalt-browser-frontend-external/port"
+    },
+    {
+      "entries_checked": 5,
+      "max_depth": 6,
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port"
+    },
+    {
+      "entries_checked": 25,
+      "max_depth": 0,
+      "path": "/workspace/scratch/basalt-runtime-external/source"
+    }
+  ],
+  "global_absence_claimed": false,
+  "historical_zombies_not_used_as_absence_proof": 1963,
+  "inbound_alias_matches": [],
+  "known_dependency_alias_count": 88,
+  "known_dependency_aliases": [
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 9223372036856225917,
+      "link": "../../apps/mobile",
+      "path": "/workspace/Walkthu/node_modules/@walkthrough/mobile",
+      "resolved_target": "/workspace/Walkthu/apps/mobile"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 9223372036856225920,
+      "link": "../../packages/shared",
+      "path": "/workspace/Walkthu/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/Walkthu/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 9223372036856225923,
+      "link": "../../apps/web",
+      "path": "/workspace/Walkthu/node_modules/@walkthrough/web",
+      "resolved_target": "/workspace/Walkthu/apps/web"
+    },
+    {
+      "candidate_matches": [],
+      "device": 34,
+      "inode": 200770,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/tmp/walkthu-native-basalt-async/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 833676,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/generic-web-cache-admission/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 832469,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/generic-web-final-processing/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 833168,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/generic-web-startup-admission/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1483837,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-android-camera-calibration/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1370862,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-android-capture/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1370864,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-android-capture/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1587437,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-android-capture-qualification/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1601153,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-arcore-consumer/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1601233,
+      "link": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-arcore-consumer/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-native-capture-consumer/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1587394,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-arcore-pose/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 826616,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 829801,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 471693,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 830086,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-native-quality/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 825846,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1734234,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1740477,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-session/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1740478,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-basalt-session/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 443130,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile",
+      "path": "/workspace/scratch/indoor-capture-output-profile/node_modules/@walkthrough/mobile",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 443131,
+      "link": "/workspace/scratch/indoor-capture-output-profile/packages/shared",
+      "path": "/workspace/scratch/indoor-capture-output-profile/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-capture-output-profile/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 443132,
+      "link": "/workspace/scratch/indoor-runtime/apps/web",
+      "path": "/workspace/scratch/indoor-capture-output-profile/node_modules/@walkthrough/web",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/web"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 337987,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-capture-output-profile/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 825620,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-carry-public-qualification/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 576024,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-cloud-worker-diagnostics/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 576036,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-cloud-worker-diagnostics/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 581782,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 581824,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 935876,
+      "link": "../../apps/mobile",
+      "path": "/workspace/scratch/indoor-five-app-fixture-checks/node_modules/@walkthrough/mobile",
+      "resolved_target": "/workspace/scratch/indoor-five-app-fixture-checks/apps/mobile"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 935877,
+      "link": "../../packages/shared",
+      "path": "/workspace/scratch/indoor-five-app-fixture-checks/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-five-app-fixture-checks/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 935878,
+      "link": "../../apps/web",
+      "path": "/workspace/scratch/indoor-five-app-fixture-checks/node_modules/@walkthrough/web",
+      "resolved_target": "/workspace/scratch/indoor-five-app-fixture-checks/apps/web"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 538359,
+      "link": "/workspace/Walkthu/node_modules",
+      "path": "/workspace/scratch/indoor-foundation/node_modules",
+      "resolved_target": "/workspace/Walkthu/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 538360,
+      "link": "/workspace/Walkthu/apps/web/node_modules",
+      "path": "/workspace/scratch/indoor-foundation/apps/web/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 538295,
+      "link": "/workspace/Walkthu/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-foundation/apps/mobile/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 538361,
+      "link": "/workspace/Walkthu/packages/shared/node_modules",
+      "path": "/workspace/scratch/indoor-foundation/packages/shared/node_modules",
+      "resolved_target": "/workspace/Walkthu/packages/shared/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1327234,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-four-target-timebudgets/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1327236,
+      "link": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+      "path": "/workspace/scratch/indoor-four-target-timebudgets/apps/web/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 832158,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1606088,
+      "link": "../../apps/mobile",
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/@walkthrough/mobile",
+      "resolved_target": "/workspace/scratch/indoor-native-apk/apps/mobile"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1606087,
+      "link": "../../packages/shared",
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-native-apk/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1369950,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-native-capture-consumer/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 311321,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-native-cloud-selftest/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1640862,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-native-viewer/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 734633,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-original-flow-mount/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 831496,
+      "link": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+      "path": "/workspace/scratch/indoor-original-flow-mount/apps/web/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 831495,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-original-flow-mount/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 975390,
+      "link": "../../apps/mobile",
+      "path": "/workspace/scratch/indoor-original-flow-mount-audit/node_modules/@walkthrough/mobile",
+      "resolved_target": "/workspace/scratch/indoor-original-flow-mount-audit/apps/mobile"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 975388,
+      "link": "../../packages/shared",
+      "path": "/workspace/scratch/indoor-original-flow-mount-audit/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-original-flow-mount-audit/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 975389,
+      "link": "../../apps/web",
+      "path": "/workspace/scratch/indoor-original-flow-mount-audit/node_modules/@walkthrough/web",
+      "resolved_target": "/workspace/scratch/indoor-original-flow-mount-audit/apps/web"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 719113,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-original-flow-native/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 719115,
+      "link": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+      "path": "/workspace/scratch/indoor-original-flow-native/apps/web/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 719114,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-original-flow-native/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 790201,
+      "link": "/workspace/Walkthu/node_modules",
+      "path": "/workspace/scratch/indoor-pg-diagnostic/node_modules",
+      "resolved_target": "/workspace/Walkthu/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 795349,
+      "link": "/workspace/Walkthu/apps/web/node_modules",
+      "path": "/workspace/scratch/indoor-pg-diagnostic/apps/web/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 435164,
+      "link": "/workspace/Walkthu/node_modules",
+      "path": "/workspace/scratch/indoor-phone-camera-adapter/node_modules",
+      "resolved_target": "/workspace/Walkthu/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 435295,
+      "link": "/workspace/Walkthu/apps/web/node_modules",
+      "path": "/workspace/scratch/indoor-phone-camera-adapter/apps/web/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 435296,
+      "link": "/workspace/Walkthu/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-phone-camera-adapter/apps/mobile/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 435165,
+      "link": "/workspace/Walkthu/packages/shared/node_modules",
+      "path": "/workspace/scratch/indoor-phone-camera-adapter/packages/shared/node_modules",
+      "resolved_target": "/workspace/Walkthu/packages/shared/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 852113,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-presentation-rotation/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 852121,
+      "link": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules",
+      "path": "/workspace/scratch/indoor-presentation-rotation/apps/mobile/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 825880,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-public-tracking-usability/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1315630,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-registration-progress/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1321349,
+      "link": "/workspace/scratch/indoor-registration-progress/packages/shared",
+      "path": "/workspace/scratch/indoor-registration-progress/apps/web/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-registration-progress/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 935876,
+      "link": "../../apps/mobile",
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@walkthrough/mobile",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/mobile"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 935877,
+      "link": "../../packages/shared",
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-runtime/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 935878,
+      "link": "../../apps/web",
+      "path": "/workspace/scratch/indoor-runtime/node_modules/@walkthrough/web",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/web"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1327229,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-session-archive/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1330198,
+      "link": "/workspace/scratch/indoor-session-archive/packages/shared",
+      "path": "/workspace/scratch/indoor-session-archive/apps/web/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-session-archive/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1330199,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-session-archive/packages/shared/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1721483,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-translation-direction/packages/shared/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1228889,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-viewer-browser-motion/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 820212,
+      "link": "../../packages/shared",
+      "path": "/workspace/scratch/indoor-viewer-feature-observations/node_modules/@walkthrough/shared",
+      "resolved_target": "/workspace/scratch/indoor-viewer-feature-observations/packages/shared"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1318482,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-webxr-start-cancel/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1315568,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/indoor-webxr-unknown-state/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 1369695,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/motion-private-cadence/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 828441,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/native-auxiliary-integration/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 827085,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/native-auxiliary-restart/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 553245,
+      "link": "/workspace/Walkthu/node_modules",
+      "path": "/workspace/scratch/page-link-focus/node_modules",
+      "resolved_target": "/workspace/Walkthu/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 553246,
+      "link": "/workspace/Walkthu/apps/web/node_modules",
+      "path": "/workspace/scratch/page-link-focus/apps/web/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 553247,
+      "link": "/workspace/Walkthu/apps/mobile/node_modules",
+      "path": "/workspace/scratch/page-link-focus/apps/mobile/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/mobile/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 553255,
+      "link": "/workspace/Walkthu/node_modules",
+      "path": "/workspace/scratch/page-link-focus-helpers/node_modules",
+      "resolved_target": "/workspace/Walkthu/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 553256,
+      "link": "/workspace/Walkthu/apps/web/node_modules",
+      "path": "/workspace/scratch/page-link-focus-helpers/apps/web/node_modules",
+      "resolved_target": "/workspace/Walkthu/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 825560,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/page-link-mvp-audit/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 825561,
+      "link": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+      "path": "/workspace/scratch/page-link-mvp-audit/apps/web/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/apps/web/node_modules"
+    },
+    {
+      "candidate_matches": [],
+      "device": 27,
+      "inode": 448292,
+      "link": "/workspace/scratch/indoor-runtime/node_modules",
+      "path": "/workspace/scratch/viewer-smoke-timeout/node_modules",
+      "resolved_target": "/workspace/scratch/indoor-runtime/node_modules"
+    }
+  ],
+  "no_file_body_hashes_datasets_caches_or_runtime_execution": true,
+  "no_source_tool_data_changes_removals_or_signals": true,
+  "processes_checked_non_zombie": 13,
+  "protected_path_identities": [
+    {
+      "device": 27,
+      "inode": 537994,
+      "link": "/tmp/walkthu-root-app-next-preserved-20261016",
+      "mode": 41471,
+      "path": "/workspace/scratch/indoor-runtime/apps/web/.next"
+    },
+    {
+      "device": 34,
+      "inode": 153775,
+      "link": null,
+      "mode": 16832,
+      "path": "/tmp/walkthu-root-app-next-preserved-20261016"
+    },
+    {
+      "device": 34,
+      "inode": 175433,
+      "link": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+      "mode": 41471,
+      "path": "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib"
+    },
+    {
+      "device": 27,
+      "inode": 829927,
+      "link": null,
+      "mode": 16832,
+      "path": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016"
+    },
+    {
+      "device": 27,
+      "inode": 834673,
+      "link": null,
+      "mode": 16832,
+      "path": "/workspace/scratch/native-basalt-android-smoke"
+    }
+  ],
+  "readable_process_matches": [],
+  "schema": "walkthu-capacity-v15-readonly-reference-snapshot-v1",
+  "source_plan_scans": [
+    {
+      "exit": 1,
+      "head": "2257f75b708a79372a1d578c5a606c6f9152bf7c",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/indoor-runtime"
+    },
+    {
+      "exit": 1,
+      "head": "cf90a708e4a0ee6b492d3e925f8016c9b1a67b21",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/indoor-basalt-generic-native-worker"
+    },
+    {
+      "exit": 1,
+      "head": "d769c7ceb2256e0a792cbee17c8a4dcd710fc9b3",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/indoor-go-webview-vio-bridge"
+    },
+    {
+      "exit": 1,
+      "head": "5ad0520e4a0feb41b2849da928cf905b32049674",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/native-basalt-android-smoke"
+    },
+    {
+      "exit": 1,
+      "head": "e69ef207e362e2221f91b4d150340550f84f8c53",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/indoor-android-capture"
+    },
+    {
+      "exit": 1,
+      "head": "7161dd7f8bd2b275e931afe68905e5fa6c373640",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/indoor-generic-cloud-selftest"
+    },
+    {
+      "exit": 1,
+      "head": "24124cab14da65176b3b3cfe14d2916abee17824",
+      "matches": [],
+      "scope": "tracked current HEAD scripts/experiments/apps/packages excluding results/log/jsonl/installed modules",
+      "worktree": "/workspace/scratch/indoor-final-gate-v12"
+    }
+  ],
+  "unreadable_scopes": [
+    {
+      "fields": [
+        "cwd",
+        "exe",
+        "fd",
+        "maps"
+      ],
+      "pid": 221,
+      "uid": 0
+    },
+    {
+      "fields": [
+        "cwd",
+        "exe",
+        "fd",
+        "maps"
+      ],
+      "pid": 274,
+      "uid": 0
+    }
+  ],
+  "utc": "2026-10-17T03:56:40Z"
+}

@@ -1,0 +1,58 @@
+{
+  "artifacts": [
+    {
+      "bytes": 8353,
+      "path": "docs/research/indoor-capacity-v15/README.md",
+      "sha256": "b7e9587dcf16ea9561b7914fc675cc4378c13286005d16398f5045948a253eac"
+    },
+    {
+      "bytes": 2578,
+      "path": "docs/research/indoor-capacity-v15/additional-narrow-candidates.json",
+      "sha256": "553d5993fd4ece064fdc654550176581b8672345ab6d0328ef5262ca1ddc7b31"
+    },
+    {
+      "bytes": 6355,
+      "path": "docs/research/indoor-capacity-v15/additional-source-candidates.json",
+      "sha256": "764458886230e758c9d8c94ef4b5aacc0bf0a2200722a8b4e1ef2913d049f8b3"
+    },
+    {
+      "bytes": 8343,
+      "path": "docs/research/indoor-capacity-v15/extra-headroom-candidates.json",
+      "sha256": "bd3b9e651b5476fbf592b81c3d631168ab142b3a49dbee1163e71d297ff6ff0e"
+    },
+    {
+      "bytes": 10528,
+      "path": "docs/research/indoor-capacity-v15/initial-source-candidates.json",
+      "sha256": "ab7f5d8c80697ebca02533ff1dcde523287f7a6bf41d310b7b50bd2310457bde"
+    },
+    {
+      "bytes": 61625,
+      "path": "docs/research/indoor-capacity-v15/integration-object-identity.json",
+      "sha256": "de1f74a2be6b9c7ea0bf1d89d018b75933dd1c9f2f746ceaf54fdae0465273d0"
+    },
+    {
+      "bytes": 11192,
+      "path": "docs/research/indoor-capacity-v15/proposal.json",
+      "sha256": "5fa8f79b7df08e3048b719707a521be9eccd6f84d6ef450fc7af7caeec09a02b"
+    },
+    {
+      "bytes": 660236,
+      "path": "docs/research/indoor-capacity-v15/protected-root-blob-retention.json",
+      "sha256": "b7903ac1a9995dea8e7eac5a38be7e9632a5152539693e5f7ce6130d2f5214a6"
+    },
+    {
+      "bytes": 306,
+      "path": "docs/research/indoor-capacity-v15/protected-root-current-status.json",
+      "sha256": "7bcdf6d921b089f6e078c232ce2274a0a9d9aca04dd8520ef71e8c4cfdf0149f"
+    },
+    {
+      "bytes": 31896,
+      "path": "docs/research/indoor-capacity-v15/references.json",
+      "sha256": "cc613dd6f67c0d5e211f5ddcfcc2f5e99ca502910df6fd74370712188066e096"
+    }
+  ],
+  "evidence_type": "source/metadata inspection only; no tests/runtime/data-body copying",
+  "excludes_self": true,
+  "schema": "walkthu-indoor-capacity-v15-source-only-publication-v1",
+  "status": "plan-only-no-removal-approved-or-executed"
+}

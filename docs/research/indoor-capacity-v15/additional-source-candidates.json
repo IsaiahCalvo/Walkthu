@@ -1,0 +1,148 @@
+{
+  "candidates": [
+    {
+      "branch": "refs/heads/research/indoor-android-windows-radio",
+      "head": "6ad3ae1168ba47a5d0c1889a7075b4d0796e5422",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Identify official Expo source used for native capability reference",
+      "materialized_regular_files": 1191,
+      "materialized_regular_logical_bytes": 16880419,
+      "materialized_tracked_allocated_bytes": 19451904,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-android-windows-radio",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 1191,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/research/indoor-ios-radio",
+      "head": "933a17f7c4dd028260cbc37688f95ee287ae1831",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Research iPhone opportunistic radio and motion API access",
+      "materialized_regular_files": 1191,
+      "materialized_regular_logical_bytes": 16884141,
+      "materialized_tracked_allocated_bytes": 19456000,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-ios-radio",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 1191,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/indoor-atd-zip-inventory",
+      "head": "c294a22bc925515d630bf2238e3c2c3057225456",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Inspect ATD35 ZIP directory with bounded official HTTP ranges",
+      "materialized_regular_files": 18,
+      "materialized_regular_logical_bytes": 86230,
+      "materialized_tracked_allocated_bytes": 126976,
+      "max_tracked_file_bytes": 22764,
+      "missing_sparse_files": 6504,
+      "path": "/workspace/scratch/indoor-atd-zip-inventory",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 6522,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/docs/overlay-failure-diagnosis",
+      "head": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "docs: preserve Android dependency ABI assembly timeout",
+      "materialized_regular_files": 4191,
+      "materialized_regular_logical_bytes": 154983058,
+      "materialized_tracked_allocated_bytes": 164343808,
+      "max_tracked_file_bytes": 12964463,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-overlay-diagnosis",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [],
+      "tracked_files": 4191,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/research/postgres-gate-diagnostic",
+      "head": "1071a45a05f206cc254d47dfe1a8f873fb37636f",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "docs: audit cached PGlite module and preserve startup failure limit",
+      "materialized_regular_files": 1597,
+      "materialized_regular_logical_bytes": 22666465,
+      "materialized_tracked_allocated_bytes": 26214400,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-pg-diagnostic",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/web/node_modules",
+        "!! node_modules"
+      ],
+      "tracked_files": 1597,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/android-camera-calibration",
+      "head": "870bd148257888831ec4960eee088778c7db5f9c",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Record production shared calibration test and typecheck evidence",
+      "materialized_regular_files": 3112,
+      "materialized_regular_logical_bytes": 40452178,
+      "materialized_tracked_allocated_bytes": 47443968,
+      "max_tracked_file_bytes": 4626775,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-android-camera-calibration",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! node_modules",
+        "!! packages/shared/node_modules/"
+      ],
+      "tracked_files": 3112,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/fix/android-presentation-rotation",
+      "head": "5375f94edcb67ef1bed77833c5b540a6fbe73aa2",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "Keep unrotated capture geometry stable across presentation hints",
+      "materialized_regular_files": 6066,
+      "materialized_regular_logical_bytes": 207432657,
+      "materialized_tracked_allocated_bytes": 221048832,
+      "max_tracked_file_bytes": 12964463,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-presentation-rotation",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/mobile/node_modules",
+        "!! node_modules"
+      ],
+      "tracked_files": 6066,
+      "tracked_symlinks": 0
+    },
+    {
+      "branch": "refs/heads/feature/native-capture-metadata-consumer",
+      "head": "3d328bcca0a74d68ca057bf8fb4654d4ff14bd72",
+      "head_is_root_ancestor": false,
+      "last_commit_subject": "docs(mobile): distinguish actual test files from nested suites",
+      "materialized_regular_files": 3674,
+      "materialized_regular_logical_bytes": 149775647,
+      "materialized_tracked_allocated_bytes": 158031872,
+      "max_tracked_file_bytes": 12964463,
+      "missing_sparse_files": 0,
+      "path": "/workspace/scratch/indoor-native-capture-consumer",
+      "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+      "status_including_ignored_untracked": [
+        "!! apps/mobile/node_modules/",
+        "!! node_modules"
+      ],
+      "tracked_files": 3674,
+      "tracked_symlinks": 0
+    }
+  ],
+  "inventory_method": "tracked lstat + git status only; no target traversal or file-content hashes",
+  "root_head": "ca9625fb4b6f21bb66bf4626a63be4f207ab1c07",
+  "status": "read-only-unapproved-candidates",
+  "utc_epoch": 1792209115.5880468
+}

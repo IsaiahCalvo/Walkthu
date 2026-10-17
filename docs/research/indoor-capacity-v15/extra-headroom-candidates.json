@@ -1,0 +1,242 @@
+{
+  "candidates": [
+    {
+      "branch": "refs/heads/research/indoor-engines",
+      "head": "7281bf50edb2bd42b6ae5eef0f0eb7357dc4ddb0",
+      "largest_tracked": [
+        [
+          4626775,
+          "apps/web/public/embedpdf/pdfium.wasm"
+        ],
+        [
+          1046214,
+          "apps/web/public/pdf.worker.min.mjs"
+        ],
+        [
+          684327,
+          "package-lock.json"
+        ],
+        [
+          119390,
+          ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png"
+        ],
+        [
+          103486,
+          ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md"
+        ],
+        [
+          99670,
+          ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md"
+        ]
+      ],
+      "last_commit_subject": "docs: audit reusable indoor inertial tracking engines",
+      "materialized_regular_files": 1191,
+      "materialized_regular_logical_bytes": 16895244,
+      "materialized_tracked_allocated_bytes": 19468288,
+      "path": "/workspace/scratch/indoor-engines",
+      "status_including_ignored_untracked": []
+    },
+    {
+      "branch": "refs/heads/research/runnable-indoor-engines",
+      "head": "d34195972ea5514b622f1ecb34e11142529244db",
+      "largest_tracked": [
+        [
+          4626775,
+          "apps/web/public/embedpdf/pdfium.wasm"
+        ],
+        [
+          1046214,
+          "apps/web/public/pdf.worker.min.mjs"
+        ],
+        [
+          684327,
+          "package-lock.json"
+        ],
+        [
+          259872,
+          "experiments/iphone-motion-check/package-lock.json"
+        ],
+        [
+          119390,
+          ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png"
+        ],
+        [
+          103486,
+          ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md"
+        ]
+      ],
+      "last_commit_subject": "Replay private iPhone orientation causally through pinned Fusion",
+      "materialized_regular_files": 1229,
+      "materialized_regular_logical_bytes": 17281812,
+      "materialized_tracked_allocated_bytes": 19959808,
+      "path": "/workspace/scratch/indoor-oss-runnable",
+      "status_including_ignored_untracked": [
+        "!! experiments/oss-indoor-evaluation/__pycache__/"
+      ]
+    },
+    {
+      "branch": "refs/heads/research/vendor-techniques",
+      "head": "96efe66476634729ee7ec177ca2ad0e19ebd010e",
+      "largest_tracked": [
+        [
+          4626775,
+          "apps/web/public/embedpdf/pdfium.wasm"
+        ],
+        [
+          1046214,
+          "apps/web/public/pdf.worker.min.mjs"
+        ],
+        [
+          684327,
+          "package-lock.json"
+        ],
+        [
+          259872,
+          "experiments/iphone-motion-check/package-lock.json"
+        ],
+        [
+          119390,
+          ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png"
+        ],
+        [
+          103486,
+          ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md"
+        ]
+      ],
+      "last_commit_subject": "Research online indoor localization and free replay experiments",
+      "materialized_regular_files": 1218,
+      "materialized_regular_logical_bytes": 17242699,
+      "materialized_tracked_allocated_bytes": 19894272,
+      "path": "/workspace/scratch/indoor-vendor-techniques",
+      "status_including_ignored_untracked": [
+        "?? source-text/alt.html",
+        "?? source-text/applewifi.html",
+        "?? source-text/arkit.html",
+        "?? source-text/crowd.pdf",
+        "?? source-text/crowd.txt",
+        "?? source-text/mag.html",
+        "?? source-text/magnetic-slam.pdf",
+        "?? source-text/magnetic-slam.txt",
+        "?? source-text/relativealt.html",
+        "?? source-text/rtt.html",
+        "?? source-text/rtt.txt",
+        "?? source-text/sitfloor.html",
+        "?? source-text/sitfloor.txt",
+        "?? source-text/unloc.pdf",
+        "?? source-text/unloc.txt"
+      ]
+    },
+    {
+      "branch": "refs/heads/feature/android-cloud-runtime",
+      "head": "0d529539c9f7b341f2aef6ed7da5db12829cc91e",
+      "largest_tracked": [
+        [
+          7906589,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.json"
+        ],
+        [
+          7900186,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.json"
+        ],
+        [
+          7781342,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-same-harness-configuration-failure.json"
+        ],
+        [
+          4977519,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-thirty-two-timeout-execution.json"
+        ],
+        [
+          4856735,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-managed-failed-execution.json"
+        ],
+        [
+          4850232,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-initial-failed-execution.json"
+        ]
+      ],
+      "last_commit_subject": "Record actual bounded TCG startup and unknown guest boot with all failed attempts",
+      "materialized_regular_files": 3561,
+      "materialized_regular_logical_bytes": 94572325,
+      "materialized_tracked_allocated_bytes": 102576128,
+      "path": "/workspace/scratch/indoor-android-cloud-runtime",
+      "status_including_ignored_untracked": []
+    },
+    {
+      "branch": "refs/heads/feature/iteration-translation-score",
+      "head": "bd67e5828e94873c7d96e7115ad01f501a84dc79",
+      "largest_tracked": [
+        [
+          12964463,
+          "apps/mobile/modules/walkthu-indoor-capture/results/metadata-actual-api-pass.json"
+        ],
+        [
+          12948771,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-pass.json"
+        ],
+        [
+          9032640,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.json"
+        ],
+        [
+          8167382,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.json"
+        ],
+        [
+          7906589,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.json"
+        ],
+        [
+          7900186,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.json"
+        ]
+      ],
+      "last_commit_subject": "Record all four sealed translation assessments and evidence limits",
+      "materialized_regular_files": 4710,
+      "materialized_regular_logical_bytes": 161691584,
+      "materialized_tracked_allocated_bytes": 172265472,
+      "path": "/workspace/scratch/indoor-iteration-translation-score",
+      "status_including_ignored_untracked": [
+        "!! experiments/public-device-translation-score/__pycache__/"
+      ]
+    },
+    {
+      "branch": "refs/heads/experiments/basalt-solver-health-score",
+      "head": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+      "largest_tracked": [
+        [
+          12964463,
+          "apps/mobile/modules/walkthu-indoor-capture/results/metadata-actual-api-pass.json"
+        ],
+        [
+          12948771,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-actual-core-capture-api-pass.json"
+        ],
+        [
+          9032640,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-core-built-lifecycle-dependency-failure.json"
+        ],
+        [
+          8167382,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-buildtools-reactnative-redirect-failure.json"
+        ],
+        [
+          7906589,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-androidx-buildtools-failure.json"
+        ],
+        [
+          7900186,
+          "apps/mobile/modules/walkthu-indoor-capture/results/b0-version-fix-androidx-failure.json"
+        ]
+      ],
+      "last_commit_subject": "Publish fixed post-loss raw solver diagnostic without provider recovery",
+      "materialized_regular_files": 6044,
+      "materialized_regular_logical_bytes": 207474467,
+      "materialized_tracked_allocated_bytes": 221040640,
+      "path": "/workspace/scratch/indoor-solver-health-score",
+      "status_including_ignored_untracked": []
+    }
+  ],
+  "status": "read-only-unapproved-candidates",
+  "utc_epoch": 1792209266.0324037
+}

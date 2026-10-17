@@ -1,0 +1,1100 @@
+{
+  "entries": [
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": true,
+      "branch": "refs/heads/research/go-camera-clock-contract",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "docs/research/go-camera-clock-contract.md",
+            "experiments/go-camera-clock-contract/LICENSE",
+            "experiments/go-camera-clock-contract/README.md",
+            "experiments/go-camera-clock-contract/amendments.md",
+            "experiments/go-camera-clock-contract/lag_hypothesis.py",
+            "experiments/go-camera-clock-contract/protocol.md",
+            "experiments/go-camera-clock-contract/results/initial-controls.json",
+            "experiments/go-camera-clock-contract/results/initial-controls.txt",
+            "experiments/go-camera-clock-contract/results/scoped-controls.json",
+            "experiments/go-camera-clock-contract/results/scoped-controls.txt",
+            "experiments/go-camera-clock-contract/source-pins.json",
+            "experiments/go-camera-clock-contract/test_lag_hypothesis.py"
+          ],
+          "commit": "47298180bea79541a90aa2baa990c28690c3da89",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/go-camera-clock-contract.md",
+                "experiments/go-camera-clock-contract/LICENSE",
+                "experiments/go-camera-clock-contract/README.md",
+                "experiments/go-camera-clock-contract/amendments.md",
+                "experiments/go-camera-clock-contract/lag_hypothesis.py",
+                "experiments/go-camera-clock-contract/protocol.md",
+                "experiments/go-camera-clock-contract/results/initial-controls.json",
+                "experiments/go-camera-clock-contract/results/initial-controls.txt",
+                "experiments/go-camera-clock-contract/results/scoped-controls.json",
+                "experiments/go-camera-clock-contract/results/scoped-controls.txt",
+                "experiments/go-camera-clock-contract/source-pins.json",
+                "experiments/go-camera-clock-contract/test_lag_hypothesis.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "868d773dfb412e55e5e82b4a189f5a44695ad606"
+            }
+          ],
+          "subject": "Audit stock Go camera clock APIs and add causal lag diagnostics"
+        }
+      ],
+      "head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "merge_base": "cfc27e7867a1e98817e079802ed5ba661dcbae53",
+      "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+      "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": true,
+      "branch": "refs/heads/docs/overlay-failure-diagnosis",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "docs/research/overlay-failure-diagnosis/README.md",
+            "docs/research/overlay-failure-diagnosis/source-audit.json"
+          ],
+          "commit": "8534194477e1ac64f138135c1f4bbe1975159197",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/overlay-failure-diagnosis/README.md",
+                "docs/research/overlay-failure-diagnosis/source-audit.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "acba0a7f9e8bb6535f01b16bf67f00928da77163"
+            }
+          ],
+          "subject": "docs: preserve overlay failure source comparison"
+        },
+        {
+          "changed_paths": [
+            "experiments/android-local-apk/results/assemble-native-timeout/README.md",
+            "experiments/android-local-apk/results/assemble-native-timeout/gradle.log",
+            "experiments/android-local-apk/results/assemble-native-timeout/manifest.json",
+            "experiments/android-local-apk/results/assemble-native-timeout/receipt.json",
+            "experiments/android-local-apk/results/assemble-native-timeout/scheduler-adjustment.json",
+            "experiments/android-local-apk/results/assemble-native-timeout/summary.json"
+          ],
+          "commit": "7edb2ced5d28749c96e9cd4faf10fe46d1a74302",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/android-local-apk/results/assemble-native-timeout/README.md",
+                "experiments/android-local-apk/results/assemble-native-timeout/gradle.log",
+                "experiments/android-local-apk/results/assemble-native-timeout/manifest.json",
+                "experiments/android-local-apk/results/assemble-native-timeout/receipt.json",
+                "experiments/android-local-apk/results/assemble-native-timeout/scheduler-adjustment.json",
+                "experiments/android-local-apk/results/assemble-native-timeout/summary.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "6420569aac112e3fe0b98902089f98956a48e296"
+            }
+          ],
+          "subject": "docs: retain actual Android release assembly timeout evidence"
+        },
+        {
+          "changed_paths": [
+            "experiments/android-local-apk/results/assemble-native-abi-timeout/README.md",
+            "experiments/android-local-apk/results/assemble-native-abi-timeout/gradle.log",
+            "experiments/android-local-apk/results/assemble-native-abi-timeout/manifest.json",
+            "experiments/android-local-apk/results/assemble-native-abi-timeout/receipt.json",
+            "experiments/android-local-apk/results/assemble-native-abi-timeout/scheduler-adjustment.json",
+            "experiments/android-local-apk/results/assemble-native-abi-timeout/summary.json"
+          ],
+          "commit": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/android-local-apk/results/assemble-native-abi-timeout/README.md",
+                "experiments/android-local-apk/results/assemble-native-abi-timeout/gradle.log",
+                "experiments/android-local-apk/results/assemble-native-abi-timeout/manifest.json",
+                "experiments/android-local-apk/results/assemble-native-abi-timeout/receipt.json",
+                "experiments/android-local-apk/results/assemble-native-abi-timeout/scheduler-adjustment.json",
+                "experiments/android-local-apk/results/assemble-native-abi-timeout/summary.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "f98ff7cb9b58641cc454a271e47ce2a076375463"
+            }
+          ],
+          "subject": "docs: preserve Android dependency ABI assembly timeout"
+        }
+      ],
+      "head": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+      "merge_base": "3d6677139a77be8dec53d88e10aa42ef6e676817",
+      "path": "/workspace/scratch/indoor-overlay-diagnosis",
+      "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": true,
+      "branch": "refs/heads/feature/indoor-feature-observations",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "docs/research/feature-observation-identity.md",
+            "experiments/visual-features/feature-observations.d.ts",
+            "experiments/visual-features/feature-observations.js",
+            "experiments/visual-features/feature-observations.test.js"
+          ],
+          "commit": "749e25d896b58825f4d3bb343d63b2491f763df7",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/feature-observation-identity.md",
+                "experiments/visual-features/feature-observations.d.ts",
+                "experiments/visual-features/feature-observations.js",
+                "experiments/visual-features/feature-observations.test.js"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "11a9605e001e55054dcd0bb638326e2b628671ed"
+            }
+          ],
+          "subject": "Add causal current-frame feature identity adapter"
+        }
+      ],
+      "head": "749e25d896b58825f4d3bb343d63b2491f763df7",
+      "merge_base": "8fdabf1227a4e0652969e560d4499ab8b8df7fac",
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": false,
+      "branch": "refs/heads/research/indoor-android-windows-radio",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "docs/research/indoor-android-windows-radio.md"
+          ],
+          "commit": "40d2f2e7e7d46b40368c268479a042bfbd858698",
+          "root_same_subject_matches": [],
+          "subject": "Research Android and Windows radios for open indoor tracking"
+        },
+        {
+          "changed_paths": [
+            "docs/research/indoor-android-windows-radio.md"
+          ],
+          "commit": "6ad3ae1168ba47a5d0c1889a7075b4d0796e5422",
+          "root_same_subject_matches": [],
+          "subject": "Identify official Expo source used for native capability reference"
+        }
+      ],
+      "head": "6ad3ae1168ba47a5d0c1889a7075b4d0796e5422",
+      "merge_base": "f77f57fa2e5977738ef88799bd4da7c88fd9a041",
+      "path": "/workspace/scratch/indoor-android-windows-radio",
+      "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": false,
+      "branch": "refs/heads/research/indoor-ios-radio",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "docs/research/indoor-ios-radio-access.md"
+          ],
+          "commit": "933a17f7c4dd028260cbc37688f95ee287ae1831",
+          "root_same_subject_matches": [],
+          "subject": "Research iPhone opportunistic radio and motion API access"
+        }
+      ],
+      "head": "933a17f7c4dd028260cbc37688f95ee287ae1831",
+      "merge_base": "f77f57fa2e5977738ef88799bd4da7c88fd9a041",
+      "path": "/workspace/scratch/indoor-ios-radio",
+      "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": true,
+      "branch": "refs/heads/research/basalt-device-envelope",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "experiments/basalt-device-envelope/protocol.md"
+          ],
+          "commit": "c558ec4076d5e47b0341dda3085fb26e1af9df22",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/basalt-device-envelope/protocol.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "705a1ac056efe97037c2812ab80b1f5fb0756b84"
+            }
+          ],
+          "subject": "test(indoor): freeze configured cadence device-envelope comparison"
+        },
+        {
+          "changed_paths": [
+            "experiments/basalt-device-envelope/LICENSE",
+            "experiments/basalt-device-envelope/README.md",
+            "experiments/basalt-device-envelope/results/authored-tests.json",
+            "experiments/basalt-device-envelope/results/primary-source-identities.json",
+            "experiments/basalt-device-envelope/run.py",
+            "experiments/basalt-device-envelope/stage.py",
+            "experiments/basalt-device-envelope/test_run.py",
+            "experiments/basalt-device-envelope/test_stage.py"
+          ],
+          "commit": "9455f364fa5a8c14a4bbf33b842462e16b42c09c",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/basalt-device-envelope/LICENSE",
+                "experiments/basalt-device-envelope/README.md",
+                "experiments/basalt-device-envelope/results/authored-tests.json",
+                "experiments/basalt-device-envelope/results/primary-source-identities.json",
+                "experiments/basalt-device-envelope/run.py",
+                "experiments/basalt-device-envelope/stage.py",
+                "experiments/basalt-device-envelope/test_run.py",
+                "experiments/basalt-device-envelope/test_stage.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "0da69eed96cb5453e8eed36fe0cdd55f924ee295"
+            }
+          ],
+          "subject": "test(indoor): freeze causal IMU staging with identical camera inputs"
+        },
+        {
+          "changed_paths": [
+            "experiments/basalt-device-envelope/results/authored-tests.json",
+            "experiments/basalt-device-envelope/run.py",
+            "experiments/basalt-device-envelope/test_run.py"
+          ],
+          "commit": "16f2c686dd746c001ec366f0b0b97fe0ed5d19d2",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/basalt-device-envelope/results/authored-tests.json",
+                "experiments/basalt-device-envelope/run.py",
+                "experiments/basalt-device-envelope/test_run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "054532232f55023a7f7629a6bd029f609e2b25b2"
+            }
+          ],
+          "subject": "fix(indoor): require causal support for paired envelope comparisons"
+        },
+        {
+          "changed_paths": [
+            "docs/research/basalt-device-envelope-results.md",
+            "experiments/basalt-device-envelope/results/cadence-source-audit.json"
+          ],
+          "commit": "20272e5f691447dc89a2b8152e7028893d2d03f4",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/basalt-device-envelope-results.md",
+                "experiments/basalt-device-envelope/results/cadence-source-audit.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "05e6b9a8d28a5354fce627c83c5dc4f048fcae68"
+            }
+          ],
+          "subject": "docs(indoor): distinguish configured cadence from native device limits"
+        },
+        {
+          "changed_paths": [
+            "docs/research/basalt-device-envelope-results.md",
+            "experiments/basalt-device-envelope/results/independent-preflight-audit.json"
+          ],
+          "commit": "b62680b92d2a5842b8a1ff5e4d478016c17dca91",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/basalt-device-envelope-results.md",
+                "experiments/basalt-device-envelope/results/independent-preflight-audit.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "49bb18d396b971b3dfe277201518512acb63d225"
+            }
+          ],
+          "subject": "test(indoor): retain independent device-envelope preflight proof"
+        },
+        {
+          "changed_paths": [
+            "docs/research/basalt-device-envelope-results.md",
+            "experiments/basalt-device-envelope/README.md",
+            "experiments/basalt-device-envelope/results/external-artifact-identities.json",
+            "experiments/basalt-device-envelope/results/independent-postrun-audit.json",
+            "experiments/basalt-device-envelope/results/post-execution-diagnosis.json",
+            "experiments/basalt-device-envelope/results/publication-manifest.json",
+            "experiments/basalt-device-envelope/results/replay.json",
+            "experiments/basalt-device-envelope/results/validation.json"
+          ],
+          "commit": "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/basalt-device-envelope-results.md",
+                "experiments/basalt-device-envelope/README.md",
+                "experiments/basalt-device-envelope/results/external-artifact-identities.json",
+                "experiments/basalt-device-envelope/results/independent-postrun-audit.json",
+                "experiments/basalt-device-envelope/results/post-execution-diagnosis.json",
+                "experiments/basalt-device-envelope/results/publication-manifest.json",
+                "experiments/basalt-device-envelope/results/replay.json",
+                "experiments/basalt-device-envelope/results/validation.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "4b1d7c3b3e4e33cad46ee174c056ac179a38d91b"
+            }
+          ],
+          "subject": "test(indoor): retain audited native IMU device-envelope failures"
+        }
+      ],
+      "head": "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8",
+      "merge_base": "d5d9ff093d72909c56fbaa169af769966b54ce9c",
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": true,
+      "branch": "refs/heads/experiments/basalt-solver-health-score",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "experiments/basalt-solver-health-score/LICENSE",
+            "experiments/basalt-solver-health-score/fixed_rigid_math.py",
+            "experiments/basalt-solver-health-score/freeze.json",
+            "experiments/basalt-solver-health-score/outer.py",
+            "experiments/basalt-solver-health-score/plan.json",
+            "experiments/basalt-solver-health-score/protocol.md",
+            "experiments/basalt-solver-health-score/run.py",
+            "experiments/basalt-solver-health-score/score.py",
+            "experiments/basalt-solver-health-score/sealed-handoff.json",
+            "experiments/basalt-solver-health-score/source-evidence/case.mjs",
+            "experiments/basalt-solver-health-score/source-evidence/profiles.mjs",
+            "experiments/basalt-solver-health-score/source-evidence/provider.ts",
+            "experiments/basalt-solver-health-score/source-evidence/reactor.cpp",
+            "experiments/basalt-solver-health-score/test_score.py"
+          ],
+          "commit": "97aea234cbf8edd83f0071124b26ded652b81c6b",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/basalt-solver-health-score/LICENSE",
+                "experiments/basalt-solver-health-score/fixed_rigid_math.py",
+                "experiments/basalt-solver-health-score/freeze.json",
+                "experiments/basalt-solver-health-score/outer.py",
+                "experiments/basalt-solver-health-score/plan.json",
+                "experiments/basalt-solver-health-score/protocol.md",
+                "experiments/basalt-solver-health-score/run.py",
+                "experiments/basalt-solver-health-score/score.py",
+                "experiments/basalt-solver-health-score/sealed-handoff.json",
+                "experiments/basalt-solver-health-score/source-evidence/case.mjs",
+                "experiments/basalt-solver-health-score/source-evidence/profiles.mjs",
+                "experiments/basalt-solver-health-score/source-evidence/provider.ts",
+                "experiments/basalt-solver-health-score/source-evidence/reactor.cpp",
+                "experiments/basalt-solver-health-score/test_score.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "edce09810d0dd241acd201f99cc10a7c49ba32b3"
+            }
+          ],
+          "subject": "Freeze postseal raw solver health diagnostic before pose and reference reads"
+        },
+        {
+          "changed_paths": [
+            "experiments/basalt-solver-health-score/publication.json",
+            "experiments/basalt-solver-health-score/results.md",
+            "experiments/basalt-solver-health-score/results/completed/aggregate.json",
+            "experiments/basalt-solver-health-score/results/completed/controls.txt",
+            "experiments/basalt-solver-health-score/results/completed/external-inventory.json",
+            "experiments/basalt-solver-health-score/results/completed/outer.json",
+            "experiments/basalt-solver-health-score/results/completed/receipt.json",
+            "experiments/basalt-solver-health-score/results/completed/stderr.txt",
+            "experiments/basalt-solver-health-score/results/completed/stdout.txt",
+            "experiments/basalt-solver-health-score/results/completed/terminal-observation.json"
+          ],
+          "commit": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/basalt-solver-health-score/publication.json",
+                "experiments/basalt-solver-health-score/results.md",
+                "experiments/basalt-solver-health-score/results/completed/aggregate.json",
+                "experiments/basalt-solver-health-score/results/completed/controls.txt",
+                "experiments/basalt-solver-health-score/results/completed/external-inventory.json",
+                "experiments/basalt-solver-health-score/results/completed/outer.json",
+                "experiments/basalt-solver-health-score/results/completed/receipt.json",
+                "experiments/basalt-solver-health-score/results/completed/stderr.txt",
+                "experiments/basalt-solver-health-score/results/completed/stdout.txt",
+                "experiments/basalt-solver-health-score/results/completed/terminal-observation.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "fe1a877f66560f1938af5d6c58302e42f4935224"
+            }
+          ],
+          "subject": "Publish fixed post-loss raw solver diagnostic without provider recovery"
+        }
+      ],
+      "head": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+      "merge_base": "9bc329c2daa83d6fb50bcff8ac3a6a5866eaba9f",
+      "path": "/workspace/scratch/indoor-solver-health-score",
+      "root_head": "2257f75b708a79372a1d578c5a606c6f9152bf7c"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": true,
+      "branch": "refs/heads/feature/android-cloud-runtime",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/LICENSE",
+            "apps/mobile/modules/walkthu-arcore-pose/README.md",
+            "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md",
+            "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/expo-module.config.json",
+            "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+            "apps/mobile/modules/walkthu-arcore-pose/package.json",
+            "apps/mobile/modules/walkthu-arcore-pose/protocol.md",
+            "apps/mobile/modules/walkthu-arcore-pose/source-acquisition.json",
+            "apps/mobile/modules/walkthu-arcore-pose/source-freeze.json",
+            "docs/research/android-arcore-pose.md"
+          ],
+          "commit": "2da87951efbbc942348f24276c27a419a60c0888",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/LICENSE",
+                "apps/mobile/modules/walkthu-arcore-pose/README.md",
+                "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md",
+                "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/expo-module.config.json",
+                "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+                "apps/mobile/modules/walkthu-arcore-pose/package.json",
+                "apps/mobile/modules/walkthu-arcore-pose/protocol.md",
+                "apps/mobile/modules/walkthu-arcore-pose/source-acquisition.json",
+                "apps/mobile/modules/walkthu-arcore-pose/source-freeze.json",
+                "docs/research/android-arcore-pose.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "468ffdd144c8ba45bee61f392066f5eb50ae274e"
+            }
+          ],
+          "subject": "feat(mobile): add optional ARCore anchor-relative pose source"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/README.md",
+            "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/acquire.py",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/acquisition-plan.json",
+            "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/expo-event-source-evidence.json",
+            "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+            "apps/mobile/modules/walkthu-arcore-pose/protocol.md",
+            "apps/mobile/modules/walkthu-arcore-pose/reviews/README.md",
+            "apps/mobile/modules/walkthu-arcore-pose/reviews/final-source-review.json",
+            "apps/mobile/modules/walkthu-arcore-pose/reviews/initial-source-review.json",
+            "apps/mobile/modules/walkthu-arcore-pose/source-freeze.json",
+            "apps/mobile/modules/walkthu-arcore-pose/source-history/initial-c6f7e694.json",
+            "docs/research/android-arcore-pose.md"
+          ],
+          "commit": "54ded17c37cc377d16ea0df458f0701198a3ab85",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/README.md",
+                "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check-plan.md",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/acquire.py",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/acquisition-plan.json",
+                "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/expo-event-source-evidence.json",
+                "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+                "apps/mobile/modules/walkthu-arcore-pose/protocol.md",
+                "apps/mobile/modules/walkthu-arcore-pose/reviews/README.md",
+                "apps/mobile/modules/walkthu-arcore-pose/reviews/final-source-review.json",
+                "apps/mobile/modules/walkthu-arcore-pose/reviews/initial-source-review.json",
+                "apps/mobile/modules/walkthu-arcore-pose/source-freeze.json",
+                "apps/mobile/modules/walkthu-arcore-pose/source-history/initial-c6f7e694.json",
+                "docs/research/android-arcore-pose.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "236e90361b5b15a296cb31c4b2be812cabefba14"
+            }
+          ],
+          "subject": "fix(mobile): bound ARCore transport and hidden-camera lifecycle"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/README.md",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/artifact-receipt.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/execution-plan.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/run.py"
+          ],
+          "commit": "771fbb3997f101bbc72958a5ae9c4eda436121b9",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/README.md",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/artifact-receipt.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/execution-plan.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "e304336469595b0a7a66dba6dd18cb0cac12a844"
+            }
+          ],
+          "subject": "test(mobile): pin real ARCore API check and official artifact"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/budget.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/post-terminal-source-observation.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/receipt.json"
+          ],
+          "commit": "4684c056b20a6851424a688185ff1fec1976adb1",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/budget.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/post-terminal-source-observation.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/receipt.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "f02a457f6cc4b3f97c76baec9b1d8a8d3f78904a"
+            }
+          ],
+          "subject": "test(mobile): retain ARCore API boundary failure and 63 passing controls"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/CONTINUATION.md",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/continuation-plan.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/continue.py",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/rename-equivalence.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/authored-controls.log",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/compile-authored-controls.log",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/compile-real-android-arcore-expo-api.log",
+            "apps/mobile/modules/walkthu-arcore-pose/source-freeze.json",
+            "apps/mobile/modules/walkthu-arcore-pose/source-history/pre-api-a982a11f.json"
+          ],
+          "commit": "82da86283d85042da79231c1b761fab507d63abc",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/CONTINUATION.md",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/continuation-plan.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/continue.py",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/rename-equivalence.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/authored-controls.log",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/compile-authored-controls.log",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/initial/compile-real-android-arcore-expo-api.log",
+                "apps/mobile/modules/walkthu-arcore-pose/source-freeze.json",
+                "apps/mobile/modules/walkthu-arcore-pose/source-history/pre-api-a982a11f.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "925f774d364746f8a68bf121155ffb8721616110"
+            }
+          ],
+          "subject": "fix(mobile): avoid View enabled setter collision and pin bounded API continuation"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/budget.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/compile-real-android-arcore-expo-api.log",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/receipt.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/summary.json",
+            "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/typescript-narrow-boundary.log"
+          ],
+          "commit": "a68b0f6030b554a900f8727536c28d50ae7adba5",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/budget.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/compile-real-android-arcore-expo-api.log",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/receipt.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/summary.json",
+                "apps/mobile/modules/walkthu-arcore-pose/api-check/results/postfix/typescript-narrow-boundary.log"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "2e134091b6d0ff039c85388249f947c07c4b23b2"
+            }
+          ],
+          "subject": "test(mobile): record real ARCore API compile and boundary typecheck pass"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+            "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+            "apps/mobile/modules/walkthu-camera-handoff/LICENSE",
+            "apps/mobile/modules/walkthu-camera-handoff/README.md",
+            "apps/mobile/modules/walkthu-camera-handoff/android/build.gradle",
+            "apps/mobile/modules/walkthu-camera-handoff/android/src/main/AndroidManifest.xml",
+            "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/README.md",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/plan.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/run.py",
+            "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/expo-module.config.json",
+            "apps/mobile/modules/walkthu-camera-handoff/index.ts",
+            "apps/mobile/modules/walkthu-camera-handoff/package.json",
+            "apps/mobile/modules/walkthu-camera-handoff/source-freeze.json",
+            "docs/research/android-camera-handoff.md"
+          ],
+          "commit": "2d7534a4e6ac70c1f910574a03d23698902f8c14",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt",
+                "apps/mobile/modules/walkthu-arcore-pose/index.ts",
+                "apps/mobile/modules/walkthu-camera-handoff/LICENSE",
+                "apps/mobile/modules/walkthu-camera-handoff/README.md",
+                "apps/mobile/modules/walkthu-camera-handoff/android/build.gradle",
+                "apps/mobile/modules/walkthu-camera-handoff/android/src/main/AndroidManifest.xml",
+                "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/README.md",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/plan.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/run.py",
+                "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/expo-module.config.json",
+                "apps/mobile/modules/walkthu-camera-handoff/index.ts",
+                "apps/mobile/modules/walkthu-camera-handoff/package.json",
+                "apps/mobile/modules/walkthu-camera-handoff/source-freeze.json",
+                "docs/research/android-camera-handoff.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "615221a8a6f995bd7d53c4d84d97405f60190f77"
+            }
+          ],
+          "subject": "Add native camera handoff broker and checked ARCore reservation"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/CONTINUATION.md",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/continuation-plan.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/continue.py",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/authored-broker-controls.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/budget.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/compile-authored-broker.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/receipt.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/summary.json",
+            "docs/research/android-camera-handoff-actual.md"
+          ],
+          "commit": "0ea496f26d2150176301418dcc595ea8f4ecb0b7",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/CONTINUATION.md",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/continuation-plan.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/continue.py",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/authored-broker-controls.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/budget.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/compile-authored-broker.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/receipt.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/initial/summary.json",
+                "docs/research/android-camera-handoff-actual.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "2081980e44e77d8bc300c6b355b887ce8ab3994b"
+            }
+          ],
+          "subject": "Preserve broker control cap failure and bound missing API checks"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/budget.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/compile-real-android-broker-arcore-expo-api.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/receipt.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/summary.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/typescript-narrow-boundary.log",
+            "docs/research/android-camera-handoff-actual.md"
+          ],
+          "commit": "a458aa72ba9224b1c2bbab761ebdfad06f47f469",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/budget.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/compile-real-android-broker-arcore-expo-api.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/receipt.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/summary.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/continuation/typescript-narrow-boundary.log",
+                "docs/research/android-camera-handoff-actual.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "fd7d3d9ec516012f97c5adad5b968e810a3229b3"
+            }
+          ],
+          "subject": "Record actual camera broker Android API and type checks"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/README.md",
+            "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/PREBIND.md",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-plan.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind.py",
+            "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffPrebindCheck.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/source-freeze.json",
+            "apps/mobile/modules/walkthu-camera-handoff/source-history/before-prebind-4520eae8.json"
+          ],
+          "commit": "461244575938b5a9f6f3ed7bb80bba8b14d1f107",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/README.md",
+                "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/PREBIND.md",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-plan.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind.py",
+                "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffPrebindCheck.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/source-freeze.json",
+                "apps/mobile/modules/walkthu-camera-handoff/source-history/before-prebind-4520eae8.json"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "d7bbd5312d1d9acc2bd436badcd58e0816c8fb5b"
+            }
+          ],
+          "subject": "Release only native camera preparations with no bind attempt"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/PREBIND-CONTROLS.md",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-controls-plan.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-controls.py"
+          ],
+          "commit": "4e9d7459c73805f01815c5bc2c1a041455ea1909",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/PREBIND-CONTROLS.md",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-controls-plan.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/prebind-controls.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "77e1869a71706d5b2449d87edbff0132aaca0308"
+            }
+          ],
+          "subject": "Narrow prebind validation to relevant pure contract controls"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/authored-broker-controls.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/authored-prebind-controls.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/budget.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/compile-authored-broker.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/receipt.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/summary.json",
+            "docs/research/android-camera-handoff-actual.md"
+          ],
+          "commit": "bfb91ea6eb81f33d17cca37bf72cf2c1863a137a",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/authored-broker-controls.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/authored-prebind-controls.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/budget.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/compile-authored-broker.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/receipt.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/prebind-controls/summary.json",
+                "docs/research/android-camera-handoff-actual.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "515dc4278db00b65e6ee92ed35901a831aaa311c"
+            }
+          ],
+          "subject": "Record passing native prebind and broker contract controls"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-camera-handoff-actual.md"
+          ],
+          "commit": "4a5eadf16b7d4df6c41c7d0813fa5f7c5f4551aa",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-camera-handoff-actual.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "eeb2a764b6ce75ff609732fdece6f9122e436fce"
+            }
+          ],
+          "subject": "Link exact producer API and corrected boundary proof"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/README.md",
+            "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/controls/MediaAdmissionCheck.kt",
+            "apps/mobile/modules/walkthu-camera-handoff/index.ts"
+          ],
+          "commit": "782d70cde1147b9020dbe7f20136225610720bac",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/README.md",
+                "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/controls/MediaAdmissionCheck.kt",
+                "apps/mobile/modules/walkthu-camera-handoff/index.ts"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "f3918ba240181ff1ca2690d569f9f27d357c447a"
+            }
+          ],
+          "subject": "Block media-camera admission until native owners actually release"
+        },
+        {
+          "changed_paths": [
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/media-check.py",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/budget.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/compile-media-controls.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/media-controls.log",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/receipt.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/summary.json",
+            "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/typescript-broker-boundary.log",
+            "docs/research/android-camera-handoff-actual.md"
+          ],
+          "commit": "2d721544a13b467d4684973f29c90133dcf14746",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/media-check.py",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/budget.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/compile-media-controls.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/media-controls.log",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/receipt.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/summary.json",
+                "apps/mobile/modules/walkthu-camera-handoff/api-check/results/media-admission/typescript-broker-boundary.log",
+                "docs/research/android-camera-handoff-actual.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "bcd109ab23cea1f599a46251ff6d7f75bfe21991"
+            }
+          ],
+          "subject": "Record passing media camera admission controls and types"
+        },
+        {
+          "changed_paths": [
+            "docs/research/offline-native-host-source-audit.json",
+            "docs/research/offline-native-host-source-audit.md"
+          ],
+          "commit": "ab2b734b031a253394cb36e23b70ff676cce51d1",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/offline-native-host-source-audit.json",
+                "docs/research/offline-native-host-source-audit.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "8b8e8ef93b5312acea1ca503df43ead7e2d7e49b"
+            }
+          ],
+          "subject": "Record read-only offline native host and APK input audit"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-options.json",
+            "docs/research/android-cloud-runtime-options.md"
+          ],
+          "commit": "eae4c599eab10e914875435b7eddfae365867210",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-options.json",
+                "docs/research/android-cloud-runtime-options.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "6ede32182e1decf3a42197ca9e76d57f695979ff"
+            }
+          ],
+          "subject": "Document bounded free Android software-emulation test path"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-acquisition.json",
+            "docs/research/android-cloud-runtime-acquisition.md"
+          ],
+          "commit": "a97b0602a1287f3fcab57a4dad36902505a49298",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-acquisition.json",
+                "docs/research/android-cloud-runtime-acquisition.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "3de29ac1874cf4ff6b536f0e6ce729eca74d7f71"
+            }
+          ],
+          "subject": "Record verified Android cloud runtime archives and inventory"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-extraction.json",
+            "docs/research/android-cloud-runtime-extraction.md"
+          ],
+          "commit": "b1040487e1561701a415420a6c34669edff188d5",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-extraction.json",
+                "docs/research/android-cloud-runtime-extraction.md"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "ddad4bc4984cdd15e93387d40f4f599abaf5c931"
+            }
+          ],
+          "subject": "Record verified Android tools extraction and retained failures"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-runner.json",
+            "docs/research/android-cloud-runtime-runner.md",
+            "experiments/android-cloud-runtime/LICENSE",
+            "experiments/android-cloud-runtime/README.md",
+            "experiments/android-cloud-runtime/run.py",
+            "experiments/android-cloud-runtime/test_run.py"
+          ],
+          "commit": "aa13ea0afc4dc1784ae358be2a50c422c3d9bab5",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-runner.json",
+                "docs/research/android-cloud-runtime-runner.md",
+                "experiments/android-cloud-runtime/LICENSE",
+                "experiments/android-cloud-runtime/README.md",
+                "experiments/android-cloud-runtime/run.py",
+                "experiments/android-cloud-runtime/test_run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "edb628606d57d786dfd7371dd4e494d606c5a214"
+            }
+          ],
+          "subject": "Prepare isolated offline Android TCG boot and smoke runner"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-cleanup.json",
+            "experiments/android-cloud-runtime/run.py",
+            "experiments/android-cloud-runtime/test_run.py"
+          ],
+          "commit": "bc4f06275e15c1671d91ebccf618bfcb8fd1c2ee",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-cleanup.json",
+                "experiments/android-cloud-runtime/run.py",
+                "experiments/android-cloud-runtime/test_run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "ae622b949953475d7585b66710da231f6eab141d"
+            }
+          ],
+          "subject": "Verify actual adopted-child cleanup without PID path assumptions"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-first-attempt.json",
+            "experiments/android-cloud-runtime/run.py"
+          ],
+          "commit": "36e1d3ef0c5164ef657fff96f4e28cafc7496e0a",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-first-attempt.json",
+                "experiments/android-cloud-runtime/run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "7c43672048fa1707474073da511d36d656c50b8f"
+            }
+          ],
+          "subject": "Preserve first Android boot failure and fix isolated adb server flags"
+        },
+        {
+          "changed_paths": [
+            "experiments/android-cloud-runtime/run.py"
+          ],
+          "commit": "e344916b1dd214ead2bd4e58140eb848ef34b876",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "experiments/android-cloud-runtime/run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "e62ebf12b88a761afa70f11d864075e42e054faf"
+            }
+          ],
+          "subject": "Charge prior boot cost and monitor actual memory pressure without page-cache false stop"
+        },
+        {
+          "changed_paths": [
+            "docs/research/android-cloud-runtime-boot.json",
+            "docs/research/android-cloud-runtime-boot.md",
+            "experiments/android-cloud-runtime/README.md",
+            "experiments/android-cloud-runtime/run.py",
+            "experiments/android-cloud-runtime/test_run.py"
+          ],
+          "commit": "0d529539c9f7b341f2aef6ed7da5db12829cc91e",
+          "root_same_subject_matches": [
+            {
+              "changed_new_blobs_equal": [
+                "docs/research/android-cloud-runtime-boot.json",
+                "docs/research/android-cloud-runtime-boot.md",
+                "experiments/android-cloud-runtime/README.md",
+                "experiments/android-cloud-runtime/run.py",
+                "experiments/android-cloud-runtime/test_run.py"
+              ],
+              "different_or_deleted_blobs": [],
+              "root_commit": "bdddee55f9ecb3de69693f1bb225d4255b3add54"
+            }
+          ],
+          "subject": "Record actual bounded TCG startup and unknown guest boot with all failed attempts"
+        }
+      ],
+      "head": "0d529539c9f7b341f2aef6ed7da5db12829cc91e",
+      "merge_base": "32324a3e65cd0a13292966ee9b6a2420755a186f",
+      "path": "/workspace/scratch/indoor-android-cloud-runtime",
+      "root_head": "2257f75b708a79372a1d578c5a606c6f9152bf7c"
+    },
+    {
+      "all_divergent_commits_have_same_subject_equal_changed_new_blobs": false,
+      "branch": "refs/heads/research/indoor-engines",
+      "divergent_commits": [
+        {
+          "changed_paths": [
+            "docs/research/indoor-tracking-engines.md"
+          ],
+          "commit": "7281bf50edb2bd42b6ae5eef0f0eb7357dc4ddb0",
+          "root_same_subject_matches": [],
+          "subject": "docs: audit reusable indoor inertial tracking engines"
+        }
+      ],
+      "head": "7281bf50edb2bd42b6ae5eef0f0eb7357dc4ddb0",
+      "merge_base": "f77f57fa2e5977738ef88799bd4da7c88fd9a041",
+      "path": "/workspace/scratch/indoor-engines",
+      "root_head": "2257f75b708a79372a1d578c5a606c6f9152bf7c"
+    }
+  ],
+  "method": "commit-message lookup is only a locator; changed-path new Git blob identities must match at an ancestor root commit, with no document-body copying",
+  "root_head": "26585dc14084c1dc9993dc944d58c6b482a415cf"
+}

@@ -1,0 +1,285 @@
+{
+  "already_retired_exclusions": [
+    "/workspace/scratch/indoor-expo-go-options",
+    "/workspace/scratch/indoor-platforms",
+    "/workspace/scratch/indoor-tracking-editing"
+  ],
+  "current_free_bytes_not_future_admission": {
+    "/tmp": 572166144,
+    "/workspace": 358162432
+  },
+  "future_root_forecast_requested_bytes": {
+    "new_assets": 9437184,
+    "new_smoke": 50331648,
+    "untouched_overlay_reserve": 134217728,
+    "warm_guest": 692060160
+  },
+  "lane_clearance_messages_transcribed_from_this_chat": {
+    "activity_replay_review": {
+      "extra_solver_health_score": "CLEAR",
+      "original_four": "CLEAR"
+    },
+    "android_runtime_review": {
+      "extra_solver_health_score": "pending reply",
+      "original_four": "pending reply"
+    },
+    "dense_magnetic_audit": {
+      "extra_solver_health_score": "CLEAR",
+      "original_four": "CLEAR"
+    },
+    "jsfeat_basalt_integration": {
+      "extra_solver_health_score": "CLEAR",
+      "original_four": "CLEAR"
+    },
+    "monocular_odometry": {
+      "extra_solver_health_score": "CLEAR",
+      "original_four": "CLEAR"
+    },
+    "physical_level_review": {
+      "extra_solver_health_score": "CLEAR",
+      "original_four": "CLEAR"
+    },
+    "root": {
+      "extra_solver_health_score": "approval not given",
+      "original_four": "approval not given; own future-root dependency decision required"
+    },
+    "tracking_core_review": {
+      "extra_solver_health_score": "CLEAR",
+      "original_four": "CLEAR"
+    }
+  },
+  "noncandidate_holds": [
+    "all dirty/ignored/untracked/cache/trace trees from inventory",
+    "indoor-products, indoor-noise-ai-options and indoor-supplied-plans remain content-excluded",
+    "indoor-android-windows-radio/indoor-ios-radio/indoor-engines unique doc versions not root integrated; no archive/copy requested",
+    "indoor-android-cloud-runtime source investigated but not selected: avoid old native source/provenance ambiguity and nonduplicate continuation metadata"
+  ],
+  "prospective_candidates": [
+    {
+      "current_removal_authorized": false,
+      "directory_allocated_bytes": 2400256,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-go-camera-clock-contract",
+        "47298180bea79541a90aa2baa990c28690c3da89"
+      ],
+      "expected_head": "47298180bea79541a90aa2baa990c28690c3da89",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-go-camera-clock-contract",
+        "research/go-camera-clock-contract"
+      ],
+      "path": "/workspace/scratch/indoor-go-camera-clock-contract",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-go-camera-clock-contract"
+      ],
+      "retained_ref": "refs/heads/research/go-camera-clock-contract",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 205905920
+    },
+    {
+      "current_removal_authorized": false,
+      "directory_allocated_bytes": 1794048,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-overlay-diagnosis",
+        "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f"
+      ],
+      "expected_head": "dbdd39b3f7781ea1afd89851e49d3706d91b8a0f",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-overlay-diagnosis",
+        "docs/overlay-failure-diagnosis"
+      ],
+      "path": "/workspace/scratch/indoor-overlay-diagnosis",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-overlay-diagnosis"
+      ],
+      "retained_ref": "refs/heads/docs/overlay-failure-diagnosis",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 164343808
+    },
+    {
+      "current_removal_authorized": false,
+      "directory_allocated_bytes": 786432,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-feature-observations",
+        "749e25d896b58825f4d3bb343d63b2491f763df7"
+      ],
+      "expected_head": "749e25d896b58825f4d3bb343d63b2491f763df7",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-feature-observations",
+        "feature/indoor-feature-observations"
+      ],
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-feature-observations"
+      ],
+      "retained_ref": "refs/heads/feature/indoor-feature-observations",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 26775552
+    },
+    {
+      "current_removal_authorized": false,
+      "directory_allocated_bytes": 831488,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-basalt-device-envelope",
+        "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8"
+      ],
+      "expected_head": "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-basalt-device-envelope",
+        "research/basalt-device-envelope"
+      ],
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-basalt-device-envelope"
+      ],
+      "retained_ref": "refs/heads/research/basalt-device-envelope",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 27840512
+    },
+    {
+      "current_removal_authorized": false,
+      "directory_allocated_bytes": 2768896,
+      "exact_restore_argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "--detach",
+        "/workspace/scratch/indoor-solver-health-score",
+        "b2bf33277fd2e15045a0f345c3fc83b92da8c878"
+      ],
+      "expected_head": "b2bf33277fd2e15045a0f345c3fc83b92da8c878",
+      "large_files_all_present_at_identical_protected_root_paths": true,
+      "nonduplicate_data_like_paths": [],
+      "original_branch_restore_argv_if_ref_still_pinned": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "add",
+        "/workspace/scratch/indoor-solver-health-score",
+        "experiments/basalt-solver-health-score"
+      ],
+      "path": "/workspace/scratch/indoor-solver-health-score",
+      "remove_argv_after_fresh_checks_and_explicit_root_approval": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-solver-health-score"
+      ],
+      "retained_ref": "refs/heads/experiments/basalt-solver-health-score",
+      "root_integrated_by_changed_new_blob_identity": true,
+      "status_including_ignored_untracked": [],
+      "tracked_allocated_bytes": 221040640
+    }
+  ],
+  "protected": [
+    "all actual raw/private/customer data, original artifacts, SDK/cache/AVD/quarantine and source-parent paths",
+    "/workspace/scratch/native-basalt-android-smoke",
+    "all current known module/source aliases88 observed (prior report counted87)",
+    "current indoor-runtime, native APK/API/JNI/generic/quality/observer worktrees and actual external artifact paths"
+  ],
+  "removal_or_data_mutation_executed": false,
+  "required_before_any_normal_retirement": [
+    "root explicitly approves exact subset after reviewing all evidence",
+    "finish missing future-owner CLEAR and root-own future dependency decision",
+    "recheck exact HEAD/ref/status including ignored+untracked; any drift or unknown is HOLD",
+    "reobserve every protected data-like/large root original current byte identity; any missing/mismatch is HOLD",
+    "recheck readable process cwd/exe/cmdline/FD/maps, alias inventory and active/future source plans; any concrete dependency is HOLD",
+    "unreadable UID0 PIDs221/274 remain UNKNOWN and require root risk decision; no global absence claim",
+    "use only normal git worktree remove; refusal stops, no force/prune/cache/raw/branch deletion",
+    "record actual before/after free bytes, protected alias/original identities, ref retention and path absence; shared writers prevent exact isolated attribution",
+    "recompute future guest/build resource admission from fresh bytes after terminal, never the prospective allocation sum"
+  ],
+  "root_head": "2257f75b708a79372a1d578c5a606c6f9152bf7c",
+  "schema": "walkthu-indoor-capacity-v15-source-only-proposal-v1",
+  "source_allocation_scenarios": {
+    "byte_sums_are_not_guaranteed_reclaim": true,
+    "directory_block_metadata_additional_bytes": 8581120,
+    "guaranteed_available_before_approved_observation": 0,
+    "initial_four_plus_solver_tracked_allocated_bytes": 645906432,
+    "initial_four_tracked_allocated_bytes": 424865792,
+    "three_largest_only_tracked_allocated_bytes": 591290368
+  },
+  "source_preparation_note": "Initial proposal assembly stopped on a missing inventory-map key before proposal publication; corrected by including the existing additional-source inventory. No removal or test was attempted.",
+  "status": "PLAN-ONLY-NOT-AUTHORIZED",
+  "utc_snapshot": "2026-10-17T03:57:59Z"
+}

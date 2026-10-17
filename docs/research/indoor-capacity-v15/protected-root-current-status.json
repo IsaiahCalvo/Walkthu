@@ -1,0 +1,7 @@
+{
+  "git_diff_name_only_HEAD_changes": [],
+  "method": "Git current worktree/index verification only; no raw/customer file body copied",
+  "protected_root_paths_checked": 685,
+  "root_files_present_and_object_equal_by_retention_inventory": true,
+  "root_head": "2257f75b708a79372a1d578c5a606c6f9152bf7c"
+}

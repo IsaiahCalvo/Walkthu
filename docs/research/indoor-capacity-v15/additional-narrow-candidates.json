@@ -1,0 +1,60 @@
+{
+  "candidates": [
+    {
+      "branch": "refs/heads/audit/original-flow-mount",
+      "head": "83d24a38911ad1bd432d926d100c46305c328506",
+      "last_commit_subject": "Record independent trial-continuity wire finding and resolved source audit",
+      "materialized_regular_files": 6247,
+      "materialized_regular_logical_bytes": 209016296,
+      "materialized_tracked_allocated_bytes": 223027200,
+      "path": "/workspace/scratch/indoor-original-flow-mount-audit",
+      "status_including_ignored_untracked": [
+        "!! node_modules/"
+      ]
+    },
+    {
+      "branch": "refs/heads/research/basalt-device-envelope",
+      "head": "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8",
+      "last_commit_subject": "test(indoor): retain audited native IMU device-envelope failures",
+      "materialized_regular_files": 1841,
+      "materialized_regular_logical_bytes": 23678421,
+      "materialized_tracked_allocated_bytes": 27840512,
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "status_including_ignored_untracked": []
+    },
+    {
+      "branch": "refs/heads/research/android-capture-qualification",
+      "head": "14ccde2b6b5b4d7d93b1dd775a91e7418f5fa9ab",
+      "last_commit_subject": "docs: retain actual declared Camera2 prior checks and public compatibility",
+      "materialized_regular_files": 3637,
+      "materialized_regular_logical_bytes": 132560741,
+      "materialized_tracked_allocated_bytes": 140738560,
+      "path": "/workspace/scratch/indoor-android-capture-qualification",
+      "status_including_ignored_untracked": [
+        "!! node_modules",
+        "!! packages/shared/node_modules/"
+      ]
+    },
+    {
+      "branch": "refs/heads/feature/indoor-foundation",
+      "head": "1a92268f74eb29002aedcad37f8b2d5dd71a3cbf",
+      "last_commit_subject": "Record integrated checks and second long public sensor replay",
+      "materialized_regular_files": 1267,
+      "materialized_regular_logical_bytes": 17555781,
+      "materialized_tracked_allocated_bytes": 20316160,
+      "path": "/workspace/scratch/indoor-foundation",
+      "status_including_ignored_untracked": [
+        "!! apps/mobile/node_modules",
+        "!! apps/web/node_modules",
+        "!! apps/web/tsconfig.tsbuildinfo",
+        "!! experiments/fusion-evaluation/__pycache__/",
+        "!! experiments/indoor-replay/__pycache__/",
+        "!! experiments/oss-indoor-evaluation/__pycache__/",
+        "!! node_modules",
+        "!! packages/shared/node_modules"
+      ]
+    }
+  ],
+  "status": "read-only-unapproved-candidates",
+  "utc_epoch": 1792209182.2437704
+}
