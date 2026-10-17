@@ -1,0 +1,30 @@
+{
+  "actual_exit_code": 1,
+  "actual_passed": {
+    "corrected_publication_controls": 4,
+    "javac_facade_command": 1
+  },
+  "android_api_variants_executed": 0,
+  "android_runtime": false,
+  "core_and_lease_controls_executed": 0,
+  "core_compiler": "stopped at50s childcap; no core output files, no stdout/stderr; compiler individual exit/RUSAGE not retained during timeout cleanup",
+  "metadata_header_comparison_after_terminal": {
+    "equals_reviewed_header": true,
+    "part_of_original_receipt": false,
+    "sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74"
+  },
+  "outer_wall_s": 71.57,
+  "output_identity": {
+    "headers/org_walkthu_nativebasalt_NativeBatch.h": {
+      "bytes": 1731,
+      "sha256": "b10f3b3b0429f25146955fc2ac0e19e851054f8c8ae660e90411a7c915d83e74"
+    },
+    "java/org/walkthu/nativebasalt/NativeBatch.class": {
+      "bytes": 520,
+      "sha256": "391378c08d51fa620ca3d7de8342419276831b7382c08dd03bd10e41e463ca80"
+    }
+  },
+  "remaining_owned": [],
+  "source_final_held": true,
+  "status": "failed"
+}
