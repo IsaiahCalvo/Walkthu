@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-GNU-v2-runtime-terminal-authored-regression/v1",
+  "status": "passed",
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "elapsed_s": 0.04508190098567866,
+  "source_pins": {
+    "runner_inputs.py": "9f53df693cdc419247c0d182ecfe6f91e4d79f9c2752f514d2fb4a52303d49c9",
+    "test_runner_inputs.py": "3dd21b37ec65df9a3058bdfb0902c360863c92f684a8cfaadbe8cda24709c6d2"
+  },
+  "source_pre_post_held": true,
+  "actual_case": "test_runner_inputs.RunnerInputControls.test_runtime_success_must_join_this_owner_and_independent_plan",
+  "raw_or_GT_read": false,
+  "child_processes_launched": 0,
+  "whole_external_s": 10,
+  "AS_bytes": 134217728
+}

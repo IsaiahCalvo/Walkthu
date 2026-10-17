@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-actual-tool-observation/v1",
+  "actual_exit_code": 0,
+  "chunk_id": "4d2ae7",
+  "actual_tool_wall_s": 0.189246076,
+  "tests": 1,
+  "unittest_elapsed_s": 0.001,
+  "python_test_phase_elapsed_s": 0.04508190098567866,
+  "receipt_sha256": "e2de475c7cefce3caa6e2c9dec617ad5f5f960466b60b14f5833662c6bbb6492",
+  "raw_or_GT_read": false
+}
