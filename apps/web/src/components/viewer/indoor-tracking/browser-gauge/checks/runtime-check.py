@@ -55,7 +55,7 @@ assert plan['ownRssBytes'] == MAX_RSS and plan['wholeSeconds'] == 60 and plan['w
 pins = [(Path(pin['path']) if pin['absolute'] else ROOT / pin['path'], pin['sha256']) for pin in plan['pins']]
 assert all(sha(path) == digest for path, digest in pins), 'pre-source-pin-changed'
 memory_before = int(Path('/sys/fs/cgroup/memory.current').read_text())
-assert memory_before + MAX_RSS + plan['otherReservationBytes'] < 15 * 1024**3, 'resource-admission'
+assert memory_before + MAX_RSS + plan['otherReservationBytes'] + plan['memoryFloorBytes'] < 15 * 1024**3, 'resource-admission'
 assert shutil.disk_usage('/tmp').free >= 512 * 1024**2, 'tmp-floor'
 assert shutil.disk_usage(ROOT).free >= 128 * 1024**2, 'workspace-floor'
 pre = oom()
@@ -89,7 +89,7 @@ try:
             rss = sum(value for _, _, value in members) + int(Path('/proc/self/statm').read_text().split()[1]) * os.sysconf('SC_PAGE_SIZE')
             result['peakObservedCombinedRssBytes'] = max(result['peakObservedCombinedRssBytes'], rss)
             if (rss > MAX_RSS or now - started > 45 or log_path.stat().st_size >= MAX_OUTPUT or
-                int(Path('/sys/fs/cgroup/memory.current').read_text()) >= 15 * 1024**3 or
+                int(Path('/sys/fs/cgroup/memory.current').read_text()) + plan['memoryFloorBytes'] >= 15 * 1024**3 or
                 shutil.disk_usage('/tmp').free < 512 * 1024**2 or shutil.disk_usage(ROOT).free < 128 * 1024**2):
                 result['reason'] = 'rss-or-work-or-output-bound'
                 os.killpg(proc.pid, signal.SIGTERM)

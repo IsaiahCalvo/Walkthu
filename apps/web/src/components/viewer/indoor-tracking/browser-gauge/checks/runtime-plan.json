@@ -19,8 +19,8 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/runtime-check.py",
       "absolute": true,
-      "sha256": "d8bdee954f185b27476c457e49c98878d4a8a49c3d0bed46a4dcf5ae616686ab",
-      "bytes": 6275
+      "sha256": "2b3c94329d21c3547e2cc28044e8bb82a4e113b89cabdade12282407ef874a5d",
+      "bytes": 6329
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
@@ -184,5 +184,6 @@
       "sha256": "a39ebc5587650b307fb03b4fec724ec65ba8ff4d30f194594ff8bfce0b216ff3",
       "bytes": 9593
     }
-  ]
+  ],
+  "memoryFloorBytes": 1073741824
 }
