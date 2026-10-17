@@ -1,3 +1,4 @@
+import {nativeBasaltV2ViewerEvidence} from "./native-provider-native-basalt-v2";
 import { originalFlowViewerEvidence } from "./native-provider-original-flow";
 import {createNativeAuxiliaryDecoder,type NativeViewerAuxiliaryBatch} from "./native-auxiliary-decoder";
 import {auxiliaryJson,auxiliaryAddressMatches,NATIVE_AUXILIARY_SCHEMA,NATIVE_AUXILIARY_CREDIT_MS,type NativeAuxiliaryCounters} from "./native-auxiliary-protocol";
@@ -159,17 +160,18 @@ export function createNativeViewerProvider(options: {
       return;
     }
     let pose: IndoorPose;
-    if (source.pose.providerId === "basalt-observer-conditional" || source.pose.providerId === "original-flow-observer-conditional" || source.pose.providerId === "generic-original-flow-observer-conditional") {
+    if (source.pose.providerId === "basalt-observer-conditional" || source.pose.providerId === "original-flow-observer-conditional" || source.pose.providerId === "generic-original-flow-observer-conditional" || source.pose.providerId === "android-native-basalt-witness-conditional") {
       const originalFlow = source.pose.providerId === "original-flow-observer-conditional" || source.pose.providerId === "generic-original-flow-observer-conditional";
-      const evidence = originalFlow ? originalFlowViewerEvidence(source, diagnostic, current.nativeSessionEpoch) : basaltViewerEvidence(source, diagnostic, current.nativeSessionEpoch);
-      const sourceName = originalFlow ? "original-flow" : "basalt";
+      const nativeV2=source.pose.providerId === "android-native-basalt-witness-conditional";
+      const evidence = nativeV2 ? nativeBasaltV2ViewerEvidence(source, diagnostic, current.nativeSessionEpoch) : originalFlow ? originalFlowViewerEvidence(source, diagnostic, current.nativeSessionEpoch) : basaltViewerEvidence(source, diagnostic, current.nativeSessionEpoch);
+      const sourceName = nativeV2 ? "native-basalt-v2" : originalFlow ? "original-flow" : "basalt";
       if (!evidence) { if (current.basalt) stop(`native-viewer-${sourceName}-evidence-unavailable`, source, diagnostic);
         else loss(`native-viewer-${sourceName}-evidence-unavailable`, source, diagnostic); return; }
       const previous = current.basalt;
       if (previous && previous.context !== evidence.context || current.lastPose && current.lastPose.providerId !== source.pose.providerId) {
         stop(`native-viewer-${sourceName}-world-changed`, source, diagnostic); return;
       }
-      if (originalFlow && previous && evidence.target-previous.target > BigInt(250_000_000)) {
+      if ((originalFlow || nativeV2) && previous && evidence.target-previous.target > BigInt(250_000_000)) {
         stop("native-viewer-original-flow-source-gap", source, diagnostic); return;
       }
       if (previous && (evidence.target <= previous.target || evidence.consumed <= previous.consumed || evidence.emission < previous.emission || evidence.captureId === previous.captureId)) {

@@ -1,0 +1,6 @@
+{
+ "extends":"../tsconfig.async.json",
+ "compilerOptions":{"target":"ES2017"},
+ "include":["./protocol.ts","./build.ts","./viewer-contract.ts"],
+ "exclude":[]
+}

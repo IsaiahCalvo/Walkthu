@@ -1,0 +1,9 @@
+{
+  "schema": "native-v2-current-frame-source-copy/v1",
+  "original_path": "apps/mobile/modules/walkthu-native-basalt/capture-adapter.ts",
+  "original_file_sha256": "4167ed628207ea34cbd0ff89230db64b877800f306db1c980a6d7d2a2b167f1b",
+  "function_sha256": "0c634cc319ca2a9ba7c3f651b6062b341d53a4a4687b8a196b1a03deaec41e2d",
+  "start": "function currentFrame(",
+  "end": "/** Explicit asynchronous native port.",
+  "scope": "Exact unchanged currentFrame body; no guard/clock/calibration/pixel transform delta."
+}

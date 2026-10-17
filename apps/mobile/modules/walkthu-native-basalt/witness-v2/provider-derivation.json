@@ -1,0 +1,8 @@
+{
+  "schema": "native-v2-rolling-provider-source-port/v1",
+  "original_source_sha256": "5bd0ace54ab18ec9717e49d43d3f6fe01810d13d8df607ea1a9e33412142f1f5",
+  "derived_source_sha256": "eb61d31a0f7f34a0386d7849a62d7b57f71fc5a20406d227a56676e1ac6c6ee4",
+  "original": "// GNU identity is supplied only after separate native creation/file/receipt admission.",
+  "derived": "// Native artifact identity is supplied only after separate creation/file/receipt admission.",
+  "scope": "Only artifact-admission comment changed. Every source/body/numeric/solver/30-30-.05/8-host/rolling-window/clock/loss gate byte unchanged."
+}

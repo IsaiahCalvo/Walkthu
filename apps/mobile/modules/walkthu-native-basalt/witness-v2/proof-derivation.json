@@ -1,0 +1,44 @@
+{
+  "derived_source_sha256": "669965f03d6bf26912dbaf1cf4259e740c4c7a68fbf5e3f352fd337fc91dae68",
+  "edits": [
+    {
+      "derived": "/// <reference path=\"../crypto-js-sha256.d.ts\" />",
+      "original": "/// <reference path=\"./crypto-js-sha256.d.ts\" />"
+    },
+    {
+      "derived": "import {copyOwned,object as rawObject,need,integer,clock,digest,strictJson,geometricUtf8Length,text} from '../../../../../packages/shared/src/indoor/basalt-geometric-quality-packet';\ntype JsonRecord=Record<string,unknown>;\nconst object=(value:unknown,fields?:string):JsonRecord=>rawObject(value,fields) as JsonRecord;",
+      "original": "import {copyOwned,object,need,integer,clock,digest,strictJson,geometricUtf8Length,type JsonRecord} from '/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet';"
+    },
+    {
+      "derived": "from '../../../../../experiments/basalt-native-quality/model-quality'",
+      "original": "from '/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/model-quality'"
+    },
+    {
+      "derived": "const canonical=(v:unknown):string|undefined=>JSON.stringify(v&&typeof v==='object'?(Array.isArray(v)?v.map((x:unknown)=>JSON.parse(canonical(x) as string) as unknown):Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(canonical((v as JsonRecord)[k]) as string) as unknown]))):v);",
+      "original": "const canonical=(v:any):string=>JSON.stringify(v&&typeof v==='object'?(Array.isArray(v)?v.map(x=>JSON.parse(canonical(x))):Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(canonical(v[k]))]))):v);"
+    },
+    {
+      "derived": "return freeze({protocol:'walkthu-owned-native-frontend-snapshot/v2' as const,bodySha256:digest(wrapper.sha256),context:c,registration:r,sourceNs:text(w.source_ns),captureId:text(w.capture_id),ordinal:integer(w.ordinal),cameraKeys:copyOwned(w.camera_keys) as readonly(readonly number[])[]});",
+      "original": "return freeze({protocol:'walkthu-owned-native-frontend-snapshot/v2' as const,bodySha256:wrapper.sha256,context:c,registration:r,sourceNs:w.source_ns,captureId:w.capture_id,ordinal:w.ordinal,cameraKeys:copyOwned(w.camera_keys)});"
+    },
+    {
+      "derived": "const d=object(object(object(copyOwned(rawEnvelope)).backend_reply).diagnostic_output),continuity=object(d.solver_continuity);same(d.native_context,snapshot.context,'actual-pump-model-owner');same(continuity.registration,snapshot.registration,'actual-pump-registration');",
+      "original": "const d=object(object(copyOwned(rawEnvelope)).backend_reply).diagnostic_output;object(d);same(d.native_context,snapshot.context,'actual-pump-model-owner');same(d.solver_continuity?.registration,snapshot.registration,'actual-pump-registration');"
+    },
+    {
+      "derived": "need(continuity.complete===true&&clock(continuity.frame_sequence)===BigInt(snapshot.ordinal+1),'actual-pump-sequence');",
+      "original": "need(d.solver_continuity?.complete===true&&clock(d.solver_continuity.frame_sequence)===BigInt(snapshot.ordinal+1),'actual-pump-sequence');"
+    },
+    {
+      "derived": "return freeze({owner_token:text(c.owner_token),target_ns:snapshot.sourceNs,capture_id:snapshot.captureId,capture_sequence:snapshot.ordinal,consumed_raw_imu_ns:text(d.consumed_imu_ns),source_clock:text(c.source_clock),clock_epoch:text(c.clock_epoch),frame_epoch:text(c.frame_epoch),camera_keys:snapshot.cameraKeys});",
+      "original": "return freeze({owner_token:c.owner_token,target_ns:snapshot.sourceNs,capture_id:snapshot.captureId,capture_sequence:snapshot.ordinal,consumed_raw_imu_ns:d.consumed_imu_ns,source_clock:c.source_clock,clock_epoch:c.clock_epoch,frame_epoch:c.frame_epoch,camera_keys:snapshot.cameraKeys});"
+    },
+    {
+      "derived": "const wrapper=object(envelope.frontend_witness,'body_utf8 sha256'),witnessBodyText=bytes(wrapper.body_utf8,262144);need(hash(witnessBodyText)===digest(wrapper.sha256),'exact-original-witness-byte-hash');\n const w=object(strictJson(witnessBodyText),",
+      "original": "const wrapper=object(envelope.frontend_witness,'body_utf8 sha256'),text=bytes(wrapper.body_utf8,262144);need(hash(text)===digest(wrapper.sha256),'exact-original-witness-byte-hash');\n const w=object(strictJson(text),"
+    }
+  ],
+  "original_source_sha256": "96af4ccfde205d272402416dd83328ce02c55c1ba14df2d0e152a2dfa89af562",
+  "schema": "native-v2-portable-proof-derivation/v1",
+  "scope": "Relative imports and strict unknown/validated field typing. No geometric/solver equation, feature/count/window/clock bound or accepted positive field changed; malformed continuity is explicitly object-checked."
+}
