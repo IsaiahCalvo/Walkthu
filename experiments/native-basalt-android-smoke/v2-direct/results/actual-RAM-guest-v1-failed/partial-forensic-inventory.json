@@ -1,0 +1,124 @@
+{
+  "status": "incomplete-not-restoration-ready",
+  "metadata_only": true,
+  "contents_not_read_or_hashed": true,
+  "files": [
+    {
+      "path": "quarantined-avd/quarantine.json",
+      "bytes": 11810,
+      "allocated_bytes": 12288
+    },
+    {
+      "path": "quarantined-avd/files/encryptionkey.img",
+      "bytes": 18874368,
+      "allocated_bytes": 61440
+    },
+    {
+      "path": "quarantined-avd/files/cache.img",
+      "bytes": 67108864,
+      "allocated_bytes": 36864
+    },
+    {
+      "path": "quarantined-avd/files/snapshot.lock.lock",
+      "bytes": 7,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/multiinstance.lock",
+      "bytes": 0,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "quarantined-avd/files/userdata-qemu.img.qcow2",
+      "bytes": 49278976,
+      "allocated_bytes": 48500736
+    },
+    {
+      "path": "quarantined-avd/files/encryptionkey.img.qcow2",
+      "bytes": 2031616,
+      "allocated_bytes": 540672
+    },
+    {
+      "path": "quarantined-avd/files/hardware-qemu.ini.lock",
+      "bytes": 7,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/config.ini",
+      "bytes": 564,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/qemu-version.txt",
+      "bytes": 1,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/cache.img.qcow2",
+      "bytes": 196616,
+      "allocated_bytes": 12288
+    },
+    {
+      "path": "quarantined-avd/files/hardware-qemu.ini",
+      "bytes": 4668,
+      "allocated_bytes": 8192
+    },
+    {
+      "path": "quarantined-avd/files/bootcompleted.ini",
+      "bytes": 0,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "quarantined-avd/files/userdata-qemu.img",
+      "bytes": 6356992,
+      "allocated_bytes": 2072576
+    },
+    {
+      "path": "quarantined-avd/files/netsim.ini",
+      "bytes": 38,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/read-snapshot.txt",
+      "bytes": 0,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "quarantined-avd/files/initrd",
+      "bytes": 2143756,
+      "allocated_bytes": 2146304
+    },
+    {
+      "path": "quarantined-avd/files/emu-launch-params.txt",
+      "bytes": 392,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/modem_simulator/iccprofile_for_carrierapitests.xml",
+      "bytes": 16537,
+      "allocated_bytes": 20480
+    },
+    {
+      "path": "quarantined-avd/files/modem_simulator/iccprofile_for_sim0.xml",
+      "bytes": 14647,
+      "allocated_bytes": 16384
+    },
+    {
+      "path": "quarantined-avd/files/modem_simulator/iccprofile_for_sim_tel_alaska.xml",
+      "bytes": 14474,
+      "allocated_bytes": 16384
+    },
+    {
+      "path": "quarantined-avd/files/modem_simulator/etc/modem_simulator/files/numeric_operator.xml",
+      "bytes": 297,
+      "allocated_bytes": 4096
+    },
+    {
+      "path": "quarantined-avd/files/data/misc/pstore/pstore.bin",
+      "bytes": 65536,
+      "allocated_bytes": 65536
+    }
+  ],
+  "observed_allocated_total": 53538816,
+  "original_images_or_partial_state_deleted": false
+}

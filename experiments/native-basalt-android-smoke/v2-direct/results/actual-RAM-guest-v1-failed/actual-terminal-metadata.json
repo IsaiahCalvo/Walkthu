@@ -1,0 +1,128 @@
+{
+  "schema": "walkthu-actual-RAM-guest-terminal-metadata/v1",
+  "actual_exec_tool_exit": 1,
+  "actual_exec_tool_chunk": "32cd30",
+  "actual_exec_tool_final_wait_wall_s": 19.834376822,
+  "actual_whole_s": 2616.737345159985,
+  "tool_observation_sha256": "712261a59925fb260ba51fc23a8e165f1351906bd59b764bfd5e45f7ad4e5711",
+  "caller_status": "terminal-observed",
+  "Bash_time_p": {
+    "real_s": 2616.29,
+    "sys_s": 275.15,
+    "user_s": 2302.82
+  },
+  "runtime_status": "failed",
+  "outer_status": "failed",
+  "outer_exit": 1,
+  "caller_source_prepost": true,
+  "plan_prepost": true,
+  "source_original_status": "forensic-files-and-peer-chain-verified",
+  "source_unchanged_inner": true,
+  "source_unchanged_outer": true,
+  "actual_final_owned": [],
+  "actual_remaining_groups": [],
+  "independent_prior_live_parent_scan_count": 54,
+  "independent_prior_live_PID_epoch_remaining": [],
+  "independent_prior_live_PID_epoch_unknown": [],
+  "independent_prior_live_groups_remaining": [],
+  "app_selftest": {
+    "status": "failed",
+    "separate_runtime_scopes": {
+      "abi1": {
+        "status": "failed-or-unknown",
+        "failure_class": "ValueError"
+      },
+      "direct_v2": {
+        "status": "failed-or-unknown",
+        "failure_class": "ValueError"
+      }
+    },
+    "native_qualified": false
+  },
+  "raw_retention": {
+    "schema": "walkthu-dual-smoke-raw-retention/v1",
+    "status": "saved-exact-dual-private-journals",
+    "journals": {
+      "abi1": {
+        "status": "saved-exact-private-journal",
+        "external_log": "dual-abi1-private-journal.log",
+        "expected_instrumentation_digest_available": false,
+        "read_exit": 0,
+        "observed_bytes": 85,
+        "host_sha256": "5cd0e8fd9e3d62c0ca970dd286c8e5a60e4e2a08c5c088a88414af80b91044bc",
+        "guest_hash_verified": true,
+        "instrumentation_digest_verified": false
+      },
+      "direct_v2": {
+        "status": "saved-exact-private-journal",
+        "external_log": "dual-direct-v2-private-journal.log",
+        "expected_instrumentation_digest_available": false,
+        "read_exit": 0,
+        "observed_bytes": 1153,
+        "host_sha256": "1800a485511e5a75d2b22f359cdb5e4894526579417f5ad1a9429f9924606014",
+        "guest_hash_verified": true,
+        "instrumentation_digest_verified": false
+      }
+    },
+    "raw_contents_in_receipt": false,
+    "new_disk_cleanup_eligible": true,
+    "logcat": {
+      "status": "saved-exact-bounded-logcat",
+      "external_log": "dual-private-logcat.log",
+      "exit": 0,
+      "bytes": 278446,
+      "sha256": "ae1292e314b8e4929277a91547f2d42b73437a94df6090cc0229cfbc2eb41875"
+    }
+  },
+  "outer_quarantine": {
+    "status": "failed",
+    "restoration_ready": false,
+    "error_type": "TimeoutExpired",
+    "error": "Command '['nsenter', '--preserve-credentials', '--user=/proc/self/fd/4', '--mount=/proc/self/fd/5', '--net=/proc/self/fd/6', '--', '/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12', '/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/quarantine_avd.py', '--owned-run-root', '/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786', '--expected-namespaces', '{\"user\": {\"dev\": 4, \"ino\": 4026532213}, \"mnt\": {\"dev\": 4, \"ino\": 4026532216}, \"net\": {\"dev\": 4, \"ino\": 4026532217}}', '--seconds', '6.1522091810184065', '--allocated-cap', '932810752']' timed out after 6.1522091810184065 seconds",
+    "failed_copier_cleanup": {
+      "leader_exit": -9,
+      "leader_terminal_observed": true,
+      "remaining_group_state": "unknown-use-separate-adopted-child-observation",
+      "errors": [],
+      "cleanup_failed_or_unknown": false
+    },
+    "adopted_cleanup_error": null
+  },
+  "ram_AVD_watch": {
+    "schema": "walkthu-new-RAM-AVD-sampled-watch/v1",
+    "samples": 4814,
+    "latest": {
+      "AVD_allocated_bytes": 533753856,
+      "AVD_growth_bytes": 0,
+      "shared_anon_shmem_kernel_bytes": 11208220672,
+      "clock_monotonic_ns": 191646635964976
+    },
+    "largest_observed_sample_gap_ns": 14693431677,
+    "requested_interval_s": 0.5,
+    "failure": null,
+    "thread_alive_after_join": false,
+    "scope": "sampled best-effort allocated-block and shared-memory checks, not hard quota/reservation or continuous enforcement"
+  },
+  "latest_caller_memory": {
+    "baseline_bytes": 11200294912,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 105187,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "inner_cleanup_error": null,
+  "outer_adopted_cleanup_error": null,
+  "outer_group_cleanup": {
+    "leader_exit": 1,
+    "leader_terminal_observed": true,
+    "remaining_group_state": "unknown-use-separate-adopted-child-observation",
+    "errors": [],
+    "cleanup_failed_or_unknown": false
+  },
+  "raw_text_or_coordinates": false,
+  "native_or_Level1_proof_published": false
+}

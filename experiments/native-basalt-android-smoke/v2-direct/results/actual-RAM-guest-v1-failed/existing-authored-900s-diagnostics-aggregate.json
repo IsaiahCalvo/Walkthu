@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-existing-authored-900s-diagnostics-aggregate/v1",
+  "existing_command_labels_only": true,
+  "new_ADB_or_source_changes": false,
+  "raw_text_saved_or_printed": false,
+  "logs": {
+    "diagnostic-900-zygote": {
+      "exit": 0,
+      "bytes": 8,
+      "sha256": "a4ecc5c87d811bbff7a118c17ef8cf83318cb623a103c15b8549089aa2a7f0ac",
+      "counts": {
+        "FATAL_EXCEPTION": 0,
+        "native_fatal_signal": 0,
+        "system_server_fatal": 0,
+        "system_server_watchdog": 0,
+        "ANR": 0,
+        "out_of_memory": 0,
+        "system_server_exception": 0,
+        "system_server_process": 0,
+        "zygote_process": 0,
+        "bootanimation_process": 0,
+        "SystemServer_start": 0,
+        "ServiceManager_wait": 0,
+        "exception_token": 0,
+        "dexopt": 0
+      }
+    },
+    "diagnostic-900-system-server": {
+      "exit": 0,
+      "bytes": 4,
+      "sha256": "5467be81ffd4036ddc64745782ca829a2017adf30f52019cf963d05f3a0ac6ae",
+      "counts": {
+        "FATAL_EXCEPTION": 0,
+        "native_fatal_signal": 0,
+        "system_server_fatal": 0,
+        "system_server_watchdog": 0,
+        "ANR": 0,
+        "out_of_memory": 0,
+        "system_server_exception": 0,
+        "system_server_process": 0,
+        "zygote_process": 0,
+        "bootanimation_process": 0,
+        "SystemServer_start": 0,
+        "ServiceManager_wait": 0,
+        "exception_token": 0,
+        "dexopt": 0
+      }
+    },
+    "diagnostic-900-framework-errors": {
+      "exit": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {
+        "FATAL_EXCEPTION": 0,
+        "native_fatal_signal": 0,
+        "system_server_fatal": 0,
+        "system_server_watchdog": 0,
+        "ANR": 0,
+        "out_of_memory": 0,
+        "system_server_exception": 0,
+        "system_server_process": 0,
+        "zygote_process": 0,
+        "bootanimation_process": 0,
+        "SystemServer_start": 0,
+        "ServiceManager_wait": 0,
+        "exception_token": 0,
+        "dexopt": 0
+      }
+    }
+  },
+  "interpreted_source_bound_facts": {
+    "getprop_init_svc_zygote_is_running": true,
+    "pidof_system_server_positive_integer_count": 1,
+    "selected_framework_error_log_empty": true,
+    "empty_selected_log_is_not_proof_of_no_framework_failures": true
+  }
+}

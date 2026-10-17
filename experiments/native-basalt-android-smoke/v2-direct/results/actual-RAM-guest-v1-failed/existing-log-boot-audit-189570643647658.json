@@ -1,0 +1,146 @@
+{
+  "schema": "walkthu-existing-guest-boot-log-aggregate/v1",
+  "host_monotonic_ns": "189570639858953",
+  "whole_elapsed_s": 500.7103987839946,
+  "emulator_log_prefix_bytes": 293340,
+  "emulator_log_prefix_sha256": "ce6625c9a77bb47a4df02bcd4a3cb24adbd319f4a951346e6a8ec3d0a8f2146a",
+  "source_log_still_growing": true,
+  "guest_kernel_first_s": 0.0,
+  "guest_kernel_last_s": 457.09039,
+  "facts": {
+    "zygote_start": {
+      "count": 2,
+      "first_guest_kernel_s": 172.815829,
+      "last_guest_kernel_s": 287.597343
+    },
+    "zygote_exit": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "zygote_restart": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "system_server_token": {
+      "count": 6,
+      "first_guest_kernel_s": 410.403408,
+      "last_guest_kernel_s": 416.063869
+    },
+    "APEX_active": {
+      "count": 2,
+      "first_guest_kernel_s": 35.067584,
+      "last_guest_kernel_s": 130.77873
+    },
+    "package_manager_token": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "service_manager_wait": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "android_fatal_exception": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "native_fatal_signal": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "runtime_abort": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "watchdog_token": {
+      "count": 1,
+      "first_guest_kernel_s": 91.055912,
+      "last_guest_kernel_s": 91.055912
+    },
+    "boot_complete_token": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "kernel_OOM": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    },
+    "emulator_FATAL": {
+      "count": 0,
+      "first_guest_kernel_s": null,
+      "last_guest_kernel_s": null
+    }
+  },
+  "latest_memory": {
+    "baseline_bytes": 14365282304,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 102544,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "recent_commands": [
+    {
+      "label": "connect-38",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-38",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "connect-39",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-39",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "connect-40",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-40",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "connect-41",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-41",
+      "state": "started",
+      "exit": null,
+      "timed_out": null
+    }
+  ],
+  "raw_text_saved_or_printed": false,
+  "new_ADB_or_input_or_source_mutation": false,
+  "limits": "token counts are diagnostic leads, not full crash classification or boot proof"
+}

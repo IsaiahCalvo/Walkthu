@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-actual-direct-V2-instrumentation-failure-aggregate/v1",
+  "instrumentation_bytes": 429,
+  "instrumentation_sha256": "ed600d2e067d50871b36d1d2205654a906b8f24c13f4539bedcde0e8736e35ea",
+  "actual_ADB_exit": 0,
+  "actual_ADB_elapsed_s": 249.037776063,
+  "marker_fields": {
+    "emissions": "0",
+    "failure_class": "IllegalStateException",
+    "failure_stage": "fixed-extracted-ELF-load",
+    "jni_calls": "0",
+    "walkthu_v2_status": "failed-public8-android-direct-jni-only",
+    "witnesses": "0"
+  },
+  "instrumentation_codes": [
+    "0"
+  ],
+  "journals": {
+    "dual-abi1-private-journal.log": {
+      "bytes": 85,
+      "sha256": "5cd0e8fd9e3d62c0ca970dd286c8e5a60e4e2a08c5c088a88414af80b91044bc",
+      "rows": 1,
+      "kinds": [
+        "authored-reader-controls-not-IPC-or-native-proof"
+      ]
+    },
+    "dual-direct-v2-private-journal.log": {
+      "bytes": 1153,
+      "sha256": "1800a485511e5a75d2b22f359cdb5e4894526579417f5ad1a9429f9924606014",
+      "rows": 2,
+      "kinds": [
+        "authored-reader-controls-not-native-proof",
+        "loaded-extracted-identities"
+      ]
+    }
+  },
+  "raw_journal_text_or_coords": false,
+  "claim": "failed actual instrumentation marker; no Level1 or Service/native promotion"
+}

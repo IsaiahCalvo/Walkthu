@@ -1,0 +1,87 @@
+{
+  "schema": "walkthu-existing-guest-boot-log-aggregate/v1",
+  "host_monotonic_ns": "190388982889363",
+  "whole_elapsed_s": 1319.3511877889978,
+  "emulator_log_prefix_bytes": 366601,
+  "emulator_log_prefix_sha256": "e0f26af99e9e3a7268ad9ac4b7d87d69a10a927bec2a08b5487d8d03a5c3b68a",
+  "guest_kernel_last_s": 1268.500959,
+  "facts": {
+    "system_server": {
+      "count": 49,
+      "last_guest_kernel_s": 1213.400952
+    },
+    "zygote_start": {
+      "count": 2,
+      "last_guest_kernel_s": 287.597343
+    },
+    "zygote_exit": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "fatal_exception": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "kernel_OOM": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "watchdog_kill": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "boot_complete": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "package_manager": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "hung_task_or_lockup": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    }
+  },
+  "latest_memory": {
+    "baseline_bytes": 14861418496,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 103611,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "recent_commands": [
+    {
+      "label": "connect-156",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-156",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "connect-157",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-157",
+      "state": "started",
+      "exit": null,
+      "timed_out": null
+    }
+  ],
+  "runtime_status": "pending",
+  "raw_text_saved_or_printed": false,
+  "new_ADB_or_input_or_source_mutation": false,
+  "limits": "token counts are diagnostic leads, not full crash classification or boot proof"
+}

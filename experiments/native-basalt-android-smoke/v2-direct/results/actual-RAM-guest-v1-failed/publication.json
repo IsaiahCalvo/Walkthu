@@ -1,0 +1,101 @@
+{
+  "schema": "walkthu-failed-actual-RAM-dual-guest-publication/v1",
+  "status": "failed-no-Level1-or-Service-promotion",
+  "actual_tool_exit": 1,
+  "actual_whole_s": 2616.737345159985,
+  "actual_tool_session": 64293,
+  "actual_tool_terminal_chunk": "32cd30",
+  "actual_plan_sha256": "f487aab5bca3a0f0a3ba3ac80f0142852c483b91ccbce73c83059677242469a9",
+  "raw_metadata_external_pins": {
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/receipt.json": {
+      "bytes": 238400,
+      "sha256": "8b1271f1c3561996d67a2e90f4d126d190cdc6b9c2006f8f7694852e51843752"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/outer.json": {
+      "bytes": 5508,
+      "sha256": "5eefcf8cb3e0febd3aabe7292fa1d0f27234f94ba58f3e776f707a504fc11306"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-external/dual-guest-caller-240ec8f3fec9408ea5cfa3c3ef41e098/caller-receipt.json": {
+      "bytes": 2682,
+      "sha256": "a087d3153b972002f53f6fb29156014805cdcb21c3f96bcc3ed1949fc9899404"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-external/dual-guest-caller-240ec8f3fec9408ea5cfa3c3ef41e098/tool-observation.json": {
+      "bytes": 1333,
+      "sha256": "712261a59925fb260ba51fc23a8e165f1351906bd59b764bfd5e45f7ad4e5711"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3-admission.json": {
+      "bytes": 318,
+      "sha256": "cb10a398203e9106ce6f95da009d3388d0fc5b34eae71ed3696f4ef2d0ea639b"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/quarantine-source-identity.json": {
+      "bytes": 560,
+      "sha256": "6e14a85dfa932c3c2a0cddc253cb394d85e29dba891847fdd6a05bf47c2dab7d"
+    },
+    "/workspace/scratch/native-basalt-android-smoke-guest-017827e59da7424f8fe28dc8e07a86b3/dual-native-smoke-3454c893147a4b389f04cb2b71515786/quarantined-avd/quarantine.json": {
+      "bytes": 11810,
+      "sha256": "86d81d6d3b97dc798da7f92aabfcbb293516e5cee7649ce4db564fc23b97ff5b"
+    }
+  },
+  "safe_files": {
+    "existing-source-parent-process-aggregate.json": {
+      "bytes": 1074,
+      "sha256": "a7461d9c8208d53c922263a28bf9e0c5f6aeb4f20852ef3d6bc16eedf610f8c3"
+    },
+    "actual-terminal-metadata.json": {
+      "bytes": 4996,
+      "sha256": "f55f1c90bfb15d5aad38ecb627abf59092729b11aaa2e40b7dc87fcb0da33566"
+    },
+    "existing-install-log-audit-190976381336806.json": {
+      "bytes": 1042,
+      "sha256": "acb7d06f1b2db55bf09083853c8cfabc835d672a5d04498a19d812478949c4f6"
+    },
+    "existing-proc-parent-audit-191026507628197.json": {
+      "bytes": 12963,
+      "sha256": "c47c30dae86fe548cf6036b316207fefe651893e5bcf47f41408ca44b5d1315c"
+    },
+    "existing-log-boot-audit-190020592755163.json": {
+      "bytes": 2020,
+      "sha256": "885608b84fa35dc4460bc55e7d8a1a3e6f1da78846eea0f6fad3904ea54c23de"
+    },
+    "actual-direct-V2-instrumentation-failure-aggregate.json": {
+      "bytes": 1256,
+      "sha256": "cee15c86defb646837c9cacbe70ed941cc92c0a4ead5c30a11ce57e8bd571d38"
+    },
+    "existing-log-boot-audit-189570643647658.json": {
+      "bytes": 3458,
+      "sha256": "a1d9f8d07c1fdc8b996d023fc4febf2e898f3c14049e838b4b39d074d2ff4f7d"
+    },
+    "existing-log-boot-audit-190388985191440.json": {
+      "bytes": 1995,
+      "sha256": "af1376de7364449364091d28005a5a95e938f44af3476cbf6edf80117cc708ab"
+    },
+    "existing-log-boot-audit-189733004762328.json": {
+      "bytes": 1904,
+      "sha256": "ecc9ab7fedd7df6d741ef73b11aca90173c20e99793162039466001b783f9c1a"
+    },
+    "existing-authored-900s-diagnostics-aggregate.json": {
+      "bytes": 2344,
+      "sha256": "36bfe8caca0d8798705c44110a39b874d63716d08f004d4094540a65c2d0bfe3"
+    },
+    "retained-logcat-failure-aggregate.json": {
+      "bytes": 1077,
+      "sha256": "1de0d03c3ed2aa4b3a408727f21b9b69494ac486e538d9fe93a53232989d30f2"
+    },
+    "partial-forensic-inventory.json": {
+      "bytes": 3145,
+      "sha256": "120c3e6e190339ab61822d917d8cc4a9f454ccba6f267d050fefd6df0decac5f"
+    },
+    "actual-ELF-load-partial-observation.json": {
+      "bytes": 2863,
+      "sha256": "b5786bbcbe77d9bec50272119e63c31e2b2777a692c4bc4a44f3c969a1360424"
+    },
+    "actual-ABI1-instrumentation-failure-aggregate.json": {
+      "bytes": 653,
+      "sha256": "2e52ff37c47181f7dd9236d22b2a62f2a20e36ef82c1f7bdb5f0ace88d08d0ab"
+    }
+  },
+  "raw_journals_logcat_frames_or_coordinates_in_Git": false,
+  "full_new_AVD_retained": false,
+  "old_SDK_AVD_quarantine_or_cache_mutated": false,
+  "next": "Normalize trusted Context model root and improve stage specificity; preserve all guards/deadlines. Fix separate forensic source-identity/copy phase budget; no guest retry authorized."
+}

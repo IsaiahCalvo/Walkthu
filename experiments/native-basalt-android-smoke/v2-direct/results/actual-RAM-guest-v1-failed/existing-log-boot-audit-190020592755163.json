@@ -1,0 +1,87 @@
+{
+  "schema": "walkthu-existing-guest-boot-log-aggregate/v1",
+  "host_monotonic_ns": "190020586884697",
+  "whole_elapsed_s": 950.5302560549753,
+  "emulator_log_prefix_bytes": 354084,
+  "emulator_log_prefix_sha256": "780d3061e52d6eff3576438c231119e4ff5aab8abac57bf3034210b911d036ec",
+  "guest_kernel_last_s": 896.614023,
+  "facts": {
+    "system_server": {
+      "count": 22,
+      "last_guest_kernel_s": 574.690586
+    },
+    "zygote_start": {
+      "count": 2,
+      "last_guest_kernel_s": 287.597343
+    },
+    "zygote_exit": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "fatal_exception": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "kernel_OOM": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "watchdog_kill": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "boot_complete": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "package_manager": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "hung_task_or_lockup": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    }
+  },
+  "latest_memory": {
+    "baseline_bytes": 14660517888,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 102972,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "recent_commands": [
+    {
+      "label": "diagnostic-900-system-server",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "diagnostic-900-framework-errors",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "connect-95",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-95",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    }
+  ],
+  "runtime_status": "pending",
+  "raw_text_saved_or_printed": false,
+  "new_ADB_or_input_or_source_mutation": false,
+  "limits": "token counts are diagnostic leads, not full crash classification or boot proof"
+}

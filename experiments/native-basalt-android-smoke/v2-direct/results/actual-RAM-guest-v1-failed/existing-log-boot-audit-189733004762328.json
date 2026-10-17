@@ -1,0 +1,83 @@
+{
+  "schema": "walkthu-existing-guest-boot-log-aggregate/v1",
+  "host_monotonic_ns": "189733004197819",
+  "whole_elapsed_s": 663.168917211995,
+  "emulator_log_prefix_bytes": 353490,
+  "emulator_log_prefix_sha256": "de76363ab5dab5231fef973d4f67433989ee5f7e6a54f064eca2c4c02d72f0f2",
+  "guest_kernel_last_s": 615.599095,
+  "facts": {
+    "system_server": {
+      "count": 22,
+      "last_guest_kernel_s": 574.690586
+    },
+    "zygote_start": {
+      "count": 2,
+      "last_guest_kernel_s": 287.597343
+    },
+    "zygote_exit": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "fatal_exception": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "kernel_OOM": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "watchdog_kill": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "boot_complete_token": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    },
+    "package_manager": {
+      "count": 0,
+      "last_guest_kernel_s": null
+    }
+  },
+  "latest_memory": {
+    "baseline_bytes": 14434156544,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 102577,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "recent_commands": [
+    {
+      "label": "connect-66",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-66",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "connect-67",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    },
+    {
+      "label": "boot-property-67",
+      "state": "complete",
+      "exit": 0,
+      "timed_out": false
+    }
+  ],
+  "runtime_status": "pending",
+  "raw_text_saved_or_printed": false,
+  "new_ADB_or_input_or_source_mutation": false,
+  "limits": "token counts are diagnostic leads, not full crash classification or boot proof"
+}

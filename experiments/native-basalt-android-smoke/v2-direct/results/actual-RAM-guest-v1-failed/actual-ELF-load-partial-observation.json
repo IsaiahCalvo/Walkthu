@@ -1,0 +1,59 @@
+{
+  "schema": "walkthu-actual-Android-ELF-load-partial-observation/v1",
+  "status": "partial-observation-from-failed-dual-experiment",
+  "whole_guest_passed": false,
+  "JNI_create_or_entry_proved": false,
+  "Level1_proof": false,
+  "private_journal_sha256": "1800a485511e5a75d2b22f359cdb5e4894526579417f5ad1a9429f9924606014",
+  "authored_witness_reader_negative_cases_executed": 15,
+  "authored_ABI1_reader_negative_cases_executed": 23,
+  "Android_api": 35,
+  "ABI": "x86_64",
+  "guest_process_id": 2956,
+  "actual_loaded_identities": {
+    "library": {
+      "sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+      "bytes": 1930408,
+      "device": 65067,
+      "inode": 32775,
+      "modified_seconds": 1792211548,
+      "mode": 33261,
+      "scope": "extracted-regular-readonly-file-not-mapped-page-attestation",
+      "path_sha256": "55a4665ee9edf9e8612ac7d59efff36ebf378606bcafebdaf1b291206a8d22ca"
+    },
+    "runtime": {
+      "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+      "bytes": 1617608,
+      "device": 65067,
+      "inode": 32774,
+      "modified_seconds": 1792158648,
+      "mode": 33261,
+      "scope": "extracted-regular-readonly-file-not-mapped-page-attestation",
+      "path_sha256": "25f03968870bc7cffba9ac015f5550b09c3b51558c6ef341d7fd34f03f823d4c"
+    }
+  },
+  "facade_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+  "source_receipt_sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c",
+  "source_fact": "loaded-extracted-identities is written only after DirectElf.load/System.load and both post-load inspect calls return normally",
+  "smoke_asset_sha256": "8247550d9f1be47c3ec4888108012213bd5bf79691c2df743ceac7c1a38ea601",
+  "static_APK_model_guards": {
+    "calibration": {
+      "bytes": 2685,
+      "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59",
+      "declared_sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59",
+      "matches": true
+    },
+    "config": {
+      "bytes": 2404,
+      "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "declared_sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+      "matches": true
+    }
+  },
+  "static_model_hash_match_is_not_an_Android_test": true,
+  "remaining_precreate_guards": "base64/source checks, modelParent absence/mkdir, chmod, canonical-path equality; coarse failure stage does not identify which guard",
+  "raw_text_or_frames_or_coords": false,
+  "unchanged_built_DirectV2Smoke_sha256": "3bedeb04130f512195088fdbea6565a52f840d19c9c43ae6e3103629b9dbce62",
+  "actual_build_input_plan_sha256": "616ff8aad09733db41b5fc0d3c217e862ab89fcd24648f714ae268eafe4f5ad2",
+  "actual_APK_sha256": "23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d"
+}

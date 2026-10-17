@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-actual-ABI1-instrumentation-failure-aggregate/v1",
+  "instrumentation_bytes": 298,
+  "instrumentation_sha256": "491a954b82d63c96985e3d0f3df2a685767b9ca0628ba1bdef1e862c4665ba52",
+  "actual_ADB_exit": 0,
+  "actual_ADB_elapsed_s": 230.405569131,
+  "marker_fields": {
+    "calls": "0",
+    "emissions": "0",
+    "failure_class": "IllegalStateException",
+    "failure_stage": "connect-production-client",
+    "walkthu_status": "failed-public8-android-service-native-only"
+  },
+  "instrumentation_codes": [
+    "0"
+  ],
+  "raw_journal_text_or_coords": false,
+  "claim": "failed actual instrumentation marker, no Service/native pass"
+}
