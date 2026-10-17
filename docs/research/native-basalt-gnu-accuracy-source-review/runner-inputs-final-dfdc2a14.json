@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "status": "source-ack",
+  "source_commit": "dfdc2a14",
+  "root_cherry": "e60b9976",
+  "pins": {
+    "runner_inputs.py": {
+      "bytes": 15935,
+      "sha256": "9f53df693cdc419247c0d182ecfe6f91e4d79f9c2752f514d2fb4a52303d49c9"
+    },
+    "test_runner_inputs.py": {
+      "bytes": 5851,
+      "sha256": "3dd21b37ec65df9a3058bdfb0902c360863c92f684a8cfaadbe8cda24709c6d2"
+    }
+  },
+  "resolves_initial_review": "runner-inputs-initial-80992278.json",
+  "verified": [
+    "Exact declared native runtime tool observation schema required",
+    "Actual tool/inner/publisher exit0, final-owned and both job/publication cleanup absence required",
+    "Positive observed whole<=300 and actual work/publication phase bounds required",
+    "Terminal publication receipt path+SHA joins exact current pinned runtimeOuterReceipt",
+    "Observed plan digest equals owner expected_plan_sha256 and exactly one independently sealed sourcePins plan.json entry",
+    "Returned exact runtime plan pin is read and body-hashed by existing bounded unaliased file reader before any raw rows escape",
+    "Authored actual-helper mutation control rejects foreign path/hash/schema/plan/late publication/residual child metadata"
+  ],
+  "limits": {
+    "reviewer_tests_runtime_actual_seals_raw_GT_reads": false,
+    "actual_current12file_sealed_binding_still_required": true,
+    "postanalysis_or_metric_execution_not_qualified_by_source_ack": true,
+    "new_candidate_or_hardware_authority": false
+  },
+  "remaining_source_blocker_in_scope": null
+}
