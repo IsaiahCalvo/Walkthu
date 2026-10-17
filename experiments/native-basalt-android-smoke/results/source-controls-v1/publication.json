@@ -1,0 +1,11 @@
+{
+  "schema": "native-smoke-source-controls-publication/v1",
+  "actualToolChunk": "b4f107",
+  "actualExitCode": 0,
+  "receiptSha256": "30a207b69a3c8b4b89f4222257445a829c4bb9e87bba9232004af971049f12f3",
+  "stdoutSha256": "1c508a70002eb6c3b8a740f4d2d2d7f03739dbb34ff42d7bf9d2d6a9c3c19cd8",
+  "controls": 9,
+  "ASTFiles": 5,
+  "elapsedSeconds": 0.403414189000614,
+  "limitations": "Authored marker parser/AST only; no APK compiler, Android, Binder, JNI, estimator or physical execution."
+}

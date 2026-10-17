@@ -1,0 +1,46 @@
+{
+  "schema": "native-android-smoke-source-controls/v1",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_controls"
+  ],
+  "pythonSha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "exitCode": 0,
+  "elapsedSeconds": 0.403414189000614,
+  "timedOut": false,
+  "groupAbsent": true,
+  "sourceBefore": {
+    "experiments/native-basalt-android-smoke/build.py": "53cef670ea0f27c3dad37106cd46f191cc5e5a5191ba9923e5f8e527a3011ab3",
+    "experiments/native-basalt-android-smoke/native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "experiments/native-basalt-android-smoke/prepare.py": "01774c589eebd1b4c176cddb4b4f8cebad14e8d60fa84be2df89b5fcb4dd0a69",
+    "experiments/native-basalt-android-smoke/prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "experiments/native-basalt-android-smoke/test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963",
+    "experiments/native-basalt-android-smoke/CloudSmoke.kt": "7daf8cd0b917c56fbe097a13bf1613dba8d0d275c4c9054b14764bb5de6e30fb",
+    "experiments/native-basalt-android-smoke/AndroidManifest.xml": "5b1eb1c1d7fb5aa7cacd9adfdfc96ca9954b8bd0ba071d9d1199f6b5850db822",
+    "experiments/native-basalt-android-smoke/PUBLIC-CASE-NOTICE.md": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
+  },
+  "sourceAfter": {
+    "experiments/native-basalt-android-smoke/build.py": "53cef670ea0f27c3dad37106cd46f191cc5e5a5191ba9923e5f8e527a3011ab3",
+    "experiments/native-basalt-android-smoke/native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "experiments/native-basalt-android-smoke/prepare.py": "01774c589eebd1b4c176cddb4b4f8cebad14e8d60fa84be2df89b5fcb4dd0a69",
+    "experiments/native-basalt-android-smoke/prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "experiments/native-basalt-android-smoke/test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963",
+    "experiments/native-basalt-android-smoke/CloudSmoke.kt": "7daf8cd0b917c56fbe097a13bf1613dba8d0d275c4c9054b14764bb5de6e30fb",
+    "experiments/native-basalt-android-smoke/AndroidManifest.xml": "5b1eb1c1d7fb5aa7cacd9adfdfc96ca9954b8bd0ba071d9d1199f6b5850db822",
+    "experiments/native-basalt-android-smoke/PUBLIC-CASE-NOTICE.md": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
+  },
+  "astFiles": 5,
+  "status": "passed",
+  "androidExecuted": false,
+  "nativeExecuted": false,
+  "priorLauncherFailure": {
+    "chunk": "a920c1",
+    "exitCode": 1,
+    "failure": "SyntaxError in root caller before any imports/AST/tests or child launch"
+  },
+  "stdoutSha256": "1c508a70002eb6c3b8a740f4d2d2d7f03739dbb34ff42d7bf9d2d6a9c3c19cd8"
+}
