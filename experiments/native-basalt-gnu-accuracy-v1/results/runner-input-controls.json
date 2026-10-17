@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-GNU-v2-raw-input-authored-controls/v1",
+  "status": "passed",
+  "tests": 8,
+  "failures": 0,
+  "errors": 0,
+  "elapsed_s": 0.042203176009934396,
+  "source_pins": {
+    "experiments/native-basalt-gnu-accuracy-v1/runner_inputs.py": "1c5394a60215268ed7d527e872227cf4ad694f5201dede3e4e37dca1fffadbd1",
+    "experiments/native-basalt-gnu-accuracy-v1/test_runner_inputs.py": "b7f7247872c44ec7fb8c8732fe52229a8db7128fe7b8bd5f0831a79e1c0f920b",
+    "experiments/native-basalt-gnu-accuracy-v1/raw_adapter.py": "7e6bf5dfc20132f71d94e2a37a8e6939d00ee7b43580201d688b7a5e09fe1185",
+    "experiments/basalt-optimizer-admission/classify.py": "17f29ae0acac80464a78c657395aeadab2a3457dfdd01d8c9b362999cbacb828"
+  },
+  "source_pre_post_held": true,
+  "before": {
+    "used": 11095678976,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 546164736,
+    "workspace_free": 1116512256
+  },
+  "after": {
+    "used": 11096530944,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "tmp_free": 546164736,
+    "workspace_free": 1116512256
+  },
+  "real_raw_reference_or_estimator_read": false,
+  "child_processes_launched": 0,
+  "bounds": {
+    "cpu": [
+      1
+    ],
+    "AS_bytes": 268435456,
+    "external_whole_s": 20
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-actual-tool-observation/v1",
+  "actual_exit_code": 0,
+  "chunk_id": "da1132",
+  "actual_tool_wall_s": 0.210832592,
+  "tests": 8,
+  "unittest_elapsed_s": 0.006,
+  "python_test_phase_elapsed_s": 0.042203176009934396,
+  "entry": "taskset -c 1 timeout --signal=TERM --kill-after=5 20 python -B -; inline unittest loadTestsFromName(test_runner_inputs)",
+  "receipt_sha256": "c6042e67a86cb72fb1e5ca131cf0e80ced769c075692aa93789839b2b5f002df",
+  "real_raw_or_reference_read": false
+}
