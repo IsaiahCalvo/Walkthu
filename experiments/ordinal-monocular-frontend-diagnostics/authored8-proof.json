@@ -1,0 +1,61 @@
+{
+  "schema": "walkthu-feature-diagnostic-authored8/v1",
+  "status": "passed",
+  "tests": 8,
+  "pass": 8,
+  "fail": 0,
+  "tool_exit": 0,
+  "tool_id": "fa864b",
+  "bash_time_s": 0.23,
+  "tool_wait_s": 0.384804488,
+  "source_pre_post_held": true,
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-frontend-diagnostics/diagnostic-adapter.mjs",
+      "bytes": 4226,
+      "sha256": "3e8d1c3671d4b98189934dcabd23725131a384ef8416c8bbc4e7c482818b53aa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-frontend-diagnostics/diagnostic-adapter.test.mjs",
+      "bytes": 4749,
+      "sha256": "7f45baf906cecc0b007336b1828013971370426dabc8bf3005df7ac36a63bb2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json",
+      "bytes": 168,
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  ],
+  "stdout_sha256": "16cea77de6f30ee6c16b93a768e0b65bb4d2340c6df1bf7c6d42cfb53aa30aaf",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "resource_peak": null,
+  "known_pid_cleanup": null,
+  "scope": "direct finite timeout30+kill3 CPU3 Node192MiB authored tests only; no monitor/whole resource/individual PID epoch claim; final process completed tool0",
+  "prior_v1": {
+    "tests": 8,
+    "pass": 8,
+    "tool_exit": 0,
+    "bash_time_s": 0.88,
+    "scope": "Before original-exception diagnostic record added; retained external at authored-v1"
+  }
+}
