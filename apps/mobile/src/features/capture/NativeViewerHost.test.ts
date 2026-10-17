@@ -10,8 +10,11 @@ import { NativeViewerHost } from "./NativeViewerHost";
 import { nativeProviderFixture } from "../../../../web/src/components/viewer/indoor-tracking/native-provider-fixture";
 
 const mock=vi.hoisted(()=>({web:null as WebViewProps|null,source:null as ArcoreIndoorSessionProps|null,
-  scripts:[] as string[],serial:0,listeners:new Set<(state:string)=>void>()}));
+  scripts:[] as string[],serial:0,listeners:new Set<(state:string)=>void>(),
+  requestCameraPermission:vi.fn(async()=>({status:"denied",granted:false,canAskAgain:false,expires:"never"}))}));
 vi.mock("expo-modules-core",()=>({uuid:{v4:()=>`00000000-0000-4000-8000-${String(++mock.serial).padStart(12,"0")}`}}));
+// The real provider imports its optional capture session; this host fixture never starts that camera.
+vi.mock("expo-camera",()=>({Camera:{requestCameraPermissionsAsync:mock.requestCameraPermission}}));
 vi.mock("react-native",async()=>{
   const React=await import("react");
   return {AppState:{currentState:"active",addEventListener:(_name:string,fn:(state:string)=>void)=>{mock.listeners.add(fn);return{remove:()=>mock.listeners.delete(fn)};}},
@@ -35,7 +38,8 @@ vi.mock("./ArcoreIndoorSession",async()=>{
   const React=await import("react");
   return {ArcoreIndoorSession:(props:ArcoreIndoorSessionProps)=>{mock.source=props;return React.createElement("div",{"data-testid":"native-source-seam"});}};
 });
-afterEach(()=>{cleanup();mock.web=null;mock.source=null;mock.scripts=[];mock.serial=0;mock.listeners.clear();});
+afterEach(()=>{cleanup();expect(mock.requestCameraPermission).not.toHaveBeenCalled();mock.requestCameraPermission.mockClear();
+  mock.web=null;mock.source=null;mock.scripts=[];mock.serial=0;mock.listeners.clear();});
 const url="https://viewer.test/walkthroughs/walk";
 type LoadEvent=Parameters<NonNullable<WebViewProps["onLoadStart"]>>[0];
 type MessageEvent=Parameters<NonNullable<WebViewProps["onMessage"]>>[0];
