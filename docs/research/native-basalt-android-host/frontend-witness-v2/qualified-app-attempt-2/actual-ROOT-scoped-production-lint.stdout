@@ -1,0 +1,1 @@
+{"schema":"native-basalt-current-production-rules-scoped-lint/v1","files":55,"errorCount":0,"warningCount":0,"fatalErrorCount":0,"rules":"unchanged actual apps/web/eslint.config.mjs export; ROOT base for explicit cross-workspace scope","fixed":false,"cache":false,"runtimeExecuted":false}

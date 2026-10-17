@@ -1,0 +1,169 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "command_failures": [
+    {
+      "child_cap_exceeded": true,
+      "exit_code": -15,
+      "label": "actual-ROOT-android-selector-metro"
+    }
+  ],
+  "error": "one-or-more-independent-verification-jobs-failed",
+  "final_before_publication": {
+    "group_absence": {
+      "455537": true,
+      "455606": true,
+      "455756": true,
+      "456056": true,
+      "457005": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11155415040,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1108484096,
+      "tmp_free": 539725824
+    },
+    "wall_s": 529.2362783040153
+  },
+  "final_resources": {
+    "conservative_bytes": 11154735104,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1108627456,
+    "tmp_free": 539725824
+  },
+  "group_absence": {
+    "455537": true,
+    "455606": true,
+    "455756": true,
+    "456056": true,
+    "457005": true
+  },
+  "id": "b9040cd4-c924-4bba-962b-1bb3e14163cd",
+  "initial_resources": {
+    "conservative_bytes": 11119546368,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1113468928,
+    "tmp_free": 539725824
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 633765888,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/vitest.guard.config.ts"
+      ],
+      "exit_code": 0,
+      "group": 455537,
+      "group_absent_after_exit": true,
+      "label": "actual-no-processor-camera-guards2",
+      "status": "passed",
+      "system_s": 2.723791,
+      "user_s": 8.827462,
+      "wait4_maxrss_kib": 187400,
+      "wall_s": 16.698051651997957
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+      ],
+      "exit_code": 0,
+      "group": 455606,
+      "group_absent_after_exit": true,
+      "label": "actual-ROOT-current-module-es2022",
+      "status": "passed",
+      "system_s": 2.658106,
+      "user_s": 29.729595,
+      "wait4_maxrss_kib": 389476,
+      "wall_s": 42.280806394002866
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/lint.mjs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd"
+      ],
+      "exit_code": 0,
+      "group": 455756,
+      "group_absent_after_exit": true,
+      "label": "actual-ROOT-scoped-production-lint",
+      "status": "passed",
+      "system_s": 4.354423,
+      "user_s": 28.676901,
+      "wait4_maxrss_kib": 409512,
+      "wall_s": 48.34745957699488
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=512",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs",
+        "/workspace/scratch/native-basalt-current-app-closure-external/b9040cd4-c924-4bba-962b-1bb3e14163cd"
+      ],
+      "child_cap_exceeded": true,
+      "exit_code": -15,
+      "group": 456056,
+      "group_absent_after_exit": true,
+      "label": "actual-ROOT-android-selector-metro",
+      "resource_observation_before_continuation": {
+        "conservative_bytes": 11155447808,
+        "oom": 0,
+        "oom_kill": 0,
+        "overlay_free": 1109053440,
+        "tmp_free": 539725824
+      },
+      "source_held_before_independent_continuation": true,
+      "status": "failed",
+      "system_s": 14.903817,
+      "user_s": 149.841208,
+      "wait4_maxrss_kib": 560900,
+      "wall_s": 242.01767386400024
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=1024",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+      ],
+      "exit_code": 0,
+      "group": 457005,
+      "group_absent_after_exit": true,
+      "label": "actual-ROOT-full-mobile-types",
+      "status": "passed",
+      "system_s": 4.613722,
+      "user_s": 43.326751,
+      "wait4_maxrss_kib": 528552,
+      "wall_s": 64.46797031402821
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-source-fixed-current-app-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11726176256,
+  "source_final_held": true,
+  "source_plan_sha256": "1e868108ace1d3ef69cfe00c6b3cf6df05f053ef95b1d759c6517e33e99f85cd",
+  "source_pre_post_held": true,
+  "status": "failed",
+  "wall_s_lower_bound": 529.2362783040153
+}

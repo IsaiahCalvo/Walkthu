@@ -1,0 +1,8 @@
+[
+  "taskset",
+  "-c",
+  "2",
+  "/bin/bash",
+  "-c",
+  "{ time -p timeout --signal=TERM --kill-after=5s 995s /bin/bash -c '/workspace/scratch/rgbd-odometry-venv/bin/python -B /tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/derive-completion.py --base /tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/source-plan.json --delta /tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/source-fixed-delta.json --expected-delta-sha256 e42532013810766d2af81dee9b42d984fec60dfaf4846c2196a4b084a321a958 --plan /workspace/scratch/native-basalt-current-app-closure-external/plans/1e868108ace1d3ef69cfe00c6b3cf6df05f053ef95b1d759c6517e33e99f85cd/source-fixed-plan.json && exec /workspace/scratch/rgbd-odometry-venv/bin/python -B /tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py --plan /workspace/scratch/native-basalt-current-app-closure-external/plans/1e868108ace1d3ef69cfe00c6b3cf6df05f053ef95b1d759c6517e33e99f85cd/source-fixed-plan.json --expected-plan-sha256 1e868108ace1d3ef69cfe00c6b3cf6df05f053ef95b1d759c6517e33e99f85cd --minor-reserve-bytes 2550136832' >/workspace/scratch/native-basalt-current-app-closure-external/callers/33a87089-a539-4f24-bea5-239503fc33bb/stdout.txt 2>/workspace/scratch/native-basalt-current-app-closure-external/callers/33a87089-a539-4f24-bea5-239503fc33bb/stderr.txt; } 2>/workspace/scratch/native-basalt-current-app-closure-external/callers/33a87089-a539-4f24-bea5-239503fc33bb/outer.time"
+]
