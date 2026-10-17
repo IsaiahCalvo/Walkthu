@@ -59,7 +59,7 @@ def main():
             'TMPDIR':str(tmp),'TMP':str(tmp),'TEMP':str(tmp),'XDG_CACHE_HOME':str(cache),
             'NODE_COMPILE_CACHE':str(cache/'node'),'NEXT_TELEMETRY_DISABLED':'1','CI':'1',
             'NEXT_PUBLIC_SUPABASE_URL':'http://127.0.0.1:54321','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY':'sb_publishable_local_ui_fixture',
-            'NODE_OPTIONS':'--max-old-space-size=768 --require='+str(H/'deny-external-network.cjs'),'NODE_ENV':'development',
+            'NODE_OPTIONS':'--max-old-space-size=1536 --require='+str(H/'deny-external-network.cjs'),'NODE_ENV':'development',
             'PAGE_LINK_NETWORK_REFUSAL_LOG':str(out/'server-network-refusals.jsonl')}
         with socket.socket() as s:s.bind(('127.0.0.1',3067))
         argv=[plan['node']['path'],str(root/'node_modules/next/dist/bin/next'),'dev','--webpack','--port','3067','--hostname','127.0.0.1']

@@ -16,7 +16,7 @@ def main():
     if not re.fullmatch(r'execution-plan(?:-v[1-9][0-9]*)?\.json',args.output_name):raise ValueError('versioned local plan filename only')
     target=H/args.output_name
     if target.exists():raise ValueError('preserve frozen plan; version a subsequent plan explicitly')
-    selected=['AGENTS.md','.gitignore','.gitattributes','package.json','package-lock.json','apps/web','packages/shared','experiments/visual-features','experiments/native-auxiliary-adapter']
+    selected=['AGENTS.md','.gitignore','.gitattributes','package.json','package-lock.json','apps/web','packages/shared','experiments/visual-features','experiments/native-auxiliary-adapter','apps/mobile/modules/walkthu-native-basalt/witness-v2']
     files=[ROOT/p for p in git('ls-files','--',*selected).splitlines() if (ROOT/p).is_file()]
     files += sorted(p for p in H.iterdir() if p.suffix in ('.py','.cjs'))
     sources=[pin(p) for p in sorted(set(files))]
@@ -34,7 +34,7 @@ def main():
     st=CHROMIUM.stat();nonce=str(uuid.uuid4())
     v={'schema':'walkthu-page-link-current-browser-execution/v1','status':'source-frozen-runtime-unexecuted-held',
        'app_base':git('rev-parse','HEAD'),'source_root':str(ROOT),'protected_main':str(MAIN),
-       'app_trees':{p:git('rev-parse','HEAD:'+p) for p in ['apps/web','packages/shared','experiments/visual-features','experiments/native-auxiliary-adapter']},
+       'app_trees':{p:git('rev-parse','HEAD:'+p) for p in ['apps/web','packages/shared','experiments/visual-features','experiments/native-auxiliary-adapter','apps/mobile/modules/walkthu-native-basalt/witness-v2']},
        'external_root':'/tmp/walkthu-page-link-delivery-external/attempt-'+nonce,
        'source_pins':sources,'tool_pins':tools,'node':node,'python':python,'owner':pin(OWNER),'common':pin(H/'common.py'),
        'entry_sha256':pin(H/'run.py')['sha256'],'publisher_sha256':pin(H/'publish.py')['sha256'],
@@ -46,7 +46,7 @@ def main():
        'memory_basis':'anon+shmem+kernel plus own and explicitly supplied other growth; best-effort sampling, no OS reservation',
        'next_output_cap_bytes':384*M,'external_output_cap_bytes':128*M,'workspace_admission_free_bytes':672*M,
        'workspace_live_reserve_bytes':128*M,'tmp_free_floor_bytes':512*M,'resource_watch_s':.5,
-       'expected_cases':2,'node_heap_MiB':{'next':768,'driver':384},'address_space_quota':None,
+       'expected_cases':2,'node_heap_MiB':{'next':1536,'driver':384},'address_space_quota':None,
        'dependency_strategy':'fresh symlink farms only, existing installed packages; local @walkthrough/shared and web overrides; no copies/installs/cache purge',
        'bundler':'documented next dev --webpack, unchanged Next config; default isolated .next/dev',
        'browser_transport':'requires explicit recorded Browser connection/reachability or parent-authorized cloud Playwright decision before execution',
