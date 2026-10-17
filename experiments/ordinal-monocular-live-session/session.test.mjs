@@ -150,3 +150,17 @@ test('caller data descriptors cannot close a session and then publish a frame', 
   session.deliver(proxy,f.owner);
   assert.equal(f.events.length,1);assert.equal(f.events[0].kind,'withdrawn');assert.equal(session.snapshot().consumed,null);
 });
+test('hostile thrown message accessors and error proxies cannot escape sticky retirement', () => {
+  let messageReads=0;
+  const accessor=Object.defineProperty(new Error(), 'message', {get(){messageReads++;throw Error('hostile-message');}});
+  const errorProxy=new Proxy(new Error(), {getOwnPropertyDescriptor(){throw Error('hostile-descriptor');}});
+  for(const thrown of [accessor,errorProxy]) {
+    const f=fixture(),session=createOrdinalMonocularLiveSession(f.options);
+    const raw=new Proxy(read(f,0),{ownKeys(){throw thrown;}});
+    assert.doesNotThrow(()=>session.deliver(raw,f.owner));
+    assert.equal(session.snapshot().closed,true);assert.equal(session.snapshot().reason,'live-unreadable-feature');
+    session.deliver(read(f,0),f.owner);session.close();
+    assert.equal(f.events.length,1);assert.equal(f.events[0].kind,'withdrawn');
+  }
+  assert.equal(messageReads,0);
+});

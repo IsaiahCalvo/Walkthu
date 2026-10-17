@@ -8,6 +8,14 @@ const text = value => {
   if (typeof value !== 'string' || !value.trim() || value.length > 256) throw Error('live-owner-text');
   return value;
 };
+function failureReason(error) {
+  // A thrown value is caller data: even Error.message can be an accessor or Proxy.
+  try {
+    const field = Object.getOwnPropertyDescriptor(error, 'message');
+    if (field && 'value' in field && typeof field.value === 'string') return field.value.slice(0, 160);
+  } catch { /* Never let diagnostic extraction prevent retirement. */ }
+  return 'live-unreadable-feature';
+}
 export function copyLiveOwner(value) {
   const row = owned(value, OWNER_FIELDS);
   return freeze(Object.fromEntries(OWNER_FIELDS.map(key => [key, text(row[key])])));
@@ -67,7 +75,7 @@ export function createLiveFeatureFramePort(options) {
           throw Error('live-frame-sink-must-return-undefined');
         }
       } catch (error) {
-        retire(error instanceof Error ? error.message.slice(0, 160) : 'live-unreadable-feature');
+        retire(failureReason(error));
       } finally { delivering = false; }
     },
     close() { retire('live-explicit-close'); },

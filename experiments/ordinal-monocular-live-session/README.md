@@ -1,6 +1,6 @@
 # Local ordinal camera-gauge session
 
-Source implementation only. The 15 authored controls have not run. The imported
+Source implementation only. The 16 authored controls have not run. The imported
 initializer/PnP/streaming-map algorithms retain their separate actual authored
 and reference proofs; those proofs do not qualify this adapter or a phone.
 
@@ -87,3 +87,6 @@ The planned tests include a real internal analytic seed and later PnP, exact
 read/owner/source/model/clock failures, ID-zero and resurrection checks, genuine
 lost-map withdrawal, snapshots, reentry and async consumer refusal. All scenes
 are authored. No raw/public images, GT, native ELF, SDK or actual phone is read.
+Thrown caller values are also untrusted: diagnostic extraction accepts only an
+own data-string message in a protected block, never reads a message accessor,
+and cannot prevent permanent retirement when the thrown value is a Proxy.

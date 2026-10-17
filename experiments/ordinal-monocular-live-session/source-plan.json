@@ -7,7 +7,7 @@
     "metric_position": false
   },
   "execution_requires_separate_frozen_owned_runner_and_root_lease": true,
-  "expected_controls": 15,
+  "expected_controls": 16,
   "known_node_pin_copied_not_rehashed": {
     "bytes": 124827920,
     "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
@@ -82,16 +82,16 @@
       "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
     },
     "experiments/ordinal-monocular-live-session/README.md": {
-      "bytes": 5870,
+      "bytes": 6101,
       "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/README.md",
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/README.md",
-      "sha256": "623c587d0dbc4f211d1afe298c21c615f7a58b8e86b7846b67e2030baa13e5ed"
+      "sha256": "b32ed9acb2d1134c72993020f47352cb11e7c5319b88100b4dddb89fb91ba05f"
     },
     "experiments/ordinal-monocular-live-session/feature-port.mjs": {
-      "bytes": 5351,
+      "bytes": 5698,
       "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/feature-port.mjs",
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/feature-port.mjs",
-      "sha256": "a09d4d918b37e02cfe239c8de6513b3be266fd3a07ac337cc4be55bf5ac97f3a"
+      "sha256": "f9333d61fba3c426cc49f791ccea9494550da8b6b5c87c3757557c21e2b55efc"
     },
     "experiments/ordinal-monocular-live-session/session.mjs": {
       "bytes": 4022,
@@ -100,10 +100,10 @@
       "sha256": "dd4671c278d2a3d09c1f4afe83a0a88d9c231ad18656f4999c8dede85149d983"
     },
     "experiments/ordinal-monocular-live-session/session.test.mjs": {
-      "bytes": 10110,
+      "bytes": 10998,
       "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.test.mjs",
       "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.test.mjs",
-      "sha256": "1adfa739736295ca64465a65f5359cb956da5a9728279d2f7de8de98a2e818f0"
+      "sha256": "e2a98481c0e9fa97207efd2e142521527694d45c3487172d64702bd6b95e77da"
     },
     "experiments/ordinal-monocular-map-extension/candidates.mjs": {
       "bytes": 6092,
