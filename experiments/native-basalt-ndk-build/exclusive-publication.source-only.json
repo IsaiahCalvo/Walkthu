@@ -1,0 +1,49 @@
+{
+  "protocol": "walkthu-NDK-exclusive-resource-source-publication/v1",
+  "status": "source-only-not-executed-awaiting-root-exclusive-resource-lease",
+  "historical_plan_SHA": "4861adce3d7a2fe358c2016b9eb1c2fc4f647ef2c9fa45318736ccb125bb5005",
+  "historical_plan_unrun": true,
+  "new_plan_SHA": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "launch_argv": [
+    "timeout",
+    "--kill-after=10s",
+    "1820s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/run.py",
+    "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc"
+  ],
+  "source_resource_changes_only": true,
+  "files": {
+    "exclusive-resource-variant.json": {
+      "bytes": 5154,
+      "sha256": "3a0dc4d01894e95cefb351df669e06402582425cf7896a503b6eb470a41967f2"
+    },
+    "runtime-packaging-boundary.json": {
+      "bytes": 3936,
+      "sha256": "a490341d8998a48e90fccec23f064cb591fa0492c3111048cf554a6f4ef471e4"
+    },
+    "exclusive-resource-plan.md": {
+      "bytes": 2705,
+      "sha256": "1cbe56f4e9a5d5f65c81c5fe0108999ac42e51288b63220fbe3fb8aeb663182d"
+    },
+    "exclusive/build.py": {
+      "bytes": 8563,
+      "sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726"
+    },
+    "exclusive/plan.json": {
+      "bytes": 23523,
+      "sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc"
+    },
+    "exclusive/run.py": {
+      "bytes": 13314,
+      "sha256": "0f134a1df01436687acfad6bcf04b3489644c5d066bbf02b1205ea858095914b"
+    },
+    "exclusive/inspect.py": {
+      "bytes": 5537,
+      "sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183"
+    }
+  },
+  "compiler_CMake_preprocessor_ELF_load_test_execution": false,
+  "APK_member_body_read_or_extracted": false
+}

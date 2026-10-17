@@ -1,0 +1,72 @@
+{
+  "protocol": "walkthu-NDK-exclusive-resource-source-variant/v1",
+  "historical_unrun_plan": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/plan.json",
+    "bytes": 21086,
+    "sha256": "4861adce3d7a2fe358c2016b9eb1c2fc4f647ef2c9fa45318736ccb125bb5005"
+  },
+  "historical_source_commit": "1caaf627",
+  "historical_not_executed": true,
+  "resource_change": {
+    "old_concurrent_forecast_bytes": 2684354560,
+    "new_concurrent_forecast_bytes": 268435456,
+    "owned_forecast_bytes": 4294967296,
+    "requirement": "EXCLUSIVE NDK compiler lease; no other numeric/compiler job. Root metadata256MiB is separately charged. Fresh forecast required; no automatic discounts.",
+    "output_base": "/workspace/scratch/native-basalt-ndk-build-external",
+    "temporary_files": "Fresh exclusive output/tmp on workspace overlay; no/tmp fallback. Existing/tmp512MiB protected reserve remains checked.",
+    "output_cap_bytes": 201326592
+  },
+  "source_byte_identity": {
+    "build.py": {
+      "base": {
+        "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/build.py",
+        "bytes": 8563,
+        "sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726"
+      },
+      "copy": {
+        "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/build.py",
+        "bytes": 8563,
+        "sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726"
+      },
+      "identical": true
+    },
+    "inspect.py": {
+      "base": {
+        "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/inspect.py",
+        "bytes": 5537,
+        "sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183"
+      },
+      "copy": {
+        "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/inspect.py",
+        "bytes": 5537,
+        "sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183"
+      },
+      "identical": true
+    }
+  },
+  "supervisor_source_port": {
+    "base": {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/run.py",
+      "bytes": 13205,
+      "sha256": "b5e5e02e25597e28dae9cb73ae13a7627d60093855c6cd5f5650c66f6a8bfd6a"
+    },
+    "variant": {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/run.py",
+      "bytes": 13314,
+      "sha256": "0f134a1df01436687acfad6bcf04b3489644c5d066bbf02b1205ea858095914b"
+    },
+    "only_changed_statement": "Output root changes to workspace plus no-symlink ancestry check. Replacing this one statement restores original source bytes exactly.",
+    "exact_reverse_restores_original": true,
+    "diff": "--- historical-NDK/run.py\n+++ exclusive/run.py\n@@ -2,7 +2,7 @@\n from pathlib import Path\n import ctypes,hashlib,json,os,resource,signal,subprocess,sys,time,uuid\n HERE=Path(__file__).resolve().parent;START=time.monotonic();planPath=HERE/'plan.json';expected=sys.argv[1];assert len(sys.argv)==2;planBytes=planPath.read_bytes();assert hashlib.sha256(planBytes).hexdigest()==expected;plan=json.loads(planBytes);assert str(Path(sys.executable).resolve())==plan['python'];resource.setrlimit(resource.RLIMIT_AS,(plan['outer_AS_bytes'],8*1024**3));runid=uuid.uuid4().hex\n-OUT=Path('/tmp/walkthu-native-basalt-ndk-build')/runid;OUT.mkdir(parents=True);binding=OUT/'binding.json';analysis=OUT/'analysis'\n+outputBase=Path('/workspace/scratch/native-basalt-ndk-build-external');assert all(not p.is_symlink()for p in [outputBase,*outputBase.parents]);OUT=outputBase/runid;OUT.mkdir(parents=True);binding=OUT/'binding.json';analysis=OUT/'analysis'\n r={'schema':'walkthu-native-basalt-NDK-outer-execution/v1','status':'pending','plan_sha256':expected,'uuid':runid,'stages':[],'memory':[],'phase_caps_s':plan['phase_caps_s'],'whole_cap_s':1800,'outer_python':str(Path(sys.executable).resolve()),'outer_python_version':sys.version,'raw_rows_parsed_by_outer':False,'GT_read':False,'sealed_rows_read':False,'controls_only':False,'compile_only':True,'estimator_execution':False,'source_unchanged':False,'terminal_required':True,'completion_contract':'exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete','contention':'Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.'};groups=[];children=[];baseline=None;work_open=True;last_hash_sample=0.0\n def sha(path):\n  global last_hash_sample\n"
+  },
+  "unchanged": [
+    "14math+22TU source/tool/header map/actual compiler and flags",
+    "JNI/CABI/prepared sources and11exports",
+    "javac/configure/-M/actual.d/linktrace/ELF/TLS policy",
+    "1800whole1740work20cleanup40post/outer1820+10",
+    "owned4GiBforecast/RSSguard/childAS6GiB/outerAS512MiB",
+    "shared15GiB/OOM0/.5sampling/tmp512MiB/overlay128MiB/output192MiB",
+    "mandatory checked receipt+terminal+actualexit0+owned0"
+  ],
+  "compiler_or_numerical_execution": false
+}

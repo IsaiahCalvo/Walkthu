@@ -1,0 +1,66 @@
+{
+  "protocol": "walkthu-native-basalt-runtime-packaging-boundary/v1",
+  "scope": "Metadata-only cached NDK pin and existing APK ZIP central-directory comparison; no member body read/extracted, no ELF loaded or runtime executed.",
+  "NDK_runtime": {
+    "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+    "bytes": 1617608,
+    "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+    "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+    "pin_source": {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json",
+      "bytes": 1935403,
+      "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb"
+    },
+    "current_binary_rehashed_here": false
+  },
+  "old_APK": {
+    "immutable_receipt": {
+      "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/receipt.json",
+      "bytes": 6530,
+      "sha256": "bd29cb7b99314923119721b5a52d59b7437cc8e521d3279c55e254f0fdb7dd28"
+    },
+    "inspection_metadata": {
+      "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/inspection.json",
+      "bytes": 20172,
+      "sha256": "f65a0d54a0654aa5ad34e16eb14b760020b1b2a2cb3fe68beb9d73158b015b4d"
+    },
+    "inherited_artifact": {
+      "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk",
+      "sha256": "41ee745902d2d35be042714bc0618a05da66c232d5563ab2de680912186a5178",
+      "bytes": 58695471
+    },
+    "current_size_matches_metadata": true,
+    "fresh_whole_APK_rehash": false,
+    "selected_member": {
+      "name": "lib/x86_64/libc++_shared.so",
+      "uncompressed_bytes": 1252080,
+      "compressed_bytes": 1252080,
+      "CRC32": "2f084e70",
+      "header_offset": 21556000,
+      "compression_method": 0,
+      "sha256": null,
+      "body_read": false,
+      "extracted": false
+    }
+  },
+  "comparison": {
+    "exact_bytes_equal": false,
+    "basis": "Different file/member sizes prove raw stored bytes cannot match the cached NDK runtime. APK member SHA remains unknown under metadata-only scope.",
+    "cached_NDK_bytes": 1617608,
+    "packaged_old_member_bytes": 1252080,
+    "NDK_raw_sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+    "possible_transform": "APK stripping/packaging may transform an otherwise related runtime; not established by size/CRC or old ELF architecture metadata.",
+    "ABI_or_SDK_RN_compatibility": null,
+    "Android_loaded_runtime_identity": null
+  },
+  "before_new_APK_qualification": [
+    "Choose and pin one actual x86_64 libc++_shared runtime across RN/Expo/newJNI dependencies; do not rely on pickFirst ordering.",
+    "Establish whether the existing APK runtime is a verified stripped form or a different runtime by a separately recorded transformation/symbol/ABI comparison; do not label mismatch as compatible from basename/architecture.",
+    "If replacing or overriding runtime selection, independently qualify compatibility with all existing RN/Expo/native dependencies; no automatic package change in this namespace.",
+    "Bind the exact post-packaging/extracted member SHA and any strip command/source input SHA to the library source receipt and actual runtime loader contract.",
+    "Package the full applicable Basalt/Eigen/FAST/NDK/libc++/dependency notices and corresponding-source obligations; MIT module license alone is insufficient."
+  ],
+  "NDK_static_build_preparation_blocked": false,
+  "APK_Runtime_Service_qualification_established": false,
+  "old_results_or_packaging_modified": false
+}
