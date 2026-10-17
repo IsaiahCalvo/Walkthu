@@ -1,4 +1,5 @@
 {
+  "change": "Timing scope labels corrected; original observer/terminal bytes unchanged; no rerun.",
   "files": {
     "caller-stderr.log": {
       "bytes": 0,
@@ -17,9 +18,14 @@
       "sha256": "21e8bf0ad3720b7451e3a990eec699eabe019f2549596c7aefa078d89659f0f2"
     },
     "summary.json": {
-      "bytes": 764,
-      "sha256": "092931d038f97b9dcd716e280f2c7a703eaa6498c455321d6fc58304957e33e3"
+      "bytes": 946,
+      "sha256": "b985125f5894172acc9f4e16a81f2db4c7a55f60dcf92f3b591b44f4873dc8aa"
+    },
+    "timing-scope-correction.json": {
+      "bytes": 1915,
+      "sha256": "6f801765596101fba7fa88f51af9b360a81e80973b591ac5d34e7b1e2249941f"
     }
   },
-  "schema": "walkthu-NEW-smoke-six-controls-publication/v1"
+  "schema": "walkthu-NEW-smoke-six-controls-publication/v1",
+  "supersedes_publication_sha256": "e43e2c733c306f1257a9cd4ad93574726920b1338fed1c46a419ae5f43ec16ab"
 }

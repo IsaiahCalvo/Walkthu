@@ -1,0 +1,30 @@
+{
+  "authored_control_wrapper_scope": "Earlier runpy control checked intervals similarly start after Python imports and end before result writes/stdout; outer Bash times remain0.62s for five runner controls,0.40s original forensic9 and0.35s targeted1. All exact intervals and failed results preserved.",
+  "general": "All Python observer intervals start after stdlib imports; values named actual_whole_s in original observer JSON end just after child wait, before postchecks/publication. Preserve original exact bytes as historical observations. These fields are partial intervals, not entire Bash invocations. Bash time-p independently measures the outer invocation including startup/postchecks/publication, rounded to hundredths. No clock mapping or total tool-wall inference is asserted.",
+  "new_check_py_scope": "actual_checked_whole_s_lower_bound and actual_whole_s_lower_bound in the six-control checked source begin inside main after imports and remain lower bounds before remaining writes/source checks/stdout. External actual exit and Bash duration are required; no entire-shell monotonic interval is claimed.",
+  "observations": [
+    {
+      "actual_exit": 0,
+      "evidence": "actual-production-helper-JVM-v1",
+      "limit_s": 150,
+      "original_actual_whole_s_partial_interval": 112.16981594200479,
+      "outer_Bash_time_p_s": 112.3
+    },
+    {
+      "actual_exit": 1,
+      "evidence": "interrupted-API-admission-v1",
+      "limit_s": 360,
+      "original_actual_whole_s_partial_interval": 10.353942677000305,
+      "outer_Bash_time_p_s": 10.89
+    },
+    {
+      "actual_exit": 0,
+      "evidence": "actual-cached-Android36-API-v1",
+      "limit_s": 360,
+      "original_actual_whole_s_partial_interval": 199.50849753801594,
+      "outer_Bash_time_p_s": 199.86
+    }
+  ],
+  "schema": "walkthu-model-directory-observer-timing-scopes/v1",
+  "status": "scope-corrections-without-reruns"
+}

@@ -2,7 +2,6 @@
   "OOM_three_pre_post_zero": true,
   "SDK_AVD_compiler_preparer_guest_execution": false,
   "actual_Bash_time_p_s": 0.77,
-  "actual_external_monotonic_whole_s": 0.38335882098181173,
   "actual_outer_tool_exit": 0,
   "actual_outer_tool_reported_wall_s": 0.639578461,
   "known_identity": {
@@ -11,10 +10,13 @@
     "start_ticks": "19474204"
   },
   "next": "Prospective preparation-proposal.json requires a separate source setup/hash lease; no automatic preparation/build/guest.",
+  "observer_clock_scope": "Partial interval; see timing-scope-correction.json. Actual outer invocation is Bash time-p0.77s.",
+  "observer_prelaunch_through_child_wait_s": 0.38335882098181173,
   "post_PID_and_group_absent": true,
   "source_plan_sha256": "c039275ca2ae1223a54f557c0ac479e620eba9a79b26df324b8d2ce3a7a9260b",
   "source_pre_post_held": true,
   "status": "passed-six-pure-source-guard-controls-only",
+  "timing_values_relabelled_without_rerun": true,
   "tool_chunk": "d5040f",
   "whole_cap_s": 20
 }

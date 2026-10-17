@@ -1,0 +1,24 @@
+{
+  "actual_exit_code": 0,
+  "actual_outer_Bash_time_p_s": 0.77,
+  "correct_label": "observer_prelaunch_through_child_wait_s",
+  "executed_source_excerpts": [
+    "import hashlib,json,os,pathlib,shutil,signal,subprocess,time,uuid",
+    "started=time.monotonic();root=pathlib.Path('/workspace/scratch/native-basalt-model-directory');source=root/'experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild';plan=source/'controls-plan.json';expected='c039275ca2ae1223a54f557c0ac479e620eba9a79b26df324b8d2ce3a7a9260b';key=uuid.uuid4().hex",
+    " elapsed=time.monotonic()-started",
+    "post={str(p):sha(p)for p in (plan,source/'check.py')};after=resources();members=[]"
+  ],
+  "misleading_original_field": "actual_whole_s",
+  "no_test_or_control_rerun": true,
+  "original_exact_value_s": 0.38335882098181173,
+  "original_raw_observer_preserved": "caller-tool-observation.json",
+  "original_terminal_preserved": "caller-stdout.log plus tool chunk d5040f",
+  "outer_Bash_scope": "Bash time -p around env Python observer invocation, including startup, child, postchecks and publication. Rounded to hundredths by Bash.",
+  "outer_invocation_below_20_s": true,
+  "schema": "walkthu-observer-timing-scope-correction/v1",
+  "scope": "Python observer clock begins after its stdlib imports; interval ends immediately after child wait. Includes observer prelaunch resource/source checks and child lifetime; excludes observer imports, Bash/env/Python startup, post-source/resource/group checks, receipt hashing/writes and terminal stdout.",
+  "separately_reported_tool_wall_s": 0.639578461,
+  "status": "scope-correction-without-reexecution",
+  "supersedes_publication_sha256": "e43e2c733c306f1257a9cd4ad93574726920b1338fed1c46a419ae5f43ec16ab",
+  "tool_wall_scope": "Tool-reported wall metric, exact value retained; timing basis unspecified. No equality or ordering inference with Bash time or observer clock."
+}
