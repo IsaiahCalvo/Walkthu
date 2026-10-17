@@ -1,0 +1,17 @@
+{
+  "actual_tool_chunk": "09a42b",
+  "session": 82587,
+  "exit_code": 0,
+  "Bash_time_real_s": 20.46,
+  "Bash_time_user_s": 8.93,
+  "Bash_time_sys_s": 8.36,
+  "owner_terminal_wall_s": 20.122885785996914,
+  "receipt_sha256": "8d932d83631d9d95a1f0aac5ad51a1129de1718cbfbbcc0d33c515a3e2cbcca9",
+  "source_approval_published_before_action": "9e7b9d24",
+  "unreadable_UID0_infrastructure_not_clear": [
+    221,
+    274
+  ],
+  "raw_cache_AVD_SDK_or_branch_deletion": false,
+  "observed_allocation_delta_is_not_exclusive_attribution": true
+}

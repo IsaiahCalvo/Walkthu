@@ -1,0 +1,229 @@
+{
+  "schema": "walkthu-guest-source-capacity-actual/v1",
+  "status": "passed",
+  "approval_sha256": "4b60fadc22683168f1760cb42a882f94c0066f3d508babd48d357dc46c85a4ad",
+  "published_commit": "9e7b9d24",
+  "no_force_prune_branch_raw_cache_or_artifact_deletion": true,
+  "entries": [
+    {
+      "path": "/workspace/scratch/indoor-android-cloud-runtime",
+      "head": "0d529539c9f7b341f2aef6ed7da5db12829cc91e",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-android-cloud-runtime"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    },
+    {
+      "path": "/workspace/scratch/indoor-rolling-translation-score",
+      "head": "c51019853bdea4d6ec1bcbbcc91432a166a2e2cc",
+      "argv": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-rolling-translation-score"
+      ],
+      "status": "removed-normally-ref-retained",
+      "actual_exit": 0
+    }
+  ],
+  "known_unreadable_infrastructure": [
+    221,
+    274
+  ],
+  "global_process_absence_claimed": false,
+  "spaces_before": {
+    "/workspace": 828895232,
+    "/tmp": 559464448
+  },
+  "elapsed_s_before_receipt": 19.86503353100852,
+  "protected_root_unique_files": 542,
+  "processes_before": {
+    "checked_non_zombie": 18,
+    "matches": [],
+    "unreadable_infrastructure_unknown": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "protected_root_post_held": true,
+  "aliases_before_after": 88,
+  "processes_after": {
+    "checked_non_zombie": 13,
+    "matches": [],
+    "unreadable_infrastructure_unknown": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "root_source_directories_absent": true,
+  "final_owned": [],
+  "final_groups": [
+    {
+      "pgid": 440414,
+      "state": "absent"
+    },
+    {
+      "pgid": 440415,
+      "state": "absent"
+    },
+    {
+      "pgid": 440416,
+      "state": "absent"
+    },
+    {
+      "pgid": 440417,
+      "state": "absent"
+    },
+    {
+      "pgid": 440418,
+      "state": "absent"
+    },
+    {
+      "pgid": 440419,
+      "state": "absent"
+    },
+    {
+      "pgid": 440420,
+      "state": "absent"
+    },
+    {
+      "pgid": 440421,
+      "state": "absent"
+    },
+    {
+      "pgid": 440429,
+      "state": "absent"
+    },
+    {
+      "pgid": 440518,
+      "state": "absent"
+    },
+    {
+      "pgid": 440519,
+      "state": "absent"
+    },
+    {
+      "pgid": 440520,
+      "state": "absent"
+    },
+    {
+      "pgid": 440521,
+      "state": "absent"
+    },
+    {
+      "pgid": 440532,
+      "state": "absent"
+    },
+    {
+      "pgid": 440537,
+      "state": "absent"
+    },
+    {
+      "pgid": 440538,
+      "state": "absent"
+    },
+    {
+      "pgid": 440539,
+      "state": "absent"
+    },
+    {
+      "pgid": 440540,
+      "state": "absent"
+    },
+    {
+      "pgid": 440541,
+      "state": "absent"
+    },
+    {
+      "pgid": 440549,
+      "state": "absent"
+    },
+    {
+      "pgid": 440558,
+      "state": "absent"
+    },
+    {
+      "pgid": 440559,
+      "state": "absent"
+    },
+    {
+      "pgid": 440560,
+      "state": "absent"
+    },
+    {
+      "pgid": 440561,
+      "state": "absent"
+    },
+    {
+      "pgid": 440562,
+      "state": "absent"
+    },
+    {
+      "pgid": 440563,
+      "state": "absent"
+    },
+    {
+      "pgid": 440574,
+      "state": "absent"
+    },
+    {
+      "pgid": 440591,
+      "state": "absent"
+    },
+    {
+      "pgid": 440592,
+      "state": "absent"
+    }
+  ],
+  "spaces_after": {
+    "/workspace": 1135042560,
+    "/tmp": 559439872
+  },
+  "wall_before_publication_s": 19.865032038011122
+}
