@@ -1,0 +1,33 @@
+{
+  "schema": "capacity-v19-owner-source-statements/v1",
+  "scope": "Exact four proposal paths only; dependency statements, not tests or global-process proof. No agent asked to execute a scan/test.",
+  "paths": [
+    "/workspace/scratch/motion-20hz-admission",
+    "/workspace/scratch/indoor-openvins-innovations",
+    "/workspace/scratch/indoor-openvins-calibration",
+    "/workspace/scratch/indoor-feature-observations"
+  ],
+  "statements": [
+    {
+      "owner": "monocular_odometry",
+      "status": "CLEAR",
+      "basis": "Current and planned own ARM/ABBA/v18 imports/tool/source scopes use protected ROOT/cache/helper paths, not these four completed checkouts."
+    },
+    {
+      "owner": "jsfeat_basalt_integration",
+      "status": "CLEAR",
+      "basis": "Owner reports all35333 current frozen gate keys/realpath aliases checked against these prefixes; no current/planned source/import/alias/owned-process dependency."
+    },
+    {
+      "owner": "android_runtime_review",
+      "status": "CLEAR",
+      "basis": "Owner current/future references are protected indoor-runtime/native-basalt-android-smoke/indoor-generic-cloud-selftest/indoor-native-basalt-v2-bridge/external SDK/AVD/APK/fixture roots; no dependency on four candidates."
+    }
+  ],
+  "remaining": [
+    "Root current/prospective scope confirmation",
+    "Tracking source statement pending",
+    "No global unreadable-process absence claim; before actual retirement revalidate scoped references/readers and all metadata identities."
+  ],
+  "retirement_executed": false
+}

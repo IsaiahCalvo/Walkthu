@@ -1,0 +1,3893 @@
+{
+  "schema": "inactive-source-worktree-capacity-v19/v1",
+  "status": "metadata-only-proposal",
+  "deletes_or_moves": false,
+  "body_hashes_or_artifact_reads": false,
+  "symlink_traversal": false,
+  "approved_vendor_source_copy_exception": "Only tracked apps/web/public/embedpdf/pdfium.wasm, exact indexOID and existing protectedroot sameblob+size. All actual artifacts/raw/cache/aliases remain excluded.",
+  "status_serialization": "core.preloadIndex=false,index.threads=1; same128MiB cap; first failed threaded-status records preserved separately",
+  "protected_paths": [
+    "/tmp/walkthu-native-basalt-async",
+    "/tmp/walkthu-original-flow-packaged-replay",
+    "/workspace/Walkthu",
+    "/workspace/scratch/generic-web-cache-admission",
+    "/workspace/scratch/indoor-basalt-generic-native-worker",
+    "/workspace/scratch/indoor-final-gate-v12",
+    "/workspace/scratch/indoor-foundation",
+    "/workspace/scratch/indoor-generic-cloud-selftest",
+    "/workspace/scratch/indoor-native-apk",
+    "/workspace/scratch/indoor-native-basalt-v2-bridge",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter",
+    "/workspace/scratch/indoor-runtime",
+    "/workspace/scratch/native-basalt-android-smoke"
+  ],
+  "protected_source_prefixes": [
+    "/workspace/scratch/indoor-basalt-",
+    "/workspace/scratch/indoor-go-webview-",
+    "/workspace/scratch/indoor-jsfeat-",
+    "/workspace/scratch/continuity-"
+  ],
+  "candidates": [
+    {
+      "path": "/workspace/scratch/motion-20hz-admission",
+      "head": "ae5f2b3229da2cbb4f85a3b89c2e2f2285e62af2",
+      "retained_branch_ref": "refs/heads/feature/motion-20hz-admission",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 2843,
+      "root_same_path_same_blob_index_count": 2803,
+      "materialized_files": 2843,
+      "logical_bytes": 34919118,
+      "allocated_file_bytes": 41308160,
+      "allocated_directory_bytes": 1101824,
+      "single_link_file_bytes": 41308160,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "c5803a05eaeb5a21f8da99af2aeb0b030426c76d"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a46e19c5b628cb7a2ec084d16e159d9f0a212b01"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a6bd6749bfc3197a4c5c33b2d362e64e6dc5bf44"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684740,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684740,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684740,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/method-freeze.json",
+          "bytes": 142249,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "0e65b991c92deda876f6d6cfcf1d65920fd1c82d",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 142249,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 142249,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/results/build-plan.json",
+          "bytes": 67117,
+          "allocated_bytes": 69632,
+          "nlink": 1,
+          "git_blob": "2998704c798ca7be0fc097733b40b923c845a43c",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 67117,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 67117,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/results/actual-headers-f659e80b288c4f629aec472b295bc35b.json",
+          "bytes": 323398,
+          "allocated_bytes": 323584,
+          "nlink": 1,
+          "git_blob": "5acd7a1881400d1604a56c83c2878b937777c21b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 323398,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 323398,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/history/method-before-full-orchestration-review.json",
+          "bytes": 141955,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "88a4eb78f687331ed3380e0751d76f1593c3582f",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 141955,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 141955,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "c5803a05eaeb5a21f8da99af2aeb0b030426c76d",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 911670,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 911670,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/continuation-freeze.json",
+          "bytes": 450198,
+          "allocated_bytes": 450560,
+          "nlink": 1,
+          "git_blob": "d06487835d4ed104ee254268f36fb6633a45583d",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 450198,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 450198,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a6bd6749bfc3197a4c5c33b2d362e64e6dc5bf44",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 910800,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 910800,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a46e19c5b628cb7a2ec084d16e159d9f0a212b01",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 910983,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 910983,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-runtime-admission-continuation-freeze.json",
+          "bytes": 450198,
+          "allocated_bytes": 450560,
+          "nlink": 1,
+          "git_blob": "59436ae95d8f0b3d31512cf70926ce65275a4677",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 450198,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 450198,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "bytes": 186354,
+          "allocated_bytes": 188416,
+          "nlink": 1,
+          "git_blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 186354,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 186354,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-abi-initial.json",
+          "bytes": 166829,
+          "allocated_bytes": 167936,
+          "nlink": 1,
+          "git_blob": "fa93e0081a4f5152ada3d4ba4f4c569c77734f7b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 166829,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 166829,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 916787,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 916787,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 263441,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-vio-incremental/results/stage2/build-stage2.json",
+          "bytes": 91162,
+          "allocated_bytes": 94208,
+          "nlink": 1,
+          "git_blob": "1f79d5947ffeeffa9ec24c9a3709cfaf9358ab9f",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 91162,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 91162,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-vio-incremental/results/stage1/build.json",
+          "bytes": 81833,
+          "allocated_bytes": 81920,
+          "nlink": 1,
+          "git_blob": "02fa4fc9940749bb86d0bb653f27b5608988d944",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 81833,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 81833,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/monocular-odometry/results/desk.json",
+          "bytes": 122508,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 122508,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 122508,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/motion-20hz-admission/results/public-replay-completion.json",
+          "bytes": 70193,
+          "allocated_bytes": 73728,
+          "nlink": 1,
+          "git_blob": "bdebd0bf8e19afb714a90e29951bf9b1acf0ee3e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 70193,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 70193,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-public-replay/results/license-closure.json",
+          "bytes": 104676,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "a81c27109470cee2440e401a3cefec26f09fa074",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 104676,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 104676,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-support-observer/results/compiled-header-closure-ed8ef8823949444d9d46376bde28604e.json",
+          "bytes": 153478,
+          "allocated_bytes": 155648,
+          "nlink": 1,
+          "git_blob": "64547dd4c88485192f4167e6973c6a1ce460abe1",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 153478,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 153478,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-desktop.png",
+          "bytes": 72642,
+          "allocated_bytes": 73728,
+          "nlink": 1,
+          "git_blob": "419a98741e93a063b2d03e0806ef7fcaa8541401",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 72642,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 72642,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 1565240,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 1565240,
+          "restore_ref": "refs/heads/feature/motion-20hz-admission",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors",
+      "head": "9d82e4cd72b9e105a9a866d09654283895a1a156",
+      "retained_branch_ref": "refs/heads/research/camera-metadata-priors",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 2797,
+      "root_same_path_same_blob_index_count": 2757,
+      "materialized_files": 2797,
+      "logical_bytes": 34640421,
+      "allocated_file_bytes": 40935424,
+      "allocated_directory_bytes": 1073152,
+      "single_link_file_bytes": 40935424,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "c5803a05eaeb5a21f8da99af2aeb0b030426c76d"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a46e19c5b628cb7a2ec084d16e159d9f0a212b01"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a6bd6749bfc3197a4c5c33b2d362e64e6dc5bf44"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684740,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "678cf985d614710d29bdf5c2cae2035c72edee0b"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684740,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684740,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/method-freeze.json",
+          "bytes": 142249,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "0e65b991c92deda876f6d6cfcf1d65920fd1c82d",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 142249,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 142249,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/results/build-plan.json",
+          "bytes": 67117,
+          "allocated_bytes": 69632,
+          "nlink": 1,
+          "git_blob": "2998704c798ca7be0fc097733b40b923c845a43c",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 67117,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 67117,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/results/actual-headers-f659e80b288c4f629aec472b295bc35b.json",
+          "bytes": 323398,
+          "allocated_bytes": 323584,
+          "nlink": 1,
+          "git_blob": "5acd7a1881400d1604a56c83c2878b937777c21b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 323398,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 323398,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-incremental-support/history/method-before-full-orchestration-review.json",
+          "bytes": 141955,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "88a4eb78f687331ed3380e0751d76f1593c3582f",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 141955,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 141955,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/native-freeze.json",
+          "bytes": 911670,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "c5803a05eaeb5a21f8da99af2aeb0b030426c76d",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 911670,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 911670,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/continuation-freeze.json",
+          "bytes": 450198,
+          "allocated_bytes": 450560,
+          "nlink": 1,
+          "git_blob": "d06487835d4ed104ee254268f36fb6633a45583d",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 450198,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 450198,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/initial-native-freeze.json",
+          "bytes": 910800,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a6bd6749bfc3197a4c5c33b2d362e64e6dc5bf44",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 910800,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 910800,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-audit-native-freeze.json",
+          "bytes": 910983,
+          "allocated_bytes": 913408,
+          "nlink": 1,
+          "git_blob": "a46e19c5b628cb7a2ec084d16e159d9f0a212b01",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 910983,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 910983,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-browser-frontend/results/pre-runtime-admission-continuation-freeze.json",
+          "bytes": 450198,
+          "allocated_bytes": 450560,
+          "nlink": 1,
+          "git_blob": "59436ae95d8f0b3d31512cf70926ce65275a4677",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 450198,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 450198,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "bytes": 186354,
+          "allocated_bytes": 188416,
+          "nlink": 1,
+          "git_blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 186354,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 186354,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-abi-initial.json",
+          "bytes": 166829,
+          "allocated_bytes": 167936,
+          "nlink": 1,
+          "git_blob": "fa93e0081a4f5152ada3d4ba4f4c569c77734f7b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 166829,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 166829,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 916787,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 916787,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 263441,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-vio-incremental/results/stage2/build-stage2.json",
+          "bytes": 91162,
+          "allocated_bytes": 94208,
+          "nlink": 1,
+          "git_blob": "1f79d5947ffeeffa9ec24c9a3709cfaf9358ab9f",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 91162,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 91162,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-vio-incremental/results/stage1/build.json",
+          "bytes": 81833,
+          "allocated_bytes": 81920,
+          "nlink": 1,
+          "git_blob": "02fa4fc9940749bb86d0bb653f27b5608988d944",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 81833,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 81833,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/monocular-odometry/results/desk.json",
+          "bytes": 122508,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 122508,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 122508,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-public-replay/results/license-closure.json",
+          "bytes": 104676,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "a81c27109470cee2440e401a3cefec26f09fa074",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 104676,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 104676,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-support-observer/results/compiled-header-closure-ed8ef8823949444d9d46376bde28604e.json",
+          "bytes": 153478,
+          "allocated_bytes": 155648,
+          "nlink": 1,
+          "git_blob": "64547dd4c88485192f4167e6973c6a1ce460abe1",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 153478,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 153478,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-desktop.png",
+          "bytes": 72642,
+          "allocated_bytes": 73728,
+          "nlink": 1,
+          "git_blob": "419a98741e93a063b2d03e0806ef7fcaa8541401",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 72642,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 72642,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 1565240,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 1565240,
+          "restore_ref": "refs/heads/research/camera-metadata-priors",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-innovations",
+      "head": "4cd07b902972f7a6ab3025dc0cf927e622f4cd37",
+      "retained_branch_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 2276,
+      "root_same_path_same_blob_index_count": 2221,
+      "materialized_files": 2276,
+      "logical_bytes": 27953466,
+      "allocated_file_bytes": 33107968,
+      "allocated_directory_bytes": 925696,
+      "single_link_file_bytes": 33107968,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/independent-public-actual.json",
+          "bytes": 346878,
+          "allocated_bytes": 348160,
+          "nlink": 1,
+          "git_blob": "6e0768fca09225c69afebe29f9fc590cd1a6bd1e"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "bytes": 186354,
+          "allocated_bytes": 188416,
+          "nlink": 1,
+          "git_blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "bytes": 186354,
+          "allocated_bytes": 188416,
+          "nlink": 1,
+          "git_blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 186354,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 186354,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/independent-driver-completion-actual.json",
+          "bytes": 152063,
+          "allocated_bytes": 155648,
+          "nlink": 1,
+          "git_blob": "504065fb0ca25517b48b751bcc6af9cc24a1b055",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 152063,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 152063,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/independent-public-actual.json",
+          "bytes": 346878,
+          "allocated_bytes": 348160,
+          "nlink": 1,
+          "git_blob": "6e0768fca09225c69afebe29f9fc590cd1a6bd1e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 346878,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 346878,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/posthoc-actual-receipt.json",
+          "bytes": 116712,
+          "allocated_bytes": 118784,
+          "nlink": 1,
+          "git_blob": "acb3fd5d45872d1e08a3654d22a4965c1a2f3de9",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 116712,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 116712,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-abi-initial.json",
+          "bytes": 166829,
+          "allocated_bytes": 167936,
+          "nlink": 1,
+          "git_blob": "fa93e0081a4f5152ada3d4ba4f4c569c77734f7b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 166829,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 166829,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 916787,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 916787,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 263441,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/monocular-odometry/results/desk.json",
+          "bytes": 122508,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 122508,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 122508,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-public-replay/results/license-closure.json",
+          "bytes": 104676,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "a81c27109470cee2440e401a3cefec26f09fa074",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 104676,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 104676,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-desktop.png",
+          "bytes": 72642,
+          "allocated_bytes": 73728,
+          "nlink": 1,
+          "git_blob": "419a98741e93a063b2d03e0806ef7fcaa8541401",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 72642,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 72642,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 1565240,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 1565240,
+          "restore_ref": "refs/heads/feature/openvins-innovation-diagnostics",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-calibration",
+      "head": "0408e631bbb553f02f30d316a594c4a42ff8c77e",
+      "retained_branch_ref": "refs/heads/feature/openvins-calibration",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 2145,
+      "root_same_path_same_blob_index_count": 2090,
+      "materialized_files": 2145,
+      "logical_bytes": 26842887,
+      "allocated_file_bytes": 31703040,
+      "allocated_directory_bytes": 888832,
+      "single_link_file_bytes": 31703040,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/independent-public-actual.json",
+          "bytes": 346878,
+          "allocated_bytes": 348160,
+          "nlink": 1,
+          "git_blob": "6e0768fca09225c69afebe29f9fc590cd1a6bd1e"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "bytes": 186354,
+          "allocated_bytes": 188416,
+          "nlink": 1,
+          "git_blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-audit.json",
+          "bytes": 186354,
+          "allocated_bytes": 188416,
+          "nlink": 1,
+          "git_blob": "2af4fce7a70fbdd0233c1dc6007992b21f9ddc66",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 186354,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 186354,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/independent-driver-completion-actual.json",
+          "bytes": 152063,
+          "allocated_bytes": 155648,
+          "nlink": 1,
+          "git_blob": "504065fb0ca25517b48b751bcc6af9cc24a1b055",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 152063,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 152063,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/independent-public-actual.json",
+          "bytes": 346878,
+          "allocated_bytes": 348160,
+          "nlink": 1,
+          "git_blob": "6e0768fca09225c69afebe29f9fc590cd1a6bd1e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 346878,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 346878,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/posthoc-actual-receipt.json",
+          "bytes": 116712,
+          "allocated_bytes": 118784,
+          "nlink": 1,
+          "git_blob": "acb3fd5d45872d1e08a3654d22a4965c1a2f3de9",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 116712,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 116712,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/openvins-calibration/results/dependency-abi-initial.json",
+          "bytes": 166829,
+          "allocated_bytes": 167936,
+          "nlink": 1,
+          "git_blob": "fa93e0081a4f5152ada3d4ba4f4c569c77734f7b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 166829,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 166829,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 916787,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 916787,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 263441,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/monocular-odometry/results/desk.json",
+          "bytes": 122508,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 122508,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 122508,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/basalt-public-replay/results/license-closure.json",
+          "bytes": 104676,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "a81c27109470cee2440e401a3cefec26f09fa074",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 104676,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 104676,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-desktop.png",
+          "bytes": 72642,
+          "allocated_bytes": 73728,
+          "nlink": 1,
+          "git_blob": "419a98741e93a063b2d03e0806ef7fcaa8541401",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 72642,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 72642,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 1565240,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 1565240,
+          "restore_ref": "refs/heads/feature/openvins-calibration",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "head": "749e25d896b58825f4d3bb343d63b2491f763df7",
+      "retained_branch_ref": "refs/heads/feature/indoor-feature-observations",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1687,
+      "root_same_path_same_blob_index_count": 1627,
+      "materialized_files": 1687,
+      "logical_bytes": 23000753,
+      "allocated_file_bytes": 26775552,
+      "allocated_directory_bytes": 786432,
+      "single_link_file_bytes": 26775552,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3"
+        },
+        {
+          "path": "experiments/monocular-odometry/results/desk.json",
+          "bytes": 122508,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/axis-controls/results.json",
+          "bytes": 916787,
+          "allocated_bytes": 917504,
+          "nlink": 1,
+          "git_blob": "fe4d5d1b606748f2b91bb01b559a160eb1b9b68e",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 916787,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 916787,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 263441,
+          "allocated_bytes": 266240,
+          "nlink": 1,
+          "git_blob": "a04cf9c5f0f505a3838df9c48e1bf5e42d5795a3",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 263441,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/monocular-odometry/results/desk.json",
+          "bytes": 122508,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "8dcc004ad7034ac8dd678e2eea86dbf324596ebc",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 122508,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 122508,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-desktop.png",
+          "bytes": 72642,
+          "allocated_bytes": 73728,
+          "nlink": 1,
+          "git_blob": "419a98741e93a063b2d03e0806ef7fcaa8541401",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 72642,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 72642,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/page-link-focus/selected-reference.png",
+          "bytes": 1565240,
+          "allocated_bytes": 1568768,
+          "nlink": 1,
+          "git_blob": "00c8da693cad09ca7fff1b40264f14248201d2dd",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 1565240,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 1565240,
+          "restore_ref": "refs/heads/feature/indoor-feature-observations",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/ipin-attitude-audit",
+      "head": "1c6ed572f445c7213a37642ce05cdbfe3785d8cd",
+      "retained_branch_ref": "refs/heads/research/ipin-attitude-audit",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1291,
+      "root_same_path_same_blob_index_count": 1241,
+      "materialized_files": 1291,
+      "logical_bytes": 17755158,
+      "allocated_file_bytes": 20570112,
+      "allocated_directory_bytes": 651264,
+      "single_link_file_bytes": 20570112,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 259872,
+          "allocated_bytes": 262144,
+          "nlink": 1,
+          "git_blob": "31339d997796935cfc9896b26734754394a480a8"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/ipin-attitude-audit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/ipin-attitude-audit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 259872,
+          "allocated_bytes": 262144,
+          "nlink": 1,
+          "git_blob": "31339d997796935cfc9896b26734754394a480a8",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 259872,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/research/ipin-attitude-audit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/ipin-attitude-audit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-magnetic-revisit",
+      "head": "9096a5b38cdfa282cfeba61a3c47083cc94e99e5",
+      "retained_branch_ref": "refs/heads/feature/indoor-magnetic-revisit",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1272,
+      "root_same_path_same_blob_index_count": 1222,
+      "materialized_files": 1272,
+      "logical_bytes": 17595748,
+      "allocated_file_bytes": 20365312,
+      "allocated_directory_bytes": 643072,
+      "single_link_file_bytes": 20365312,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 259872,
+          "allocated_bytes": 262144,
+          "nlink": 1,
+          "git_blob": "31339d997796935cfc9896b26734754394a480a8"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/feature/indoor-magnetic-revisit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/feature/indoor-magnetic-revisit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "experiments/iphone-motion-check/package-lock.json",
+          "bytes": 259872,
+          "allocated_bytes": 262144,
+          "nlink": 1,
+          "git_blob": "31339d997796935cfc9896b26734754394a480a8",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 259872,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 263441,
+          "restore_ref": "refs/heads/feature/indoor-magnetic-revisit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/feature/indoor-magnetic-revisit",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-engines",
+      "head": "7281bf50edb2bd42b6ae5eef0f0eb7357dc4ddb0",
+      "retained_branch_ref": "refs/heads/research/indoor-engines",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16895244,
+      "allocated_file_bytes": 19468288,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19468288,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-engines",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-engines",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-engines",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-opportunistic-fusion",
+      "head": "0b2112ee8e1f7c023f791732408865ce83c8dd34",
+      "retained_branch_ref": "refs/heads/research/indoor-opportunistic-fusion",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16891036,
+      "allocated_file_bytes": 19464192,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19464192,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-opportunistic-fusion",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-opportunistic-fusion",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-opportunistic-fusion",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-plans",
+      "head": "f1c7f6e3e2121a5fad2c144df1af2a060580f504",
+      "retained_branch_ref": "refs/heads/research/indoor-plans",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16891044,
+      "allocated_file_bytes": 19464192,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19464192,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-plans",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-plans",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-plans",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-validation",
+      "head": "5701454e7940d65d9854d95af273cf5341501bc0",
+      "retained_branch_ref": "refs/heads/research/indoor-validation",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16891073,
+      "allocated_file_bytes": 19464192,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19464192,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-validation",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-validation",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-validation",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-limited-mvp",
+      "head": "1cd321fd1a9616d49dda7b1a143d0e28537afcbd",
+      "retained_branch_ref": "refs/heads/research/indoor-limited-mvp",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16888175,
+      "allocated_file_bytes": 19460096,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19460096,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-limited-mvp",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-limited-mvp",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-limited-mvp",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-supplied-plans",
+      "head": "e97d07cd68f3fa59bf3324bbbdfbac5ed6c14c3b",
+      "retained_branch_ref": "refs/heads/research/indoor-supplied-plans",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16887731,
+      "allocated_file_bytes": 19460096,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19460096,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-supplied-plans",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-supplied-plans",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-supplied-plans",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-ios-radio",
+      "head": "933a17f7c4dd028260cbc37688f95ee287ae1831",
+      "retained_branch_ref": "refs/heads/research/indoor-ios-radio",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16884141,
+      "allocated_file_bytes": 19456000,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19456000,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-ios-radio",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-ios-radio",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-ios-radio",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-noise-ai-options",
+      "head": "306cfdc906eea4aa5487715cf4352ed04d8e0caf",
+      "retained_branch_ref": "refs/heads/research/indoor-noise-ai-options",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16884271,
+      "allocated_file_bytes": 19456000,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19456000,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-noise-ai-options",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-noise-ai-options",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-noise-ai-options",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-windows-radio",
+      "head": "6ad3ae1168ba47a5d0c1889a7075b4d0796e5422",
+      "retained_branch_ref": "refs/heads/research/indoor-android-windows-radio",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16880419,
+      "allocated_file_bytes": 19451904,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19451904,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-android-windows-radio",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-android-windows-radio",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-android-windows-radio",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-online-magnetic",
+      "head": "f5521ff15fd6698baafdd15180cd3ed4dfea3261",
+      "retained_branch_ref": "refs/heads/research/indoor-online-magnetic",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16881409,
+      "allocated_file_bytes": 19451904,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19451904,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-online-magnetic",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-online-magnetic",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-online-magnetic",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-free-dataset",
+      "head": "235624e3d18e7ad555957083c86219301c1de827",
+      "retained_branch_ref": "refs/heads/research/indoor-free-dataset",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 1191,
+      "root_same_path_same_blob_index_count": 1154,
+      "materialized_files": 1191,
+      "logical_bytes": 16876414,
+      "allocated_file_bytes": 19447808,
+      "allocated_directory_bytes": 593920,
+      "single_link_file_bytes": 19447808,
+      "largest_files": [
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa"
+        },
+        {
+          "path": "apps/web/public/pdf.worker.min.mjs",
+          "bytes": 1046214,
+          "allocated_bytes": 1048576,
+          "nlink": 1,
+          "git_blob": "0850e222af7c1b7b9961be1331146b876445a544"
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073"
+        },
+        {
+          "path": ".planning/phases/02-web-viewer-shell-format-support/02-RESEARCH.md",
+          "bytes": 103486,
+          "allocated_bytes": 106496,
+          "nlink": 1,
+          "git_blob": "0e391b513fea96a5c25fa48fc6496c7818b4e587"
+        },
+        {
+          "path": ".planning/phases/03.5-notes-editor-popup-polish/03.5-RESEARCH.md",
+          "bytes": 99670,
+          "allocated_bytes": 102400,
+          "nlink": 1,
+          "git_blob": "97a513daf206b80631bd4d95745b26e9027d30ee"
+        },
+        {
+          "path": "supabase/migrations/20260715045624_kal_360_persisted_pdf_first_page_previews.sql",
+          "bytes": 96956,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "648bcd8b2a7e1003288f60de7cd378187c6b4207"
+        },
+        {
+          "path": ".planning/phases/03-web-pin-layer-popup-sidebar-notes-drawer/03-RESEARCH.md",
+          "bytes": 96501,
+          "allocated_bytes": 98304,
+          "nlink": 1,
+          "git_blob": "dfb94bf33c761cb47df41260d61d07dfa98c7115"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "package-lock.json",
+          "bytes": 684327,
+          "allocated_bytes": 688128,
+          "nlink": 1,
+          "git_blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 684327,
+          "root_same_path_same_blob": false,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 687560,
+          "restore_ref": "refs/heads/research/indoor-free-dataset",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": ".planning/phases/01-foundations-spikes/spike-results/conc-01-legacy-preview.png",
+          "bytes": 119390,
+          "allocated_bytes": 122880,
+          "nlink": 1,
+          "git_blob": "bae0add7083640856fd7b3d364ccc1736e453073",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 119390,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 119390,
+          "restore_ref": "refs/heads/research/indoor-free-dataset",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "apps/web/public/embedpdf/pdfium.wasm",
+          "bytes": 4626775,
+          "allocated_bytes": 4595712,
+          "nlink": 1,
+          "git_blob": "732c107837a8c60616201a569688e95bc10f2baa",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 4626775,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 4626775,
+          "restore_ref": "refs/heads/research/indoor-free-dataset",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-cloud-test-route",
+      "head": "e54131e25a91182e7dfd71d01bd6483a1fa49f7b",
+      "retained_branch_ref": "refs/heads/feature/arcore-cloud-test-route",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 6910,
+      "root_same_path_same_blob_index_count": 6862,
+      "materialized_files": 19,
+      "logical_bytes": 1018916,
+      "allocated_file_bytes": 1056768,
+      "allocated_directory_bytes": 20480,
+      "single_link_file_bytes": 1056768,
+      "largest_files": [
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/google-apis-repository.xml",
+          "bytes": 237880,
+          "allocated_bytes": 241664,
+          "nlink": 1,
+          "git_blob": "cd357d9a61658467c38179f23d0d82424fb86049"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/service-zip-inventory.json",
+          "bytes": 199990,
+          "allocated_bytes": 200704,
+          "nlink": 1,
+          "git_blob": "d0fb70deb4813cd697c5326ab0e0e345235828fc"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ArCoreApk.html",
+          "bytes": 150357,
+          "allocated_bytes": 151552,
+          "nlink": 1,
+          "git_blob": "b7c6919755aad2bc720563d37e335342a9779645"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/emulator.html",
+          "bytes": 140031,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "3ab4d10eff2527f8f27f5a8fb11f4cff8bda06f4"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/LICENSE-1.57.txt",
+          "bytes": 122925,
+          "allocated_bytes": 126976,
+          "nlink": 1,
+          "git_blob": "1b09d5a5a0f21c220ae5231381add1858338e90e"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ResourceTypes.h",
+          "bytes": 86255,
+          "allocated_bytes": 90112,
+          "nlink": 1,
+          "git_blob": "c2648909386ca3722c8a3bff98708505ab4f27a2"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ArCoreApk.txt",
+          "bytes": 15478,
+          "allocated_bytes": 16384,
+          "nlink": 1,
+          "git_blob": "dc483e7ef64b8e8c55b90e95bb175e5d5fdfd61a"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/emulator.txt",
+          "bytes": 13566,
+          "allocated_bytes": 16384,
+          "nlink": 1,
+          "git_blob": "b4778295433d3f5695b316234f474aa4c072b655"
+        }
+      ],
+      "large_files": [
+        {
+          "path": "docs/research/arcore-cloud-test-route/service-zip-inventory.json",
+          "bytes": 199990,
+          "allocated_bytes": 200704,
+          "nlink": 1,
+          "git_blob": "d0fb70deb4813cd697c5326ab0e0e345235828fc",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 199990,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 199990,
+          "restore_ref": "refs/heads/feature/arcore-cloud-test-route",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ArCoreApk.html",
+          "bytes": 150357,
+          "allocated_bytes": 151552,
+          "nlink": 1,
+          "git_blob": "b7c6919755aad2bc720563d37e335342a9779645",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 150357,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 150357,
+          "restore_ref": "refs/heads/feature/arcore-cloud-test-route",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/google-apis-repository.xml",
+          "bytes": 237880,
+          "allocated_bytes": 241664,
+          "nlink": 1,
+          "git_blob": "cd357d9a61658467c38179f23d0d82424fb86049",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 237880,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 237880,
+          "restore_ref": "refs/heads/feature/arcore-cloud-test-route",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/emulator.html",
+          "bytes": 140031,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "3ab4d10eff2527f8f27f5a8fb11f4cff8bda06f4",
+          "common_Git_object_exists": true,
+          "Git_object_bytes": 140031,
+          "root_same_path_same_blob": true,
+          "root_materialized_regular": true,
+          "root_stat_bytes": 140031,
+          "restore_ref": "refs/heads/feature/arcore-cloud-test-route",
+          "content_inspection": "Git object/index metadata only; no body read/fresh content hash"
+        }
+      ],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-atd-zip-inventory",
+      "head": "c294a22bc925515d630bf2238e3c2c3057225456",
+      "retained_branch_ref": "refs/heads/feature/indoor-atd-zip-inventory",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 6522,
+      "root_same_path_same_blob_index_count": 6477,
+      "materialized_files": 18,
+      "logical_bytes": 86230,
+      "allocated_file_bytes": 126976,
+      "allocated_directory_bytes": 16384,
+      "single_link_file_bytes": 126976,
+      "largest_files": [
+        {
+          "path": "docs/research/android-atd-zip-inventory/receipt.json",
+          "bytes": 22764,
+          "allocated_bytes": 24576,
+          "nlink": 1,
+          "git_blob": "b91b9506d482c6de9e9f2a343a996907d56abff3"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/erofs_fs.h.txt",
+          "bytes": 15140,
+          "allocated_bytes": 16384,
+          "nlink": 1,
+          "git_blob": "eba6c26d0253dd5093a9d6a950f346b3947f9f63"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/cached-emulator-source-excerpts.txt",
+          "bytes": 8480,
+          "allocated_bytes": 12288,
+          "nlink": 1,
+          "git_blob": "97f22349ce73f02aee94b74978d738595a55e8c1"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/range_inventory.py",
+          "bytes": 6927,
+          "allocated_bytes": 8192,
+          "nlink": 1,
+          "git_blob": "b5d6bc2e3d94116a8f64665208cf25b3ad886ae2"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/README.md",
+          "bytes": 6458,
+          "allocated_bytes": 8192,
+          "nlink": 1,
+          "git_blob": "9829e20cf7710fceff21d88eba5dae6347a00489"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/metadata-build.prop",
+          "bytes": 4774,
+          "allocated_bytes": 8192,
+          "nlink": 1,
+          "git_blob": "0f4248d6f446346668972ebf86782e23b0af6d39"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/filesystem_format.py",
+          "bytes": 3756,
+          "allocated_bytes": 4096,
+          "nlink": 1,
+          "git_blob": "0eebaf33daca352094c2aca4baa87bc2c5eee02a"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/summary.json",
+          "bytes": 3420,
+          "allocated_bytes": 4096,
+          "nlink": 1,
+          "git_blob": "2619d67c65394cc8ce544be6703e5d69103ab103"
+        }
+      ],
+      "large_files": [],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "/workspace/Walkthu",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/tmp/walkthu-native-basalt-async",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/continuity-independent-producer-audit",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/generic-web-cache-admission",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/generic-web-final-processing",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/generic-web-startup-admission",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/hapt-activity",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-camera-calibration",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 4
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture-qualification",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-apk-final-assembly",
+      "reason": "artifact-or-raw-like-member:experiments/public-worker-vio/results/full-6583da22/trace.jsonl"
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-consumer",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-axis-controls",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 7
+    },
+    {
+      "path": "/workspace/scratch/indoor-axis-replay",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 6
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-browser-frontend",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-carry-controls",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-continuity",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-incremental-support",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-lowres-grid",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-long-run",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-public-replay",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-runtime",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-session",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-support-observer",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-incremental",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-wasm",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-wasm",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-wasm-optimization",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-capture-output-profile",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-carry-public-qualification",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-carry-qualification",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-dense-magnetic-pose",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-entrance-ablation",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-final-gate-v12",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-five-app-fixture-checks",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-foundation",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-four-target-timebudgets",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-frequency-axis",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 6
+    },
+    {
+      "path": "/workspace/scratch/indoor-frequency-candidate",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-fusion-checks",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-iteration-translation-score",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-basalt-replay",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-device-profiles",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-replenishment",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-magnetic-speed-reversal",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-monocular-odometry",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-monocular-odometry-v2",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-basalt-v2-bridge",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-capture-consumer",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-cloud-selftest",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-viewer",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 4
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount-audit",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-native",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-oss-runnable",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-pg-diagnostic",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-phone-camera-adapter",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 5
+    },
+    {
+      "path": "/workspace/scratch/indoor-presentation-rotation",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-products",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 58
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-device-translation-score",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-registration-progress",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-replay-lab",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-revisit-evaluation",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 5
+    },
+    {
+      "path": "/workspace/scratch/indoor-rgbd-odometry",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-session-archive",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-translation-direction",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-vendor-techniques",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 15
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-browser-motion",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-feature-observations",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-visual-features",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 22
+    },
+    {
+      "path": "/workspace/scratch/indoor-webxr-start-cancel",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-webxr-unknown-state",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/iphone-motion-check",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 7
+    },
+    {
+      "path": "/workspace/scratch/learned-revisit-qualification",
+      "reason": "artifact-or-raw-like-member:experiments/public-worker-vio/results/full-6583da22/trace.jsonl"
+    },
+    {
+      "path": "/workspace/scratch/motion-private-cadence",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-restart",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-android-smoke",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/nclt-magnetic-reference",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/page-link-focus",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 7
+    },
+    {
+      "path": "/workspace/scratch/page-link-focus-helpers",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/page-link-mvp-audit",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/viewer-smoke-timeout",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    }
+  ],
+  "errors": [],
+  "remaining_uninspected": [],
+  "resources_before": {
+    "conservative_bytes": 11516678144,
+    "forecast_JS_bytes": 2147483648,
+    "own_bytes": 134217728,
+    "other_reserved_bytes": 536870912,
+    "tmp_free_bytes": 539521024,
+    "workspace_free_bytes": 1081315328,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "root_head": "1a6c7eb798191c9d1c3cef82a9be92f2fbb6d363",
+  "prior_v16_v17_not_repeated": [
+    "/workspace/scratch/indoor-android-cloud-runtime",
+    "/workspace/scratch/indoor-android-cloud-selftest",
+    "/workspace/scratch/indoor-rolling-translation-score"
+  ],
+  "resources_after": {
+    "conservative_bytes": 11150794752,
+    "forecast_JS_bytes": 2147483648,
+    "own_bytes": 134217728,
+    "other_reserved_bytes": 536870912,
+    "tmp_free_bytes": 539521024,
+    "workspace_free_bytes": 1081307136,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "elapsed_s_before_publication": 18.68177107599331,
+  "limit_s": 30,
+  "address_space_limit_bytes": 134217728,
+  "count_registered_worktrees": 122,
+  "only_clean_source_candidates": true
+}

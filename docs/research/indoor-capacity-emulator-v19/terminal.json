@@ -1,0 +1,30 @@
+{
+  "schema": "capacity-v19-metadata-tools-observed/v1",
+  "strict": {
+    "actual_session": 87367,
+    "actual_exit_code": 0,
+    "elapsed_s": 25.465317731024697,
+    "registered_worktrees": 122,
+    "candidates": 2,
+    "threaded_gitstatus_failures_excluded": 4,
+    "output": "inventory.json"
+  },
+  "serial_followup": {
+    "actual_session": 89443,
+    "actual_exit_code": 0,
+    "elapsed_s": 18.723192289995495,
+    "registered_worktrees": 122,
+    "candidates": 20,
+    "threaded_status_disabled": true,
+    "output": "inventory-v2.json"
+  },
+  "per_attempt_whole_cap_s": 30,
+  "address_space_cap_bytes": 134217728,
+  "CPU": 1,
+  "hashing_worktree_bodies": false,
+  "retirement_executed": false,
+  "actual_free_space_gain": null,
+  "source_activity": "Both audited source commands completed; no remaining owned scan child expected. No global process-absence claim or current-input clearance inferred.",
+  "existing_worktree_refs_runtime_or_artifact_mutations": false,
+  "new_owned_source_and_metadata_files_written": true
+}

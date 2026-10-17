@@ -1,0 +1,48 @@
+{
+  "schema": "emulator-v19-capacity-source-publication/v1",
+  "retirement_executed": false,
+  "actual_free_space_gained": null,
+  "body_hash_scope": "Only new own source/metadata publication files; no worktree source bodies, raw/cache/SDK/AVD/artifact files hashed",
+  "files": [
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/README.md",
+      "bytes": 5235,
+      "sha256": "11777c3a365755b48caa7a31265200495ba0af15e3df088aa6e9124b6e0fa091"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/audit-strict-v1.py",
+      "bytes": 10929,
+      "sha256": "c5678e477ceafda77d7b401182353187c7335a965c68b2dcf73008817d862903"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/audit.py",
+      "bytes": 11870,
+      "sha256": "164a0ad9d64d904cb058791c5086363845b46667f0ff1121bc2972570fdc04a6"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/dependency-statements.json",
+      "bytes": 1545,
+      "sha256": "45b82ad118d4147d4ba2bc6908d1662abc70e3b02733d03b746edacd17cd8ad8"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/inventory-v2.json",
+      "bytes": 155555,
+      "sha256": "29993eccd6f7a0216944404ee38468234815c2a7f1a2a6aff61149396c237caf"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/inventory.json",
+      "bytes": 26243,
+      "sha256": "f9d25b06bc43701ad14a201da9e51a3ac1cf227a52319b94cc70214454e52a60"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/proposal.json",
+      "bytes": 51880,
+      "sha256": "aabc5a9a547f800882355037625b7b3fc7b99f6a5f1b4e20823a1ba4be92cea2"
+    },
+    {
+      "path": "docs/research/indoor-capacity-emulator-v19/terminal.json",
+      "bytes": 1030,
+      "sha256": "b16a12022550222dabedf5db6593c21b9d20efa48df9742ee0efd87496ea542c"
+    }
+  ]
+}

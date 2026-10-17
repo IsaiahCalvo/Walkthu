@@ -1,0 +1,762 @@
+{
+  "schema": "inactive-source-worktree-capacity-v19/v1",
+  "status": "metadata-only-proposal",
+  "deletes_or_moves": false,
+  "body_hashes_or_artifact_reads": false,
+  "symlink_traversal": false,
+  "protected_paths": [
+    "/tmp/walkthu-native-basalt-async",
+    "/tmp/walkthu-original-flow-packaged-replay",
+    "/workspace/Walkthu",
+    "/workspace/scratch/generic-web-cache-admission",
+    "/workspace/scratch/indoor-basalt-generic-native-worker",
+    "/workspace/scratch/indoor-final-gate-v12",
+    "/workspace/scratch/indoor-foundation",
+    "/workspace/scratch/indoor-generic-cloud-selftest",
+    "/workspace/scratch/indoor-native-apk",
+    "/workspace/scratch/indoor-native-basalt-v2-bridge",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter",
+    "/workspace/scratch/indoor-runtime",
+    "/workspace/scratch/native-basalt-android-smoke"
+  ],
+  "protected_source_prefixes": [
+    "/workspace/scratch/indoor-basalt-",
+    "/workspace/scratch/indoor-go-webview-",
+    "/workspace/scratch/indoor-jsfeat-",
+    "/workspace/scratch/continuity-"
+  ],
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-arcore-cloud-test-route",
+      "head": "e54131e25a91182e7dfd71d01bd6483a1fa49f7b",
+      "retained_branch_ref": "refs/heads/feature/arcore-cloud-test-route",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 6910,
+      "root_same_path_same_blob_index_count": 6862,
+      "materialized_files": 19,
+      "logical_bytes": 1018916,
+      "allocated_file_bytes": 1056768,
+      "allocated_directory_bytes": 20480,
+      "single_link_file_bytes": 1056768,
+      "largest_files": [
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/google-apis-repository.xml",
+          "bytes": 237880,
+          "allocated_bytes": 241664,
+          "nlink": 1,
+          "git_blob": "cd357d9a61658467c38179f23d0d82424fb86049"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/service-zip-inventory.json",
+          "bytes": 199990,
+          "allocated_bytes": 200704,
+          "nlink": 1,
+          "git_blob": "d0fb70deb4813cd697c5326ab0e0e345235828fc"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ArCoreApk.html",
+          "bytes": 150357,
+          "allocated_bytes": 151552,
+          "nlink": 1,
+          "git_blob": "b7c6919755aad2bc720563d37e335342a9779645"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/emulator.html",
+          "bytes": 140031,
+          "allocated_bytes": 143360,
+          "nlink": 1,
+          "git_blob": "3ab4d10eff2527f8f27f5a8fb11f4cff8bda06f4"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/LICENSE-1.57.txt",
+          "bytes": 122925,
+          "allocated_bytes": 126976,
+          "nlink": 1,
+          "git_blob": "1b09d5a5a0f21c220ae5231381add1858338e90e"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ResourceTypes.h",
+          "bytes": 86255,
+          "allocated_bytes": 90112,
+          "nlink": 1,
+          "git_blob": "c2648909386ca3722c8a3bff98708505ab4f27a2"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/ArCoreApk.txt",
+          "bytes": 15478,
+          "allocated_bytes": 16384,
+          "nlink": 1,
+          "git_blob": "dc483e7ef64b8e8c55b90e95bb175e5d5fdfd61a"
+        },
+        {
+          "path": "docs/research/arcore-cloud-test-route/sources/emulator.txt",
+          "bytes": 13566,
+          "allocated_bytes": 16384,
+          "nlink": 1,
+          "git_blob": "b4778295433d3f5695b316234f474aa4c072b655"
+        }
+      ],
+      "large_files": [],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    },
+    {
+      "path": "/workspace/scratch/indoor-atd-zip-inventory",
+      "head": "c294a22bc925515d630bf2238e3c2c3057225456",
+      "retained_branch_ref": "refs/heads/feature/indoor-atd-zip-inventory",
+      "restore_ref_matches": true,
+      "Git_commit_exists": true,
+      "status_clean_no_ignored_untracked": true,
+      "tracked_index_count": 6522,
+      "root_same_path_same_blob_index_count": 6477,
+      "materialized_files": 18,
+      "logical_bytes": 86230,
+      "allocated_file_bytes": 126976,
+      "allocated_directory_bytes": 16384,
+      "single_link_file_bytes": 126976,
+      "largest_files": [
+        {
+          "path": "docs/research/android-atd-zip-inventory/receipt.json",
+          "bytes": 22764,
+          "allocated_bytes": 24576,
+          "nlink": 1,
+          "git_blob": "b91b9506d482c6de9e9f2a343a996907d56abff3"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/erofs_fs.h.txt",
+          "bytes": 15140,
+          "allocated_bytes": 16384,
+          "nlink": 1,
+          "git_blob": "eba6c26d0253dd5093a9d6a950f346b3947f9f63"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/cached-emulator-source-excerpts.txt",
+          "bytes": 8480,
+          "allocated_bytes": 12288,
+          "nlink": 1,
+          "git_blob": "97f22349ce73f02aee94b74978d738595a55e8c1"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/range_inventory.py",
+          "bytes": 6927,
+          "allocated_bytes": 8192,
+          "nlink": 1,
+          "git_blob": "b5d6bc2e3d94116a8f64665208cf25b3ad886ae2"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/README.md",
+          "bytes": 6458,
+          "allocated_bytes": 8192,
+          "nlink": 1,
+          "git_blob": "9829e20cf7710fceff21d88eba5dae6347a00489"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/metadata-build.prop",
+          "bytes": 4774,
+          "allocated_bytes": 8192,
+          "nlink": 1,
+          "git_blob": "0f4248d6f446346668972ebf86782e23b0af6d39"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/filesystem_format.py",
+          "bytes": 3756,
+          "allocated_bytes": 4096,
+          "nlink": 1,
+          "git_blob": "0eebaf33daca352094c2aca4baa87bc2c5eee02a"
+        },
+        {
+          "path": "docs/research/android-atd-zip-inventory/summary.json",
+          "bytes": 3420,
+          "allocated_bytes": 4096,
+          "nlink": 1,
+          "git_blob": "2619d67c65394cc8ce544be6703e5d69103ab103"
+        }
+      ],
+      "large_files": [],
+      "all_regular_single_link": true,
+      "current_dependency_clearance": "UNKNOWN; no retirement authorized by metadata inventory",
+      "free_space_gain": "UNMEASURED; allocated footprint is not guaranteed reclaim under overlay/hardlinks"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "/workspace/Walkthu",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/tmp/walkthu-native-basalt-async",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/continuity-independent-producer-audit",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/generic-web-cache-admission",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/generic-web-final-processing",
+      "reason": "Command '['git', '--no-optional-locks', 'status', '--porcelain=v1', '--ignored=matching', '--untracked-files=all', '-z']' returned non-zero exit status 128."
+    },
+    {
+      "path": "/workspace/scratch/generic-web-startup-admission",
+      "reason": "Command '['git', '--no-optional-locks', 'status', '--porcelain=v1', '--ignored=matching', '--untracked-files=all', '-z']' returned non-zero exit status 128."
+    },
+    {
+      "path": "/workspace/scratch/hapt-activity",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-camera-calibration",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 4
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-capture-qualification",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-windows-radio",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-apk-final-assembly",
+      "reason": "artifact-or-raw-like-member:experiments/public-worker-vio/results/full-6583da22/trace.jsonl"
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-consumer",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-axis-controls",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 7
+    },
+    {
+      "path": "/workspace/scratch/indoor-axis-replay",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 6
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-browser-frontend",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-carry-controls",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-continuity",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-geometric-residual-observer",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-incremental-support",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-lowres-grid",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-optimizer-admission",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-long-run",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-provider-eligibility",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-public-replay",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-runtime",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-session",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-support-observer",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-incremental",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-vio-wasm",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-wasm",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-wasm-optimization",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-camera-metadata-priors",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-capture-output-profile",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-carry-public-qualification",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-carry-qualification",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-cloud-worker-diagnostics",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-dense-magnetic-pose",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-emulator-camera-metadata",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-engines",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-entrance-ablation",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-expo-camera",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-feature-observations",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-final-gate-v12",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-five-app-fixture-checks",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-foundation",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-four-target-timebudgets",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-free-dataset",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-frequency-axis",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 6
+    },
+    {
+      "path": "/workspace/scratch/indoor-frequency-candidate",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-fusion-checks",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-go-webview-vio-bridge",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-ios-radio",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-iteration-translation-score",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-basalt-replay",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-device-profiles",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-long-walk",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-jsfeat-replenishment",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-limited-mvp",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-magnetic-revisit",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-magnetic-speed-reversal",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-monocular-odometry",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-monocular-odometry-v2",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-apk",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-basalt-v2-bridge",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-capture-consumer",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-cloud-selftest",
+      "reason": "Command '['git', '--no-optional-locks', 'status', '--porcelain=v1', '--ignored=matching', '--untracked-files=all', '-z']' returned non-zero exit status 128."
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-viewer",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 4
+    },
+    {
+      "path": "/workspace/scratch/indoor-noise-ai-options",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-online-magnetic",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-calibration",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-openvins-innovations",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-opportunistic-fusion",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount-audit",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-native",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-oss-runnable",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-pg-diagnostic",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-phone-camera-adapter",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 5
+    },
+    {
+      "path": "/workspace/scratch/indoor-plans",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-presentation-rotation",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-products",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 58
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-device-translation-score",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-public-tracking-usability",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-registration-progress",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-replay-lab",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/indoor-revisit-evaluation",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 5
+    },
+    {
+      "path": "/workspace/scratch/indoor-rgbd-odometry",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/indoor-session-archive",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/indoor-supplied-plans",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-translation-direction",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-validation",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/indoor-vendor-techniques",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 15
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-browser-motion",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-viewer-feature-observations",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-visual-features",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 22
+    },
+    {
+      "path": "/workspace/scratch/indoor-webxr-start-cancel",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/indoor-webxr-unknown-state",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/iphone-motion-check",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 7
+    },
+    {
+      "path": "/workspace/scratch/ipin-attitude-audit",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/learned-revisit-qualification",
+      "reason": "artifact-or-raw-like-member:experiments/public-worker-vio/results/full-6583da22/trace.jsonl"
+    },
+    {
+      "path": "/workspace/scratch/motion-20hz-admission",
+      "reason": "artifact-or-raw-like-member:apps/web/public/embedpdf/pdfium.wasm"
+    },
+    {
+      "path": "/workspace/scratch/motion-private-cadence",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 1
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-restart",
+      "reason": "Command '['git', '--no-optional-locks', 'status', '--porcelain=v1', '--ignored=matching', '--untracked-files=all', '-z']' returned non-zero exit status 128."
+    },
+    {
+      "path": "/workspace/scratch/native-basalt-android-smoke",
+      "reason": "protected-active/source-authority/or-prior-retired"
+    },
+    {
+      "path": "/workspace/scratch/nclt-magnetic-reference",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/page-link-focus",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 7
+    },
+    {
+      "path": "/workspace/scratch/page-link-focus-helpers",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 3
+    },
+    {
+      "path": "/workspace/scratch/page-link-mvp-audit",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    },
+    {
+      "path": "/workspace/scratch/viewer-smoke-timeout",
+      "reason": "dirty-untracked-ignored-or-cache",
+      "entries": 2
+    }
+  ],
+  "errors": [],
+  "remaining_uninspected": [],
+  "resources_before": {
+    "conservative_bytes": 11448516608,
+    "forecast_JS_bytes": 2147483648,
+    "own_bytes": 134217728,
+    "source_writers_bytes": 134217728,
+    "tmp_free_bytes": 539521024,
+    "workspace_free_bytes": 1081856000,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "root_head": "d48f3c363c90f438188ec0374486df52e0399388",
+  "prior_v16_v17_not_repeated": [
+    "/workspace/scratch/indoor-android-cloud-runtime",
+    "/workspace/scratch/indoor-android-cloud-selftest",
+    "/workspace/scratch/indoor-rolling-translation-score"
+  ],
+  "resources_after": {
+    "conservative_bytes": 11500478464,
+    "forecast_JS_bytes": 2147483648,
+    "own_bytes": 134217728,
+    "source_writers_bytes": 134217728,
+    "tmp_free_bytes": 539521024,
+    "workspace_free_bytes": 1081597952,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "elapsed_s_before_publication": 25.45901406899793,
+  "limit_s": 30,
+  "address_space_limit_bytes": 134217728,
+  "count_registered_worktrees": 122,
+  "only_clean_source_candidates": true
+}
