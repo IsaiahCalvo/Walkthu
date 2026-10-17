@@ -1,0 +1,50 @@
+[metro-file-map] Cache write error
+: Error: ENOENT: no such file or directory, open '/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/metro-file-map/metro-file-map-def13e08b4fdd0f2ac9c29ef79bbc6a6-3e59d47d5cea08e954d7ede83143f616'
+    at async open (node:internal/fs/promises:639:25)
+    at async Object.writeFile (node:internal/fs/promises:1222:14)
+    at async /workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/cache/DiskCacheManager.js:80:11
+    at async DiskCacheManager.write (/workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/cache/DiskCacheManager.js:106:7)
+    at async #takeSnapshotAndPersist (/workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/index.js:469:5)
+    at async /workspace/scratch/indoor-runtime/node_modules/metro-file-map/src/index.js:295:9
+    at async DependencyGraph.ready (/workspace/scratch/indoor-runtime/node_modules/metro/src/node-haste/DependencyGraph.js:94:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/metro-file-map/metro-file-map-def13e08b4fdd0f2ac9c29ef79bbc6a6-3e59d47d5cea08e954d7ede83143f616'
+}
+Error: Unable to resolve module react-native-webview from /workspace/scratch/indoor-runtime/experiments/native-worker-vio/NativeWorkerHost.tsx: react-native-webview could not be found within the project or in these directories:
+  ../../node_modules
+  node_modules
+  ../../node_modules
+[0m [90m 2 |[39m [36mimport[39m [33mReact[39m[33m,[39m { useEffect[33m,[39m useMemo[33m,[39m useRef[33m,[39m useState } [36mfrom[39m [32m'react'[39m[33m;[39m
+ [90m 3 |[39m [36mimport[39m { [33mPlatform[39m[33m,[39m [33mStyleSheet[39m[33m,[39m [33mView[39m } [36mfrom[39m [32m'react-native'[39m[33m;[39m
+[31m[1m>[22m[39m[90m 4 |[39m [36mimport[39m { [33mWebView[39m } [36mfrom[39m [32m'react-native-webview'[39m[33m;[39m
+ [90m   |[39m                          [31m[1m^[22m[39m
+ [90m 5 |[39m [36mimport[39m type { [33mWebViewMessageEvent[39m } [36mfrom[39m [32m'react-native-webview'[39m[33m;[39m
+ [90m 6 |[39m [36mimport[39m type { [33mNativeCaptureFrame[39m[33m,[39m [33mNativeImuBatch[39m[33m,[39m [33mIndoorCaptureProcessor[39m } [36mfrom[39m [32m'../../apps/mobile/src/features/capture/indoor-capture-controller'[39m[33m;[39m
+ [90m 7 |[39m [36mimport[39m { createNativeBridgeClient } [36mfrom[39m [32m'./bridge-client.mjs'[39m[33m;[39m[0m
+    at ModuleResolver.resolveDependency (/workspace/scratch/indoor-runtime/node_modules/metro/src/node-haste/DependencyGraph/ModuleResolution.js:179:15)
+    at DependencyGraph.resolveDependency (/workspace/scratch/indoor-runtime/node_modules/metro/src/node-haste/DependencyGraph.js:263:43)
+    at /workspace/scratch/indoor-runtime/node_modules/metro/src/lib/transformHelpers.js:165:21
+    at resolveDependencies (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:43:25)
+    at visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:81:30)
+    at async Promise.all (index 4)
+    at async visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:90:5)
+    at async Promise.all (index 4)
+    at async visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:90:5)
+    at async Promise.all (index 4)
+    at async visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:90:5)
+    at async Promise.all (index 0)
+    at async visit (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:90:5)
+    at async Promise.all (index 0)
+    at async buildSubgraph (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/buildSubgraph.js:105:3)
+    at async Graph._buildDelta (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/Graph.js:163:22)
+    at async Graph.initialTraverseDependencies (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/Graph.js:146:19)
+    at async DeltaCalculator._getChangedDependencies (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/DeltaCalculator.js:164:25)
+    at async DeltaCalculator.getDelta (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler/DeltaCalculator.js:74:16)
+    at async DeltaBundler.buildGraph (/workspace/scratch/indoor-runtime/node_modules/metro/src/DeltaBundler.js:42:5)
+    at async IncrementalBundler.buildGraphForEntries (/workspace/scratch/indoor-runtime/node_modules/metro/src/IncrementalBundler.js:94:19)
+    at async IncrementalBundler.buildGraph (/workspace/scratch/indoor-runtime/node_modules/metro/src/IncrementalBundler.js:178:19)
+    at async Server.build (/workspace/scratch/indoor-runtime/node_modules/metro/src/Server.js:241:32)
+    at async Object.runBuild (/workspace/scratch/indoor-runtime/node_modules/metro/src/index.flow.js:355:25)
+    at async main (/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/build.cjs:31:15)

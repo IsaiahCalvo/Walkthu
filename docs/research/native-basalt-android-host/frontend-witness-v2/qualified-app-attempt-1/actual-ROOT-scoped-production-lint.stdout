@@ -1,0 +1,64 @@
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx
+  60:4  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx:60:4
+  58 |  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
+  59 |  return <View>
+> 60 |   {runtime.status==="ready"&&capture&&!stopping?<>
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  61 |    <Text>Native camera processing · position unavailable</Text>
+  62 |    <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={capture} onClose={()=>{void stop(true);}}/>
+  63 |   </>:<Text>{runtime.status==="checking"?"Checking native camera support.":"Native camera processing unavailable in this build."}</Text>}             react-hooks/refs
+  60:4  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx:60:4
+  58 |  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
+  59 |  return <View>
+> 60 |   {runtime.status==="ready"&&capture&&!stopping?<>
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  61 |    <Text>Native camera processing · position unavailable</Text>
+  62 |    <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={capture} onClose={()=>{void stop(true);}}/>
+  63 |   </>:<Text>{runtime.status==="checking"?"Checking native camera support.":"Native camera processing unavailable in this build."}</Text>}  react-hooks/refs
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx
+  61:4  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx:61:4
+  59 |  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
+  60 |  return <View>
+> 61 |   {runtime.status==="ready"&&capture&&!stopping?<>
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  62 |    <Text>Experimental native camera tracking</Text>
+  63 |    <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={capture} onClose={()=>{void stop(true);}}/>
+  64 |   </>:<Text>{runtime.status==="checking"?"Checking native camera support.":"Native camera processing unavailable in this build."}</Text>}             react-hooks/refs
+  61:4  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx:61:4
+  59 |  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
+  60 |  return <View>
+> 61 |   {runtime.status==="ready"&&capture&&!stopping?<>
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  62 |    <Text>Experimental native camera tracking</Text>
+  63 |    <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={capture} onClose={()=>{void stop(true);}}/>
+  64 |   </>:<Text>{runtime.status==="checking"?"Checking native camera support.":"Native camera processing unavailable in this build."}</Text>}  react-hooks/refs
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/native-context.ts
+  2:1  error  Do not use a triple slash reference for ./crypto-js-sha256.d.ts, use `import` style instead  @typescript-eslint/triple-slash-reference
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts
+  2:1  error  Do not use a triple slash reference for ./crypto-js-core.d.ts, use `import` style instead  @typescript-eslint/triple-slash-reference
+
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts
+  2:1  error  Do not use a triple slash reference for ../crypto-js-sha256.d.ts, use `import` style instead  @typescript-eslint/triple-slash-reference
+
+✖ 7 problems (7 errors, 0 warnings)
+{"schema":"native-basalt-current-production-rules-scoped-lint/v1","files":54,"errorCount":7,"warningCount":0,"fatalErrorCount":0,"rules":"unchanged actual apps/web/eslint.config.mjs export; ROOT base for explicit cross-workspace scope","fixed":false,"cache":false,"runtimeExecuted":false}

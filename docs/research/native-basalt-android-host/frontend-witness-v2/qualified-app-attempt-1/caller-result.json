@@ -1,0 +1,7 @@
+{
+  "actual_exit_code": 1,
+  "outer_driver_elapsed_s": 356.02547196598607,
+  "time_p": "real 356.00\nuser 239.96\nsys 99.02\n",
+  "stdout": "{\"status\": \"passed\", \"canonical_plan_sha256\": \"38505ddf66266d02a5991867671f67ef02d0e0036c3738a0dd925b187ac88793\", \"bytes\": 9042347, \"execution_scope\": \"metadata reconstruction only; no JS/native/data evaluation\"}\n{\"status\": \"failed\", \"receipt\": \"/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/receipt.json\", \"wall_s_lower_bound\": 347.1480518390017, \"remaining_owned\": [], \"actual_exit0_required\": true}\n",
+  "stderr": ""
+}

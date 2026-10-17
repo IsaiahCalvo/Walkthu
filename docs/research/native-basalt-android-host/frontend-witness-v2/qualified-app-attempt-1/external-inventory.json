@@ -1,0 +1,97 @@
+[
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-android-selector-metro.stderr",
+    "bytes": 5208,
+    "sha256": "13c5b9321057d64672af87577520e50ae799a6b224b1330726546ee9d6dd2542"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-android-selector-metro.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-current-module-es2022.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-current-module-es2022.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-full-mobile-types.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-full-mobile-types.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-scoped-production-lint.stderr",
+    "bytes": 231,
+    "sha256": "9b35b1c3f60adc38b398c5d21f0d7393571534651ee4b6218dc2988be4f05344"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/actual-ROOT-scoped-production-lint.stdout",
+    "bytes": 6099,
+    "sha256": "362315938ca7c1978b2715ec4678f001e449e83e0ce626fe02522c85d11e93ef"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/injected/BuildConfig.java",
+    "bytes": 450,
+    "sha256": "a9803b0193d01cc21913e0f5c182eb261d396b82a321b2f37cbe47249a580eb3"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/missing/BuildConfig.java",
+    "bytes": 258,
+    "sha256": "709075cc18d7b6a2f3e027cc1610ede81aebc9a336de2efce9883c2583ba355b"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/post-write-observation.json",
+    "bytes": 465,
+    "sha256": "96dbc0d7e5c4966c7b7be8d86120828a4f7816b697fbc3d593bf2d438896d064"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/receipt.json",
+    "bytes": 5104,
+    "sha256": "eb88578f9abcf2c21749a3e1a8ac0d86e6a2b26d0236fd8cc087dd64d9c8748d"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/f18c2228-87b2-42f5-8146-aed22ed6cdf7/scoped-lint-summary.json",
+    "bytes": 326,
+    "sha256": "a5b849febf6abed7cbd6809260623647ce7c4d8acd5fbf29dc125ecde157af39"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/434a4be0-7ec7-4846-8329-98491b2a78c1/caller-result.json",
+    "bytes": 646,
+    "sha256": "b39a119456fd4d19062e4b18557f9f8e67428729d852198b270ed29849e7de46"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/434a4be0-7ec7-4846-8329-98491b2a78c1/fresh-admission.json",
+    "bytes": 124,
+    "sha256": "9486718b4fb8d2eae3849634a64b72538b325c37cb29650e590e6dc4f6825cae"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/434a4be0-7ec7-4846-8329-98491b2a78c1/outer.time",
+    "bytes": 34,
+    "sha256": "238214817b870881adb49f91ebfa651479fc77e81ad9794bf433b91cc957bdd9"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/434a4be0-7ec7-4846-8329-98491b2a78c1/start.json",
+    "bytes": 513,
+    "sha256": "9ae33bd30c39b185164ef2830a5170913ca69963853118a0ab21dcaf9821bc7e"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/434a4be0-7ec7-4846-8329-98491b2a78c1/stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/434a4be0-7ec7-4846-8329-98491b2a78c1/stdout.txt",
+    "bytes": 455,
+    "sha256": "10a6df68597e064fd78298f3752cc3a676589d5241eb84d065c379a93a735146"
+  }
+]
