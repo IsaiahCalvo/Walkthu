@@ -1,0 +1,29 @@
+✔ real descriptors recover freshly minted IDs against privately triangulated old map, then track (1431.004817ms)
+✔ repeated descriptors cannot become a geometric recovery or physical revisit fix (410.285994ms)
+✔ uniquely matched but false associations fail old-map geometry (630.577921ms)
+✔ two independently plausible inconsistent old-map hypotheses abstain without binding IDs (991.892167ms)
+✔ foreign owner, receipt rollback, old ID resurrection, and request rollback withdraw (3378.620376ms)
+✔ close and reentry during image read withdraw before pose or descriptor publication (1043.597943ms)
+✔ planar source cannot bypass unchanged initializer into a recoverable map (162.265266ms)
+✔ image shape mismatch withdraws and never delegates a candidate pose (436.986724ms)
+✔ descriptor archive stays bounded at two keyframes and eighty associations each (1294.82332ms)
+✔ two actual eighty-point checkpoints retain all160 mapped descriptor associations (1170.850783ms)
+✔ no caller seed, world points or map setter is exposed (8.220609ms)
+✔ default tracker refactor has an exact inverse to the original numerical body (5.578671ms)
+✔ real bootstrap and PnP replace every original landmark only after a third view (578.069233ms)
+✔ a fresh shorter invocation matches every causal prefix output (753.835672ms)
+✔ two-view false matches cannot enter the map when the later view contradicts them (296.45548ms)
+✔ long featureless prefix keeps original identities and uncertainty (3.41896ms)
+✔ missing map observations lose tracking and cannot automatically restart a world (72.606243ms)
+✔ retired seed IDs cannot reappear after a successful complete map handoff (287.799693ms)
+✔ no snapshot or close can repeat a current pose (215.338772ms)
+✔ input traps cannot reenter or close then publish a seed (1.912342ms)
+✔ camera geometry never becomes metres, physical up or walking direction (152.646499ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13514.152169
