@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "2e8a1b9aadcb9a019bc82c680001d5e27097e3452582fc883ec4fa81abfa606c",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/native-worker-host/mobile-materialize.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 142614528,
+  "pid": 381170,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 1.9819752349867485,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10541084672,
+    "peak_memory_current_bytes": 13577433088,
+    "minimum_disk_free_bytes": 882712576,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 46120960,
+      "shmem": 8583413760,
+      "kernel": 1905635328,
+      "memory_current": 13571162112,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 882712576,
+      "conservative_bytes": 10535170048,
+      "stage": "running",
+      "monotonic_s": 167357.280629373,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}

@@ -1,0 +1,39 @@
+{
+  "timestampUtc": "2026-10-17T00:25:51.494199+00:00",
+  "planSha256": "2e8a1b9aadcb9a019bc82c680001d5e27097e3452582fc883ec4fa81abfa606c",
+  "sourcePins": 296,
+  "baselineBytes": 10531094528,
+  "ownReservationBytes": 536870912,
+  "coexistingActivityReservationBytes": 805306368,
+  "forecastBytes": 11873271808,
+  "limitBytes": 16106127360,
+  "memoryEvents": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "freeBytes": {
+    "/tmp": 882724864,
+    "/workspace": 142622720
+  },
+  "command": [
+    "timeout",
+    "--kill-after=5s",
+    "65s",
+    "taskset",
+    "-c",
+    "3",
+    "python3",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/supervise.py",
+    "--plan",
+    "/tmp/walkthu-native-realtime-budget-external/startup-materialize-plan-eee065e9-af5a-4c4d-86c2-a192cd4271db.json",
+    "--sha256",
+    "2e8a1b9aadcb9a019bc82c680001d5e27097e3452582fc883ec4fa81abfa606c",
+    "--output",
+    "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db"
+  ]
+}

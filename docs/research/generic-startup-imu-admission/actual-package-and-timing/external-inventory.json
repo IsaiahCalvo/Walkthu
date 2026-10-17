@@ -1,0 +1,200 @@
+[
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/LICENSES.txt",
+    "bytes": 175615,
+    "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/THIRD-PARTY-NOTICES.txt",
+    "bytes": 670,
+    "sha256": "ee203dbcc4b0f035fbf87f5f452a8c7eb3d7815dda34ed330a076f8deca83932"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/backend-host.js",
+    "bytes": 83508,
+    "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/backend.wasm",
+    "bytes": 5295052,
+    "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/config.json",
+    "bytes": 2403,
+    "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/frontend.wasm",
+    "bytes": 3271389,
+    "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/manifest.json",
+    "bytes": 1674,
+    "sha256": "88c228a08729f04bee0d18554b45fc26812d607d32bf97839bbd2755b58dd27c"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/native-host.js",
+    "bytes": 21695,
+    "sha256": "65d87cff452c38cd684c35e3c6ed0e091fe587e6200fc6da4f17595e04a93c60"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/native-worker.html",
+    "bytes": 351,
+    "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets/native-worker.js",
+    "bytes": 354819,
+    "sha256": "977cdbf25d8c25d2a34721ea17ba8bd421b1d6a17244186fd5890c7e4e0055a8"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/assets.json",
+    "bytes": 12053,
+    "sha256": "fbd417e735883e4623968dbe403a63683c942c0e9b0826b7cb1e3d4ed146a98a"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/receipt.json",
+    "bytes": 1517,
+    "sha256": "432d3006581f030332522372ee50d3cae2687864dff78fad789daecd6195792c"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/resource-samples.jsonl",
+    "bytes": 502,
+    "sha256": "bf517608e8e5a7731dc805d8cc375c46c69d4580c4771743f98891ea3ab63ecd"
+  },
+  {
+    "stage": "materialize",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/stdout.log",
+    "bytes": 10327,
+    "sha256": "94ef6d20095a908b809ea1a452512bbe848d26c99aac19c645813e1011143d52"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/actual/helpers.mjs",
+    "bytes": 139181,
+    "sha256": "29f00a3ef2b9561b0190aadc593e02de4ce9227aeb114ad6c064c66afb7f70c1"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/actual/legacy-zero160-authored.jsonl",
+    "bytes": 50168,
+    "sha256": "92be1081f0a25d727764c0fd7ae8b1300ec4038aa55920a5461d2a835ad88e15"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/actual/nonzero62-36-current240-authored.jsonl",
+    "bytes": 125568,
+    "sha256": "55a6c12376ce62fba865ab76fb36810410fe6166897fc6b90be90fe50ec04f5e"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/actual/post-retention-increase160-authored.jsonl",
+    "bytes": 74370,
+    "sha256": "014864eb6b4fb351fd0b8c7304af32769074ee047014c73f484f59572e0597bb"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/actual/result.json",
+    "bytes": 17749,
+    "sha256": "24481ba6208877381d523a72b33f20c1b4d0e7022531ceb7443686220ab0d112"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/receipt.json",
+    "bytes": 1738,
+    "sha256": "94a0a5a0410d7cadc97e453feb0303b61f0c705bdedcefb8ca53dfaa8fe92fcf"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/resource-samples.jsonl",
+    "bytes": 3766,
+    "sha256": "f6760b3e186836a6bd011a59d9b056e85ce4bd13ca284d435e28a52aaf911d5f"
+  },
+  {
+    "stage": "branch-browser",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/stdout.log",
+    "bytes": 393,
+    "sha256": "460e264c159f2d88ab6e228e839facfc24a171932c998e6ee2686a0713c5fd33"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/actual/diagnostic160-held450-authored-raw.jsonl",
+    "bytes": 591498,
+    "sha256": "3d885c4209f83cf53465642c5eb03ab405a8fdf0a3bf3b3adb3ed434b2115496"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/actual/diagnostic160-wall-authored-raw.jsonl",
+    "bytes": 995321,
+    "sha256": "ede7526f6a694da73f74e551807aa69d7e78243497d8632e36a5fa469823c2ad"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/actual/helpers.mjs",
+    "bytes": 321599,
+    "sha256": "70e1f4e995aeb54c0142f077ad2e5620ae9ad0e14098e538941b60e8fffd2036"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/actual/result.json",
+    "bytes": 43189,
+    "sha256": "bde8157c68b696d9af2dd8f49595652ecc275c0ff63608b68e3f5dbef8f51fac"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/actual/tracking240-wall-authored-raw.jsonl",
+    "bytes": 1327490,
+    "sha256": "689a3f3c0ac59edb8eb89042964db34744b47fd55370949e45ddd64523257f61"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/receipt.json",
+    "bytes": 1602,
+    "sha256": "2e7b513575cf682374902ff660852c6e79c63ca520553f77dbaa786139d553c6"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/resource-samples.jsonl",
+    "bytes": 4527,
+    "sha256": "58826b58494bcf10bfd5fc97f1264f383bc7fea8272a1e406abf5f653c6fa412"
+  },
+  {
+    "stage": "realtime",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/stdout.log",
+    "bytes": 901,
+    "sha256": "2a8f8f4349af1d2916b690a14f55102150d41347c86212cce33d6aa153236cf8"
+  },
+  {
+    "stage": "native-pin-check",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-asset-pin-check-01a445a7-e9f2-4ebe-995d-27c6c6307c44/receipt.json",
+    "bytes": 2411,
+    "sha256": "16f510be420cb59c5cd733567af096a9354cec64094af734fbffa1e4bb1ab820"
+  },
+  {
+    "stage": "native-pin-check",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-asset-pin-check-01a445a7-e9f2-4ebe-995d-27c6c6307c44/resource-samples.jsonl",
+    "bytes": 502,
+    "sha256": "4637b33c6de40bbfa03191e2a80e4a072e77e8293411638d47a42eb64c2621e8"
+  },
+  {
+    "stage": "native-pin-check",
+    "path": "/tmp/walkthu-native-realtime-budget-external/startup-asset-pin-check-01a445a7-e9f2-4ebe-995d-27c6c6307c44/stdout.log",
+    "bytes": 1867,
+    "sha256": "96e283549990696a186ab28dfa7b2b5042cf8f504dacf8a6dd52f1a88a2bf168"
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "exitCode": 0,
+  "elapsedS": 9.285494621988619,
+  "sourceUnchanged": true,
+  "owned": [],
+  "groups": [],
+  "browserStatus": "passed",
+  "browserClosed": true,
+  "serverClosed": true,
+  "cases": [
+    {
+      "id": "nonzero62-36-current240",
+      "status": "passed",
+      "completed": 1,
+      "actualProcessCalls": 1,
+      "initMs": 1861.3644999999997,
+      "frameMs": 374.1788710000005,
+      "uiMaximumGapMs": 60.39999997615814,
+      "independentAdmissionMatched": true,
+      "expectedLossReason": null,
+      "withdrawals": 2,
+      "wholeMs": 3182.3367080000003,
+      "rawBytes": 125568,
+      "rawSha256": "55a6c12376ce62fba865ab76fb36810410fe6166897fc6b90be90fe50ec04f5e",
+      "rawCounterBaseline": {
+        "droppedSamples": "62",
+        "droppedBatchesForUnacknowledgedImu": "36"
+      },
+      "startupWitnessObservedBatches": 1,
+      "workerAbiDisposal": true,
+      "workerTerminationRequested": true,
+      "cleanup": true,
+      "finalPhase": "retired"
+    },
+    {
+      "id": "legacy-zero160",
+      "status": "passed",
+      "completed": 1,
+      "actualProcessCalls": 1,
+      "initMs": 677.4896060000001,
+      "frameMs": 208.21454699999958,
+      "uiMaximumGapMs": 45.099999994039536,
+      "independentAdmissionMatched": true,
+      "expectedLossReason": null,
+      "withdrawals": 2,
+      "wholeMs": 1159.5816370000002,
+      "rawBytes": 50168,
+      "rawSha256": "92be1081f0a25d727764c0fd7ae8b1300ec4038aa55920a5461d2a835ad88e15",
+      "rawCounterBaseline": {
+        "droppedSamples": "0",
+        "droppedBatchesForUnacknowledgedImu": "0"
+      },
+      "startupWitnessObservedBatches": null,
+      "workerAbiDisposal": true,
+      "workerTerminationRequested": true,
+      "cleanup": true,
+      "finalPhase": "retired"
+    },
+    {
+      "id": "post-retention-increase160",
+      "status": "passed",
+      "completed": 1,
+      "actualProcessCalls": 1,
+      "initMs": 695.0461909999995,
+      "frameMs": 198.80300700000043,
+      "uiMaximumGapMs": 47.69999998807907,
+      "independentAdmissionMatched": true,
+      "expectedLossReason": "native-imu-loss-reset-required",
+      "withdrawals": 2,
+      "wholeMs": 1180.1928199999993,
+      "rawBytes": 74370,
+      "rawSha256": "014864eb6b4fb351fd0b8c7304af32769074ee047014c73f484f59572e0597bb",
+      "rawCounterBaseline": {
+        "droppedSamples": "62",
+        "droppedBatchesForUnacknowledgedImu": "36"
+      },
+      "startupWitnessObservedBatches": 1,
+      "workerAbiDisposal": true,
+      "workerTerminationRequested": true,
+      "cleanup": true,
+      "finalPhase": "failed"
+    }
+  ]
+}

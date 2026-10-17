@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "3337d5cd87a18d30d0f03ee54605f1e5087fbe2e4542a329cc6242188666053c",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-generic-native-worker/native-worker-host/startup-browser.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/startup-materialize-eee065e9-af5a-4c4d-86c2-a192cd4271db/assets/apk-assets/walkthu-generic-flow-assets",
+    "/tmp/walkthu-native-realtime-budget-external/startup-browser-14f70de3-3370-471d-a1ed-77e6946752c4/actual",
+    "88c228a08729f04bee0d18554b45fc26812d607d32bf97839bbd2755b58dd27c"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 142450688,
+  "pid": 381505,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 9.285494621988619,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10771812352,
+    "peak_memory_current_bytes": 13888143360,
+    "minimum_disk_free_bytes": 869437440,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 260722688,
+      "shmem": 8594718720,
+      "kernel": 1916370944,
+      "memory_current": 13888143360,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 871407616,
+      "conservative_bytes": 10771812352,
+      "stage": "running",
+      "monotonic_s": 167425.768687358,
+      "ordinal": 15
+    }
+  },
+  "remaining_groups": []
+}

@@ -1,0 +1,50 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "1d2a1213c3c8358601e829ce04b4893bfe490804a1b7c95cb4a5b6dc16f2ad15",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=512",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/startup-v2/run.cjs",
+    "/tmp/walkthu-native-realtime-budget-external/startup-realtime-plan-d6f62db1-bf33-4f77-a557-a972a357cc06.json",
+    "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/actual"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 141934592,
+  "pid": 382406,
+  "exit_code": 1,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 9.878674026986118,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10864148480,
+    "peak_memory_current_bytes": 13968777216,
+    "minimum_disk_free_bytes": 866181120,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 343642112,
+      "shmem": 8599535616,
+      "kernel": 1920970752,
+      "memory_current": 13968777216,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 866590720,
+      "conservative_bytes": 10864148480,
+      "stage": "running",
+      "monotonic_s": 167539.911830451,
+      "ordinal": 18
+    }
+  },
+  "remaining_groups": []
+}

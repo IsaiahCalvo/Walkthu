@@ -1,0 +1,105 @@
+{
+  "schema": "sanitized-proof-publication/v1",
+  "files": [
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/branch-browser/admission.json",
+      "bytes": 546,
+      "sha256": "7358cfae2077043c10309d562529cbaff6f6017f0c6cb4f7199f74bdf73538c9"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/branch-browser/plan.json",
+      "bytes": 77488,
+      "sha256": "3337d5cd87a18d30d0f03ee54605f1e5087fbe2e4542a329cc6242188666053c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/branch-browser/receipt.json",
+      "bytes": 1738,
+      "sha256": "94a0a5a0410d7cadc97e453feb0303b61f0c705bdedcefb8ca53dfaa8fe92fcf"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/branch-browser/summary.json",
+      "bytes": 2616,
+      "sha256": "863056442165b2116843cc51efdd2e2948be9a949c365d0eee6d49781364dc9f"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/external-inventory.json",
+      "bytes": 9549,
+      "sha256": "21b9fa165675555bf9c4a24e1685a547769dce73283efcd05406d3b51c4a4850"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/materialize/admission.json",
+      "bytes": 1140,
+      "sha256": "77bf121fed5f4dfa1dd5e29bcef7d7264fa84ec8bcc52d3506531146c8351e7d"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/materialize/assets.json",
+      "bytes": 12053,
+      "sha256": "fbd417e735883e4623968dbe403a63683c942c0e9b0826b7cb1e3d4ed146a98a"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/materialize/manifest.json",
+      "bytes": 1674,
+      "sha256": "88c228a08729f04bee0d18554b45fc26812d607d32bf97839bbd2755b58dd27c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/materialize/plan.json",
+      "bytes": 73852,
+      "sha256": "2e8a1b9aadcb9a019bc82c680001d5e27097e3452582fc883ec4fa81abfa606c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/materialize/receipt.json",
+      "bytes": 1517,
+      "sha256": "432d3006581f030332522372ee50d3cae2687864dff78fad789daecd6195792c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/materialize/stdout.txt",
+      "bytes": 10327,
+      "sha256": "94ef6d20095a908b809ea1a452512bbe848d26c99aac19c645813e1011143d52"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/native-pin-check/plan.json",
+      "bytes": 78408,
+      "sha256": "5204670995887048436c2dec4a7220b9f24678bdd67f91516088916d17cf96f5"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/native-pin-check/receipt.json",
+      "bytes": 2411,
+      "sha256": "16f510be420cb59c5cd733567af096a9354cec64094af734fbffa1e4bb1ab820"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/native-pin-check/stdout.txt",
+      "bytes": 1867,
+      "sha256": "96e283549990696a186ab28dfa7b2b5042cf8f504dacf8a6dd52f1a88a2bf168"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/realtime/admission.json",
+      "bytes": 546,
+      "sha256": "d093980aa64d585ea9b69c24d91cd391063c9475ac89202c485440c579b2dbe8"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/realtime/plan.json",
+      "bytes": 78446,
+      "sha256": "1d2a1213c3c8358601e829ce04b4893bfe490804a1b7c95cb4a5b6dc16f2ad15"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/realtime/receipt.json",
+      "bytes": 1602,
+      "sha256": "2e7b513575cf682374902ff660852c6e79c63ca520553f77dbaa786139d553c6"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/realtime/stdout.txt",
+      "bytes": 901,
+      "sha256": "2a8f8f4349af1d2916b690a14f55102150d41347c86212cce33d6aa153236cf8"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/realtime/summary.json",
+      "bytes": 13276,
+      "sha256": "286bb48f47cfef9c37cc38c8ac88cdfdeb3074725458381d12d775cc48decb4d"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/actual-package-and-timing/summary.json",
+      "bytes": 1272,
+      "sha256": "cc3b7603bbbaaf6976fb094d85c3554640d30a5438b2e49f8edf14c118a1316d"
+    }
+  ]
+}

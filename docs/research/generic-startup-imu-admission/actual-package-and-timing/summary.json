@@ -1,0 +1,38 @@
+{
+  "schema": "generic-startup-admission-actual-package-qualification/v1",
+  "runtimeProcessingSha256": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff",
+  "assetManifestSha256": "88c228a08729f04bee0d18554b45fc26812d607d32bf97839bbd2755b58dd27c",
+  "sourceCommits": [
+    "863b9038",
+    "495a1bed",
+    "2ec5d7de",
+    "27ccf909",
+    "c985b985",
+    "8eff5dcc"
+  ],
+  "postBrowserNativePinCommit": "d2a51a1d",
+  "freezeNativePinGuardCommit": "5881c592",
+  "materializationPassed": true,
+  "actualBranchBrowserPassed": true,
+  "actualBranchContexts": 3,
+  "actualBranchFulfilledFrames": 3,
+  "realTimeBudgetPassed": false,
+  "realTimeActualFulfilledOrdinaryFrames": 2,
+  "heldFalsifierReached": false,
+  "realTimeScheduledCameraDenominator": 150,
+  "realTimeObservedCameraOpportunities": 48,
+  "realTimeFutureUnexecutedOpportunities": 102,
+  "ordinaryFailureReasons": [
+    "native-flow-frame-clock-gap-or-order",
+    "imu-source-buffer-cap-no-drop"
+  ],
+  "heldFirstFailureReason": "native-imu-retained-clock-gap",
+  "actualAPKBuildOrInstall": false,
+  "actualAndroidCameraOrSensors": false,
+  "acquiredSamples": 0,
+  "nativeQualified": false,
+  "metricPose": null,
+  "physicalAccuracy": null,
+  "CPU3Released": true,
+  "rawTracesOnlyExternal": true
+}
