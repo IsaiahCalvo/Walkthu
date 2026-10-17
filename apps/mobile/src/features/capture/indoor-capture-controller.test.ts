@@ -93,6 +93,18 @@ describe("generation-owned optional factory camera binding", () => {
     await c.receiveFrame(ticket, factoryFrame());
     expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", rotation: null }); c.stop();
   });
+  it.each(["identity", "characteristics"] as const)("keeps a per-frame %s binding conflict retired after restored frames", async part => {
+    const { controller: c, ticket } = await running(); bindFactory(c, ticket); await c.receiveFrame(ticket, factoryFrame());
+    expect(c.snapshot().frameMetadata?.factoryRotation?.status).toBe("candidate");
+    const changed = factoryFrame(2);
+    if (part === "identity") changed.factoryCameraIdentity.androidApi = 36;
+    else changed.rawCameraCharacteristics.readAfterElapsedRealtimeNs = "21";
+    await c.receiveFrame(ticket, changed);
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", rotation: null });
+    await c.receiveFrame(ticket, factoryFrame(3));
+    expect(c.snapshot().frameMetadata?.factoryRotation).toMatchObject({ status: "failed", reason: "factory-camera-binding-retired", rotation: null });
+    expect(c.snapshot().active).toBe(true); c.stop();
+  });
   it("rejects a binding read after its status receipt and keeps legacy frame processing available", async () => {
     const { controller: c, ticket, acknowledgements } = await running();
     bindFactory(c, ticket, { ...factoryBindingEvidence(), characteristicsReadAfterElapsedRealtimeNs: "101" });

@@ -311,13 +311,11 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   private fun singleCameraIdentity(session: Session, info: androidx.camera.core.CameraInfo): Map<String, Any?>? = try {
     val camera = Camera2CameraInfo.from(info)
     val token = session.cameraToken(camera.cameraId)
-    val capabilities = camera.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
-      ?.takeIf { it.size in 1..64 }?.toList()
     val characteristics = session.rawCameraCharacteristics ?: error("camera-characteristics-unavailable")
     mapOf("protocol" to "walkthu-single-camera-identity/v1", "sessionEpoch" to session.key,
       "cameraBindingEpoch" to "${session.key}:camera-binding", "androidApi" to android.os.Build.VERSION.SDK_INT,
       "boundCameraToken" to token, "characteristicsCameraToken" to token, "poseReferenceCameraToken" to token,
-      "availableCapabilitiesRaw" to capabilities,
+      "availableCapabilitiesRaw" to characteristics["availableCapabilitiesRaw"],
       "characteristicsReadBeforeElapsedRealtimeNs" to characteristics["readBeforeElapsedRealtimeNs"],
       "characteristicsReadAfterElapsedRealtimeNs" to characteristics["readAfterElapsedRealtimeNs"],
       "lensPoseReferenceRaw" to characteristics["lensPoseReferenceRaw"],
@@ -329,6 +327,10 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
   private fun cameraCharacteristics(info: androidx.camera.core.CameraInfo): Map<String, Any?>? = try {
     val before = SystemClock.elapsedRealtimeNanos()
     val camera = Camera2CameraInfo.from(info)
+    val capabilities = try {
+      camera.getCameraCharacteristic(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
+        ?.takeIf { it.size in 1..64 }?.toList()
+    } catch (_: Exception) { null } // Optional factory evidence cannot erase existing calibration fields.
     fun rect(value: android.graphics.Rect?) = value?.let { listOf(it.left, it.top, it.right, it.bottom) }
     val fields = mapOf(
       "source" to "Camera2CameraInfo.getCameraCharacteristic-at-logical-camera-bind",
@@ -338,6 +340,8 @@ class IndoorCaptureView(context: Context, appContext: AppContext) : ExpoView(con
       "timestampSourceRaw" to camera.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE),
       "sensorOrientationDegreesRaw" to camera.getCameraCharacteristic(CameraCharacteristics.SENSOR_ORIENTATION),
       "lensFacingRaw" to camera.getCameraCharacteristic(CameraCharacteristics.LENS_FACING),
+      // This query shares the actual metadata read bracket with the pose-reference query below.
+      "availableCapabilitiesRaw" to capabilities,
       // LENS_POSE_REFERENCE is a characteristics key, NOT a per-frame CaptureResult key.
       "lensPoseReferenceRaw" to if (android.os.Build.VERSION.SDK_INT >= 28) camera.getCameraCharacteristic(CameraCharacteristics.LENS_POSE_REFERENCE) else null,
       "lensPoseReferenceSource" to "CameraCharacteristics.LENS_POSE_REFERENCE",

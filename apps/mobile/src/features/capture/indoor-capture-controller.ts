@@ -597,6 +597,7 @@ export class IndoorCaptureController {
       factoryCameraBinding: this.factoryCameraBinding, factoryCameraBindingFailed: this.factoryCameraBindingFailed,
       factoryObservationOrdinal: acceptedFrame.observationOrdinal ?? null, factoryCaptureResultFrameNumber: acceptedFrame.captureResultFrameNumber };
     const metadataQualification = qualifyAndroidCaptureFrame(raw, owner);
+    if (metadataQualification.factoryRotation?.status === "failed") this.invalidateFactoryBinding();
     void this.readNativeClock(ticket);
     const packet: NativeCaptureFrame = Object.freeze({ ...acceptedFrame, metadataQualification, nativeClockRead: this.state.nativeClockRead });
     const stamp = BigInt(packet.sourceClock.value), receipt = BigInt(packet.receiptClock.value);
