@@ -1,0 +1,359 @@
+{
+  "CPU": 2,
+  "JS_full_parse": "UNRUN; genuine Node test loader will parse/import exact graphs during future leased controls",
+  "actual28": {
+    "completed": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/completed-proof.json",
+    "owner": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/owner/receipt.json",
+    "plan": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/checks/plan.json",
+    "tool": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/tool-observed-terminal.json",
+    "unchanged_runtime_modules": [
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-streaming-lineage/lineage.mjs"
+    ],
+    "worker": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/worker.json"
+  },
+  "actual28_outer_wrapper_identity_preserved": "UNKNOWN; known Node identity/group and v4 cleanup/tool0 are the admitted scope only",
+  "actual_controls_executed": 0,
+  "app_mount_or_camera_public_data_or_GT": false,
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=64",
+    "--max-semi-space-size=16",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.test.mjs",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.test.js"
+  ],
+  "combined_forecast_bytes": 3758096384,
+  "expected_controls": 45,
+  "external_kill_after_s": 5,
+  "full_Python_AST_parse": "stdlib ast.parse succeeded on full own runner source; not a module/test execution",
+  "full_relative_code_graph": [
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/session-callbacks.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/status.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/feature-observations.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/tracker.js",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/vendor/jsfeat-selected.cjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/feature-port.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.test.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-extension/candidates.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-streaming-lineage/lineage.mjs"
+  ],
+  "input_resolution_absence_guards": [
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/local-feature-port",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/package.json",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/session-callbacks",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/status",
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/vendor/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-extension/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-third-view/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-streaming-lineage/package.json",
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/package.json"
+  ],
+  "live_controls": 16,
+  "main_full_gate_minor_reserve_bytes": 3221225472,
+  "original_math_modified": false,
+  "other_growth_bytes": 3489660928,
+  "output": "/workspace/scratch/ordinal-monocular-vo-external/live-session-producer-controls-v1",
+  "output_cap_bytes": 16777216,
+  "own_growth_forecast_bytes": 268435456,
+  "pins": {
+    "/bin/bash": {
+      "bytes": 1298416,
+      "realpath": "/usr/bin/bash",
+      "sha256": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f"
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python": {
+      "bytes": 30894944,
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/usr/bin/taskset": {
+      "bytes": 67976,
+      "realpath": "/usr/bin/taskset",
+      "sha256": "0c34de807bc9c617406360836fca2c7505eb86ede4df5a34854bde6eeddad9f3"
+    },
+    "/usr/bin/timeout": {
+      "bytes": 47984,
+      "realpath": "/usr/bin/timeout",
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/CameraObservationPanel.js": {
+      "bytes": 2868,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/CameraObservationPanel.js",
+      "sha256": "118aab28b7f7b54bc8fe11802fdf4c9e80b0f5882e9ea5024f80c6d10fc854f1"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js": {
+      "bytes": 6220,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+      "sha256": "8fad635551c2ef0631882a11f5e3d3f9f85fc979b7c78a2ccbd960c29655cb7e"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/local-feature-port.js": {
+      "bytes": 6018,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.js": {
+      "bytes": 12837,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "sha256": "fef14291f52638983495f77e30849b7bbc9ede545f4c9a5074d9c1a3b88bb32d"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.test.js": {
+      "bytes": 27700,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+      "sha256": "61007e40a7b0d638fcc262e86e2e7ab4a67ba7bdf9cf14d190c35dadc89b015c"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/protocol.md": {
+      "bytes": 1515,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/protocol.md",
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/session-callbacks.js": {
+      "bytes": 532,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/session-callbacks.js",
+      "sha256": "d7b76ef3a6841495c238fc091087f060e19f7d4d56052bc4a244a261b1708769"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/status.js": {
+      "bytes": 2821,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/camera-observations/status.js",
+      "sha256": "e1d1da60f6971ff5ffa56186c054fc4ecb697ec68c17f1707a055a2e28be442e"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/package.json": {
+      "bytes": 1241,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/iphone-motion-check/package.json",
+      "sha256": "41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/package.json",
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "realpath": "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/LICENSE": {
+      "bytes": 1077,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/README.md": {
+      "bytes": 6101,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/README.md",
+      "sha256": "b32ed9acb2d1134c72993020f47352cb11e7c5319b88100b4dddb89fb91ba05f"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/checks/README.md": {
+      "bytes": 2805,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/checks/README.md",
+      "sha256": "36b9d9935a9c258031e43cf43e36576fee4c52a6da1dadeda5875addae9207c3"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/checks/run.py": {
+      "bytes": 10859,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/checks/run.py",
+      "sha256": "aa63efc7da16eea84d98d9f1a6618ca7443dccdc4e6d3042c40debadac5ea01e"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/feature-port.mjs": {
+      "bytes": 5698,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/feature-port.mjs",
+      "sha256": "f9333d61fba3c426cc49f791ccea9494550da8b6b5c87c3757557c21e2b55efc"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.mjs": {
+      "bytes": 4022,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.mjs",
+      "sha256": "dd4671c278d2a3d09c1f4afe83a0a88d9c231ad18656f4999c8dede85149d983"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.test.mjs": {
+      "bytes": 10998,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/session.test.mjs",
+      "sha256": "e2a98481c0e9fa97207efd2e142521527694d45c3487172d64702bd6b95e77da"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/source-plan.json": {
+      "bytes": 12725,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-live-session/source-plan.json",
+      "sha256": "bbc94138eb011180b2fca547ed75a7f3b816f55ea844b0d254c4ed13e40112de"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-extension/candidates.mjs": {
+      "bytes": 6092,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-third-view/third-view.mjs": {
+      "bytes": 10291,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs": {
+      "bytes": 5829,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs": {
+      "bytes": 8789,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/checks/plan.json": {
+      "bytes": 20048,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/checks/plan.json",
+      "sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/completed-proof.json": {
+      "bytes": 5338,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/completed-proof.json",
+      "sha256": "0d3ef004a98523ad51afb0d109a1c01fd40c48f5756f94c0eacd2bf24865faa9"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/tracker.mjs": {
+      "bytes": 11800,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs": {
+      "bytes": 2225,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/linalg12.mjs": {
+      "bytes": 1685,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/pnp.mjs": {
+      "bytes": 11194,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs": {
+      "bytes": 14812,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs": {
+      "bytes": 4961,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs": {
+      "bytes": 7859,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs": {
+      "bytes": 2507,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs": {
+      "bytes": 4216,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs": {
+      "bytes": 43665,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-streaming-lineage/lineage.mjs": {
+      "bytes": 5036,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    "/workspace/scratch/indoor-native-gnu-raw-adapter/package.json": {
+      "bytes": 1942,
+      "realpath": "/workspace/scratch/indoor-native-gnu-raw-adapter/package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/run.py": {
+      "bytes": 6389,
+      "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/run.py",
+      "sha256": "f96b7fae542b0983a842d89f8b7b7ca9ddb98edb33d69188138a35570885543f"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/owner/receipt.json": {
+      "bytes": 7845,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/owner/receipt.json",
+      "sha256": "1b5711c94e546ad6a3b4e54e1b9db14967d3ce6138af276e5ae63c70801ecad4"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/tool-observed-terminal.json": {
+      "bytes": 2727,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/tool-observed-terminal.json",
+      "sha256": "7e08cda2ded2ce21b95fb6e1c602602b4e9e38b20911cd5c97ff19ef5de8df88"
+    },
+    "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/worker.json": {
+      "bytes": 870,
+      "realpath": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/worker.json",
+      "sha256": "8907ace55a1592c1068392a15c4d8d7324292ec988c56d72e79ad3cf51ead45a"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "bytes": 124827920,
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "pipeline_controls": 29,
+  "prospective_external_timeout_s": 50,
+  "released": false,
+  "sample_interval_s": 0.1,
+  "sampled_runner_plus_owned_RSS_abort_bytes": 268435456,
+  "schema": "walkthu-live45-owned-authored-controls-plan/v1",
+  "shared_guard_bytes": 16106127360,
+  "source_minor_reserve_bytes": 268435456,
+  "source_refs": {
+    "live": "8bedd94c+b9aac869",
+    "producer": "5afbb9b1;cd7856890ac2510ad2b36cc5f2c511db14cf5b48",
+    "runner_template": "root68cfe985 actual37; own narrow port only"
+  },
+  "tmp_floor_bytes": 536870912,
+  "toolpin_provenance": "Node/Python pin metadata copied unchanged from actual28, not rehashed at source prep; fresh streaming body checks before+after actual controls. Small launcher tools actually source-hashed. No tool version commands run.",
+  "visual_features_path": "/workspace/scratch/indoor-go-producer-scope/experiments/visual-features",
+  "whole_s": 45,
+  "work_s": 35,
+  "workspace_admission_bytes": 167772160,
+  "workspace_live_floor_bytes": 134217728
+}
