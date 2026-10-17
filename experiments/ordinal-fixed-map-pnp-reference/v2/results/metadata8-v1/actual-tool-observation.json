@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-PnP-reference8-metadata-actual-tool-observation/v1",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "35",
+    "taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/controls_owner.py",
+    "--execute",
+    "--plan-sha256",
+    "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc",
+    "--minor-reservation-mib",
+    "640",
+    "--output",
+    "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/controls-a340eff9-e9af-435c-88f0-4a0a3054b3c1"
+  ],
+  "output": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/controls-a340eff9-e9af-435c-88f0-4a0a3054b3c1",
+  "actual_tool_exit": 0,
+  "monotonic_whole_s": 1.110086864006007,
+  "Bash_reserved_time_p": "real 1.10\nuser 0.74\nsys 0.31\n",
+  "stdout": "{\"status\": \"passed\", \"receipt_sha256\": \"c2458c5229f38cf1ee93cc26660cab8428dddf75b193ee0a74d1190942cecef2\", \"elapsed_s\": 0.8582919109903742, \"actual_exit0_required\": true}\n",
+  "known_live_owned_identities": [
+    {
+      "pid": 485681,
+      "ppid": 485678,
+      "group": 485681,
+      "start_ticks": 19433590
+    },
+    {
+      "pid": 485682,
+      "ppid": 485681,
+      "group": 485682,
+      "start_ticks": 19433591
+    },
+    {
+      "pid": 485683,
+      "ppid": 485682,
+      "group": 485682,
+      "start_ticks": 19433592
+    }
+  ],
+  "known_identity_post_absence": {
+    "485681": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    },
+    "485682": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    },
+    "485683": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    }
+  },
+  "actual_group_post_absence": {
+    "485681": true,
+    "485682": true
+  },
+  "final3OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "numerical_import_or_scene_execution": false
+}

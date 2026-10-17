@@ -1,0 +1,13 @@
+test_complete11_by60_map_image_metadata_retained (test_seals.InputControls.test_complete11_by60_map_image_metadata_retained) ... ok
+test_duplicate_map_id_refused (test_seals.InputControls.test_duplicate_map_id_refused) ... ok
+test_future34_and_scene_NULL_cannot_qualify (test_seals.InputControls.test_future34_and_scene_NULL_cannot_qualify) ... ok
+test_missing_map_observation_cannot_shrink_denominator (test_seals.InputControls.test_missing_map_observation_cannot_shrink_denominator) ... ok
+test_mutated_input_cannot_reuse_seal (test_seals.InputControls.test_mutated_input_cannot_reuse_seal) ... ok
+test_nonfinite_world_coordinate_refused (test_seals.InputControls.test_nonfinite_world_coordinate_refused) ... ok
+test_plan_or_passed_boolean_cannot_replace_actual_proofs (test_seals.InputControls.test_plan_or_passed_boolean_cannot_replace_actual_proofs) ... ok
+test_wrong_K_cannot_be_a_matched_comparison (test_seals.InputControls.test_wrong_K_cannot_be_a_matched_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.187s
+
+OK

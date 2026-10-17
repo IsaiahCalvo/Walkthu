@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-PnP-reference-v2-metadata8-safe-summary/v1",
+  "status": "passed",
+  "source_commit": "d1bb2fc7",
+  "plan_sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc",
+  "actual_tool_exit": 0,
+  "Bash_reserved_time_p": "real 1.10\nuser 0.74\nsys 0.31\n",
+  "monotonic_whole_s": 1.110086864006007,
+  "owner_elapsed_s": 0.8582919109903742,
+  "controls": 8,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "genuine34_bootstrap_and_SAMEA_admission_positive_branch_passed": true,
+  "source_held": true,
+  "forecast_bytes": 11540283392,
+  "minor_reservation_bytes": 671088640,
+  "known_PID_start_identities_and_groups_absent": true,
+  "final_owned_children": [],
+  "OOM0": true,
+  "CPU2_released": true,
+  "CV_NumPy_solver_or_reference_executed": false,
+  "external_output": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/controls-a340eff9-e9af-435c-88f0-4a0a3054b3c1",
+  "files": {
+    "controls.txt": {
+      "bytes": 1082,
+      "sha256": "ba5fb5206b0d6170e02e65b639606572b877c91d595881270cac2ee6e1c8a099"
+    },
+    "actual-tool-observation.json": {
+      "bytes": 2023,
+      "sha256": "e0570df664290c8e724f4e5396e208f7dc8d7b884c79654dd157cbd38cbb4f51"
+    },
+    "receipt.json": {
+      "bytes": 1086,
+      "sha256": "c2458c5229f38cf1ee93cc26660cab8428dddf75b193ee0a74d1190942cecef2"
+    }
+  }
+}

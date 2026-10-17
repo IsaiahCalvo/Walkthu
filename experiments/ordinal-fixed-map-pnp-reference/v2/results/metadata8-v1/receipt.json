@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "plan_sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc",
+  "source_held": true,
+  "control_count": 8,
+  "cached_data_or_reference_bodies_read": false,
+  "actual_numerical_public_replay": false,
+  "solver_CV_NumPy_imported": false,
+  "childfree_control_body": true,
+  "minor_reservation_bytes": 671088640,
+  "forecast_bytes": 11540283392,
+  "tests_run": 8,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "final_owned_children": [],
+  "samples": [
+    {
+      "elapsed_s": 0.038235988991800696,
+      "conservative_bytes": 10734977024,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538832896,
+      "workspace_free": 973115392
+    },
+    {
+      "elapsed_s": 0.6154742740036454,
+      "conservative_bytes": 10740813824,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538832896,
+      "workspace_free": 973099008
+    }
+  ],
+  "monitor_best_effort": true,
+  "elapsed_before_receipt_s": 0.828299140004674
+}
