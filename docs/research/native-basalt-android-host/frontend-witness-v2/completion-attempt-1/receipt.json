@@ -1,0 +1,86 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "command_failures": [
+    {
+      "child_cap_exceeded": true,
+      "exit_code": -15,
+      "label": "actual-independent-supervisor-controls3"
+    }
+  ],
+  "error": "required-supervisor-control-failed:actual-independent-supervisor-controls3",
+  "final_before_publication": {
+    "group_absence": {
+      "450181": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11137564672,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1179742208,
+      "tmp_free": 546021376
+    },
+    "wall_s": 109.99607535399264
+  },
+  "final_resources": {
+    "conservative_bytes": 11136331776,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1179750400,
+    "tmp_free": 546021376
+  },
+  "group_absence": {
+    "450181": true
+  },
+  "id": "9f0b2770-22f8-487d-8bb5-b843eaa2505d",
+  "initial_resources": {
+    "conservative_bytes": 11103784960,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1181200384,
+    "tmp_free": 546021376
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 140734464,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-runner-controls.py"
+      ],
+      "child_cap_exceeded": true,
+      "exit_code": -15,
+      "group": 450181,
+      "group_absent_after_exit": true,
+      "label": "actual-independent-supervisor-controls3",
+      "resource_observation_before_continuation": {
+        "conservative_bytes": 11136331776,
+        "oom": 0,
+        "oom_kill": 0,
+        "overlay_free": 1179750400,
+        "tmp_free": 546021376
+      },
+      "source_held_before_independent_continuation": true,
+      "status": "failed",
+      "system_s": 6.674604,
+      "user_s": 7.242676,
+      "wait4_maxrss_kib": 172544,
+      "wall_s": 33.767964806000236
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-actual-current-app-completion-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11207028736,
+  "source_final_held": true,
+  "source_plan_sha256": "61c24fbcf78e597c5e2831a4a1baba2308fa5e56fc74c984d71575edd16c7b56",
+  "status": "failed",
+  "wall_s_lower_bound": 109.99607535399264
+}

@@ -1,0 +1,107 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "command_failures": [
+    {
+      "child_cap_exceeded": false,
+      "exit_code": 3,
+      "label": "authored-failure"
+    }
+  ],
+  "error": "one-or-more-independent-verification-jobs-failed",
+  "final_before_publication": {
+    "group_absence": {
+      "450183": true,
+      "450207": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11164733440,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1180426240,
+      "tmp_free": 546021376
+    },
+    "wall_s": 17.73449356202036
+  },
+  "final_resources": {
+    "conservative_bytes": 11163938816,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1180426240,
+    "tmp_free": 546021376
+  },
+  "group_absence": {
+    "450183": true,
+    "450207": true
+  },
+  "id": "6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2",
+  "initial_resources": {
+    "conservative_bytes": 11130716160,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1180463104,
+    "tmp_free": 546021376
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 46923776,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-c",
+        "raise SystemExit(3)"
+      ],
+      "exit_code": 3,
+      "group": 450183,
+      "group_absent_after_exit": true,
+      "label": "authored-failure",
+      "resource_observation_before_continuation": {
+        "conservative_bytes": 11163897856,
+        "oom": 0,
+        "oom_kill": 0,
+        "overlay_free": 1180446720,
+        "tmp_free": 546021376
+      },
+      "source_held_before_independent_continuation": true,
+      "status": "failed",
+      "system_s": 0.024387,
+      "user_s": 0.028576999999999998,
+      "wait4_maxrss_kib": 43648,
+      "wall_s": 1.0289046340039931
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "-c",
+        "print(\"authored-independent-next\")"
+      ],
+      "exit_code": 0,
+      "group": 450207,
+      "group_absent_after_exit": true,
+      "label": "independent-next",
+      "status": "passed",
+      "system_s": 0.074513,
+      "user_s": 0.028641999999999997,
+      "wait4_maxrss_kib": 45056,
+      "wall_s": 1.1800699610030279
+    }
+  ],
+  "publication_or_terminal_error": "whole-cap",
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-android-host-api-check/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11164733440,
+  "source_final_held": true,
+  "source_plan_sha256": "d11615c2be90bde4d53103649ab0bf77ac096916571679558b58c3106660054b",
+  "source_pre_post_held": true,
+  "status": "failed",
+  "wall_s_lower_bound": 17.73449356202036
+}

@@ -1,0 +1,15 @@
+{
+  "caller": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083",
+  "outer_pid": 450164,
+  "outer_pgid": 450164,
+  "started_monotonic": 185434.809852803,
+  "plan_sha256": "61c24fbcf78e597c5e2831a4a1baba2308fa5e56fc74c984d71575edd16c7b56",
+  "delta_sha256": "f2fdad822b6fe809785d3e958d3706de9024f99fe925739e504ad22ee52a0740",
+  "fresh_admission": {
+    "conservative_bytes": 11067318272,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 546033664,
+    "overlay_free": 1181204480
+  }
+}

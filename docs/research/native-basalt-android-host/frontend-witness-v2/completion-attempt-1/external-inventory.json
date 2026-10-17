@@ -1,0 +1,122 @@
+[
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/actual-independent-supervisor-controls3.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/actual-independent-supervisor-controls3.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/injected/BuildConfig.java",
+    "bytes": 450,
+    "sha256": "a9803b0193d01cc21913e0f5c182eb261d396b82a321b2f37cbe47249a580eb3"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/missing/BuildConfig.java",
+    "bytes": 258,
+    "sha256": "709075cc18d7b6a2f3e027cc1610ede81aebc9a336de2efce9883c2583ba355b"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/post-write-observation.json",
+    "bytes": 400,
+    "sha256": "01222858c9417939eb45f9e1ebdb136a7629c9156eeb871b268423f377808caa"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/9f0b2770-22f8-487d-8bb5-b843eaa2505d/receipt.json",
+    "bytes": 2547,
+    "sha256": "b9dc674a3e10b350837af8c9f8102fcd174a681350c53fbae58e8bbc3680dfb1"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083/caller-result.json",
+    "bytes": 646,
+    "sha256": "f269811fb10863be9207165563564a3d6d6f7600c3bae3310c519a206e656627"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083/fresh-admission.json",
+    "bytes": 124,
+    "sha256": "1ea220f9d782346b2c9d15a806316a0e8e30a7ac6acac6f13c51a7c00bf0f9da"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083/outer.time",
+    "bytes": 33,
+    "sha256": "191a4a751d17cc65a612be50d7d19b5dcd439142ed33035ede077c421bcec1d0"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083/start.json",
+    "bytes": 513,
+    "sha256": "fab54ec655855bd2625dfcbff2332454e2cb77199dd8ee59c20fa21615cdce35"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083/stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/tmp/walkthu-native-basalt-owner-callers/931ba26b-09ca-480f-8553-14371e165083/stdout.txt",
+    "bytes": 456,
+    "sha256": "851b40c7c2776b74bb19d20a4f5edcf7995222a3c3552140f01087c2e14ad66c"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/authored-failure.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/authored-failure.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/independent-next.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/independent-next.stdout",
+    "bytes": 26,
+    "sha256": "665fa584906597c4ae4a401d6c083365e93eceab075ae3ef42000ec7baff0c6a"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/injected/BuildConfig.java",
+    "bytes": 450,
+    "sha256": "a9803b0193d01cc21913e0f5c182eb261d396b82a321b2f37cbe47249a580eb3"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/missing/BuildConfig.java",
+    "bytes": 258,
+    "sha256": "709075cc18d7b6a2f3e027cc1610ede81aebc9a336de2efce9883c2583ba355b"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/post-write-observation.json",
+    "bytes": 422,
+    "sha256": "8d9cad3ccb4644417a6c4cddca61b57d6f815319b6b7a2d152f19ce30a7b8312"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/6ae4a326-fce3-46d9-bb2d-d0b7b7e499f2/receipt.json",
+    "bytes": 2922,
+    "sha256": "a46442ee80d1e63f2170a9c6363e96c20af04ab18146135d0f683b622d4ddec4"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/native-basalt-closure-controls-cfmm0h0d/normal-failure.json",
+    "bytes": 2110,
+    "sha256": "d11615c2be90bde4d53103649ab0bf77ac096916571679558b58c3106660054b"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/native-basalt-closure-controls-cfmm0h0d/normal-failure.txt",
+    "bytes": 19,
+    "sha256": "69318d443922b208c300d9706733b3b6a5b46140ca655abda64d454ea2d25665"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/native-basalt-closure-controls-cfmm0h0d/timeout.json",
+    "bytes": 2104,
+    "sha256": "3fd1e1021c2b66f6f54119e4a725bc662ab6cd308f1ec80d3c539677e3e42175"
+  },
+  {
+    "path": "/workspace/scratch/native-basalt-current-app-closure-external/native-basalt-closure-controls-cfmm0h0d/timeout.txt",
+    "bytes": 19,
+    "sha256": "69318d443922b208c300d9706733b3b6a5b46140ca655abda64d454ea2d25665"
+  }
+]
