@@ -1,0 +1,320 @@
+{
+  "schema": "walkthu-ordinal-portable8point-opencv5point-comparison-plan/v1",
+  "released": false,
+  "status": "SOURCE-PREPARED-ALL-CONTROLS-AND-NUMERICS-UNRUN",
+  "algorithmCommit": "c3884b55253b1a87c023a673f0aed147fe376683",
+  "ordinalRoot": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo",
+  "ordinalSources": [
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/LICENSE",
+      "bytes": 1237,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/README.md",
+      "bytes": 8725,
+      "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "bytes": 5138,
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/controls-plan.json",
+      "bytes": 1362,
+      "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "bytes": 2507,
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.mjs",
+      "bytes": 14781,
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "bytes": 5964,
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/.gitattributes",
+      "bytes": 123,
+      "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/derivation.json",
+      "bytes": 891,
+      "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    }
+  ],
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/LICENSE",
+      "bytes": 1234,
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/README.md",
+      "bytes": 7000,
+      "sha256": "a23661dd3956862f3ff26636ef49b6e39b27865d4a662ce2255e314d3bbe90b1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/THIRD_PARTY.md",
+      "bytes": 480,
+      "sha256": "8d55f96b20788c368ff8d4e8d2cf5ab326d556c040ae4ca34b5559d17d6b6616"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/common.py",
+      "bytes": 6259,
+      "sha256": "9733806fbc7c12a3d6f6a98483adfbbbdc0313e4c8713817440491b5644efa52"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/geometry.py",
+      "bytes": 3923,
+      "sha256": "b804ceca54411ed1b00e60c4dd892d19457f6ced510e26145f551de678d11cad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/portable.mjs",
+      "bytes": 2317,
+      "sha256": "1f3c9c230e692e1861d0b295e15139a67d3b1ad39ed578aa99b57e2471f7c949"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/reference.py",
+      "bytes": 3081,
+      "sha256": "90d93c9e0afee4b13639465deab2983710057ca0ae3a1b28fed51189ac4a2f46"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/run.py",
+      "bytes": 10580,
+      "sha256": "8ae30053ab6d13db0df4a93f90beb43ca9d2bbe7afd4cca1b576d8d5d67105b1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/score.py",
+      "bytes": 6395,
+      "sha256": "8007f4ce3446b930855a354d0b33a88e290077b63b1f803aca93ae644ab27267"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/seal_inputs.mjs",
+      "bytes": 3395,
+      "sha256": "8fdb3f1986fe32c83c813fea3b736080afba627472ac541ec3efee45b5451181"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/test_seals.py",
+      "bytes": 3278,
+      "sha256": "025f63754ef676ae5cbe65554c9df4248a381bcd8d356088793ec673b998e1b3"
+    }
+  ],
+  "ownerSources": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py",
+      "bytes": 16953,
+      "sha256": "32f031f6c13aa05fae0b1ae6c2b9f53e9c1b1a8dc34a7f9a91bbbf5cf81107d8",
+      "role": "original_v4_owner"
+    },
+    {
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/run.py",
+      "bytes": 7714,
+      "sha256": "9c3cfa00063b094f168820f691647d4e17ccd42f9ab8c515d495d9d5251b5a54",
+      "role": "original_scoped_process_observer"
+    }
+  ],
+  "ownershipObserverPlan": {
+    "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/ordinal-monocular-vo-checks/plan.json",
+    "bytes": 10197,
+    "sha256": "2d4ac472b3051364dfb7231b57c50358ffb0888fb8a9189e29f9890265f90689"
+  },
+  "cachedRuntimeMetadata": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry-v2/results/manifest.json",
+    "bytes": 8774,
+    "sha256": "b8b9dd2d6b6fa7c32da226ea28f15c6f65a059582bc308d3f3d37c9eaa6a1364"
+  },
+  "cachedRuntime": {
+    "machine": "x86_64",
+    "numpy": "2.2.6",
+    "observed_replay_os_threads": 1,
+    "opencv_python_headless": "4.12.0.88",
+    "opencv_threads": 1,
+    "python": "3.12.14",
+    "runtime_hash_limit": "selected interpreter/native dependency files, not a complete ABI/OS/device build attestation",
+    "selected_runtime_files": {
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+        "bytes": 30894944,
+        "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/__init__.py": {
+        "bytes": 6612,
+        "sha256": "936bd94c5a5debf0212fc751af79d3a163652f3e850259df2159db6aa3ed8ad8"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/cv2/cv2.abi3.so": {
+        "bytes": 66602737,
+        "sha256": "992ae98dec8d23f1ccf8352d1e8ce60d5ee49526ef2dded1fd8c071aca7cffd7"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libgfortran-040039e1-0352e75f.so.5.0.0": {
+        "bytes": 2833617,
+        "sha256": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libquadmath-96973f99-934c22de.so.0.0.0": {
+        "bytes": 250985,
+        "sha256": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so": {
+        "bytes": 25021457,
+        "sha256": "0bd815d04b6b54990e3cccc7528fbb696456d09569f533d0390c13f0cdc4dd4a"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+        "bytes": 10510625,
+        "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+      },
+      "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/_umath_linalg.cpython-312-x86_64-linux-gnu.so": {
+        "bytes": 227657,
+        "sha256": "cc26f067e35c99248f354652fb7a941fd6c60823bb100524d245f6a54fbceba6"
+      }
+    },
+    "system": "Linux",
+    "thread_environment": {
+      "BLIS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "venv": "/workspace/scratch/rgbd-odometry-venv"
+  },
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "opencvPython": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+  "toolPins": [
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    {
+      "path": "/usr/bin/ps",
+      "bytes": 154552,
+      "realpath": "/usr/bin/ps",
+      "sha256": "43b8d2d049183e9ebc409c86b89150b5a4a68fa19fe1815b16bed5561921a9c3"
+    },
+    {
+      "path": "/workspace/scratch/rgbd-odometry-venv/bin/python",
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    }
+  ],
+  "toolPinsProvenance": "copied existing actual controls/monocular-v2 metadata; no binary body read or fresh qualification in source preparation",
+  "actualBinaryIdentityVerified": false,
+  "actualComparisonExecuted": false,
+  "actualHarnessControlsExecuted": 0,
+  "requiredActualBootstrapControls": 37,
+  "requiredOriginalControlsPlanSHA256": "2d4ac472b3051364dfb7231b57c50358ffb0888fb8a9189e29f9890265f90689",
+  "prerequisiteAdmissionSchema": "walkthu-root-admitted-ordinal37-controls/v1",
+  "trustedAdmissionBoundary": "ROOT independently observes actual tool exit/time/terminal; worker self-true is insufficient",
+  "caseIDs": [
+    "nonplanar-clean",
+    "nonplanar-exact12-mismatches",
+    "planar-clean",
+    "planar-exact12-outliers",
+    "static-clean",
+    "rotation-only-clean",
+    "small-baseline-clean",
+    "unrelated-all60",
+    "nonplanar-fixed015px-noise",
+    "rotation-fixed015px-noise"
+  ],
+  "cases": 10,
+  "pairsPerCase": 60,
+  "totalPairs": 600,
+  "outliersRemovedBeforeEstimation": 0,
+  "newNoisyDiagnosticAmplitudePx": 0.15,
+  "analyticTruthAccess": "after BOTH method output seals only",
+  "scaleOrRotationFit": false,
+  "thresholdTuning": false,
+  "opencvKnobs": {
+    "seed": 504,
+    "prob": 0.999,
+    "thresholdPx": 1.0,
+    "maxIters": 1000,
+    "recoverPoseDistanceThreshold": 100.0,
+    "threads": 1
+  },
+  "outputParent": "/workspace/scratch/ordinal-monocular-opencv-comparison-external",
+  "CPU": 1,
+  "wholeCapS": 120,
+  "workCapS": 105,
+  "budgetsS": [
+    105,
+    7,
+    5,
+    3
+  ],
+  "stageCapsS": {
+    "seal-inputs": 10,
+    "portable": 35,
+    "opencv": 40,
+    "score": 15
+  },
+  "ownGrowthForecastBytes": 1342177280,
+  "otherGrowthBytes": "required explicit joint ROOT forecast at invocation",
+  "sharedConservativeCapBytes": 16106127360,
+  "watchSeconds": 0.5,
+  "tmpFloorBytes": 536870912,
+  "workspaceFloorBytes": 134217728,
+  "workspaceInitialFloorBytes": 402653184,
+  "outputCapBytes": 16777216,
+  "fileCapBytes": 2097152,
+  "pythonReferenceASBytes": 2147483648,
+  "nodeHeapMiB": 128,
+  "ASorForecastIsRSSQuota": false,
+  "completeOSorDSOClosureKnown": false,
+  "physicalCameraOrPhoneQualified": false,
+  "metadataControls": {
+    "count": 8,
+    "executed": false,
+    "CPU": 1,
+    "ownMiB": 128,
+    "wholeS": 35,
+    "childS": 30,
+    "fixtureOutput": "fresh workspace only",
+    "solverOrCVImports": false
+  },
+  "requiredActualCompletion": [
+    "root external actual tool exit0/whole<120",
+    "worker and owner receipts/terminal all pass",
+    "exact10/600 and positive/abstention denominators",
+    "source/tool/input pre-post bytes held",
+    "resource/OOM/disk/output guards held",
+    "owned groups/adopted absence independently observed"
+  ],
+  "bootstrapPrerequisiteStatus": "reported-FAILED33-of37-no-admission"
+}
