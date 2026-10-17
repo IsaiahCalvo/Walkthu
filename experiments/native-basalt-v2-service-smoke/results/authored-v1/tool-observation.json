@@ -1,0 +1,24 @@
+{
+  "schema": "walkthu-Level2-authored-controls-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "tool_chunk_id": "34b324",
+  "tool_reported_wall_s": 0.337752621,
+  "reported_checked_postreceipt_elapsed_s": 0.37605654800427146,
+  "receipt_sha256": "56084300bbaf7fa157ab92e5eada878f11f99702be0d83c1f3637de9c1a24364",
+  "source_commit": "f950d751",
+  "test_exit": 0,
+  "test_wall_s": 0.2712460590119008,
+  "authored_tests_passed": 4,
+  "AST_sources_parsed": 4,
+  "owned_child_group_absent": true,
+  "runtime_builder_SDK_native_model_artifact_or_genuine_proof_read": false,
+  "source_pre_post_held": true,
+  "limits": {
+    "whole_s": 20,
+    "work_s": 16,
+    "AS_bytes": 67108864,
+    "file_cap_bytes": 8388608,
+    "cpu": 3
+  },
+  "not_compilation_or_genuine_runtime_proof": true
+}

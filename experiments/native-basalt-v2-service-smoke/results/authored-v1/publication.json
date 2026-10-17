@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-Level2-authored-controls-publication/v1",
+  "files": {
+    "controls.log": {
+      "bytes": 586,
+      "sha256": "d2117b264277518f0c4bb4e486db0c09fdf93a2a8db9abee7f5585455a8827ec"
+    },
+    "plan.json": {
+      "bytes": 3070,
+      "sha256": "70f03e98df1e08abedd9384166874e32227c2ba4c7787bb2913ad2d7e97d6a9c"
+    },
+    "receipt.json": {
+      "bytes": 2345,
+      "sha256": "56084300bbaf7fa157ab92e5eada878f11f99702be0d83c1f3637de9c1a24364"
+    },
+    "run.py": {
+      "bytes": 4397,
+      "sha256": "bbd6fc56f18732c7eb19dc71f244a1af76d39f3b73190c3c63fde9dc746077e5"
+    },
+    "tool-observation.json": {
+      "bytes": 782,
+      "sha256": "73091b6912506701833a6bd02b401cef495606b526e0c1cd37d6f5acf9854193"
+    }
+  },
+  "raw_or_customer_data": false,
+  "actual_runtime_qualification": false
+}

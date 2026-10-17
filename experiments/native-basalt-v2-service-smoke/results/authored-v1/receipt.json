@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-Level2-authored-controls-actual/v1",
+  "status": "passed",
+  "plan_sha256": "70f03e98df1e08abedd9384166874e32227c2ba4c7787bb2913ad2d7e97d6a9c",
+  "source_commit": "f950d751",
+  "output": "/tmp/walkthu-v2-service-pure-f1ebaba7adf845b88223d513a4f0dfbf",
+  "source_pre_held": true,
+  "source_post_held": true,
+  "samples": [
+    {
+      "elapsed_s": 0.08388378299423493,
+      "conservative_bytes": 11329224704,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 545808384,
+        "/workspace": 1164496896
+      }
+    },
+    {
+      "elapsed_s": 0.37387909699464217,
+      "conservative_bytes": 11331506176,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 545804288,
+        "/workspace": 1164496896
+      }
+    },
+    {
+      "elapsed_s": 0.3751724000030663,
+      "conservative_bytes": 11331506176,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 545804288,
+        "/workspace": 1164496896
+      }
+    }
+  ],
+  "runtime_or_builder_or_SDK_or_genuine_Level1_execution": false,
+  "helper_controls_expected": 4,
+  "AST_checks": [
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/build.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/level1.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/prepare.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/test_level1.py"
+  ],
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_level1.py"
+  ],
+  "actual_exit": 0,
+  "group_absent": true,
+  "python": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "dynamic_DSO_closure": "UNKNOWN/not-qualified"
+  },
+  "child_pid": 452545,
+  "test_wall_s": 0.2712460590119008,
+  "elapsed_before_receipt_s": 0.3751804500061553
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "walkthu-Level2-authored-controls-plan/v1",
+  "source_commit": "f950d751",
+  "whole_s": 20,
+  "work_s": 16,
+  "AS_bytes": 67108864,
+  "file_cap_bytes": 8388608,
+  "cpu": 3,
+  "commands": [
+    [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_level1.py"
+    ]
+  ],
+  "AST_only": true,
+  "genuine_Level1_proof_or_SDK_builder_native_model_artifact_reads": false,
+  "pins": {
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/AndroidManifest.xml": {
+      "bytes": 714,
+      "sha256": "55f5dde95be815fe8312d383b0fca5eade7a4a602d83f515e82992e95a8d43e4"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/PUBLIC-CASE-NOTICE.md": {
+      "bytes": 1360,
+      "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/README.md": {
+      "bytes": 4455,
+      "sha256": "7bdeeb7954b31d3756e206df822209dccd0b0103fb2690504eceffbbd9595801"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/ServiceV2Smoke.kt": {
+      "bytes": 11392,
+      "sha256": "8b40bcce2458dd1cde08f26beaa1f244617856d25dbbc5e2efb633444db59843"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/V2-SOURCE-NOTICE.md": {
+      "bytes": 1454,
+      "sha256": "c118e32b81337e736a77590517960d7e333e6b13d531bed247bc9babddb64865"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/build.py": {
+      "bytes": 22018,
+      "sha256": "83053255a4ae03731dd18d6c1965f59350b717a2062410b46718766d14b16e0f"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/builder-derivation.json": {
+      "bytes": 4477,
+      "sha256": "ef93c4385151b94acd2fb85816c7cb25e5d241b9a45d932b16fe3febee2f17d7"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/level1.py": {
+      "bytes": 5617,
+      "sha256": "6270194904233fd26466a461ddda5833950df1093f20076a28cdc23d95da3d20"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/plan.template.json": {
+      "bytes": 1092,
+      "sha256": "b21dce68cb941619ab2c0dd4aa8bb0d4c138f4c30cfffc44a0fd5709c934c54f"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/prepare.py": {
+      "bytes": 4618,
+      "sha256": "045bc12c213f25781880c7bdef69eac3af9bea527369348831d458b653977a20"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/source-plan.json": {
+      "bytes": 6870,
+      "sha256": "198b00d4b8c9cb6a88c03e9612fb502bc138b49a966d5158e4724e468e5bab24"
+    },
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/test_level1.py": {
+      "bytes": 1214,
+      "sha256": "58844e780b71ee8090cb0d38a1d68e1b58baf96e3710226ec40e129631685cb8"
+    }
+  }
+}
