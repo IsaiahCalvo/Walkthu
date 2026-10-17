@@ -1,0 +1,2577 @@
+{
+  "schema": "generic-apk-target-source-git-object-index/v1",
+  "targetCommit": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "source": "git ls-tree object metadata; not a fresh filesystem SHA256 inventory",
+  "generatedAndroidExcluded": true,
+  "files": {
+    "apps/mobile/app.config.ts": {
+      "gitObjectId": "0eb8550741a05c3d936f477e2aa4dff900eda539",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/app.json": {
+      "gitObjectId": "d032581e199305f8ce62ad737011acada25d87b3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/assets/app-icon-1024.png": {
+      "gitObjectId": "313695f95526e021ab576666bbb525225ff78924",
+      "gitMode": "100755",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/eas.json": {
+      "gitObjectId": "05601a3a54e361265911713ea905a9fcb3276d93",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/index.js": {
+      "gitObjectId": "19a8efc971331c10d282119865a29c2006c30797",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/metro.config.cjs": {
+      "gitObjectId": "9ba275751bda1705bfc57b384dba85a9cab6cb4f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/build.gradle": {
+      "gitObjectId": "960ce2c68ce28d5a2884687c9e8a9c64fe5a530e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/AndroidManifest.xml": {
+      "gitObjectId": "33ae65d7f7fb2ed748a8f9103d4c8b4e39d45c98",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/ArcorePoseView.kt": {
+      "gitObjectId": "2bc413e985c3b61c2bbc700dd18d9e5b1d90a458",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/PoseContracts.kt": {
+      "gitObjectId": "26b9099e0c813f46806c2765d8fa949b3a8717ce",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/android/src/main/java/expo/modules/walkthuarcorepose/WalkthuArcorePoseModule.kt": {
+      "gitObjectId": "37bd18308f5e0b786be7ab2f8d8ae210ff8dcd30",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/controls/PoseContractsCheck.kt": {
+      "gitObjectId": "9beb63b22d7cb8720a8a33a14e767e0e8af87f1d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/expo-module.config.json": {
+      "gitObjectId": "c29aebd25b9edcdffb0d4d478172426ec1a9877b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/index.ts": {
+      "gitObjectId": "3bc999f4ee7a698455f6e039a4c68aba1fe927ae",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-arcore-pose/package.json": {
+      "gitObjectId": "5c03a93e49a41646a214979ecb91d88588658e51",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/build.gradle": {
+      "gitObjectId": "258f8b0e1715858d36952adac5ee2c0d3ba7312f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/AndroidManifest.xml": {
+      "gitObjectId": "94cbbcfc396aca20240417158bac4d52ba4e1a14",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/CameraHandoffCore.kt": {
+      "gitObjectId": "f55a066d7675289d6a8b7202b3b785a53f71941e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/android/src/main/java/expo/modules/walkthucamerahandoff/WalkthuCameraHandoffModule.kt": {
+      "gitObjectId": "7fe46e58a0a47a23c3351e131d67ef3c8a0d7311",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffCheck.kt": {
+      "gitObjectId": "004f6b430d10468444857a6c156c173e41639f8f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/controls/CameraHandoffPrebindCheck.kt": {
+      "gitObjectId": "5c9e8c16b089237b39e5aa5df17e782e61a00bbc",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/controls/MediaAdmissionCheck.kt": {
+      "gitObjectId": "6479a36c293c08a9eadea76debe288c055b2c1ec",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/expo-module.config.json": {
+      "gitObjectId": "ce10cc5d088dca66be73ffde46ba9be7556f80d5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/index.ts": {
+      "gitObjectId": "2bb772debe31db7c988e78b80034aaf97474ce48",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-camera-handoff/package.json": {
+      "gitObjectId": "a8c1073fd92429fffef54d4976831aca033f161e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/build.gradle": {
+      "gitObjectId": "ba4e1516c5bc7d755659ed5fd83ea6279dbe71c5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CameraCloseControls.kt": {
+      "gitObjectId": "62feaca0585ec9653f1ce8bd7a19077a055f9a6a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureContractsControls.kt": {
+      "gitObjectId": "d248abbff845ecfdda0a24f74ba6a1289688626c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/CaptureOutputProfileControls.kt": {
+      "gitObjectId": "31dc036e305c60816580a265cf1dbd612522fb02",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/controls/PresentationRotationControls.kt": {
+      "gitObjectId": "5087ba5381c2ea8aa0e1aef562f41194ebe76f8e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/AndroidManifest.xml": {
+      "gitObjectId": "7836c4306c56df2b99d68cb5654f073aac88b5b1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CameraCloseParticipation.kt": {
+      "gitObjectId": "980ca29b4118a796eaf70c317717e5c437d7bf49",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt": {
+      "gitObjectId": "b1cdc67f2abc5d62a9c2c582920276c9754cd59f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": {
+      "gitObjectId": "d71045d1168987042fffa394d7cfcdf7ec6d1b4f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt": {
+      "gitObjectId": "98ed441a278112b242a17f570c597652ac0d58e2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/capture-output-profile.ts": {
+      "gitObjectId": "e91971d5c683e4de0ca4b219fbcf98c472e0a04e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/expo-module.config.json": {
+      "gitObjectId": "6fe86aad1d5375406bed6621e204104c6cd942ac",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/index.ts": {
+      "gitObjectId": "979e5f9469511555ae3f7912f9518b62724a0d1a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/package.json": {
+      "gitObjectId": "c239d3f80ee3a5536882e83e6dc93272c175308a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/results/sdk-generated-resolver-metadata/build-tools-36.0.0-package.xml": {
+      "gitObjectId": "f7fd78161dd6e5a25f49834451d70710e0043cc2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/results/sdk-generated-resolver-metadata/platforms-android-36-package.xml": {
+      "gitObjectId": "a2cf10d40962b4604ed2c6fce9cdf7d77202c72b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/build.gradle": {
+      "gitObjectId": "1c4d04cb81b45156069029daac5800fe312eef90",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/core-api.gradle": {
+      "gitObjectId": "62c18b8c816c72abacb4677f85d651d4a6b60f35",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/select-build-tools.gradle": {
+      "gitObjectId": "d57ba7c8b880b0d0b0d5189273701111c1b59a12",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-b/settings.gradle": {
+      "gitObjectId": "c87a1fd29dd0da7a76101d196a6409f0a7db0c7e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-indoor-capture/stage-d/prepare-controls.cjs": {
+      "gitObjectId": "4b211b5f9a91862b92419df3db81c9db6d9d84f0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/build.gradle": {
+      "gitObjectId": "74f7d5e8f9c001098319584628de5e400733ee2c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/AndroidManifest.xml": {
+      "gitObjectId": "94cbbcfc396aca20240417158bac4d52ba4e1a14",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/AssetHttp.kt": {
+      "gitObjectId": "2faa84e909c3e4812d5769e50b6446b4726aebde",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/GenericFlowAssetHttp.kt": {
+      "gitObjectId": "c715ae37be38a1ccc9a02bfb738b26bb39998f9e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/GenericFlowAssetServer.kt": {
+      "gitObjectId": "6f522a5492f50b4d02ae62484c606dcea9e8ff86",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/OriginalFlowAssetHttp.kt": {
+      "gitObjectId": "b35c3a6e93ba7bae028aee455297e001adad2fe2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/OriginalFlowAssetServer.kt": {
+      "gitObjectId": "3cf1bfe3037929b1b7f7c87fdbe61ac8e800532e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/VioAssetServer.kt": {
+      "gitObjectId": "bc432e46b453781c79a6cdcad77e24a676224aee",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuGenericFlowAssetsModule.kt": {
+      "gitObjectId": "d55b31f5f139ed4a06fa554d4a3cd5784897d21b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuOriginalFlowAssetsModule.kt": {
+      "gitObjectId": "3255a21259a8a0c00a395495f2391fdb7b31795b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/android/src/main/java/expo/modules/walkthuvioassets/WalkthuVioAssetsModule.kt": {
+      "gitObjectId": "029ead07ae0150e85c07233c737a8a4c604845c0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/expo-module.config.json": {
+      "gitObjectId": "6cd57067588e348d6083b850b8fd8938ac92c6b6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/generic-flow.ts": {
+      "gitObjectId": "fd72105142187191dfb8ad859143e7dae979515a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/index.ts": {
+      "gitObjectId": "749f2421ccb881d7e52afff286096e8429b71252",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/original-flow.ts": {
+      "gitObjectId": "0c41eb4f480d12b7f4100636f192497e4346ddc0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/modules/walkthu-vio-assets/package.json": {
+      "gitObjectId": "b547a5c3c66b9072fd4c2ed0832114781b16ba48",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/package.json": {
+      "gitObjectId": "244194cea09d7f9ec717488fd03be80adb3948b3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/plugins/with-indoor-local-assets.cjs": {
+      "gitObjectId": "5b1d3d0aa6797191180fdfe4127ccd668dab044a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/App.tsx": {
+      "gitObjectId": "e0dc0c3e1b7382f6c37e5e8bac2272b93e10d01d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/components/WalkthroughLogo.tsx": {
+      "gitObjectId": "754ada5f8665d5db89e9f067dbe776e2c416f37a",
+      "gitMode": "100755",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/auth/AuthScreen.tsx": {
+      "gitObjectId": "99ac89e5fb49ea1da3f44df82d1c01ee51906d13",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/ArcoreIndoorSession.test.ts": {
+      "gitObjectId": "4f70d66d3a6580dd423c945a0410ec9c58e3974d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/ArcoreIndoorSession.tsx": {
+      "gitObjectId": "7482067dc049d56479ebc2019b11a2a7ca9429ff",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.test.ts": {
+      "gitObjectId": "77e412ee79cbc61a7cc32c666b15048d47cf636a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/AuthoredGenericFlowSelfTest.tsx": {
+      "gitObjectId": "73ea93fd1f295abef79909f2d17899a629426bb1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/AuthoredOriginalFlowSelfTest.test.ts": {
+      "gitObjectId": "6bfdd1752e8d81dfb972f11a912ba73cd6c7f482",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts": {
+      "gitObjectId": "3e6757249e65e4f8c137d65c59f8eaabdbdaabdb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/BasaltIndoorSession.tsx": {
+      "gitObjectId": "dc3ea7044316ba9c75cfc6ddf63769910611ff8e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/CameraCapture.tsx": {
+      "gitObjectId": "c1f0cc07d4703d90d9da30491cc08e0c03df2684",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.camera-integration.test.ts": {
+      "gitObjectId": "d516dde2aea328e64a6f05e044dc7f840226ed5c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.test.ts": {
+      "gitObjectId": "7ee7fa55a141099f9a0b590b9a62500a32cc2e32",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/CaptureScreen.tsx": {
+      "gitObjectId": "5822043766525fc6526ad142b4d0dc7b34748f47",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts": {
+      "gitObjectId": "316b4774af1d118085689e07b7275b2874c10c90",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.output-profile.test.ts": {
+      "gitObjectId": "01b0cc6c023e30228c14e127c6f54c98da34a0e9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCaptureSession.tsx": {
+      "gitObjectId": "711c7c3142c814e83acade34eb2d56917ba41f6c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.test.ts": {
+      "gitObjectId": "15f89526cf9bb7db36d7e437fc0194a84568fd9b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCloudSelfTest.tsx": {
+      "gitObjectId": "50559a81b3158729e2f6bce51572d6f3ca9ae1c7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.test.ts": {
+      "gitObjectId": "f5d2a7b7f34b6d56c6b66e035ba22e266f73b84f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/IndoorCloudWorkerFixture.tsx": {
+      "gitObjectId": "9f23da65143b51b8c9a768b0c762128f6597d6e9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts": {
+      "gitObjectId": "c8a2585004f753a501f6e4c65fc98efb60e8b5e3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/NativeTrackingProvider.tsx": {
+      "gitObjectId": "d8573a9fce6bade2e0e858bd7abae4baa81eaa4b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/NativeViewerHost.test.ts": {
+      "gitObjectId": "498b95abcb64e27c9f6674c0244354fa88f81dfb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/NativeViewerHost.tsx": {
+      "gitObjectId": "de14bb59f511c9481e87292443779fd0ccce55fb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.test.ts": {
+      "gitObjectId": "c9eb18f5e7e463101c1d324f1d665e4c46b6137d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": {
+      "gitObjectId": "d5537a521a520c4cbd74adcc949f1873b5704164",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts": {
+      "gitObjectId": "13f36506db2e763a54013160c030e83cd38d501e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx": {
+      "gitObjectId": "34dc164a04912f3cdbe6cd59590ecf6bb17e6a53",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/arcore-camera-handoff.test.ts": {
+      "gitObjectId": "d6ed05cd4502c19e0964fc8ff2bc8cd28f00d3f8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/arcore-camera-handoff.ts": {
+      "gitObjectId": "fea705b936b9d802c0cefdfbb3fe5403d478d35b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/arcore-pose-consumer.test.ts": {
+      "gitObjectId": "b79fc5bc954b83f0433b5af62fa732d71dd04f8c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/arcore-pose-consumer.ts": {
+      "gitObjectId": "aa6720176dd5cca02d5ef43715738d8d9e81dcec",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/audioRecordingStartup.ts": {
+      "gitObjectId": "f013257abe9b585b6f6f5763fc1ef94f6243cc9f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/audioSyncMessage.test.ts": {
+      "gitObjectId": "1a6bf158f8c6c01fe1ab5691e5e21e516590201a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/audioSyncMessage.ts": {
+      "gitObjectId": "96185128e6fa3051fce977044920bfdd6d2a6ffe",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/authored-generic-flow-check.mjs": {
+      "gitObjectId": "0df4f887d98004a1753f43258b685ed47d765a5e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/authored-generic-flow-check.test.mjs": {
+      "gitObjectId": "4eb0bcfd79f5b2ded4e032efa95144fd33c63af3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.mjs": {
+      "gitObjectId": "ca09481bd6b0a90ebeaaabcb2272a918c9a5df93",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/authored-generic-flow-fixture.test.ts": {
+      "gitObjectId": "018a231bae866f966e29dd167b25792a8672a4f8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/authored-worker-fixture.mjs": {
+      "gitObjectId": "e73eb54b1886682d4d8cb0aa3bae63c76a9c6400",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/authored-worker-fixture.test.mjs": {
+      "gitObjectId": "e5208543298aa5a98a98c29db8bb4b6587a9cb25",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/capture-camera-owner.ts": {
+      "gitObjectId": "e5ccc0ffc50cd56a1df5ce20235948c7af9bf131",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/capture-processing-cap.test.ts": {
+      "gitObjectId": "9275eb958284f67494224d9448fb3137de1b43e1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/capture-processing-cap.ts": {
+      "gitObjectId": "dede22c1af8a9c04352ca5e108a344526c31a953",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/cloud-worker-status.test.ts": {
+      "gitObjectId": "403db83d9942d033943fbc87e71c938c0a255230",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/cloud-worker-status.ts": {
+      "gitObjectId": "4f4b078b0ffad7fd8e174320eb63b64abfb52d04",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.test.ts": {
+      "gitObjectId": "34ffaccb1ddc328ae8b843be8d98b58adec14e4f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "gitObjectId": "ef57334cf0aaa35152598ad8b102c3859929e0fc",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/indoor-capture-output-profile.test.ts": {
+      "gitObjectId": "ec7ccca50d7bbc8f894ce694453b33e74535e3e9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/masterAudioCapture.test.ts": {
+      "gitObjectId": "950c3e71c87c58eeb2a39082515d8c40d479f9a3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/masterAudioCapture.ts": {
+      "gitObjectId": "9309f7c1d19770823794e53cac4687bca499c0f4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/native-auxiliary-bridge.test.ts": {
+      "gitObjectId": "4215003b55702f7712598eca9860564fffb13fb3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/native-auxiliary-source.test.ts": {
+      "gitObjectId": "9a102930df420ab89b8d4abaec14c68790b2c4e8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/native-auxiliary-source.ts": {
+      "gitObjectId": "aae3f5e1c1f634759906ebe9116e37a3b571b460",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-asset-capability.ts": {
+      "gitObjectId": "4a9f67d12dae6220e056f4c31b2f442d4b0c127c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-native-fixtures.ts": {
+      "gitObjectId": "88c04aa26951262194b8c1a09bd84ef923fed309",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.test.ts": {
+      "gitObjectId": "38e70dc71b8dacd31a65e582eae2b4c2b754423e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-native-source.ts": {
+      "gitObjectId": "832d8073bcc819f6cf84c22c6bbdc2f16afc0d2b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-viewer-source.test.ts": {
+      "gitObjectId": "e29fbf4c22b96200fe8c1a43aee899d48c7d87b0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-viewer-source.ts": {
+      "gitObjectId": "f56412f70d06a73f71d8dcbfc1aaffc5d2a5b742",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-worker-status.test.ts": {
+      "gitObjectId": "9fd5aa6590e405dbf2c96528440ea5b3b7636812",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/capture/original-flow-worker-status.ts": {
+      "gitObjectId": "b18ed8280042f78a801d09d32eef0b5199420bd7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/dashboard/DashboardScreen.tsx": {
+      "gitObjectId": "9013cb111d55d9776b56eec3e2eca74b3634f4d8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/dashboard/DashboardSyncStatus.test.ts": {
+      "gitObjectId": "3b4c013823ffd4fd526f401983eccd4ca4660df3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/dashboard/DashboardSyncStatus.tsx": {
+      "gitObjectId": "b0958e30f23c4d8a8b57da3f2bf0bdb5d5bbcad1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/dashboard/dashboardRefresh.test.ts": {
+      "gitObjectId": "ed67684d2669e26cf35c607c7bde91c93cf1c3a8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/features/dashboard/dashboardRefresh.ts": {
+      "gitObjectId": "49911ef57866121986075a1fa7f9613ee440d8f6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/env.test.ts": {
+      "gitObjectId": "25444f01afe360933c6f0c32c89626eeb80c99cd",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/env.ts": {
+      "gitObjectId": "90505b45d2b07820eb16d0ba3b246f764538d692",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/ids.test.ts": {
+      "gitObjectId": "6918871edf518ec9d620faad9a861be94d67fa5e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/ids.ts": {
+      "gitObjectId": "e57cf7db113589b793b1d259202f8e0c64f554c9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/sessionPrincipal.test.ts": {
+      "gitObjectId": "68c866d591fead0a2ef3928cc19cc670ebf167af",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/sessionPrincipal.ts": {
+      "gitObjectId": "4f5a8302f2175acab72bb9dd7b78cb16eedeb87e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/lib/supabase.ts": {
+      "gitObjectId": "8e99523f1539db3c22ce88fc921b43cce8a3a7dd",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/storage/localDatabase.test.ts": {
+      "gitObjectId": "4b8e4480484078f6a1f99c777891c27165a553c9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/storage/localDatabase.ts": {
+      "gitObjectId": "39fec23b0ab6a9208f0c10c285696f2151b52b96",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/storage/outboxOperations.test.ts": {
+      "gitObjectId": "81fd2fbfce52a53555f1963393e6147abff80974",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/storage/outboxOperations.ts": {
+      "gitObjectId": "c16168d890b228af220f02dadd0d0ad48bdd5fd4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/storage/walkthroughFiles.test.ts": {
+      "gitObjectId": "1a7bf9ecff5e7ff631f39625bf8571a0a77016e7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/storage/walkthroughFiles.ts": {
+      "gitObjectId": "db5335500c6aa9516122ae3ada8242b9110ec35c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioDeletion.test.ts": {
+      "gitObjectId": "56096061a269d98dc2c898cb5b47766ea2baf757",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioDeletion.ts": {
+      "gitObjectId": "6e489c5c4c8c891708fb1df99e63d4593a614f93",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioFinalization.test.ts": {
+      "gitObjectId": "273f3dd10797a7dccb0e21ed4f9ad528f1a72604",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioFinalization.ts": {
+      "gitObjectId": "2b64c15f4b73da7aae9f9ecec9314b8e72113c84",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioSyncObservability.ts": {
+      "gitObjectId": "c9e675ec605cd59999fa64cbc596835fdb77b782",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioUploadAuthorization.test.ts": {
+      "gitObjectId": "6f9fdf2123d09c9dd810d123a6b58aa511ba0455",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/audioUploadAuthorization.ts": {
+      "gitObjectId": "a164ce28fe6786d7c8884e1f05dd902e17de0eaf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/mobileAuthenticationError.ts": {
+      "gitObjectId": "7144ad94a54735e0cb033eec1a1b050f993519be",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/resumableUpload.test.ts": {
+      "gitObjectId": "f6cef17a320d06ca62bf0f2771796b6a10340a24",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/resumableUpload.ts": {
+      "gitObjectId": "dbf3a6fc0c82fcad03d65a862d47c341878ed07c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/syncCoordinator.test.ts": {
+      "gitObjectId": "7e5f94b9d063353243484cad2a4551bfebce7eaf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/syncCoordinator.ts": {
+      "gitObjectId": "408ec5a92b18b6e961f1a7308b135147bf32ee9a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/syncQueue.test.ts": {
+      "gitObjectId": "89f1146f4a89e80aa68e1e86e45fa46684f7c748",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/src/sync/syncQueue.ts": {
+      "gitObjectId": "f82a869e29be91162420298c8c09c82cffab32e7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "apps/mobile/tsconfig.json": {
+      "gitObjectId": "63caa410385c9b42134ee2610dd3b0a9d444ec7b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/abi-tape.mjs": {
+      "gitObjectId": "dfea9c389792f84a060335c83dcf1000b0d6ad11",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/abi-tape.test.mjs": {
+      "gitObjectId": "4ad627c2adfccc8b9707005ad64ac2d97e43bf5c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/case.mjs": {
+      "gitObjectId": "1b893f116ffe8374dbaab785108bd2161f80b079",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/contract.test.mjs": {
+      "gitObjectId": "8e1a5fcbb6982852b6b41ad91c7cdb2d6e52d5b1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/lifecycle/actual-check.mjs": {
+      "gitObjectId": "7f7307dbd684cb7f7d34a33bd278953b9cad009c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/lifecycle/case.mjs": {
+      "gitObjectId": "5bb349787c2828b4137e5be78bc6f05cc9b04c7e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/lifecycle/controls.mjs": {
+      "gitObjectId": "eeb6ef7bc9b6dad1670d7f7efab4289e841669aa",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/lifecycle/host-binary.js": {
+      "gitObjectId": "1e85c642e3e6f08e9975a89930878e6935d7e95c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-check.mjs": {
+      "gitObjectId": "f36797d754ac935415058cbd5dc119cd1efdaef1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-peer.mjs": {
+      "gitObjectId": "41325a74d5e4b039a3e1922b6b8a79d3908c1a01",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-peer.test.mjs": {
+      "gitObjectId": "45719457dbf0f98b1000daa9cabd0fe124984ed9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/AuthoredOriginalFlowSelfTest.tsx": {
+      "gitObjectId": "e993119cce81ae41f0fb29ccecfdcfe9374ff4da",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/OfflineOriginalFlowNativeHost.tsx": {
+      "gitObjectId": "996b632b78c3ed6d0f63998fee18a571a85eaa28",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/api-check/OriginalFlowHttpSelfTest.kt": {
+      "gitObjectId": "db785d52bd5ba63550c7c2184ffb4116498009c4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/api-check/history/first-inspect-module.kt": {
+      "gitObjectId": "d565142c6afc8515ac6aeb4ba038e2f73c756155",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored-fixture.mjs": {
+      "gitObjectId": "4f62161b3920a015968c83a4a69e5cd979d42e23",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored-pixels.mjs": {
+      "gitObjectId": "cca9adbb4ea75da2d796ca0be6f0603b2df7522e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored-pixels.test.mjs": {
+      "gitObjectId": "d14d9095ae34ce4248616752ab926386f87c9961",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/case.mjs": {
+      "gitObjectId": "f3aadfa7c9bb7ab915c6679e86a588f76a295f61",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/check.mjs": {
+      "gitObjectId": "ef1615c34448e1db93a91e15acf8c9b512f7e7a1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/check.test.mjs": {
+      "gitObjectId": "1dbcf7f6e1b4e9ed15376983d590ed6c7dbd5530",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/fixture.mjs": {
+      "gitObjectId": "bcb5b2a6e3a277199240645314407978d44a0c97",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/authored/pixels.mjs": {
+      "gitObjectId": "13abf68048f5237a8d463db85c1662f215129c37",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.mjs": {
+      "gitObjectId": "54ec8fb5f057c82af27614c3cb2f42f75bc23ce9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/bridge-factory.test.mjs": {
+      "gitObjectId": "ed73b9c427823dd0146b6a88288c27fe9303d1f5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/browser.cjs": {
+      "gitObjectId": "8b9407f03747646118f6ee659038d65bbf8d822d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/client.mjs": {
+      "gitObjectId": "c58b4abcc2a316aa4d8f3db6936869ee9b55cdc2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/client.test.mjs": {
+      "gitObjectId": "03bfd755e374909f3d65d9dbe983c0d22b20e72b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/contract.mjs": {
+      "gitObjectId": "a7494b1ea3dd411f5e012fa5f05e99e252c86132",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/entry.mjs": {
+      "gitObjectId": "0182fb8a184a1d477e35b07d608c1b1baa917a86",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/history/mobile-lookup-boundary/OfflineOriginalFlowNativeHost.tsx": {
+      "gitObjectId": "5fddd38dadc4e00942f0931ac324858b46f8f23d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/history/node-fixture-adapter/authored-fixture.mjs": {
+      "gitObjectId": "e9c49adce058f0c8b683ac855cea8e19ed31d543",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/materialize.cjs": {
+      "gitObjectId": "9cc65cfcb179da8033037ad5f2da76033e1a39ea",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/mobile-browser.cjs": {
+      "gitObjectId": "fa481934d88943747906cdfe8770b899eb38e8ae",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/mobile-materialize.cjs": {
+      "gitObjectId": "61c37ace7a28d85e0054bc5ec260eeaef7783169",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/owner.mjs": {
+      "gitObjectId": "193126b27606922105a64301a41a410df438f2a5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/owner.test.mjs": {
+      "gitObjectId": "96b12267c44a099752577a513354b9111fb0798d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/page.mjs": {
+      "gitObjectId": "aac33326914d64ade7c7e4885fd9766b5ad9a2e2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/runtime.mjs": {
+      "gitObjectId": "071fe78b5538808d2f381d29b9ccaf08e14ef864",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/runtime.test.mjs": {
+      "gitObjectId": "882837c68381d1c7a62b5be3a0f3baec95be9f91",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/telemetry.mjs": {
+      "gitObjectId": "6a5eefa6f63e69cf53f348e1d88e6e9845e19173",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/telemetry.test.mjs": {
+      "gitObjectId": "9d72c94433c870d927da6299cef9aae59ee92bc4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/webview-entry.mjs": {
+      "gitObjectId": "db7223650579bca1813ad91f84ee245f9a23c25d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/webview-host.mjs": {
+      "gitObjectId": "9e664102e86c52ac909663e92b2f54050af06a48",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/native-worker-host/webview-host.test.mjs": {
+      "gitObjectId": "8c1bd1104b78c5279e449787d26e0c48fe95ade0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/rolling/controls.mjs": {
+      "gitObjectId": "1d7680e8f28fcb8cdf2e22691844b1a9f9191e89",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/rolling/provider.ts": {
+      "gitObjectId": "bf4184cc1dd1ffe7c6e3d9a097ab5a11d885cde6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/rolling/replay.mjs": {
+      "gitObjectId": "732ae46c3205eca6765b462d191f3f29836d3570",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/wasi/actual-check.mjs": {
+      "gitObjectId": "71bbe74e56f863a5060f26a5b35ba0c3f77b2348",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/wasi/client.mjs": {
+      "gitObjectId": "f585bd6f41bae65851e63200881404a86feabae1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/wasi/client.test.mjs": {
+      "gitObjectId": "7ce45be0e0327b950d2d0ca569cee2f6deca8a64",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/wasi/diagnostic/check.mjs": {
+      "gitObjectId": "5fbf64106401a779e76ff24594c9094fa8e02732",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/wasi/host.js": {
+      "gitObjectId": "57c39ea510ce2033db881452f772e0b6155bdc13",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/browser.cjs": {
+      "gitObjectId": "e259cc7978ad2d69c5bb98eb74507a3eff348f6d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/entry.mjs": {
+      "gitObjectId": "c213ed2a8791f52d40b96061ca56b650e803fb81",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/history/precontrol-syntax/journal.mjs": {
+      "gitObjectId": "0a0b1fb41a7ed0396fea733183a076809697cef9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/inbox.cjs": {
+      "gitObjectId": "d7262b4fee049edd6dce744ba49a290a66b882d6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/inbox.test.cjs": {
+      "gitObjectId": "4dac84b427947ef8a15ee052cb5e0880ac7ba1ab",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/journal.mjs": {
+      "gitObjectId": "e045c65cb1e20e4c5ca6c98ab33ef96e76ffdec5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/journal.test.mjs": {
+      "gitObjectId": "a96ac210fb142d84248ca13e5a3410856ce6553a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/materialize.cjs": {
+      "gitObjectId": "2b5502391b27a9fb5c4b1a900f1fbe38c255d69e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/module-loader.mjs": {
+      "gitObjectId": "8aca3fcea6a294e9a8ea91771a03d28e9f20075d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/page.js": {
+      "gitObjectId": "a795ddda240bb77f8b4d95fb4c69b7edc5e8ad25",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/page.test.cjs": {
+      "gitObjectId": "63c378f083548a6e21f55e0ab17f216bf21a1ae5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/pipeline.mjs": {
+      "gitObjectId": "3e8d733ae595ea82fb80d764894093badbd5d5a0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/runtime.mjs": {
+      "gitObjectId": "61e0b31dd1258756ac7ee1c2237d560e2d52ed0a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-inbox-v2/runtime.test.mjs": {
+      "gitObjectId": "a74c531d8571c2f176c5a791247a1d7be60a0b45",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/browser.cjs": {
+      "gitObjectId": "445ea3a2257a5b33667394ed9009af3978444fb2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/entry.mjs": {
+      "gitObjectId": "c213ed2a8791f52d40b96061ca56b650e803fb81",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/inbox.cjs": {
+      "gitObjectId": "d7262b4fee049edd6dce744ba49a290a66b882d6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/journal.mjs": {
+      "gitObjectId": "e045c65cb1e20e4c5ca6c98ab33ef96e76ffdec5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/materialize.cjs": {
+      "gitObjectId": "2d823a1d45619fed01d96c6db0b61ba0d0c77d6f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/module-loader.mjs": {
+      "gitObjectId": "8aca3fcea6a294e9a8ea91771a03d28e9f20075d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/page.js": {
+      "gitObjectId": "6ad447074e6f26d93213ad4117f9f2ea18a75306",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/page.test.cjs": {
+      "gitObjectId": "a763db04f0a14327a7bc82a5751fbbce5d3a2069",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/pipeline.mjs": {
+      "gitObjectId": "3e8d733ae595ea82fb80d764894093badbd5d5a0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/runtime.mjs": {
+      "gitObjectId": "6958156a2c071c3e18767a0a933e339bc899ca55",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/runtime.test.mjs": {
+      "gitObjectId": "dc33a438ef9635d53cf1b48a38a63c6f5fa6cb4f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/source-packet.mjs": {
+      "gitObjectId": "e10807216efd50009d1649287119570de96018f8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/source-packet.test.mjs": {
+      "gitObjectId": "fbd02da2f3d6def1c1379a99b96678e8adce34b3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/source-route.cjs": {
+      "gitObjectId": "ecbae08194a0b429d406d64936ebd54501492502",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker-source-v3/source-route.test.cjs": {
+      "gitObjectId": "59e80873e25f6743f9ff91c2b1d2036a8d587cb3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/browser.cjs": {
+      "gitObjectId": "5c1a62613123c16089eaa62369df705a7d92fdb8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/entry.mjs": {
+      "gitObjectId": "c213ed2a8791f52d40b96061ca56b650e803fb81",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/materialize.cjs": {
+      "gitObjectId": "232153a4d8d31d4ed436cdeb6c9142d649a27049",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/module-loader.mjs": {
+      "gitObjectId": "8aca3fcea6a294e9a8ea91771a03d28e9f20075d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/page.js": {
+      "gitObjectId": "d399829b82c2675556cca97c33d815081470b932",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/page.test.cjs": {
+      "gitObjectId": "4c124d3e27fa4025b12a3db2d60dec250a32fd78",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/pipeline.mjs": {
+      "gitObjectId": "3e8d733ae595ea82fb80d764894093badbd5d5a0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/runtime.mjs": {
+      "gitObjectId": "3f2d767e284666b9953e746bfadbb3b76f4b9394",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-frontend-pipeline/worker/runtime.test.mjs": {
+      "gitObjectId": "e8ab640236a7caae6d6f44cfc81f11164e637905",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-context/loader.mjs": {
+      "gitObjectId": "876323ef2e754dfcb29e430ff69c50236ee492dd",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-context/loader.test.mjs": {
+      "gitObjectId": "4ec84a542a0819a06d1d433d82aae8279b2b6eb4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-context/qualification/case.mjs": {
+      "gitObjectId": "b1f30edece8ad64076ca8512c45692d1b72d6916",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-context/qualification/controls.mjs": {
+      "gitObjectId": "704cb161d68cdac699c3d8e2a01356b2f8dd1902",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-context/qualification/tape.mjs": {
+      "gitObjectId": "825b80af7374a7fb2f89cb7c3e13b26ab5d0c534",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-context/registry.mjs": {
+      "gitObjectId": "a584b15e13fa85f25fd5521d82d21b5b8af0d18a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/backend.mjs": {
+      "gitObjectId": "e74085d40af712e55c757c7ed965a8da41464dbc",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/backend.test.mjs": {
+      "gitObjectId": "66626d535b4849d2ebf93c14e9f127182f00f47b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/candidate.mjs": {
+      "gitObjectId": "cd721e970f895dc734198ee61b8523dc3a319812",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/candidate.test.mjs": {
+      "gitObjectId": "e3239f3a77d68a23ee7e00b135cf27a21df06318",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/context-smoke.mjs": {
+      "gitObjectId": "9c86660f4210b7f14e26a17033b4ab7aaa64ddf9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/controller.mjs": {
+      "gitObjectId": "f3c4ae06a6fb092bb59e4d28aa28ca2a92020acf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/controller.test.mjs": {
+      "gitObjectId": "5a61fa0f444ecf655c02eeaf33e70910285a7588",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/factory.mjs": {
+      "gitObjectId": "6eb2d9e890a4adf0d567a2c35c1e14eeea1d509c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/host-static.mjs": {
+      "gitObjectId": "95e9bb80386a989c4e3c95884c79856b65ec103d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/imu-admission-cache.test.mjs": {
+      "gitObjectId": "a4e113f5a7f42efb5ffcef1972d294f91153e76d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/imu-capacity.test.mjs": {
+      "gitObjectId": "8bb01ef45c739580473b6f90e8aca3b2db0e9e48",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/imu-loss-admission.mjs": {
+      "gitObjectId": "b9e975542c1348b0ac6a34666413d14de7479592",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/imu-loss-admission.test.mjs": {
+      "gitObjectId": "ecfa6134fb2a9dd0fb7a45a66da992b43fd2ef9c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/imu-loss-envelope.test.mjs": {
+      "gitObjectId": "65c1b00665a462c6ccc8fc9485e4625f40385cc9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/imu.mjs": {
+      "gitObjectId": "9c69ef4e28e0b28770682731390228616775dd7d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/input.mjs": {
+      "gitObjectId": "535e8b9a53c07545fdf97aa8d39a733f35629583",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-source.ts": {
+      "gitObjectId": "03cdc9aae5384fc2452abdcb737ba11068722363",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/OfflineOriginalFlowNativeHost.tsx": {
+      "gitObjectId": "d4dfff91dc6c2e5f46244410a31ff90aab602322",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/assets.test.mjs": {
+      "gitObjectId": "7a908d84cf96d1a2af719fbac8b21e7816d1c525",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/bridge-factory.mjs": {
+      "gitObjectId": "bf9b742185fea46501dfe6407fa9b3571ae7d719",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/client.mjs": {
+      "gitObjectId": "421cd8e8414b71ef11dccfb95e8783ab7d90d19a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/contract.mjs": {
+      "gitObjectId": "f1afc8cf7f7e468f61492f25675d7dccb9098525",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/entry.mjs": {
+      "gitObjectId": "09a30f661a387bbd179eea10859e2bc32ed5f26f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/inspect-assets.mjs": {
+      "gitObjectId": "1493ab360e38ae7cdc814d2fddd2c4f55b69c7bf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/load-asset.mjs": {
+      "gitObjectId": "1afee523f357995676110070b306f5f92a0a3dd4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/mobile-browser.cjs": {
+      "gitObjectId": "fd956ff61aad7e938df2d9776bf78f3d47ab3bfb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/mobile-materialize.cjs": {
+      "gitObjectId": "e19685c3f37c30211287df7954f4000e4da9bf3b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/owner.mjs": {
+      "gitObjectId": "193126b27606922105a64301a41a410df438f2a5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/runtime-context.test.mjs": {
+      "gitObjectId": "184641e94082349141ced6ab14696818dd9054db",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/runtime.mjs": {
+      "gitObjectId": "8d2181010115cc1171b8654dcf6adcc95b66f6a7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/startup-browser.cjs": {
+      "gitObjectId": "7febf90ef643d38ecfa6b5bbdd402d446a822213",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/telemetry.mjs": {
+      "gitObjectId": "87d3b1a09d1f31027c7956e1bd107361dff91221",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/webview-entry.mjs": {
+      "gitObjectId": "db7223650579bca1813ad91f84ee245f9a23c25d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/native-worker-host/webview-host.mjs": {
+      "gitObjectId": "ee7f61c53b5240f66ebbf00f29be854a57c4b015",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/pins.mjs": {
+      "gitObjectId": "3108c4daf37d25fd762e1b9a74feb79a602ee690",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/pipeline.mjs": {
+      "gitObjectId": "1eab1d380eea25312a905ebd0d6fa16734d23c5c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/provider.ts": {
+      "gitObjectId": "0f4d5beb540a49aad5cba883087b6ddb7f880c6d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/run-context-smoke.cjs": {
+      "gitObjectId": "fd8c0324e1c191c25812d98b0946dca0d328276f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/software-artifact.mjs": {
+      "gitObjectId": "603a0d431757f7722998dcce58589df1a1cd2850",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/software-context-fixture.mjs": {
+      "gitObjectId": "3bcb02aff4209802f21cca42319192d3d49ac603",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/software-context.mjs": {
+      "gitObjectId": "3c0af4dd5e622c200bc9b1b8a8fad040a789fb5d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/software-context.test.mjs": {
+      "gitObjectId": "cc0225b6e03ec085004694c6c93953f1967a4bac",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-generic-native-worker/software-smoke.mjs": {
+      "gitObjectId": "bbc17e99dba23b840a6b6ccaf564a69bb531f0d3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/fixtures.ts": {
+      "gitObjectId": "f4da9d9520c8fff2b2d86023bf4167d4c0b9c094",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/model-quality.ts": {
+      "gitObjectId": "dcaafaec6de3e62d9fa3da256fa5c5b0bfc7e1db",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/model.test.ts": {
+      "gitObjectId": "bb50329d569b54522c0932e1366780e89fd7a1eb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/native-fixtures.ts": {
+      "gitObjectId": "63d8189a4db7a893e3ce844d405b1d0701c7577e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/native.test.ts": {
+      "gitObjectId": "a4572778eef026c65787093f89888b0a84fe97bd",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/native.ts": {
+      "gitObjectId": "629440ec3e21b7820a3f2be681a0c3868042ef9e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/basalt-native-quality/test-entry.ts": {
+      "gitObjectId": "25d7f5e952290b23945726f6fe5726c570f35c63",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/bridge.cjs": {
+      "gitObjectId": "54155e3b8451f93fcbc3002fddc670e61a46eac9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/bridge.test.cjs": {
+      "gitObjectId": "21e28048e34d370ef21549f99074b82abd43d0cc",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/browser-entry.mjs": {
+      "gitObjectId": "ccd47bd38d1c445ab1705e9b1f1a7ecf7379c470",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/browser-run.cjs": {
+      "gitObjectId": "0c31fec7d0742b1a4b175466443f1b9d33d2d7ba",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/diagnostic-entry.mjs": {
+      "gitObjectId": "0d4ef97073c50fa32707f7c6b42fc2ed8468d08b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/diagnostic-run.cjs": {
+      "gitObjectId": "b73829aeaeeab2c675b45f20d9bdd8aeece1311c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/history/worker-56ef38aa/worker-run.cjs": {
+      "gitObjectId": "15c9e7b536d768c667abd9ecfdecc8f659421ce0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/history/worker-56ef38aa/worker-trace.cjs": {
+      "gitObjectId": "b9e017aa2dcf7b5979ff4205859eec1554015e99",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/history/worker-96202027/worker-cases.cjs": {
+      "gitObjectId": "3d89588a5b5b57a6dc54493c754718485135cfad",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/history/worker-96202027/worker-cases.test.cjs": {
+      "gitObjectId": "d54fbcbeb12f996f87477b5e61b3e362bef05b1f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/history/worker-96202027/worker-run.cjs": {
+      "gitObjectId": "5016181e61e02cb4f715e25e81a28b21e3a6b3eb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/history/worker-96202027/worker-trace.cjs": {
+      "gitObjectId": "6b3f219a25b32d250245290a5ae8d0ec51a98711",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/trace.cjs": {
+      "gitObjectId": "d0fd6ee6ce1f9bb1e3240340fdfb6fac5c4f1329",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/trace.test.cjs": {
+      "gitObjectId": "157d071da120037890816d7983b2ae0c9805afe4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-cases.cjs": {
+      "gitObjectId": "7901219f052f92ed1a7f6f9a999451c8c403a091",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-cases.test.cjs": {
+      "gitObjectId": "a0b85453e30b0febbd7b3db0a9a5ffdd994eff55",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-entry.mjs": {
+      "gitObjectId": "2d1c057854ded82555e494f96b400340909171c3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-kernel.mjs": {
+      "gitObjectId": "e2776d75a9aa931f4be8a2ad889fbae202781b46",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-lifecycle.test.cjs": {
+      "gitObjectId": "b082f7db3f5acdee8747413aa6f8dbf7699279ca",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-run.cjs": {
+      "gitObjectId": "8f288401d7482bcea32f2b59617fc2321e1a6d57",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-trace.cjs": {
+      "gitObjectId": "47c95d84b441300bb3efb4812197479cef47fb41",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/go-webview-vio-bridge/worker-trace.test.cjs": {
+      "gitObjectId": "6e5c87345b9e20c4eba77128080e800c5abfea19",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/adapter.test.ts": {
+      "gitObjectId": "c92cd7ff7ffaf53adf66518506be31e2c04f6c9b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/adapter.ts": {
+      "gitObjectId": "0828438d5297cf518064d0b67ae354a9ab251fbf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/fixtures.ts": {
+      "gitObjectId": "8d438650a9dd300b7814817435c3ffde17396881",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/metro-check.cjs": {
+      "gitObjectId": "0edc22cc14e29ad0128875a946137a61ad1b9b1e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/native-types.ts": {
+      "gitObjectId": "b31fa3388733e48519edf9c82a879854a1d13408",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/processor-port.ts": {
+      "gitObjectId": "f1191cbaf90ddef7e58e46c26db4cf97e58effa2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/transport.test.ts": {
+      "gitObjectId": "dc52348143b0f028032d6564ebfefb3b83bd8faa",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-auxiliary-adapter/transport.ts": {
+      "gitObjectId": "4edf585a68d35ce22acc3ede3528678ef47634d5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/NativeWorkerHost.tsx": {
+      "gitObjectId": "8a66efc7fd4986c7faec42ab0e724acbfb1bcd0b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/OfflineNativeWorkerHost.tsx": {
+      "gitObjectId": "fd9b7e29e1b2b54264e4814d7d21fb9ed99e9891",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/adapter.mjs": {
+      "gitObjectId": "ec1475ad07c3af72e2ba25b846b721fc5180fe73",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/adapter.test.mjs": {
+      "gitObjectId": "639ce6ab6726fe553f76c2b0c5be0953e07e70c3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/artifact.mjs": {
+      "gitObjectId": "8c5aee5d4a58c8704e9ec5d9790b927c1a288660",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/bridge-client.mjs": {
+      "gitObjectId": "ff7829cef06a36f26add4ecc25caa6df2477a356",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/bridge-client.test.mjs": {
+      "gitObjectId": "8f03a740d56abd5a6c86c9c25359f87ae74f5069",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/build-assets.cjs": {
+      "gitObjectId": "1119defa1f8c32ec2fc77e133fc7773197759098",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/camera-prior-adapter.ts": {
+      "gitObjectId": "0357777fe8a7845f60b751920a594f64e28b5a2b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/candidate.mjs": {
+      "gitObjectId": "45afe5561ca1815583453b55e19106bfec034992",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/candidate.test.mjs": {
+      "gitObjectId": "eb93bd8db16092de2f61d025b46a70b660ff7c5e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/data.mjs": {
+      "gitObjectId": "bf042fad15aa44aab565cded06cfd5bb13c9736d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/developer-profile.ts": {
+      "gitObjectId": "d7ba9402c35256c2c32e407ab95ffb3afbd76933",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/endpoint.mjs": {
+      "gitObjectId": "7b9904429a0cbef6a518c87eb8a4765b4c2f8a3f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/endpoint.test.mjs": {
+      "gitObjectId": "ed1761cb01b6226e1310ee99f351b3bfc0550df9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/fixtures.mjs": {
+      "gitObjectId": "e796c2163a618975eb2df6ba29c9a6324327d6d5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/frame.mjs": {
+      "gitObjectId": "672e1c8d958abc9291d8cc1b7f076492ae1f5c48",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/history/unobserved-07f3/artifact.mjs": {
+      "gitObjectId": "5f4af7dd6c004b26450bf63baddcf9485c219398",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/history/unobserved-07f3/pipeline.mjs": {
+      "gitObjectId": "e4217c8fffb449f08f16e92634e51eddfc034182",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/history/unobserved-07f3/worker.mjs": {
+      "gitObjectId": "1717a7258a6666ea439dde7504400939c59ff142",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/host-entry.mjs": {
+      "gitObjectId": "016a720fb49951fb3be8e2f3b8ba6263b91793c6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/host-observed-binary.ts": {
+      "gitObjectId": "ad36b6d6c427e936e75f014b3dcf4be6d5c3a664",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/imu.mjs": {
+      "gitObjectId": "c6025f85985e016dfd4d5f108b2034d4a3663064",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/imu.test.mjs": {
+      "gitObjectId": "62b13e82a902cf7c0695b42234e7c5847675da8a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/observer-client.mjs": {
+      "gitObjectId": "09c856d21742871734eb99df65fd4d58650f38f7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/pipeline.mjs": {
+      "gitObjectId": "7dc4c2ae4f3d752da92c0bb1c13514d32636e98e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/pipeline.test.mjs": {
+      "gitObjectId": "62a4cc1b9143cf854c268b8f357b2f2db5569ca8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/processor.mjs": {
+      "gitObjectId": "6bbb3c9985292694ca46a332adf7492cef749398",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/processor.test.mjs": {
+      "gitObjectId": "5741f9785acc0d5c46e8a2518a0e4038f475423d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/profile.mjs": {
+      "gitObjectId": "15b5a667f7fd34ac3d9812c6529dfbb602695b29",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/profile.test.mjs": {
+      "gitObjectId": "45df7426417f2e9aa17fa2af717cf22777967b6c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/assets.cjs": {
+      "gitObjectId": "03c271557ccd772b3767da69b44ab2a2dfe8d589",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/browser-processes.cjs": {
+      "gitObjectId": "036bf78a7bd877fd2535b4cae12adeb52053c055",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/browser.cjs": {
+      "gitObjectId": "9dc4240d36119d861cbf2590914597323d3f2fc4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/cases.cjs": {
+      "gitObjectId": "a20e2ca266f1438475dc8f613d0b0a9f1e0f6df5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/compare.cjs": {
+      "gitObjectId": "b25173883c47f0b948f10ac1184a546e22b72419",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/compare.test.cjs": {
+      "gitObjectId": "3455b18a209cd18bc68f8844f7b5caf4054ef4e4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/diagnostic-handoff.mjs": {
+      "gitObjectId": "7dbed52f4dd4a7be761c5ea309902aae322fc80e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/diagnostic-handoff.test.mjs": {
+      "gitObjectId": "a484f9680e872e2d79421d13482e7297da3b896c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/entry-telemetry.test.mjs": {
+      "gitObjectId": "26402dfc55dcfe1a9d04df4baa6ea7c613c99e66",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/entry.mjs": {
+      "gitObjectId": "42cc34e91ba2f146ff3e534a0cf1e0df1f3a95cf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/journal.cjs": {
+      "gitObjectId": "9c4de3d91996e80610ca049398c34557092c69a0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/journal.test.cjs": {
+      "gitObjectId": "4009439ae150f8ffa5333e62aa029624933edafb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/module-loader.mjs": {
+      "gitObjectId": "477803d86a8f7de813d9e39d324923413c66a83b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/pipeline.mjs": {
+      "gitObjectId": "4a9e8996f3b27ab80a6d3b7a15260b2b3fcea675",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/stream-encoding.test.cjs": {
+      "gitObjectId": "7e7b68fc0f0d1782a34d5a7a652d5840b9779be6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/stream.cjs": {
+      "gitObjectId": "5a5ceb39bf6a9710870827a2c63f5a59fa6e98c2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/summary.cjs": {
+      "gitObjectId": "3d5aa3921b543c938cbba23e871d75c889d70897",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/trace-batches.cjs": {
+      "gitObjectId": "9c3ec24c0b9200b7a12338f7d3bef2301f30255f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/trace-batches.test.cjs": {
+      "gitObjectId": "bfaf37f0ce1badab9b829c51561de269dbd43bf4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/trace.cjs": {
+      "gitObjectId": "131cedaa4c1d0a26d8ae9dcfa638888bd32fb540",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/public-observer-check/worker-runtime.mjs": {
+      "gitObjectId": "d6ca43be9e90217127756fe3a59a9c2420df0eb7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/smoke-assets.cjs": {
+      "gitObjectId": "88c8bc64fb6aa973bd81e375eb63028539bab9aa",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/smoke-assets.test.cjs": {
+      "gitObjectId": "af751b43ec4f9bdc76759cd7f544a030a8abeb88",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/smoke.cjs": {
+      "gitObjectId": "7af8b3688e2f3fdb5429054d8a6dcee507ccadf1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/webview-host.mjs": {
+      "gitObjectId": "be25e0544d88494eb4e858534f44bf412c1f4fd3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/webview-host.test.mjs": {
+      "gitObjectId": "0573898ebe96b2b16f83fb5a845b9febb2b0030a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/native-worker-vio/worker.mjs": {
+      "gitObjectId": "32001c45c0c7bb505c1a522356841ecff9cf3ed4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/candidate.mjs": {
+      "gitObjectId": "cd721e970f895dc734198ee61b8523dc3a319812",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/candidate.test.mjs": {
+      "gitObjectId": "520f02b26a0958e90edefafa4c41fcff71297708",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/controller.mjs": {
+      "gitObjectId": "f5ac16e3f308f06143e10d41494b673a12f05dd2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/controller.test.mjs": {
+      "gitObjectId": "7096023bdbd66555b59cfb5d89118b2369d76dff",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/factory.mjs": {
+      "gitObjectId": "ab799d04fefcd5013f9bec219b83b64938f8467e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/input.mjs": {
+      "gitObjectId": "5b64e89fa03cf88fadf3a6821e4b4ce1080bcf82",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/pins.mjs": {
+      "gitObjectId": "a05ed6f0c8751c4712733ea6aff9b0709a6f9b1b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/pipeline.mjs": {
+      "gitObjectId": "b27fd462b6bb609ec13731774e4ee3a696250719",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/results/bridge-audit/progress-lifetime.mjs": {
+      "gitObjectId": "14f24dff98591a9a4da9ae98ce0b72c97a3fbb42",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/retirement.mjs": {
+      "gitObjectId": "de79d1d85d78047fef02ac87fcafbf95febdb2f8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/retirement.test.mjs": {
+      "gitObjectId": "c6e140951c94b1451221a3316b677b46b6fd4481",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/original-flow-native-runtime/software-smoke.mjs": {
+      "gitObjectId": "28cbae087a77a00aec1b0a0cc67442323f3bc0b3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/assets.cjs": {
+      "gitObjectId": "659c71d0e00ad6932c9e2233b6689d53174a96c3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/browser-processes.cjs": {
+      "gitObjectId": "036bf78a7bd877fd2535b4cae12adeb52053c055",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/browser.cjs": {
+      "gitObjectId": "263e8f2b974158210d3cb672c9a8a0079d6e9eed",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/cases.cjs": {
+      "gitObjectId": "4636cfdd929dd422418473525949f1a0233e5b8a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/compare.cjs": {
+      "gitObjectId": "ef4a8d9ce1f22ee64cc655ce8e801be542c3991a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/compare.test.cjs": {
+      "gitObjectId": "c8a58b735553bdf7ae4baead834fb1d1fef666f5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/entry.mjs": {
+      "gitObjectId": "a8d7b3ebd4b5471ed4c5d5202d0e72b25d5f1d73",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/first-1b1b0f19/browser.cjs": {
+      "gitObjectId": "90ab60faec2d863ace13056b2ae72ecff0a1dd28",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/first-1b1b0f19/entry.mjs": {
+      "gitObjectId": "0822513f2f891585e375fa0650baeca0b8f1d4a3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/first-1b1b0f19/pipeline.mjs": {
+      "gitObjectId": "e4cbc953884bf574913df1da8bc7630b72257007",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/negative-f96b176d/browser.cjs": {
+      "gitObjectId": "fad11dc5a975ff61eac023874f0e41bab5a10635",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/negative-f96b176d/cases.cjs": {
+      "gitObjectId": "4636cfdd929dd422418473525949f1a0233e5b8a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/negative-f96b176d/entry.mjs": {
+      "gitObjectId": "9a2cff5fbc035f4345d7134e175e62b533fd72d0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/negative-f96b176d/pipeline.mjs": {
+      "gitObjectId": "eb72cb32981c15513fc9e0e0ad54e636a3b001dc",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/negative-f96b176d/stream.cjs": {
+      "gitObjectId": "bb9241c78b3ddb3b36164d283ba829eafe95eca2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/negative-f96b176d/trace.cjs": {
+      "gitObjectId": "718fffbd19bdc73eddf78d78fec451ed5ec9ee6d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/v1/bridge.cjs": {
+      "gitObjectId": "1513a3cde74fb0171d35ade8bcbbdacc4948d748",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/history/v1/contract.cjs": {
+      "gitObjectId": "aca74560f4c40b1e2b2616d0dbd1d2b9573c66f7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/host-binary.ts": {
+      "gitObjectId": "cbb7ad61a50d46b0eda9fea57dd4f9705d501941",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/module-loader.mjs": {
+      "gitObjectId": "477803d86a8f7de813d9e39d324923413c66a83b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/pipeline.mjs": {
+      "gitObjectId": "ac84f08b6fc32fa2f8aafafdd5970f9fab15d13c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/processes.test.cjs": {
+      "gitObjectId": "51ec1a24dd0e4c556be1a1a497684137c0d24ec1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/retirement.mjs": {
+      "gitObjectId": "a8b8970a5959353aa56cf3a428ed188e6fa27364",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/retirement.test.mjs": {
+      "gitObjectId": "1837321b95fd7837596e48bf195fb7731374ae81",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/startup.test.mjs": {
+      "gitObjectId": "290acc186bc380f698494acf41ee9ea13f5fef8f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/stream.cjs": {
+      "gitObjectId": "21978d738cd9eb5395723d0d712facced1a8e5e1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/trace.cjs": {
+      "gitObjectId": "e4632703679afab7f7defb013bb9d74355387653",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/transport-v2.test.cjs": {
+      "gitObjectId": "198e2658e1900932b3baffa425ba9dd61d2630fd",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/public-worker-vio/worker-runtime.mjs": {
+      "gitObjectId": "a88065a9272dc0850639f253c3cc7e2fadaf3df3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/feature-observations.d.ts": {
+      "gitObjectId": "5f8db199c5c563ae7c3a30f916abec2a8161bb39",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/feature-observations.js": {
+      "gitObjectId": "652dae0fc1c8fc6200974c60231806223bdc7f77",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/feature-observations.test.js": {
+      "gitObjectId": "56406a6065aab29dff4313826d7f8916ca6e684f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/package.json": {
+      "gitObjectId": "4579fb1050ac86d384b859949f15cc35c5abace4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/test-tracker.js": {
+      "gitObjectId": "c152da2d38282350f2ad6d405a7b9cf3c0b8da11",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/tracker.d.ts": {
+      "gitObjectId": "9d7c43bf226aae8cb8282d9b58ac9eab920454f3",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/tracker.js": {
+      "gitObjectId": "073156bfc8cad60993373ef36d308a11e9075280",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "gitObjectId": "481dee2b12635fbf22cc3bd1c5bcd24700ed9d05",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "experiments/visual-features/verify-sources.js": {
+      "gitObjectId": "63c1e5830e49b8dd86ccde7c2a9dec4263a8b6ee",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "package-lock.json": {
+      "gitObjectId": "adc20c7668ee5285341fc6d115261d24e365b0de",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "package.json": {
+      "gitObjectId": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/ai-jobs.test.ts": {
+      "gitObjectId": "4ebb09249c8b5375728beff59f38623278943fbb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/ai-jobs.ts": {
+      "gitObjectId": "3237e770388c01addcaeddcb8dff98589e1702a6",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/anchor-adapters.test.ts": {
+      "gitObjectId": "82ea18bd57ca51f1e4980f6ebd60d51fcc77e2c5",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/anchor-adapters.ts": {
+      "gitObjectId": "c88b457da9db7bab73c3679c758445b33f0599b0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/anchors.test.ts": {
+      "gitObjectId": "f380da1ca4d122aa8b9e0a722689c889e8f1aaea",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/anchors.ts": {
+      "gitObjectId": "34da6bb85cd332afc7390972257a071d46c4fa12",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/audio.test.ts": {
+      "gitObjectId": "9403d5dfdf37ad2a26cefdd06eb697200af60c0b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/audio.ts": {
+      "gitObjectId": "c45f57cea9d616453f6d7287a063768ced00c75c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/coords.test.ts": {
+      "gitObjectId": "90ba7719dd65b2d1b23856681273d8adc6f3967d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/coords.ts": {
+      "gitObjectId": "c378522fbdce3493a66e82de4fff26b6f0d58f88",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/index.ts": {
+      "gitObjectId": "7299ead1c4633083d7c1e6501b704f71826c58cf",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/activity-time-bin.test.ts": {
+      "gitObjectId": "405b137f13f3fede137ce76419ae98bc14fec18d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/activity-time-bin.ts": {
+      "gitObjectId": "18990a97e3acdff055ff7bd45168073abfc31ce7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/activity.test.ts": {
+      "gitObjectId": "795370ae0c07eec25b51b04dd00f1efb0b6b4487",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/activity.ts": {
+      "gitObjectId": "2eedd435478069d6c24acc0a2dfc5ec324842bd1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-camera-calibration-prior.test.ts": {
+      "gitObjectId": "300b3096e5335273ce3547f010d075af63acc915",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-camera-calibration-prior.ts": {
+      "gitObjectId": "7299a107f649fb1dd2504f581f5a2f256478d43f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.test.ts": {
+      "gitObjectId": "1ed7e3dc5ea40e2cb6415ba2f10a3ca13c908dc8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "gitObjectId": "6ecac16cbbd92029ca8a3ff71f1624e8c99fca49",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-capture-output-profile.test.ts": {
+      "gitObjectId": "048765eabe7817177614ded7f4636643214dd698",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-capture-qualification.test.ts": {
+      "gitObjectId": "3c862dc7d9660141d085d7cc52c551a3bb866c48",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-capture-qualification.ts": {
+      "gitObjectId": "ee97d663140470212744d0b025ffbeafc9a97cdb",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-video-calibration.test.ts": {
+      "gitObjectId": "dfe944d5f37295d54d23eb76ddde3ea0bb546841",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/android-video-calibration.ts": {
+      "gitObjectId": "4323ab5c014fa42dddff97fb8b9d7f07a9b03c4e",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "gitObjectId": "1654a3bae3cd091d590c7c87b472464affac78c2",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/basalt-geometric-quality.test.ts": {
+      "gitObjectId": "ff0841835955475ad060219d60ddf4b9dbbec67a",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/basalt-geometric-quality.ts": {
+      "gitObjectId": "f6ac34e5d8d7f36b975419d6aca9df8395b2ca4c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/basalt-provider-state.test.ts": {
+      "gitObjectId": "d5e5b0dd3a21e1b87dac10952e0e0febab531b3f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/basalt-provider-state.ts": {
+      "gitObjectId": "6034d5a9e47a83ea0977aaa89796c508c7d1b543",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/clock-bracket.test.ts": {
+      "gitObjectId": "bab1163302117490195a743217b8d905def13662",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/clock-bracket.ts": {
+      "gitObjectId": "b944daeb5a65a2ddfa0714ee5aa66aa093913a39",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/engine.test.ts": {
+      "gitObjectId": "ce825b874c9f392496d38c99cfc90b2508c7d156",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/engine.ts": {
+      "gitObjectId": "6be6f3cddce854f059370d7489af24c8de5146e1",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/journal.test.ts": {
+      "gitObjectId": "6535d91ced546b879cbbb63a34938d8fc99ebf19",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/journal.ts": {
+      "gitObjectId": "d06654481fbbb2dc6c08307910de5e9074036282",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/phone-lab-camera.test.ts": {
+      "gitObjectId": "b3deefc1335bbd6be4e248791b9254e7ede97483",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/phone-lab-camera.ts": {
+      "gitObjectId": "2e07796aac10dc0cb284fdb9f40233c7f699a314",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/phone-lab.test.ts": {
+      "gitObjectId": "597766ba5f4842b365e20c061a036e6069c98b7f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/phone-lab.ts": {
+      "gitObjectId": "b289ec8fa1fb27e6bf6019af9d603b38143e91f9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/registration.ts": {
+      "gitObjectId": "d25c5ecd14b4306a8a124a9e38ac02eb84e112e0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/translation-direction.test.ts": {
+      "gitObjectId": "20664b8e8f46317103f45833f5642019ff1321d7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/translation-direction.ts": {
+      "gitObjectId": "a86d9ba0b4779bd34c5b967bd8f9873a1e4d7e03",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/indoor/types.ts": {
+      "gitObjectId": "78c897bde3453106fedc4326a6a68acd274c9023",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/meeting-intelligence.test.ts": {
+      "gitObjectId": "df1d4e4cf243af44b7b219b196240b819fea92f0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/meeting-intelligence.ts": {
+      "gitObjectId": "def81ab90be2dc605600ee7e00742e4e51d6e0b8",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/naming.test.ts": {
+      "gitObjectId": "957f434294d95bec402893bf6cb1bc05f03c064f",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/naming.ts": {
+      "gitObjectId": "6c2f8d0d0f2aa148e216dc8d772566959a51e242",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/notes.test.ts": {
+      "gitObjectId": "40d8f4c4a2d9cb705cb1a830136bd3cca9e4c9d4",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/notes.ts": {
+      "gitObjectId": "42909c0ab853e4a41450148c4d362627a9876341",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/outbox.test.ts": {
+      "gitObjectId": "29682dd175304685b4d2243073a2fe94b7fcb08c",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/outbox.ts": {
+      "gitObjectId": "0a25821dead458881d099748318334ad7ca9c980",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/recording-lifecycle.test.ts": {
+      "gitObjectId": "f1cfe2ea0b2e6bf7e095e5911c3829eb5ca21019",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/recording-lifecycle.ts": {
+      "gitObjectId": "97abf7406b7f293d2428b1bb62db16d9c872e338",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/storage.test.ts": {
+      "gitObjectId": "bb3d1ceeccaf9104284c80c7698a63ff1dc13137",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/storage.ts": {
+      "gitObjectId": "259c0d96028f96de08d82b3c9955dbb4780f3853",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/sync.test.ts": {
+      "gitObjectId": "71f02b03989ea5accd9be669acf0d97887638573",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/sync.ts": {
+      "gitObjectId": "7bb76ee86a4797ff4a977d1a8e3387efe4e9fb6d",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/transcript-cues.test.ts": {
+      "gitObjectId": "64f2144aa920fedd8730293b4a84faea4dae112b",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/transcript-cues.ts": {
+      "gitObjectId": "57780ac8495a30fbe46c66d4fbd2591b29456ff0",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/transcription.test.ts": {
+      "gitObjectId": "614ed5fdeac1d72129144e04df723dfaff5938fd",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/transcription.ts": {
+      "gitObjectId": "eee9d42f9bf8891ece9c7c6455d1b9e0aff597e7",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    },
+    "packages/shared/src/types.ts": {
+      "gitObjectId": "556dfd790eeb2da5a1e14dd1fa522419ef40b5b9",
+      "gitMode": "100644",
+      "bodySha256FreshlyVerified": false
+    }
+  },
+  "count": 509,
+  "changedNamesFromOld": [
+    "M\tapps/mobile/modules/walkthu-vio-assets/android/build.gradle",
+    "M\tapps/mobile/src/features/capture/NativeViewerHost.test.ts",
+    "M\texperiments/basalt-generic-native-worker/README.md",
+    "A\texperiments/basalt-generic-native-worker/STARTUP-IMU-ADMISSION.md",
+    "M\texperiments/basalt-generic-native-worker/controller.d.mts",
+    "M\texperiments/basalt-generic-native-worker/controller.mjs",
+    "M\texperiments/basalt-generic-native-worker/controller.test.mjs",
+    "M\texperiments/basalt-generic-native-worker/derive.py",
+    "A\texperiments/basalt-generic-native-worker/imu-admission-cache.test.mjs",
+    "M\texperiments/basalt-generic-native-worker/imu-capacity.test.mjs",
+    "A\texperiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+    "A\texperiments/basalt-generic-native-worker/imu-loss-admission.test.mjs",
+    "A\texperiments/basalt-generic-native-worker/imu-loss-envelope.test.mjs",
+    "M\texperiments/basalt-generic-native-worker/imu.mjs",
+    "M\texperiments/basalt-generic-native-worker/input.mjs",
+    "A\texperiments/basalt-generic-native-worker/native-worker-host/startup-browser.cjs",
+    "M\texperiments/basalt-generic-native-worker/pipeline.mjs",
+    "M\texperiments/basalt-generic-native-worker/processing-source.json",
+    "M\texperiments/basalt-generic-native-worker/software-artifact.mjs",
+    "M\texperiments/basalt-generic-native-worker/source-derivation.json",
+    "A\texperiments/basalt-generic-native-worker/startup-admission-edits.json"
+  ]
+}

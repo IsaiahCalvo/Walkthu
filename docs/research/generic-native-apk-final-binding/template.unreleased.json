@@ -1,0 +1,567 @@
+{
+  "schema": "walkthu-generic-native-apk-build/v1",
+  "release": false,
+  "root": "/workspace/scratch/indoor-native-apk",
+  "source_commit": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "source_guard_paths": [
+    "package.json",
+    "package-lock.json",
+    "apps/mobile/src",
+    "apps/mobile/modules",
+    "apps/mobile/plugins",
+    "apps/mobile/app.config.ts",
+    "apps/mobile/metro.config.cjs",
+    "apps/mobile/package.json",
+    "apps/mobile/index.js",
+    "packages/shared/src",
+    "experiments/native-worker-vio",
+    "experiments/visual-features",
+    "experiments/original-flow-native-runtime",
+    "experiments/basalt-frontend-pipeline",
+    "experiments/public-worker-vio",
+    "experiments/go-webview-vio-bridge",
+    "experiments/native-auxiliary-adapter",
+    "experiments/basalt-generic-context",
+    "experiments/basalt-generic-native-worker",
+    "experiments/basalt-native-quality",
+    "experiments/android-local-apk"
+  ],
+  "source_files_sha256": {},
+  "asset_files_sha256": {},
+  "tools": {
+    "wrapper": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
+      "resolved_path": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
+      "bytes": 16379,
+      "sha256": "37b0ae52a97e838cdbae9cc159e609ed9cda48d8015e058e820768eace655c81"
+    },
+    "monitor": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+      "resolved_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/resource_watch.py",
+      "bytes": 4369,
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+    },
+    "cleanup": {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+      "resolved_path": "/workspace/scratch/indoor-runtime/docs/research/indoor-final-gate-v12/run.py",
+      "bytes": 12721,
+      "sha256": "ea86dc83c3b71faa8f8345ea1b19397d34b75a2897ad7f0566348d7875dd00d3"
+    },
+    "python": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "resolved_path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "git": {
+      "path": "/usr/local/bin/git",
+      "resolved_path": "/usr/local/bin/git",
+      "bytes": 19295504,
+      "sha256": "9dae295c1a4ffae4ee772e6205fcf22b26e1bfeeb5ee98f278b5139bda7ca22f"
+    },
+    "node": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "resolved_path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    "npm": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/npm",
+      "resolved_path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+      "bytes": 54,
+      "sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+    },
+    "build": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "bytes": 22103,
+      "sha256": "57efe0d9e9734330236a6ce1b390ea428e51a83e9ae96473ba3f6b0ce7ed1c01"
+    },
+    "inspect": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "bytes": 11723,
+      "sha256": "b25f95e0637b140529588ce71b7253999aa58e45fb354dbba659ceedf514a71c"
+    },
+    "sdk_fingerprint": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js",
+      "bytes": 1997,
+      "sha256": "bb3ef27cf9db0c13668e5a996ff3fa9ba33d22082d4cded231877295f37f4f92"
+    },
+    "expo_cli": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo/bin/cli",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo/bin/cli",
+      "bytes": 199,
+      "sha256": "e0f3d104bfa3720bcf67c6cd15d5bc18da8a75636afa88abff1340d7dcee831c"
+    },
+    "autolinking_cli": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js",
+      "bytes": 291,
+      "sha256": "e184985704103de91b60d1912da57bd18bc131269a792112449adb0e27e0286d"
+    },
+    "python_helper_1": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/inspect.py",
+      "bytes": 11723,
+      "sha256": "b25f95e0637b140529588ce71b7253999aa58e45fb354dbba659ceedf514a71c"
+    },
+    "python_helper_2": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/generic_flow_assets.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/generic_flow_assets.py",
+      "bytes": 5305,
+      "sha256": "a1d15eb1b3140eeb85861a37e410e845026ddbb3e6182b11764f2cb2042c2744"
+    },
+    "python_helper_3": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/original_flow_assets.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/original_flow_assets.py",
+      "bytes": 4580,
+      "sha256": "86b4eadaf8e4a691e1f60af5f47fe7e0b728098d59bc462fc783358414d74db1"
+    },
+    "python_helper_4": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/apk_assets.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/apk_assets.py",
+      "bytes": 2131,
+      "sha256": "46b191ec48a09878280d6c9c82d9bca1d0b8b5ee5fd146cfd2ce405b97a3cf72"
+    },
+    "python_helper_5": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build.py",
+      "bytes": 22103,
+      "sha256": "57efe0d9e9734330236a6ce1b390ea428e51a83e9ae96473ba3f6b0ce7ed1c01"
+    },
+    "python_helper_6": {
+      "path": "/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/apps/mobile/modules/walkthu-indoor-capture/stage-b/transport.py",
+      "bytes": 9684,
+      "sha256": "f2715cd9a9a665636716c2e7e01f4d39814dbbde70369aa4f7918db28e5a20d8"
+    },
+    "python_helper_7": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/go-webview-vio-bridge/reaping.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/go-webview-vio-bridge/reaping.py",
+      "bytes": 2653,
+      "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93"
+    },
+    "python_helper_8": {
+      "path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build_processes.py",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/experiments/android-local-apk/build_processes.py",
+      "bytes": 2835,
+      "sha256": "62354b63afd569d48ff581188742ab3057ebc141805f0c50b9474f58cda0e313"
+    },
+    "sdk_tool_0": {
+      "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/release",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/release",
+      "bytes": 1638,
+      "sha256": "973f28729da43962dfba2e39b2a27ab736122f3a1bf829e06abfbde2a731c711"
+    },
+    "sdk_tool_1": {
+      "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+      "bytes": 16320,
+      "sha256": "f5aed21d3a0b0f4b05d3a3f9fe71263916d5bc0d47b53aa52a3340b90f0b4805"
+    },
+    "sdk_tool_2": {
+      "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+      "bytes": 16368,
+      "sha256": "50d09f424b513525af1f0b05cd948ed7890a8d60fef7f7797e20892705b0067d"
+    },
+    "sdk_tool_3": {
+      "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/lib/server/libjvm.so",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/lib/server/libjvm.so",
+      "bytes": 24029024,
+      "sha256": "11e5d09f442e42bddc4619b6eed829eaf3952158a5f77c797a58d558fae21738"
+    },
+    "sdk_tool_4": {
+      "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/bin/gradle",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/bin/gradle",
+      "bytes": 8810,
+      "sha256": "6f28386e363346921b79f7cd86947341c697b35f140d0ba2d8ad4458e9171ddb"
+    },
+    "sdk_tool_5": {
+      "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-launcher-9.0.0.jar",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-gradle-9/gradle-9.0.0/lib/gradle-launcher-9.0.0.jar",
+      "bytes": 327796,
+      "sha256": "8fd5989b16fdc6800215208d80150e46492b81f0a441f7615d294ee2e60b4b4c"
+    },
+    "sdk_tool_6": {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/source.properties",
+      "resolved_path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/source.properties",
+      "bytes": 108,
+      "sha256": "e9b907b9c90bc2f0aaa87049580cc0c3ee0bb6aff50b58e4d1a8876ba3aeb026"
+    },
+    "sdk_tool_7": {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/clang",
+      "resolved_path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-18",
+      "bytes": 135210856,
+      "sha256": "0e14b158c3e11fc5da5e585d01e8a586aa14b6e57f544f9db737745b18201a79"
+    },
+    "sdk_tool_8": {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake",
+      "resolved_path": "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake",
+      "bytes": 18810744,
+      "sha256": "57452fa01ed0f69552c06d3e25edd0d9375347b982dfb709393526cb45396d6b"
+    },
+    "sdk_tool_9": {
+      "path": "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+      "resolved_path": "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+      "bytes": 1085448,
+      "sha256": "94f5318756260447ffb88d0bc31b67dbc07119f1dc0c8dc2cb58ea575a471025"
+    },
+    "sdk_tool_10": {
+      "path": "/etc/ssl/certs/java/cacerts",
+      "resolved_path": "/etc/ssl/certs/java/cacerts",
+      "bytes": 173333,
+      "sha256": "868fb2afa4707cd1a660ad5174b7b141c38159c3976d86980ecde8bdec571d27"
+    },
+    "sdk_tool_11": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/source.properties",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools/36.0.0/source.properties",
+      "bytes": 62,
+      "sha256": "7dee6632e9ad6cb111da2bb99d747211e27927061b1276d040bb1d71fded5ebb"
+    },
+    "sdk_tool_12": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools/36.0.0/aapt2",
+      "bytes": 5735384,
+      "sha256": "1a6a396b9cd071f7040071fdd108718cb98c3c9f4960044f373b288993d19eb7"
+    },
+    "sdk_tool_13": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/d8.jar",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools/36.0.0/lib/d8.jar",
+      "bytes": 17998582,
+      "sha256": "4097ff9c46c185c6e7214da7fe9b1befb5adeea5cc9ca349270e0249904f9240"
+    },
+    "sdk_tool_14": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/apksigner.jar",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools/36.0.0/lib/apksigner.jar",
+      "bytes": 1100545,
+      "sha256": "3716d9311e55d2b0918a2fd9d54ba9e406c5f6abeea700b287f11259bc163dec"
+    },
+    "sdk_tool_15": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/zipalign",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools/36.0.0/zipalign",
+      "bytes": 227696,
+      "sha256": "c5f559e946de5a9e7d58792181db20383b228877812136bc469d97ae00a43b0a"
+    },
+    "sdk_tool_16": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms/android-36/android.jar",
+      "bytes": 27768026,
+      "sha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a"
+    },
+    "sdk_tool_17": {
+      "path": "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/source.properties",
+      "resolved_path": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms/android-36/source.properties",
+      "bytes": 257,
+      "sha256": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2"
+    },
+    "sdk_tool_18": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/workflow.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/workflow.js",
+      "bytes": 1717,
+      "sha256": "503b3f274883b0aeb20cd39f09a95cb74214a5e2450f7084d97ec8d27bd2c8cb"
+    },
+    "sdk_tool_19": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintAsync.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintAsync.js",
+      "bytes": 2176,
+      "sha256": "3c151996df7ba0603e51491c17c5e21301a9a041e1dc63b6beff7b44dac06c11"
+    },
+    "sdk_tool_20": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createManifestForBuildAsync.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createManifestForBuildAsync.js",
+      "bytes": 4601,
+      "sha256": "621985d5ac75b66beeb81ab0c67cfc8d54a1399716fa54a820c2d70ebec66da6"
+    },
+    "sdk_tool_21": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/findUpProjectRoot.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/findUpProjectRoot.js",
+      "bytes": 739,
+      "sha256": "8dcfcb223dbd6ac19edb0d8a906c00de720445617ee7b148260b9352a9793307"
+    },
+    "sdk_tool_22": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/resolveRuntimeVersionAsync.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/resolveRuntimeVersionAsync.js",
+      "bytes": 2123,
+      "sha256": "9e0f70c5494d54deaae2603db6447015f8607c6aa3055869a02616baf2ee9d56"
+    },
+    "sdk_tool_23": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/filterPlatformAssetScales.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/filterPlatformAssetScales.js",
+      "bytes": 1268,
+      "sha256": "0a4afcc7af2058bc63603767ef23159de83ff7217b1aaa35c35ed707c02735b4"
+    },
+    "sdk_tool_24": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createUpdatesResources.js",
+      "bytes": 1997,
+      "sha256": "bb3ef27cf9db0c13668e5a996ff3fa9ba33d22082d4cded231877295f37f4f92"
+    },
+    "sdk_tool_25": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintForBuildAsync.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/createFingerprintForBuildAsync.js",
+      "bytes": 2622,
+      "sha256": "e881401c5a39702de1153b110beacaecc174a307ce82b05c2a99502efbb0ccee"
+    },
+    "sdk_tool_26": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/vcs.js",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/utils/build/vcs.js",
+      "bytes": 3717,
+      "sha256": "9d9e865944ac70de2e10362b08eb5ca23f67eb87f6033487330a85abca0d9b12"
+    },
+    "sdk_tool_27": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo/package.json",
+      "bytes": 3355,
+      "sha256": "7c16bac7e09a2ce2909c523b2f8e7f5fcdd9d1d754b1902f781d0a0781271e86"
+    },
+    "sdk_tool_28": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-updates/package.json",
+      "bytes": 2045,
+      "sha256": "b0d5df8a61cf1a431026cfceaa7fcf821fc4b9f33635a6cd6621621811c51e4c"
+    },
+    "sdk_tool_29": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-autolinking/package.json",
+      "bytes": 1278,
+      "sha256": "3fa50faf146936a8c960e0cf3ea5bcdc67eb93a88fda14da80a36247b05f171e"
+    },
+    "sdk_tool_30": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/@expo/cli/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/@expo/cli/package.json",
+      "bytes": 4438,
+      "sha256": "ebeb1f6c8c65361334f2ef9573b1973f6c430c956bb31d6736268f990ad19ebb"
+    },
+    "sdk_tool_31": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/@expo/fingerprint/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/@expo/fingerprint/package.json",
+      "bytes": 1680,
+      "sha256": "287ee30c9004970f1c42006674450aa884386475430291059ca03c3a3710914b"
+    },
+    "sdk_tool_32": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/react-native/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/react-native/package.json",
+      "bytes": 6314,
+      "sha256": "b1359c05788e2d6f3582e92435c6104c75ea9ad924a49f79d1bbb68c22c0f851"
+    },
+    "sdk_tool_33": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/package.json",
+      "resolved_path": "/workspace/scratch/indoor-native-apk/node_modules/@react-native/gradle-plugin/package.json",
+      "bytes": 898,
+      "sha256": "19b7dbade39c3108c0191169205c718c53a7988c145aac82a3eced3fc97c4b96"
+    }
+  },
+  "preserved_aliases": {
+    "/workspace/scratch/indoor-native-apk/apps/mobile/android/app/build/intermediates": "/tmp/walkthu-preserved-native-intermediates-2000",
+    "/tmp/walkthu-preserved-native-intermediates-2000/merged_native_libs/release/mergeReleaseNativeLibs/out/lib": "/workspace/scratch/walkthu-preserved-merged-native-libs-20261016",
+    "/workspace/scratch/android-local-apk-delivery/sdk/platforms": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/platforms",
+    "/workspace/scratch/android-local-apk-delivery/sdk/build-tools": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/build-tools",
+    "/workspace/scratch/android-local-apk-delivery/sdk/licenses": "/workspace/scratch/walkthu-android-stage-b/tools/sdk/licenses",
+    "/workspace/scratch/android-local-apk-delivery/sdk/ndk/27.1.12297006": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b",
+    "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake": "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/bin/cmake",
+    "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/ninja": "/workspace/scratch/basalt-runtime-external/tools-venv/bin/ninja",
+    "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/share": "/workspace/scratch/basalt-runtime-external/tools-venv/lib/python3.12/site-packages/cmake/data/share"
+  },
+  "environment": {
+    "WALKTHU_VIO_ASSETS_DIR": "/workspace/scratch/native-worker-vio-external/assets/d82245f8-8f95-4702-a218-8fdd366af841/build/apk-assets",
+    "WALKTHU_ORIGINAL_FLOW_ASSETS_DIR": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets",
+    "WALKTHU_GENERIC_FLOW_ASSETS_DIR": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets",
+    "WALKTHU_INDOOR_ANDROID_BUILD": "1",
+    "WALKTHU_INDOOR_SELF_TEST": "1",
+    "CI": "1",
+    "EXPO_NO_TELEMETRY": "1",
+    "EXPO_OFFLINE": "1",
+    "EXPO_NO_DOTENV": "1"
+  },
+  "required_native_modules": [
+    "expo.modules.walkthuvioassets.WalkthuVioAssetsModule",
+    "expo.modules.walkthuvioassets.WalkthuOriginalFlowAssetsModule",
+    "expo.modules.walkthuvioassets.WalkthuGenericFlowAssetsModule"
+  ],
+  "node_options": "--max-old-space-size=2048",
+  "phase_caps_s": {
+    "admission": 120,
+    "prebuild": 180,
+    "build": 900,
+    "inspect": 120,
+    "sdk_fingerprint": 180,
+    "immutable_copy": 30,
+    "cleanup": 30,
+    "publication": 30
+  },
+  "outer_cap_s": 1590,
+  "projected_extra_bytes": 3758096384,
+  "resource_guard": {
+    "sample_period_s": 0.5,
+    "conservative_limit_bytes": 16106127360,
+    "tmp_free_minimum_bytes": 536870912,
+    "overlay_free_minimum_bytes": 134217728,
+    "meaning": "prospective3.5GiB extra, sampled best-effort guard; not a reservation or OS physical quota"
+  },
+  "known_manifest_bindings": {
+    "original_flow": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+    "generic_flow": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+    "generic_processing": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e"
+  },
+  "limits": [
+    "UNRELEASED: Native still old commit; selected-source/tool/asset bodies have not been rebound.",
+    "Exact current production source0591/manifest1a75; no retrospective oldAPK qualification.",
+    "No SDK fingerprint/prebuild/Gradle/inspection/immutablecopy/guest has executed for targetsource."
+  ],
+  "published_asset_manifest_metadata": [
+    {
+      "path": "/workspace/scratch/native-worker-vio-external/assets/d82245f8-8f95-4702-a218-8fdd366af841/build/apk-assets/walkthu-vio-assets/manifest.json",
+      "sha256": "e5cd3a83e7da0d49cc0ed6cf3d4d0a3679c1b7fa014f2ce9a8ceb065bf9629ae",
+      "bytes": 1295,
+      "body_rehashed_now": false,
+      "files": {
+        "native-host.js": {
+          "bytes": 10572,
+          "sha256": "cbe2f837e9a9f3651f15506ffd2c9398c2dd338e7fed6cc095ee1ebd5dc6ea9e",
+          "mime": "application/javascript"
+        },
+        "native-worker.js": {
+          "bytes": 260148,
+          "sha256": "a84db220c6b1919f248b0502bd665a85b12b6fd75cdbb5256dbdd45e94bcdc53",
+          "mime": "application/javascript"
+        },
+        "reactor.wasm": {
+          "bytes": 4657484,
+          "sha256": "922423750adee6b97331ce0b2d20914435a33ccd12cd0d63d0a36c34b001755f",
+          "mime": "application/wasm"
+        },
+        "config.json": {
+          "bytes": 2403,
+          "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "mime": "application/json"
+        },
+        "native-worker.html": {
+          "bytes": 418,
+          "sha256": "8e7bd346e5c52d144e024c53f70b883da5f0ea2c14808f382bbec4a7124d376b",
+          "mime": "text/html; charset=utf-8"
+        },
+        "THIRD-PARTY-NOTICES.txt": {
+          "bytes": 2958,
+          "sha256": "e7013506f07950dba5a3d3d759bf3ce0f7c841ea6d20e8f8e1b4cc95d6cc4b35",
+          "mime": "text/plain; charset=utf-8"
+        },
+        "LICENSES.txt": {
+          "bytes": 160558,
+          "sha256": "13cd3d3a2cb2f2c20f9489958df1da2bdb108728b307af5db9fb5a228f87ffc1",
+          "mime": "text/plain; charset=utf-8"
+        }
+      }
+    },
+    {
+      "path": "/tmp/walkthu-basalt-frontend-pipeline-external/worker-assets-0ec541bf-2ee4-4af1-8080-82f5b12da267/assets/apk-assets/walkthu-original-flow-assets/manifest.json",
+      "sha256": "4fbd23a662210297a58bdf349e547d4d93a82cb2815223e71085c0ce40bed961",
+      "bytes": 1489,
+      "body_rehashed_now": false,
+      "files": {
+        "native-worker.js": {
+          "bytes": 262511,
+          "sha256": "01654e0b5164b1a17573a88a48f6a331759ff72d38bd08dcf2fbd2661f87eaf7",
+          "mime": "application/javascript"
+        },
+        "native-host.js": {
+          "bytes": 15327,
+          "sha256": "f80102b55d8115284ecc392f9a116d60e7379ceb5bcdaeb3bb3fadf93c25f368",
+          "mime": "application/javascript"
+        },
+        "frontend.wasm": {
+          "bytes": 3271389,
+          "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+          "mime": "application/wasm"
+        },
+        "backend.wasm": {
+          "bytes": 4658684,
+          "sha256": "659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701",
+          "mime": "application/wasm"
+        },
+        "config.json": {
+          "bytes": 2403,
+          "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "mime": "application/json"
+        },
+        "native-worker.html": {
+          "bytes": 351,
+          "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+          "mime": "text/html; charset=utf-8"
+        },
+        "LICENSES.txt": {
+          "bytes": 175615,
+          "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+          "mime": "text/plain; charset=utf-8"
+        },
+        "THIRD-PARTY-NOTICES.txt": {
+          "bytes": 992,
+          "sha256": "4a4a683d68c554a57aa6e7a95f650fecdbd6e5d33427e82e191eef14dbccd8aa",
+          "mime": "text/plain; charset=utf-8"
+        }
+      }
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/startup-materialize-42de747f-6350-475e-b24d-503111aa2c94/assets/apk-assets/walkthu-generic-flow-assets/manifest.json",
+      "sha256": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+      "bytes": 1674,
+      "body_rehashed_now": false,
+      "files": {
+        "native-worker.js": {
+          "bytes": 355378,
+          "sha256": "ec80751fa3d4df89a5470948558076aa36350fc5996a64994fc7ea6740e8e12c",
+          "mime": "application/javascript"
+        },
+        "native-host.js": {
+          "bytes": 21695,
+          "sha256": "35a58855b8a01e3fc71db8bc30068df739d672f544a53f8806850d7689108db4",
+          "mime": "application/javascript"
+        },
+        "frontend.wasm": {
+          "bytes": 3271389,
+          "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+          "mime": "application/wasm"
+        },
+        "backend.wasm": {
+          "bytes": 5295052,
+          "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+          "mime": "application/wasm"
+        },
+        "backend-host.js": {
+          "bytes": 83508,
+          "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+          "mime": "application/javascript"
+        },
+        "config.json": {
+          "bytes": 2403,
+          "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+          "mime": "application/json"
+        },
+        "native-worker.html": {
+          "bytes": 351,
+          "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+          "mime": "text/html; charset=utf-8"
+        },
+        "LICENSES.txt": {
+          "bytes": 175615,
+          "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+          "mime": "text/plain; charset=utf-8"
+        },
+        "THIRD-PARTY-NOTICES.txt": {
+          "bytes": 670,
+          "sha256": "ee203dbcc4b0f035fbf87f5f452a8c7eb3d7815dda34ed330a076f8deca83932",
+          "mime": "text/plain; charset=utf-8"
+        }
+      }
+    }
+  ],
+  "binding_observation": {
+    "source_only": true,
+    "release": false,
+    "noBuildCheckoutSync": true,
+    "noBodyRehash": true,
+    "resourceAdmission": false
+  }
+}

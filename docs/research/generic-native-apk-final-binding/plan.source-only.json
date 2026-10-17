@@ -1,0 +1,111 @@
+{
+  "schema": "generic-native-apk-final-binding-source-plan/v1",
+  "status": "source-prepared-unreleased",
+  "release": false,
+  "executionReady": false,
+  "targetSourceCommit": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "targetProductionProcessing": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "targetGenericManifest": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "observedNative": {
+    "path": "/workspace/scratch/indoor-native-apk",
+    "branch": "build/indoor-generic-apk-20261016",
+    "HEAD": "0d38aa9d8a91299c8c539b19b07f8a4745f1b66d",
+    "trackedStatusEmpty": true,
+    "oldCommitIsAncestorOfTarget": true,
+    "noMutationPerformed": true
+  },
+  "sourceGitObjectCount": 509,
+  "sourceFilesystemShaBinding": "pending future prepare.py; Git object index is not a fresh filesystem SHA result",
+  "wrapper": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
+    "resolved_path": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
+    "bytes": 16379,
+    "sha256": "37b0ae52a97e838cdbae9cc159e609ed9cda48d8015e058e820768eace655c81"
+  },
+  "phaseCapsSeconds": {
+    "admission": 120,
+    "prebuild": 180,
+    "build": 900,
+    "inspect": 120,
+    "sdk_fingerprint": 180,
+    "immutable_copy": 30,
+    "cleanup": 30,
+    "publication": 30
+  },
+  "wrapperWholeCapSeconds": 1590,
+  "outerCommand": [
+    "timeout",
+    "--kill-after=20s",
+    "1590s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build/run.py",
+    "--plan",
+    "<fresh-explicit-released-copy>",
+    "--plan-sha256",
+    "<exact-new-sha256>"
+  ],
+  "outerFailureGraceSeconds": 20,
+  "futureFreshResourceAdmission": {
+    "cpu": [
+      0
+    ],
+    "otherHeavyJob": false,
+    "conservativeMeaning": "existing reused monitor anon+shmem+kernel; memory.current separately observed",
+    "conservativeLimitBytes": 16106127360,
+    "additionalForecastBytes": 3758096384,
+    "maximumBaselineForForecastBytes": 12348030976,
+    "sampleSeconds": 0.5,
+    "OOMCountersZeroAndUnchanged": true,
+    "tmpReserveBytes": 536870912,
+    "overlayReserveBytes": 134217728,
+    "forecastNotReservationOrQuota": true
+  },
+  "outputBudgetEstimate": {
+    "oldAPKBytes": 58695471,
+    "freshAPKBytes": null,
+    "prospectiveAPKAndImmutableCopyBytes": 134217728,
+    "logsAndMetadataEstimateBytes": 50331648,
+    "totalAdditionalEstimateBytes": 184549376,
+    "GradleGeneratedGrowthBytes": null,
+    "meaning": "not a hard output cap or observed reservation; existing free-disk stop thresholds remain mandatory"
+  },
+  "oldSuccessfulArtifact": {
+    "path": "/workspace/scratch/android-local-apk-delivery/generic-runs/853d370c-1712-420a-bb04-4faacb8dc593/walkthu-generic-selftest-x86_64.apk",
+    "sha256": "41ee745902d2d35be042714bc0618a05da66c232d5563ab2de680912186a5178",
+    "bytes": 58695471,
+    "sourceCommit": "0d38aa9d8a91299c8c539b19b07f8a4745f1b66d",
+    "genericManifest": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+    "processing": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30",
+    "freshSdkGeneratedPackagedRuntime": "f61096cb12f90d1274847e640c783d0c68c01671",
+    "mayQualifyTargetSource": false
+  },
+  "toolRolesPreserved": 54,
+  "newBinderToolRole": 2,
+  "assetNamespaceCounts": [
+    7,
+    8,
+    9
+  ],
+  "assetFileCountWithManifests": 27,
+  "newFingerprint": null,
+  "phasesExecutedForTarget": [],
+  "noGuestOrPhysicalQualification": true,
+  "prohibitions": [
+    "no root or Native checkout mutation now",
+    "no source/helper/script modification outside new docsnamespace",
+    "no prebuild/Gradle/SDK-fingerprint/install/inspection/hashlargebodies now",
+    "no --clean/cache deletion/dependency install/credentials/paidservice",
+    "no old41ee APK/f610 fingerprint reused as final proof"
+  ],
+  "targetGitIndex": {
+    "path": "target-source-git-objects.json",
+    "sha256": "5f355cebd65aa8ab75d307a33443b82ee2910d5bdfe51cd1975ca569879fd57e",
+    "bodyHashScope": "new own JSON metadata only; no tool/SDK/asset/APK bodies hashed"
+  },
+  "bindingCommand": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-final-binding/prepare.py"
+  ],
+  "bindingCommandReleasedNow": false,
+  "binderSourceSha256": "af11175dcd7654d7939423f6c36f82ee293c9a6a1a9f859aa02cfc23e2fbc190"
+}

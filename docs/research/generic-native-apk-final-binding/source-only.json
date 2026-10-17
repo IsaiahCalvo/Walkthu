@@ -1,0 +1,47 @@
+{
+  "schema": "generic-native-apk-final-binding-source-evidence/v1",
+  "status": "source-only-prepared-not-executed",
+  "checks": [
+    "new binder syntax parsed without import/execution",
+    "target Git metadata509selected packaging blobs",
+    "Native tracked-clean oldcommit is ancestor target",
+    "all9 preserved alias metadata target/exists observations matched",
+    "published targetmanifest and source literals agree atf0c"
+  ],
+  "toolSdkAssetApkBodyHashing": false,
+  "prebuildGradleCompilerSdkFingerprintInspectionOrGuest": false,
+  "rootOrNativeMutation": false,
+  "newDocsOnly": true,
+  "old41eeArtifactUnchanged": true,
+  "noFreshResourceAdmission": true,
+  "files": {
+    "template.unreleased.json": {
+      "bytes": 29409,
+      "sha256": "fff8efd3f656debf1e8d7c1d65f0d3187d42e7bdc39ba412386fae3b9c2b56e3"
+    },
+    "plan.source-only.json": {
+      "bytes": 4543,
+      "sha256": "cdd967edc71f267f0b5667aa2c672aba6b2e2476a044776f528d8b5ae9a97c9e"
+    },
+    "prepare.py": {
+      "bytes": 13528,
+      "sha256": "af11175dcd7654d7939423f6c36f82ee293c9a6a1a9f859aa02cfc23e2fbc190"
+    },
+    "prepare-source-port.json": {
+      "bytes": 3530,
+      "sha256": "a8f6cfdd41b8667cf70d61a32c9ec56d4c531a64d8737bd5eaea8e27c21a2108"
+    },
+    "README.md": {
+      "bytes": 10029,
+      "sha256": "4e3caa65579594a7aa9d89e98174060d95e1e570b7c6ce9f8770ac9f2b0ae789"
+    },
+    "target-source-git-objects.json": {
+      "bytes": 108029,
+      "sha256": "5f355cebd65aa8ab75d307a33443b82ee2910d5bdfe51cd1975ca569879fd57e"
+    },
+    "preservation-requirements.json": {
+      "bytes": 32565,
+      "sha256": "1df6e2aa7b8461a930aabf6a604fc6e23a3a0e25ccae4a9d6988dfb6f6af8f9f"
+    }
+  }
+}

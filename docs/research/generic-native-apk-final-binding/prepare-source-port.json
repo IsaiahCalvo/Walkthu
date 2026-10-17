@@ -1,0 +1,18 @@
+{
+  "schema": "generic-apk-final-binder-source-port/v1",
+  "source": "/workspace/scratch/indoor-runtime/docs/research/generic-native-apk-build-binding/bind.py",
+  "target": "prepare.py",
+  "patch": "--- old-bind.py\n+++ prepare.py\n@@ -15,5 +15,6 @@\n CONTROL = Path('/workspace/scratch/indoor-runtime')\n OUT = Path(__file__).resolve().parent\n-EXPECTED = '0d38aa9d8a91299c8c539b19b07f8a4745f1b66d'\n+EXPECTED = 'f0c96675b321890e82e5d19f985d6e39c2ba03fc'\n+TARGET_GIT_INDEX_SHA256 = '5f355cebd65aa8ab75d307a33443b82ee2910d5bdfe51cd1975ca569879fd57e'\n START = time.monotonic()\n LIMIT = START + 120\n@@ -46,5 +47,5 @@\n def main():\n     result={'schema':'walkthu-generic-apk-input-binding/v1','status':'pending','project_or_sdk_imports':False,'prebuild_gradle_sdk_or_guest_executed':False}\n-    plan=json.loads((CONTROL/'docs/research/generic-native-apk-build/template.json').read_bytes())\n+    plan=json.loads((OUT/'template.unreleased.json').read_bytes()); prior_tools=plan['tools']\n     plan['release']=False; plan['source_commit']=EXPECTED\n     def save():\n@@ -67,7 +68,13 @@\n         plan['source_files_sha256']={p:v for p,v in all_source.items() if not p.startswith('apps/mobile/android/')}\n         result['generated_android_initial_sha256']={p:v for p,v in all_source.items() if p.startswith('apps/mobile/android/')}\n+        target_index=OUT/'target-source-git-objects.json'\n+        if sha(target_index)!=TARGET_GIT_INDEX_SHA256: raise ValueError('Target Git source metadata changed')\n+        target_metadata=json.loads(target_index.read_bytes())\n+        if target_metadata['targetCommit']!=EXPECTED or set(plan['source_files_sha256'])!=set(target_metadata['files']): raise ValueError('Target tracked source closure missing or unexpected; preserve sparse checkout and fail')\n         for entry in plan['tools'].values(): entry['sha256']=None\n         paths={\n           'wrapper':CONTROL/'docs/research/generic-native-apk-build/run.py',\n+          'binding_source':Path(__file__).resolve(),\n+          'binding_metadata':OUT/'target-source-git-objects.json',\n           'monitor':CONTROL/'docs/research/indoor-final-gate-v12/resource_watch.py',\n           'cleanup':CONTROL/'docs/research/indoor-final-gate-v12/run.py',\n@@ -104,4 +111,8 @@\n             if not path.is_file(): MISSING.append(str(path)); continue\n             plan['tools'][name]={'path':str(path),'resolved_path':str(path.resolve()),'bytes':path.stat().st_size,'sha256':sha(path)}\n+        if set(plan['tools']) != set(prior_tools) | {'binding_source','binding_metadata'}: raise ValueError('Selected tool/helper role closure changed')\n+        for name, entry in prior_tools.items():\n+            current=plan['tools'][name]\n+            if any(current[k]!=entry[k] for k in ('path','resolved_path','bytes','sha256')): raise ValueError('Previously verified selected tool/helper identity changed: '+name)\n         if MISSING: raise ValueError('Input closure missing; do not widen sparse checkout or acquire anything')\n         plan['asset_files_sha256']={}; result['verified_assets']=[]\n",
+  "syntaxParsed": true,
+  "executed": false,
+  "oldScriptsEdited": false,
+  "changes": [
+    "target sourcecommit only",
+    "new own template",
+    "bind new binder source",
+    "require all54 previously verified selected tool roles exact",
+    "require all509 target Git inventory files actually present",
+    "bind exact target Git metadata as selected helper input"
+  ],
+  "sameSourceInventoryAndAssetsVerificationLogic": true
+}
