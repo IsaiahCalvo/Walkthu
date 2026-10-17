@@ -136,22 +136,22 @@ experiments/full-vio-mvp-next/results/actual-package-preparation-v1. No raw fram
 source IMU, calibration body, coordinate or pose rows are in this publication.
 The earlier failed/old APK receipts have not been rewritten. The later actual build checkpoint above supersedes this preparation-only state.
 
-## Exact next heavy action
+## Executed heavy action and exact reproduction
 
-Serialize after the current browser and combined full-app gate. Root reviews the
-actual candidate's upstream link/notice/source evidence and creates a **new**
-independently hashed admission from root-admission.template.json, whose false
-review fields deliberately cannot authorize a build. Keep the candidate and all
-old APKs immutable. Fresh admission must fit shared anon+shmem+kernel +1.5GiB own
-+actual other growth below15GiB, all three OOM counters unchanged/zero, output
-forecast64MiB and both original filesystem floors. CPU2, one actor; do not reuse
-stale free-space or borrowed build outputs.
+Root revised the initial ordering after the browser heavy lease was released,
+and admitted the build concurrently with potential3GiB types growth plus1GiB
+safety. The following command actually completed with the independently reviewed
+admission39196936 (not the false template). Fresh baseline8148705280B +1.5GiB own
++4GiB other =14054285312B<15GiB; initial workspace530948096B/tmp2296791040B.
+All candidate/old APKs remain immutable. Any reproduction requires a NEW output
+root/candidate hash and fresh admission, rather than rerunning into this output.
 
 ```sh
 timeout --kill-after=10s 410s python -B /workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/build.py \
   --plan /tmp/walkthu-full-vio-package-prep-a76917800fca440aa4ebab981b97cc5d/candidate-plan.json \
   --plan-sha256 19cdc1a65e89666d9b0313d4285d3d7c325834830d82e1fb46fb6dfdead9406c \
-  --root-admission NEW_REVIEWED_ADMISSION_PATH --root-admission-sha256 ITS_OBSERVED_SHA
+  --root-admission /tmp/walkthu-current-dual-smoke-root-admission-20261017.json \
+  --root-admission-sha256 3919693616e908e5a08890c41d77fd42cf930980f15ba05d7375af88940374c4
 ```
 
 The builder's400s pass cap remains authoritative; outer10s is failure cleanup,
