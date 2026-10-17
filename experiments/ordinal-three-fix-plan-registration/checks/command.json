@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-three-fix29-prospective-command/v1",
+  "status": "UNRUN-root-lease-required",
+  "plan_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/plan.json",
+  "plan_sha256": "89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd",
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "40",
+    "/usr/bin/taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/observe.py",
+    "--execute",
+    "--plan-sha256",
+    "89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd",
+    "--other-growth-bytes",
+    "3489660928",
+    "--reserve-basis",
+    "main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB"
+  ],
+  "Bash_reserved_time_p_command": "time -p /usr/bin/timeout --signal=TERM --kill-after=5 40 /usr/bin/taskset -c 2 /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B /workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/observe.py --execute --plan-sha256 89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd --other-growth-bytes 3489660928 --reserve-basis 'main-full3072MiB; joint-source256MiB; own512MiB; total3840MiB'",
+  "outer_containment_s": 40,
+  "outer_SIGKILL_after_TERM_s": 5,
+  "actual_success_whole_must_be_less_than_s": 35,
+  "output": "/workspace/scratch/ordinal-three-fix-plan-registration-external/controls-503ecd5a-2e6d-4c9e-8d4f-bdd921e06d4e",
+  "source_parse_only": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/run.py",
+      "sha256": "976650788260275ec14787ab95077035e4573ceea0d4653f042cb3636c99f827",
+      "bytes": 9951,
+      "full_AST_parse": true,
+      "top_level_statements": 22,
+      "import_or_numerical_execution": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-three-fix-plan-registration/checks/observe.py",
+      "sha256": "3e578d6304729d9832d9f8f3260ee874766263ab8356573deb2217d22803f379",
+      "bytes": 9892,
+      "full_AST_parse": true,
+      "top_level_statements": 19,
+      "import_or_numerical_execution": false
+    }
+  ]
+}
