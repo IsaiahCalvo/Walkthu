@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Walkthu cloud smoke
+Signer #1 certificate SHA-256 digest: 18710ee8741e0ca3d3ccfbb1394c2017de16bcf23915888b5cdeb1fd822270ee
+Signer #1 certificate SHA-1 digest: ed1019980047161e8145a68c3f1a988edcdfd01d
+Signer #1 certificate MD5 digest: a76586f399140d1a62fdd08827db96ca
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 8d8cb508637218e1b9e3634bd5bd4df1094b4b4eed8c797e01cc3b930bff891a
+Signer #1 public key SHA-1 digest: daf15b16d026d8c8ecce5716663e701daeea25c5
+Signer #1 public key MD5 digest: d26d4b460031847fce0d2bdfbca92574

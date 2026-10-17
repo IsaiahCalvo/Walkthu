@@ -1,0 +1,5 @@
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 30 days
+	for: CN=Walkthu cloud smoke
+
+Warning:
+The JKS keystore uses a proprietary format. It is recommended to migrate to PKCS12 which is an industry standard format using "keytool -importkeystore -srckeystore /workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/debug.keystore -destkeystore /workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/debug.keystore -deststoretype pkcs12".

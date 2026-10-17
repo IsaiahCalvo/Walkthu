@@ -1,0 +1,89 @@
+{
+  "files": {
+    "aapt.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "aapt.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "align.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "align.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "apk-inspection.json": {
+      "bytes": 8885,
+      "sha256": "4dabbba46e8cb80cdf9936b6489c47d673ddb49d171b3e21758aecb3ebc430e9"
+    },
+    "badging.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "badging.stdout": {
+      "bytes": 618,
+      "sha256": "0f198c99cd37699d18295e748b0f1b46395d01d504adc548d09b9fad93adf57d"
+    },
+    "d8.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "d8.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "debug-key.stderr": {
+      "bytes": 562,
+      "sha256": "9c70fba72dc71e91baa60f3ea0ff638ea7fddde452f15d9ad1836516353ab8ba"
+    },
+    "debug-key.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "javac.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "javac.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kotlin.stderr": {
+      "bytes": 1610,
+      "sha256": "dc0dc0a6e0da1136f6fb8e33dd88d879014db9272d05fbdf56abfbf26667bf05"
+    },
+    "kotlin.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt.json": {
+      "bytes": 11249,
+      "sha256": "aac8d44cda6b526747031ce36e618c604859d95d9931fe04c3b1a12db63d1c69"
+    },
+    "sign.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sign.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signature.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signature.stdout": {
+      "bytes": 944,
+      "sha256": "edb9b60058e7c1474d65e4d7350e3ccd655f15030315941915adad2dd36f6684"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 1480,
+      "sha256": "633eb1fc673f9d19bdd0c56a4e9d632e9a17ebfaec0de6b0af66dd3b01f2bd0d"
+    }
+  },
+  "schema": "walkthu-native-smoke-build-publication/v1"
+}

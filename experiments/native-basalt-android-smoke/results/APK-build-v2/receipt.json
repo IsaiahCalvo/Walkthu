@@ -1,0 +1,214 @@
+{
+  "android_executed": false,
+  "apk_bytes": 2411903,
+  "apk_sha256": "e084f69f18b366fa652b4fca9320361aef8002b673f7e3b6fa91a5f38028ab3e",
+  "case_sha256": "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b",
+  "group_absence": {
+    "429674": true,
+    "429688": true,
+    "429966": true,
+    "430332": true,
+    "430333": true,
+    "430334": true,
+    "430348": true,
+    "430368": true,
+    "430383": true
+  },
+  "hardware_qualified": false,
+  "library_sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+  "native_library_loaded": false,
+  "native_qualified": false,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx256m",
+        "-source",
+        "17",
+        "-target",
+        "17",
+        "-d",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/java",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/BuildConfig.java"
+      ],
+      "exit_code": 0,
+      "label": "javac",
+      "status": "passed",
+      "wall_s": 2.3960498349915724
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar:/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/java",
+        "-d",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/kotlin",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/LifecycleExit.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeLeaseGate.kt",
+        "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/CloudSmoke.kt",
+        "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/ContinuityChecks.kt"
+      ],
+      "exit_code": 0,
+      "label": "kotlin",
+      "status": "passed",
+      "wall_s": 50.36856957100099
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx768m",
+        "-cp",
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/d8.jar",
+        "com.android.tools.r8.D8",
+        "--min-api",
+        "28",
+        "--lib",
+        "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+        "--output",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/dex",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/classes.jar",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar"
+      ],
+      "exit_code": 0,
+      "label": "d8",
+      "status": "passed",
+      "wall_s": 48.84910202797619
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2",
+        "link",
+        "-I",
+        "/workspace/scratch/android-local-apk-delivery/sdk/platforms/android-36/android.jar",
+        "--manifest",
+        "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/AndroidManifest.xml",
+        "-A",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/assets",
+        "-o",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/base.apk"
+      ],
+      "exit_code": 0,
+      "label": "aapt",
+      "status": "passed",
+      "wall_s": 0.6488267270033248
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/zipalign",
+        "-f",
+        "4",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/base.apk",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/aligned.apk"
+      ],
+      "exit_code": 0,
+      "label": "align",
+      "status": "passed",
+      "wall_s": 0.5974501720047556
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/keytool",
+        "-genkeypair",
+        "-keystore",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/debug.keystore",
+        "-storetype",
+        "JKS",
+        "-storepass",
+        "android",
+        "-keypass",
+        "android",
+        "-alias",
+        "cloud-smoke",
+        "-keyalg",
+        "RSA",
+        "-keysize",
+        "2048",
+        "-validity",
+        "30",
+        "-dname",
+        "CN=Walkthu cloud smoke"
+      ],
+      "exit_code": 0,
+      "label": "debug-key",
+      "status": "passed",
+      "wall_s": 2.25531134402263
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx256m",
+        "-jar",
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/apksigner.jar",
+        "sign",
+        "--ks",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/debug.keystore",
+        "--ks-pass",
+        "pass:android",
+        "--key-pass",
+        "pass:android",
+        "--ks-key-alias",
+        "cloud-smoke",
+        "--out",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/smoke.apk",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/aligned.apk"
+      ],
+      "exit_code": 0,
+      "label": "sign",
+      "status": "passed",
+      "wall_s": 1.4581781220040284
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Xmx256m",
+        "-jar",
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/lib/apksigner.jar",
+        "verify",
+        "--verbose",
+        "--print-certs",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/smoke.apk"
+      ],
+      "exit_code": 0,
+      "label": "signature",
+      "status": "passed",
+      "wall_s": 1.5704956479894463
+    },
+    {
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/sdk/build-tools/36.0.0/aapt2",
+        "dump",
+        "badging",
+        "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/smoke.apk"
+      ],
+      "exit_code": 0,
+      "label": "badging",
+      "status": "passed",
+      "wall_s": 1.6782110499916598
+    }
+  ],
+  "plan_sha256": "17878362bb6767980cc5eb8fa5d2b74ae0158a64dac964255718c38a91058d54",
+  "remaining_owned": [],
+  "runtime_sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+  "schema": "walkthu-native-android-smoke-build-receipt/v1",
+  "source_pre_post_held": true,
+  "status": "passed-build-only",
+  "wall_s_lower_bound": 134.21553729200969
+}

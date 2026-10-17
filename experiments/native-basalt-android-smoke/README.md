@@ -1,6 +1,14 @@
 # Small actual Android Service/native smoke
 
-No compiler, D8, APK signer, adb, guest or JNI library has run for this lane.
+The minimal APK build subsequently PASSED all nine actual jobs, including javac,
+Kotlin, D8, aapt2, alignment, debug signing and signature verification. Immutable
+APK e084f69f is2,411,903B; actual receiptaac8d44c/inspection4dabbba4/publication5c40fecf
+are under results/APK-build-v2. Receipt lower-bound134.215537s is separate from
+observed tool exit0; no precise external whole duration was measured. All admitted
+source pins held and nine owned process groups were absent/remainingowned[]. The
+41-entry APK retains exact NDK/runtime and complete native/Kotlin/dataset notice
+bytes. The23 authored Kotlin reader checks compiled but have not executed. No
+adb, guest, JNI library or Android installation/execution has run for this lane.
 Root actually parsed five Python sources and passed nine authored marker-parser
 methods in0.403414s, receipt30a207b6 under results/source-controls-v1. Those parser
 and test sources remain unchanged; later build/preparation additions need fresh
@@ -23,8 +31,9 @@ reader/metadata fixes and adds no runtime proof.
 The frozen v2 plan's `new_prepare_and_build_AST_or_compiler_checks` records the
 status at plan creation, before these subsequent AST controls; this later receipt
 provides actual Python-check evidence without rewriting the sealed plan. APK
-build remains HELD for a separate measured root1.5GiB resource lease and exact
-hashed admission. No source or admitted asset changes are planned before it.
+build required the separate measured root1.5GiB resource lease and exact hashed
+admission130a689c, then completed as above. Android execution requires its own
+fresh measured admission; no old install result is promoted.
 
 The current production `NativeBasaltService`, `NativeBasaltClient`, `NativeCalls`,
 `NativeWire`, extracted-ELF verifier and ownership/deadline/process helpers use

@@ -1,0 +1,30 @@
+{
+  "Android_executed": false,
+  "Kotlin_continuity_controls23_executed": false,
+  "actual_exit_wall_s": "not separately measured; lower-bound receipt plus actual tool exit0 and unchanged300s final guard",
+  "actual_tool_exit_code": 0,
+  "actual_tool_session": 76846,
+  "all9_commands_exit0": true,
+  "apk": {
+    "bytes": 2411903,
+    "mode": "0o444",
+    "path": "/workspace/scratch/native-basalt-android-smoke-external/46f363c1-7f40-4d5e-9520-b671d2fb641d/smoke.apk",
+    "sha256": "e084f69f18b366fa652b4fca9320361aef8002b673f7e3b6fa91a5f38028ab3e"
+  },
+  "artifact_scope": "actual minimal debug APK compilation/signature/ZIP artifact only; no Android installation/execution",
+  "hardware_or_metric_pose_qualified": false,
+  "inspection_sha256": "4dabbba46e8cb80cdf9936b6489c47d673ddb49d171b3e21758aecb3ebc430e9",
+  "launch_chunk": "9a851c",
+  "native_library_loaded": false,
+  "owned_groups_all_absent": true,
+  "plan_sha256": "17878362bb6767980cc5eb8fa5d2b74ae0158a64dac964255718c38a91058d54",
+  "raw_input_or_coordinates_published": false,
+  "receipt_lower_bound_wall_s": 134.21553729200969,
+  "receipt_sha256": "aac8d44cda6b526747031ce36e618c604859d95d9931fe04c3b1a12db63d1c69",
+  "remaining_owned": [],
+  "root_admission_sha256": "130a689c530a2458321815c4832208bd9cccb442cf25b3d84d3f96a77cd54a5b",
+  "schema": "walkthu-native-smoke-build-tool-observation/v1",
+  "source_pre_post_held": true,
+  "terminal_chunk": "facc51",
+  "terminal_stdout_status": "passed-build-only"
+}
