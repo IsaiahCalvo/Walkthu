@@ -1,0 +1,133 @@
+{
+  "protocol": "walkthu-owned-camera-actual-adapter-independent-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "fa9c70f3b24fe7674fc09c9cda16545c80601698",
+  "prior_leaf_review_commit": "acb16151d1b5ed9f864345b4aaf71923728214a9",
+  "review_checkpoint_parent": "40be1c2b397b1622bc95db03a97277e9e880caca",
+  "control_plan_sha256": "6233f195b12d1b6c52bfee464e021c486276f3762e16b0a31ce99d13bfede0af",
+  "control_plan_pins": 38,
+  "authored_Node_controls": 72,
+  "changed_source_files": [
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "sha256": "f64f7dde911a1ec9bb4dfeb274dc17e719a607511b0ce9f52034e8b9ccbb0099",
+      "git_blob": "f756f1105e014142946bdcee92459560eccd5c9e",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts",
+      "sha256": "24a8e6a91d6d267093bae2055bdc6f31d32365f7074992ccf78645577d08fefd",
+      "git_blob": "ba3d5868b290dd4010121d2007fe18b3fbd10076",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "sha256": "7018a66bfdfb42e2d517e269fd648969ddf756b54b1b7334f9d996a0bd19af80",
+      "git_blob": "8a4c6f0f4e4a9f43af7d35b0dfd2e7dfcc1e8edc",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+      "sha256": "528f16d3983411f4f1006f8701eaee32620267f6993a38e0afebb20adc54b34c",
+      "git_blob": "ceffc86ff2df98282b8d836e59cebea4256a3a13",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "sha256": "459924a46846437a36dd6a1c8ad3cf2c5b4338a180e08ac1e56004a97d410e09",
+      "git_blob": "92f023adaba8a66c59b414b04a9e9ebfeab61f51",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.d.mts",
+      "sha256": "66765f6f0cdae15442dd1922491a51d741497ff169708c76fd81fb673487b5a5",
+      "git_blob": "fa744b90ba15c6cbab53bfa3425c3741abb8b137",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+      "sha256": "db6ffb79b20ba16781e9d94c01d81aca9f40bd6de7fb654d24a32b44ba47985a",
+      "git_blob": "bb6a2f7c1940288e3af3b48bd62ad899f5fef66d",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs",
+      "sha256": "9c3eb5025f0de6ac45439902ce0220b5e89d807b628c53726a88963c59acf956",
+      "git_blob": "291db84e7378984e3da016082d341d2277b9f3c7",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "docs/research/native-camera-owned-mailbox/adapter-source.md",
+      "sha256": "a71cad7e323e0861f1a58059950a6b5ee60fc99213e8c6e8b07db10a91553a73",
+      "git_blob": "bb5a00fe3502b9b82c734be18943d4adf9062a23",
+      "in_Node_control_plan": false
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/controller.d.mts",
+      "sha256": "10881d58ad091ff1f280c05f5383d1f3b2041e11c4043168ef8d229b5bf5c726",
+      "git_blob": "7ad4e5766dd8b99140a89c710756206a4333c143",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/controller.mjs",
+      "sha256": "481e1b8a77459da247aa155d0dedcca905209ef2d2acf321e2bf54299455bf7e",
+      "git_blob": "3058f87f63f10997e22d9f29cd9a8358d8907ac6",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "experiments/basalt-generic-native-worker/controller.test.mjs",
+      "sha256": "46710ac56cab6266419769025cf4c59140d1673386b0fce6fa531833520333c9",
+      "git_blob": "97d56cdfc755ed50fe508a58f3a1d06cdae087e8",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-camera-mailbox/README.md",
+      "sha256": "f589c45cf1a8130884af27d6c99664923f72a8ba86bd7cd9e3ca3195dfcfae93",
+      "git_blob": "67399c5cae589b1e26fce30f6dce8aa91976a452",
+      "in_Node_control_plan": true
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-camera-mailbox/freeze.py",
+      "sha256": "0f13d7725fbe255c499b4eea41abcd94b0b8c5e634f32a96cbad03b5f599750b",
+      "git_blob": "46be1cfad60dba51309c882c0b6bf191b88979df",
+      "in_Node_control_plan": true
+    }
+  ],
+  "source_assessment": [
+    {
+      "source": "indoor-capture-controller.ts:484",
+      "finding": "Owned-latest is explicit opt-in and requires source-owned admission protocol. Every envelope first passes existing parser/current owner/source/receipt order, then admission reconstructs full current model before ownership ACK or pending replacement. Startup null falls back only while no mailbox exists; later model unavailability retires."
+    },
+    {
+      "source": "experiments/basalt-generic-native-worker/controller.mjs:98",
+      "finding": "admitOwnedCameraFrame reconstructs profile and current Camera2 source/declaration/config model files and probes frame validity without advancing selected-frame clock, draining IMU or creating/calling ABI. After profile exists, any changed/missing model fails and withdraws source; private mailbox full-model key additionally prevents replacement with different pre-initialization model."
+    },
+    {
+      "source": "OriginalFlowIndoorSession.tsx:87",
+      "finding": "Only selected processor invocation sets target.frame, retained through actual result and cleared only for that exact object. Per-arrival admission does not replace target.frame; actual onCandidate evidence remains matched to active selected frame rather than latest pending input."
+    },
+    {
+      "source": "indoor-capture-controller.ts:500",
+      "finding": "Mailbox receives real native ACK function and legacy completion-time ACK is bypassed only on handled owned branch. Queue acceptance/ACK is separate from validated selected processor fulfillment and framesProcessed; pending replacement/discard/late suppression counters remain explicit."
+    },
+    {
+      "source": "indoor-capture-controller.ts:428",
+      "finding": "Stop recursion guard permits synchronous mailbox/source withdrawal; transport is invalidated before reset. ACK failure, source/model error or transport replacement retires. Session retirement clears frame/emitter immediately and awaits actual runtime disposed status separately; late results cannot resume old owner."
+    },
+    {
+      "source": "owned-camera-mailbox.mjs:81",
+      "finding": "Constructor retains stable geometry only, eliminating hidden first-frame pixel retention. Valid unapplied rotation hints remain per-frame raw metadata. Full private model key bound262144 is separate from16384 restart-key semantics."
+    },
+    {
+      "source": "IndoorCaptureSession.tsx:36",
+      "finding": "Generic321a route explicitly selects owned-latest. Baseline659 and other callers default completion-ack. Backend128/raw,64/derived,20ms IMU,250ms selected-source gap,900ms RPC and5s initialization are unchanged; source-selection can still fail those gates."
+    }
+  ],
+  "remaining_concrete_source_blockers": [],
+  "limits": [
+    "Source/Git/control-plan binding only; no tests/imports/types/compiler/asset/estimator/browser/Android/sensor/vector/GT execution by reviewer.",
+    "72 Node controls and separate actual mobile controller/session/type/lint checks require their own real receipts; authored regressions are not executed evidence here.",
+    "New processing/package identities and actual realtime comparison remain necessary; historical0591/1a75 failures not extended or reclassified.",
+    "No geometric/clock/calibration/physical/up/floor/walking/native qualification or source-candidate revival is authorized by mailbox/adapter. Optional journal hook is owned packet history, not disk durability or actual acquisition completeness."
+  ]
+}
