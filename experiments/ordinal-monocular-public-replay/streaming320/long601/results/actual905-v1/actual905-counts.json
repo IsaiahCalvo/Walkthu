@@ -1,0 +1,332 @@
+{
+  "GT_read": false,
+  "cases": [
+    {
+      "acceptedRequests": 1,
+      "acceptedSeed": null,
+      "actualBootstrapSolverCalls": null,
+      "actualPnPCalls": 0,
+      "bootstrapSolverCallTelemetry": "not emitted by this unchanged tracker; not inferred from reasons",
+      "currentInputAtLeast24Count": 0,
+      "currentOutputSourceJoins": 1,
+      "firstPoseReadOrdinal": null,
+      "firstTerminal": null,
+      "frontendStateHistogram": {
+        "unknown": 1
+      },
+      "inputFeatureCountHistogram": {
+        "0": 1
+      },
+      "insertedLandmarks": 0,
+      "lastConsumedReadOrdinal": 0,
+      "lastPoseReadOrdinal": null,
+      "mapMaintenanceTotals": {},
+      "maxLandmarks": 0,
+      "maxPendingLandmarks": 0,
+      "name": "empty",
+      "old185_full_record_equality_requires_separate_sealed_comparison": true,
+      "phases": {
+        "waiting": 1
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "producerStderrBytes": 0,
+      "prunedAbsentLandmarks": 0,
+      "reasons": {
+        "waiting-for-current-features": 1
+      },
+      "successfulPnPFrames": 0,
+      "transactions": 1,
+      "waitingBootstrapReasons": {
+        "waiting-for-current-features": 1
+      }
+    },
+    {
+      "acceptedRequests": 2,
+      "acceptedSeed": null,
+      "actualBootstrapSolverCalls": null,
+      "actualPnPCalls": 0,
+      "bootstrapSolverCallTelemetry": "not emitted by this unchanged tracker; not inferred from reasons",
+      "currentInputAtLeast24Count": 0,
+      "currentOutputSourceJoins": 2,
+      "firstPoseReadOrdinal": null,
+      "firstTerminal": null,
+      "frontendStateHistogram": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "inputFeatureCountHistogram": {
+        "0": 2
+      },
+      "insertedLandmarks": 0,
+      "lastConsumedReadOrdinal": 1,
+      "lastPoseReadOrdinal": null,
+      "mapMaintenanceTotals": {},
+      "maxLandmarks": 0,
+      "maxPendingLandmarks": 0,
+      "name": "frozen",
+      "old185_full_record_equality_requires_separate_sealed_comparison": true,
+      "phases": {
+        "waiting": 2
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "producerStderrBytes": 0,
+      "prunedAbsentLandmarks": 0,
+      "reasons": {
+        "waiting-for-current-features": 2
+      },
+      "successfulPnPFrames": 0,
+      "transactions": 2,
+      "waitingBootstrapReasons": {
+        "waiting-for-current-features": 2
+      }
+    },
+    {
+      "acceptedRequests": 200,
+      "acceptedSeed": {
+        "anchorReadOrdinal": 193,
+        "landmarks": 38,
+        "readOrdinal": 198
+      },
+      "actualBootstrapSolverCalls": null,
+      "actualPnPCalls": 1,
+      "bootstrapSolverCallTelemetry": "not emitted by this unchanged tracker; not inferred from reasons",
+      "currentInputAtLeast24Count": 286,
+      "currentOutputSourceJoins": 200,
+      "firstPoseReadOrdinal": null,
+      "firstTerminal": {
+        "phase": "lost",
+        "readOrdinal": 199,
+        "reason": "pnp-insufficient-map-matches"
+      },
+      "frontendStateHistogram": {
+        "observed": 286,
+        "seeded": 8,
+        "unknown": 7
+      },
+      "inputFeatureCountHistogram": {
+        "0": 15,
+        "26": 2,
+        "27": 5,
+        "28": 26,
+        "29": 1,
+        "30": 1,
+        "31": 1,
+        "32": 6,
+        "33": 4,
+        "34": 4,
+        "35": 1,
+        "36": 3,
+        "37": 3,
+        "38": 8,
+        "39": 4,
+        "40": 5,
+        "41": 17,
+        "42": 16,
+        "43": 5,
+        "44": 5,
+        "45": 7,
+        "46": 99,
+        "47": 23,
+        "48": 2,
+        "49": 4,
+        "50": 3,
+        "51": 4,
+        "52": 1,
+        "54": 1,
+        "56": 2,
+        "57": 1,
+        "60": 1,
+        "63": 6,
+        "66": 1,
+        "68": 1,
+        "69": 1,
+        "72": 12
+      },
+      "insertedLandmarks": 0,
+      "lastConsumedReadOrdinal": 199,
+      "lastPoseReadOrdinal": null,
+      "mapMaintenanceTotals": {},
+      "maxLandmarks": 38,
+      "maxPendingLandmarks": 0,
+      "name": "prefix",
+      "old185_full_record_equality_requires_separate_sealed_comparison": true,
+      "phases": {
+        "lost": 102,
+        "provisional-seed": 1,
+        "waiting": 198
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "producerStderrBytes": 0,
+      "prunedAbsentLandmarks": 0,
+      "reasons": {
+        "essential-support-insufficient": 3,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 102,
+        "rotation-disagreement": 1,
+        "rotation-explains-motion": 116,
+        "waiting-for-common-chronological-anchor": 4,
+        "waiting-for-current-features": 7
+      },
+      "successfulPnPFrames": 0,
+      "transactions": 301,
+      "waitingBootstrapReasons": {
+        "essential-support-insufficient": 3,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "rotation-disagreement": 1,
+        "rotation-explains-motion": 116,
+        "waiting-for-common-chronological-anchor": 4,
+        "waiting-for-current-features": 7
+      }
+    },
+    {
+      "acceptedRequests": 200,
+      "acceptedSeed": {
+        "anchorReadOrdinal": 193,
+        "landmarks": 38,
+        "readOrdinal": 198
+      },
+      "actualBootstrapSolverCalls": null,
+      "actualPnPCalls": 1,
+      "bootstrapSolverCallTelemetry": "not emitted by this unchanged tracker; not inferred from reasons",
+      "currentInputAtLeast24Count": 405,
+      "currentOutputSourceJoins": 200,
+      "firstPoseReadOrdinal": null,
+      "firstTerminal": {
+        "phase": "lost",
+        "readOrdinal": 199,
+        "reason": "pnp-insufficient-map-matches"
+      },
+      "frontendStateHistogram": {
+        "observed": 541,
+        "seeded": 30,
+        "unknown": 30
+      },
+      "inputFeatureCountHistogram": {
+        "0": 60,
+        "10": 8,
+        "11": 3,
+        "12": 7,
+        "13": 4,
+        "14": 8,
+        "15": 3,
+        "16": 2,
+        "17": 11,
+        "18": 4,
+        "19": 4,
+        "20": 5,
+        "21": 19,
+        "22": 3,
+        "23": 23,
+        "24": 6,
+        "26": 10,
+        "27": 8,
+        "28": 28,
+        "29": 31,
+        "30": 3,
+        "31": 5,
+        "32": 7,
+        "33": 5,
+        "34": 5,
+        "35": 4,
+        "36": 3,
+        "37": 5,
+        "38": 17,
+        "39": 7,
+        "40": 9,
+        "41": 17,
+        "42": 18,
+        "43": 6,
+        "44": 5,
+        "45": 10,
+        "46": 99,
+        "47": 24,
+        "48": 2,
+        "49": 5,
+        "50": 4,
+        "51": 5,
+        "52": 2,
+        "53": 2,
+        "54": 3,
+        "55": 9,
+        "56": 8,
+        "57": 3,
+        "58": 1,
+        "59": 2,
+        "60": 3,
+        "62": 1,
+        "63": 7,
+        "65": 1,
+        "66": 1,
+        "68": 1,
+        "69": 1,
+        "72": 12,
+        "8": 12,
+        "9": 20
+      },
+      "insertedLandmarks": 0,
+      "lastConsumedReadOrdinal": 199,
+      "lastPoseReadOrdinal": null,
+      "mapMaintenanceTotals": {},
+      "maxLandmarks": 38,
+      "maxPendingLandmarks": 0,
+      "name": "nominal",
+      "old185_full_record_equality_requires_separate_sealed_comparison": true,
+      "phases": {
+        "lost": 402,
+        "provisional-seed": 1,
+        "waiting": 198
+      },
+      "poses": 0,
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "producerStderrBytes": 0,
+      "prunedAbsentLandmarks": 0,
+      "reasons": {
+        "essential-support-insufficient": 3,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 402,
+        "rotation-disagreement": 1,
+        "rotation-explains-motion": 116,
+        "waiting-for-common-chronological-anchor": 4,
+        "waiting-for-current-features": 7
+      },
+      "successfulPnPFrames": 0,
+      "transactions": 601,
+      "waitingBootstrapReasons": {
+        "essential-support-insufficient": 3,
+        "homography-dominant": 22,
+        "insufficient-image-spread": 45,
+        "rotation-disagreement": 1,
+        "rotation-explains-motion": 116,
+        "waiting-for-common-chronological-anchor": 4,
+        "waiting-for-current-features": 7
+      }
+    }
+  ],
+  "causalPrefix301": true,
+  "latencyScope": "unchanged driver has no per-frame timing; supervisor phase wall is producer+tracker+geometry+durable ACK, not pure solver latency",
+  "old185_full_record_equality_requires_separate_sealed_comparison": true,
+  "perFrameProcessingLatency": null,
+  "physical_Expo_native_metric_up_heading_qualified": false,
+  "schema": "provided-streaming320-real905-safe-counts/v1",
+  "transactions": 905
+}

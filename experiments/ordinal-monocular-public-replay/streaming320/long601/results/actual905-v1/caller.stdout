@@ -1,0 +1,2 @@
+{"status": "passed", "receipt": "/workspace/scratch/native-basalt-v2-android-api-external/601400c1-e19f-4548-8c92-ff139c034f63/receipt.json", "wall_s_lower_bound": 113.0870035099797, "remaining_owned": [], "actual_exit0_required": true}
+{"wrapper": "research905-exact64MiB-output-admission-and-three-OOM-counter/v1", "actual_wrapper_elapsed_s": 114.58055420400342, "three_OOM_observation_calls": 91, "generic_owner_exit": 0, "actual_tool_exit_required": true}
