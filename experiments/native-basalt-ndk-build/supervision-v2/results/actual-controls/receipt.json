@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "5e405da4530e42e7db4d920eed800d5c5ccee49ed4c76f1fbd76f146da471da1",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_ownership.py"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 928612352,
+  "pid": 428894,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 1.2052362030080985,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11041218560,
+    "peak_memory_current_bytes": 13951455232,
+    "minimum_disk_free_bytes": 564195328,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 211619840,
+      "shmem": 8901931008,
+      "kernel": 1927667712,
+      "memory_current": 13951455232,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 564195328,
+      "conservative_bytes": 11041218560,
+      "stage": "running",
+      "monotonic_s": 181063.167364265,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}

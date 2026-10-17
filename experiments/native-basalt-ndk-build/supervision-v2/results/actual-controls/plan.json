@@ -1,0 +1,70 @@
+{
+  "schema": "NDK-transitive-ownership-actual14-controls/v1",
+  "cwd": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_ownership.py"
+  ],
+  "whole_s": 45,
+  "execution_s": 30,
+  "file_cap_bytes": 16777216,
+  "output_cap_bytes": 4194304,
+  "additional_reservation_bytes": 1342177280,
+  "reservation_meaning": "own256MiB forecast only +JS512+root256+safety256; no compiler/estimator/Android; CPU1",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/ownership.py",
+      "bytes": 2103,
+      "sha256": "1274c4d7b58b4a82a779c44f0b9050f3164f8062bf60749605a87076de8fa925"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/test_ownership.py",
+      "bytes": 3236,
+      "sha256": "a3828362825409e6849242b3087be48d6e1028c968ad111fd1123d87135d3cce"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/runner.patch",
+      "bytes": 1234,
+      "sha256": "e7ed141070e420d06455a9299eda6930767b0856db0cb5ce6abb1ea0b5970255"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervision-v2/source-derivation.json",
+      "bytes": 1789,
+      "sha256": "07eea5296c892be205eefc5c6d43ae876961c4da02cb9425dfc06dd4611307fc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/supervision-v2/controls-plan.json",
+      "bytes": 2161,
+      "sha256": "516df9ee385da238d02e6d333061dc47e563c2131c603bf14da11566ea022407"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+      "bytes": 3694,
+      "sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/process_limits.py",
+      "bytes": 353,
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    }
+  ]
+}

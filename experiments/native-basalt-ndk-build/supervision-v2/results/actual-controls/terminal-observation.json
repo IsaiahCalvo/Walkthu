@@ -1,0 +1,16 @@
+{
+  "actual_tool_session": 59527,
+  "actual_tool_exit_code": 0,
+  "supervisor_elapsed_s": 1.2052362030080985,
+  "actual_authored_controls": 14,
+  "owned_test_pid": 428894,
+  "pid_observed_absent_after_tool_terminal": true,
+  "oom": 0,
+  "oom_kill": 0,
+  "postterminal_conservative_bytes": 10888331264,
+  "whole_bound_s": 45,
+  "original_NDK_percompiler_RSS_coverage": "UNKNOWN-unmodified",
+  "scope": "pure authored graph/parser only; not real compiler RSS enforcement, estimator, Android or original build rerun",
+  "sampling_limit": "existing wrapper samples preflight/loop, final terminal manually observed; no continuous or OS reservation claim",
+  "observedAtUnix": 1792210515.282517
+}

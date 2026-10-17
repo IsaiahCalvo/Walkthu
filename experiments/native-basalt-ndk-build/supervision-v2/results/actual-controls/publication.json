@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-safe-ownership-control-publication/v1",
+  "files": {
+    "terminal-observation.json": {
+      "bytes": 691,
+      "sha256": "214d6f942bd6d8a29733ee0e1ba363af0d610921785ce18d512af33ee4e84077"
+    },
+    "plan.json": {
+      "bytes": 3004,
+      "sha256": "5e405da4530e42e7db4d920eed800d5c5ccee49ed4c76f1fbd76f146da471da1"
+    },
+    "receipt.json": {
+      "bytes": 1304,
+      "sha256": "cb125d92b436efb7eea7651c4c989ff25e36e60246681d5f2ec6ca3723ede96d"
+    },
+    "stdout.log": {
+      "bytes": 2003,
+      "sha256": "a4e63660edab9ee85b14ab172bda42745be2aefd9b032f69d66e47aa348dc55f"
+    }
+  }
+}

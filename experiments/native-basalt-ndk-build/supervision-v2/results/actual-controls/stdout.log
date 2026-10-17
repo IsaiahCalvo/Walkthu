@@ -1,0 +1,19 @@
+test_PID_reuse_does_not_retain_old_ownership (test_ownership.OwnershipControls.test_PID_reuse_does_not_retain_old_ownership) ... ok
+test_adopted_subreaper_child_is_owned (test_ownership.OwnershipControls.test_adopted_subreaper_child_is_owned) ... ok
+test_capacity_fault_is_sticky_not_silent_history_drop (test_ownership.OwnershipControls.test_capacity_fault_is_sticky_not_silent_history_drop) ... ok
+test_compiler_descendant_in_separate_group_is_owned (test_ownership.OwnershipControls.test_compiler_descendant_in_separate_group_is_owned) ... ok
+test_foreign_process_not_owned_by_matching_group (test_ownership.OwnershipControls.test_foreign_process_not_owned_by_matching_group) ... ok
+test_grandchild_after_parent_group_change_is_owned (test_ownership.OwnershipControls.test_grandchild_after_parent_group_change_is_owned) ... ok
+test_live_remembered_identity_survives_parent_change (test_ownership.OwnershipControls.test_live_remembered_identity_survives_parent_change) ... ok
+test_no_process_after_owned_exit_means_empty_current_not_history (test_ownership.OwnershipControls.test_no_process_after_owned_exit_means_empty_current_not_history) ... ok
+test_reused_PID_actual_new_child_is_new_owned_identity (test_ownership.OwnershipControls.test_reused_PID_actual_new_child_is_new_owned_identity) ... ok
+test_root_identity_mismatch_fails_sticky (test_ownership.OwnershipControls.test_root_identity_mismatch_fails_sticky) ... ok
+test_root_missing_fails (test_ownership.OwnershipControls.test_root_missing_fails) ... ok
+test_stat_parser_uses_final_comm_separator (test_ownership.OwnershipControls.test_stat_parser_uses_final_comm_separator) ... ok
+test_unordered_proc_snapshot_still_finds_full_chain (test_ownership.OwnershipControls.test_unordered_proc_snapshot_still_finds_full_chain) ... ok
+test_zombie_is_retained_for_cleanup (test_ownership.OwnershipControls.test_zombie_is_retained_for_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
