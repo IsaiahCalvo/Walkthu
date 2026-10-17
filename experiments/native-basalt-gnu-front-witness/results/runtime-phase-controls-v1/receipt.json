@@ -1,0 +1,36 @@
+{
+  "schema": "walkthu-GNU-v2-phase-observation-controls/v1",
+  "status": "passed",
+  "tests": 2,
+  "failures": 0,
+  "errors": 0,
+  "source_pins": {
+    "run.py": "70d0663707bc1e7ba69c80a3dd68ad3e6bb33178671d797dca30fc56e5303f18",
+    "test_observation.py": "d92103edf048e7496e17ce1aa14b8f7ebf5a4250ae210b9b9d33cb3739b2d301",
+    "plan-v2.json": "714730991d95692b115693ff0e85a2e539256a53171160f30be47f04d7fc1cf1"
+  },
+  "source_unchanged": true,
+  "wall_s_lower_bound": 0.23377780901500955,
+  "whole_cap_s": 20,
+  "own_growth_bytes": 268435456,
+  "other_growth_bytes": 1342177280,
+  "reserve_basis": "root256MiB plus JScleanup512MiB plus Androidsourceprep256MiB plus safety256MiB; no browser/APKcompiler/guest",
+  "forecast_bytes": 12501229568,
+  "before": {
+    "anon_shmem_kernel": 10890616832,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 555261952,
+    "source_free": 1119604736
+  },
+  "after": {
+    "anon_shmem_kernel": 10891087872,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free": 555261952,
+    "source_free": 1119604736
+  },
+  "child_processes_spawned": false,
+  "public_case_GT_estimator_read": false,
+  "log": "test_boundary_and_early_observation (test_observation.Observation.test_boundary_and_early_observation) ... ok\ntest_late_zero_exit_observation_cannot_pass (test_observation.Observation.test_late_zero_exit_observation_cannot_pass) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK\n"
+}
