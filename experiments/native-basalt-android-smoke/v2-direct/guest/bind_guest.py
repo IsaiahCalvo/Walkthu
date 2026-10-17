@@ -94,8 +94,9 @@ def main():
             '--reuse-manifest-sha256', historical['reuse_checkpoint']['manifest_sha256'],
             '--apk', str(apk), '--apk-sha256', APK_SHA,
             '--activity', 'org.walkthu.basalt.dualsmoke/expo.modules.walkthunativebasalt.CloudSmoke']}
+    (out / 'plan.json').write_text(json.dumps(plan, sort_keys=True, indent=2) + '\n')
     draft = {'schema': 'walkthu-dual-native-smoke-guest-draft/v1', 'release': False, 'execution_ready': False,
-        'admission_plan': plan, 'source_overlay_sha256': sha(source / 'dual-overlay.json'),
+        'admission_plan': plan, 'admission_plan_sha256': sha(out / 'plan.json'), 'source_overlay_sha256': sha(source / 'dual-overlay.json'),
         'actual_build_receipt_sha256': RECEIPT_SHA, 'actual_build_inspection_sha256': INSPECTION_SHA,
         'actual_build_publication_sha256': PUBLICATION_SHA, 'actual_tool_exit_code': 0,
         'new_run_output_root': str(runs), 'cleanup_source_sha256': overlay['cleanup_source_sha256'],
