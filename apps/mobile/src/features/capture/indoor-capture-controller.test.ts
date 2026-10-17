@@ -567,3 +567,20 @@ describe("unrotated pixels versus presentation rotation", () => {
     expect(seen).toHaveLength(1); expect(c.snapshot()).toMatchObject({ active: false, phase: "failed", featureCount: 0 });
   });
 });
+
+describe("effect-owned synchronous capture observers",()=>{
+  it("keeps same-function subscriptions independently owned and retires before presentation is suppressed",async()=>{
+    const presentation=vi.fn(),observed=vi.fn(),throwing=vi.fn(()=>{throw Error("authored optional journal failure");});
+    const controller=new IndoorCaptureController({available:true,requestPermission:async()=>({granted:true}),onChange:presentation});
+    expect(presentation).not.toHaveBeenCalled();
+    controller.setMounted(true);await controller.start();
+    const removeFirst=controller.observeSnapshots(observed),removeSecond=controller.observeSnapshots(observed),removeThrowing=controller.observeSnapshots(throwing);
+    const ticket=controller.snapshot().generation;
+    controller.status(ticket,{protocol:"walkthu-android-capture-v1",sessionEpoch:epoch,state:"warming"});
+    expect(observed).toHaveBeenCalledTimes(2);expect(controller.snapshot().active).toBe(true);
+    removeFirst();observed.mockClear();presentation.mockClear();controller.setMounted(false);
+    expect(observed).toHaveBeenCalledOnce();expect(observed.mock.calls[0][0]).toMatchObject({active:false,phase:"idle"});
+    expect(presentation).not.toHaveBeenCalled();expect(throwing).toHaveBeenCalledTimes(2);
+    removeSecond();removeThrowing();observed.mockClear();controller.stop("later-stop");expect(observed).not.toHaveBeenCalled();
+  });
+});

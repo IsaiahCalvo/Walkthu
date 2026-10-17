@@ -46,25 +46,16 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
     try { return getIndoorCaptureView(); } catch { return null; }
   });
   const sourceScopeId = `native-capture-controller-${useId()}`;
-  const sourceCallback = useRef(onSourceScope);
-  useLayoutEffect(() => { sourceCallback.current = onSourceScope; }, [onSourceScope]);
   const diagnosticsCallback = useRef(onDiagnostics);
   useEffect(() => { diagnosticsCallback.current = onDiagnostics; }, [onDiagnostics]);
   const [rendered, setRendered] = useState<{ owner: IndoorCaptureController; snapshot: IndoorCaptureSnapshot } | null>(null);
   const controller = useMemo(() => {
-    const controllerId = sourceScopeId;
     const next: IndoorCaptureController = new IndoorCaptureController({ available: NativeView !== null,
       requestPermission: () => Camera.requestCameraPermissionsAsync(), processor, outputProfile, frameScheduling,
       beforeNativeCameraMount: () => "prepareIndoorCaptureHandoff" in NativeCaptureSource ? NativeCaptureSource.prepareIndoorCaptureHandoff() : "unavailable",
-      onChange: snapshot => {
-        const report = snapshot.nativeDiagnostics.status;
-        const admitted = snapshot.active && report?.envelopeAccepted === true && report.generation === snapshot.generation && report.sessionEpoch !== null;
-        try { sourceCallback.current?.(Object.freeze({ controllerId, generation: snapshot.generation, nativeSessionEpoch: admitted ? report!.sessionEpoch : null, active: admitted })); }
-        catch { /* Optional journal admission cannot alter capture or ACK ownership. */ }
-        setRendered({ owner: next, snapshot });
-      } });
+      onChange: snapshot => { setRendered({ owner: next, snapshot }); } });
     return next;
-  }, [processor, NativeView, outputProfile, frameScheduling, sourceScopeId]);
+  }, [processor, NativeView, outputProfile, frameScheduling]);
   const snapshot = rendered?.owner === controller ? rendered.snapshot : controller.snapshot();
   const summary = useMemo<IndoorCaptureDiagnostics>(() => Object.freeze({
     counterScope: "controller-instance-lifetime", generation: snapshot.generation, phase: snapshot.phase, active: snapshot.active,
@@ -77,18 +68,25 @@ export function IndoorCaptureSession({ processor, onClose, presentation = "diagn
       lateResultsSuppressed: snapshot.frameMailbox.lateResultsSuppressed, backendConsumedWatermark: null }) } : {}),
   }), [snapshot.generation, snapshot.phase, snapshot.active, snapshot.framesReceived, snapshot.imuBatchesReceived, snapshot.imuSamplesReceived,
     snapshot.auxiliaryBatchesReceived, snapshot.transportAcks, snapshot.transportAckFailures,
-    snapshot.frameAckSuccesses, snapshot.imuAckSuccesses, snapshot.auxiliaryAckSuccesses, snapshot.frameMailbox?.phase,
-    snapshot.frameMailbox?.copied, snapshot.frameMailbox?.replaced, snapshot.frameMailbox?.discardedOnRetire,
-    snapshot.frameMailbox?.ownershipAcksFulfilled, snapshot.frameMailbox?.processingFulfilled, snapshot.frameMailbox?.lateResultsSuppressed]);
+    snapshot.frameAckSuccesses, snapshot.imuAckSuccesses, snapshot.auxiliaryAckSuccesses, snapshot.frameMailbox]);
   useEffect(() => {
     try { diagnosticsCallback.current?.(summary); } catch { /* Presentation failure cannot change native ACK or camera ownership. */ }
   }, [summary]);
-  useEffect(() => {
+  // Register lifecycle before the observer: its layout cleanup retires the
+  // controller while the observer is still installed, before unsubscription.
+  useLayoutEffect(() => {
     controller.setMounted(true);
     controller.setAppActive(AppState.currentState === "active");
     const subscription = AppState.addEventListener("change", state => controller.setAppActive(state === "active"));
     return () => { subscription.remove(); controller.setMounted(false); };
   }, [controller]);
+  useLayoutEffect(() => controller.observeSnapshots(current => {
+    const report = current.nativeDiagnostics.status;
+    const admitted = current.active && report?.envelopeAccepted === true && report.generation === current.generation && report.sessionEpoch !== null;
+    try { onSourceScope?.(Object.freeze({ controllerId: sourceScopeId, generation: current.generation,
+      nativeSessionEpoch: admitted ? report!.sessionEpoch : null, active: admitted })); }
+    catch { /* Optional journal cannot alter capture or ACK ownership. */ }
+  }), [controller, onSourceScope, sourceScopeId]);
   const diagnostics = snapshot.nativeDiagnostics;
   const sensorReport = diagnostics.sensorReport?.details;
   const imuRequest = diagnostics.imu?.details.requestedPeriodUs ?? sensorReport?.requestedPeriodUs;

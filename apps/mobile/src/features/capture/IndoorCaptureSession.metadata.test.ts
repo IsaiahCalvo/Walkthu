@@ -67,4 +67,30 @@ describe("actual IndoorCaptureSession native metadata ports with authored hosts"
   });
   it("publishes only independently accepted native status scope and retires it on Stop",async()=>{const scopes=vi.fn();render(React.createElement(IndoorCaptureSession,{onClose:vi.fn(),onSourceScope:scopes}));await open();await waitFor(()=>expect(scopes.mock.calls.some(([s])=>s.active&&s.nativeSessionEpoch==="authored-native")).toBe(true));const admitted=scopes.mock.calls.findLast(([s])=>s.active)![0];expect(admitted.generation).toBeGreaterThan(0);expect(admitted.controllerId).toMatch(/^native-capture-controller-/);fireEvent.click(screen.getByRole("button",{name:"Stop sources"}));expect(scopes.mock.calls.at(-1)?.[0]).toMatchObject({controllerId:admitted.controllerId,active:false,nativeSessionEpoch:null});});
 
+  it("replaces only the committed source observer when the parent callback changes", async()=>{
+    const first=vi.fn(),second=vi.fn(),onClose=vi.fn();
+    const rendered=render(React.createElement(IndoorCaptureSession,{onClose,onSourceScope:first}));await open();
+    await waitFor(()=>expect(first.mock.calls.some(([scope])=>scope.active)).toBe(true));
+    const owned=first.mock.calls.findLast(([scope])=>scope.active)![0],native=host.nativeProps;
+    first.mockClear();rendered.rerender(React.createElement(IndoorCaptureSession,{onClose,onSourceScope:second}));
+    expect(host.requestPermission).toHaveBeenCalledOnce();expect(host.order.filter(value=>value==="native-mounted")).toHaveLength(1);
+    // Subscription is not an invented new native ownership event on render.
+    expect(first).not.toHaveBeenCalled();expect(second).not.toHaveBeenCalled();
+    act(()=>{native?.onCaptureStatus({nativeEvent:{protocol:"walkthu-android-capture-v1",state:"warming",sessionEpoch:"authored-native"}});
+      expect(second.mock.calls.at(-1)?.[0]).toMatchObject({controllerId:owned.controllerId,generation:owned.generation,active:true,nativeSessionEpoch:"authored-native"});});
+    expect(first).not.toHaveBeenCalled();fireEvent.click(screen.getByRole("button",{name:"Stop sources"}));
+    expect(second.mock.calls.at(-1)?.[0]).toMatchObject({controllerId:owned.controllerId,active:false,nativeSessionEpoch:null});
+    expect(host.requestPermission).toHaveBeenCalledOnce();
+  });
+  it("withdraws synchronously during StrictMode unmount and rejects every stale native status afterward",async()=>{
+    const scopes=vi.fn(),rendered=render(React.createElement(React.StrictMode,null,React.createElement(IndoorCaptureSession,{onClose:vi.fn(),onSourceScope:scopes})));
+    await open();await waitFor(()=>expect(scopes.mock.calls.some(([scope])=>scope.active)).toBe(true));
+    const stale=host.nativeProps,active=scopes.mock.calls.findLast(([scope])=>scope.active)![0];
+    expect(host.listeners.size).toBe(1);rendered.unmount();
+    expect(scopes.mock.calls.at(-1)?.[0]).toMatchObject({controllerId:active.controllerId,active:false,nativeSessionEpoch:null});
+    expect(host.listeners.size).toBe(0);const count=scopes.mock.calls.length;
+    act(()=>{stale?.onCaptureStatus({nativeEvent:{protocol:"walkthu-android-capture-v1",state:"warming",sessionEpoch:"authored-native"}});});
+    expect(scopes).toHaveBeenCalledTimes(count);
+  });
+
 });

@@ -314,7 +314,23 @@ export class IndoorCaptureController {
     this.hostClockEpoch = `capture-controller-host:${++nextHostClockEpoch}`;
   }
   snapshot(): IndoorCaptureSnapshot { return { ...this.state, ...(this.frameMailbox ? { frameMailbox: this.frameMailbox.value.snapshot() } : {}) }; }
-  private update(patch: Partial<IndoorCaptureSnapshot>) { this.state = { ...this.state, ...patch }; if (this.mounted) this.options.onChange?.(this.snapshot()); }
+  private readonly snapshotObservers = new Set<(snapshot: IndoorCaptureSnapshot) => void>();
+  /** Effect-installed journal observers run synchronously before presentation.
+   * Identity cleanup removes only this registration, including under StrictMode.
+   * No subscription or construction itself starts capture or replays ownership. */
+  observeSnapshots(observer: (snapshot: IndoorCaptureSnapshot) => void): () => void {
+    const registration = (snapshot: IndoorCaptureSnapshot) => observer(snapshot);
+    this.snapshotObservers.add(registration);
+    return () => { this.snapshotObservers.delete(registration); };
+  }
+  private update(patch: Partial<IndoorCaptureSnapshot>) {
+    this.state = { ...this.state, ...patch };
+    const snapshot = this.snapshot();
+    for (const observer of this.snapshotObservers) {
+      try { observer(snapshot); } catch { /* Optional journal cannot change capture/ACK ownership. */ }
+    }
+    if (this.mounted) this.options.onChange?.(snapshot);
+  }
   private owns(ticket: number) { return this.mounted && this.appActive && this.state.active && this.state.generation === ticket; }
   setMounted(value: boolean) { this.mounted = value; if (!value) this.stop("unmounted"); }
   setAppActive(value: boolean) { this.appActive = value; if (!value) this.stop("app-backgrounded"); }
