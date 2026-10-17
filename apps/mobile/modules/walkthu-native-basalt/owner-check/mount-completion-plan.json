@@ -341,6 +341,11 @@
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/selector-import-closure.json",
       "sha256": "bbffcc0fd5d69b48c4e8c82a03dfa9c3642a4cb6697456c137f7c884e1d7b8d7"
     },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/static-selector-closure.py": {
+      "bytes": 2295,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/static-selector-closure.py",
+      "sha256": "e754724dfc90f6d37078d03421f9610cafae34e1bdde94c2a1e77fd140659e74"
+    },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json": {
       "bytes": 100,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json",
