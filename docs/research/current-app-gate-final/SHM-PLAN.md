@@ -37,9 +37,15 @@ Standalone Node MJS controls remain separate evidence.
 
 Phased conservative resource admission is explicit:
 
-- Before copying: actual anon+shmem+kernel baseline +5GiB staged future growth
-  +128MiB other source work +1GiB inside reserve must remain below15GiB.
-- After copying: copies are already charged to actual shmem baseline. Retain the
+- Copy-only phase: baseline observed BEFORE decoding input metadata plus actual
+  page-rounded source/dependency payload bytes +128MiB manifest metadata
+  +512MiB bounded Python RSS +64MiB temporary buffers/Git overhead +128MiB other
+  source work +1GiB inside reserve must remain below15GiB. Decode admission first
+  reserves Python512MiB; the complete dynamic forecast is checked before the
+  FIRST body copy. Historical decoded stat rows are then released. No Node or
+  application runtime executes in this phase.
+- After copying, in a SEPARATE fresh admission: copies are already charged to
+  actual shmem baseline. Retain the
   original3GiB runtime/output forecast +128MiB other +1GiB reserve; do not count
   staged copies a second time or lower the runtime envelope.
 - Free `/dev/shm` before copy must cover page-rounded source/dependency bodies,
@@ -52,7 +58,11 @@ Phased conservative resource admission is explicit:
 
 Preparation complete work/publication cap175s, checked again after streamed
 manifests and receipt publication, with external whole180s; capture actual `time -p` and
-exit. Python RSS is sampled, with short Git-process/transient limits explicit.
+exit. Python RSS has a sampled512MiB bound; short Git-process/transient observations
+remain explicit. Streaming manifests avoid a second whole JSON string. The old
+fixed5GiB combined future forecast remains historical SOURCE-ONLY at5a6f4fd1; it
+was never executed. Splitting genuinely serialized phases changes no Node heap,
+original3GiB runtime forecast, assertion, margin or verification command.
 The actual full caller uses one Vitest worker, Node22.23.3/2048MiB heaps, sampled
 3GiB process ownership, CPU1–4, unchanged inner3600s and complete3740s cap. Hash
 EVERY tracked source body and BOTH original/copied installed bodies before/after;

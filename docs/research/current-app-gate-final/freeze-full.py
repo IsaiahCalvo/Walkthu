@@ -38,7 +38,7 @@ plan={'schema':'walkthu-isolated-full-gate/v1','release':a.release,'root':str(ro
   'app_base':APP_BASE,'source_head':git(root,'rev-parse','HEAD'),'trees':trees,
   'command':['npm','run','verify:lint'],'workers':1,'node_options':'--max-old-space-size=2048',
   'own_future_bytes':3*1024**3,'other_future_bytes':a.other_future_bytes,
-  'tmp_admission_bytes':512*1024**2,'output_admission_bytes':1024**3,'output_filesystem':'/dev/shm','pre_copy_whole_future_bytes':5*1024**3,'inside_margin_bytes':1024**3,'whole_cap_s':3740,'execution_cap_s':3600,
+  'tmp_admission_bytes':512*1024**2,'output_admission_bytes':1024**3,'output_filesystem':'/dev/shm','actual_copy_phase_bounds':copy['bounds'],'inside_margin_bytes':1024**3,'whole_cap_s':3740,'execution_cap_s':3600,
   'output':'/dev/shm/walkthu-full-gate-actual-'+str(uuid.uuid4()),'label':'isolated-shm-full-current',
   'source_manifest':pin(manifest),'dependencies':pin(a.copy/'dependencies.json'),
   'tools':{n:pin(p)for n,p in [('runner',h/'run-full.py'),('freezer',Path(__file__).resolve()),
