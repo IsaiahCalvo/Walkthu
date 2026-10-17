@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-GNU-front-witness-attempt-v1-publication/v2",
+  "status": "controls24-PASS-buildFAILED-no-runtime",
+  "files": {
+    "tool-observations.json": {
+      "bytes": 1526,
+      "sha256": "107f0fc12fff08b61f689f22d36b7b46d7f4d75c1b17fc5d2467052df484a816"
+    },
+    "controls-owner-receipt.json": {
+      "bytes": 3176,
+      "sha256": "2065e6f83db45b89b289cab4da2e706fb21bee577fec9dbe51be8bb27f3fa758"
+    },
+    "publication.json": {
+      "bytes": 1429,
+      "sha256": "a8eb055503ce1ba03146701d991a09a296ff427bf2359cf2d5c966e97c9b0d5e"
+    },
+    "controls-owner-inner.txt": {
+      "bytes": 209,
+      "sha256": "043c53cd91faed08c545f4b09688ccb13246a365212d6a22f0c21ef43991034b"
+    },
+    "build-build-evidence.json": {
+      "bytes": 11565,
+      "sha256": "e1721eccd056201c9ac23b8b98589fd379fffba896995c5d776ed0728764b438"
+    },
+    "build-worker.json": {
+      "bytes": 3358,
+      "sha256": "773e96ade6652825c8ccbcac5daa63b96a2adafce342380f4838cc2e741fb9ed"
+    },
+    "controls-controls.txt": {
+      "bytes": 2305,
+      "sha256": "42d2678f34e590dc745292a1878a66682baa7c36a5b2d78cb5855db22fedcb38"
+    },
+    "build-owner-inner.txt": {
+      "bytes": 207,
+      "sha256": "0ed4b983f6e078037b00f828595be4a280918324f6de192853fce0e4efd76415"
+    },
+    "build-owner-receipt.json": {
+      "bytes": 6362,
+      "sha256": "896dfc5719a39dca0dfd43f925139a37cb97c699e8c2f7b849a39af46f16de10"
+    },
+    "controls-worker.json": {
+      "bytes": 433,
+      "sha256": "85ad72bd2a60fe77f2cc1ba6d43dc9f3af2362ea9a3e18a631caead97afab213"
+    }
+  },
+  "retention_note": "v1 inventory included copied .log names ignored by repository policy; exact safe text now retained as .txt; original external logs and v1 inventory unchanged"
+}
