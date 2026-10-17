@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-android-emulator-disk-source-addendum/v1",
+  "initial_publication_sha256": "d3062694c5ac22187afcc2fabe53a885fda2e4a16f8e1bea98290b4119acb114",
+  "leaves": [
+    {
+      "path": "docs/research/android-emulator-disk-guard/NEW-SEED-NUANCE.md",
+      "bytes": 1379,
+      "sha256": "914a154e1580bf204e75c5377df119d817e377d7d7a53b534867b87490c66619"
+    }
+  ]
+}
