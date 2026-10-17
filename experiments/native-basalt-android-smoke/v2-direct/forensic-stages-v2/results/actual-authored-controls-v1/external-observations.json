@@ -1,0 +1,40 @@
+[
+  {
+    "actual_Bash_time_p_s": 0.4,
+    "actual_checked_whole_s": 0.27333932399051264,
+    "actual_tool_exit": 1,
+    "actual_tool_reported_wall_s": 0.292458093,
+    "identity": {
+      "group": 484840,
+      "group_is_private": true,
+      "pid": 484840,
+      "start_ticks": "19416140"
+    },
+    "name": "first-failed",
+    "post_group_absent": true,
+    "post_group_members": [],
+    "post_pid_absent": true,
+    "receipt_sha256": "eb7d27b94cffeda105eaf0d99354c5a12c2936efbf4ecc64e99e9934485c2f92",
+    "source_pre_post_held": true,
+    "tool_chunk": "cdcecf"
+  },
+  {
+    "actual_Bash_time_p_s": 0.35,
+    "actual_checked_whole_s": 0.2080102580075618,
+    "actual_tool_exit": 0,
+    "actual_tool_reported_wall_s": 0.258971939,
+    "identity": {
+      "group": 484918,
+      "group_is_private": true,
+      "pid": 484918,
+      "start_ticks": "19418257"
+    },
+    "name": "targeted-fixed",
+    "post_group_absent": true,
+    "post_group_members": [],
+    "post_pid_absent": true,
+    "receipt_sha256": "ef734ad7f49afd34d37b79f6498f729554c7be7df550fa709f99f76401285cfc",
+    "source_pre_post_held": true,
+    "tool_chunk": "6b9b13"
+  }
+]

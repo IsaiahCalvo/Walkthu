@@ -1,0 +1,58 @@
+{
+  "SDK_or_AVD_bodies_or_preparer_actual_call": false,
+  "actual_checked_whole_s": 0.27333932399051264,
+  "actual_control_exit": 1,
+  "address_space_cap_bytes": 134217728,
+  "affinity": [
+    2
+  ],
+  "authored_methods": 9,
+  "control_output": "F........\n======================================================================\nFAIL: test_SDK_time_does_not_reduce_fresh_copy (__main__.Controls.test_SDK_time_does_not_reduce_fresh_copy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/controls.py\", line 17, in test_SDK_time_does_not_reduce_fresh_copy\n    phases.finish_postguard();self.assertEqual(phases.begin_copy(),30.)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 29.999999999999996 != 30.0\n\n----------------------------------------------------------------------\nRan 9 tests in 0.073s\n\nFAILED (failures=1)\n",
+  "identity": {
+    "group": 484840,
+    "group_is_private": true,
+    "pid": 484840,
+    "start_ticks": "19416140"
+  },
+  "resources_after": {
+    "anon_shmem_kernel_bytes": 10735017984,
+    "events": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "tmp_free_bytes": 538968064,
+    "workspace_free_bytes": 973959168
+  },
+  "resources_before": {
+    "anon_shmem_kernel_bytes": 10726346752,
+    "events": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "tmp_free_bytes": 538968064,
+    "workspace_free_bytes": 973959168
+  },
+  "schema": "walkthu-NEW-forensic-v2-authored-controls/v1",
+  "source_post_sha256": {
+    "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/run.py": "4eda105a21c6799b11f90bdbebd68198de16807a60db4ea705536a9ba9bdc90c",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/README.md": "a648afb53a9662b723bc027b42b8c78f8d52a897f478f233865b889acabf67a6",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/controls.py": "31068eea9f2f50ce449ad5c08e147c241ba731cbef71e7348308f9d6933324b3",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/derivation.json": "a91419226d8deda755136250f6534cad23f6dc444967bcf1408ae08e6f45cb3f",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/prepare_ram_v2.py": "162f0caeea146ab920b75a7ae7e2dd1c64c700216bd7e3d62aedf700057814dd",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/stages.py": "fc72f5f2b3c25bd4a124542ef1ef69262492139e5bd2386714e2afbee759b3e8"
+  },
+  "source_pre_post_held": true,
+  "source_pre_sha256": {
+    "/workspace/scratch/native-basalt-android-smoke-external/RAM-warm-rebind-3f26128e5e46435fbcaefe236a112a76/bound/runtime-source/run.py": "4eda105a21c6799b11f90bdbebd68198de16807a60db4ea705536a9ba9bdc90c",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/README.md": "a648afb53a9662b723bc027b42b8c78f8d52a897f478f233865b889acabf67a6",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/controls.py": "31068eea9f2f50ce449ad5c08e147c241ba731cbef71e7348308f9d6933324b3",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/derivation.json": "a91419226d8deda755136250f6534cad23f6dc444967bcf1408ae08e6f45cb3f",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/prepare_ram_v2.py": "162f0caeea146ab920b75a7ae7e2dd1c64c700216bd7e3d62aedf700057814dd",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/forensic-stages-v2/stages.py": "fc72f5f2b3c25bd4a124542ef1ef69262492139e5bd2386714e2afbee759b3e8"
+  },
+  "status": "failed",
+  "subprocesses_started_by_controls": 0,
+  "whole_cap_s": 20
+}

@@ -14,7 +14,7 @@ def instance():
 class Controls(unittest.TestCase):
     def test_SDK_time_does_not_reduce_fresh_copy(self):
         phases,clock=instance();phases.begin_postguard();clock.value=23.847790819
-        phases.finish_postguard();self.assertEqual(phases.begin_copy(),30.)
+        phases.finish_postguard();self.assertAlmostEqual(phases.begin_copy(),30.,places=12)
         self.assertAlmostEqual(phases.facts['SDK_postguard_observed_s'],23.847790819)
         clock.value+=29.999;phases.finish_copy(0);self.assertEqual(phases.facts['status'],'copy-complete')
     def test_exact_phase_deadlines_refuse_and_retain_actual(self):

@@ -1,0 +1,14 @@
+{
+  "SDK_or_AVD_bodies_or_preparer_or_guest_executed": false,
+  "all_nine_run_together_after_fixture_change": false,
+  "change": "Only synthetic float assertion now uses12-decimal approximate equality. Implementation/caps unchanged. Original29.999999999999996 versus30.0 failure preserved.",
+  "greater_than_15GiB_boundary": "Actual authored capacity method accepts exact15GiB shared metric and refuses +1B; both filesystem exact floors accepted and -1B refused.",
+  "next": "Source-only fresh smoke package preparation with actual helper closure, then separately admitted build. No automatic guest.",
+  "original_failed": 1,
+  "original_methods": 9,
+  "original_passed": 8,
+  "original_runtime_or_partial_state_modified": false,
+  "source_derivation": "Actual pinned frozen run.py transformed/AST parsed; reversible ndiff and duplicate anchor refusal actually passed in original nine.",
+  "status": "eight-original-methods-plus-one-targeted-fixed-method-pass",
+  "targeted_fixed_methods": 1
+}
