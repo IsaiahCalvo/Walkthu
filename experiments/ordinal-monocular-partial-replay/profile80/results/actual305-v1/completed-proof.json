@@ -1,0 +1,47 @@
+{
+  "schema": "partial80-actual305-proof/v1",
+  "actual_tool_launch": "7d42b1",
+  "actual_tool_terminal": "1d9ada",
+  "actual_tool_exit": 0,
+  "full_bash_s": 41.75,
+  "observer_s": 41.779994518999956,
+  "owner_s": 41.58517622299996,
+  "plan_sha256": "c260b767eca98cfc92136a39d0e552cbd0bbc5419a88804094b26671d6e39c8a",
+  "processing_sha256": "6d7e5634df24aa9c7f381b1ff14f148e531c20e8bebd364703ca9185d0c604b4",
+  "pins": 656,
+  "source_pre_post_final_held": true,
+  "pixel_headers_parity": 305,
+  "fresh101_complete_feature_geometry_prefix_equal": 101,
+  "pose_ordinals": [
+    197,
+    198
+  ],
+  "seed": {
+    "anchor": 192,
+    "current": 196,
+    "landmarks": 36
+  },
+  "lost": {
+    "read": 199,
+    "currentFeatures": 24,
+    "mappedMatches": 15,
+    "prePoseMap": 34,
+    "pendingCleared": 12,
+    "reason": "pnp-insufficient-map-matches"
+  },
+  "comparison_actual60": {
+    "pose_ordinals": [
+      172,
+      173,
+      174
+    ],
+    "lost": 175,
+    "more_points_improved_availability": false,
+    "comparison_scope": "Same-source policy experiment only; no physical accuracy comparison or favourable profile selection."
+  },
+  "empty_frozen_false_poses": 0,
+  "metric_accuracy_or_phone_qualified": false,
+  "GT_used": false,
+  "numerical_gate_changes": false,
+  "receipt_sha256": "05127f93bff115ff168fa0e10db6903b738106501da35272fc708db2d4974b14"
+}
