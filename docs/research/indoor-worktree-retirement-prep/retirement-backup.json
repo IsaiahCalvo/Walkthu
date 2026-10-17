@@ -1,0 +1,111 @@
+{
+  "schema": "walkthu-ordinary-source-worktree-retirement-backup-v1",
+  "status": "completed",
+  "started_utc": "2026-10-17T01:49:09Z",
+  "proposal_sha256": "34256f786a8517cc9da4b4152a37b1a2805cee00e8a1a476da8aa9f5954849c2",
+  "root_head": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "authorization": "Root explicitly authorized only the reviewed backup normal retirement after all five lanes cleared current/planned pins. UID0 infrastructure unknown accepted explicitly.",
+  "spaces_before": {
+    "/workspace": 365903872,
+    "/tmp": 639287296
+  },
+  "entries": [
+    {
+      "path": "/workspace/scratch/dense-motion-source-audit",
+      "branch": "refs/heads/research/dense-motion-source-audit",
+      "head": "df2547e0beb5931c259024741e75ee55a58aeddc",
+      "started_utc": "2026-10-17T01:49:09Z",
+      "spaces_before": {
+        "/workspace": 365899776,
+        "/tmp": 639287296
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T01:49:11Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1788,
+        "known_inbound_aliases": [],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/dense-motion-source-audit"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T01:49:11Z",
+      "spaces_after": {
+        "/workspace": 389554176,
+        "/tmp": 639287296
+      },
+      "retained_branch_head": "df2547e0beb5931c259024741e75ee55a58aeddc",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 23654400,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    }
+  ],
+  "limits": [
+    "No force/prune/cache deletion/raw relocation; normal git worktree remove only.",
+    "Known alias and readable process checks are bounded; unreadable infrastructure references remain UNKNOWN.",
+    "External source/cache symlink targets retained; tracked historical artifacts remain in Git and root-equivalent history.",
+    "Observed free-space delta includes unrelated concurrent filesystem activity; no unattributed reclaim claim."
+  ],
+  "primary_refs": [
+    {
+      "path": "/workspace/scratch/indoor-db-integration-plan",
+      "present": false,
+      "retained_ref": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13",
+      "expected_head": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13"
+    },
+    {
+      "path": "/workspace/scratch/indoor-v4-supervisor",
+      "present": false,
+      "retained_ref": "f084623e24e35fb519986b20b9a946ed24237177",
+      "expected_head": "f084623e24e35fb519986b20b9a946ed24237177"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-camera-imu-binding",
+      "present": false,
+      "retained_ref": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3",
+      "expected_head": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3"
+    }
+  ],
+  "ended_utc": "2026-10-17T01:49:11Z",
+  "elapsed_s": 2.020204692002153,
+  "spaces_after": {
+    "/workspace": 389554176,
+    "/tmp": 639287296
+  },
+  "observed_overlay_delta_bytes": 23650304
+}
