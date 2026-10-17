@@ -1,0 +1,276 @@
+{
+  "schema": "walkthu-accepted-budget-dto-independent-source-delta-audit/v1",
+  "status": "source-only-ACK",
+  "commit": "8cdacaea1726246a6ecc28b02f2e3eed2fa0f529",
+  "plan_sha256": "109a72d9d81287597840cca6ee7767759d660e9e79c83e8f2fdd6c775c56a863",
+  "checks": [
+    {
+      "check": "reviewed-final-plan",
+      "passed": true
+    },
+    {
+      "check": "source-pin:source-proof.json",
+      "passed": true
+    },
+    {
+      "check": "source-pin:verify.py",
+      "passed": true
+    },
+    {
+      "check": "source-pin:replay-derivation.json",
+      "passed": true
+    },
+    {
+      "check": "source-pin:model-quality.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:source-witnesses.json",
+      "passed": true
+    },
+    {
+      "check": "source-pin:proof.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:LICENSE",
+      "passed": true
+    },
+    {
+      "check": "source-pin:usability.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:fixtures.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:derive.py",
+      "passed": true
+    },
+    {
+      "check": "source-pin:README.md",
+      "passed": true
+    },
+    {
+      "check": "source-pin:policy.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:run-replay.py",
+      "passed": true
+    },
+    {
+      "check": "source-pin:strict-provider.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:derivation.json",
+      "passed": true
+    },
+    {
+      "check": "source-pin:controls-plan.json",
+      "passed": true
+    },
+    {
+      "check": "source-pin:checks.py",
+      "passed": true
+    },
+    {
+      "check": "source-pin:provider.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:derive-replay.py",
+      "passed": true
+    },
+    {
+      "check": "source-pin:policy.test.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:provider.patch",
+      "passed": true
+    },
+    {
+      "check": "source-pin:PROTOCOL.md",
+      "passed": true
+    },
+    {
+      "check": "source-pin:model-quality.patch",
+      "passed": true
+    },
+    {
+      "check": "source-pin:replay.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:engine/registration.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:engine/types.ts",
+      "passed": true
+    },
+    {
+      "check": "source-pin:engine/engine.ts",
+      "passed": true
+    },
+    {
+      "check": "replay-only-import-and-value-comparator",
+      "passed": true
+    },
+    {
+      "check": "unchanged-policy:proof.ts",
+      "passed": true
+    },
+    {
+      "check": "unchanged-policy:policy.ts",
+      "passed": true
+    },
+    {
+      "check": "unchanged-policy:provider.ts",
+      "passed": true
+    },
+    {
+      "check": "unchanged-policy:model-quality.ts",
+      "passed": true
+    },
+    {
+      "check": "unchanged-policy:strict-provider.ts",
+      "passed": true
+    },
+    {
+      "check": "owned-object-null-prototype-source",
+      "passed": true
+    },
+    {
+      "check": "canonical-all-own-enumerable-json-keys",
+      "passed": true
+    },
+    {
+      "check": "baseline-candidate-reused-unmodified",
+      "passed": true
+    }
+  ],
+  "pins": {
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-proof.json": {
+      "bytes": 11692,
+      "sha256": "041e56eec4de3e163c979b36872cbbfc5b604994d692cc0868022f11f1670565"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py": {
+      "bytes": 1671,
+      "sha256": "2dca01e8dfcd9aba90b98d08cf6de307b0d18b2fa7233768436ac13aa78ac30c"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-derivation.json": {
+      "bytes": 2396,
+      "sha256": "4009d74a18192021b20a30fcf644a1b31b3f18c2db8e5d02d3c3139a14e2b0f7"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.ts": {
+      "bytes": 23789,
+      "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-witnesses.json": {
+      "bytes": 27511,
+      "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts": {
+      "bytes": 8994,
+      "sha256": "85b7e896a98d240a4ea540247a1d76f5b61767223b4b62c35f753943da04a8d1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/LICENSE": {
+      "bytes": 1077,
+      "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/usability.ts": {
+      "bytes": 12406,
+      "sha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/fixtures.ts": {
+      "bytes": 6573,
+      "sha256": "8a42ac1f3d92b60e610421b2618e0e0fa996701519d39b540d8e825a659104c4"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive.py": {
+      "bytes": 4765,
+      "sha256": "642763f08350cd4dc5616f636788a20a10f9d278b5face3c1291d4e166c408c7"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/README.md": {
+      "bytes": 3707,
+      "sha256": "f44dfe57bd84be55226accbd76f4928f505b4d02880503a7f018f9b33e334d21"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.ts": {
+      "bytes": 6652,
+      "sha256": "4eac81e66cef0dcc15f2d9551140532be1f5005351bd6780ae334e4028cfe315"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/run-replay.py": {
+      "bytes": 12350,
+      "sha256": "99823d0f90dd5e9667886efc5d6fce878640574715488cbd827eb769211a572b"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/strict-provider.ts": {
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derivation.json": {
+      "bytes": 4533,
+      "sha256": "27f249bb61012742d0107e3250d5baa16a941699e35865c0abf2dbe1b7ae8cde"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/controls-plan.json": {
+      "bytes": 9318,
+      "sha256": "ecadfcc1b9a39b8979c7082bb64b5dc4a199dd2c33eb4fe990729f08bf329e37"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py": {
+      "bytes": 11964,
+      "sha256": "1daaace202926120d23bdfa7a7536229b5691c8028410ca83357a3106b254a32"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts": {
+      "bytes": 19258,
+      "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive-replay.py": {
+      "bytes": 2202,
+      "sha256": "0ac099e911004b12c1201a810c0cd41c50b5b8e607fcdd7a55c7e0c51c182bc3"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts": {
+      "bytes": 13272,
+      "sha256": "215c991c98abdfc4a672468c5a7b32d5bf6d4e6b1e2148f606bf61252921da06"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.patch": {
+      "bytes": 3971,
+      "sha256": "152d9ab729570074ae5409a5614fde320d7948432459b6d6652d8e308e3b42a5"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/PROTOCOL.md": {
+      "bytes": 7072,
+      "sha256": "29d42c52d3376563165ac2c205dacf9e26757027f651523937f97e8df372c43b"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.patch": {
+      "bytes": 1431,
+      "sha256": "554debbc121e7414267751abc5e7e31577508c4884d1fb7af37d8cfd19632be9"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts": {
+      "bytes": 9790,
+      "sha256": "4df6848fb5ff859240121e3d4550dc80446baa3138948931a7276c9b03a7752a"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts": {
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/types.ts": {
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/engine.ts": {
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    }
+  },
+  "conclusion": "copyOwned deliberately returns null-prototype JSON DTOs; strict Node deep equality distinguishes them from the retained plain candidate. Existing canonical comparator compares every admitted JSON key/value recursively and preserves array order, while disregarding object prototype. Actual baseline candidate is still reused unchanged. Policy, strict provider, proof and model geometry remain byte-identical to prior ACK.",
+  "limits": [
+    "No controls/tests/project imports/rows/replay executed by audit",
+    "No independent actual numerical-result claim",
+    "Prior failures retained by owner; no retrospective pass"
+  ]
+}
