@@ -1,0 +1,7 @@
+# One-shot original SVD failure diagnostic
+
+UNRELEASED source-only until a new parent lease. Execute the exact failed authored nonplanar scene once using the original c388 modules copied byte-exactly to owned output. One throw-site-only observer records U/V, actual rows/columns, first/max orthogonality residual pair, participating singular indices and whether the pair participates in the thin factor. The original1e-4 check and throw remain. Removing the exact observer+two diagnostic-only Node imports restores the original linalg bytes. No numerical gate, fixture, source cache or old37 plan is changed; capturing a failure is NOT an algorithm pass.
+
+The actual failing matrix is retained privately under a bounded1MiB JSON file with hash for a later SAME-matrix independently admitted NumPy comparison; no values, keypoint coordinates or matrix rows are printed. No NumPy/OpenCV/reference runs in this stage. Only scalar factor metadata is printed; actual failed37 evidence remains separately pinned.
+
+Reuse exact v4owner32f031 and the already reviewed process completeness/native-ps fallback from runner8267. CPU1, own256MiBforecast/notRSSquota, other growth supplied by parent. Total20s=12work+3cleanup+3publication+2tail. Actual tool0/whole<20/matchingreceipt+terminal/owned absence/postresources are mandatory. Workspacetmp/cache/env whitelist;16MiB output/8MiB files; original source/tool pre/post; tmp512/source128 and unchanged owner352admission/160live output reserve. No actual execution yet.
