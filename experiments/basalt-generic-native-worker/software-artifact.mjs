@@ -1,4 +1,4 @@
 // Original MIT. Privileged bootstrap constant; software scope only, no hardware model approval.
 export const PROCESSING_ID='android-capture-gray8-floor-nearest-originalflow-v1';
-export const PROCESSING_IMPLEMENTATION_SHA256='9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e';
+export const PROCESSING_IMPLEMENTATION_SHA256='9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7';
 export const SOFTWARE_ARTIFACT=Object.freeze({id:'basalt-generic-context-software321a/v1',moduleSha256:'321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516',moduleBytes:5295052,hostSha256:'dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8',qualificationReceiptSha256:'594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3',qualificationScope:'compiled-public-two-model-context-parity-and-lifecycle',modelAuthority:'explicit-current-native-unmeasured-prior-only',nativeQualified:false,physicalAccuracy:null,hardwareCalibration:null});
