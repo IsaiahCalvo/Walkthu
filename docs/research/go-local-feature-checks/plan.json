@@ -1,0 +1,180 @@
+{
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=96",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js"
+  ],
+  "canonical_feature_root": "/workspace/scratch/indoor-runtime/experiments/visual-features",
+  "child_s": 50,
+  "counts": {
+    "existing_pipeline": 18,
+    "new_pipeline": 7,
+    "new_port": 8,
+    "total_unskipped": 33
+  },
+  "cpu": 1,
+  "cwd": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check",
+  "inputs": {
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py": {
+      "bytes": 9990,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+      "sha256": "83450073775d935d2b09c1d56f66dab5c363ed985db6b5cf703f79f6854e0dc9"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/verification.py": {
+      "bytes": 541,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/verification.py",
+      "sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/final-plan.json": {
+      "bytes": 987595,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/final-plan.json",
+      "sha256": "77889679f73453408e35199b88ff669a43c420e3d527fce4ed4ab67d03206ff1"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/go-local-feature-checks/README.md": {
+      "bytes": 3922,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/go-local-feature-checks/README.md",
+      "sha256": "e1fd55e153b775d40c75218ac965543bd829e0625cd1439be175f663b4d129b3"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/go-local-feature-checks/freeze.py": {
+      "bytes": 2986,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/go-local-feature-checks/freeze.py",
+      "sha256": "559e4d6d3c318d9e4bf86726d82c4e9445b333881505544f0283e68671bb9719"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/go-local-feature-checks/run.py": {
+      "bytes": 6783,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/go-local-feature-checks/run.py",
+      "sha256": "b067763bd988d94f22a3f7b3fc01dc6e842db493a348c6375f7c8dc8e989db0a"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/go-local-feature-source/source.json": {
+      "bytes": 2171,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/go-local-feature-source/source.json",
+      "sha256": "01b24baca57514525a9317f10947f2419929f1c02dcbd97215fb2b50ee2eb740"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/CameraObservationPanel.js": {
+      "bytes": 2868,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/CameraObservationPanel.js",
+      "sha256": "118aab28b7f7b54bc8fe11802fdf4c9e80b0f5882e9ea5024f80c6d10fc854f1"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js": {
+      "bytes": 6220,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+      "sha256": "8fad635551c2ef0631882a11f5e3d3f9f85fc979b7c78a2ccbd960c29655cb7e"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js": {
+      "bytes": 6018,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js": {
+      "bytes": 5310,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+      "sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/pipeline.js": {
+      "bytes": 11050,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "sha256": "e75f2672d40858268e6b40b7e0f9c02b1bf9c92af39b248882c40c642a6efe68"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/pipeline.test.js": {
+      "bytes": 23425,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+      "sha256": "7bc5025dd782987d18c0c6019384a7ef9786643929a5f59732d28ffb213bfdb6"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/protocol.md": {
+      "bytes": 1515,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/protocol.md",
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/session-callbacks.js": {
+      "bytes": 532,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/session-callbacks.js",
+      "sha256": "d7b76ef3a6841495c238fc091087f060e19f7d4d56052bc4a244a261b1708769"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/status.js": {
+      "bytes": 2821,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/status.js",
+      "sha256": "e1d1da60f6971ff5ffa56186c054fc4ecb697ec68c17f1707a055a2e28be442e"
+    },
+    "/tmp/walkthu-native-basalt-async/package.json": {
+      "bytes": 1942,
+      "realpath": "/tmp/walkthu-native-basalt-async/package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    "/usr/bin/bash": {
+      "bytes": 1298416,
+      "realpath": "/usr/bin/bash",
+      "sha256": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f"
+    },
+    "/usr/bin/timeout": {
+      "bytes": 47984,
+      "realpath": "/usr/bin/timeout",
+      "sha256": "6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json",
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE": {
+      "bytes": 1772,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/sources.json": {
+      "bytes": 3189,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/sources.json",
+      "sha256": "18ea6f6d17cd95f22bb12b2590f0394c95b189a825fb46eed16acf876fbd3697"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "bytes": 124827920,
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "output_bytes": 4194304,
+  "output_root": "/workspace/scratch/go-local-feature-checks-external",
+  "owned_rss_bytes": 268435456,
+  "owner_helpers": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+  "physical_estimate_bytes": 268435456,
+  "runtime_or_phone_execution": false,
+  "schema": "walkthu-go-local-feature-check-plan/v1",
+  "status": "prospective-unexecuted",
+  "tool_bodies_verified_at_execution": true,
+  "tool_metadata_reused_from": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/final-plan.json",
+  "whole_s": 60,
+  "work_s": 50
+}
