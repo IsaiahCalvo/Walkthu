@@ -1,0 +1,135 @@
+{
+  "protocol": "walkthu-retirement-witness-independent-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "8ba393b48e3039ed88cd0cb9384428d2f05c7266",
+  "source_plan_sha256": "43c5dd5d183b9ae389fe03ac0b1457cfcb495fa313c4d62d714ad0a659417894",
+  "comparison_plan_sha256": "df18942e2bd705c910eeee8f86c449198e5ff861fd31107755de27591e332b20",
+  "source_files": [
+    {
+      "path": "prepare.py",
+      "sha256": "3e0aeb6c7749c04c1eaceefe05baf6b401a424a3218ebb49dbdc12ca96eaf26e",
+      "git_blob": "7443ddbbb91d3fa9bdeb8b7fdb6183a65f649f84"
+    },
+    {
+      "path": "witness_abi.h",
+      "sha256": "acb927ed3a3348573df115065651f8a472a4355e0ead9bc5fa48035de2ddd8b9",
+      "git_blob": "248e0da422a176132a6360684a59fa498463ef0f"
+    },
+    {
+      "path": "collector.h",
+      "sha256": "b5e5a2d694d0febbe71e12827b094a3a4aeba32d883c23f65311190a9f227ce7",
+      "git_blob": "c07672d7b3863c54d8731ef8a88dc3eef8763287"
+    },
+    {
+      "path": "bridge.h",
+      "sha256": "ef3a105cf388a1fbec44b1ff58fc84ea0cb4d5cf6337e1a89309be983108045e",
+      "git_blob": "ac0d99fa037bb71734bbe7f7fe429782f58ff8f4"
+    },
+    {
+      "path": "bridge.cpp",
+      "sha256": "0385688a61219a6015061a8cbf0c6201bb006ee632b452246330e67e90e674b4",
+      "git_blob": "00d9540a7ec8689cd3039ae8a3d4ae2835087a03"
+    },
+    {
+      "path": "serialize.h",
+      "sha256": "0ab59274d8c693d1766694e40c2151d2042d39ffa52441ed586d789d139d8788",
+      "git_blob": "05e231efe0ee62ea94e55e017dc9bad5d2d5ae68"
+    },
+    {
+      "path": "test_source.py",
+      "sha256": "2a237cbe9246af9b00d342e4ebfd6412c83e7e8529d2857d726b9a68cba16b47",
+      "git_blob": "be62580adc80a5197ed14cc74cec106ae9a4ebcb"
+    },
+    {
+      "path": "test_collector.cc",
+      "sha256": "7afc8126a195fa906c51b61fd7a32f88bae612277368527dafb827e00d48442c",
+      "git_blob": "76c7dae5312c1678fe8a9c12e73584c3916c40b0"
+    },
+    {
+      "path": "test_serialize.cc",
+      "sha256": "5cf51748f7e17bb8d83f6f77c2beefad61f6ac4cf30bf0f2282109033e105543",
+      "git_blob": "d1f37ab3550800c24803c4d377b7a5713b59ac9f"
+    },
+    {
+      "path": "test_bridge.cc",
+      "sha256": "7b8530d8ca64a5b91e5ef0ca0818398ed9ac921479a3d774a4d953d0de5f5f82",
+      "git_blob": "3f10ff8e4ef40a7946c1152b8442c008e0b02702"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e5527355e570f457cde7ee2846a3a0462293515110184047632994da91b79032",
+      "git_blob": "5231efdf37c2eac4b6f4e8584c052560204d32a4"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "git_blob": "e63df1554481b202229126e08eed8a5162127e98"
+    },
+    {
+      "path": "retirement.patch",
+      "sha256": "157e441818bf736c092cc16dcb6ad7ff8b386707c551da71a124cb93d5a0f35a",
+      "git_blob": "db9fc06bacff231c0c38e42478fc3a5b7c077418"
+    },
+    {
+      "path": "source-derivation.json",
+      "sha256": "ef589ffb4d6b96cffe73fa787cd95c43d32f1ce2c9dfb55845c4439e2e038e21",
+      "git_blob": "d3d7089d6f4efa7f897c1bc21130e696a4547a0e"
+    },
+    {
+      "path": "LICENSE.basalt",
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "git_blob": "03fd6f3689bf1251f19d135b47c290e92426b54a"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+      "git_blob": "7a60b85e148f80966a550e5ab6a762a907c69ca6"
+    },
+    {
+      "path": "known-trigger.json",
+      "sha256": "76fb7f805704e00e907897aba50bc9f4466e4b5c3bd0f0c0049ee45c8a6fedc6",
+      "git_blob": "558f1783a311ec2273239adfc47d5f840ff4efd1"
+    }
+  ],
+  "static_checks": {
+    "owned_working_files_equal_git_and_plan": 17,
+    "canonical_source_sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+    "prepared_source_sha256": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169",
+    "additive_blocks_reversed": 13,
+    "whole_original_bytes_restored": true,
+    "patch_exact_generated_diff": true,
+    "patch_contains_original_line_removals": false
+  },
+  "resolved_findings": [
+    {
+      "finding": "Returned restore incomplete/unequal could leave a positive retained-origin label.",
+      "resolution": "collector.h:156 accumulates every returned public restore equality; collector.h:111 makes origin unavailable on any incomplete/unequal restore; serialize.h:58 declares selected-public-fields/branch-history scope. Complete hook accounting remains independent of numerical health."
+    },
+    {
+      "finding": "Bridge could clear prior callback history through late bind or rebind.",
+      "resolution": "bridge.cpp:17 rejects active, prior successful binding, prior unbound callbacks or callback faults; counters never reset. Copy and retirement require exact owner and generation. This refuses callback-history late binding only; it cannot observe ABI calls that reach no inserted hook."
+    }
+  ],
+  "primary_source_assessment": [
+    "Exact canonical529a constructor exposes actual creation generation before camera frames. Future harness must independently capture creation/registration and bind before any camera; no current harness implements this ordering.",
+    "Hook additions observe actual original LDLT construction/solve, computed trial operands, accepted lambda update, returned public restore comparison, optimizer finish and pre/post marginalization. Original optimizer arithmetic/branches remain byte-exact after removing the 13 blocks.",
+    "Binding values are supplied by an independent harness; syntactic validation is not module/model/creation attestation. One current frame and bounded scalar records replace any unbounded event history.",
+    "Retained origin is branch history plus selected public restore-field equality, never graph/prior/full-state identity. Last accepted trial objective is not a final retained objective. Rank, gradient, conditioning, physical accuracy and same-world recovery remain unavailable.",
+    "Root row308 metadata supplies only the published 9/2/7 fatal-class counts; the new regression order is authored, not an observed trial order or last-accepted index."
+  ],
+  "remaining_requirements_before_runtime_admission": [
+    "Execute authored source/collector/bridge/serializer controls under a separate root lease and fresh tool/body/resource guards.",
+    "Freeze and implement actual preframe creation binding, per-frame copy before next camera, and disposal sequencing in a research harness. Diagnostic retirement alone does not prove kernel disposal.",
+    "Pin actual baseline and new artifact/depfile/link identities and compare unchanged numeric/source/provider outputs, actual optimizer coverage and fresh-prefix equality with original fatal/unknown states retained."
+  ],
+  "execution_limits": {
+    "project_imports": false,
+    "authored_controls_executed_by_reviewer": false,
+    "compiler_or_kernel_execution": false,
+    "model_or_vector_or_GT_rows_read": false,
+    "artifact_or_tool_body_rehash": false,
+    "runtime_or_numerical_parity_claim": false,
+    "provider_recovery_or_product_promotion": false
+  },
+  "remaining_concrete_source_blockers": []
+}
