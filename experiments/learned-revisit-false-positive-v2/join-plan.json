@@ -1,0 +1,67 @@
+{
+  "actual_owned_external_tool_exit_and_cleanup_still_required": true,
+  "classification_or_decision_execution": false,
+  "cohort_queries": 1374,
+  "controls": {
+    "RLIMIT_AS_bytes": 67108864,
+    "authored_methods": 6,
+    "executed": false,
+    "whole_s": 30
+  },
+  "expected_historical_reference_categories": {
+    "not-established-as-negative": 225,
+    "provided-reference-negative": 1127,
+    "unknown-reference-coverage": 22
+  },
+  "expected_old_clique_retained_negative_candidates": 28,
+  "expected_original_negative_candidates": 37,
+  "inputs": {
+    "new_decisions": {
+      "bytes": 491978,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-output-v1/decisions.jsonl",
+      "sha256": "768859fd9a895291fbbb319412940fd4cc5eea0d694e4672636f8f7711afb6c6"
+    },
+    "new_observation": {
+      "bytes": 3777,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-metadata-observation-v1/receipt.json",
+      "sha256": "9c263299b8b280a098e29d6f71e5b591abd9e4177824744aad198742f4d94dd6"
+    },
+    "new_seal": {
+      "bytes": 617,
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-output-v1/completion-seal.json",
+      "sha256": "9ce2c5142e6500a380658e6bc6253180fac14ff0702db523ef2054c444dc2812"
+    },
+    "new_tool": {
+      "bytes": 1105,
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/learned-revisit-false-positive-v2/results/metadata-v1/tool-observation.json",
+      "sha256": "d8a1954708695bdde4448f4534be3bef052b332b40fd1a7a540afcf728d4fbad"
+    },
+    "old_categories": {
+      "bytes": 211241,
+      "path": "/workspace/scratch/learned-revisit-clique-offline-join-output-v1/offline-label-join.jsonl",
+      "sha256": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a"
+    },
+    "old_predictions": {
+      "bytes": 336956,
+      "path": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/predictions.json",
+      "sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+    }
+  },
+  "new_reference_trajectory_read": false,
+  "output": "/workspace/scratch/learned-revisit-false-positive-v2-category-join-v1",
+  "released": false,
+  "same_set_development_only": true,
+  "saved_join": {
+    "RLIMIT_AS_bytes": 134217728,
+    "executed": false,
+    "file_cap_bytes": 1048576,
+    "output_cap_bytes": 2097152,
+    "whole_s": 30,
+    "worker_s": 20
+  },
+  "schema": "walkthu-delayed-revisit-sealed-category-join-plan/v2",
+  "sources": {
+    "offline_join.py": "94780b1a6f0659e576119abb8caca5bfd199bdf1e6c773cf7492a8f882d46882",
+    "test_join.py": "33523b8ba15a453779f11bb2ce78112b4a249c54b1bc7e67c3238bfd646f0d41"
+  }
+}
