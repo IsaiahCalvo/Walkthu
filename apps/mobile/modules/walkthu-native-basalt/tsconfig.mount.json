@@ -1,0 +1,5 @@
+{
+  "extends":"./tsconfig.final.json",
+  "include":["*.ts","*.tsx","ui/*.ts","ui/*.tsx","../../src/features/capture/NativeTrackingProvider.tsx","../../src/features/capture/NativeTrackingProvider.test.ts"],
+  "exclude":[]
+}
