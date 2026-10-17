@@ -1,0 +1,10 @@
+{
+  "protocol": "walkthu-NDK-readiness-source-publication/v1",
+  "status": "source-pin-and-metadata-recheck-only",
+  "exclusive_plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "recheck_sha256": "19e33703cccbe2796da44ee8144fa6e68d1b8b6ebbf651c1233dd0678100ab94",
+  "readme_sha256": "22fe6ef6d8f9d9ab8b3a5ac9166a2bf3676466fb23af330d7a090809ee70e14b",
+  "actual_compiler_execution": false,
+  "execution_lease_released": false,
+  "current_source_owner_decision": "Root may release unchangedABI1plan aftertiming, or freeze settledv2firstbuild separately; never mutate685c inputs or inferNDKreuse fromGNU."
+}

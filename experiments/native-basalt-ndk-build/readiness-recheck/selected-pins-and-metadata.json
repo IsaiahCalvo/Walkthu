@@ -1,0 +1,681 @@
+{
+  "protocol": "walkthu-NDK-ABI1-readiness-source-recheck/v1",
+  "status": "selected-source-pins-and-all-input-metadata-match-not-an-execution-admission",
+  "exclusive_plan_sha256": "685c8cc109f3dab5521ed047d29a92c4c0703d7b76f101f18afd0fcc673f76dc",
+  "historical_4861_sha256": "4861adce3d7a2fe358c2016b9eb1c2fc4f647ef2c9fa45318736ccb125bb5005",
+  "baseline_plan_sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+  "root_reported_current_commit": "7d71c11f",
+  "source_check_scope": "Selected22productionTUs+originalJNI/CABIheaders+sourceCMake/Java/derivation, allownsupervisor/build/inspectorpins; no broadSDK/header/toolbinaryhash duringtiming.",
+  "selected_actual_source_bytes_hashed": 318166,
+  "selected_actual_source_checks": [
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp",
+      "expected": {
+        "bytes": 2487,
+        "sha256": "ca2374888b70d444ea53969b8aa4dc3957fd1d44d798b2f21fcf2f9aa908db12",
+        "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp"
+      },
+      "actual": {
+        "bytes": 2487,
+        "sha256": "ca2374888b70d444ea53969b8aa4dc3957fd1d44d798b2f21fcf2f9aa908db12",
+        "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp",
+      "expected": {
+        "bytes": 846,
+        "sha256": "3cc2183358d8bc9bcb93899a3a2ce56a5f721f873c88638595b425a3690f153b",
+        "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp"
+      },
+      "actual": {
+        "bytes": 846,
+        "sha256": "3cc2183358d8bc9bcb93899a3a2ce56a5f721f873c88638595b425a3690f153b",
+        "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+      "expected": {
+        "bytes": 66770,
+        "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+        "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp"
+      },
+      "actual": {
+        "bytes": 66770,
+        "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+        "realpath": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "expected": {
+        "bytes": 5005,
+        "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94",
+        "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp"
+      },
+      "actual": {
+        "bytes": 5005,
+        "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94",
+        "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "expected": {
+        "bytes": 15728,
+        "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184",
+        "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp"
+      },
+      "actual": {
+        "bytes": 15728,
+        "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184",
+        "realpath": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc",
+      "expected": {
+        "bytes": 1393,
+        "sha256": "c253dc156509a9cba330bbad3f3d7057d8de33acedbe64fc3e8c5a18bc171def",
+        "realpath": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc"
+      },
+      "actual": {
+        "bytes": 1393,
+        "sha256": "c253dc156509a9cba330bbad3f3d7057d8de33acedbe64fc3e8c5a18bc171def",
+        "realpath": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp",
+      "expected": {
+        "bytes": 2446,
+        "sha256": "33b8a56a2264be4d949dabf81c35c50ebb465c96cc012dcb96af65659480b787",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp"
+      },
+      "actual": {
+        "bytes": 2446,
+        "sha256": "33b8a56a2264be4d949dabf81c35c50ebb465c96cc012dcb96af65659480b787",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp",
+      "expected": {
+        "bytes": 4802,
+        "sha256": "ceecd7fa7583ea60ba4dfdba1db9654c87d718939aabf946af0a3e3a68a44803",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp"
+      },
+      "actual": {
+        "bytes": 4802,
+        "sha256": "ceecd7fa7583ea60ba4dfdba1db9654c87d718939aabf946af0a3e3a68a44803",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp",
+      "expected": {
+        "bytes": 2979,
+        "sha256": "e908b38624e01dd9ee74cb34d0b0a64ff590189a33bf19bcec11828839addc23",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp"
+      },
+      "actual": {
+        "bytes": 2979,
+        "sha256": "e908b38624e01dd9ee74cb34d0b0a64ff590189a33bf19bcec11828839addc23",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp",
+      "expected": {
+        "bytes": 6678,
+        "sha256": "a28fefd329f2b5c52bc09d07d77c0f2337e4cafaef2e0afc7ae66b3126e30707",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp"
+      },
+      "actual": {
+        "bytes": 6678,
+        "sha256": "a28fefd329f2b5c52bc09d07d77c0f2337e4cafaef2e0afc7ae66b3126e30707",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp",
+      "expected": {
+        "bytes": 7151,
+        "sha256": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp"
+      },
+      "actual": {
+        "bytes": 7151,
+        "sha256": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+      "expected": {
+        "bytes": 20581,
+        "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp"
+      },
+      "actual": {
+        "bytes": 20581,
+        "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+      "expected": {
+        "bytes": 7544,
+        "sha256": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp"
+      },
+      "actual": {
+        "bytes": 7544,
+        "sha256": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp",
+      "expected": {
+        "bytes": 12415,
+        "sha256": "5ea4164cbabbb8e3891eea25c366dcac4d16de9c6863f4ae164bf7eefcdb6d77",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp"
+      },
+      "actual": {
+        "bytes": 12415,
+        "sha256": "5ea4164cbabbb8e3891eea25c366dcac4d16de9c6863f4ae164bf7eefcdb6d77",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp",
+      "expected": {
+        "bytes": 30135,
+        "sha256": "fe4821771ca1204b90d5117c8b2371c55308a458b8d530a9840dd1830d86d733",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp"
+      },
+      "actual": {
+        "bytes": 30135,
+        "sha256": "fe4821771ca1204b90d5117c8b2371c55308a458b8d530a9840dd1830d86d733",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp",
+      "expected": {
+        "bytes": 9848,
+        "sha256": "663b1ddf8105a684ecd440457272220cf4d90aa37d74afd533aebace4b3306a4",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp"
+      },
+      "actual": {
+        "bytes": 9848,
+        "sha256": "663b1ddf8105a684ecd440457272220cf4d90aa37d74afd533aebace4b3306a4",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp",
+      "expected": {
+        "bytes": 22939,
+        "sha256": "6fdf01ef6718b789862da7e6a9cdfba4ecc0e89b7487a980efad84d9c7f859d8",
+        "realpath": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp"
+      },
+      "actual": {
+        "bytes": 22939,
+        "sha256": "6fdf01ef6718b789862da7e6a9cdfba4ecc0e89b7487a980efad84d9c7f859d8",
+        "realpath": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp",
+      "expected": {
+        "bytes": 14109,
+        "sha256": "0f5e4496cf459d3fa776f16e83b20703786361f713802e924d7180f73da15fe2",
+        "realpath": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp"
+      },
+      "actual": {
+        "bytes": 14109,
+        "sha256": "0f5e4496cf459d3fa776f16e83b20703786361f713802e924d7180f73da15fe2",
+        "realpath": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp",
+      "expected": {
+        "bytes": 14144,
+        "sha256": "94d15e03febd14fdcae7ceab82fffd1f634c845039d9c71258b0c589c7e13a26",
+        "realpath": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp"
+      },
+      "actual": {
+        "bytes": 14144,
+        "sha256": "94d15e03febd14fdcae7ceab82fffd1f634c845039d9c71258b0c589c7e13a26",
+        "realpath": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/CMakeLists.txt",
+      "expected": {
+        "bytes": 4199,
+        "sha256": "8990bdc527bf167ca4814572f81e9749259f736d8c572b1f88546d687457a743",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/CMakeLists.txt"
+      },
+      "actual": {
+        "bytes": 4199,
+        "sha256": "8990bdc527bf167ca4814572f81e9749259f736d8c572b1f88546d687457a743",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/CMakeLists.txt"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/batch.h",
+      "expected": {
+        "bytes": 1903,
+        "sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/batch.h"
+      },
+      "actual": {
+        "bytes": 1903,
+        "sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/batch.h"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/contract.hpp",
+      "expected": {
+        "bytes": 2740,
+        "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/contract.hpp"
+      },
+      "actual": {
+        "bytes": 2740,
+        "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/contract.hpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/exports.map",
+      "expected": {
+        "bytes": 397,
+        "sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/exports.map"
+      },
+      "actual": {
+        "bytes": 397,
+        "sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/exports.map"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/model_store.hpp",
+      "expected": {
+        "bytes": 7727,
+        "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/model_store.hpp"
+      },
+      "actual": {
+        "bytes": 7727,
+        "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/model_store.hpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h",
+      "expected": {
+        "bytes": 815,
+        "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h"
+      },
+      "actual": {
+        "bytes": 815,
+        "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/reply_buffer.hpp",
+      "expected": {
+        "bytes": 530,
+        "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/reply_buffer.hpp"
+      },
+      "actual": {
+        "bytes": 530,
+        "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/reply_buffer.hpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/sha256.hpp",
+      "expected": {
+        "bytes": 2091,
+        "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/sha256.hpp"
+      },
+      "actual": {
+        "bytes": 2091,
+        "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/sha256.hpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp",
+      "expected": {
+        "bytes": 27683,
+        "sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp"
+      },
+      "actual": {
+        "bytes": 27683,
+        "sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/derivation.json",
+      "expected": {
+        "bytes": 7650,
+        "sha256": "3595c26eebba153e9c1e9eb487d3b93ac7408f74d9625c4ec1385a78e0bc5499",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/derivation.json"
+      },
+      "actual": {
+        "bytes": 7650,
+        "sha256": "3595c26eebba153e9c1e9eb487d3b93ac7408f74d9625c4ec1385a78e0bc5499",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/derivation.json"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp",
+      "expected": {
+        "bytes": 7331,
+        "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp"
+      },
+      "actual": {
+        "bytes": 7331,
+        "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/inputs.cmake",
+      "expected": {
+        "bytes": 425,
+        "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/inputs.cmake"
+      },
+      "actual": {
+        "bytes": 425,
+        "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/inputs.cmake"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/NativeBatch.java",
+      "expected": {
+        "bytes": 1135,
+        "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/NativeBatch.java"
+      },
+      "actual": {
+        "bytes": 1135,
+        "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/NativeBatch.java"
+      },
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/jni.cpp",
+      "expected": {
+        "bytes": 5540,
+        "sha256": "2e60c78b3c7a1bca4505c4fdaa98176b85857584bd5b8419117692b4d9a3cd99",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/jni.cpp"
+      },
+      "actual": {
+        "bytes": 5540,
+        "sha256": "2e60c78b3c7a1bca4505c4fdaa98176b85857584bd5b8419117692b4d9a3cd99",
+        "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/jni.cpp"
+      },
+      "matches": true
+    }
+  ],
+  "own_source_pin_checks": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/run-controls.py",
+      "bytes": 11378,
+      "sha256": "b6e12845a1ae7479f01e1ddaadf079e09fef9e90fe9b56bee60f8c5d3d344c69",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/run.py",
+      "bytes": 13205,
+      "sha256": "b5e5e02e25597e28dae9cb73ae13a7627d60093855c6cd5f5650c66f6a8bfd6a",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/build.py",
+      "bytes": 8563,
+      "sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/inspect.py",
+      "bytes": 5537,
+      "sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/inspector-source-port.json",
+      "bytes": 5317,
+      "sha256": "e6aac9d2bd944edf310d62805e515d67818fc7f1ec0d8b62bf008f047c32d979",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/supervisor-source-port.json",
+      "bytes": 15046,
+      "sha256": "ea5554089b8aebd533c9c395f0eb6c5cada3f4d2c44a3e5cd8df0edaa0f80a20",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/run.py",
+      "bytes": 13314,
+      "sha256": "0f134a1df01436687acfad6bcf04b3489644c5d066bbf02b1205ea858095914b",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/build.py",
+      "bytes": 8563,
+      "sha256": "e8a4c5554bddb425942969dd07d94f165ed5836464c70e6580b32af9b8ebe726",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/inspect.py",
+      "bytes": 5537,
+      "sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive-resource-variant.json",
+      "bytes": 5154,
+      "sha256": "3a0dc4d01894e95cefb351df669e06402582425cf7896a503b6eb470a41967f2",
+      "matches": true
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/runtime-packaging-boundary.json",
+      "bytes": 3936,
+      "sha256": "a490341d8998a48e90fccec23f064cb591fa0492c3111048cf554a6f4ef471e4",
+      "matches": true
+    }
+  ],
+  "declared_input_metadata": {
+    "count": 3885,
+    "missing": [],
+    "changed_size_or_resolved_alias": [],
+    "content_hashes_not_rechecked": true
+  },
+  "capacity_snapshot": {
+    "tmp_free_bytes": 586870784,
+    "workspace_free_bytes": 416546816,
+    "tmp_required_bytes": 536870912,
+    "workspace_required_reserve_bytes": 134217728,
+    "max_new_workspace_outputs_bytes": 201326592,
+    "reserve_plus_full_output_bytes": 335544320,
+    "workspace_snapshot_can_fit_full_output_and_reserve": true,
+    "fresh_guard_still_required": true,
+    "exclusive_no_numeric_compiler_condition_currently_met": false,
+    "reason": "Mono timing active onCPU3/4; no lease/admission attempted."
+  },
+  "future_core_reuse_source_evidence": {
+    "GNU_dependency_receipt_path": "/workspace/scratch/native-basalt-jni-external/gnu-dependency-completion-v1/receipt.json",
+    "GNU_dependency_receipt_sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a",
+    "math14": [
+      {
+        "source": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+        "GNU_header_count": 741,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp",
+        "GNU_header_count": 726,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp",
+        "GNU_header_count": 728,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp",
+        "GNU_header_count": 730,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp",
+        "GNU_header_count": 732,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp",
+        "GNU_header_count": 730,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+        "GNU_header_count": 641,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+        "GNU_header_count": 639,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp",
+        "GNU_header_count": 503,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp",
+        "GNU_header_count": 643,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp",
+        "GNU_header_count": 642,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp",
+        "GNU_header_count": 602,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp",
+        "GNU_header_count": 319,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp",
+        "GNU_header_count": 223,
+        "GNU_ABI1_header_dependencies": []
+      }
+    ],
+    "additional5": [
+      {
+        "source": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp",
+        "GNU_header_count": 382,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp",
+        "GNU_header_count": 206,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc",
+        "GNU_header_count": 258,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+        "GNU_header_count": 184,
+        "GNU_ABI1_header_dependencies": []
+      },
+      {
+        "source": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+        "GNU_header_count": 554,
+        "GNU_ABI1_header_dependencies": []
+      }
+    ],
+    "actualNDK_objects_available": 0,
+    "actualNDK_header_independence_proven": false,
+    "future_NDK_reuse_admission": [
+      "Complete successful freshNDK685c build first, or separatelyfreeze settledv2first-fullbuild; nohalfcompiledunreceiptedreuse.",
+      "For eachcandidate actualnewNDKobject retainoriginalNDKcommand/.d/preflight/source/header/tool/flags+objectSHA and verifycurrentbytes.",
+      "Newv2 math TUs must resolveidenticalheaderclosure withoutparallelABIheaders and useexactorderedNDKflags/defines/includes. CMake auto <target>_EXPORTS macro canchange targetflags; preserve oldDEFINE_SYMBOL intentionally or require independent preprocessor equivalence\u2014not silently ignore thedifference.",
+      "Reuseonly NDKobjects proved underthattoolchain/ABI/API/STL/PIC/mathcontext; GNUobservations authorize no binaryreuse.",
+      "Newv2 JNI/backend/frontendwitness TUs need actualnewcompile andexact11-or-newversionexport/ELF/contextproof.",
+      "No ABI1raw601diagnostic reconstructed as frontend keys/affines. Actual pre-backend witness must be independentlysealedbyv2."
+    ]
+  },
+  "known_runtime_delivery_fact": {
+    "actual_strip_comparison_commit": "42b90194",
+    "APKruntime_equals_one_historical_strip_of_NDK": true,
+    "packaged_runtime_sha256": "0a2c7afa35b183fdd5a3cb20e2080ad54cbea06c2a4f0bc8f122cb7d1e9e0b9f",
+    "newpackaging_or_Android_Service_runtime_qualified": false
+  },
+  "NDK_compiler_CMake_or_ELF_load_execution": false,
+  "witness_instrumented_kernel_executed": false
+}
