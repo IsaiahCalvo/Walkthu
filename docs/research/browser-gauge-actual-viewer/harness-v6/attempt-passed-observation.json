@@ -1,0 +1,196 @@
+{
+  "schema": "walkthu-real-camera-worker-viewer-v6-final-observation/v1",
+  "status": "PASS-integration-and-lifecycle; NEGATIVE-current-pose-availability",
+  "source_head": "2129dfae35e82860e3a8b50ab25fe8ad300ad117",
+  "product_web_tree": "d03dd32517af6347404e4110d12aeadf1ef39c2b",
+  "plan_sha256": "6cce0c91d06a9ef1cc16333da229f51a18bbf5946d7a0ec4e371a91af1562f1e",
+  "actual_tool_exit": 0,
+  "tool_session": 21106,
+  "final_tool_chunk": "a28cfc",
+  "whole_Bash_time_s": 301.283,
+  "Bash_time_precision_s": 0.001,
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "final_owner_status": "passed",
+  "published_owner_receipt_sha256": "aced2924e4c8a924fff070c7265a66de5909102f8927e84bafa5433e2e9120a7",
+  "worker_receipt_sha256": "012ca699daf5dd16994bd345bcfaf8e5c65e84878f83fcb496870e70bcbcf2be",
+  "browser_result_sha256": "659cdce5d8c70a75a0bde84e328aedec0c21563b635abeef4f42f730d15777e4",
+  "work_observed_complete_s": 279.49082133199954,
+  "work_cap_s": 350,
+  "publication_observed_complete_s": 300.8651005060001,
+  "publication_deadline_s": 309.5634427369996,
+  "publication_within_declared_phase": true,
+  "source_full_dependency_stat_alias_prepost_held": true,
+  "Chromium_actual_prepost_equal": true,
+  "Chromium_sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886",
+  "actual_other_future_argument_bytes": 536870912,
+  "resource_samples": 453,
+  "max_best_effort_sample_gap_s": 16.0129457310004,
+  "peak_sampled_global_actual_bytes": 11696078848,
+  "peak_sampled_live_actual_plus_other_and_inside_margin_bytes": 13306691584,
+  "peak_owned_RSS_plus_output_bytes": 3161421125,
+  "own_cap_bytes": 4294967296,
+  "global_ceiling_bytes": 16106127360,
+  "OOM_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "known_sampled_PID_epochs": 16,
+  "known_epochs_still_live": [],
+  "outer_epoch_absent": true,
+  "final_owned": [],
+  "job_cleanup_remaining": [],
+  "publication_cleanup_remaining": [],
+  "worker_cleanup_remaining": [],
+  "cases": [
+    {
+      "name": "existing-real-viewer",
+      "state": "passed",
+      "route": "/dev/indoor-page-links/host",
+      "title": "Walkthrough",
+      "contextClosed": true,
+      "source_frames": 74,
+      "feature_states": {
+        "unknown": 35,
+        "seeded": 28,
+        "observed": 11
+      },
+      "max_features": 80,
+      "response_reason_counts": {
+        "waiting-for-browser-feature-read": 3,
+        "browser-physical-level-command": 3,
+        "waiting-for-current-features": 13,
+        "waiting-for-common-chronological-anchor": 3,
+        "rotation-explains-motion": 6,
+        "homography-dominant": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 50
+      },
+      "confirmable_responses": 0,
+      "raw_trace_sha256": "d50ff03bff49ac91cbdf3884a8ab5384f5e50c050851f6d0d2a7306ef4486c4b",
+      "raw_trace_location": "external only; no raw clocks/coordinates copied into Git",
+      "forbidden_authority_violations": [],
+      "trace_overflow": false,
+      "full_notices": {
+        "count": 9,
+        "frozen_readonly_nonconfigurable": true,
+        "all_complete_HTTP_script_coverage": true
+      },
+      "control_latency_ms": [
+        470.7513740000031,
+        184.7837209999998
+      ],
+      "main_timer": {
+        "samples": 169,
+        "maxGapMs": 452.79999999981374,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "browse_link_focus_physical_source_preserved": true,
+      "browse_link_focus_no_reset_or_level_command": true,
+      "pause_terminates": true,
+      "source_ended_terminates": true,
+      "readonly_terminates": true,
+      "explicit_level_and_asset_reset": "not this case",
+      "owner_and_disabled_retirement": "not this case",
+      "registrationExercised": false,
+      "projectionExercised": false,
+      "unclassified_console_errors": [],
+      "page_errors": [],
+      "warnings": [],
+      "blocked_requests": [],
+      "expected_native_WebXR_diagnostics_count": 2,
+      "asset_observation_failures": []
+    },
+    {
+      "name": "authored-lifecycle-real-viewer",
+      "state": "passed",
+      "route": "/dev/browser-gauge-actual-viewer",
+      "title": "Walkthrough",
+      "contextClosed": true,
+      "source_frames": 197,
+      "feature_states": {
+        "unknown": 102,
+        "seeded": 85,
+        "observed": 10
+      },
+      "max_features": 80,
+      "response_reason_counts": {
+        "waiting-for-browser-feature-read": 5,
+        "browser-physical-level-command": 6,
+        "waiting-for-current-features": 186,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 5,
+        "homography-dominant": 1,
+        "browser-registration-reset": 1
+      },
+      "confirmable_responses": 0,
+      "raw_trace_sha256": "60109bc7eaa2e0c71a3914a25575481a12974bb0f9dafb5dfdf19f5dd14c8ba1",
+      "raw_trace_location": "external only; no raw clocks/coordinates copied into Git",
+      "forbidden_authority_violations": [],
+      "trace_overflow": false,
+      "full_notices": {
+        "count": 9,
+        "frozen_readonly_nonconfigurable": true,
+        "all_complete_HTTP_script_coverage": true
+      },
+      "control_latency_ms": [
+        312.13599200001045,
+        346.07861300000513
+      ],
+      "main_timer": {
+        "samples": 428,
+        "maxGapMs": 732.6000000005588,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "browse_link_focus_physical_source_preserved": true,
+      "browse_link_focus_no_reset_or_level_command": true,
+      "pause_terminates": true,
+      "source_ended_terminates": true,
+      "readonly_terminates": true,
+      "explicit_level_and_asset_reset": true,
+      "owner_and_disabled_retirement": true,
+      "registrationExercised": false,
+      "projectionExercised": false,
+      "unclassified_console_errors": [],
+      "page_errors": [],
+      "warnings": [],
+      "blocked_requests": [],
+      "expected_native_WebXR_diagnostics_count": 3,
+      "asset_observation_failures": []
+    }
+  ],
+  "emitted_real_font_woff2_files": 11,
+  "font_limit": "Real emitted files/server log observed, not independent exhaustive native-network download or FontFaceSet readiness attestation.",
+  "configuration_scope": {
+    "only_isolated_delta": "experimental.turbopackFileSystemCacheForDev:false",
+    "original_sha256": "1f40cf466c1df2c7fd40d0686fc198aa0129c36237f55118685ff6b93de0c916",
+    "patched_sha256": "3a04045a673feef553343ac59ed3bc37d9c23552a7a3be9ecacd75d1f59cc76e",
+    "engine": "real default Next16.2.10 Turbopack",
+    "default_production_build": "not qualified by cachefalse browser run; root fullgate separate"
+  },
+  "authority_limits": [
+    "Authored actual CanvasCaptureMediaStreamTrack\u2192unchanged extraction/controller/emitted real Worker\u2192actual WalkthroughViewer integration and lifecycle only.",
+    "Zero confirmable replies: three real current fixes and conditional projection remain unexercised. Never count integration PASS as numerical availability, phone/hardware/accuracy or user reaction-window qualification.",
+    "Resource snapshots are best effort, maxgap recorded, not continuous enforcement. Shared dependency inodes intentional; ctime/nlink history retained; not immutable mounts.",
+    "Browser exact loopback GET/HEAD; normal authorized free font build network, native upstream not exhaustively observed. No customer trace/document/network mutation, paid service or phone/lab/QR change."
+  ],
+  "next_executable_task": "Causal actual-pixel duplicate/backpressure/feature-identity retention replay: preserve source ordinals and clocks, count tracker/adapter retire reasons, compare unchanged geometry gates; determine why a provisional seed loses mature map matches and why second scene repeatedly reseeds. No new phone walk, feature/pose injection or geometry relaxation.",
+  "screenshots": [
+    {
+      "basename": "authored-lifecycle-real-viewer-readonly.png",
+      "sha256": "8fc71024d258cbb6e33b5dfc067262e41640a510f244cfec36bc969b177301cb",
+      "visual_inspection": "focus and authored readonly visually inspected; authored noncustomer actual viewer only"
+    },
+    {
+      "basename": "existing-real-viewer-readonly.png",
+      "sha256": "cf233736b3a4ab7d25ad56180f21ac7fd2aa9490e96b5ed5c4ee78f214fdb024",
+      "visual_inspection": "focus and authored readonly visually inspected; authored noncustomer actual viewer only"
+    },
+    {
+      "basename": "real-viewer-link-focus.png",
+      "sha256": "75ed82d72658980e24fa2dc86812e7ed0dc845d20035ced5e33115f2b799e0d5",
+      "visual_inspection": "focus and authored readonly visually inspected; authored noncustomer actual viewer only"
+    }
+  ]
+}

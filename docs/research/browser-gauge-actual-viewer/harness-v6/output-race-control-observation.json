@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-owned-Chromium-temp-ENOENT-controls/v1",
+  "passed": true,
+  "cases": [
+    {
+      "name": "prior-code-genuine-refusal",
+      "actual": "refuses-ENOENT",
+      "expected": "refuses-ENOENT",
+      "real_directory_removed_between_enumeration_and_lstat": true
+    },
+    {
+      "name": "owned-Chromium-temp-skipped",
+      "actual": "counts-fixed-output",
+      "expected": "counts-fixed-output",
+      "real_directory_removed_between_enumeration_and_lstat": true
+    },
+    {
+      "name": "nonbrowser-output-still-refuses",
+      "actual": "refuses-ENOENT",
+      "expected": "refuses-ENOENT",
+      "real_directory_removed_between_enumeration_and_lstat": true
+    },
+    {
+      "name": "other-temp-still-refuses",
+      "actual": "refuses-ENOENT",
+      "expected": "refuses-ENOENT",
+      "real_directory_removed_between_enumeration_and_lstat": true
+    },
+    {
+      "name": "outside-owner-tmp-still-refuses",
+      "actual": "refuses-ENOENT",
+      "expected": "refuses-ENOENT",
+      "real_directory_removed_between_enumeration_and_lstat": true
+    }
+  ],
+  "scope": "Actual authored empty directories removed in a scoped Path.lstat interception; fixed4096-byte output remains counted. Source/dependency verification is separate and unchanged; no browser/Next claim."
+}
