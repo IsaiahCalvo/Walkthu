@@ -8,7 +8,7 @@
   "new_child_execution_s": 80,
   "cumulative_ceiling_s": 300,
   "declared_CPU_affinity": [
-    2
+    3
   ],
   "maximum_new_observed_wall_s": 90.04,
   "source_tool_pins": {
@@ -26985,8 +26985,8 @@
   },
   "small_source_pins": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py": {
-      "bytes": 3945,
-      "sha256": "5800ff5f087ddf03227b97c651a030c660384de99518f8bc156b60fee7aafbd0",
+      "bytes": 3963,
+      "sha256": "bd21563f1e9bf01b3ab94eb20499880b67a57a81c49b702650040d16acec28e3",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/README.md": {
@@ -26996,7 +26996,7 @@
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py": {
       "bytes": 8959,
-      "sha256": "e70c4c085095107607879e91fe6212c512de780c17760c95deafd2f44bda770e",
+      "sha256": "0483bb5756d7708bbeadaed9c146eca50d5b7b76952fa067e4230e16d055a891",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke-plan.json": {

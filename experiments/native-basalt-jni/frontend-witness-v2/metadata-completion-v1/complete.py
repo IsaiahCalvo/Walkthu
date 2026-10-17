@@ -62,7 +62,7 @@ try:
   if key in canonical and canonical[key]!=v:raise ValueError('conflicting-canonical-source-pins')
   canonical[key]=v
  r['actual_CPU_affinity']=sorted(os.sched_getaffinity(0))
- if r['actual_CPU_affinity']!=plan['declared_CPU_affinity']:raise ValueError('exact-CPU2-affinity')
+ if r['actual_CPU_affinity']!=plan['declared_CPU_affinity']:raise ValueError('exact-CPU3-affinity')
  sample(True);guard();r['source_and_output_pre_guard']=True;r['old_group_pre_observation']=old_groups()
  receipt=exact_json(plan['old_pending_receipt']['path'],plan['old_pending_receipt']['sha256'])
  if receipt['status']!='pending'or receipt['source_pre_guard']is not True or len(receipt['phases'])!=12:raise ValueError('exact-original-pending-run-required')

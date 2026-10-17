@@ -6,7 +6,7 @@
     "-B",
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
     "--plan-sha256",
-    "642018cc4729aa036b6babcca5dfebea816698673175dda24f3e9a4f81751db2",
+    "822f82860e50df27b266ecae2f7fd363cac17168f5466845af65622f55658212",
     "--output",
     "/tmp/walkthu-frontend-witness-v2-metadata-v1/stage"
   ],
@@ -20,17 +20,17 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
       "bytes": 8959,
-      "sha256": "e70c4c085095107607879e91fe6212c512de780c17760c95deafd2f44bda770e"
+      "sha256": "0483bb5756d7708bbeadaed9c146eca50d5b7b76952fa067e4230e16d055a891"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py",
-      "bytes": 3945,
-      "sha256": "5800ff5f087ddf03227b97c651a030c660384de99518f8bc156b60fee7aafbd0"
+      "bytes": 3963,
+      "sha256": "bd21563f1e9bf01b3ab94eb20499880b67a57a81c49b702650040d16acec28e3"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/stage-plan.json",
       "bytes": 2035381,
-      "sha256": "642018cc4729aa036b6babcca5dfebea816698673175dda24f3e9a4f81751db2"
+      "sha256": "822f82860e50df27b266ecae2f7fd363cac17168f5466845af65622f55658212"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke-plan.json",
@@ -74,18 +74,18 @@
     }
   ],
   "declared_CPU_affinity": [
-    2
+    3
   ],
   "whole_s": 90,
   "execution_s": 80,
   "file_cap_bytes": 16777216,
   "output_cap_bytes": 33554432,
-  "additional_reservation_bytes": 1610612736,
+  "additional_reservation_bytes": 2684354560,
   "reservation_breakdown": {
     "own_forecast": 536870912,
     "root": 268435456,
     "safety": 268435456,
-    "JS": 536870912
+    "active_APK_forecast": 1610612736
   },
   "cumulative_previous_failed_s": 209.96,
   "cumulative_limit_s": 300,
