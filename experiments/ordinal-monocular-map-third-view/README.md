@@ -99,11 +99,12 @@ temporary directory, .5s conservative shared memory/OOM guards and tmp512MiB/
 workspace128MiB floors. Explicit concurrent growth reserve, source pre/post,
 actual tool exit/whole/terminal and owned cleanup are required; no lease or pass
 is implied by this plan. No raw data or physical quality authority is acquired.
-# Current validation
+
+## Current validation
 
 Nineteen authored third-view controls passed together with nine real streaming
 tracker controls, full Bash8.01s/tool0. See
 ../ordinal-monocular-streaming-tracking/checks/results/actual-v1. This records
 later-view geometry and causal map use, not physical or image qualification.
-The original source-plan/UNRUN preparation statements below describe the frozen
+The original source-plan/UNRUN preparation statements above describe the frozen
 pre-execution stage; original numerical source and tests are unchanged.
