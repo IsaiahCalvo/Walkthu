@@ -1,0 +1,203 @@
+{
+  "actual34_proof_commit": "07bc2f44",
+  "files": [
+    {
+      "bytes": 7877,
+      "derived_sha256": "ae84dd8e68c6de8abbae63490af568cfa11100dd9c87fa25900f9ce5192da9ea",
+      "edits": [
+        {
+          "after": "'walkthu-provided-virtual-pinhole-model/v1'",
+          "before": "'walkthu-declared-ordinal-camera-model/v1'"
+        },
+        {
+          "after": "'provided-ds-derived-virtual-camera-not-phone'",
+          "before": "'explicit-developer-intrinsics-not-measured'"
+        },
+        {
+          "after": "'rectified-projection-model-zero'",
+          "before": "'declared-zero-unmeasured'"
+        },
+        {
+          "after": "'unsupported-provided-virtual-model'",
+          "before": "'unsupported-declared-model'"
+        }
+      ],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "original_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+      "path": "backend/ordinal-monocular-vo/contract.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 4216,
+      "derived_sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo/linalg.mjs",
+      "original_sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+      "path": "backend/ordinal-monocular-vo/linalg.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 1237,
+      "derived_sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo/LICENSE",
+      "original_sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+      "path": "backend/ordinal-monocular-vo/LICENSE",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 43665,
+      "derived_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "original_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "path": "backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 1077,
+      "derived_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "original_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "path": "backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 891,
+      "derived_sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo/vendor/derivation.json",
+      "original_sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735",
+      "path": "backend/ordinal-monocular-vo/vendor/derivation.json",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 14812,
+      "derived_sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "original_sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "path": "backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 4961,
+      "derived_sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "original_sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "path": "backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 6416,
+      "derived_sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-tracking-v2/tracker.mjs",
+      "original_sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52",
+      "path": "backend/ordinal-monocular-tracking-v2/tracker.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 11194,
+      "derived_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "original_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "path": "backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 1685,
+      "derived_sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "original_sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+      "path": "backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 2225,
+      "derived_sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "original_sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+      "path": "backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 283,
+      "derived_sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f",
+      "original_git_path": "experiments/ordinal-monocular-tracking-v2/LICENSE",
+      "original_sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648",
+      "path": "backend/ordinal-monocular-tracking-v2/LICENSE",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 3585,
+      "derived_sha256": "808de9fbe779933d2b189ea17e7ba0d63f7a40d6dbc7db4f5e27991aada4c80e",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_public_path": "../adapter.mjs",
+      "original_public_source_commit": "96c33b59",
+      "original_sha256": "808de9fbe779933d2b189ea17e7ba0d63f7a40d6dbc7db4f5e27991aada4c80e",
+      "path": "adapter.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 6888,
+      "derived_sha256": "3c7164c866e0c96e2bd99e55f9e22970cecb0c741d3b6ed8e349d24efc2d1141",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_public_path": "../driver.mjs",
+      "original_public_source_commit": "96c33b59",
+      "original_sha256": "3c7164c866e0c96e2bd99e55f9e22970cecb0c741d3b6ed8e349d24efc2d1141",
+      "path": "driver.mjs",
+      "reverse_exact": true
+    },
+    {
+      "bytes": 4395,
+      "derived_sha256": "7005bdce88829c720f5861c926caddad49f06bd8ddc9b68ad413e18379dd1373",
+      "edits": [],
+      "numerical_body_changed_by_public_port": false,
+      "original_public_path": "../adapter.test.mjs",
+      "original_public_source_commit": "96c33b59",
+      "original_sha256": "7005bdce88829c720f5861c926caddad49f06bd8ddc9b68ad413e18379dd1373",
+      "path": "adapter.test.mjs",
+      "reverse_exact": true
+    }
+  ],
+  "old_public_plan_sha256": "36d043bcd6b3a89b502506b2c8d6840aea14864773beff93c1b96c97107cd9e0",
+  "old_public_source": "96c33b59",
+  "schema": "ordinal-public-current34-rebind-derivation/v2",
+  "scope": "Additive current34 rank-preflight backend. Public port changes ONLY four model-admission literals; all current34 numerical/threshold/lifecycle/import/vendor bytes exact. Old failed27 binding and13controls unchanged.",
+  "source_commit": "4bdcf1d7dfd3fec931fc404d03a518ae3d326d2f"
+}
