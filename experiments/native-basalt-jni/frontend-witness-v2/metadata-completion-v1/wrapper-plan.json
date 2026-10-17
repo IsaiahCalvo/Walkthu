@@ -6,7 +6,7 @@
     "-B",
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
     "--plan-sha256",
-    "927b05807b2e30d0f2e2b47af554acd949fd4056ddff5c083b533b6f26e2506f",
+    "642018cc4729aa036b6babcca5dfebea816698673175dda24f3e9a4f81751db2",
     "--output",
     "/tmp/walkthu-frontend-witness-v2-metadata-v1/stage"
   ],
@@ -19,18 +19,18 @@
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py",
-      "bytes": 8801,
-      "sha256": "67c6d1dd1f54fb9cf56c7b794e790f9717ec69d45955bddadbda3d7da42344c4"
+      "bytes": 8959,
+      "sha256": "e70c4c085095107607879e91fe6212c512de780c17760c95deafd2f44bda770e"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py",
-      "bytes": 3889,
-      "sha256": "117d699e33d012789e6bd53ca143616594d3e80a8c198b64b3ffbcc7291989a8"
+      "bytes": 3945,
+      "sha256": "5800ff5f087ddf03227b97c651a030c660384de99518f8bc156b60fee7aafbd0"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/stage-plan.json",
-      "bytes": 2035341,
-      "sha256": "927b05807b2e30d0f2e2b47af554acd949fd4056ddff5c083b533b6f26e2506f"
+      "bytes": 2035381,
+      "sha256": "642018cc4729aa036b6babcca5dfebea816698673175dda24f3e9a4f81751db2"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke-plan.json",
@@ -72,6 +72,9 @@
       "bytes": 2586,
       "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
     }
+  ],
+  "declared_CPU_affinity": [
+    2
   ],
   "whole_s": 90,
   "execution_s": 80,

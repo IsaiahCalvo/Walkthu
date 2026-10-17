@@ -7,6 +7,9 @@
   "new_wrapper_whole_s": 90,
   "new_child_execution_s": 80,
   "cumulative_ceiling_s": 300,
+  "declared_CPU_affinity": [
+    2
+  ],
   "maximum_new_observed_wall_s": 90.04,
   "source_tool_pins": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/THIRD-PARTY-NOTICES.md": {
@@ -26982,8 +26985,8 @@
   },
   "small_source_pins": {
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py": {
-      "bytes": 3889,
-      "sha256": "117d699e33d012789e6bd53ca143616594d3e80a8c198b64b3ffbcc7291989a8",
+      "bytes": 3945,
+      "sha256": "5800ff5f087ddf03227b97c651a030c660384de99518f8bc156b60fee7aafbd0",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/freeze.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/README.md": {
@@ -26992,8 +26995,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py": {
-      "bytes": 8801,
-      "sha256": "67c6d1dd1f54fb9cf56c7b794e790f9717ec69d45955bddadbda3d7da42344c4",
+      "bytes": 8959,
+      "sha256": "e70c4c085095107607879e91fe6212c512de780c17760c95deafd2f44bda770e",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/metadata-completion-v1/complete.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke-plan.json": {
