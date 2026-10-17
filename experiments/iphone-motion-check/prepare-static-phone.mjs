@@ -26,6 +26,7 @@ const noticeFiles = [
   path.join(root, '../visual-features/vendor/OPENCV-2.4.13.7-LICENSE'),
   path.join(root, '../visual-features/vendor/OPENCV-LK-NOTICE.txt'),
   path.join(root, '../visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt'),
+  path.join(root, 'camera-observations/gauge-worker/vendor-notices/REACT-NATIVE-WEBVIEW-MIT-LICENSE'),
 ];
 const notices = await Promise.all(noticeFiles.map(file => readFile(file, 'utf8')));
 const noticePrefix = notices.map(text => text.split(/\r?\n|\u2028|\u2029/).map(line => `// ${line}`).join('\n')).join('\n//\n') + '\n';
