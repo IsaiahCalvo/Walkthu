@@ -1,0 +1,198 @@
+{
+  "schema": "walkthu-current-guest-NEW-small-source-inventory/v3",
+  "files": [
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/abi1-binding.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/abi1-binding.json",
+      "bytes": 171,
+      "sha256": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/level1_audit.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/level1_audit.py",
+      "bytes": 16110,
+      "sha256": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/resource_margin.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/resource_margin.py",
+      "bytes": 1145,
+      "sha256": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/run_guest.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/caller-source/run_guest.py",
+      "bytes": 11819,
+      "sha256": "6e3439a72212a03e42c47382a4fe721718af5fc4bb4915099800180d3eb6b3c1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/current-binding.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/current-binding.json",
+      "bytes": 3219,
+      "sha256": "314694a0727ad3b55529fc8f353897d140afb73ca70eac43a0db5334509e778a"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/draft.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/draft.json",
+      "bytes": 93443,
+      "sha256": "2bb00dc65688d16c912b60e7d40f6487c02bb8c60f26ac84ede71c0cb19f0670"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/dual-binding.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/dual-binding.json",
+      "bytes": 544,
+      "sha256": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+      "bytes": 86552,
+      "sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/authored_flow.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/authored_flow.py",
+      "bytes": 5537,
+      "sha256": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/cleanup_dual.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/cleanup_dual.py",
+      "bytes": 11429,
+      "sha256": "f76fcb6c312b33b9ee03434658d02fd771faeedfcfa20d3b0faffb241e33dbcd"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/dual-binding.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/dual-binding.json",
+      "bytes": 544,
+      "sha256": "f7ef2ab8e3911e10fa31c0dea3fa04112e0f31b7fd7851dbd2431f0c2389da94"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/dual-overlay.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/dual-overlay.json",
+      "bytes": 2167,
+      "sha256": "ad9ef74b65009fe02d05561c8d37ded1d23fce0d8614ede0b9b0228c4e90a138"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/dual_retention.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/dual_retention.py",
+      "bytes": 3983,
+      "sha256": "b4f74fd7adad50007291dd1b459614de15833da83097ed3761c998ad7e7b23e1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/failure_observation.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/failure_observation.py",
+      "bytes": 4237,
+      "sha256": "63c1bd6ce0156ecc22a0e2c29f898f3ada1f1de6ef028f78502213032fade6c4"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/forensic_destination.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/forensic_destination.py",
+      "bytes": 972,
+      "sha256": "efbe5c8c18927d6747c307d86bf2334c3cc82a12317fb3e21ac95eb7e2d53421"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/forensic_stages_v2.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/forensic_stages_v2.py",
+      "bytes": 3543,
+      "sha256": "74d40d236e1e3685117129fee3baf443da5a4ee4d960368c57fa32016af7f9b6"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/generic_flow.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/generic_flow.py",
+      "bytes": 5258,
+      "sha256": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/guest_collector.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/guest_collector.py",
+      "bytes": 4705,
+      "sha256": "f46ed2bb896889a486b207d72cc21ef2e923b38d8e97f53fd0c3630b7832d1c0"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/namespace_lease.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/namespace_lease.py",
+      "bytes": 5192,
+      "sha256": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/native_smoke.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/native_smoke.py",
+      "bytes": 3425,
+      "sha256": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/overlay.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/overlay.json",
+      "bytes": 16794,
+      "sha256": "0e4653064c4b24a2f438e44650f8142d0917de9552672510d019d716e5994b45"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/package_readiness.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/package_readiness.py",
+      "bytes": 6524,
+      "sha256": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/quarantine_avd.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/quarantine_avd.py",
+      "bytes": 12275,
+      "sha256": "71a4a749a892a6561a5ee213927c392d332935c89128780ee5a695d719bde7e1"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/ram_watch.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/ram_watch.py",
+      "bytes": 3367,
+      "sha256": "930ecf21aa830f97c8aba257e2ae96c380855c3ccd67d61b9433e7f9fc25cdb4"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/resource_margin.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/resource_margin.py",
+      "bytes": 1145,
+      "sha256": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/reuse_avd.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/reuse_avd.py",
+      "bytes": 13540,
+      "sha256": "8fdf3d7ec531e062b94e915d1bc0f500bebfa7891ab7a94c757d1c7430726f6e"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/run.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/run.py",
+      "bytes": 53831,
+      "sha256": "ca04557da6a49dc9967b9052d68fe0b02f461c217ab6cfa7d7c15a91dcd93347"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/selftest.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/selftest.py",
+      "bytes": 35092,
+      "sha256": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/slow_guest.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/slow_guest.py",
+      "bytes": 3997,
+      "sha256": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/smoke-binding.json",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/smoke-binding.json",
+      "bytes": 171,
+      "sha256": "008393ba0d6db27e938ee1e82f75b8baf57304acfdba3d41d94fbbdc65edeb70"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/stopped_avd.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/stopped_avd.py",
+      "bytes": 5944,
+      "sha256": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9"
+    },
+    {
+      "path": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/verify_plan.py",
+      "realpath": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/verify_plan.py",
+      "bytes": 8494,
+      "sha256": "5889241ef39f729975897e7c4b51d9fd95edc7ff1af6fb1b846ea584749241f6"
+    }
+  ],
+  "SDK_AVD_or_raw_journal_bodies_included": false
+}

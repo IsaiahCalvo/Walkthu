@@ -1,0 +1,1 @@
+{"new_source_only_output": "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391", "plan_sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431", "draft_sha256": "2bb00dc65688d16c912b60e7d40f6487c02bb8c60f26ac84ede71c0cb19f0670", "closure_files": 21, "no_guest_launched": true}
