@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "actual_exit": 0,
+  "actual_outer_s": 37.8,
+  "source_commit": "9529baf7",
+  "source_plan_sha256": "04444b51f271155bbf778cee0a6d4e70904a38ad6a0bb0b72af2cf568a1e67b0",
+  "es2022_async_types": "passed",
+  "es2017_port_types": "passed",
+  "runtime_bytes_unchanged_from_actual_controls": true,
+  "reused_actual_typescript_controls": 40,
+  "reused_actual_verification_controls": 4,
+  "controls_reexecuted": false,
+  "previous_whole33_91_failure_preserved": true,
+  "all2061pins_pre_post_final_held": true,
+  "remaining_owned": [],
+  "all2groups_absent": true,
+  "oom": 0,
+  "actual_android_api_or_native_runtime": false,
+  "new_route_leaves": "separate unrun source, not selected by these type scopes"
+}

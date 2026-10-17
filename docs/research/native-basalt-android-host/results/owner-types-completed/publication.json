@@ -1,0 +1,36 @@
+{
+  "artifacts": {
+    "caller-result.json": {
+      "bytes": 354,
+      "sha256": "f2c72b4bbffbfdbe8673b584172e98b4b31fff2d4ca99b4431d85335e59d55a4"
+    },
+    "post-write-observation.json": {
+      "bytes": 420,
+      "sha256": "386537fbc575262a51d7a186175887d833a0f163e15682bd215dbedd6eed9d55"
+    },
+    "receipt.json": {
+      "bytes": 2740,
+      "sha256": "219a87c9410602655c6090ac03a9d95e32311672d3a9086664c7928eaae2318f"
+    },
+    "strict-es2017-port-types.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-es2017-port-types.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-es2022-async-types.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "strict-es2022-async-types.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "summary.json": {
+      "bytes": 725,
+      "sha256": "c3e06c87a73d06c1ebe4e712394fe826c1c62f987bccb6fbd4e0253019f8f9a5"
+    }
+  }
+}
