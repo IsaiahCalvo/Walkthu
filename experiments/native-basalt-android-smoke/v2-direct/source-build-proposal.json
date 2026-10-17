@@ -1,0 +1,125 @@
+{
+  "ABI1_scope": "UNCHANGED actualService/client/source/raw8frame smoke;18Binder/19CABI;5s create/900ms calls/1s lifecycle",
+  "V2_production_runtime_proof_field_generated": false,
+  "V2_scope": "standalone actualNativeBatchV2 JNI only;19JNIcalls/8originalfrontendwitnesses/8emissions/drainedclose; notV2Service/Binder/productionavailability",
+  "execution_ready": false,
+  "future_build_bounds": {
+    "Android_execution": false,
+    "compile_jobs": 10,
+    "cpu": "root-selected",
+    "external_KILL_grace_seconds": 5,
+    "external_TERM_seconds": 295,
+    "output_bytes": 67108864,
+    "owned_RSS_bytes": 1610612736,
+    "tmp_floor_bytes": 536870912,
+    "whole_seconds": 300,
+    "work_seconds": 260,
+    "workspace_floor_bytes": 134217728
+  },
+  "future_prepare_argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
+    "--base-plan",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/build-plan-v2.json",
+    "--v2-publication-directory",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/results/actual-selective-NDK-v2",
+    "--v2-publication-sha256",
+    "697469a7150598ff88eb7bb57b9718eefadfbae7ab59a9bf6d35be3242054876",
+    "--v2-facade",
+    "/workspace/scratch/indoor-native-basalt-v2-bridge/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java",
+    "--v2-source-plan",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json",
+    "--output",
+    "ROOT_SELECTED_FRESH_EXTERNAL_DUAL_BUILD_PLAN.json"
+  ],
+  "newPython_authored_controls_prepared_UNRUN": 7,
+  "new_Kotlin_authored_same_reader_rejects": 15,
+  "new_namespace_only": true,
+  "old_ABI1_sources_APK_proofs_preserved": true,
+  "own_source_pins": [
+    {
+      "bytes": 885,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/AndroidManifest.xml",
+      "sha256": "e16967f5112361f7520cb869fbb32d085f963a7ffcb98be96bc07f7ca60e1e8e"
+    },
+    {
+      "bytes": 3596,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/DirectElf.kt",
+      "sha256": "0fb699071f9079eb48e9f6293eba4583117f427712bba2ba6dfeb25dab96b071"
+    },
+    {
+      "bytes": 12874,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/DirectV2Smoke.kt",
+      "sha256": "3bedeb04130f512195088fdbea6565a52f840d19c9c43ae6e3103629b9dbce62"
+    },
+    {
+      "bytes": 1360,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/PUBLIC-CASE-NOTICE.md",
+      "sha256": "8965cb0db60a2f35106753bd3a8d97cc687834af29e461011d4b98191525c202"
+    },
+    {
+      "bytes": 1454,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/V2-SOURCE-NOTICE.md",
+      "sha256": "c118e32b81337e736a77590517960d7e333e6b13d531bed247bc9babddb64865"
+    },
+    {
+      "bytes": 8855,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/V2WitnessChecks.kt",
+      "sha256": "1379aa326280d95745a626fc28d5ec544ef9a3c89dfe77404a5773fc3a8d18c3"
+    },
+    {
+      "bytes": 20787,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/build_dual.py",
+      "sha256": "b3783a1db329db78f95455c3c529d270115ac785e22a01cc2cc587b1c726e591"
+    },
+    {
+      "bytes": 5243,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/builder-derivation.json",
+      "sha256": "2b0304e2d821223735f24052e763300b158b59f76a3de71ab16bba0afa03f872"
+    },
+    {
+      "bytes": 5664,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/derive_builder.py",
+      "sha256": "b2c5eef1b752c12449d7fb8800f8b63fd3dc168ebd32b3f0e9ee561321f9ff4e"
+    },
+    {
+      "bytes": 4328,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/dual_collector.py",
+      "sha256": "b6b4482baef7dbbd1fc1ddaa47b3729f45f423188ffa085a2715f02e77d873ed"
+    },
+    {
+      "bytes": 6588,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
+      "sha256": "fd227b3065525cee522816c9c902a06b3169e2b66f093e0defcc855a5a588a83"
+    },
+    {
+      "bytes": 4162,
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/test_source_controls.py",
+      "sha256": "b1cc44f0470ebfee60f544f1d0bca60e2cd0f6c14fec22540fcea3801d5e38b6"
+    }
+  ],
+  "planned_guest_phase_change": "No added time: bothinstrumentations shareexisting900s phase; onepackage900s; outer3990+20 unchanged if sourceadapter/retentionaudit accepted",
+  "planned_instrumentations": [
+    "expo.modules.walkthunativebasalt.CloudSmoke",
+    "expo.modules.walkthunativebasalt.DirectV2Smoke"
+  ],
+  "planned_package": "org.walkthu.basalt.dualsmoke",
+  "prepare_compiler_Android_tests_status": "UNRUN; newPython AST parsed only; exactsourcebuilder derivation generated without execution",
+  "release": false,
+  "remaining_before_actual_guest": [
+    "review and run sourcecontrols plusactualinputpreparation",
+    "separate measured1.5GiB compilerlease andactualAPKinspection",
+    "bindNEW dualartifact/installedsignature/package; retain eachjournal andboundedlogcat evenfail; adaptnew-onlycleanup proofs",
+    "newfullgrowth/clock/source provenance andexclusiveguestresourceadmission"
+  ],
+  "schema": "walkthu-dual-smoke-source-build-proposal/v1",
+  "source_preparation_future_cap": {
+    "child_processes": 0,
+    "cpu": "root-selected",
+    "expected_input_bytes_approx": 283000000,
+    "output_bytes": 1048576,
+    "virtual_memory_bytes": 268435456,
+    "whole_seconds": 45
+  },
+  "source_review_requested_before_compiler": true
+}

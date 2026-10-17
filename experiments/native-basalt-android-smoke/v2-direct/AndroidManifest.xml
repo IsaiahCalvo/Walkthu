@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.walkthu.basalt.dualsmoke">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
+  <application android:debuggable="true" android:allowBackup="false"
+      android:extractNativeLibs="true" android:hasCode="true" android:label="Walkthu dual native cloud smoke">
+    <service android:name="expo.modules.walkthunativebasalt.NativeBasaltService"
+        android:exported="false" android:process=":walkthu_vio" />
+  </application>
+  <instrumentation android:name="expo.modules.walkthunativebasalt.CloudSmoke"
+      android:targetPackage="org.walkthu.basalt.dualsmoke" android:functionalTest="true" />
+  <instrumentation android:name="expo.modules.walkthunativebasalt.DirectV2Smoke"
+      android:targetPackage="org.walkthu.basalt.dualsmoke" android:functionalTest="true" />
+</manifest>
