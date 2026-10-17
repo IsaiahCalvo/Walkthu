@@ -1,0 +1,99 @@
+{
+  "schema": "walkthu-same-A-SVD-reference-actual-safe-summary/v1",
+  "status": "completed-diagnostic-not-algorithm-pass",
+  "source_commit": "aa38ff99",
+  "plan_sha256": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1",
+  "actual_tool_exit": 0,
+  "Bash_time_p": "real 27.35\nuser 7.94\nsys 6.01\n",
+  "monotonic_whole_s": 27.366660435014637,
+  "owner_postpublication_s_lower_bound": 26.96857496301527,
+  "CPU2_released": true,
+  "source_tools_matrix_held": true,
+  "final_owned": [],
+  "outer_group_absent": true,
+  "OOM0": true,
+  "resource_samples": 33,
+  "active_checks_under_unchanged_1e4_gate": true,
+  "old_fullU_unused_failure_preserved": true,
+  "initializer37_rerun": false,
+  "algorithm_or_threshold_changed": false,
+  "physical_qualified": false,
+  "matrix_or_factors_bodies_in_Git": false,
+  "external_inventory": [
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/.gitignore",
+      "bytes": 14,
+      "sha256": "240a3e0d37d2e86b614063f5347eb02d4f99ca6c254de6b82871ff8d95532a7d"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/NumPy-reference.log",
+      "bytes": 182,
+      "sha256": "d941f321c19bfc95a368aba74d6a365359bc960ff2ecae2b5434fc9920014370"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/actual-tool-observation.json",
+      "bytes": 2090,
+      "sha256": "eba9237194213e6fb5f0ef2c262c2742decd442f4b641c3b75387050b77a3d49"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/js-factor-seal.json",
+      "bytes": 284,
+      "sha256": "9b7cab587ece81d4ee2aa6d8ba1f973284ca76e1b06db087dd22dbbcc1df56b9"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/js-factors.json",
+      "bytes": 31672,
+      "sha256": "64b43a3c26780debc605aa229d093196aa1738fa166e5a1f20c5bc6346ad10d7"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/metrics.json",
+      "bytes": 2317,
+      "sha256": "4db03f4c5c75af9faa06a3d04c918eb3d47e0978807a7244259594bc22b9e4a6"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/node-cache/v22.23.3-x64-028885fb-1000/3e952971",
+      "bytes": 4508,
+      "sha256": "e271bca5dbdddf8a78f1eba4e087350f14a1cb354166381326e200efaf2246f7"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/node-cache/v22.23.3-x64-028885fb-1000/d2e5d46b",
+      "bytes": 10404,
+      "sha256": "79f81be2ab292abbfb4b0b5f15dd9f598c12d54534ecf4ecbbb418b5f7f5821e"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/numpy-factor-seal.json",
+      "bytes": 95,
+      "sha256": "101acd42644f8e1fb6ff64b865f737f7a74744fe259b52ef2c8523495db06ab5"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/numpy-factors.json",
+      "bytes": 33678,
+      "sha256": "4b9ff483a2644563813e7df6e5c9beec7c90da6c283b6585568b2437f98e6700"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/original-JSfeat.log",
+      "bytes": 142,
+      "sha256": "256d75dab588ac4e209d1c70fc2ef0f371c1bb8449b0881396a8994b24ff1b67"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/outer-one-shot.claim",
+      "bytes": 6,
+      "sha256": "f371121a2eaf1530434e679ba19d405c46fafcfc3880c75c224309a526a671f0"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/inner.log",
+      "bytes": 241,
+      "sha256": "cdb3b346999a5e3761ba4cf525dbda877d3dfc916fa4c4d09a269f98b05fb67e"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json",
+      "bytes": 16010,
+      "sha256": "15ab62b10b3a3eed075bf8f983c71ccfc807b149a8b786c006938a19de36e6b2"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/worker.json",
+      "bytes": 744,
+      "sha256": "4d49cce7db11a28d08ef43b6bd971a1befd42ecf34eaed302f272a65a7b1d769"
+    }
+  ]
+}

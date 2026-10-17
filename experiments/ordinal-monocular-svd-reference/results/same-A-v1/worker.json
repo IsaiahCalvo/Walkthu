@@ -1,0 +1,28 @@
+{
+  "active_checks_under_original_gate": true,
+  "camera_or_public_data_read": false,
+  "child_exit": 0,
+  "initializer_controls_rerun": false,
+  "matrix_sha256": "fc37bf47018769029d97f7383a4f32f92d4e4bdb41b62ff8d63992baeb8dce7d",
+  "numerical_gate_changed": false,
+  "schema": "walkthu-same-A-SVD-reference-worker/v1",
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "stages": [
+    {
+      "actual_exit": 0,
+      "name": "original-JSfeat",
+      "status": "passed",
+      "wall_s": 1.393302192009287
+    },
+    {
+      "actual_exit": 0,
+      "name": "NumPy-reference",
+      "status": "passed",
+      "wall_s": 1.7661321159976069
+    }
+  ],
+  "status": "passed",
+  "worker_wall_s": 14.173134549026145
+}

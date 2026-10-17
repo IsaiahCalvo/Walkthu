@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-same-A-SVD-external-tool-observation/v1",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "50",
+    "taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/run.py",
+    "--execute",
+    "--plan",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-svd-reference/plan.json",
+    "--sha256",
+    "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1",
+    "--other-growth-bytes",
+    "2684354560",
+    "--reserve-basis",
+    "root-app-v19-2048; VO-v2-256; joint-source256; own512; total3072MiB"
+  ],
+  "actual_tool_exit": 0,
+  "monotonic_whole_s": 27.366660435014637,
+  "reserved_bash_time_p": "real 27.35\nuser 7.94\nsys 6.01\n",
+  "outer_group": 476414,
+  "outer_group_absent": true,
+  "stdout": "{\"actual_inner_exit\": 0, \"error\": null, \"final_owned\": [], \"job_cleanup\": {\"initial\": [], \"remaining\": []}, \"phase_observations\": {\"publication\": {\"actual_child_exit\": 0, \"completion_observed_s_from_start\": 21.392971126013435, \"deadline_s_from_start\": 24.963969430013094, \"within_declared_phase\": true}, \"work\": {\"actual_child_exit\": 0, \"completion_observed_s_from_start\": 15.918687500990927, \"deadline_s_from_start\": 35.0, \"within_declared_phase\": true}}, \"postpublication_wall_s_lower_bound\": 26.96857496301527, \"publication\": {\"inner_receipt_verified\": true, \"job_passed\": true, \"receipt\": \"/workspace/scratch/ordinal-monocular-svd-reference-external/same-A-157aa2d8-1998-4a92-a23d-1ff874d09c23/owner/receipt.json\", \"sha256\": \"15ab62b10b3a3eed075bf8f983c71ccfc807b149a8b786c006938a19de36e6b2\"}, \"publication_cleanup\": {\"initial\": [], \"remaining\": []}, \"publisher_exit\": 0, \"receipt_terminal_and_actual_exit_all_required\": true, \"status\": \"passed\", \"whole_cap_s\": 45}\n",
+  "plan_sha256": "ff509030ecd0e29e4cf6319a8e849334330517076d4dbddcc70d695731b008c1"
+}
