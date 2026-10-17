@@ -1,0 +1,82 @@
+{
+  "protocol": "walkthu-capacity-research-archive-inputs/v1",
+  "status": "await-parent-private-content-review-and-exact-archive",
+  "worktrees": [
+    {
+      "worktree": "/workspace/scratch/indoor-noise-ai-options",
+      "branch": "refs/heads/research/indoor-noise-ai-options",
+      "head": "306cfdc906eea4aa5487715cf4352ed04d8e0caf",
+      "allocated_tracked_bytes": 19456000,
+      "docs": [
+        {
+          "path": "docs/research/indoor-clickup-noise-ai-options.md",
+          "bytes": 18125,
+          "sha256": "43c69e5fdd0a9812a5a4c6b72c4a732873c0e42a887f961145aca8613787900f",
+          "git_blob": "56f868e0cdbe6b7971a5815d465216664c218ec3"
+        }
+      ]
+    },
+    {
+      "worktree": "/workspace/scratch/indoor-expo-go-options",
+      "branch": "refs/heads/research/indoor-expo-go-options",
+      "head": "2cf9528ef00cb0b0a9cea0c66e78e216c81640b7",
+      "allocated_tracked_bytes": 19447808,
+      "docs": [
+        {
+          "path": "docs/research/indoor-expo-go-test-options.md",
+          "bytes": 10516,
+          "sha256": "6ec7ab6faaf18edd367cb8283b9ee7b02b2288143ac824ec813066b5fb3a81f6",
+          "git_blob": "1af546bc39df6635bf1486e886893e04c9a3ae9b"
+        }
+      ]
+    },
+    {
+      "worktree": "/workspace/scratch/indoor-platforms",
+      "branch": "refs/heads/research/indoor-platforms",
+      "head": "fc123ea991fc162984546b6f6794317fce57996f",
+      "allocated_tracked_bytes": 19460096,
+      "docs": [
+        {
+          "path": "docs/research/indoor-platform-capabilities.md",
+          "bytes": 21487,
+          "sha256": "5d6779d016615b6c26cfbd9c5fd1df13454debfaefc2b4bd2bea5633b11c2dbe",
+          "git_blob": "0a3b126e37459c7dc987393a2205cc10209327c1"
+        }
+      ]
+    },
+    {
+      "worktree": "/workspace/scratch/indoor-supplied-plans",
+      "branch": "refs/heads/research/indoor-supplied-plans",
+      "head": "e97d07cd68f3fa59bf3324bbbdfbac5ed6c14c3b",
+      "allocated_tracked_bytes": 19460096,
+      "docs": [
+        {
+          "path": "docs/research/indoor-supplied-plan-evidence.md",
+          "bytes": 21585,
+          "sha256": "d87d63c7d1db91d680ac390007e6f3de6d71edacd15cfdb4f7a7721429c3f9a3",
+          "git_blob": "2ef6031c116be1b39403cad6f435f3cc6dee62af"
+        }
+      ]
+    },
+    {
+      "worktree": "/workspace/scratch/indoor-tracking-editing",
+      "branch": "refs/heads/research/indoor-tracking-editing",
+      "head": "77678ea88da3937b5dffc9f9483aa12fc514cc34",
+      "allocated_tracked_bytes": 19451904,
+      "docs": [
+        {
+          "path": "docs/research/indoor-tracking-editing-patterns.md",
+          "bytes": 14544,
+          "sha256": "db0047164f6d0f0a77d5b01e00d9e0460b2ef4ca51a52307b8fdd7ce7b687cb2",
+          "git_blob": "d32075be1055d3734513ecb8b7c21daa0fa85109"
+        }
+      ]
+    }
+  ],
+  "tracked_allocated_total_bytes": 97275904,
+  "unique_doc_bytes": 86257,
+  "private_or_raw_coordinate_content_review": "Not performed here; source bytes were hashed/Git-compared only, contents not printed. Parent must complete content review before new durable archival publication.",
+  "required_archive_proof": "For each source doc, root archival path must contain exact same SHA and length plus source branch/head/path/blob provenance and restore command. Every branch ref retained. If content is unsuitable for new publication, HOLD rather than silently losing or redacting exact archival bytes.",
+  "current_clearance": "Mono, JS, Activity and Tracking explicitly clear current/future references; Dense re-queried, still pending. Root tracked source/named-plan/pin3221files and67known dependency aliases contain no exact candidate paths. Readable process target refs0, UID0 infrastructure221/274 remainsUNKNOWN.",
+  "no_mutation": "No source checkout removal, move, prune, cache/artifact/data deletion or source integration performed by this lane."
+}
