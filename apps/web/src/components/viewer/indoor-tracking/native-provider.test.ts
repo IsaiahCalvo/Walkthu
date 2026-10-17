@@ -184,11 +184,71 @@ describe("explicit generic native software provenance",()=>{
 
 
 describe("final generic processing revision",()=>{
-  it.each(["a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46","bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3"])("rejects historical processing %s even when both witnesses agree",async processing=>{
+  it.each(["a4a10067d0c89f7be4f75bbd55695143167b1455d3590379d92e8b1876a80e46","bbcd87b2a32d19721e79684a0074d97e6488835bc963c4fe7b06d733d719aeb3","a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30","1c89b9131d46448b43ede609bacbeed20774d53dbb7b757142c4a6977ef7faa4"])("rejects historical processing %s even when both witnesses agree",async processing=>{
     const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();
     v.diagnostic.genericSoftwareContext.creationContext.processing_implementation_sha256=processing;
     v.diagnostic.sourceInput.genericSoftwareContext.creationContext.processing_implementation_sha256=processing;
     h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);
     expect(h.engine.snapshot(10).localPose).toBeNull();h.provider.dispose();
+  });
+});
+
+describe("generic retained-window startup provenance",()=>{
+  const rejected=async(change:(v:ReturnType<typeof genericOriginalFlowViewerFixture>)=>void)=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();change(v);h.receive(h.packet(v));
+    expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);expect(h.engine.snapshot(10).localPose).toBeNull();h.provider.dispose();
+  };
+  it("preserves nonzero historical raw counters and all startup boundaries inside the unchanged packet cap",async()=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture(),packet=h.packet(v);
+    expect(new TextEncoder().encode(JSON.stringify(packet)).length).toBeLessThan(32*1024);h.receive(packet);
+    expect(h.events).toHaveLength(1);expect(h.events[0].nativeViewer.diagnostic?.sourceInput).toEqual(v.diagnostic.sourceInput);
+    expect(v.diagnostic.sourceInput.imuLossAdmission).toMatchObject({rawCounterBaseline:{droppedSamples:"62",droppedBatchesForUnacknowledgedImu:"36"},startupWitness:{observedBatches:3,lastOrdinal:1},historicalLossUnknown:true,losslessNativeAcquisition:null});
+    expect(h.engine.snapshot(10).localPose).toBeNull();h.provider.dispose();
+  });
+  it("accepts only exact-zero counters when no startup witness exists",async()=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();Object.assign(v.diagnostic.sourceInput.imuLossAdmission,{rawCounterBaseline:{droppedSamples:"0",droppedBatchesForUnacknowledgedImu:"0"},startupWitness:null});
+    h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(1);h.provider.dispose();
+    await rejected(v=>Object.assign(v.diagnostic.sourceInput.imuLossAdmission,{startupWitness:null}));
+  });
+  it.each(["missing","private-old-protocol","wrong-authority","invented-lossless","hidden-history","unknown-field"])("rejects incomplete or reinterpreted admission %s",async kind=>rejected(v=>{
+    const a=v.diagnostic.sourceInput.imuLossAdmission;if(kind==="missing")Reflect.deleteProperty(v.diagnostic.sourceInput,"imuLossAdmission");
+    if(kind==="private-old-protocol")a.protocol="native-imu-retained-window-admission/v1";
+    if(kind==="wrong-authority")a.authority="native-HAL-lossless-attestation";
+    if(kind==="invented-lossless")Object.assign(a,{losslessNativeAcquisition:true});if(kind==="hidden-history")a.historicalLossUnknown=false;
+    if(kind==="unknown-field")Object.assign(a,{profileBinding:"self-appointed-full-profile"});
+  }));
+  it.each(["profileId","sessionEpoch","worldEpoch","epoch","accelerometerId","gyroscopeId"])("binds startup current %s to the independently retained source",async key=>rejected(v=>{
+    const s=v.diagnostic.sourceInput.imuLossAdmission.scope;Object.assign(["profileId","sessionEpoch","worldEpoch"].includes(key)?s:s.registration,{[key]:"foreign"});
+  }));
+  it.each(["module_instance_token","owner_binding","loader_generation","calibration_sha256","config_sha256","profile_restart_key","processing_implementation_sha256"])("rejects a different actual-init runtime %s",async key=>rejected(v=>{
+    Object.assign(v.diagnostic.sourceInput.imuLossAdmission.runtimeBinding,{[key]:"foreign"});
+  }));
+  it.each(["-1","01","9223372036854775807","9223372036854775808",1,null])("rejects malformed or saturated raw counter %s",async value=>rejected(v=>{
+    Object.assign(v.diagnostic.sourceInput.imuLossAdmission.rawCounterBaseline,{droppedSamples:value});
+  }));
+  it.each(["missing-counter","counter-mismatch","batch-zero","ordinal-zero","ordinal-fraction","receipt-malformed","receipt-after-current","source-overlap","ordinal-overlap","no-source-history"])("rejects invalid last observed history %s",async kind=>rejected(v=>{
+    const a=v.diagnostic.sourceInput.imuLossAdmission,w=a.startupWitness;
+    if(kind==="missing-counter")Reflect.deleteProperty(a.rawCounterBaseline,"droppedSamples");
+    if(kind==="counter-mismatch")w.counters.droppedSamples="61";if(kind==="batch-zero")w.observedBatches=0;
+    if(kind==="ordinal-zero")w.lastOrdinal=0;if(kind==="ordinal-fraction")w.lastOrdinal=.5;
+    if(kind==="receipt-malformed")w.lastReceiptNs="01";
+    if(kind==="receipt-after-current")w.lastReceiptNs=(BigInt(v.diagnostic.raw.receiptSteadyNs)+BigInt(1)).toString();
+    if(kind==="source-overlap")w.lastSourceNs.accelerometer=v.diagnostic.raw.consumedImuNs;
+    if(kind==="ordinal-overlap")w.lastOrdinal=v.diagnostic.sourceInput.contributingNativeSources[0].observationOrdinal;
+    if(kind==="no-source-history")Object.assign(w.lastSourceNs,{accelerometer:null,gyroscope:null});
+  }));
+  it("preserves unknown history for a sensor absent from the last startup window",async()=>{
+    const h=setup();await h.provider.start();const v=genericOriginalFlowViewerFixture();Object.assign(v.diagnostic.sourceInput.imuLossAdmission.startupWitness.lastSourceNs,{gyroscope:null});
+    h.receive(h.packet(v));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(1);h.provider.dispose();
+  });
+  it.each(["counter-increase","counter-rollback","zero-reset","new-witness"])("retires rather than rebasing a live retained window: %s",async kind=>{
+    const h=setup();await h.provider.start();h.receive(h.packet(genericOriginalFlowViewerFixture()));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(1);h.now(30);h.tick();const v=genericOriginalFlowViewerFixture(2,2),a=v.diagnostic.sourceInput.imuLossAdmission;
+    if(kind==="zero-reset")Object.assign(a,{rawCounterBaseline:{droppedSamples:"0",droppedBatchesForUnacknowledgedImu:"0"},startupWitness:null});
+    else if(kind==="new-witness")a.startupWitness.observedBatches++;
+    else{a.rawCounterBaseline.droppedSamples=kind==="counter-increase"?"63":"61";a.startupWitness.counters.droppedSamples=a.rawCounterBaseline.droppedSamples;}
+    h.receive(h.packet(v));expect(h.provider.isRunning()).toBe(false);expect(h.events.some(e=>e.kind==="provider-pose"&&e.pose.tracking==="lost")).toBe(true);expect(h.engine.snapshot(30).localPose).toBeNull();h.provider.dispose();
+  });
+  it("keeps the 659 baseline distinct from the new startup admission",async()=>{
+    const h=setup();await h.provider.start();const old=originalFlowViewerFixture();Object.assign(old.diagnostic.sourceInput,{imuLossAdmission:genericOriginalFlowViewerFixture().diagnostic.sourceInput.imuLossAdmission});h.receive(h.packet(old));expect(h.events.filter(e=>e.kind==="provider-pose")).toHaveLength(0);h.provider.dispose();
   });
 });

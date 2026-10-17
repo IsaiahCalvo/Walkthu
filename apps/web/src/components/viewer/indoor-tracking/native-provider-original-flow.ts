@@ -7,7 +7,7 @@ export const GENERIC_ORIGINAL_FLOW_BACKEND_SHA256 = "321a2dda7d3accfa06e06e4c02e
 export const GENERIC_ORIGINAL_FLOW_HOST_SHA256 = "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8";
 export const GENERIC_ORIGINAL_FLOW_QUALIFICATION_SHA256 = "594bfb099ab3881fbc09fbf5300bd3fcb70e39cbe050c04d17ea07e61e9fe3c3";
 // Exact final native pipeline source-manifest digest; software identity only.
-export const GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256 = "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30";
+export const GENERIC_ORIGINAL_FLOW_PROCESSING_SHA256 = "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff";
 const ns = (value: unknown): value is string => typeof value === "string" && /^(0|[1-9][0-9]{0,18})$/.test(value) && BigInt(value) <= BigInt("9223372036854775807");
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 export type OriginalFlowViewerEvidence = { target: bigint; consumed: bigint; emission: bigint; captureId: string; context: string };
@@ -38,6 +38,41 @@ function genericContext(value:unknown,raw:Record<string,unknown>):string|null {
     context.source_clock!==raw.sourceClock||context.clock_epoch!==raw.clockEpoch||context.frame_epoch!==raw.frameEpoch||
     context.physical_accuracy!==null||context.native_qualified!==false)return null;
   return JSON.stringify([software.protocol,software.source,software.softwareQualificationScope,...creationKeys.map(key=>context[key])]);
+}
+
+const lossCounterKeys=["droppedSamples","droppedBatchesForUnacknowledgedImu"];
+const runtimeBindingKeys=["module_instance_token","owner_binding","loader_generation","calibration_sha256","config_sha256","profile_restart_key","processing_implementation_sha256"];
+const startupAuthority="RN-observed-unadmitted-history/current-profile-not-native-attestation";
+/** A compact declaration from the already owned RN/Worker path. Historical raw
+ * counters remain visible; this never certifies lossless acquisition or resets
+ * counters. The immutable fingerprint makes every later rebase retire the source. */
+function imuLossContext(value:unknown,input:Record<string,unknown>,raw:Record<string,unknown>,software:unknown):string|null {
+  const loss=nativeRecord(value),scope=nativeRecord(loss?.scope),registration=nativeRecord(scope?.registration),binding=nativeRecord(loss?.runtimeBinding),owner=nativeRecord(nativeRecord(software)?.creationContext),baseline=nativeRecord(loss?.rawCounterBaseline);
+  if(!loss||!scope||!registration||!binding||!owner||!baseline||
+    !exactKeys(loss,["protocol","authority","scope","runtimeBinding","rawCounterBaseline","startupWitness","historicalLossUnknown","losslessNativeAcquisition"])||
+    loss.protocol!=="native-imu-retained-window-evidence/v1"||loss.authority!==startupAuthority||loss.historicalLossUnknown!==true||loss.losslessNativeAcquisition!==null||
+    !exactKeys(scope,["profileId","sessionEpoch","worldEpoch","registration"])||scope.profileId!==raw.profileId||scope.sessionEpoch!==raw.clockEpoch||scope.worldEpoch!==raw.worldEpoch||
+    !exactKeys(registration,["epoch","accelerometerId","gyroscopeId"])||registration.epoch!==`${raw.clockEpoch}:sensor-registrations`||registration.accelerometerId!==`${raw.clockEpoch}:registered-accelerometer`||registration.gyroscopeId!==`${raw.clockEpoch}:registered-gyroscope`||
+    !exactKeys(binding,runtimeBindingKeys)||runtimeBindingKeys.some(key=>binding[key]!==owner[key])||!exactKeys(baseline,lossCounterKeys)||
+    lossCounterKeys.some(key=>!ns(baseline[key])||BigInt(baseline[key] as string)>=BigInt("9223372036854775807")))return null;
+  let witnessFingerprint:unknown=null;
+  if(loss.startupWitness===null){if(lossCounterKeys.some(key=>baseline[key]!=="0"))return null;}
+  else{
+    const witness=nativeRecord(loss.startupWitness),counters=nativeRecord(witness?.counters),lastSource=nativeRecord(witness?.lastSourceNs);
+    if(!witness||!counters||!lastSource||!exactKeys(witness,["observedBatches","counters","lastOrdinal","lastReceiptNs","lastSourceNs"])||
+      !Number.isSafeInteger(witness.observedBatches)||(witness.observedBatches as number)<1||!Number.isSafeInteger(witness.lastOrdinal)||(witness.lastOrdinal as number)<1||!ns(witness.lastReceiptNs)||
+      !exactKeys(counters,lossCounterKeys)||lossCounterKeys.some(key=>counters[key]!==baseline[key])||!exactKeys(lastSource,["accelerometer","gyroscope"])||
+      [lastSource.accelerometer,lastSource.gyroscope].every(value=>value===null))return null;
+    for(const kind of ["accelerometer","gyroscope"])if(lastSource[kind]!==null&&(!ns(lastSource[kind])||BigInt(lastSource[kind] as string)<=BigInt(0)||BigInt(lastSource[kind] as string)>BigInt(witness.lastReceiptNs)))return null;
+    if(!Array.isArray(input.contributingNativeSources))return null;
+    for(const item of input.contributingNativeSources){
+      const row=nativeRecord(item);if(!row||typeof row.kind!=="string"||!(row.kind in lastSource)||typeof row.observationOrdinal!=="number"||row.observationOrdinal<=(witness.lastOrdinal as number)||
+        !ns(row.rawReceiptElapsedRealtimeNs)||BigInt(row.rawReceiptElapsedRealtimeNs)<BigInt(witness.lastReceiptNs)||!ns(row.rawSensorTimestampNs)||
+        lastSource[row.kind]!==null&&BigInt(row.rawSensorTimestampNs)<=BigInt(lastSource[row.kind] as string))return null;
+    }
+    witnessFingerprint=[witness.observedBatches,...lossCounterKeys.map(key=>counters[key]),witness.lastOrdinal,witness.lastReceiptNs,lastSource.accelerometer,lastSource.gyroscope];
+  }
+  return JSON.stringify([loss.protocol,loss.authority,scope.profileId,scope.sessionEpoch,scope.worldEpoch,registration.epoch,registration.accelerometerId,registration.gyroscopeId,...runtimeBindingKeys.map(key=>binding[key]),...lossCounterKeys.map(key=>baseline[key]),witnessFingerprint]);
 }
 
 function sourceContext(value: unknown, raw: Record<string, unknown>): string | null {
@@ -93,7 +128,7 @@ export function originalFlowViewerEvidence(source: NativeSourceEvent, diagnostic
   const backend=raw.artifactSha256,generic=backend===GENERIC_ORIGINAL_FLOW_BACKEND_SHA256,input=nativeRecord(diagnostic?.sourceInput);
   const softwareContext=generic?genericContext(diagnostic?.genericSoftwareContext,raw):null;
   if(generic&&(softwareContext===null||softwareContext!==genericContext(input?.genericSoftwareContext,raw)))return null;
-  if(!generic&&(diagnostic?.genericSoftwareContext!==undefined||input?.genericSoftwareContext!==undefined))return null;
+  if(!generic&&(diagnostic?.genericSoftwareContext!==undefined||input?.genericSoftwareContext!==undefined||input?.imuLossAdmission!==undefined))return null;
   if (source.kind !== "provider-pose" || source.pose.providerId !== (generic?"generic-original-flow-observer-conditional":"original-flow-observer-conditional") || source.pose.frameId !== "OriginalFlow-configured-world-XY-Z" ||
       source.pose.qualification !== "conditional" || source.pose.horizontalHandedness !== "right-handed-up" || source.pose.physicalFloorId != null ||
       source.pose.qualificationEvidenceId !== "explicit-unmeasured-Basalt-model-and-current-graph-lineage" ||
@@ -123,9 +158,12 @@ export function originalFlowViewerEvidence(source: NativeSourceEvent, diagnostic
   if (target <= BigInt(0) || consumed < target || consumed-target > BigInt(10_000_000) || BigInt(raw.receiptSteadyNs as string) < emission) return null;
   const inputContext = sourceContext(diagnostic.sourceInput, raw);
   if (inputContext === null) return null;
+  const lossContext=generic&&input?imuLossContext(input.imuLossAdmission,input,raw,diagnostic?.genericSoftwareContext):null;
+  if(generic&&lossContext===null)return null;
   const context=[source.pose.providerId,source.pose.frameId,source.pose.frameEpoch,source.clock.epoch,
     raw.sourceClock,raw.clockEpoch,raw.frameEpoch,raw.worldEpoch,raw.profileId,raw.profileRestartKey,
     raw.artifactSha256,raw.reactorHandle,raw.observerInstanceEpoch,inputContext];
   if(softwareContext!==null)context.push(softwareContext);
+  if(lossContext!==null)context.push(lossContext);
   return {target,consumed,emission,captureId:raw.captureId as string,context:JSON.stringify(context)};
 }
