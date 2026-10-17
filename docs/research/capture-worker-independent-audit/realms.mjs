@@ -31,7 +31,10 @@ async function phase(mode){
    ctx=vm.createContext({performance:{now:()=>performance.now()},setTimeout,clearTimeout,console});
    ctx.window=ctx;ctx.ReactNativeWebView={postMessage:incoming};vm.runInContext(WORKER_PROGRAM,ctx,{timeout:1000});ctx.__walkthuCreateGaugeWorker(CHANNEL);
   }
-  const hello=await next();if(hello.kind!=='ready'||!ready)throw Error('actual-generated-ready');
+  const available=await next();if(available.kind!=='available')throw Error('actual-generated-available');
+  const handshake={protocol:PROTOCOL,channel:CHANNEL,kind:'hello',helloId:1};
+  if(thread)thread.postMessage(JSON.stringify(handshake));else ctx.__walkthuGaugeReceive(JSON.stringify(handshake));
+  const hello=await next();if(hello.kind!=='ready'||hello.helloId!==1||!ready)throw Error('actual-generated-ready');
   await new Promise(resolve=>setTimeout(resolve,25));
   const send=async command=>{if(failure)throw failure;inFlight=true;const started=performance.now(),cpu=process.cpuUsage();
    if(thread)thread.postMessage(JSON.stringify(command));else ctx.__walkthuGaugeReceive(JSON.stringify(command));
