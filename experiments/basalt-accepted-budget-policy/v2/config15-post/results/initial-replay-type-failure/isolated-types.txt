@@ -1,0 +1,2 @@
+experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts(21,46): error TS2345: Argument of type 'Row' is not assignable to parameter of type 'Readonly<{ files: unknown; processing: unknown; }>'.
+  Type 'Row' is missing the following properties from type 'Readonly<{ files: unknown; processing: unknown; }>': files, processing

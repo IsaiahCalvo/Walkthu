@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: config15 declaration is independently15, not inferred from a solver row
+ok 1 - config15 declaration is independently15, not inferred from a solver row
+  ---
+  duration_ms: 4.200625
+  type: 'test'
+  ...
+# Subtest: actual-owned config15 authored binding admits16attempts only after full lineage
+ok 2 - actual-owned config15 authored binding admits16attempts only after full lineage
+  ---
+  duration_ms: 116.886348
+  type: 'test'
+  ...
+# Subtest: config7 file cannot be labeled config15
+ok 3 - config7 file cannot be labeled config15
+  ---
+  duration_ms: 1.321271
+  type: 'test'
+  ...
+# Subtest: changed actual config15 bytes cannot borrow independent creation hash
+ok 4 - changed actual config15 bytes cannot borrow independent creation hash
+  ---
+  duration_ms: 3.149159
+  type: 'test'
+  ...
+# Subtest: different actual creation config hash is rejected
+ok 5 - different actual creation config hash is rejected
+  ---
+  duration_ms: 1.577792
+  type: 'test'
+  ...
+# Subtest: diagnostic-like context without preframe creation status is rejected
+ok 6 - diagnostic-like context without preframe creation status is rejected
+  ---
+  duration_ms: 0.5426
+  type: 'test'
+  ...
+# Subtest: foreign profile restart key cannot borrow another case registration
+ok 7 - foreign profile restart key cannot borrow another case registration
+  ---
+  duration_ms: 2.336239
+  type: 'test'
+  ...
+# Subtest: native or unspecified profile authority cannot relabel provided data
+ok 8 - native or unspecified profile authority cannot relabel provided data
+  ---
+  duration_ms: 1.495828
+  type: 'test'
+  ...
+# Subtest: eight falsefalse attempts cannot masquerade as completed config15 budget
+ok 9 - eight falsefalse attempts cannot masquerade as completed config15 budget
+  ---
+  duration_ms: 14.423366
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 164.320553

@@ -1,0 +1,52 @@
+{
+  "schema": "accepted-budget-config15-source-publication/v1",
+  "status": "failed-Node-only-replay-typecheck",
+  "actualToolExitCode": 1,
+  "checkedPostterminalSeconds": 28.547369777981658,
+  "controls": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0
+  },
+  "adapterES2017Types": "passed",
+  "savedRowsRead": false,
+  "GTRead": false,
+  "WASMOrEstimator": false,
+  "sourceHeld": true,
+  "finalOwned": [],
+  "firstError": "TS2345 decodeCase generic model Row lacks declared files and processing keys",
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 307,
+      "sha256": "6c2378d3f5edbb46bd7cc430c38654ac33ac6e6b947dbfc11525473159e9405a"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "adapter-ES2017-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 338,
+      "sha256": "5dc052a1c32f015fe039cb1471946fd78c1e0846d0cfe38c2ca4289d1b739508"
+    },
+    "authored-controls.txt": {
+      "bytes": 1923,
+      "sha256": "f1dc5fcc203ddf841069815fd0f54ed972a8940c458241722551cb6f54353e78"
+    },
+    "receipt.json": {
+      "bytes": 16651,
+      "sha256": "485252d7b41e7a9858a5fd713a5d9e987e1098368d4609c16b727c4b02263ad9"
+    },
+    "executed-plan.json": {
+      "bytes": 20321,
+      "sha256": "a2d5f45fc47529b2039447e9e04640c4f96a1a53a2cc9397c66b5c6207f75691"
+    },
+    "terminal.json": {
+      "bytes": 832,
+      "sha256": "d7356f171eedd764879ae450c6fbeba1ad5bd2c84378def1f9747b3c86a1430e"
+    }
+  }
+}
