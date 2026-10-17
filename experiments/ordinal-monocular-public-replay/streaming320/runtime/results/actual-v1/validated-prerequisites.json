@@ -1,0 +1,16 @@
+{
+  "actual_binding12": true,
+  "base_plan_sha256": "723054167c6538897b04dcfa767e5cdc18c4326797c21d8c641cfae517782aa0",
+  "derived_plan": {
+    "bytes": 218938,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/c15c5c77-70d6-4c1d-acde-86976c3b5969/runtime-input-plan.json",
+    "sha256": "7eb47a0032149a4cbafb8697c82abd7cfaa0ee05616843663f7c9419df464a68"
+  },
+  "only_changed_fields": [
+    "prerequisites",
+    "runtime_admission",
+    "streaming_backend_admission"
+  ],
+  "root_execution_lease_is_external": true,
+  "schema": "provided-streaming320185-prerequisites/v1"
+}

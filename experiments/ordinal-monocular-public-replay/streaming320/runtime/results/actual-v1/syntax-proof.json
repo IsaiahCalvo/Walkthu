@@ -1,0 +1,21 @@
+{
+  "Node_syntax_checks": 3,
+  "Python_AST": [
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/producer.py",
+      "sha256": "6ea42f4f46d499825e9c6c963f03ae83246b56f3f00cc8b5e60d42ce1f152745"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/runtime/owner.py",
+      "sha256": "2a5e4ff0d101f0709e25f72343bb5780d9e580ecbfb72255d8609fde82c4b2a4"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/runtime/commands.py",
+      "sha256": "c226e47b11ddee6e58bdb4266d370574f68659d707ee558f1d0dc10015138652"
+    }
+  ],
+  "assertions": 7,
+  "negative_indent_rejected": true,
+  "numerical_modules_or_images_executed": false,
+  "schema": "provided-streaming320-entry-syntax7/v1"
+}
