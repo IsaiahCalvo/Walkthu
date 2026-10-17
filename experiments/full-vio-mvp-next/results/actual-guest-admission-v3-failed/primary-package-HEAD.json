@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-exact-Android-primary-package-HEAD-only/v1",
+  "network_SDK_bodies_downloaded": false,
+  "rows": [
+    {
+      "package": "platform-tools",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-linux.zip",
+      "expected_compressed_bytes": 9054187,
+      "expected_SHA256": "d230f13842f60f782a8645f9c813f8f845bf36089ea7289f28c48f17979313f1",
+      "method": "HEAD",
+      "SDK_body_bytes_read": 0,
+      "status": 200,
+      "final_url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-linux.zip",
+      "Content_Length": "9054187",
+      "ETag": "\"67d252a\"",
+      "Last_Modified": "Thu, 30 Jul 2026 23:50:02 GMT",
+      "elapsed_seconds": 0.5037177820004217
+    },
+    {
+      "package": "emulator",
+      "url": "https://dl.google.com/android/repository/emulator-linux_x64-16428233.zip",
+      "expected_compressed_bytes": 349654171,
+      "expected_SHA256": "b08fc43d8608d2955f607f1b287beb525041e730086bdca3af152accac3af9c1",
+      "method": "HEAD",
+      "SDK_body_bytes_read": 0,
+      "status": 200,
+      "final_url": "https://dl.google.com/android/repository/emulator-linux_x64-16428233.zip",
+      "Content_Length": "349654171",
+      "ETag": "\"6e17769\"",
+      "Last_Modified": "Thu, 01 Oct 2026 14:57:05 GMT",
+      "elapsed_seconds": 0.24167470700012927
+    },
+    {
+      "package": "system-images;android-35;default;x86_64",
+      "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-35_r02.zip",
+      "expected_compressed_bytes": 782404023,
+      "expected_SHA256": "6dd7de33e63ef105cf2fabea6badda1dbe7665c96d8908e5f6e1407e63ff4556",
+      "method": "HEAD",
+      "SDK_body_bytes_read": 0,
+      "status": 200,
+      "final_url": "https://dl.google.com/android/repository/sys-img/android/x86_64-35_r02.zip",
+      "Content_Length": "782404023",
+      "ETag": "\"35097ff\"",
+      "Last_Modified": "Tue, 22 Oct 2024 13:39:57 GMT",
+      "elapsed_seconds": 0.2123827240002356
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "Bash_time_p": {
+    "real_s": 0.29,
+    "sys_s": 0.2,
+    "user_s": 0.08
+  },
+  "KILL_grace_s": 20,
+  "NEW_tmp_forensic_destination": "/tmp/walkthu-full-vio-guest-forensics-4c92bd3651d649cc9a5223568b4db337",
+  "PID": 37574,
+  "TERM_s": 3990,
+  "actual_tool_exit": 1,
+  "actual_whole_s": 0.5023929650005812,
+  "all_observed_owned_groups_absent": false,
+  "apk_sha256": "b2d833c62c28f407e583120ddc7872542dd59e5926b21ccac227561157c390e9",
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=20s",
+    "3990s",
+    "/usr/bin/taskset",
+    "-c",
+    "0",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/runtime-source/verify_plan.py",
+    "--plan",
+    "/tmp/walkthu-current-margin-guest-source-1d27f8a987764766af0988eaa0c01391/plan.json",
+    "--expected-sha256",
+    "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431"
+  ],
+  "caller_child": {
+    "pid": 37575,
+    "process_group": 37575,
+    "start_ticks": "576434"
+  },
+  "declared_whole_s": 3990,
+  "elapsed_s": 0.5105807440004355,
+  "elapsed_s_lower_bound": 0.0017281700002058642,
+  "final_owned": "unknown",
+  "initial_memory": {
+    "baseline_bytes": 8907608064,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "initial_tmp_free": 1583755264,
+  "initial_workspace_free": 498782208,
+  "latest_memory": {
+    "baseline_bytes": 8907608064,
+    "events": {
+      "high": 0,
+      "low": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    }
+  },
+  "output_root": "/workspace/scratch/native-basalt-android-smoke-external/dual-guest-caller-8110583376dc431095ec7aca77782325",
+  "owned_observed": [],
+  "plan_pre_post_held": true,
+  "plan_sha256": "c09f4304ab7ebbb1ed519727fc918891d327b476464313cf82c3c9b7d2581431",
+  "raw_journals_or_logcat_in_receipt": false,
+  "remaining_groups": "unknown",
+  "run_root": "/workspace/scratch/native-basalt-android-smoke-guest-b1f4fb0ce65a4ee5b9d51d68918513ac/dual-native-smoke-69575552e1714e3b94833fac7cd59c66",
+  "schema": "walkthu-dual-guest-caller/v1",
+  "source_pre_post_held": true,
+  "source_sha256": {
+    "level1_audit.py": "2d25fc452487a65965d7a1e1a2fad74e9297a61f7208b46f0a03af44ffcd9bc1",
+    "resource_margin.py": "4acf3cf9ecef6cd4e6d72d05b9d8b7bf4b6d4ac1804b0c72193619bd97eb0111",
+    "run_guest.py": "6e3439a72212a03e42c47382a4fe721718af5fc4bb4915099800180d3eb6b3c1"
+  },
+  "status": "terminal-observed",
+  "terminal_metadata_failure_class": "FileNotFoundError"
+}

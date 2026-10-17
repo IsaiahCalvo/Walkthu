@@ -1,5 +1,11 @@
 # Executable shared-memory floor repair
 
+The pending command below was subsequently attempted and correctly refused
+before Android because the original SDK434 was absent. See the [actual failure
+and current restore blocker](actual-guest-admission-and-restore-blocker.md).
+The source controls remain valid for their declared scope; they did not establish
+SDK/warm-source availability or Android qualification.
+
 The v3 current-APK guest source now enforces the 1GiB floor **inside** the strict
 15GiB shared limit. Actual20 controls passed, tool0, complete Bash0.641s, all51
 pins held, OOM0 and owned child group absent. No guest, SDK/AVD bodies, copy or
