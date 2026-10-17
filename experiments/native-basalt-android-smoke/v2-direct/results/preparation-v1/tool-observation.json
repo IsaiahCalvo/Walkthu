@@ -1,0 +1,23 @@
+{
+  "PID_kill_zero_observation": "ESRCH-absent-at-observation",
+  "actual_PID": 444685,
+  "actual_initial_chunk": "bdd376",
+  "actual_terminal_chunk": "fc3a2a",
+  "actual_tool_exit_code": 0,
+  "actual_tool_session_id": 41564,
+  "children_launched_by_helper": 0,
+  "helper_elapsed_s_lower_bound": 1.9500032799842302,
+  "initial_tool_call_wall_s": 1.001137868,
+  "no_PID_start_epoch_identity_claim": true,
+  "observation_UTC": "2026-10-17T05:15:47.243651+00:00",
+  "physical_source_review": {
+    "commit": "af57f418a31143b8807086b834c07cee8475339b",
+    "dual_review_sha256": "d27cbb8ca10ebfdf5c2e87a3f104ec4ac531dfbc326b1a99eb77e1d8b7a3cae8",
+    "scope": "source preparation/build only; no runtime or test borrowing"
+  },
+  "plan_sha256": "616ff8aad09733db41b5fc0d3c217e862ab89fcd24648f714ae268eafe4f5ad2",
+  "precise_outer_whole_wall_s": "not measured",
+  "receipt_sha256": "2a1876930ffedcff0fffb41e3c493ae6370d7671b5c7556949a9ee3c1cf7e880",
+  "schema": "walkthu-dual-preparation-tool-observation/v1",
+  "terminal_tool_call_wall_s": 3.7608e-05
+}

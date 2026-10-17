@@ -1,0 +1,96 @@
+{
+  "APK_jobs": {
+    "count": 10,
+    "names": [
+      "javac",
+      "kotlin",
+      "d8",
+      "aapt",
+      "align",
+      "debug-key",
+      "sign",
+      "signature",
+      "badging",
+      "manifest"
+    ],
+    "status": "UNRUN"
+  },
+  "Android_execution": false,
+  "Dense_cap_investigation": {
+    "601_case_evidence_bytes": 881319,
+    "JNI_source_reads_evidence_path": false,
+    "finding": "GNU601 consumer host metadata-cap rejection before nativePID/create/numerics; no input/model/frame invalidity finding",
+    "fixed_original8case_ed174266_evidence_bytes": 13880,
+    "old_consumer_metadata_cap": 65536,
+    "scope": "source API typed arrays/bytes; actual Android JNI unrun"
+  },
+  "bounds": {
+    "cleanup_s": 10,
+    "output_bytes": 67108864,
+    "overlay_reserve_bytes": 134217728,
+    "owned_rss_bytes": 1610612736,
+    "post_s": 30,
+    "tmp_reserve_bytes": 536870912,
+    "whole_s": 300,
+    "work_s": 260
+  },
+  "builder_path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/build_dual.py",
+  "builder_sha256": "b3783a1db329db78f95455c3c529d270115ac785e22a01cc2cc587b1c726e591",
+  "compiler_lease_admitted": false,
+  "future_build_argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/build_dual.py",
+    "--plan",
+    "/workspace/scratch/native-basalt-android-smoke-external/dual-prepare-v1-2c1b9355512842899ceddb269b5ebfb7/plan.json",
+    "--plan-sha256",
+    "616ff8aad09733db41b5fc0d3c217e862ab89fcd24648f714ae268eafe4f5ad2",
+    "--root-admission",
+    "ROOT_OWNED_NEW_ADMISSION_PATH",
+    "--root-admission-sha256",
+    "ROOT_OWNED_NEW_ADMISSION_SHA256"
+  ],
+  "new_Kotlin_witness_reader_mutations": {
+    "rejects": 15,
+    "status": "UNRUN; compiled by future build and executed in future actual AndroidDirectV2Smoke"
+  },
+  "new_authored_Python_controls": {
+    "future_argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct",
+      "-p",
+      "test_source_controls.py"
+    ],
+    "methods": 7,
+    "status": "UNRUN"
+  },
+  "new_runtime_proof_produced": false,
+  "next": "Run7Python sourcecontrols under separate small lease; compile under separate measured root1.5GiB lease. After actualAPKproof, bind both separatejournals/logcat and newonlycleanup in a newguestcandidate; oldd97 remainsheld.",
+  "outer_supervision_required": {
+    "KILL_grace_s": 5,
+    "TERM_s": 295,
+    "cpu": "root-selected fresh exclusive1.5GiB compilerlease after MonoABBA/GNU/etc release"
+  },
+  "plan_path": "/workspace/scratch/native-basalt-android-smoke-external/dual-prepare-v1-2c1b9355512842899ceddb269b5ebfb7/plan.json",
+  "plan_sha256": "616ff8aad09733db41b5fc0d3c217e862ab89fcd24648f714ae268eafe4f5ad2",
+  "preparation_receipt_sha256": "2a1876930ffedcff0fffb41e3c493ae6370d7671b5c7556949a9ee3c1cf7e880",
+  "production_v2_gate_or_registry_changed": false,
+  "release": false,
+  "root_admission_additions_required": {
+    "standalone_first_load_only": true,
+    "v2_facade_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+    "v2_library_sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+    "v2_notices_actual_closure_reviewed": "root must independently establish true; not granted by this proposal",
+    "v2_receipt_sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c"
+  },
+  "schema": "walkthu-dual-APK-build-admission-proposal/v1",
+  "unchanged_Kotlin_continuity_mutations": {
+    "rejects": 23,
+    "status": "compiledhistoricallyUNRUN; unchanged ABI1CloudSmoke actualAndroid execution still required"
+  }
+}
