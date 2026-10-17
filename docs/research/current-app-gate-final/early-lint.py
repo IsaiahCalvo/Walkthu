@@ -44,7 +44,7 @@ try:
  guard();pre=True
  def restrict():resource.setrlimit(resource.RLIMIT_FSIZE,(256*1024,256*1024))
  with(out/'eslint.log').open('xb')as log:
-  child=subprocess.Popen(command,cwd=root/'apps/web',stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=restrict,env={**os.environ,'NODE_COMPILE_CACHE':str(out/'node-cache'),'NEXT_TELEMETRY_DISABLED':'1'})
+  child=subprocess.Popen(command,cwd=root/'apps/web',stdout=log,stderr=subprocess.STDOUT,start_new_session=True,preexec_fn=restrict,env={**os.environ,'NODE_DISABLE_COMPILE_CACHE':'1','NEXT_TELEMETRY_DISABLED':'1'})
   while child.poll()is None:sample('eslint');assert time.monotonic()-START<50;time.sleep(.1)
   code=child.wait()
 except BaseException as e:failure=repr(e)
