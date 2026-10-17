@@ -1,0 +1,58 @@
+test_boolean_camera_index_is_not_integer_source_identity (test_adapter.AdapterControls.test_boolean_camera_index_is_not_integer_source_identity) ... ok
+test_boolean_current_handle_is_not_registration_identity (test_adapter.AdapterControls.test_boolean_current_handle_is_not_registration_identity) ... ok
+test_boolean_registration_counters_are_not_integer_proof (test_adapter.AdapterControls.test_boolean_registration_counters_are_not_integer_proof) ... ok
+test_boolean_revision_is_not_exact_revision_zero (test_adapter.AdapterControls.test_boolean_revision_is_not_exact_revision_zero) ... ok
+test_changed_initialization_counts_cannot_seed (test_adapter.AdapterControls.test_changed_initialization_counts_cannot_seed) ... ok
+test_changed_source_context_not_new_alignment (test_adapter.AdapterControls.test_changed_source_context_not_new_alignment) ... ok
+test_different_model_refuses (test_adapter.AdapterControls.test_different_model_refuses) ... ok
+test_incomplete_actual_certificate_unknown (test_adapter.AdapterControls.test_incomplete_actual_certificate_unknown) ... ok
+test_initialized_source_not_provider_state (test_adapter.AdapterControls.test_initialized_source_not_provider_state) ... ok
+test_lost_keeps_current_initialized_diagnostic_pose (test_adapter.AdapterControls.test_lost_keeps_current_initialized_diagnostic_pose) ... ok
+test_no_boolean_inferred_from_finite_placeholder (test_adapter.AdapterControls.test_no_boolean_inferred_from_finite_placeholder) ... ok
+test_noncurrent_consumed_cannot_borrow_future_GT (test_adapter.AdapterControls.test_noncurrent_consumed_cannot_borrow_future_GT) ... ok
+test_nonunit_quaternion_unknown_not_normalized_arbitrarily (test_adapter.AdapterControls.test_nonunit_quaternion_unknown_not_normalized_arbitrarily) ... FAIL
+test_observer_fault_prevents_accuracy_admission (test_adapter.AdapterControls.test_observer_fault_prevents_accuracy_admission) ... ok
+test_source_gap_not_interpolated_to_fake_pose (test_adapter.AdapterControls.test_source_gap_not_interpolated_to_fake_pose) ... ok
+test_wrong_actual_frame_refuses (test_adapter.AdapterControls.test_wrong_actual_frame_refuses) ... ok
+test_wrong_capture_not_same_time_pose (test_adapter.AdapterControls.test_wrong_capture_not_same_time_pose) ... ok
+test_wrong_rate_indices_not_retimed (test_adapter.AdapterControls.test_wrong_rate_indices_not_retimed) ... ok
+test_adjacent_group_requires_both_endpoints (test_evaluator.Controls.test_adjacent_group_requires_both_endpoints) ... ok
+test_admitted_pose_without_initialization_is_not_scored (test_evaluator.Controls.test_admitted_pose_without_initialization_is_not_scored) ... ok
+test_antipodal_quaternion_same_rotation (test_evaluator.Controls.test_antipodal_quaternion_same_rotation) ... ok
+test_exact_large_clock (test_evaluator.Controls.test_exact_large_clock) ... ok
+test_exact_one_second_rate_lags (test_evaluator.Controls.test_exact_one_second_rate_lags) ... ok
+test_forced_anchor_excluded_and_counted (test_evaluator.Controls.test_forced_anchor_excluded_and_counted) ... ok
+test_full_prefix_has_same_anchor_and_errors (test_evaluator.Controls.test_full_prefix_has_same_anchor_and_errors) ... ok
+test_gt_rollback_refused (test_evaluator.Controls.test_gt_rollback_refused) ... ok
+test_identical_source_path_zero_error (test_evaluator.Controls.test_identical_source_path_zero_error) ... ok
+test_initialized_false_not_finite_origin_assumption (test_evaluator.Controls.test_initialized_false_not_finite_origin_assumption) ... ok
+test_lost_diagnostic_pose_scored_but_never_promoted (test_evaluator.Controls.test_lost_diagnostic_pose_scored_but_never_promoted) ... ok
+test_missing_first_gt_never_reseeds (test_evaluator.Controls.test_missing_first_gt_never_reseeds) ... ok
+test_no_extrapolation (test_evaluator.Controls.test_no_extrapolation) ... ok
+test_no_future_best_anchor (test_evaluator.Controls.test_no_future_best_anchor) ... ok
+test_noncanonical_clock_refused (test_evaluator.Controls.test_noncanonical_clock_refused) ... ok
+test_one_rigid_first_pose_alignment (test_evaluator.Controls.test_one_rigid_first_pose_alignment) ... ok
+test_over_twenty_ms_unknown (test_evaluator.Controls.test_over_twenty_ms_unknown) ... ok
+test_rotation_error_not_phone_heading_claim (test_evaluator.Controls.test_rotation_error_not_phone_heading_claim) ... ok
+test_rpe_not_bridged_across_source_gap (test_evaluator.Controls.test_rpe_not_bridged_across_source_gap) ... ok
+test_rpe_not_bridged_across_unknown_pose (test_evaluator.Controls.test_rpe_not_bridged_across_unknown_pose) ... ok
+test_rpe_translation_detects_wrong_later_step (test_evaluator.Controls.test_rpe_translation_detects_wrong_later_step) ... ok
+test_scale_error_not_fitted_away (test_evaluator.Controls.test_scale_error_not_fitted_away) ... ok
+test_solver_flags_remain_separate_groups (test_evaluator.Controls.test_solver_flags_remain_separate_groups) ... ok
+test_source_rollback_refused (test_evaluator.Controls.test_source_rollback_refused) ... ok
+test_twenty_ms_closed_bracket (test_evaluator.Controls.test_twenty_ms_closed_bracket) ... ok
+test_unknown_initialization_not_anchor (test_evaluator.Controls.test_unknown_initialization_not_anchor) ... ok
+
+======================================================================
+FAIL: test_nonunit_quaternion_unknown_not_normalized_arbitrarily (test_adapter.AdapterControls.test_nonunit_quaternion_unknown_not_normalized_arbitrarily)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy/test_adapter.py", line 29, in test_nonunit_quaternion_unknown_not_normalized_arbitrarily
+    r,p=fixture();r['output']['quaternion_wxyz']=[2.,0,0,0];self.assertFalse(decode([r],p,1)[0]['admittedPose'])
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.027s
+
+FAILED (failures=1)

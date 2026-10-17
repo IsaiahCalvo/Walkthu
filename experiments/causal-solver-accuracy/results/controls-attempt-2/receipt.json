@@ -1,0 +1,136 @@
+{
+  "schema": "walkthu-causal-solver-accuracy-execution-v1",
+  "status": "failed",
+  "plan_sha256": "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+  "uuid": "061fa7dc47104affbaee4f9545a6aaef",
+  "binding_path": "/tmp/walkthu-causal-solver-accuracy/061fa7dc47104affbaee4f9545a6aaef/binding.json",
+  "analysis_output": "/tmp/walkthu-causal-solver-accuracy/061fa7dc47104affbaee4f9545a6aaef/analysis",
+  "stages": [
+    {
+      "name": "authored-controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/causal-solver-accuracy",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cap_s": 30,
+      "status": "failed-or-interrupted",
+      "pid": 376819,
+      "exit_code": 1,
+      "wall_s": 0.5103644120099489,
+      "log_sha256": "83d89d1bf16c4a2a3814e88733166c2d62734319f3f7fe775f17f0419047104b"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.8277250840037595,
+      "conservative_bytes": 10493911040,
+      "memory_current_bytes": 13720244224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 969891840,
+      "overlay_free_bytes": 157052928
+    },
+    {
+      "at_s": 0.8280405809928197,
+      "conservative_bytes": 10493911040,
+      "memory_current_bytes": 13720244224,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 969891840,
+      "overlay_free_bytes": 157052928
+    },
+    {
+      "at_s": 0.961585859011393,
+      "conservative_bytes": 10521538560,
+      "memory_current_bytes": 13747679232,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 969891840,
+      "overlay_free_bytes": 157052928
+    },
+    {
+      "at_s": 0.971894209011225,
+      "conservative_bytes": 10522267648,
+      "memory_current_bytes": 13748604928,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 969891840,
+      "overlay_free_bytes": 157052928
+    },
+    {
+      "at_s": 1.92058313000598,
+      "conservative_bytes": 10521890816,
+      "memory_current_bytes": 13748011008,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 969883648,
+      "overlay_free_bytes": 157052928
+    },
+    {
+      "at_s": 1.9212015609955415,
+      "conservative_bytes": 10521890816,
+      "memory_current_bytes": 13748011008,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 969883648,
+      "overlay_free_bytes": 157052928
+    }
+  ],
+  "phase_caps_s": {
+    "shared_work": 100,
+    "authored_controls": 30,
+    "sealed_postscore": 60,
+    "owned_cleanup": 10,
+    "final_pin_postcheck": 10,
+    "whole": 120
+  },
+  "whole_cap_s": 120,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_access_authorized_postseal": true,
+  "scoring_stage_may_read_GT": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    2
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 4294967296,
+    "conservative_plus_forecast_bytes": 15325749248,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 9261,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:authored-controls"
+  },
+  "work_elapsed_s": 1.4738909570151009,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.29512835800414905,
+  "outputs": {
+    "authored-controls.txt": {
+      "bytes": 6045,
+      "sha256": "83d89d1bf16c4a2a3814e88733166c2d62734319f3f7fe775f17f0419047104b"
+    }
+  },
+  "post_elapsed_s": 0.21587059801095165,
+  "whole_elapsed_s": 1.9850312850030605,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

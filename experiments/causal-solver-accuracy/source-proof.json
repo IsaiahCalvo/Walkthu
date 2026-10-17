@@ -162,6 +162,7 @@
       "Declared integer registration/current counters reject bool; four authored regressions.",
       "Parse the same plan bytes whose SHA is checked, with later drift checks retained.",
       "Remove unused off-by-one ROOT.",
+      "After actual43/44 control failure, clear BOTH position/quaternion if either validation fails; existing regression unchanged.",
       "Known analysis/aggregate.json final bytes/SHA is included after cleanup and compared with its captured analysis SHA."
     ],
     "reviewScope": "Source-only; no original numerical method/selection/policy changes"
@@ -234,7 +235,7 @@
     "newEvaluator": "MIT"
   },
   "limits": [
-    "No real pose/GT vectors parsed, no source imports/tests/numerical evaluation yet.",
+    "No real pose/GT vectors parsed, prior frozen44-control run had43pass/1fail, no numerical evaluation yet; amended frozen source remains untested.",
     "Four-boundary report is context only; all402 source groups will be classified independently.",
     "No rank/conditioning/physical accuracy inferred from source publication or accepted LM counts.",
     "Strict candidate policy and geometry gates remain unchanged."

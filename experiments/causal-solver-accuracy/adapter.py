@@ -35,7 +35,7 @@ def decode(rows,rule,queries=201):
   position=quaternion=None;pose_reason='unknown-initialized-current-pose'
   if d.get('finite')is True and initialized is True and good_observer:
    try:position=rigid.vector(d['position'],3);quaternion=rigid.quaternion(d['quaternion_wxyz']);pose_reason='finite-initialized-source-pose-not-candidate-admission'
-   except ValueError:pose_reason='invalid-finite-pose-or-unit-quaternion'
+   except ValueError:position=quaternion=None;pose_reason='invalid-finite-pose-or-unit-quaternion'
   if p['candidate']is not None:
    c=p['candidate']
    if [c[k]for k in ['xM','yM','upM']]!=d['position']or c['quaternionWxyz']!=d['quaternion_wxyz']or c['targetNs']!=i['source_ns']or c['consumedImuNs']!=d['consumed_imu_ns']or c['artifactSha256']!=rule['module_sha256']:raise ValueError('unchanged-current-candidate-output')

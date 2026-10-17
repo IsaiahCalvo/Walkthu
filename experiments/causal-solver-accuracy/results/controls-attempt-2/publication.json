@@ -1,0 +1,41 @@
+{
+  "protocol": "walkthu-causal-solver-accuracy-publication/v1",
+  "status": "failed-authored-controls-no-scoring",
+  "sourceCommit": "2390f25d",
+  "planSha256": "4f51f318ed466541b54e4c283d55b7a9eb8087198466463d7a78a8ea8ceb7fbd",
+  "uuid": "061fa7dc47104affbaee4f9545a6aaef",
+  "actualToolExitCode": 1,
+  "checkedAfterTerminalWholeSeconds": 2.1069685080146883,
+  "stageWallSeconds": 0.5103644120099489,
+  "unittestElapsedSeconds": 0.027,
+  "authoredTests": 44,
+  "authoredPassed": 43,
+  "authoredFailed": 1,
+  "failedCase": "test_nonunit_quaternion_unknown_not_normalized_arbitrarily",
+  "cause": "position assigned before quaternion validation; rejection left nonnull position and admittedPose true",
+  "assertionChanged": false,
+  "sourceUnchangedDuringAttempt": true,
+  "scoringQueries": 0,
+  "GTVectorsOrRealPoseRowsParsed": false,
+  "actualAffinity": [
+    2
+  ],
+  "remainingOwned": [],
+  "receiptAndTerminalHashesMatched": true,
+  "proofFiles": {
+    "authored-controls.txt": {
+      "bytes": 6045,
+      "sha256": "83d89d1bf16c4a2a3814e88733166c2d62734319f3f7fe775f17f0419047104b"
+    },
+    "receipt.json": {
+      "bytes": 4268,
+      "sha256": "6c7e646661a9ac8291d95d8eab1c97cda3daf8032f33e3de38a52e5f5a2b66e3"
+    },
+    "terminal.json": {
+      "bytes": 774,
+      "sha256": "38f3ed2827e8e43a531e05ad4dc803ac85a5c287ee186b3bb2e284efdc03fd6d"
+    }
+  },
+  "priorAdmissionFailurePreserved": "../admission-attempt-1",
+  "nextFix": "Clear both position and quaternion on failed pose validation; freeze replacement source/plan before any retry."
+}
