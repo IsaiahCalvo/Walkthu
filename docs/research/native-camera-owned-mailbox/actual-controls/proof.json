@@ -1,0 +1,57 @@
+{
+  "schema": "owned-camera-mailbox-control-proof/v1",
+  "functionalSourceCommit": "4f0f2daa",
+  "scope": "25 authored source/lifetime/cap controls; no module/browser/hardware execution",
+  "controlGroups": {
+    "newMailbox": 22,
+    "unchangedGenericImuCapacityAndController": 3
+  },
+  "actualCounts": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0
+  },
+  "actualElapsedS": 2.506304306007223,
+  "actualToolExitCode": 0,
+  "actualToolAuthority": "root reported tool terminal; sealed child receipt independently read and hashed",
+  "sourceHeld": true,
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "rootJointForecast": {
+    "root_full_admission_sha256": "b56f0cdbdc4311a1727c27b2098e5bb6f320e97475539d76ba20cb8970598b00",
+    "fresh_conservative_bytes": 11145388032,
+    "full_original_baseline_bytes": 10814111744,
+    "full_forecast_bytes": 4294967296,
+    "root_safety_bytes": 268435456,
+    "combined_forecast_bytes": 15914385408,
+    "created_utc": "2026-10-17T02:44:47.550005+00:00",
+    "basis": "ONE512MiB pure batch allowed by full GNU lease; remaining GNU growth counted once, no other batch/replay/Gradle/guest/full gate"
+  },
+  "physicalSourceReview": {
+    "commit": "acb16151",
+    "artifactSha256": "c0477cb67f9fe43c25aa1b9813087b450f1a6f3b5f7bab2c9a716aae274d694d",
+    "runtimeExecutedByReviewer": false
+  },
+  "artifacts": [
+    {
+      "path": "plan.json",
+      "bytes": 8903,
+      "sha256": "ef811e361e615c19794719200b7af9c86efd1d2af95a225d4b85a0f3cc91b6ce"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1548,
+      "sha256": "74cc7e5422079b458cd4b72e9bdcde81b41f479e9b1b9e805b01502de3152161"
+    },
+    {
+      "path": "root-pointer.json",
+      "bytes": 923,
+      "sha256": "0e328524788285e0053ce703c9f3123e1b2ad0527e5169120678615f042d688c"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 2617,
+      "sha256": "eb4dfee028215b0e18972c48dbbed3097a9c069aa9cbc0f7b5e823b11ee89627"
+    }
+  ]
+}
