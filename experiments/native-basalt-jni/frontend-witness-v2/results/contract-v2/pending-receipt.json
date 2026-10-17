@@ -1,0 +1,1110 @@
+{
+  "schema": "walkthu-native-jni-contract-smoke/v1",
+  "status": "pending",
+  "phases": [
+    {
+      "name": "prepare-v2-sources",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/prepare.py",
+        "--output",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared"
+      ],
+      "pid": 426940,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 426940,
+        "absent": true
+      },
+      "wall_s": 0.8845672660099808,
+      "log_sha256": "15aec823e91b7070047bff497767d6b04b9b38c814a322a6d47aa899eb865c72"
+    },
+    {
+      "name": "java-declarations",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/javac",
+        "-J-Xmx128m",
+        "-J-XX:MaxMetaspaceSize=128m",
+        "-J-XX:CompressedClassSpaceSize=64m",
+        "-J-XX:ReservedCodeCacheSize=64m",
+        "-J-XX:+UseSerialGC",
+        "-J-XX:ActiveProcessorCount=1",
+        "-h",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "-d",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/NativeBatchV2.java"
+      ],
+      "pid": 426941,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 426941,
+        "absent": true
+      },
+      "wall_s": 2.5157231009798124,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "host-control-compile",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/usr/bin/c++",
+        "-std=c++17",
+        "-O0",
+        "-pthread",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/controls.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/contract-controls",
+        "-ldl",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-controls.d"
+      ],
+      "pid": 426965,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 426965,
+        "absent": true
+      },
+      "wall_s": 10.973368834995199,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "host-controls",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/contract-controls"
+      ],
+      "pid": 427058,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427058,
+        "absent": true
+      },
+      "wall_s": 0.88378682199982,
+      "log_sha256": "94a7f1a20bf05dd68db4a48f8924025f30bda4ef7345d7c7d8ab963c21819ebf"
+    },
+    {
+      "name": "x86_64-jni",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/jni_v2.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.d"
+      ],
+      "pid": 427059,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427059,
+        "absent": true
+      },
+      "wall_s": 1.951742999983253,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "x86_64-witness",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk_syntax.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.d"
+      ],
+      "pid": 427062,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427062,
+        "absent": true
+      },
+      "wall_s": 5.986513365001883,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "arm64-jni",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/jni_v2.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.d"
+      ],
+      "pid": 427075,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427075,
+        "absent": true
+      },
+      "wall_s": 2.094341379008256,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "arm64-witness",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+        "-std=c++17",
+        "-O0",
+        "-fPIC",
+        "-fexceptions",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared",
+        "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2",
+        "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+        "-I/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2",
+        "-c",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk_syntax.cpp",
+        "-o",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.o",
+        "-MD",
+        "-MF",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.d"
+      ],
+      "pid": 427082,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427082,
+        "absent": true
+      },
+      "wall_s": 6.509793895995244,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bundle-proof-controls",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof-controls.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--alias:crypto-js/sha256=/workspace/scratch/indoor-runtime/node_modules/crypto-js/sha256.js",
+        "--outfile=/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-controls.cjs"
+      ],
+      "pid": 427091,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427091,
+        "absent": true
+      },
+      "wall_s": 0.8641477610217407,
+      "log_sha256": "aedf6c4c2bc3558826e544fe86abfa7291f837b0971541cecb94c771e3b531fe"
+    },
+    {
+      "name": "proof-controls",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-reporter=tap",
+        "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-controls.cjs"
+      ],
+      "pid": 427095,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427095,
+        "absent": true
+      },
+      "wall_s": 1.4411902239953633,
+      "log_sha256": "57debca057c3effce12e79c5e36b7630f67b1382aedda877ad70253f40066dc8"
+    },
+    {
+      "name": "proof-source-types",
+      "status": "passed",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--lib",
+        "ES2022,DOM",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--types",
+        "node",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof-controls.ts"
+      ],
+      "pid": 427108,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427108,
+        "absent": true
+      },
+      "wall_s": 7.536779300979106,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "portable-proof-ES2017-types",
+      "status": "started",
+      "cap_s": 160,
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2017",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof.ts"
+      ],
+      "pid": 427120,
+      "exit_code": 0,
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "group": {
+        "pgid": 427120,
+        "absent": true
+      },
+      "wall_s": 7.298266842000885,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "backend_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "whole_cap_s": 180,
+  "memory": [
+    {
+      "at_s": 4.377067969995551,
+      "conservative_bytes": 10944831488,
+      "current_bytes": 14329540608,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 4.4550277369853575,
+      "conservative_bytes": 10945552384,
+      "current_bytes": 14330060800,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 4.465552139998181,
+      "conservative_bytes": 10945785856,
+      "current_bytes": 14330413056,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 5.3428099989832845,
+      "conservative_bytes": 10948055040,
+      "current_bytes": 14322941952,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 5.350315947987838,
+      "conservative_bytes": 10949640192,
+      "current_bytes": 14324400128,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 5.852138393995119,
+      "conservative_bytes": 11013668864,
+      "current_bytes": 14391746560,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 6.36408084697905,
+      "conservative_bytes": 11097759744,
+      "current_bytes": 14448324608,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 6.866176696988987,
+      "conservative_bytes": 10985582592,
+      "current_bytes": 14332186624,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 7.861575199989602,
+      "conservative_bytes": 10965688320,
+      "current_bytes": 14312194048,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 7.876192249997985,
+      "conservative_bytes": 10966470656,
+      "current_bytes": 14312861696,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.377567924995674,
+      "conservative_bytes": 11042635776,
+      "current_bytes": 14392197120,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 8.878522743994836,
+      "conservative_bytes": 11097894912,
+      "current_bytes": 14434803712,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 9.381442989979405,
+      "conservative_bytes": 11141201920,
+      "current_bytes": 14478245888,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 9.883014566992642,
+      "conservative_bytes": 11167055872,
+      "current_bytes": 14494142464,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 10.399657424975885,
+      "conservative_bytes": 11207925760,
+      "current_bytes": 14535204864,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 10.904810092994012,
+      "conservative_bytes": 11245244416,
+      "current_bytes": 14561169408,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 11.406210844987072,
+      "conservative_bytes": 11307479040,
+      "current_bytes": 14623535104,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 11.910193813993828,
+      "conservative_bytes": 11356971008,
+      "current_bytes": 14640443392,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 12.411925370979588,
+      "conservative_bytes": 11383934976,
+      "current_bytes": 14667911168,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 12.91894833400147,
+      "conservative_bytes": 11437236224,
+      "current_bytes": 14718623744,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 13.420417758985423,
+      "conservative_bytes": 11449282560,
+      "current_bytes": 14731882496,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 13.92501964897383,
+      "conservative_bytes": 11485925376,
+      "current_bytes": 14768623616,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 14.42625166097423,
+      "conservative_bytes": 11505864704,
+      "current_bytes": 14788399104,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 14.928848985990044,
+      "conservative_bytes": 11517788160,
+      "current_bytes": 14800433152,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 15.433169949974399,
+      "conservative_bytes": 11541811200,
+      "current_bytes": 14824792064,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 15.934240578993922,
+      "conservative_bytes": 11481214976,
+      "current_bytes": 14768427008,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 16.435666427976685,
+      "conservative_bytes": 11457339392,
+      "current_bytes": 14741172224,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 16.94039920499199,
+      "conservative_bytes": 11474903040,
+      "current_bytes": 14758453248,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 17.441479493980296,
+      "conservative_bytes": 11112357888,
+      "current_bytes": 14404186112,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 17.94329336399096,
+      "conservative_bytes": 11167588352,
+      "current_bytes": 14465888256,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 18.837777198990807,
+      "conservative_bytes": 11169955840,
+      "current_bytes": 14453252096,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 18.847036245977506,
+      "conservative_bytes": 11170205696,
+      "current_bytes": 14453657600,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 19.725779608997982,
+      "conservative_bytes": 11175325696,
+      "current_bytes": 14458830848,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 19.736564671999076,
+      "conservative_bytes": 11175694336,
+      "current_bytes": 14459203584,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 20.23826950098737,
+      "conservative_bytes": 11221442560,
+      "current_bytes": 14505754624,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 20.742348761996254,
+      "conservative_bytes": 11244191744,
+      "current_bytes": 14528864256,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 21.684542118979152,
+      "conservative_bytes": 10950082560,
+      "current_bytes": 14234476544,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 21.696711773984134,
+      "conservative_bytes": 10950410240,
+      "current_bytes": 14234836992,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 22.205144070001552,
+      "conservative_bytes": 10980769792,
+      "current_bytes": 14265200640,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 22.740074804984033,
+      "conservative_bytes": 11000410112,
+      "current_bytes": 14285168640,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 23.248158158996375,
+      "conservative_bytes": 11018350592,
+      "current_bytes": 14303236096,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 23.749498589982977,
+      "conservative_bytes": 11047788544,
+      "current_bytes": 14333095936,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 24.251234872994246,
+      "conservative_bytes": 11075678208,
+      "current_bytes": 14362144768,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 24.75631647297996,
+      "conservative_bytes": 11132960768,
+      "current_bytes": 14420545536,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 25.28004600899294,
+      "conservative_bytes": 11186855936,
+      "current_bytes": 14475325440,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 25.782151967985556,
+      "conservative_bytes": 11149234176,
+      "current_bytes": 14438129664,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 26.28454259299906,
+      "conservative_bytes": 11138789376,
+      "current_bytes": 14427680768,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 26.789246414002264,
+      "conservative_bytes": 11138977792,
+      "current_bytes": 14427508736,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 27.675686631002463,
+      "conservative_bytes": 10982158336,
+      "current_bytes": 14270676992,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 27.687155224994058,
+      "conservative_bytes": 10982395904,
+      "current_bytes": 14271074304,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 28.19280209299177,
+      "conservative_bytes": 11009146880,
+      "current_bytes": 14299869184,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 28.694708069000626,
+      "conservative_bytes": 11034685440,
+      "current_bytes": 14325297152,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 29.77722012498998,
+      "conservative_bytes": 10928795648,
+      "current_bytes": 14219730944,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 29.79852091000066,
+      "conservative_bytes": 10929143808,
+      "current_bytes": 14220328960,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 30.3011727379926,
+      "conservative_bytes": 10959777792,
+      "current_bytes": 14251147264,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 30.80286688898923,
+      "conservative_bytes": 10981031936,
+      "current_bytes": 14272380928,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 31.30476547998842,
+      "conservative_bytes": 11008536576,
+      "current_bytes": 14299901952,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 31.82844327998464,
+      "conservative_bytes": 11025186816,
+      "current_bytes": 14316417024,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 32.330950119998306,
+      "conservative_bytes": 11046334464,
+      "current_bytes": 14337650688,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 32.8324808649777,
+      "conservative_bytes": 11061870592,
+      "current_bytes": 14353117184,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 33.33640107998508,
+      "conservative_bytes": 11084365824,
+      "current_bytes": 14375657472,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 33.860716461989796,
+      "conservative_bytes": 11099168768,
+      "current_bytes": 14390337536,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 34.36344229799579,
+      "conservative_bytes": 11104931840,
+      "current_bytes": 14396149760,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 34.877784450975014,
+      "conservative_bytes": 11085402112,
+      "current_bytes": 14376677376,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 35.38039984597708,
+      "conservative_bytes": 11085512704,
+      "current_bytes": 14376435712,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 36.29342325698235,
+      "conservative_bytes": 10930008064,
+      "current_bytes": 14220808192,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 36.305505152995465,
+      "conservative_bytes": 10930221056,
+      "current_bytes": 14221152256,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 37.16151241198531,
+      "conservative_bytes": 10930147328,
+      "current_bytes": 14221250560,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 37.17223062098492,
+      "conservative_bytes": 10930540544,
+      "current_bytes": 14221582336,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 37.673594349995255,
+      "conservative_bytes": 10963156992,
+      "current_bytes": 14254174208,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 38.60738526599016,
+      "conservative_bytes": 10930176000,
+      "current_bytes": 14221303808,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 38.62056211399613,
+      "conservative_bytes": 10930561024,
+      "current_bytes": 14221615104,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 39.12211490797927,
+      "conservative_bytes": 10973171712,
+      "current_bytes": 14264299520,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 39.63045912599773,
+      "conservative_bytes": 10989973504,
+      "current_bytes": 14281302016,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 40.14145515699056,
+      "conservative_bytes": 11007406080,
+      "current_bytes": 14298603520,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 40.67566940598772,
+      "conservative_bytes": 11013775360,
+      "current_bytes": 14305546240,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 41.178245071991114,
+      "conservative_bytes": 11043614720,
+      "current_bytes": 14334906368,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 41.68045790397446,
+      "conservative_bytes": 11067031552,
+      "current_bytes": 14358237184,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 42.189181010995526,
+      "conservative_bytes": 11073146880,
+      "current_bytes": 14364266496,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 42.72003318197676,
+      "conservative_bytes": 11089731584,
+      "current_bytes": 14381043712,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 43.22518412099453,
+      "conservative_bytes": 11106680832,
+      "current_bytes": 14397820928,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 43.72728400898632,
+      "conservative_bytes": 11109851136,
+      "current_bytes": 14400876544,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 44.23042907999479,
+      "conservative_bytes": 11111661568,
+      "current_bytes": 14402711552,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 44.750950050976826,
+      "conservative_bytes": 11113754624,
+      "current_bytes": 14405070848,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 45.263487211981555,
+      "conservative_bytes": 11115556864,
+      "current_bytes": 14406643712,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 46.14838055698783,
+      "conservative_bytes": 10931572736,
+      "current_bytes": 14222614528,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 46.160423016001005,
+      "conservative_bytes": 10932011008,
+      "current_bytes": 14223187968,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 46.77339867898263,
+      "conservative_bytes": 10968444928,
+      "current_bytes": 14259576832,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 47.287358752975706,
+      "conservative_bytes": 11000262656,
+      "current_bytes": 14291476480,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 47.792776046000654,
+      "conservative_bytes": 11014393856,
+      "current_bytes": 14305488896,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 48.29481859999942,
+      "conservative_bytes": 11048706048,
+      "current_bytes": 14339829760,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 48.79722363100154,
+      "conservative_bytes": 11065438208,
+      "current_bytes": 14356602880,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 49.32201264897594,
+      "conservative_bytes": 11091697664,
+      "current_bytes": 14383079424,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 49.82428299399908,
+      "conservative_bytes": 11107692544,
+      "current_bytes": 14399070208,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 50.34797345098923,
+      "conservative_bytes": 11118292992,
+      "current_bytes": 14409555968,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 50.852557996986434,
+      "conservative_bytes": 11129532416,
+      "current_bytes": 14420819968,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 51.35583389599924,
+      "conservative_bytes": 11136430080,
+      "current_bytes": 14428684288,
+      "oom": 0,
+      "oom_kill": 0
+    },
+    {
+      "at_s": 51.86061571299797,
+      "conservative_bytes": 11139325952,
+      "current_bytes": 14431567872,
+      "oom": 0,
+      "oom_kill": 0
+    }
+  ],
+  "elapsed_s_lower_bound": 53.44829968200065,
+  "prior_charged_wall_s": 19.96,
+  "cumulative_elapsed_s_lower_bound": 73.40829968200066,
+  "actual_affinity": [
+    0
+  ],
+  "source_pre_guard": true,
+  "ownership": {
+    "linux_child_subreaper": true,
+    "owner_pid": 426916,
+    "historical_pid1_zombies_claimed": false
+  }
+}

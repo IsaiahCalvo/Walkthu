@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-noncircular-publication/v1",
+  "self_excluded": true,
+  "leaves": {
+    "arm64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "arm64-witness.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bundle-proof-controls.log": {
+      "bytes": 98,
+      "sha256": "aedf6c4c2bc3558826e544fe86abfa7291f837b0971541cecb94c771e3b531fe"
+    },
+    "host-control-compile.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host-controls.log": {
+      "bytes": 914,
+      "sha256": "94a7f1a20bf05dd68db4a48f8924025f30bda4ef7345d7c7d8ab963c21819ebf"
+    },
+    "java-declarations.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "pending-receipt.json": {
+      "bytes": 31934,
+      "sha256": "d78a442a920a5e5d95028eba3ddd5e190baa8701f9a9f089435a9535bd2805c5"
+    },
+    "portable-proof-ES2017-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "prepare-v2-sources.log": {
+      "bytes": 102,
+      "sha256": "15aec823e91b7070047bff497767d6b04b9b38c814a322a6d47aa899eb865c72"
+    },
+    "proof-controls.log": {
+      "bytes": 4838,
+      "sha256": "57debca057c3effce12e79c5e36b7630f67b1382aedda877ad70253f40066dc8"
+    },
+    "proof-source-types.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "root-admission.json": {
+      "bytes": 535,
+      "sha256": "ad2ebbd2fa1f7b1090ca5937a1faac63d55363bf08052f151160f60198a879ba"
+    },
+    "saved-output-pins.json": {
+      "bytes": 16700,
+      "sha256": "03193711e3b958a04c86a13cdc75f22e6f1be19e30ed65af789435bdd616f857"
+    },
+    "summary.json": {
+      "bytes": 1971,
+      "sha256": "4ff7644889578482850c25d322620f936dded4b51ebb876c9b7dad418c9dc5dd"
+    },
+    "x86_64-jni.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x86_64-witness.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

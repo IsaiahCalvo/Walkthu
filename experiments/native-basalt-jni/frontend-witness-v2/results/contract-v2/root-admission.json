@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-root-native-v2-contract-release/v1",
+  "released": true,
+  "source_plan_sha256": "a8395e50d1725950c2224266100004f2274e9190908a25dec9bc38c818f86d29",
+  "other_future_growth_bytes": 1073741824,
+  "meaning": "JS512MiB+root256MiB+safety256MiB; contract512 forecastonly actualownedRSS_UNKNOWN; no othernumeric/compiler/guest/replay; source-controlparallelCPU2",
+  "issuedAtUnix": 1792210145.327276,
+  "prelaunch_conservative_bytes": 10917289984,
+  "combined_forecast_bytes": 12527902720,
+  "cap_bytes": 16106127360
+}

@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: actual-source-shaped ID zero and full affine keys retained
+ok 1 - actual-source-shaped ID zero and full affine keys retained
+  ---
+  duration_ms: 30.016399
+  type: 'test'
+  ...
+# Subtest: returned current keys own frozen data
+ok 2 - returned current keys own frozen data
+  ---
+  duration_ms: 19.532845
+  type: 'test'
+  ...
+# Subtest: reject postbackend phase
+ok 3 - reject postbackend phase
+  ---
+  duration_ms: 12.588273
+  type: 'test'
+  ...
+# Subtest: reject foreign native context
+ok 4 - reject foreign native context
+  ---
+  duration_ms: 10.469322
+  type: 'test'
+  ...
+# Subtest: reject foreign registration
+ok 5 - reject foreign registration
+  ---
+  duration_ms: 6.85664
+  type: 'test'
+  ...
+# Subtest: reject wrong target
+ok 6 - reject wrong target
+  ---
+  duration_ms: 13.557122
+  type: 'test'
+  ...
+# Subtest: reject wrong capture
+ok 7 - reject wrong capture
+  ---
+  duration_ms: 3.769337
+  type: 'test'
+  ...
+# Subtest: reject wrong ordinal
+ok 8 - reject wrong ordinal
+  ---
+  duration_ms: 3.126857
+  type: 'test'
+  ...
+# Subtest: reject wrong resolution
+ok 9 - reject wrong resolution
+  ---
+  duration_ms: 4.290539
+  type: 'test'
+  ...
+# Subtest: reject wrong stride
+ok 10 - reject wrong stride
+  ---
+  duration_ms: 3.429784
+  type: 'test'
+  ...
+# Subtest: reject wrong gray image
+ok 11 - reject wrong gray image
+  ---
+  duration_ms: 3.547754
+  type: 'test'
+  ...
+# Subtest: reject false physical accuracy
+ok 12 - reject false physical accuracy
+  ---
+  duration_ms: 2.612409
+  type: 'test'
+  ...
+# Subtest: reject duplicate affine ID
+ok 13 - reject duplicate affine ID
+  ---
+  duration_ms: 3.044424
+  type: 'test'
+  ...
+# Subtest: reject missing affine value
+ok 14 - reject missing affine value
+  ---
+  duration_ms: 9.491633
+  type: 'test'
+  ...
+# Subtest: reject nonfinite affine value
+ok 15 - reject nonfinite affine value
+  ---
+  duration_ms: 9.697475
+  type: 'test'
+  ...
+# Subtest: reject keys copied from different observer
+ok 16 - reject keys copied from different observer
+  ---
+  duration_ms: 13.803363
+  type: 'test'
+  ...
+# Subtest: reject changed affine bytes without inner digest
+ok 17 - reject changed affine bytes without inner digest
+  ---
+  duration_ms: 9.389229
+  type: 'test'
+  ...
+# Subtest: body byte mutation cannot keep the old SHA
+ok 18 - body byte mutation cannot keep the old SHA
+  ---
+  duration_ms: 7.097068
+  type: 'test'
+  ...
+# Subtest: wrong body digest rejects
+ok 19 - wrong body digest rejects
+  ---
+  duration_ms: 8.781562
+  type: 'test'
+  ...
+# Subtest: duplicate JSON field rejected even with recomputed byte digest
+ok 20 - duplicate JSON field rejected even with recomputed byte digest
+  ---
+  duration_ms: 6.785215
+  type: 'test'
+  ...
+# Subtest: pump must retain exact submitted witness body not merely equal keys
+ok 21 - pump must retain exact submitted witness body not merely equal keys
+  ---
+  duration_ms: 9.741341
+  type: 'test'
+  ...
+# Subtest: foreign actual pump context rejected
+ok 22 - foreign actual pump context rejected
+  ---
+  duration_ms: 7.060622
+  type: 'test'
+  ...
+# Subtest: consumed time before target cannot be manufactured from available future data
+ok 23 - consumed time before target cannot be manufactured from available future data
+  ---
+  duration_ms: 8.140941
+  type: 'test'
+  ...
+# Subtest: actual pump current input uses the independently retained frontend keys
+ok 24 - actual pump current input uses the independently retained frontend keys
+  ---
+  duration_ms: 15.34589
+  type: 'test'
+  ...
+# Subtest: four authored supported frames can pass unchanged strict AND geometry gates
+ok 25 - four authored supported frames can pass unchanged strict AND geometry gates
+  ---
+  duration_ms: 92.281877
+  type: 'test'
+  ...
+# Subtest: old ABI1 reply has no automatic v2 witness promotion
+ok 26 - old ABI1 reply has no automatic v2 witness promotion
+  ---
+  duration_ms: 2.457347
+  type: 'test'
+  ...
+# Subtest: retired v2 evaluator cannot accept a later submit
+ok 27 - retired v2 evaluator cannot accept a later submit
+  ---
+  duration_ms: 17.748571
+  type: 'test'
+  ...
+# Subtest: geometric incompatibility after first candidate is sticky and cannot reenter
+ok 28 - geometric incompatibility after first candidate is sticky and cannot reenter
+  ---
+  duration_ms: 82.94523
+  type: 'test'
+  ...
+# Subtest: one current submit cannot be replaced by a second pending submit
+ok 29 - one current submit cannot be replaced by a second pending submit
+  ---
+  duration_ms: 6.090576
+  type: 'test'
+  ...
+# Subtest: both witness and expected frame dimensions must match independently admitted model
+ok 30 - both witness and expected frame dimensions must match independently admitted model
+  ---
+  duration_ms: 2.719498
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 778.387145

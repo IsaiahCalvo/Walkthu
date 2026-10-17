@@ -1,0 +1,26 @@
+ok ID-zero-preserved
+ok owned-gray-survives-source-mutation
+ok owned-affines-survive-front-mutation
+ok witness-hash-is-exact-body-UTF8
+ok affine-hash-is-exact-original-bytes
+ok full-six-affine-values-retained
+ok wrong-target-rejected
+ok wrong-capture-rejected
+ok wrong-ordinal-rejected
+ok foreign-source-clock-rejected
+ok not-full-affine-state-rejected
+ok duplicate-key-rejected
+ok negative-ID-rejected
+ok overflow-ID-rejected
+ok nonfinite-affine-rejected
+ok missing-affine-value-rejected
+ok 513-key-overflow-rejected
+ok short-row-stride-rejected-before-read
+ok null-gray-rejected-before-read
+ok short-gray-capacity-rejected-before-read
+ok out-of-profile-dimensions-rejected
+ok non-ASCII-input-label-rejected
+ok backend-reply-preserved-separately
+ok metadata-copy-survives-caller-frame-mutation
+ok padded-gray-stride-is-explicitly-packed
+authored_contract_checks=25 estimator_executed=false native_qualified=false

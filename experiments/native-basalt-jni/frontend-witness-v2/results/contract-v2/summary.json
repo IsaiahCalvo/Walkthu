@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-native-frontend-v2-contract-actual/v2",
+  "status": "FAILED-timeout-and-kill-during-metadata-reconciliation",
+  "method_plan_sha256": "a8395e50d1725950c2224266100004f2274e9190908a25dec9bc38c818f86d29",
+  "actual_tool_session": 10673,
+  "actual_tool_exit": 137,
+  "tool_time_p_real_s": 190.0,
+  "prior_failed_charge_s": 19.96,
+  "nominal_cumulative_observed_wall_s": 209.96,
+  "original_cumulative_cap_s": 180,
+  "original_cap_result": "FAILED",
+  "terminal_JSON_absent": true,
+  "pending_receipt_sha256": "d78a442a920a5e5d95028eba3ddd5e190baa8701f9a9f089435a9535bd2805c5",
+  "pending_receipt_elapsed_s_lower_bound": 53.44829968200065,
+  "source_pre_guard": true,
+  "source_post_guard": null,
+  "all12_inner_exit0": true,
+  "CPP_control_counts": {
+    "pass": 25,
+    "fail": 0
+  },
+  "TS_control_counts": {
+    "tests": 30,
+    "pass": 30,
+    "fail": 0,
+    "skipped": 0
+  },
+  "strict_final_cleanup_result": "FAILED/UNKNOWN; root outer process group has a known zombie",
+  "job12_groups_absent_observed": true,
+  "old_outer_residue": {
+    "PID": 426916,
+    "PPID": 1,
+    "PGID": 426915,
+    "start_ticks": 18075869,
+    "state": "Z",
+    "group_absent": false,
+    "live_CPU_work": false
+  },
+  "own512MiB_is_physical_growth_forecast_not_quota": true,
+  "own_process_tree_RSS_coverage": "UNKNOWN",
+  "per_child_RLIMIT_AS_bytes": 2147483648,
+  "RLIMIT_AS_is_virtual_not_RSS": true,
+  "shared15GiB_guard": "sampled; final metadata tail coverage UNKNOWN",
+  "last_durable_resource_sample": {
+    "at_s": 51.86061571299797,
+    "conservative_bytes": 11139325952,
+    "current_bytes": 14431567872,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "cleanup_final_absence_not_claimed": true,
+  "estimator_executed": false,
+  "Android_executed": false,
+  "native_qualified": false,
+  "no_rerun_after_this_failure": true,
+  "provenance": "serialized actual tool137/time-p190.00 and targeted group-state observation; no fabricated runner terminal or postguard"
+}

@@ -1,0 +1,252 @@
+{
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/contract-controls": {
+    "bytes": 1413368,
+    "sha256": "c924b79d1a2c1f69c70889c1d48fc7febae5bc0a57660e5768534f2ca4747cfc",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/contract-controls"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.o": {
+    "bytes": 169416,
+    "sha256": "3ad41fd95ef76efeb6480e4c349ffdb4046557adc3cb6d4ddf7cc534731ac486",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.o"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/bundle-proof-controls.log": {
+    "bytes": 98,
+    "sha256": "aedf6c4c2bc3558826e544fe86abfa7291f837b0971541cecb94c771e3b531fe",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/bundle-proof-controls.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/java-declarations.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/java-declarations.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/portable-proof-ES2017-types.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/portable-proof-ES2017-types.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepare-v2-sources.log": {
+    "bytes": 102,
+    "sha256": "15aec823e91b7070047bff497767d6b04b9b38c814a322a6d47aa899eb865c72",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepare-v2-sources.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.d": {
+    "bytes": 150617,
+    "sha256": "eddceb031896e3e63cb4bea668afffd426d9ff938b13732c022657f0a5d0d54c",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.d"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.o": {
+    "bytes": 157352,
+    "sha256": "cda8200f0e1e43031cebf3f6542c9a0918966c8d02c36558e2132d042d83062e",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.o"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-controls.d": {
+    "bytes": 21515,
+    "sha256": "d23cb06cf48b97f62d6b3e6c4c183eef2d4fe5421b2bf833bbdf352d84d40be8",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-controls.d"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-source-types.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-source-types.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-controls.log": {
+    "bytes": 914,
+    "sha256": "94a7f1a20bf05dd68db4a48f8924025f30bda4ef7345d7c7d8ab963c21819ebf",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-controls.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.o": {
+    "bytes": 2062240,
+    "sha256": "0e8298d938a94f03f1adedce8f809b549c0123a44d1a8ff255204ae81344c811",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.o"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-jni.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/org_walkthu_nativebasalt_NativeBatchV2.h": {
+    "bytes": 1757,
+    "sha256": "a6b0de1eac323386b716a18df056ece44b74d4d96ac25649a8e0280932b65289",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/org_walkthu_nativebasalt_NativeBatchV2.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-controls.cjs": {
+    "bytes": 123981,
+    "sha256": "37bcc4636b50495995eabe89e27cb00e767809fbb1ba1fe301cb27b476cd314d",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-controls.cjs"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.d": {
+    "bytes": 150780,
+    "sha256": "b61095b0db80496532ebc4460d02ba1204e61f8fdf9885985965c23f07c64c45",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-jni.d"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/receipt.json": {
+    "bytes": 31934,
+    "sha256": "d78a442a920a5e5d95028eba3ddd5e190baa8701f9a9f089435a9535bd2805c5",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/receipt.json"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-control-compile.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/host-control-compile.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.o": {
+    "bytes": 2103136,
+    "sha256": "817e4f908955bcd77c33a3a090e820f4f10e4004818f4be5e8d5f5b584e6085f",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.o"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-controls.log": {
+    "bytes": 4838,
+    "sha256": "57debca057c3effce12e79c5e36b7630f67b1382aedda877ad70253f40066dc8",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/proof-controls.log"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.d": {
+    "bytes": 165013,
+    "sha256": "bf73817701ff25f0d06716b46c14cc9145cc775e99c14c06cd08be7e9981ebb7",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/x86_64-witness.d"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.d": {
+    "bytes": 165177,
+    "sha256": "a7ac3ea7290a928360e665900eb8f0b2d549789382aeadf62998dd94937b4207",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/arm64-witness.d"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/frontend.cpp": {
+    "bytes": 7331,
+    "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/frontend.cpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/contract.hpp": {
+    "bytes": 2740,
+    "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/contract.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/model_store.hpp": {
+    "bytes": 7727,
+    "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/model_store.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/residual_integration.h": {
+    "bytes": 1312,
+    "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/residual_integration.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/witness.hpp": {
+    "bytes": 4797,
+    "sha256": "1fc5b6856d15515bd52369100709373182f7271c3236fae819653e54bf0f0c4d",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/witness.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/batch.h": {
+    "bytes": 445,
+    "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/batch.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/exports.map": {
+    "bytes": 384,
+    "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/exports.map"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/batch_v2.h": {
+    "bytes": 1928,
+    "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/batch_v2.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/backend.cpp": {
+    "bytes": 28508,
+    "sha256": "e20c9c2ba1188b000f55999fcb65e5f0b36ad0cd2340dd7e61b46205a8e16072",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/backend.cpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/derivation.json": {
+    "bytes": 6763,
+    "sha256": "4a8cd9bfdf0781ea19ef15990f86e7663bf7adddf823c3cd5ba04a546da45def",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/derivation.json"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/reply_buffer.hpp": {
+    "bytes": 530,
+    "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/reply_buffer.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/jni_v2.cpp": {
+    "bytes": 5552,
+    "sha256": "fe10fbde5e11f817f6a79af674d2bfed149b075c538733cbf0b1f93629acd0db",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/jni_v2.cpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/sha256.hpp": {
+    "bytes": 2091,
+    "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/sha256.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/native_context_adapter.h": {
+    "bytes": 815,
+    "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/native_context_adapter.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/inputs.cmake": {
+    "bytes": 425,
+    "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/inputs.cmake"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/org/walkthu/nativebasalt/NativeBatchV2.class": {
+    "bytes": 524,
+    "sha256": "576d4dd3418b7065f57ff35def2d11a12b738796c9bb9a328ab6a0455f99afce",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/org/walkthu/nativebasalt/NativeBatchV2.class"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/contract.hpp": {
+    "bytes": 2740,
+    "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/contract.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/model_store.hpp": {
+    "bytes": 7727,
+    "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/model_store.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/batch.h": {
+    "bytes": 445,
+    "sha256": "556497b38b54b620071c54434cac60805710ac7d136f47daca632efd047f32ac",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/batch.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/exports.map": {
+    "bytes": 384,
+    "sha256": "f8957e7fcee42a5db23c6dc5d3b9f0dded742bb696ed8bd6524617a3f39f8081",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/exports.map"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/batch_v2.h": {
+    "bytes": 1928,
+    "sha256": "8ce889545e4ada769748a5ce2fd4f68037d634dabcca1c2d135ab1e9d06592fe",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/batch_v2.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/reply_buffer.hpp": {
+    "bytes": 530,
+    "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/reply_buffer.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/sha256.hpp": {
+    "bytes": 2091,
+    "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/sha256.hpp"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/native_context_adapter.h": {
+    "bytes": 815,
+    "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/prepared/include/native_context_adapter.h"
+  },
+  "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/tmp/node-compile-cache/v22.23.3-x64-ef8525f0-1000/6e420f14": {
+    "bytes": 1322004,
+    "sha256": "03fc486b302bdf918342cfb7d3e40f8656ad5e1eef1f5b05016cbd7c9ecf9304",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-witness-v2-contract-v2/tmp/node-compile-cache/v22.23.3-x64-ef8525f0-1000/6e420f14"
+  }
+}
