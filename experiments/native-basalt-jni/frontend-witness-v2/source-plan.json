@@ -18,8 +18,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/freeze.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke.py": {
-      "bytes": 10272,
-      "sha256": "7b211b702bd5d94feaf19de8e6729a350b31bba674ef349f8e31f0b5e265c94f",
+      "bytes": 10532,
+      "sha256": "20d5814a56533c17ef516670b7ed49d598d9fb95338684d90f6381598f8cb4fc",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/smoke.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/historical-unexecuted-source-1ca.json": {

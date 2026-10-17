@@ -11,7 +11,7 @@ def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--plan-sha256',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--admission',type=Path,required=True);p.add_argument('--admission-sha256',required=True);a=p.parse_args()
  out=a.output.absolute();base=Path('/workspace/scratch/native-basalt-jni-external')
  if out.parent!=base or out.exists()or any(q.is_symlink()for q in [base,*base.parents]):raise ValueError('fresh-owned-output')
- out.mkdir(parents=True);r={'schema':'walkthu-native-jni-contract-smoke/v1','status':'pending','phases':[], 'backend_executed':False,'Android_executed':False,'native_qualified':False,'whole_cap_s':180,'memory':[]};child=None;groups=[];helper=None;baseline=None
+ out.mkdir(parents=True);r={'schema':'walkthu-native-jni-contract-smoke/v1','status':'pending','phases':[], 'backend_executed':False,'Android_executed':False,'native_qualified':False,'whole_cap_s':180,'memory':[]};child=None;groups=[];helper=None;baseline=None;plan=None
  def save():r['elapsed_s_lower_bound']=time.monotonic()-START;(out/'receipt.json').write_text(json.dumps(r,indent=2)+'\n')
  def bound(work=True):
   if time.monotonic()-START>=(170 if work else 180):raise TimeoutError('work-or-whole-bound')
@@ -98,7 +98,7 @@ def main():
   tap=(out/'proof-controls.log').read_text();counts={k:int(re.search(r'^# '+k+r' (\d+)$',tap,re.M).group(1))for k in ['tests','pass','fail','skipped']}
   if counts!={'tests':29,'pass':29,'fail':0,'skipped':0}:raise ValueError('exact29-v2-proof-controls')
   r['proof_control_counts']=counts
-  identities(plan);r.update(source_post_guard=True,status='passed-authored-contracts-and-NDK-objects-not-tracking')
+  r.update(status='passed-authored-contracts-and-NDK-objects-not-tracking')
  except BaseException as e:r.update(status='failed',error={'type':type(e).__name__,'reason':str(e)[:400]})
  finally:
   signal.signal(signal.SIGTERM,signal.SIG_IGN);signal.signal(signal.SIGINT,signal.SIG_IGN)
@@ -113,6 +113,10 @@ def main():
   r['final_groups']=[group_state(pg)for pg in groups]
   if any(row['absent']is not True for row in r['final_groups']):r['status']='failed'
   if r['final_cleanup']['remaining_owned_children']is None or r['final_cleanup']['remaining_owned_children']or time.monotonic()-START>=180:r['status']='failed'
+  if plan is not None and r.get('source_pre_guard'):
+   try:identities(plan);r['source_post_guard']=True
+   except BaseException as e:r['source_post_guard']=False;r['source_post_error']={'type':type(e).__name__,'reason':str(e)[:400]};r['status']='failed'
+  else:r['source_post_guard']=None
   try:r['after_cleanup_resource_sample']=bound(work=False)
   except BaseException as e:r['final_resource_error']=type(e).__name__;r['status']='failed'
   try:r['outputs']={str(q.relative_to(out)):{'bytes':q.stat().st_size,'sha256':sha(q)}for q in out.rglob('*')if q.is_file()and q.name!='receipt.json'}
