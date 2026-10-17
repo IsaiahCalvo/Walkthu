@@ -1,0 +1,14 @@
+{
+  "schema": "sealed-throughput-analysis-method/v1",
+  "methodSource": "experiments/native-realtime-budget/startup-v2/postseal.py",
+  "methodSha256": "ab2a2a1c4ffe3175d7ece41ee5107796412b9452b572cf149ed9fdf2cac7dddb",
+  "externalReportPath": "/tmp/walkthu-native-realtime-budget-external/startup-realtime-d6f62db1-bf33-4f77-a557-a972a357cc06/postseal-throughput.json",
+  "reportSha256": "6e44f29d0388ab56fb66b0413a10125a085f8a3eb99fb9a390aeabf2725d5c83",
+  "runtimeExecuted": false,
+  "sourcePacketsReprocessedByEstimator": false,
+  "GTRead": false,
+  "crossRealmClockSubtraction": false,
+  "onlyFirstFrameObserved": true,
+  "sourceClockAckTimes": "exact shared authored source clock only; no Android authority",
+  "mirrorOccupancy": "source-reconstructed from real raw source rows and commit-trimming rules, not instrumented live counts"
+}

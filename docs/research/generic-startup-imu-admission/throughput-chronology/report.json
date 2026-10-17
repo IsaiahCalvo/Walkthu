@@ -1,0 +1,910 @@
+{
+  "schema": "sealed-startup-admission-throughput-chronology/v1",
+  "sourceReceiptSha256": "2e7b513575cf682374902ff660852c6e79c63ca520553f77dbaa786139d553c6",
+  "status": "failed",
+  "wholeElapsedS": 9.878674026986118,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "firstFrameOnlyNoSteadyStateMeasurement": true,
+      "completedFramesAdmittedByRN": 1,
+      "actualWorkerCompletions": 1,
+      "actualWorkerCompletionsAfterRetireDelivery": 0,
+      "admittedCompletionEventsAfterRetire": 1,
+      "recordedOuterFrameMs": [
+        292.3711309999999
+      ],
+      "processPhases": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 3,
+          "stages": [
+            {
+              "stage": "webview-request-validated",
+              "offsetMs": 0.0
+            },
+            {
+              "stage": "webview-receipt-posted",
+              "offsetMs": 4.0999999940395355
+            },
+            {
+              "stage": "webview-worker-process-begin",
+              "offsetMs": 4.0999999940395355
+            },
+            {
+              "stage": "webview-worker-process-complete",
+              "offsetMs": 178.2999999821186
+            },
+            {
+              "stage": "webview-result-encode-begin",
+              "offsetMs": 180.5
+            }
+          ],
+          "adjacentIntervals": [
+            {
+              "from": "webview-request-validated",
+              "to": "webview-receipt-posted",
+              "elapsedMs": 4.0999999940395355
+            },
+            {
+              "from": "webview-receipt-posted",
+              "to": "webview-worker-process-begin",
+              "elapsedMs": 0.0
+            },
+            {
+              "from": "webview-worker-process-begin",
+              "to": "webview-worker-process-complete",
+              "elapsedMs": 174.19999998807907
+            },
+            {
+              "from": "webview-worker-process-complete",
+              "to": "webview-result-encode-begin",
+              "elapsedMs": 2.2000000178813934
+            }
+          ],
+          "spanMs": 180.5
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 2,
+          "stages": [
+            {
+              "stage": "worker-process-begin",
+              "offsetMs": 0.0
+            },
+            {
+              "stage": "original-flow-begin",
+              "offsetMs": 69.30000001192093
+            },
+            {
+              "stage": "original-flow-end",
+              "offsetMs": 86.90000000596046
+            },
+            {
+              "stage": "kernel-call-begin",
+              "offsetMs": 93.59999999403954
+            },
+            {
+              "stage": "kernel-call-end",
+              "offsetMs": 96.30000001192093
+            },
+            {
+              "stage": "kernel-call-begin",
+              "offsetMs": 96.40000000596046
+            },
+            {
+              "stage": "kernel-call-end",
+              "offsetMs": 123.5
+            },
+            {
+              "stage": "worker-process-complete",
+              "offsetMs": 154.90000000596046
+            }
+          ],
+          "adjacentIntervals": [
+            {
+              "from": "worker-process-begin",
+              "to": "original-flow-begin",
+              "elapsedMs": 69.30000001192093
+            },
+            {
+              "from": "original-flow-begin",
+              "to": "original-flow-end",
+              "elapsedMs": 17.599999994039536
+            },
+            {
+              "from": "original-flow-end",
+              "to": "kernel-call-begin",
+              "elapsedMs": 6.699999988079071
+            },
+            {
+              "from": "kernel-call-begin",
+              "to": "kernel-call-end",
+              "elapsedMs": 2.7000000178813934
+            },
+            {
+              "from": "kernel-call-end",
+              "to": "kernel-call-begin",
+              "elapsedMs": 0.09999999403953552
+            },
+            {
+              "from": "kernel-call-begin",
+              "to": "kernel-call-end",
+              "elapsedMs": 27.099999994039536
+            },
+            {
+              "from": "kernel-call-end",
+              "to": "worker-process-complete",
+              "elapsedMs": 31.400000005960464
+            }
+          ],
+          "spanMs": 154.90000000596046
+        }
+      ],
+      "sourceFrameAckCadence": [
+        {
+          "publishedIndex": 0,
+          "sourceToReceiptMs": 0.013973,
+          "exactSourceClockAckLatencyMs": 8.213065,
+          "nextPublishedSourceGapMs": 204.040425
+        },
+        {
+          "publishedIndex": 1,
+          "sourceToReceiptMs": 0.020393,
+          "exactSourceClockAckLatencyMs": 52.207767,
+          "nextPublishedSourceGapMs": 196.867602
+        },
+        {
+          "publishedIndex": 2,
+          "sourceToReceiptMs": 0.022838,
+          "exactSourceClockAckLatencyMs": 27.31565,
+          "nextPublishedSourceGapMs": 102.057258
+        },
+        {
+          "publishedIndex": 3,
+          "sourceToReceiptMs": 0.029222,
+          "exactSourceClockAckLatencyMs": 68.95087,
+          "nextPublishedSourceGapMs": 200.986569
+        },
+        {
+          "publishedIndex": 4,
+          "sourceToReceiptMs": 0.017858,
+          "exactSourceClockAckLatencyMs": 52.708668,
+          "nextPublishedSourceGapMs": 195.493893
+        },
+        {
+          "publishedIndex": 5,
+          "sourceToReceiptMs": 0.007,
+          "exactSourceClockAckLatencyMs": 26.829377,
+          "nextPublishedSourceGapMs": 204.417445
+        },
+        {
+          "publishedIndex": 6,
+          "sourceToReceiptMs": 0.008137,
+          "exactSourceClockAckLatencyMs": 15.689192,
+          "nextPublishedSourceGapMs": 194.901208
+        },
+        {
+          "publishedIndex": 7,
+          "sourceToReceiptMs": 0.007193,
+          "exactSourceClockAckLatencyMs": 25.523325,
+          "nextPublishedSourceGapMs": 109.096485
+        },
+        {
+          "publishedIndex": 8,
+          "sourceToReceiptMs": 0.004444,
+          "exactSourceClockAckLatencyMs": 23.183785,
+          "nextPublishedSourceGapMs": 195.143976
+        },
+        {
+          "publishedIndex": 9,
+          "sourceToReceiptMs": 0.007845,
+          "exactSourceClockAckLatencyMs": 296.099538,
+          "nextPublishedSourceGapMs": 296.119155
+        },
+        {
+          "publishedIndex": 10,
+          "sourceToReceiptMs": 0.005388,
+          "exactSourceClockAckLatencyMs": null,
+          "nextPublishedSourceGapMs": null
+        }
+      ],
+      "packets": [
+        {
+          "sequence": 0,
+          "sourceFramePublishedIndex": 9,
+          "packetBytes": 90852,
+          "rawBatches": 5,
+          "rawSamples": 48,
+          "counterBaseline": {
+            "droppedSamples": "102",
+            "droppedBatchesForUnacknowledgedImu": "62"
+          },
+          "actualWorkerCompletionRecorded": true,
+          "completedWireBytes": 21801,
+          "derivedGridCount": 23
+        }
+      ],
+      "startupUnadmittedRecords": 376,
+      "startupBatches": 47,
+      "retainedPublishedBatches": 15,
+      "rawCounterBaseline": {
+        "droppedSamples": "102",
+        "droppedBatchesForUnacknowledgedImu": "62"
+      },
+      "postCutCounterChangeBatchIndices": [],
+      "retainedPerKindMaximumGapNs": "11800693",
+      "retainedPerKindOver20msCount": 0,
+      "generatedPerKindMaximumGapNs": "24812580",
+      "sourceErrors": [
+        {
+          "channel": "frame",
+          "reason": "native-flow-frame-clock-gap-or-order"
+        }
+      ],
+      "rawSampleConservation": true,
+      "cameraDenominatorConservation": true,
+      "strictCleanup": true,
+      "sourceReconstructedMirrorOccupancy": {
+        "meaning": "source reconstruction of mirror raw retention from exact published rows and first-packet/first-later commit rules; not a logged live counter",
+        "keptRawAfterFirstCommit": 3,
+        "postPacketDeliveredRecordsThroughFirstRetirement": 96,
+        "projectedRawAtFirstRetirement": 99,
+        "firstWouldExceed128": null,
+        "steps": [
+          {
+            "recordsBefore": 3,
+            "incomingRecords": 10,
+            "projectedRecords": 13,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 13,
+            "incomingRecords": 10,
+            "projectedRecords": 23,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 23,
+            "incomingRecords": 10,
+            "projectedRecords": 33,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 33,
+            "incomingRecords": 11,
+            "projectedRecords": 44,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 44,
+            "incomingRecords": 7,
+            "projectedRecords": 51,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 51,
+            "incomingRecords": 8,
+            "projectedRecords": 59,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 59,
+            "incomingRecords": 10,
+            "projectedRecords": 69,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 69,
+            "incomingRecords": 10,
+            "projectedRecords": 79,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 79,
+            "incomingRecords": 10,
+            "projectedRecords": 89,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 89,
+            "incomingRecords": 10,
+            "projectedRecords": 99,
+            "deliveredBeforeWorkerCompletion": false,
+            "exceeds128": false
+          }
+        ]
+      },
+      "unknownIntervals": [
+        "exact IMU ACK times not logged",
+        "RN/controller preparation/copy/serialization/bridge transit not separately timed",
+        "Worker pre-frontend span mixes bounded-data/IMU ingest/grid/individual ABI sends/gray8 decode",
+        "Worker post-pump span mixes observer/quality checks and output copy",
+        "no independent source-clock to performance-realm mapping",
+        "only first actual frame, later steady performance unmeasured"
+      ]
+    },
+    {
+      "id": "tracking240-wall",
+      "firstFrameOnlyNoSteadyStateMeasurement": true,
+      "completedFramesAdmittedByRN": 1,
+      "actualWorkerCompletions": 1,
+      "actualWorkerCompletionsAfterRetireDelivery": 0,
+      "admittedCompletionEventsAfterRetire": 1,
+      "recordedOuterFrameMs": [
+        346.35400500000014
+      ],
+      "processPhases": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 3,
+          "stages": [
+            {
+              "stage": "webview-request-validated",
+              "offsetMs": 0.0
+            },
+            {
+              "stage": "webview-receipt-posted",
+              "offsetMs": 2.199999988079071
+            },
+            {
+              "stage": "webview-worker-process-begin",
+              "offsetMs": 2.2999999821186066
+            },
+            {
+              "stage": "webview-worker-process-complete",
+              "offsetMs": 240.39999997615814
+            },
+            {
+              "stage": "webview-result-encode-begin",
+              "offsetMs": 242.09999999403954
+            }
+          ],
+          "adjacentIntervals": [
+            {
+              "from": "webview-request-validated",
+              "to": "webview-receipt-posted",
+              "elapsedMs": 2.199999988079071
+            },
+            {
+              "from": "webview-receipt-posted",
+              "to": "webview-worker-process-begin",
+              "elapsedMs": 0.09999999403953552
+            },
+            {
+              "from": "webview-worker-process-begin",
+              "to": "webview-worker-process-complete",
+              "elapsedMs": 238.09999999403954
+            },
+            {
+              "from": "webview-worker-process-complete",
+              "to": "webview-result-encode-begin",
+              "elapsedMs": 1.7000000178813934
+            }
+          ],
+          "spanMs": 242.09999999403954
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 2,
+          "stages": [
+            {
+              "stage": "worker-process-begin",
+              "offsetMs": 0.0
+            },
+            {
+              "stage": "original-flow-begin",
+              "offsetMs": 105.5
+            },
+            {
+              "stage": "original-flow-end",
+              "offsetMs": 138.0
+            },
+            {
+              "stage": "kernel-call-begin",
+              "offsetMs": 143.30000001192093
+            },
+            {
+              "stage": "kernel-call-end",
+              "offsetMs": 153.59999999403954
+            },
+            {
+              "stage": "kernel-call-begin",
+              "offsetMs": 153.59999999403954
+            },
+            {
+              "stage": "kernel-call-end",
+              "offsetMs": 183.80000001192093
+            },
+            {
+              "stage": "worker-process-complete",
+              "offsetMs": 220.09999999403954
+            }
+          ],
+          "adjacentIntervals": [
+            {
+              "from": "worker-process-begin",
+              "to": "original-flow-begin",
+              "elapsedMs": 105.5
+            },
+            {
+              "from": "original-flow-begin",
+              "to": "original-flow-end",
+              "elapsedMs": 32.5
+            },
+            {
+              "from": "original-flow-end",
+              "to": "kernel-call-begin",
+              "elapsedMs": 5.300000011920929
+            },
+            {
+              "from": "kernel-call-begin",
+              "to": "kernel-call-end",
+              "elapsedMs": 10.299999982118607
+            },
+            {
+              "from": "kernel-call-end",
+              "to": "kernel-call-begin",
+              "elapsedMs": 0.0
+            },
+            {
+              "from": "kernel-call-begin",
+              "to": "kernel-call-end",
+              "elapsedMs": 30.200000017881393
+            },
+            {
+              "from": "kernel-call-end",
+              "to": "worker-process-complete",
+              "elapsedMs": 36.29999998211861
+            }
+          ],
+          "spanMs": 220.09999999403954
+        }
+      ],
+      "sourceFrameAckCadence": [
+        {
+          "publishedIndex": 0,
+          "sourceToReceiptMs": 0.014434,
+          "exactSourceClockAckLatencyMs": 2.432944,
+          "nextPublishedSourceGapMs": 104.556747
+        },
+        {
+          "publishedIndex": 1,
+          "sourceToReceiptMs": 0.02034,
+          "exactSourceClockAckLatencyMs": 27.983995,
+          "nextPublishedSourceGapMs": 257.254217
+        },
+        {
+          "publishedIndex": 2,
+          "sourceToReceiptMs": 0.384586,
+          "exactSourceClockAckLatencyMs": 158.064788,
+          "nextPublishedSourceGapMs": 245.938166
+        },
+        {
+          "publishedIndex": 3,
+          "sourceToReceiptMs": 0.046266,
+          "exactSourceClockAckLatencyMs": 40.447743,
+          "nextPublishedSourceGapMs": 196.11584
+        },
+        {
+          "publishedIndex": 4,
+          "sourceToReceiptMs": 0.032315,
+          "exactSourceClockAckLatencyMs": 55.831048,
+          "nextPublishedSourceGapMs": 200.772974
+        },
+        {
+          "publishedIndex": 5,
+          "sourceToReceiptMs": 0.0064,
+          "exactSourceClockAckLatencyMs": 20.343486,
+          "nextPublishedSourceGapMs": 199.362189
+        },
+        {
+          "publishedIndex": 6,
+          "sourceToReceiptMs": 0.004042,
+          "exactSourceClockAckLatencyMs": 35.859791,
+          "nextPublishedSourceGapMs": 203.066762
+        },
+        {
+          "publishedIndex": 7,
+          "sourceToReceiptMs": 0.003945,
+          "exactSourceClockAckLatencyMs": 356.963141,
+          "nextPublishedSourceGapMs": null
+        }
+      ],
+      "packets": [
+        {
+          "sequence": 0,
+          "sourceFramePublishedIndex": 7,
+          "packetBytes": 159881,
+          "rawBatches": 8,
+          "rawSamples": 80,
+          "counterBaseline": {
+            "droppedSamples": "68",
+            "droppedBatchesForUnacknowledgedImu": "39"
+          },
+          "actualWorkerCompletionRecorded": true,
+          "completedWireBytes": 31691,
+          "derivedGridCount": 36
+        }
+      ],
+      "startupUnadmittedRecords": 271,
+      "startupBatches": 36,
+      "retainedPublishedBatches": 21,
+      "rawCounterBaseline": {
+        "droppedSamples": "68",
+        "droppedBatchesForUnacknowledgedImu": "39"
+      },
+      "postCutCounterChangeBatchIndices": [],
+      "retainedPerKindMaximumGapNs": "13530027",
+      "retainedPerKindOver20msCount": 0,
+      "generatedPerKindMaximumGapNs": "127243544",
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "imu-source-buffer-cap-no-drop"
+        }
+      ],
+      "rawSampleConservation": true,
+      "cameraDenominatorConservation": true,
+      "strictCleanup": true,
+      "sourceReconstructedMirrorOccupancy": {
+        "meaning": "source reconstruction of mirror raw retention from exact published rows and first-packet/first-later commit rules; not a logged live counter",
+        "keptRawAfterFirstCommit": 8,
+        "postPacketDeliveredRecordsThroughFirstRetirement": 126,
+        "projectedRawAtFirstRetirement": 134,
+        "firstWouldExceed128": {
+          "recordsBefore": 124,
+          "incomingRecords": 10,
+          "projectedRecords": 134,
+          "deliveredBeforeWorkerCompletion": false,
+          "exceeds128": true
+        },
+        "steps": [
+          {
+            "recordsBefore": 8,
+            "incomingRecords": 10,
+            "projectedRecords": 18,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 18,
+            "incomingRecords": 10,
+            "projectedRecords": 28,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 28,
+            "incomingRecords": 8,
+            "projectedRecords": 36,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 36,
+            "incomingRecords": 10,
+            "projectedRecords": 46,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 46,
+            "incomingRecords": 8,
+            "projectedRecords": 54,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 54,
+            "incomingRecords": 10,
+            "projectedRecords": 64,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 64,
+            "incomingRecords": 10,
+            "projectedRecords": 74,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 74,
+            "incomingRecords": 10,
+            "projectedRecords": 84,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 84,
+            "incomingRecords": 10,
+            "projectedRecords": 94,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 94,
+            "incomingRecords": 10,
+            "projectedRecords": 104,
+            "deliveredBeforeWorkerCompletion": true,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 104,
+            "incomingRecords": 10,
+            "projectedRecords": 114,
+            "deliveredBeforeWorkerCompletion": false,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 114,
+            "incomingRecords": 10,
+            "projectedRecords": 124,
+            "deliveredBeforeWorkerCompletion": false,
+            "exceeds128": false
+          },
+          {
+            "recordsBefore": 124,
+            "incomingRecords": 10,
+            "projectedRecords": 134,
+            "deliveredBeforeWorkerCompletion": false,
+            "exceeds128": true
+          }
+        ]
+      },
+      "unknownIntervals": [
+        "exact IMU ACK times not logged",
+        "RN/controller preparation/copy/serialization/bridge transit not separately timed",
+        "Worker pre-frontend span mixes bounded-data/IMU ingest/grid/individual ABI sends/gray8 decode",
+        "Worker post-pump span mixes observer/quality checks and output copy",
+        "no independent source-clock to performance-realm mapping",
+        "only first actual frame, later steady performance unmeasured"
+      ]
+    },
+    {
+      "id": "diagnostic160-held450",
+      "firstFrameOnlyNoSteadyStateMeasurement": true,
+      "completedFramesAdmittedByRN": 0,
+      "actualWorkerCompletions": 1,
+      "actualWorkerCompletionsAfterRetireDelivery": 1,
+      "admittedCompletionEventsAfterRetire": 0,
+      "recordedOuterFrameMs": [],
+      "processPhases": [
+        {
+          "realm": "generic-original-flow-native-webview",
+          "rpc": 3,
+          "stages": [
+            {
+              "stage": "webview-request-validated",
+              "offsetMs": 0.0
+            },
+            {
+              "stage": "webview-receipt-posted",
+              "offsetMs": 4.4000000059604645
+            },
+            {
+              "stage": "webview-worker-process-begin",
+              "offsetMs": 4.5999999940395355
+            },
+            {
+              "stage": "webview-worker-process-complete",
+              "offsetMs": 223.90000000596046
+            },
+            {
+              "stage": "webview-result-encode-begin",
+              "offsetMs": 223.90000000596046
+            }
+          ],
+          "adjacentIntervals": [
+            {
+              "from": "webview-request-validated",
+              "to": "webview-receipt-posted",
+              "elapsedMs": 4.4000000059604645
+            },
+            {
+              "from": "webview-receipt-posted",
+              "to": "webview-worker-process-begin",
+              "elapsedMs": 0.19999998807907104
+            },
+            {
+              "from": "webview-worker-process-begin",
+              "to": "webview-worker-process-complete",
+              "elapsedMs": 219.30000001192093
+            },
+            {
+              "from": "webview-worker-process-complete",
+              "to": "webview-result-encode-begin",
+              "elapsedMs": 0.0
+            }
+          ],
+          "spanMs": 223.90000000596046
+        },
+        {
+          "realm": "generic-original-flow-native-worker",
+          "rpc": 2,
+          "stages": [
+            {
+              "stage": "worker-process-begin",
+              "offsetMs": 0
+            },
+            {
+              "stage": "original-flow-begin",
+              "offsetMs": 44.5
+            },
+            {
+              "stage": "original-flow-end",
+              "offsetMs": 117.60000002384186
+            },
+            {
+              "stage": "kernel-call-begin",
+              "offsetMs": 118.2000000178814
+            },
+            {
+              "stage": "kernel-call-end",
+              "offsetMs": 119.80000001192093
+            },
+            {
+              "stage": "kernel-call-begin",
+              "offsetMs": 119.80000001192093
+            },
+            {
+              "stage": "kernel-call-end",
+              "offsetMs": 172.2000000178814
+            },
+            {
+              "stage": "worker-process-complete",
+              "offsetMs": 215.90000000596046
+            }
+          ],
+          "adjacentIntervals": [
+            {
+              "from": "worker-process-begin",
+              "to": "original-flow-begin",
+              "elapsedMs": 44.5
+            },
+            {
+              "from": "original-flow-begin",
+              "to": "original-flow-end",
+              "elapsedMs": 73.10000002384186
+            },
+            {
+              "from": "original-flow-end",
+              "to": "kernel-call-begin",
+              "elapsedMs": 0.5999999940395355
+            },
+            {
+              "from": "kernel-call-begin",
+              "to": "kernel-call-end",
+              "elapsedMs": 1.5999999940395355
+            },
+            {
+              "from": "kernel-call-end",
+              "to": "kernel-call-begin",
+              "elapsedMs": 0.0
+            },
+            {
+              "from": "kernel-call-begin",
+              "to": "kernel-call-end",
+              "elapsedMs": 52.400000005960464
+            },
+            {
+              "from": "kernel-call-end",
+              "to": "worker-process-complete",
+              "elapsedMs": 43.69999998807907
+            }
+          ],
+          "spanMs": 215.90000000596046
+        }
+      ],
+      "sourceFrameAckCadence": [
+        {
+          "publishedIndex": 0,
+          "sourceToReceiptMs": 0.01611,
+          "exactSourceClockAckLatencyMs": 2.52075,
+          "nextPublishedSourceGapMs": 104.408307
+        },
+        {
+          "publishedIndex": 1,
+          "sourceToReceiptMs": 0.014852,
+          "exactSourceClockAckLatencyMs": 15.780364,
+          "nextPublishedSourceGapMs": 102.575852
+        },
+        {
+          "publishedIndex": 2,
+          "sourceToReceiptMs": 0.019762,
+          "exactSourceClockAckLatencyMs": 22.273307,
+          "nextPublishedSourceGapMs": 196.921906
+        },
+        {
+          "publishedIndex": 3,
+          "sourceToReceiptMs": 0.059589,
+          "exactSourceClockAckLatencyMs": 50.871123,
+          "nextPublishedSourceGapMs": 102.579441
+        },
+        {
+          "publishedIndex": 4,
+          "sourceToReceiptMs": 0.022659,
+          "exactSourceClockAckLatencyMs": 15.523911,
+          "nextPublishedSourceGapMs": 192.217794
+        },
+        {
+          "publishedIndex": 5,
+          "sourceToReceiptMs": 0.016759,
+          "exactSourceClockAckLatencyMs": 22.76386,
+          "nextPublishedSourceGapMs": 107.463035
+        },
+        {
+          "publishedIndex": 6,
+          "sourceToReceiptMs": 0.00576,
+          "exactSourceClockAckLatencyMs": null,
+          "nextPublishedSourceGapMs": null
+        }
+      ],
+      "packets": [
+        {
+          "sequence": 0,
+          "sourceFramePublishedIndex": 6,
+          "packetBytes": 75066,
+          "rawBatches": 2,
+          "rawSamples": 20,
+          "counterBaseline": {
+            "droppedSamples": "9",
+            "droppedBatchesForUnacknowledgedImu": "2"
+          },
+          "actualWorkerCompletionRecorded": true,
+          "completedWireBytes": 9628,
+          "derivedGridCount": 7
+        }
+      ],
+      "startupUnadmittedRecords": 240,
+      "startupBatches": 28,
+      "retainedPublishedBatches": 6,
+      "rawCounterBaseline": {
+        "droppedSamples": "9",
+        "droppedBatchesForUnacknowledgedImu": "2"
+      },
+      "postCutCounterChangeBatchIndices": [],
+      "retainedPerKindMaximumGapNs": "35735311",
+      "retainedPerKindOver20msCount": 1,
+      "generatedPerKindMaximumGapNs": "36122967",
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-retained-clock-gap"
+        },
+        {
+          "channel": "frame",
+          "reason": "native-flow-late-worker-result"
+        }
+      ],
+      "rawSampleConservation": true,
+      "cameraDenominatorConservation": true,
+      "strictCleanup": true,
+      "sourceReconstructedMirrorOccupancy": null,
+      "unknownIntervals": [
+        "exact IMU ACK times not logged",
+        "RN/controller preparation/copy/serialization/bridge transit not separately timed",
+        "Worker pre-frontend span mixes bounded-data/IMU ingest/grid/individual ABI sends/gray8 decode",
+        "Worker post-pump span mixes observer/quality checks and output copy",
+        "no independent source-clock to performance-realm mapping",
+        "only first actual frame, later steady performance unmeasured"
+      ]
+    }
+  ],
+  "runtimeRerun": false,
+  "GTRead": false,
+  "sourceKind": "authored-shared-JS-monotonic-contract-fixture",
+  "nativeQualified": false,
+  "metricPose": null,
+  "crossRealmTimestampSubtraction": false
+}
