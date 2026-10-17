@@ -2,7 +2,7 @@
 // Postsealed source-only policy comparison. Never runs estimator or reads ground truth.
 import fs from'node:fs';import crypto from'node:crypto';import assert from'node:assert/strict';
 import {createAcceptedBudgetPolicy,POLICY,SOFTWARE,type PolicyOptions}from'./policy';
-import {createOwnedOptimizerProof}from'./proof';
+import {createOwnedOptimizerProof,canonical}from'./proof';
 import {createSurvivingHostModelQuality as createOriginalQuality}from'../basalt-native-quality/model-quality';
 import {AUTHORITY,SCHEDULES,createSavedPublicDecoder,evaluateSchedule,summarize,causalSeparation,type Sample}from'./usability';
 type Row=Record<string,any>;
@@ -28,7 +28,7 @@ export async function decodeCase(body:string,spec:Row,model:Row,admission:Row,co
   const current={owner_token:c.module_instance_token,...scope,target_ns:row.input.source_ns,capture_id:d.capture_id,capture_sequence:i,consumed_raw_imu_ns:d.consumed_imu_ns,camera_keys:[ids]};
   const oldQ=originalQuality.accept({packet:d.current_observation_reprojection??null,diagnosticOutput:d,currentInput:current,providerResult:row.provider});
   if(baseline.state==='lost'||oldQ.status==='failed'||oldQ.status==='incompatible'||oldQ.modelLostForOwner||(oldEver&&!oldQ.eligible))oldLost=true;
-  if(oldQ.eligible&&!oldLost)oldEver=true;if(oldQ.candidate!==null)assert.deepEqual(oldQ.candidate,baseline.candidate,'original geometry never changes strict candidate');const oldCandidate=oldQ.eligible&&!oldLost?baseline.candidate:null;
+  if(oldQ.eligible&&!oldLost)oldEver=true;if(oldQ.candidate!==null)assert.equal(canonical(oldQ.candidate),canonical(baseline.candidate),'original geometry never changes strict candidate');const oldCandidate=oldQ.eligible&&!oldLost?baseline.candidate:null;
   samples.originalStrictAndSurviving.push({...baseline,state:oldLost?'lost':oldCandidate?'conditional':'waiting',candidate:oldCandidate,reason:oldLost?'original-AND-owner-lost':oldQ.reason});
   const n=next.accept({diagnosticOutput:d,currentInput:current});samples.acceptedBudgetAndSurviving.push({...baseline,state:n.state,candidate:n.candidate,reason:n.reason});
   const o=d.source_support_observer,finish=o.optimizer_finish;let eligible=false,classification='warmup';

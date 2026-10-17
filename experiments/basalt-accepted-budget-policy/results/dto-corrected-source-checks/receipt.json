@@ -1,0 +1,453 @@
+{
+  "schema": "walkthu-accepted-budget-controls-execution-v1",
+  "status": "completed",
+  "plan_sha256": "ecadfcc1b9a39b8979c7082bb64b5dc4a199dd2c33eb4fe990729f08bf329e37",
+  "uuid": "7204f9c120ce41f6a746ef83ac856a7b",
+  "binding_path": "/tmp/walkthu-accepted-budget-controls/7204f9c120ce41f6a746ef83ac856a7b/binding.json",
+  "analysis_output": "/tmp/walkthu-accepted-budget-controls/7204f9c120ce41f6a746ef83ac856a7b/analysis",
+  "stages": [
+    {
+      "name": "reverse-source-proof",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py"
+      ],
+      "cap_s": 5,
+      "status": "passed",
+      "pid": 383742,
+      "exit_code": 0,
+      "wall_s": 0.8600033599941526,
+      "log_sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    {
+      "name": "bundle-controls",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-accepted-budget-controls/7204f9c120ce41f6a746ef83ac856a7b/controls.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 383747,
+      "exit_code": 0,
+      "wall_s": 0.6471914220019244,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "authored-controls",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-accepted-budget-controls/7204f9c120ce41f6a746ef83ac856a7b/controls.cjs"
+      ],
+      "cap_s": 40,
+      "status": "passed",
+      "pid": 383750,
+      "exit_code": 0,
+      "wall_s": 2.6370771810179576,
+      "log_sha256": "a1e6140fa070727521fe92332a016337260462697cd4cb8394e19c5cd8c7b5e6"
+    },
+    {
+      "name": "isolated-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2017",
+        "--module",
+        "ESNext",
+        "--moduleResolution",
+        "Bundler",
+        "--lib",
+        "ES2022,DOM",
+        "--types",
+        "node",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts"
+      ],
+      "cap_s": 35,
+      "status": "passed",
+      "pid": 383785,
+      "exit_code": 0,
+      "wall_s": 7.706395621004049,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bundle-sealed-replay-source-only",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-accepted-budget-controls/7204f9c120ce41f6a746ef83ac856a7b/replay.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 383841,
+      "exit_code": 0,
+      "wall_s": 0.6044256069872063,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 1.1172784120135475,
+      "conservative_bytes": 10563489792,
+      "memory_current_bytes": 13627625472,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867540992,
+      "overlay_free_bytes": 140787712
+    },
+    {
+      "at_s": 1.1176432910142466,
+      "conservative_bytes": 10563489792,
+      "memory_current_bytes": 13627625472,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867540992,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 1.5551737610076088,
+      "conservative_bytes": 10594467840,
+      "memory_current_bytes": 13658468352,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867540992,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 1.7105465549975634,
+      "conservative_bytes": 10595344384,
+      "memory_current_bytes": 13659418624,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867540992,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 2.9953219179878943,
+      "conservative_bytes": 10606026752,
+      "memory_current_bytes": 13670465536,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867532800,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 3.0570842399902176,
+      "conservative_bytes": 10606391296,
+      "memory_current_bytes": 13670600704,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867532800,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 3.995987205998972,
+      "conservative_bytes": 10606194688,
+      "memory_current_bytes": 13672140800,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867409920,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 4.065011004015105,
+      "conservative_bytes": 10606489600,
+      "memory_current_bytes": 13672689664,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867409920,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 46682112
+    },
+    {
+      "at_s": 4.689265427994542,
+      "conservative_bytes": 10631647232,
+      "memory_current_bytes": 13699964928,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867405824,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 77172736
+    },
+    {
+      "at_s": 5.325833737995708,
+      "conservative_bytes": 10638368768,
+      "memory_current_bytes": 13714223104,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867401728,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 77152256
+    },
+    {
+      "at_s": 5.996413420012686,
+      "conservative_bytes": 10694033408,
+      "memory_current_bytes": 13757407232,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867393536,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 92987392
+    },
+    {
+      "at_s": 7.1486578329931945,
+      "conservative_bytes": 10730655744,
+      "memory_current_bytes": 13798076416,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867377152,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 7.222170989989536,
+      "conservative_bytes": 10734112768,
+      "memory_current_bytes": 13801680896,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867377152,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 45506560
+    },
+    {
+      "at_s": 7.844537508994108,
+      "conservative_bytes": 10758209536,
+      "memory_current_bytes": 13838163968,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867368960,
+      "overlay_free_bytes": 140787712,
+      "owned_rss_sum_bytes": 97026048
+    },
+    {
+      "at_s": 8.550638901011553,
+      "conservative_bytes": 10802982912,
+      "memory_current_bytes": 13883162624,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867368960,
+      "overlay_free_bytes": 138584064,
+      "owned_rss_sum_bytes": 125566976
+    },
+    {
+      "at_s": 9.224315244995523,
+      "conservative_bytes": 10881536000,
+      "memory_current_bytes": 13961777152,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867356672,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 161333248
+    },
+    {
+      "at_s": 9.918186435999814,
+      "conservative_bytes": 10881720320,
+      "memory_current_bytes": 13965185024,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867287040,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 178266112
+    },
+    {
+      "at_s": 10.597426019987324,
+      "conservative_bytes": 10933084160,
+      "memory_current_bytes": 14013390848,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867274752,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 201924608
+    },
+    {
+      "at_s": 11.253886190999765,
+      "conservative_bytes": 10962919424,
+      "memory_current_bytes": 14043230208,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 867090432,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 209321984
+    },
+    {
+      "at_s": 12.126384775998304,
+      "conservative_bytes": 10982699008,
+      "memory_current_bytes": 14063116288,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 866885632,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 214630400
+    },
+    {
+      "at_s": 12.868224333011312,
+      "conservative_bytes": 10992226304,
+      "memory_current_bytes": 14072823808,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 866373632,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 217616384
+    },
+    {
+      "at_s": 13.561858708009822,
+      "conservative_bytes": 11003195392,
+      "memory_current_bytes": 14083493888,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 865832960,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 220844032
+    },
+    {
+      "at_s": 14.2538738049916,
+      "conservative_bytes": 11005845504,
+      "memory_current_bytes": 14086180864,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 865280000,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 222904320
+    },
+    {
+      "at_s": 15.422639767988585,
+      "conservative_bytes": 10866413568,
+      "memory_current_bytes": 13946511360,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 864452608,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 15.509932109009242,
+      "conservative_bytes": 10849255424,
+      "memory_current_bytes": 13929402368,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 864452608,
+      "overlay_free_bytes": 138858496,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 16.645848134008702,
+      "conservative_bytes": 10862866432,
+      "memory_current_bytes": 13943074816,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 863358976,
+      "overlay_free_bytes": 138850304,
+      "owned_rss_sum_bytes": 0
+    },
+    {
+      "at_s": 16.702712378988508,
+      "conservative_bytes": 10863972352,
+      "memory_current_bytes": 13944557568,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 863264768,
+      "overlay_free_bytes": 138850304,
+      "owned_rss_sum_bytes": 0
+    }
+  ],
+  "phase_caps_s": {
+    "work": 100,
+    "reverse": 5,
+    "bundle": 20,
+    "controls": 40,
+    "types": 35,
+    "bundleReplaySourceOnly": 20,
+    "cleanup": 10,
+    "post": 10,
+    "whole": 120
+  },
+  "whole_cap_s": 120,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "sealed_rows_read": false,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    0
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 536870912,
+    "concurrent_forecast_bytes": 536870912,
+    "conservative_plus_forecast_bytes": 11637231616,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 294725,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "authored_counts": {
+    "tests": 55,
+    "pass": 55,
+    "fail": 0
+  },
+  "work_elapsed_s": 16.108741035015555,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.23465205798856914,
+  "outputs": {
+    "replay.cjs": {
+      "bytes": 157138,
+      "sha256": "6a8a2e0605f53215c91af58fbab01e74f6b32c338b100b570fb6144fefc17afa"
+    },
+    "bundle-sealed-replay-source-only.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "isolated-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "authored-controls.txt": {
+      "bytes": 10629,
+      "sha256": "a1e6140fa070727521fe92332a016337260462697cd4cb8394e19c5cd8c7b5e6"
+    },
+    "controls.cjs": {
+      "bytes": 114772,
+      "sha256": "b85f03cddd922a7323642c57b5f3de2c58e0a53a3ab527e870970cdee9c57fab"
+    },
+    "bundle-controls.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    }
+  },
+  "post_elapsed_s": 0.4636562009982299,
+  "whole_elapsed_s": 16.80708478699671,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

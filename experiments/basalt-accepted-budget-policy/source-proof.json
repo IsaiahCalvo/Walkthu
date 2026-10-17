@@ -172,9 +172,9 @@
     "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
   },
   "pureChecks": {
-    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/results/schema-corrected-source-checks/publication.json",
-    "bytes": 2235,
-    "sha256": "2e6b06f0696199bda292bacd6969231403b80aab2efc80239df31d6e9be6282d"
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/results/dto-corrected-source-checks/publication.json",
+    "bytes": 1896,
+    "sha256": "25a513c7044c199f4b3221fa1bed40c3547eebb9031a4874190410fdbcf5fe5b"
   },
   "allCurrentTestedSourcePinsHeld": true,
   "currentNumericalEvaluationExecuted": true,
@@ -198,12 +198,6 @@
     "Failure/unknowns are not zero error or filled trajectories; all states/cases/taps remain in denominators."
   ],
   "currentNumericalComparisonCompleted": false,
-  "priorFailure": {
-    "commit": "26a1e88e",
-    "publicationSha256": "87d676096646715cdcac9bd9ad1bac66acf00623aa64bbbbab9e30d0b5c3677b",
-    "error": "actual-engine-and-world-generation",
-    "sourceHeld": true
-  },
   "schemaCorrection": {
     "primarySource": {
       "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/continuity_collector.h",
@@ -216,5 +210,26 @@
     "optionalWorldField": "if present must equal registered world_generation; omission does not synthesize a value",
     "authoredControls": "actual field omission accepted; contradictory present world and contradictory registration rejected",
     "thresholdsChanged": false
+  },
+  "priorFailures": [
+    {
+      "commit": "26a1e88e",
+      "publicationSha256": "87d676096646715cdcac9bd9ad1bac66acf00623aa64bbbbab9e30d0b5c3677b",
+      "error": "actual-engine-and-world-generation",
+      "sourceHeld": true
+    },
+    {
+      "commit": "7382e1b3",
+      "publicationSha256": "c974dd04e458bedb75a6429075fd7657d873401f1e11c4b3d784425a5272c768",
+      "error": "deepStrictEqual distinguishes model copy null prototype from plain JSON candidate",
+      "sourceHeld": true
+    }
+  ],
+  "replayDtoComparisonCorrection": {
+    "scope": "comparison only; source provider/geometry/packet/candidate unchanged",
+    "operation": "canonical sorts all object keys recursively and retains every value and array order; exact string equality",
+    "notUsed": "fingerprint or logical filters",
+    "baselineCandidateRetained": true,
+    "regressions": "actual model-quality null-prototype copy equals original provider candidate; missing field and changed nested evidence fail"
   }
 }

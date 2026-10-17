@@ -70,7 +70,7 @@
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py",
       "bytes": 11964,
-      "sha256": "8109ea6065b675d8bcfbd2b0ecfdccbc05faa069564edcc2a4f22b874747ea17"
+      "sha256": "1daaace202926120d23bdfa7a7536229b5691c8028410ca83357a3106b254a32"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts",
@@ -84,8 +84,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
-      "bytes": 12265,
-      "sha256": "c914e100d1b6fb5efaed3c9d0bc879c0fbeff3a5c03002635332ecabcdc8a5b4"
+      "bytes": 13272,
+      "sha256": "215c991c98abdfc4a672468c5a7b32d5bf6d4e6b1e2148f606bf61252921da06"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.patch",
@@ -99,8 +99,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts",
-      "bytes": 9762,
-      "sha256": "7c326352908aa320e2a2ee2a900e139da6efd0974b01a33fe964cea3b88a0a6d"
+      "bytes": 9790,
+      "sha256": "4df6848fb5ff859240121e3d4550dc80446baa3138948931a7276c9b03a7752a"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts",
@@ -197,7 +197,7 @@
     "post": 10,
     "whole": 120
   },
-  "controlsExpected": 52,
+  "controlsExpected": 55,
   "resource": {
     "cpu": 0,
     "NodeHeapBytes": 402653184,

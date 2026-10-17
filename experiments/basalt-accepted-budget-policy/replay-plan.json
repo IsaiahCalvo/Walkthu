@@ -8,8 +8,8 @@
   "pins": [
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-proof.json",
-      "bytes": 10926,
-      "sha256": "7f0fb449382430b1c78f881d953222c9ecf5a54a98a1ee826d207fb93d405fd1"
+      "bytes": 11692,
+      "sha256": "041e56eec4de3e163c979b36872cbbfc5b604994d692cc0868022f11f1670565"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py",
@@ -58,8 +58,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/README.md",
-      "bytes": 3076,
-      "sha256": "b2eda6b6b35a30dab88f4baf546eb098d9fbb8d318daef3a232ef57adcbe2806"
+      "bytes": 3707,
+      "sha256": "f44dfe57bd84be55226accbd76f4928f505b4d02880503a7f018f9b33e334d21"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.ts",
@@ -84,12 +84,12 @@
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/controls-plan.json",
       "bytes": 9318,
-      "sha256": "d589ec33e0e3fd8cff587cfb42be686e9c957aa1401b2d277b18e04089f356e8"
+      "sha256": "ecadfcc1b9a39b8979c7082bb64b5dc4a199dd2c33eb4fe990729f08bf329e37"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py",
       "bytes": 11964,
-      "sha256": "8109ea6065b675d8bcfbd2b0ecfdccbc05faa069564edcc2a4f22b874747ea17"
+      "sha256": "1daaace202926120d23bdfa7a7536229b5691c8028410ca83357a3106b254a32"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts",
@@ -103,8 +103,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
-      "bytes": 12265,
-      "sha256": "c914e100d1b6fb5efaed3c9d0bc879c0fbeff3a5c03002635332ecabcdc8a5b4"
+      "bytes": 13272,
+      "sha256": "215c991c98abdfc4a672468c5a7b32d5bf6d4e6b1e2148f606bf61252921da06"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.patch",
@@ -123,8 +123,8 @@
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts",
-      "bytes": 9762,
-      "sha256": "7c326352908aa320e2a2ee2a900e139da6efd0974b01a33fe964cea3b88a0a6d"
+      "bytes": 9790,
+      "sha256": "4df6848fb5ff859240121e3d4550dc80446baa3138948931a7276c9b03a7752a"
     },
     {
       "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts",
@@ -462,10 +462,25 @@
     "authoredControls": "actual field omission accepted; contradictory present world and contradictory registration rejected",
     "thresholdsChanged": false
   },
-  "priorAttempt": {
-    "uuid": "151589d4c1614f739bae7369404c9b81",
-    "status": "failed",
-    "publicationSha256": "87d676096646715cdcac9bd9ad1bac66acf00623aa64bbbbab9e30d0b5c3677b",
-    "sourceUnchanged": true
+  "priorAttempts": [
+    {
+      "uuid": "151589d4c1614f739bae7369404c9b81",
+      "status": "failed",
+      "publicationSha256": "87d676096646715cdcac9bd9ad1bac66acf00623aa64bbbbab9e30d0b5c3677b",
+      "sourceUnchanged": true
+    },
+    {
+      "uuid": "6f4ea7e71ca34d5b99fde3f3197f1451",
+      "status": "failed",
+      "publicationSha256": "c974dd04e458bedb75a6429075fd7657d873401f1e11c4b3d784425a5272c768",
+      "sourceUnchanged": true
+    }
+  ],
+  "replayDtoComparisonCorrection": {
+    "scope": "comparison only; source provider/geometry/packet/candidate unchanged",
+    "operation": "canonical sorts all object keys recursively and retains every value and array order; exact string equality",
+    "notUsed": "fingerprint or logical filters",
+    "baselineCandidateRetained": true,
+    "regressions": "actual model-quality null-prototype copy equals original provider candidate; missing field and changed nested evidence fail"
   }
 }
