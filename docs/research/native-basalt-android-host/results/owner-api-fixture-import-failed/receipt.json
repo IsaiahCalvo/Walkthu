@@ -1,0 +1,100 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "command-failed:publication-controls",
+  "final_before_publication": {
+    "group_absence": {
+      "431009": true,
+      "431010": true,
+      "431015": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10911801344,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 906186752,
+      "tmp_free": 562282496
+    },
+    "wall_s": 17.484346412995365
+  },
+  "final_resources": {
+    "conservative_bytes": 10903810048,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 906186752,
+    "tmp_free": 562282496
+  },
+  "group_absence": {
+    "431009": true,
+    "431010": true,
+    "431015": true
+  },
+  "id": "b58ed52a-613d-4a72-97bb-c29bda7dbdcf",
+  "initial_resources": {
+    "conservative_bytes": 10878722048,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 906186752,
+    "tmp_free": 562302976
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 50618368,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py"
+      ],
+      "exit_code": 0,
+      "group": 431009,
+      "label": "verification-controls",
+      "status": "passed",
+      "system_s": 0.068826,
+      "user_s": 0.23746799999999998,
+      "wait4_maxrss_kib": 147068,
+      "wall_s": 1.1800899220106658
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py"
+      ],
+      "exit_code": 0,
+      "group": 431010,
+      "label": "source-controls",
+      "status": "passed",
+      "system_s": 0.074456,
+      "user_s": 0.117681,
+      "wait4_maxrss_kib": 147068,
+      "wall_s": 1.0691154680098407
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py"
+      ],
+      "exit_code": 1,
+      "group": 431015,
+      "label": "publication-controls",
+      "status": "failed",
+      "system_s": 0.025307999999999997,
+      "user_s": 0.088141,
+      "wait4_maxrss_kib": 147068,
+      "wall_s": 0.943649622000521
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-android-host-api-check/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 10912047104,
+  "source_final_held": true,
+  "source_plan_sha256": "55ce5d2af737c3fd6bd4f0cc6dbb478ad70cad2b9b8a48da814132847cc9b1a3",
+  "status": "failed",
+  "wall_s_lower_bound": 17.484346412995365
+}

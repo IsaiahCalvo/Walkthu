@@ -1,0 +1,15 @@
+{
+  "actual_exit_code": 1,
+  "actual_passed": {
+    "source_control_groups": 5,
+    "verification_controls": 4
+  },
+  "android_runtime": false,
+  "compiler_commands_executed": 0,
+  "failure": "PublicationControls importlib fixture omitted api-check directory when loading production run.py, whose new verification import cannot resolve. Production main entry and verification helper unchanged.",
+  "outer_wall_s": 19.86,
+  "publication_controls_executed": 0,
+  "remaining_owned": [],
+  "source_final_held": true,
+  "status": "failed"
+}
