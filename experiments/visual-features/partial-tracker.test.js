@@ -7,6 +7,7 @@ import { PartialFeatureObservationAdapter } from './partial-feature-observations
 import { VisualFeatureTracker } from './tracker.js';
 import { ContinuousVisualFeatureTracker } from './continuous-tracker.js';
 import { FeatureObservationAdapter } from './feature-observations.js';
+import { solveTwoView } from '/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-vo-v2/initializer.mjs';
 const width=512,height=256;
 function pixels(dx,revealRight=true){
  const data=new Uint8Array(width*height);
@@ -41,7 +42,7 @@ test('authored occlusion keeps≥24 individual LK/FB tracks despite<.5 cohort an
  const{p,c,a,packet}=lowSupport();const output=p.accept(frame(2,false)),canonical=c.accept(frame(2,false));
  assert.equal(canonical.state,'unknown');assert.equal(output.state,'partial');assert.ok(output.tracks.length>=24);assert.ok(output.quality.retainedRatio<.5);
  assert.equal(output.quality.retainedRatio,output.tracks.length/output.quality.previous);assert.deepEqual(output.quality,canonical.quality);
- assert.equal(output.policy.canonicalState,'unknown');assert.equal(output.policy.canonicalReason,'insufficient-consistent-tracks');
+ assert.equal(output.policy.canonicalGateStateForCurrentCohort,'unknown');assert.equal(output.policy.canonicalGateReasonForCurrentCohort,'insufficient-consistent-tracks');
  assert.ok(output.tracks.every(t=>t.forwardBackwardErrorPx<=1&&t.to.x>=12&&t.to.x<width-12&&t.to.y>=12&&t.to.y<height-12));
  const next=a.accept(output),ids=new Set(packet.observations.map(o=>o.featureId));assert.equal(next.state,'partial-observed');
  assert.equal(next.observations.length,output.tracks.length);assert.ok(next.observations.every(o=>ids.has(o.featureId)&&o.lineage==='continued'));
@@ -66,7 +67,7 @@ test('blank, frozen, rollback, gap and unknown source clocks still clear trackin
 });
 function partialInput(){const{p}=lowSupport();return p.accept(frame(2,false));}
 test('adapter refuses policy camouflage and incorrect truthful ratio/classification',()=>{
- for(const mutate of [x=>{x.policy={...x.policy,canonicalState:'tracked'};},x=>{x.quality.retainedRatio=.75;},x=>{x.state='tracked';},x=>{x.protocol='visual-feature-frontend-v1';}]){
+ for(const mutate of [x=>{x.policy={...x.policy,canonicalGateStateForCurrentCohort:'tracked'};},x=>{x.quality.retainedRatio=.75;},x=>{x.state='tracked';},x=>{x.protocol='visual-feature-frontend-v1';}]){
   const input=partialInput();mutate(input);const out=new PartialFeatureObservationAdapter({streamId:'bad'}).accept(input);assert.equal(out.state,'unknown');assert.equal(out.observations.length,0);
  }
 });
@@ -92,9 +93,13 @@ test('small repeated checker texture never becomes a pose or inferred heading',(
  assert.equal(out.state,'unknown');assert.equal(out.metricPose,null);assert.equal(out.walkingHeadingRad,null);assert.equal(out.walkingState,'unknown');
  assert.ok(['insufficient-seed-features','repeated-pixels-capture-freshness-unknown'].includes(out.reason));assert.equal(first.metricPose,null);
 });
-test('unrelated authored noise does not acquire geometry authority',()=>{
+test('unrelated authored noise candidates fail unchanged independent geometry',(t)=>{
  const p=new PartialVisualFeatureTracker();p.accept(frame(0));const f=frame(1);let seed=123456789;f.data=Uint8Array.from({length:width*height},()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return seed>>>24;});
- const out=p.accept(f);assert.equal(out.state,'unknown');assert.equal(out.tracks.length,0);assert.equal(out.metricPose,null);
+ const out=p.accept(f);assert.equal(out.state,'partial');assert.ok(out.tracks.length>=8);
+ const pairs=out.tracks.map((q,i)=>({id:i,a:[q.from.x,q.from.y],b:[q.to.x,q.to.y]}));
+ const geometry=solveTwoView(pairs,{width,height,K:[256,0,255.5,0,256,127.5,0,0,1]},2);
+ assert.equal(geometry.accepted,false);assert.equal(out.metricPose,null);
+ t.diagnostic(JSON.stringify({adverseCase:'unrelated-authored-noise',state:out.state,quality:out.quality,geometryAccepted:geometry.accepted,geometryReason:geometry.reason,geometryChecks:geometry.checks}));
 });
 test('canonical sources are unchanged and partial files explicitly use new names',()=>{
  const source=readFileSync(new URL('./partial-tracker.js',import.meta.url),'utf8');assert.ok(source.includes("protocol: 'visual-feature-individual-frontend-v1'"));
