@@ -2,6 +2,7 @@
 """Bounded cached-JVM source/API checks; never loads a native library or starts Android."""
 import argparse,ctypes,hashlib,json,os,pathlib,resource,signal,subprocess,time,uuid
 HERE=pathlib.Path(__file__).resolve().parent
+from verification import verify_inputs
 LIMIT=15*1024**3
 
 def digest(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
@@ -76,10 +77,12 @@ def main():
   if time.monotonic()-started >= (plan['whole_cap_s'] if final else plan['work_cap_s']):raise RuntimeError('whole-cap' if final else 'work-cap')
   return x
  def verify(final=False):
-  for path,meta in pins.items():
-   p=pathlib.Path(path)
+  def check_input(item):
+   path,meta=item;p=pathlib.Path(path)
    if str(p.resolve())!=meta['realpath']or p.stat().st_size!=meta['bytes']or digest(p)!=meta['sha256']:raise RuntimeError('input-guard:'+p.name)
-   if initial is not None:guard(final=final)
+  def budget():
+   if time.monotonic()-started >= (plan['whole_cap_s'] if final else plan['work_cap_s']):raise RuntimeError('whole-cap'if final else'work-cap')
+  verify_inputs(pins.items(),check_input,budget,lambda:guard(final=final))
  def request_stop(signum,_frame):raise TimeoutError('outer-signal:'+str(signum))
  try:
   signal.signal(signal.SIGTERM,request_stop)

@@ -3,6 +3,14 @@
     {
       "argv": [
         "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py"
+      ],
+      "cap_s": 10,
+      "label": "verification-controls"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
         "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py"
       ],
       "cap_s": 10,
@@ -167,6 +175,7 @@
     "authored_core_controls": 24,
     "authored_lease_controls": 12,
     "authored_publication_controls": 4,
+    "authored_verification_controls": 4,
     "java_header_comparisons": 1,
     "source_control_groups": 5
   },
@@ -268,9 +277,9 @@
       "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py": {
-      "bytes": 5287,
+      "bytes": 5474,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py",
-      "sha256": "88f3658a3bf2721774f99a5a66eb932b6243654d2fe453c847ab1531497f185d"
+      "sha256": "864eb57775d5895a5d1ae8c9168e50b6bbf14a003fd83b32814469dcb2282534"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/metadata-freeze-initial-failure.json": {
       "bytes": 317,
@@ -278,14 +287,19 @@
       "sha256": "0e1d2f43eafcc76bef9c613b78b825740d80472cc606677da630a7bce05d2ca1"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py": {
-      "bytes": 9754,
+      "bytes": 9990,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
-      "sha256": "cb87a637a47d19077aa389a105c1d7155837f6975002f9d15ee98be4a6b87632"
+      "sha256": "83450073775d935d2b09c1d56f66dab5c363ed985db6b5cf703f79f6854e0dc9"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py": {
       "bytes": 1401,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py",
       "sha256": "943478ec790a897761e1b6da777f26bac5f27b0c833e608f3873cd19a1feae06"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/verification.py": {
+      "bytes": 541,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/verification.py",
+      "sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.test.ts": {
       "bytes": 9148,
@@ -311,6 +325,11 @@
       "bytes": 1316,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py",
       "sha256": "d7a4c11635b679f77d94972878192c705d158f3b89cc2eeeba2b6fe38cfd286d"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py": {
+      "bytes": 1951,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py",
+      "sha256": "06f9d15e0b933f041277ebdd0e1b556514809f5a7aab823e4e1c4b7f7cc31c27"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/crypto-js-sha256.d.ts": {
       "bytes": 211,
@@ -348,9 +367,9 @@
       "sha256": "0c64afe6c98da154d22cb31fd23f66bc1b8c854a1e8a30fdbd04bddf3056099d"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py": {
-      "bytes": 3033,
+      "bytes": 3229,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py",
-      "sha256": "b7d263cfd135bae1506b5edc284c8902b1ab480037d1e8fa0b63072f0dd1d429"
+      "sha256": "222f7a36f59f28db66d68d84e8d1a049d94ceebbc9540ba8f7453cdfc91ae927"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json": {
       "bytes": 100,
@@ -456,6 +475,36 @@
       "bytes": 1524,
       "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/api-completed/summary.json",
       "sha256": "524429d63b021627853de0b3a4b18ec4e176c9e0fcf14e2688e89a1a7d720295"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/caller-result.json": {
+      "bytes": 359,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/caller-result.json",
+      "sha256": "cc3863516e8b39a6f821532247b24358bb78ae3126d4788412cea4a60e90dede"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/launcher-result.json": {
+      "bytes": 607,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/launcher-result.json",
+      "sha256": "0f91bc2292dee2aa730f73453ecff4cd2103fa1466773ad00b505847652d9409"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/post-write-observation.json": {
+      "bytes": 373,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/post-write-observation.json",
+      "sha256": "a8f08df9b7f192ec20f586d72d4fc3fd40e4df8a6227cda1b83659326ab80cf6"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/publication.json": {
+      "bytes": 773,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/publication.json",
+      "sha256": "df2e1a237622a069c843042ebf9967f346075cb10efa14fb04d609c9d4456cb4"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/receipt.json": {
+      "bytes": 1434,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/receipt.json",
+      "sha256": "d7d7f7056a12a8509e04e0ce85673b7932c169515705f89f745448f6eaba1e1b"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/summary.json": {
+      "bytes": 796,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/summary.json",
+      "sha256": "f898ff6c8d5a7177c6d7317a2943705118e2e6f8e521dab4f1b0035dcbe68efc"
     },
     "/usr/bin/timeout": {
       "bytes": 47984,

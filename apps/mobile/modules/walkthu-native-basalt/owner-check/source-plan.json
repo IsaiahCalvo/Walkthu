@@ -2,6 +2,14 @@
   "commands": [
     {
       "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py"
+      ],
+      "cap_s": 10,
+      "label": "authored-verification-controls"
+    },
+    {
+      "argv": [
         "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
         "--max-old-space-size=384",
         "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
@@ -37,6 +45,7 @@
   ],
   "counts": {
     "authored_typescript_controls": 40,
+    "authored_verification_controls": 4,
     "typescript_scopes": 2
   },
   "cpu": 2,
@@ -147,9 +156,9 @@
       "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py": {
-      "bytes": 5287,
+      "bytes": 5474,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py",
-      "sha256": "88f3658a3bf2721774f99a5a66eb932b6243654d2fe453c847ab1531497f185d"
+      "sha256": "864eb57775d5895a5d1ae8c9168e50b6bbf14a003fd83b32814469dcb2282534"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/metadata-freeze-initial-failure.json": {
       "bytes": 317,
@@ -157,14 +166,19 @@
       "sha256": "0e1d2f43eafcc76bef9c613b78b825740d80472cc606677da630a7bce05d2ca1"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py": {
-      "bytes": 9754,
+      "bytes": 9990,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
-      "sha256": "cb87a637a47d19077aa389a105c1d7155837f6975002f9d15ee98be4a6b87632"
+      "sha256": "83450073775d935d2b09c1d56f66dab5c363ed985db6b5cf703f79f6854e0dc9"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py": {
       "bytes": 1401,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py",
       "sha256": "943478ec790a897761e1b6da777f26bac5f27b0c833e608f3873cd19a1feae06"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/verification.py": {
+      "bytes": 541,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/verification.py",
+      "sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/capture-adapter.test.ts": {
       "bytes": 9148,
@@ -190,6 +204,11 @@
       "bytes": 1316,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py",
       "sha256": "d7a4c11635b679f77d94972878192c705d158f3b89cc2eeeba2b6fe38cfd286d"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py": {
+      "bytes": 1951,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/controls/VerificationControls.py",
+      "sha256": "06f9d15e0b933f041277ebdd0e1b556514809f5a7aab823e4e1c4b7f7cc31c27"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/crypto-js-sha256.d.ts": {
       "bytes": 211,
@@ -227,9 +246,9 @@
       "sha256": "0c64afe6c98da154d22cb31fd23f66bc1b8c854a1e8a30fdbd04bddf3056099d"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py": {
-      "bytes": 3033,
+      "bytes": 3229,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py",
-      "sha256": "b7d263cfd135bae1506b5edc284c8902b1ab480037d1e8fa0b63072f0dd1d429"
+      "sha256": "222f7a36f59f28db66d68d84e8d1a049d94ceebbc9540ba8f7453cdfc91ae927"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json": {
       "bytes": 100,
