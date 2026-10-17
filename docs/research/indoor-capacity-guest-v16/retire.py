@@ -1,0 +1,209 @@
+"""Normal retirement of two approved clean source copies; no raw/cache deletion."""
+import argparse
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import signal
+import stat
+import subprocess
+import time
+
+ROOT = Path('/workspace/scratch/indoor-runtime')
+HERE = Path(__file__).resolve().parent
+PATHS = ('/workspace/scratch/indoor-android-cloud-runtime',
+         '/workspace/scratch/indoor-rolling-translation-score')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--approval-sha256', required=True)
+    parser.add_argument('--published-commit', required=True)
+    parser.add_argument('--root-confirms-push', action='store_true')
+    args = parser.parse_args()
+    if not args.root_confirms_push: raise ValueError('published approval required')
+    started = time.monotonic()
+    resource.setrlimit(resource.RLIMIT_AS, (256*1024**2, 256*1024**2))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    os.sched_setaffinity(0, {1})
+    sha = lambda b: hashlib.sha256(b).hexdigest()
+    approval_bytes = (HERE/'approval.json').read_bytes()
+    if sha(approval_bytes) != args.approval_sha256: raise ValueError('approval bytes changed')
+    approval = json.loads(approval_bytes)
+    if (approval['selected_paths'] != list(PATHS) or approval['status'] != 'root-approved-exact-two' or
+            approval['executor_sha256'] != sha(Path(__file__).read_bytes())):
+        raise ValueError('exact scope/source not approved')
+    proposal_bytes = (HERE/'proposal.json').read_bytes()
+    if sha(proposal_bytes) != approval['proposal_sha256']: raise ValueError('proposal changed')
+    proposal = json.loads(proposal_bytes)
+    if [v['path'] for v in proposal['candidates']] != list(PATHS): raise ValueError('scope changed')
+    out = Path('/workspace/scratch/indoor-capacity-guest-v16-external/actual-v1')
+    if out.exists() or any(p.is_symlink() for p in out.parents): raise ValueError('fresh output required')
+    out.mkdir(parents=True, mode=0o700)
+    result = {'schema': 'walkthu-guest-source-capacity-actual/v1', 'status': 'pending',
+        'approval_sha256': args.approval_sha256, 'published_commit': args.published_commit,
+        'no_force_prune_branch_raw_cache_or_artifact_deletion': True, 'entries': [],
+        'known_unreadable_infrastructure': [221, 274], 'global_process_absence_claimed': False}
+    baseline = None
+    child = None
+    groups = []
+    def guard():
+        nonlocal baseline
+        if time.monotonic()-started >= 240: raise TimeoutError('whole240s including all commands')
+        events = dict(line.split() for line in Path('/sys/fs/cgroup/memory.events').read_text().splitlines())
+        oom = {k: int(events[k]) for k in ('oom', 'oom_kill', 'oom_group_kill')}
+        if baseline is None: baseline = oom
+        if any(oom.values()) or oom != baseline: raise RuntimeError('OOM state changed')
+        memory = dict(line.split() for line in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines())
+        if sum(int(memory[k]) for k in ('anon', 'shmem', 'kernel'))+256*1024**2 >= 15*1024**3:
+            raise RuntimeError('shared memory forecast')
+        for p, reserve in (('/workspace', 128*1024**2), ('/tmp', 512*1024**2)):
+            s = os.statvfs(p)
+            if s.f_bavail*s.f_frsize < reserve: raise RuntimeError('filesystem reserve')
+    def save():
+        result['elapsed_s_before_receipt'] = time.monotonic()-started
+        body = (json.dumps(result, indent=2)+'\n').encode()
+        with (out/'receipt.pending').open('wb') as stream:
+            stream.write(body); stream.flush(); os.fsync(stream.fileno())
+        os.replace(out/'receipt.pending', out/'receipt.json')
+    def command(argv, cap=15):
+        nonlocal child
+        guard(); child = subprocess.Popen(argv, cwd=ROOT, env={**os.environ, 'GIT_OPTIONAL_LOCKS':'0'},
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        groups.append(child.pid)
+        at = time.monotonic()
+        try:
+            while True:
+                try:
+                    stdout, stderr = child.communicate(timeout=.5)
+                    break
+                except subprocess.TimeoutExpired:
+                    guard()
+                    if time.monotonic()-at >= cap: raise TimeoutError('owned command cap')
+            if child.returncode: raise RuntimeError('normal command refused: '+stderr.decode(errors='replace')[:256])
+            return stdout
+        finally:
+            if child.poll() is None:
+                os.killpg(child.pid, signal.SIGKILL); child.communicate(timeout=3)
+            child = None
+    def owned():
+        rows = []
+        while True:
+            try:
+                if os.waitpid(-1, os.WNOHANG)[0] == 0: break
+            except ChildProcessError: break
+        for p in Path('/proc').glob('[0-9]*'):
+            try:
+                fields = (p/'stat').read_text().rsplit(') ', 1)[1].split()
+                if int(fields[1]) == os.getpid() or int(fields[2]) in groups:
+                    rows.append({'pid':int(p.name), 'ppid':int(fields[1]), 'pgid':int(fields[2]),
+                                 'state':fields[0], 'start_ticks':fields[19]})
+            except (OSError, ValueError, IndexError): pass
+        return rows
+    def git(*argv): return command(['git', '-C', str(ROOT), *argv])
+    def tree(path):
+        return {name.decode(): fields.decode().split() for fields, name in
+            (v.split(b'\t', 1) for v in command(['git', '-C', str(path), 'ls-tree', '-r', '-z', 'HEAD']).split(b'\0') if v)}
+    def stamp(path):
+        s = path.lstat()
+        return (s.st_dev, s.st_ino, s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+    def blob(path, expected):
+        guard(); before = stamp(path)
+        if not stat.S_ISREG(before[2]) or before[3] != 1: raise RuntimeError('not independent regular source')
+        h = hashlib.sha1(('blob '+str(before[4])+'\0').encode())
+        with path.open('rb') as source:
+            for chunk in iter(lambda: source.read(1024**2), b''): h.update(chunk); guard()
+        if stamp(path) != before or h.hexdigest() != expected: raise RuntimeError('source blob drift')
+        return expected
+    # Reuse only the read-only process scanner, with the exact new scope. Its
+    # original candidate/check/hash/removal functions are never invoked.
+    def references():
+        source = (ROOT/'docs/research/indoor-capacity-v15/fresh_three.py').read_bytes()
+        if sha(source) != approval['process_scanner_source_sha256']: raise ValueError('scanner source drift')
+        namespace = {'__file__': str(ROOT/'docs/research/indoor-capacity-v15/fresh_three.py'), '__name__':'capacity_readonly'}
+        exec(compile(source, namespace['__file__'], 'exec'), namespace)
+        namespace['PATHS'] = PATHS
+        return namespace['process_refs']()
+    def aliases():
+        observed = []
+        for line in git('worktree', 'list', '--porcelain').decode().splitlines():
+            if not line.startswith('worktree '): continue
+            worktree = Path(line[9:])
+            for relative in ('node_modules', 'apps/web/node_modules', 'apps/mobile/node_modules', 'packages/shared/node_modules'):
+                p = worktree/relative
+                items = [p] if p.is_symlink() else list((p/'@walkthrough').glob('*')) if (p/'@walkthrough').is_dir() else []
+                for item in items:
+                    if item.is_symlink():
+                        target = str(item.resolve())
+                        if any(target == c or target.startswith(c+'/') for c in PATHS): raise ValueError('inbound source alias')
+                        observed.append((str(item), os.readlink(item), target, item.lstat().st_ino))
+        return sorted(observed)
+    try:
+        guard(); result['spaces_before'] = {p: os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in ('/workspace', '/tmp')}; save()
+        if git('show', args.published_commit+':docs/research/indoor-capacity-guest-v16/approval.json') != approval_bytes:
+            raise ValueError('approval not present at published commit')
+        git('merge-base', '--is-ancestor', args.published_commit, 'HEAD')
+        if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0) != 0: raise RuntimeError('subreaper unavailable')
+        root_tree = tree(ROOT); protected = {}
+        for candidate in proposal['candidates']:
+            for row in candidate['protected_large_or_data_like']:
+                p = Path(row['protected_root_path']); rel = str(p.relative_to(ROOT))
+                if root_tree[rel][2] != row['blob']: raise ValueError('protected root Git blob changed')
+                protected[rel] = blob(p, row['blob'])
+        result['protected_root_unique_files'] = len(protected)
+        original_aliases = aliases(); result['processes_before'] = references(); directories = {}
+        for c in proposal['candidates']:
+            path = Path(c['path']); directories[c['path']] = stamp(path)[:3]
+            if path.is_symlink(): raise ValueError('candidate directory alias')
+            if command(['git','-C',str(path),'rev-parse','HEAD']).decode().strip() != c['head']: raise ValueError('HEAD changed')
+            if command(['git','-C',str(path),'symbolic-ref','HEAD']).decode().strip() != c['retained_branch_ref']: raise ValueError('branch changed')
+            if git('rev-parse', c['retained_branch_ref']).decode().strip() != c['head']: raise ValueError('retained ref changed')
+            if command(['git','-C',str(path),'status','--porcelain=v1','--ignored=matching','--untracked-files=all']): raise ValueError('not completely clean')
+            files = tree(path)
+            if len(files) != c['tracked_count']: raise ValueError('source denominator changed')
+            parents = {'.'}
+            for rel, (mode, kind, expected) in files.items():
+                if kind != 'blob' or mode not in ('100644', '100755'): raise ValueError('nonregular tracked input')
+                blob(path/rel, expected)
+                parents.update(str(p) for p in Path(rel).parents)
+            for base, dirs, members in os.walk(path):
+                for name in dirs:
+                    p = Path(base)/name
+                    if p.is_symlink() or str(p.relative_to(path)) not in parents: raise ValueError('extra directory/cache')
+                for name in members:
+                    if str((Path(base)/name).relative_to(path)) not in files and Path(base)/name != path/'.git':
+                        raise ValueError('extra untracked/ignored file')
+        for c in proposal['candidates']:
+            path = Path(c['path']); guard(); references()
+            if aliases() != original_aliases: raise ValueError('dependency aliases changed')
+            if stamp(path)[:3] != directories[c['path']]: raise ValueError('directory identity changed')
+            if command(['git','-C',str(path),'status','--porcelain=v1','--ignored=matching','--untracked-files=all']): raise ValueError('source no longer clean')
+            entry = {'path': str(path), 'head': c['head'], 'argv': ['git','-C',str(ROOT),'worktree','remove',str(path)], 'status':'started'}
+            result['entries'].append(entry); save(); command(entry['argv'], 45)
+            if os.path.lexists(path) or git('rev-parse', c['retained_branch_ref']).decode().strip() != c['head']:
+                raise ValueError('removal/ref postcondition failed')
+            entry.update(status='removed-normally-ref-retained', actual_exit=0); save()
+        for rel, expected in protected.items(): blob(ROOT/rel, expected)
+        if aliases() != original_aliases: raise ValueError('protected alias changed after removal')
+        if owned(): raise RuntimeError('owned command descendants remain; no cleanup/absence invented')
+        result.update(status='passed', protected_root_post_held=True, aliases_before_after=len(original_aliases),
+                      processes_after=references(), root_source_directories_absent=all(not os.path.lexists(p) for p in PATHS))
+    except BaseException as error:
+        result.update(status='failed-or-held', error_type=type(error).__name__, error=str(error)[:512])
+    finally:
+        # Every subprocess above is awaited; no broad process signalling/removal.
+        try: guard()
+        except BaseException as error:
+            result.update(status='failed-or-held', final_guard_error=type(error).__name__+': '+str(error))
+        result['final_owned'] = owned()
+        if result['final_owned']: result['status'] = 'failed-or-held'
+        result['spaces_after'] = {p: os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in ('/workspace', '/tmp')}
+        result['wall_before_publication_s'] = time.monotonic()-started; save()
+    print(json.dumps({'status':result['status'], 'receipt_sha256':sha((out/'receipt.json').read_bytes()),
+        'wall_s':time.monotonic()-started, 'entries':result['entries'], 'spaces_after':result['spaces_after']}), flush=True)
+    return 0 if result['status'] == 'passed' else 1
+
+
+if __name__ == '__main__': raise SystemExit(main())
