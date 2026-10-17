@@ -1,0 +1,39 @@
+{
+  "causal_conclusion": "All121 local-port feature lists are below24; later105 contain16 tracks, not featureless frames. Longer bootstrap life alone cannot provide a24-feature frame from these exact saved inputs. Image range and low detector yield cause remain unknown; no quality threshold changed.",
+  "image_sample_range_observed": false,
+  "new_images_decoded": false,
+  "schema": "ordinal-public185-source-only-pixel-contract-audit/v1",
+  "source_contract": {
+    "actual_success_scope": "decoded branches passed the explicit dtype/shape assertion; does not establish actual sample range",
+    "decoder": "cv2.imdecode(..., cv2.IMREAD_UNCHANGED)",
+    "output": "160x120 rgba8; equal RGB gray channels; alpha255",
+    "quantization": "floor(source / 256), converted to uint8 BEFORE remap",
+    "remap": "cv2.INTER_LINEAR with source-pinned float32 DS projection maps",
+    "required_dtype": "numpy.uint16",
+    "required_shape": [
+      512,
+      512
+    ]
+  },
+  "source_pins": [
+    {
+      "bytes": 3842,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "sha256": "b590defb09974aabc456117a5eb50e8fb1db905655aba144178f6b78426360a2"
+    },
+    {
+      "bytes": 9683,
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    }
+  ],
+  "tracker_contract": {
+    "FAST_threshold": 20,
+    "border_px": 12,
+    "feature_cap": 80,
+    "minimum_tracking_tracks": 8,
+    "replenishes_while_tracking": false,
+    "source_behavior": "A tracked frame retains only accepted prior points. New FAST seeding occurs only when previous is absent; no fresh corners added to a healthy tracked cohort.",
+    "spacing_px": 8
+  }
+}

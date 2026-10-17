@@ -1,0 +1,255 @@
+{
+  "GT_or_images_opened": false,
+  "cases": [
+    {
+      "actual_dtype_or_minmax_in_header": false,
+      "all_rows": {
+        "at_least_minMatches24_count_only": 0,
+        "max": 0,
+        "min": 0,
+        "rows": 1,
+        "zero": 1
+      },
+      "backend_reasons": {
+        "waiting-for-initial-features": 1
+      },
+      "feature_count_histogram": {
+        "0": 1
+      },
+      "header_fields": [
+        "K",
+        "case",
+        "controlImageIndex",
+        "height",
+        "pixelTransformId",
+        "pixelsSha256",
+        "processingSha256",
+        "protocol",
+        "providedCalibrationSha256",
+        "readOrdinal",
+        "receiptAfterMs",
+        "receiptAuthority",
+        "receiptBeforeMs",
+        "sourceImageSha256",
+        "sourceIndex",
+        "sourceNs",
+        "virtualModelOnly",
+        "width"
+      ],
+      "local_port_states": {
+        "unknown": 1
+      },
+      "name": "empty",
+      "original_budget_groups": {
+        "after_budget16_plus": {
+          "at_least_minMatches24_count_only": 0,
+          "max": null,
+          "min": null,
+          "rows": 0,
+          "zero": 0
+        },
+        "budget0_15": {
+          "at_least_minMatches24_count_only": 0,
+          "max": 0,
+          "min": 0,
+          "rows": 1,
+          "zero": 1
+        }
+      },
+      "rows": 1,
+      "sealed_row_hashes_all_match": true
+    },
+    {
+      "actual_dtype_or_minmax_in_header": false,
+      "all_rows": {
+        "at_least_minMatches24_count_only": 0,
+        "max": 0,
+        "min": 0,
+        "rows": 2,
+        "zero": 2
+      },
+      "backend_reasons": {
+        "waiting-for-initial-features": 2
+      },
+      "feature_count_histogram": {
+        "0": 2
+      },
+      "header_fields": [
+        "K",
+        "case",
+        "controlImageIndex",
+        "height",
+        "pixelTransformId",
+        "pixelsSha256",
+        "processingSha256",
+        "protocol",
+        "providedCalibrationSha256",
+        "readOrdinal",
+        "receiptAfterMs",
+        "receiptAuthority",
+        "receiptBeforeMs",
+        "sourceImageSha256",
+        "sourceIndex",
+        "sourceNs",
+        "virtualModelOnly",
+        "width"
+      ],
+      "local_port_states": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "name": "frozen",
+      "original_budget_groups": {
+        "after_budget16_plus": {
+          "at_least_minMatches24_count_only": 0,
+          "max": null,
+          "min": null,
+          "rows": 0,
+          "zero": 0
+        },
+        "budget0_15": {
+          "at_least_minMatches24_count_only": 0,
+          "max": 0,
+          "min": 0,
+          "rows": 2,
+          "zero": 2
+        }
+      },
+      "rows": 2,
+      "sealed_row_hashes_all_match": true
+    },
+    {
+      "actual_dtype_or_minmax_in_header": false,
+      "all_rows": {
+        "at_least_minMatches24_count_only": 0,
+        "max": 19,
+        "min": 0,
+        "rows": 61,
+        "zero": 1
+      },
+      "backend_reasons": {
+        "bootstrap-frame-budget": 45,
+        "waiting-for-initial-features": 16
+      },
+      "feature_count_histogram": {
+        "0": 1,
+        "16": 54,
+        "18": 3,
+        "19": 3
+      },
+      "header_fields": [
+        "K",
+        "case",
+        "controlImageIndex",
+        "height",
+        "pixelTransformId",
+        "pixelsSha256",
+        "processingSha256",
+        "protocol",
+        "providedCalibrationSha256",
+        "readOrdinal",
+        "receiptAfterMs",
+        "receiptAuthority",
+        "receiptBeforeMs",
+        "sourceImageSha256",
+        "sourceIndex",
+        "sourceNs",
+        "virtualModelOnly",
+        "width"
+      ],
+      "local_port_states": {
+        "observed": 60,
+        "seeded": 1
+      },
+      "name": "prefix",
+      "original_budget_groups": {
+        "after_budget16_plus": {
+          "at_least_minMatches24_count_only": 0,
+          "max": 16,
+          "min": 16,
+          "rows": 45,
+          "zero": 0
+        },
+        "budget0_15": {
+          "at_least_minMatches24_count_only": 0,
+          "max": 19,
+          "min": 0,
+          "rows": 16,
+          "zero": 1
+        }
+      },
+      "rows": 61,
+      "sealed_row_hashes_all_match": true
+    },
+    {
+      "actual_dtype_or_minmax_in_header": false,
+      "all_rows": {
+        "at_least_minMatches24_count_only": 0,
+        "max": 19,
+        "min": 0,
+        "rows": 121,
+        "zero": 1
+      },
+      "backend_reasons": {
+        "bootstrap-frame-budget": 105,
+        "waiting-for-initial-features": 16
+      },
+      "feature_count_histogram": {
+        "0": 1,
+        "16": 114,
+        "18": 3,
+        "19": 3
+      },
+      "header_fields": [
+        "K",
+        "case",
+        "controlImageIndex",
+        "height",
+        "pixelTransformId",
+        "pixelsSha256",
+        "processingSha256",
+        "protocol",
+        "providedCalibrationSha256",
+        "readOrdinal",
+        "receiptAfterMs",
+        "receiptAuthority",
+        "receiptBeforeMs",
+        "sourceImageSha256",
+        "sourceIndex",
+        "sourceNs",
+        "virtualModelOnly",
+        "width"
+      ],
+      "local_port_states": {
+        "observed": 120,
+        "seeded": 1
+      },
+      "name": "nominal",
+      "original_budget_groups": {
+        "after_budget16_plus": {
+          "at_least_minMatches24_count_only": 0,
+          "max": 16,
+          "min": 16,
+          "rows": 105,
+          "zero": 0
+        },
+        "budget0_15": {
+          "at_least_minMatches24_count_only": 0,
+          "max": 19,
+          "min": 0,
+          "rows": 16,
+          "zero": 1
+        }
+      },
+      "rows": 121,
+      "sealed_row_hashes_all_match": true
+    }
+  ],
+  "new_numerical_estimator_execution": false,
+  "schema": "ordinal-public185-sealed-feature-count-projection/v1",
+  "source_summary_sha256": "5ad7482e402405bc7e9f8a970c55c88622de7ebb4deec459976a6b8761f9b396",
+  "threshold": {
+    "minMatches": 24,
+    "source": "unchanged bootstrap/v2 POLICY, necessary count only not geometric admission"
+  }
+}
