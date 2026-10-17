@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "actual_tool_exit": 0,
+  "actual_tool_session_id": 61222,
+  "terminal_chunk": "144a15",
+  "Bash_reserved_time_p_s": {
+    "real": 11.14,
+    "user": 12.4,
+    "sys": 4.77
+  },
+  "plan_sha256": "3902893ef7af36d0c0aa9df31b7c3fd2a52d09ec0ccabef480049948b8e19cc9",
+  "source_held": true,
+  "counts": {
+    "tests": 37,
+    "pass": 37,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "known_live_outer_and_child_epochs_postcheck": [
+    {
+      "pid": 497271,
+      "start_ticks": "19681465",
+      "state": "S",
+      "ppid": 543,
+      "pgid": 497271,
+      "same_epoch_present_after_tool_terminal": false
+    },
+    {
+      "pid": 497274,
+      "start_ticks": "19681469",
+      "state": "S",
+      "ppid": 497271,
+      "pgid": 497274,
+      "same_epoch_present_after_tool_terminal": false
+    },
+    {
+      "pid": 497275,
+      "start_ticks": "19681470",
+      "state": "R",
+      "ppid": 497274,
+      "pgid": 497274,
+      "same_epoch_present_after_tool_terminal": false
+    },
+    {
+      "pid": 497321,
+      "start_ticks": "19681626",
+      "state": "S",
+      "ppid": 497275,
+      "pgid": 497321,
+      "same_epoch_present_after_tool_terminal": false
+    },
+    {
+      "pid": 497327,
+      "start_ticks": "19681666",
+      "state": "R",
+      "ppid": 497321,
+      "pgid": 497321,
+      "same_epoch_present_after_tool_terminal": false
+    }
+  ],
+  "all_known_epochs_absent": true,
+  "whole_timing_scope": "Full Bash reserved time, invocation through command exit, 0.01s display precision. Inner START is after time import and prepublication lower bound; not whole execution. Tool wall chunks not summed as whole.",
+  "scope": "actual authored8session+29registration controls. No images/phone/app or native qualification. Prior failed29 resource attempt preserved separately.",
+  "safe_outputs": {
+    "receipt.json": {
+      "bytes": 4191,
+      "sha256": "83cbbb49ff02793032f6be786799153a8b20cd6f7c00240cd60153162413431a"
+    },
+    "tap.txt": {
+      "bytes": 8521,
+      "sha256": "ae0ff89a13a48b8275509f3d0392ac19363e8d62641f2e5becfe8f7dfb33f9e4"
+    }
+  }
+}

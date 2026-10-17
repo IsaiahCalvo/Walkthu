@@ -1,0 +1,180 @@
+{
+  "schema": "walkthu-owned-plan-session-controls/v1",
+  "status": "passed",
+  "plan_sha256": "3902893ef7af36d0c0aa9df31b7c3fd2a52d09ec0ccabef480049948b8e19cc9",
+  "counts": {
+    "tests": 37,
+    "pass": 37,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "child_exit": 0,
+  "failure": null,
+  "source_held": true,
+  "resource_samples": [
+    {
+      "conservative_bytes": 11887730688,
+      "forecast_bytes": 15645827072,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899411968
+    },
+    {
+      "conservative_bytes": 11887730688,
+      "forecast_bytes": 15645827072,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899407872
+    },
+    {
+      "conservative_bytes": 11931201536,
+      "forecast_bytes": 15689297920,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 11940081664,
+      "forecast_bytes": 15698178048,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 12078227456,
+      "forecast_bytes": 15836323840,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 11769012224,
+      "forecast_bytes": 15527108608,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 11775184896,
+      "forecast_bytes": 15533281280,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 11779219456,
+      "forecast_bytes": 15537315840,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 11879657472,
+      "forecast_bytes": 15637753856,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899403776
+    },
+    {
+      "conservative_bytes": 11942146048,
+      "forecast_bytes": 15700242432,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899399680
+    },
+    {
+      "conservative_bytes": 11949019136,
+      "forecast_bytes": 15707115520,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899399680
+    },
+    {
+      "conservative_bytes": 11957731328,
+      "forecast_bytes": 15715827712,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899395584
+    },
+    {
+      "conservative_bytes": 12106489856,
+      "forecast_bytes": 15864586240,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 899387392
+    }
+  ],
+  "known_sampled_identities": [
+    {
+      "pid": 497321,
+      "start": "19681626",
+      "state": "R",
+      "rss_bytes": 57143296
+    },
+    {
+      "pid": 497327,
+      "start": "19681666",
+      "state": "R",
+      "rss_bytes": 75288576
+    }
+  ],
+  "remaining_process_group": [],
+  "child_launch_through_reaped_exit_s": 7.639459822996287,
+  "after_imports_through_prepublication_lower_bound_s": 10.9987460859993,
+  "whole_external_Bash_tool_exit_required": true,
+  "limits": "authored mathematical/lifecycle evidence only; sampled RSS/groups, not global cleanup or physical calibration"
+}
