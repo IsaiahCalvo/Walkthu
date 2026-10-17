@@ -1,0 +1,18 @@
+✔ off construction attaches no consumer or camera and discards future reads (5.441923ms)
+✔ real consumer owns the actual pipeline before reads and executes internal bootstrap/PnP (397.283861ms)
+✔ synchronous stop/background withdraws and a late source/read cannot revive the map (218.291522ms)
+✔ replacement withdraws first, delayed old reads/cleanup leave the new map alive (449.895202ms)
+✔ resume creates a new owner without carrying old pose or initial-fix authority (262.887952ms)
+✔ missing calibrated camera model stays unavailable and recording producer is never disposed (1.531285ms)
+✔ blank/frozen reads never fabricate a gauge and dispose remains terminal (4.29415ms)
+✔ UI callback failures retire only the consumer and never escape into the recorder (2.396544ms)
+✔ the declared source hash reverses to exact canonical processing, not native attestation (3.98363ms)
+✔ compact UI extracts translation from the real row-major transform and clears it on loss (222.280524ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1758.400751

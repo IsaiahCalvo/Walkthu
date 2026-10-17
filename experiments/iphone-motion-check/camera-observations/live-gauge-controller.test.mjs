@@ -20,10 +20,12 @@ function fixture(options={}) {
 function points(rotation,t) {
   const features=[];
   for(let row=0;row<6;row++)for(let col=0;col<10;col++) {
-    const X=[(col-4.5)*.45,(row-2.5)*.45,4+((col*7+row*3)%11)*.32];
+    const X=[(col-4.5)*.4,(row-2.5)*.45,4+((col*7+row*3)%11)*.32];
     const q=[0,1,2].map(i=>rotation.slice(i*3,i*3+3).reduce((s,x,k)=>s+x*X[k],t[i]));
     features.push({id:row*10+col,point:[120*q[0]/q[2]+80,120*q[1]/q[2]+60]});
   }
+  assert.ok(features.every(f=>f.point[0]>=0 && f.point[0]<160 && f.point[1]>=0 && f.point[1]<120),
+    'Authored geometry must be inside the real producer image bounds');
   return features;
 }
 function read(p,ordinal,features=[]) {
@@ -47,7 +49,7 @@ test('off construction attaches no consumer or camera and discards future reads'
 });
 test('real consumer owns the actual pipeline before reads and executes internal bootstrap/PnP',()=>{
   const f=fixture(),p=f.pipeline();f.controller.setActive(true);f.controller.attachPipeline(p);walk(f,p);
-  const e=f.events.at(-1);assert.equal(e.kind,'camera-gauge');assert.equal(e.currentSource.epoch,p.localFeatureSource.epoch);
+  const e=f.events.at(-1);assert.equal(e.kind,'camera-gauge',JSON.stringify(f.events.map(e=>({kind:e.kind,state:e.state,reason:e.reason}))));assert.equal(e.currentSource.epoch,p.localFeatureSource.epoch);
   assert.equal(e.currentSource.readOrdinal,3);assert.equal(e.cameraGauge.effectiveReadOrdinal,3);
   assert.ok(Object.isFrozen(e.owner));assert.equal(e.canConfirmCurrent,false);assert.equal(e.anchorCount,0);
   assert.equal(e.conditionalPlan,null);assert.equal(e.calibrationQualified,false);assert.equal(e.hardwareQualified,false);
