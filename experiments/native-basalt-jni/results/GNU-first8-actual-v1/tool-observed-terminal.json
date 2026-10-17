@@ -1,0 +1,13 @@
+{
+  "provenance": "Agent serialization of actual tool session57152 terminalstdout/exit0; not byte-exact stream/runnerterminalfile",
+  "actual_exit_code": 0,
+  "status": "passed-GNU-case-ABI-only",
+  "receipt_sha256": "e2241f82bdf714eea6166a2226cedc64e4506472433169373cd39edd5b7339ee",
+  "completion_post_publication_s_lower_bound": 11.729558982973685,
+  "cumulative_post_publication_s_lower_bound": 14.769561033986975,
+  "GNU_time_real_s_rounded": 11.88,
+  "conservative_completion_charge_s": 11.89,
+  "prior_failed_charge_s": 3.04,
+  "cumulative_case_charge_s": 14.93,
+  "actual_exit_tail_exact_duration_unknown": true
+}

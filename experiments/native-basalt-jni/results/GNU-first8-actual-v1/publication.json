@@ -1,0 +1,10 @@
+{
+  "summary.json": {
+    "bytes": 2438,
+    "sha256": "7fb991261e93ce47f653cc6e09d2ea355c6121ccfec3c5036317e9e3a4f40e1c"
+  },
+  "tool-observed-terminal.json": {
+    "bytes": 622,
+    "sha256": "02fb3d6590b0613eccc23f5b9f508595b165b907c25c08c0e7e4fe284833aa85"
+  }
+}
