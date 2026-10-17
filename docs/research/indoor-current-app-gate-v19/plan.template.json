@@ -13,8 +13,8 @@
   "physical_estimate_bytes": 2147483648,
   "output_cap_bytes": 134217728,
   "receipt_schema": "walkthu-current-mobile-and-capture-API-actual/v19",
-  "expected_authored_cases": 88,
-  "test_count_basis": "7aux+3port+16capabilities+11controller+43factoryhelper+8qualifier; must independently match actualselected JSON reports",
+  "expected_authored_cases": null,
+  "test_count_basis": "No guessed fixed total: full3current capabilityfiles incllatest5912cases; reportactualcount, min18. Other scoped7+3+11+51 requireexact. Freeze mustrecheck allselectors against finalsource.",
   "commands": [
     {
       "label": "default-auxiliary7",
@@ -61,7 +61,7 @@
       "fixture_limits": "unchanged default5s case; no test/hook timeout option"
     },
     {
-      "label": "current-capability16",
+      "label": "all-current-capability-files",
       "argv": [
         "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
         "--max-old-space-size=256",
@@ -76,15 +76,18 @@
         "--no-cache",
         "--reporter=default",
         "--reporter=json",
-        "--outputFile={OUT}/current-capability16.json",
-        "--testNamePattern",
-        "reports\\ settled\\ absent\\ modules\\ once|does\\ not\\ declare\\ absence\\ while\\ a\\ current\\ capability\\ remains\\ pending|requires\\ both\\ capture\\ and\\ asset\\ modules|handles\\ optional\\-module\\ lookup\\ failures|ignores\\ an\\ absent\\ reply\\ from\\ a\\ retired\\ request|does\\ not\\ offer\\ a\\ verified\\ artifact\\ without\\ its\\ required\\ native\\ capture\\ source|restarts\\ capability\\ ownership\\ for\\ a\\ new\\ navigation|uses\\ the\\ existing\\ unsupported\\ response|cannot\\ let\\ a\\ retired\\ capability\\ callback|ignores\\ capability\\ absence\\ after|does\\ not\\ report\\ successful\\ unsupported\\ delivery|keeps\\ the\\ real\\ engine's\\ manual\\ fix|forwards\\ request\\-scoped\\ absence|rejects\\ stale\\ absence\\ after\\ readonly\\ navigation"
+        "--outputFile={OUT}/all-current-capability-files.json"
       ],
       "cap_s": 100,
       "cwd": "/workspace/scratch/indoor-runtime/apps/mobile",
-      "expected_tests": 16,
-      "report": "current-capability16.json",
-      "fixture_limits": "unchanged default5s case; no test/hook timeout option"
+      "report": "all-current-capability-files.json",
+      "fixture_limits": "unchanged default5s case; no test/hook timeout option",
+      "minimum_expected_tests": 18,
+      "required_report_files": [
+        "NativeTrackingProvider.test.ts",
+        "NativeViewerHost.test.ts",
+        "NativeViewerHostBridge.test.ts"
+      ]
     },
     {
       "label": "factory-controller11",

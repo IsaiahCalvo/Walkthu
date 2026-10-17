@@ -5,7 +5,7 @@
     "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/metro-check/completion-run.py",
     "sha256": "6fa5484a42528293794567a3e8046d0d9d84ecdc5e9e081cc744d75c9b16ec41"
   },
-  "derived_sha256": "5705933c1c53bb6cf61fd3b323bf1bbc732735bda8cf96d39a4a546d73fd4554",
+  "derived_sha256": "7341f991d51267efb3f0fbc20f9da0e918b99bf259f4f036f88bbcb059651f61",
   "edits": [
     {
       "old": "import argparse,ctypes,hashlib,json,os,pathlib,resource,signal,subprocess,time,uuid",
@@ -98,6 +98,10 @@
     {
       "old": " def verify(final=False):\n  def check_input(item):",
       "new": " def verify(final=False):\n  root=pathlib.Path(plan['source_root'])\n  head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True,timeout=10).strip()\n  dirty=subprocess.check_output(['git','status','--porcelain','--untracked-files=all','--',*plan['protected_trees']],cwd=root,text=True,timeout=10).strip()\n  if head!=plan['source_commit']or dirty:raise RuntimeError('current-source-commit-or-clean-guard')\n  def check_input(item):"
+    },
+    {
+      "old": "     for name in command.get('required_outputs',[]):assert (out/name).is_file()and(out/name).stat().st_size>0,'required-current-API-class'",
+      "new": "     if 'minimum_expected_tests'in command:\n      result=json.loads((out/command['report']).read_bytes());assert result['numPassedTests']>=command['minimum_expected_tests']and result['numFailedTests']==0 and result.get('numPendingTests',0)==0,'full-capability-files-no-skipped-tests'\n      actual_files=[pathlib.Path(x['name']).name for x in result['testResults']];assert sorted(actual_files)==sorted(command['required_report_files']),'all-three-capability-files-actually-run'\n      phase['actual_passed_tests']=result['numPassedTests'];phase['actual_test_files']=actual_files\n     for name in command.get('required_outputs',[]):assert (out/name).is_file()and(out/name).stat().st_size>0,'required-current-API-class'"
     }
   ],
   "verification_copy_sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9",

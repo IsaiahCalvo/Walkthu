@@ -162,6 +162,10 @@ def main():
     try:
      if 'expected_tests'in command:
       result=json.loads((out/command['report']).read_bytes());assert result['numPassedTests']==command['expected_tests']and result['numFailedTests']==0,'exact-selected-case-count'
+     if 'minimum_expected_tests'in command:
+      result=json.loads((out/command['report']).read_bytes());assert result['numPassedTests']>=command['minimum_expected_tests']and result['numFailedTests']==0 and result.get('numPendingTests',0)==0,'full-capability-files-no-skipped-tests'
+      actual_files=[pathlib.Path(x['name']).name for x in result['testResults']];assert sorted(actual_files)==sorted(command['required_report_files']),'all-three-capability-files-actually-run'
+      phase['actual_passed_tests']=result['numPassedTests'];phase['actual_test_files']=actual_files
      for name in command.get('required_outputs',[]):assert (out/name).is_file()and(out/name).stat().st_size>0,'required-current-API-class'
     except BaseException as e:phase['result_contract_error']=str(e)[:200]
    failed=timed_out or phase['exit_code']!=0 or'result_contract_error'in phase
