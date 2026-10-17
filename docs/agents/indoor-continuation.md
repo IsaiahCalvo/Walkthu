@@ -13,7 +13,74 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 00:29 UTC
+## Current execution checkpoint — 2026-10-17 01:38 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer page links are delivered; usable sustained
+tracking is not. Current root package now agrees across native Gradle1a75d430,
+processing0591ee87 (11sources), and web decoder. Native bytes independently
+checked by the actual APK asset inspector (9bodies/9,206,061B); source95+3 checks
+pass, actual web132/ES2017types/lint pass. Cache-once admission removes repeated
+full baseline clones and compares independent identities after one complete
+equality check; private per-preview tail tokens preserve all fatal guards.
+Independent source review ACK2404f528. See cache-root-package-binding.json.
+
+Actual0591 packaged branch tests PASS14.731s/3contexts/3fulfilledframes: raw62/36,
+zero startup, and laterloss withdrawal/ABI disposal/Worker termination. Actual
+single-CPU continuous replay FAILED13.173s: ordinary160 admits1frame then250ms
+camera-gap guard;240 has post-cut native loss then late Worker result; heldcase
+retained IMU gap then late result, hold never reached. No steady-processing or
+speedup attribution. Raw clocks and all150 planned opportunities retained. Proof
+cache-once-actual/publication4fec77ba. Native1a75 is NOT yet a final built APK.
+
+Resource-contention hypothesis: previous outer taskset3 may serialize Node,
+producer and Chromium; actual child affinity was not recorded then. NEW identical
+runtime/asset/case/gate experiment declares CPUs1,3,4 and records owned task
+affinities. First attempt FAILED1.273s before ANY Node/browser/ABI: optional proc
+task children file is absent. Minimal scoped PPID fallback +15controls PASS4.031s;
+corrected prospective plan2305e4dc is HELD until current public replay ends.
+Do not mistake preflight failure for a runtime result or loosen any source limit.
+
+Actual accepted-budget v1 comparison PASS18.684s/all610 but0candidates/0maps.
+Source-backed v2 restores pre-first-candidate WAITING/resetlineage for well-formed
+ineligible solves while preserving all genuine fatal checks and post-candidate
+sticky loss.74policy+26unchangedreadiness controls pass. Actual four-policy610
+postanalysis PASS48.927s with all old decision hashes/prefixes/negative controls:
+v2 has111/41 candidates, all fixed schedules0maps. Ideal20Hz readiness gives only
+ONE estimate142, wrong-second alsoONE;10Hz0. Still no usable tracking/default
+promotion. Config15 postanalysis source adaptation now passes9controls/types/
+bundle; numerical plan forthcoming, no new GT/estimator/WASM run from that lane.
+
+Longer public replay first FAILED130.226s:816/906 complete,90unknown, nominal
+511/601, lifetime Node observer cap512, ABI disposal unconfirmed but OS cleanup
+complete. The NEW research-only604-record port has16control groups passing;
+original512/app/math/assets untouched. Corrected actual906 now RUNNING CPU2:
+plan455964c6/admission6ed41d7f, UUIDa590861a-cfdf-48f2-827a-b656459551c3.
+No terminal/prefix/30-second success claim yet. Post remains separately held.
+
+Other active source work: exhaustive learned-revisit ambiguity observer retains
+all171 directional alternatives/1374statuses before labels (19authored controls
+pass; no cached replay yet); native Basalt JNI source reuse is feasible with
+cached NDK27b both architectures, but needs new model/ownership trust and a fresh
+private-process epoch. No native build or app JNI mounting yet; no321a identity
+equivalence claimed. These lanes do not complete the Goal by themselves.
+
+Next: finish public906 terminal, corrected multicore unchanged-budget runtime,
+config15 policy/readiness postanalysis, then full unchanged verify:lint on final
+app bytes. V12 remains FAILED; focused mock repairs are not a full PASS. Final
+APK/SDK inspection and warm-draft rebinding remain needed; old41ee/f610 APK is
+historical104e/a3d0. Preserve old stopped quarantine and stable lab/QR/inbox.
+
+Storage: three clean completed worktrees normally retired, refs/caches retained;
+two FAILED public raw files (55,278,553B and9,022,386B) temporarily reside under
+/workspace/scratch/indoor-retained-public-replay-20261017 with exact old logical
+path aliases/SHA/mode/mtime. Restore them to tmp after906 if needed before the
+final APK to recover overlay capacity; never delete raw data to force admission.
+No paid service/build, AI/survey/customer upload, owner walk, production merge or
+new reminder. Avoid Codex artifact list/attach calls here: metadata call hung;
+PR106 was already attached earlier. Git push and GitHub PR connector work; gh API
+401 is not a reason to ask for credentials/restart/Mac.
+
+## Earlier execution checkpoint — 2026-10-17 00:29 UTC
 
 Goal ACTIVE, not completed. Actual-viewer page links are implemented; sustained
 tracking, current full application verification and the final package remain open.
