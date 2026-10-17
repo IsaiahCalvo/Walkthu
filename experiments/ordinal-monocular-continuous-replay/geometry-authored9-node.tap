@@ -1,0 +1,17 @@
+✔ public virtual model is independently named and source ns never becomes ordinal capture time (7.508992ms)
+✔ old developer or fake physical-camera model cannot enter public model contract (0.791797ms)
+✔ provided source clock/hash/current ordinal conflicts sticky-retire before acceptance (4.711128ms)
+✔ K/transform/processing conflicts are not supplied from feature DTO claims (1.149035ms)
+✔ receipt-only provenance must match held authored schedule and exact local owner (6.728279ms)
+✔ empty/unknown features remain valid zero authority; ID resurrection fails (6.553089ms)
+✔ consecutive requests preserve read ordinals and close cannot reenter (1.431387ms)
+✔ fresh prefix input bytes preserve exact independently held geometry after explicit owner normalization (4.224045ms)
+✔ binding has exact inverse to sealed original601 apart from module location and explicit owner label (2.724676ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.824999

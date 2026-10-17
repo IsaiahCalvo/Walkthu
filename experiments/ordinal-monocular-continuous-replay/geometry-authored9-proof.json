@@ -1,0 +1,60 @@
+{
+  "schema": "continuous-geometry-binding-controls-v1",
+  "planSha256": "a335e5844fc6adbd51e5d56fb589e5fdf923be92ea4372790132269bc0d89a96",
+  "sourcePreHeld": true,
+  "outerPythonPid": 10076,
+  "outerPythonStartTicks": 135078,
+  "ownRssBoundBytes": 268435456,
+  "otherReservationBytes": 4294967296,
+  "memoryCurrentBeforeBytes": 6955651072,
+  "outputBoundBytes": 262144,
+  "maximumSampleGapSeconds": 0.11281817300005059,
+  "peakObservedCombinedRssBytes": 73318400,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "reason": null,
+  "nodePid": 10084,
+  "nodeStartTicks": 135099,
+  "nodeExitCode": 0,
+  "sourcePostHeld": true,
+  "knownEpochs": [
+    {
+      "pid": 10084,
+      "startTicks": 135099
+    },
+    {
+      "pid": 10090,
+      "startTicks": 135109
+    }
+  ],
+  "knownEpochsRemaining": [],
+  "remainingGroup": [],
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "elapsedSeconds": 0.6457314310000584,
+  "tapSha256": "bd1abf51d67d56318f17ad55f5de0d1e1411e651b013121e3e422e2d254a6ccd",
+  "tapBytes": 1025,
+  "success": true,
+  "tests": 9,
+  "passed": 9,
+  "failed": 0,
+  "externalBashToolExitCode": 0,
+  "externalBashRealSecondsDisplay": 0.73,
+  "externalBashTimerPrecisionSeconds": 0.01,
+  "externalBashPidEpoch": "unknown-not-captured",
+  "outerPythonEpochPresent": false,
+  "actualToolChunk": "d4476d",
+  "scope": "Actual authored owner+lineage joins/inverse. No numerical solver or image decode executed."
+}
