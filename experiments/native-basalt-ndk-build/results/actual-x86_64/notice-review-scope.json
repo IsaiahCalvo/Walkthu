@@ -1,0 +1,11 @@
+{
+  "protocol": "walkthu-native-NDK-notice-review-scope/v1",
+  "actual_binding_sha256": "acdaff168055e1181fc39f0034f0fb7999f5a9537ec42d32b8330f5eb6cb02ce",
+  "measured_path_component_mapping": "all1503 source/header and31 link input paths assigned component notice namespaces",
+  "uncovered_component_paths": [],
+  "uncovered_count": 0,
+  "scope_limit": "Namespace/component mapping does not independently certify every per-file copyright or redistribution obligation. Broad component tags include possible embedded dependencies rather than proof each file uses every listed license.",
+  "per_file_obligation_review": "INCOMPLETE: upstream per-file and embedded notices and corresponding MPL-covered source must remain available; packaging must carry the complete22-file bundle and source-availability records.",
+  "runtime_package_identity": "New package must bind actual ELF, runtime/post-strip identity, complete notices and source-availability manifest. Android loading and Service execution remain unqualified.",
+  "resource_supervision": "All-compiler4GiB summed-RSS coverage UNKNOWN; original receipt retained unchanged."
+}

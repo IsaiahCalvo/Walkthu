@@ -1,0 +1,14 @@
+{
+  "protocol": "walkthu-native-NDK-actual-proof-supplement/v1",
+  "historical_publication_sha256": "12dc3f09ea5b026e32aeedcf012f96926635d817848a9f55334612cc842d6106",
+  "added_scope": {
+    "path": "notice-review-scope.json",
+    "sha256": "33eb3635fde7863c1a18638c92fb2b22b25b944740c54e3ffc266abc5b2e0cbf"
+  },
+  "safe_build_logs": {
+    "count": 26,
+    "bytes": 23522,
+    "identity": "Exact bytes already pinned in historical publication.safe_files; now durably tracked."
+  },
+  "compiler_or_tests_executed": false
+}

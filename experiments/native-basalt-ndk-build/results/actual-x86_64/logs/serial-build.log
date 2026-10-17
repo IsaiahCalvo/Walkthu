@@ -1,0 +1,63 @@
+[1/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o
+[2/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o
+[3/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o
+[4/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o
+[5/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o
+[6/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o
+[7/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o
+[8/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o
+[9/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o
+[10/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o
+[11/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o
+[12/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o
+[13/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o
+[14/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o
+[15/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o
+[16/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o
+[17/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o
+[18/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o
+[19/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o
+[20/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/prepared/backend.cpp.o
+[21/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/prepared/frontend.cpp.o
+[22/23] Building CXX object CMakeFiles/walkthu_basalt_jni.dir/src/jni.cpp.o
+[23/23] Linking CXX shared library libwalkthu_basalt_jni.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/crtbegin_so.o
+CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/prepared/backend.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/prepared/frontend.cpp.o
+CMakeFiles/walkthu_basalt_jni.dir/src/jni.cpp.o
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/libdl.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/liblog.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/libm.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/libm.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/libclang_rt.builtins-x86_64-android.a(udivti3.c.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/libclang_rt.builtins-x86_64-android.a(udivmodti4.c.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/libclang_rt.builtins-x86_64-android.a(comparetf2.c.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/libclang_rt.builtins-x86_64-android.a(trunctfsf2.c.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/x86_64/libunwind.a(UnwindLevel1.c.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/x86_64/libunwind.a(libunwind.cpp.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/x86_64/libunwind.a(UnwindRegistersRestore.S.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/18/lib/linux/x86_64/libunwind.a(UnwindRegistersSave.S.o)
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/libdl.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/libc.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/libdl.so
+/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/crtend_so.o
