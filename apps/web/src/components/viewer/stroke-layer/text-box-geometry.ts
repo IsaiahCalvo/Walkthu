@@ -16,6 +16,7 @@ export type TextBoxDraft = {
   box: TextBox;
   placing?: boolean;
   leader?: CalloutLeader;
+  caretPoint?: StrokePoint;
 };
 
 export function textBoxFromStroke(

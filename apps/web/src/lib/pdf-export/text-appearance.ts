@@ -326,8 +326,8 @@ export function writeTextAnnotation(
       } else {
         commands.push(
           "BT",
-          `/${fontKey(run.font)} ${n(annotation.fontSizePx)} Tf`,
-          `${n(vx.x)} ${n(vx.y)} ${n(-vy.x)} ${n(-vy.y)} ${local(baseline)} Tm`,
+          `/${fontKey(run.font)} ${n(annotation.fontSizePx * factor)} Tf`,
+          `${n(vx.x / factor)} ${n(vx.y / factor)} ${n(-vy.x / factor)} ${n(-vy.y / factor)} ${local(baseline)} Tm`,
           `${run.font.encodeText(run.text).toString()} Tj`,
           "ET",
         );

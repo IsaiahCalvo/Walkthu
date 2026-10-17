@@ -99,6 +99,7 @@ describe("formatted text and callout PDF output", () => {
         "/ClosedArrow",
       );
       expect(commands).toContain("W n");
+      expect(commands).toContain("/F1 12 Tf");
       expect(commands.match(/ Tj/g)?.length).toBe(2);
       expect(commands).toContain("[4.5 3] 0 d");
       expect(commands).toContain("/Fill gs");

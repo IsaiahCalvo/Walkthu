@@ -98,6 +98,7 @@ import { validTextFormat } from "@/lib/annotation-text";
 import { TextAnnotationView } from "./text-annotation-view";
 import { calloutFromDrag, calloutLeader, calloutSegments, calloutBoxStroke, updateCalloutPart } from "./callout-geometry";
 import { CalloutHandles } from "./callout-handles";
+import {refitTextStroke} from "./refit-text-stroke";
 import { TextBoxEditor } from "./text-box-editor";
 import { textBoxFromStroke, textBoxFromDrag, textBoxPoints, type TextBoxDraft } from "./text-box-geometry";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-style-store";
@@ -405,7 +406,9 @@ export function StrokeLayer({
         };
         if(detail.preview){setStylePreview({annotationId,stroke:nextStroke});return;}
         setStylePreview(null);
-        void handleStrokeUpdated(annotation,nextStroke);
+        const svg = document.querySelector<SVGSVGElement>(`[data-stroke-layer-page="${CSS.escape(`${annotation.floor_id}:${annotation.pageIndex}`)}"]`);
+        const fitted = svg ? refitTextStroke(nextStroke,annotation.stroke,svg.clientWidth,svg.clientHeight) : nextStroke;
+        void handleStrokeUpdated(annotation,fitted);
       },
     );
   }, [
@@ -690,8 +693,9 @@ export function PageStrokeOverlay({
     return () => ro.disconnect();
   }, []);
 
+  const tracksScreenScale = Boolean(textDraft) || (isSelectTool && annotations.some(annotation=>selectedAnnotationIds.has(annotation.id)));
   useEffect(() => {
-    if (!isSelectTool || selectedAnnotationIds.size === 0) return;
+    if (!tracksScreenScale) return;
     if (typeof requestAnimationFrame !== "function") return;
     let frame = 0;
     const sample = () => {
@@ -703,7 +707,7 @@ export function PageStrokeOverlay({
     };
     frame = requestAnimationFrame(sample);
     return () => cancelAnimationFrame(frame);
-  }, [isSelectTool, selectedAnnotationIds.size]);
+  }, [tracksScreenScale]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -864,25 +868,13 @@ export function PageStrokeOverlay({
     });
     setTextDraft(null);
   }, [floorId, onTextCreate, onUpdateAnnotation, onPartialErase, annotations, pageIndex, pageKey, pageRect.h, pageRect.w, textDraft, textStyle]);
-  const commitTextOnOutside = useEffectEvent((event: PointerEvent) => {
-    const target = event.target;
-    if (target instanceof Element && target.closest('[data-annotation-editor], [data-rich-text-toolbar], [data-testid="viewer-toolbar"], [data-annotation-dropdown-popover]')) return;
-    commitTextDraft();
-  });
-  const editingText = Boolean(textDraft && !textDraft.placing);
-  useEffect(() => {
-    if (!editingText) return;
-    const onOutside = (event: PointerEvent) => commitTextOnOutside(event);
-    document.addEventListener("pointerdown", onOutside, true);
-    return () => document.removeEventListener("pointerdown", onOutside, true);
-  }, [editingText]);
-  const editText = useCallback((annotation: AnnotationRecord) => {
+  const editText = useCallback((annotation: AnnotationRecord,caretPoint?:StrokePoint) => {
     const box = textBoxFromStroke(annotation.stroke, pageRect.w, pageRect.h);
     if (!box || !annotation.stroke.text || annotation.stroke.locked) return;
     setTransformSession(null);
     setTransformPreview(null);
     (annotation.stroke.text.kind === "callout" ? getStrokeStyleStore().setCalloutStyle : getStrokeStyleStore().setTextStyle)({ color: annotation.stroke.color, opacity: annotation.stroke.opacity, widthPx: annotation.stroke.text.fontSizePx, textFormat: annotation.stroke.text.format ?? {}, lineStyle: annotation.stroke.lineStyle ?? "solid" });
-    setTextDraft({ annotationId: annotation.id, kind: annotation.stroke.text.kind, value: annotation.stroke.text.value, box, leader: calloutLeader(annotation.stroke) });
+    setTextDraft({ annotationId: annotation.id, kind: annotation.stroke.text.kind, value: annotation.stroke.text.value, box, leader: calloutLeader(annotation.stroke),caretPoint });
   }, [pageRect.w, pageRect.h]);
 
   const beginTransform = useCallback(
@@ -974,7 +966,7 @@ export function PageStrokeOverlay({
           const x = dx * Math.cos(rad) - dy * Math.sin(rad), y = dx * Math.sin(rad) + dy * Math.cos(rad);
           return x >= 0 && y >= 0 && x <= region.width && y <= region.height;
         }));
-        if (existing) { editText(existing); return; }
+        if (existing) { editText(existing,point); return; }
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* Pointer may have ended. */ }
         textDragRef.current = { pointerId: e.pointerId, start: point };
         setTextDraft({ kind: activeTool === "callout" ? "callout" : "text", value: "", placing: true,
@@ -1090,6 +1082,12 @@ export function PageStrokeOverlay({
           x: point.xPct * pageRect.w,
           y: point.yPct * pageRect.h,
         };
+        // A click can emit a zero-distance pointermove. Avoid rewriting the
+        // stroke and replacing its hit target between the two clicks.
+        if (Math.hypot(current.x - transformSession.start.x, current.y - transformSession.start.y) < 3 * visualScreenToLocalScale) {
+          setTransformPreview(null);
+          return;
+        }
         const transform = transformForSession(
           transformSession,
           current,
@@ -1145,6 +1143,7 @@ export function PageStrokeOverlay({
       pageRect.h,
       pageRect.w,
       transformSession,
+      visualScreenToLocalScale,
     ],
   );
 
@@ -1292,9 +1291,10 @@ export function PageStrokeOverlay({
           lineStyle: penStyle.lineStyle ?? "solid",
         })
       : null;
-  const settleGesture = useEffectEvent(() => {
+  const settleGesture = useEffectEvent((event?: Event) => {
+    const endText = Boolean(textDragRef.current) || event?.type === "blur" || event?.type === "toolchange";
     textDragRef.current = null;
-    commitTextDraft();
+    if(endText && canMutate) commitTextDraft();
     const erase = eraseDragRef.current;
     eraseDragRef.current = null;
     if (erase) void finishErase(erase);
@@ -1331,7 +1331,7 @@ export function PageStrokeOverlay({
   }, []);
   useEffect(() => {
     let current = true;
-    queueMicrotask(() => { if (current) settleGesture(); });
+    queueMicrotask(() => { if (current) settleGesture(new Event("toolchange")); });
     return () => { current = false; };
   }, [activeTool]);
   const selectedAnnotation = annotations.find((annotation) =>
@@ -1528,7 +1528,7 @@ shouldPaintAnnotations
           text: { kind: "callout", value: textDraft.value, fontSizePx: textStyle.widthPx, format: textStyle.textFormat },
         }} width={pageRect.w} height={pageRect.h} hideText /> : null}
         {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (
-          <TextBoxEditor draft={textDraft} style={textStyle} pageWidth={pageRect.w} pageHeight={pageRect.h}
+          <TextBoxEditor draft={textDraft} style={textStyle} pageWidth={pageRect.w} pageHeight={pageRect.h} screenScale={visualScreenToLocalScale} enabled={canMutate}
             onChange={value => setTextDraft(draft => draft ? { ...draft, value } : null)}
             onHeight={height => setTextDraft(draft => draft ? { ...draft, box: { ...draft.box, height } } : null)}
             onCommit={commitTextDraft} onCancel={() => { textCommitRef.current = textDraft; setTextDraft(null); }} />
@@ -1578,7 +1578,7 @@ shouldPaintAnnotations
                 onDoubleClick={event => {
                   if (!annotation.stroke.text || !isSelectTool) return;
                   event.stopPropagation();
-                  editText(annotation);
+                  editText(annotation,eventToPercent(event as unknown as ReactPointerEvent<SVGSVGElement>) ?? undefined);
                 }}
                 onPointerMove={(event) =>
                   handlePointerMove(

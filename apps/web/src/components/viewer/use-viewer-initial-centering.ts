@@ -23,6 +23,7 @@ type UseViewerInitialCenteringArgs = {
   viewportSizeRef: MutableRefObject<ViewerSize>;
   transformRef: MutableRefObject<ViewerTransform>;
   setTransform: Dispatch<SetStateAction<ViewerTransform>>;
+  applyLiveTransform: (next: ViewerTransform) => void;
 };
 
 const VIEWER_TOP_INSET = 24;
@@ -35,6 +36,7 @@ export function useViewerInitialCentering({
   viewportSizeRef,
   transformRef,
   setTransform,
+  applyLiveTransform,
 }: UseViewerInitialCenteringArgs) {
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
@@ -51,22 +53,41 @@ export function useViewerInitialCentering({
       return { layerW, layerH, viewportW, viewportH };
     };
 
+    let previousTop = viewport.getBoundingClientRect().top;
+    let measured = false;
     const recenter = () => {
       const { layerW, layerH, viewportW, viewportH } = measure();
+      const top = viewport.getBoundingClientRect().top;
+      const topDelta = top - previousTop;
+      previousTop = top;
+      // Formatting rows can open between the two presses of a double-click.
+      // Keep the page under the pointer instead of moving its hit targets.
+      if (measured && Math.abs(topDelta) > 0.5) {
+        const next = {
+          ...transformRef.current,
+          ty: transformRef.current.ty - topDelta,
+        };
+        applyLiveTransform(next);
+        setTransform(next);
+        return;
+      }
+      measured = true;
       if (userMovedRef.current) return;
       if (layerW === 0 || viewportW === 0) return;
       const page = measureViewerPages(viewport, transformRef.current)[0];
-      const next = page ? fitPageTransform("fit-page", page, viewportW, viewportH) : clampTransform(
-        {
-          tx: Math.max(0, (viewportW - layerW) / 2),
-          ty: VIEWER_TOP_INSET,
-          scale: 1,
-        },
-        viewportW,
-        viewportH,
-        layerW,
-        layerH,
-      );
+      const next = page
+        ? fitPageTransform("fit-page", page, viewportW, viewportH)
+        : clampTransform(
+            {
+              tx: Math.max(0, (viewportW - layerW) / 2),
+              ty: VIEWER_TOP_INSET,
+              scale: 1,
+            },
+            viewportW,
+            viewportH,
+            layerW,
+            layerH,
+          );
       transformRef.current = next;
       setTransform(next);
     };
@@ -76,9 +97,19 @@ export function useViewerInitialCentering({
     const observer = new ResizeObserver(recenter);
     observer.observe(layer);
     observer.observe(viewport);
-    return () => observer.disconnect();
+    const chrome = viewport
+      .closest('[data-testid="walkthrough-viewer"]')
+      ?.querySelector('[data-testid="viewer-tool-subrow-slot"]');
+    const chromeObserver = new MutationObserver(recenter);
+    if (chrome)
+      chromeObserver.observe(chrome, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      chromeObserver.disconnect();
+    };
   }, [
     layerNaturalRef,
+    applyLiveTransform,
     setTransform,
     transformRef,
     userMovedRef,

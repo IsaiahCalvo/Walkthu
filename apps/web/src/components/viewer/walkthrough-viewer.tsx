@@ -240,6 +240,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   });
 
   useViewerInitialCentering({
+    applyLiveTransform,
     viewportRef,
     zoomLayerRef,
     userMovedRef,

@@ -212,6 +212,7 @@ function ToolbarToolButton({
       <button
         type="button"
         onClick={() => onClick(tool.id)}
+        data-tool-switch=""
         data-tool={tool.id}
         data-active={isActive}
         aria-label={tool.ariaLabel}
@@ -335,6 +336,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Draw">
                   <button
                     type="button"
+                    data-tool-switch=""
                     aria-label="Draw tools"
                     aria-pressed={activeGroup === "draw"}
                     onClick={() => handleClick(drawTool.id)}
@@ -346,6 +348,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Shapes">
                   <button
                     type="button"
+                    data-tool-switch=""
                     aria-label="Shape tools"
                     aria-pressed={activeGroup === "shapes"}
                     onClick={() => handleClick(shapeTool.id)}
@@ -357,6 +360,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Text">
                   <button
                     type="button"
+                    data-tool-switch=""
                     aria-label="Text tools"
                     aria-pressed={activeGroup === "text"}
                     onClick={() => handleClick(textTool.id)}
