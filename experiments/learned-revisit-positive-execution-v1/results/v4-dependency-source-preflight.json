@@ -1,0 +1,44 @@
+{
+  "schema": "positive-v4-saved-dependency-source-preparation/v1",
+  "all_six_match": true,
+  "semantic_data_parse": false,
+  "provided_reference_body_opened": false,
+  "rows": [
+    {
+      "key": "new_decisions",
+      "bytes": 491978,
+      "sha256": "768859fd9a895291fbbb319412940fd4cc5eea0d694e4672636f8f7711afb6c6",
+      "matches_frozen11fe": true
+    },
+    {
+      "key": "new_observation",
+      "bytes": 3777,
+      "sha256": "9c263299b8b280a098e29d6f71e5b591abd9e4177824744aad198742f4d94dd6",
+      "matches_frozen11fe": true
+    },
+    {
+      "key": "new_seal",
+      "bytes": 617,
+      "sha256": "9ce2c5142e6500a380658e6bc6253180fac14ff0702db523ef2054c444dc2812",
+      "matches_frozen11fe": true
+    },
+    {
+      "key": "new_tool",
+      "bytes": 1105,
+      "sha256": "d8a1954708695bdde4448f4534be3bef052b332b40fd1a7a540afcf728d4fbad",
+      "matches_frozen11fe": true
+    },
+    {
+      "key": "old_categories",
+      "bytes": 211241,
+      "sha256": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a",
+      "matches_frozen11fe": true
+    },
+    {
+      "key": "old_predictions",
+      "bytes": 336956,
+      "sha256": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c",
+      "matches_frozen11fe": true
+    }
+  ]
+}
