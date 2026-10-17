@@ -1,5 +1,8 @@
 # Opt-in mobile camera-gauge consumer
 
+Current qualified consumer source: `4d4ae04b`. The identical 49 controls pass
+after the owner-reader fix; earlier failures and their evidence remain below.
+
 `apps/mobile/src/indoor/live-gauge/consumer.mjs` consumes the actual existing
 camera pipeline's construction-time `localFeatureSource`. The capture owner
 must call `attachPipeline(pipeline)` before starting that exact pipeline, and
@@ -235,3 +238,51 @@ The production fix must finish with the last owner lookup followed by its data
 copy/validation, with no additional owner-reader callback afterward. The external
 pointer recheck after pipeline descriptor inspection must remain. A fresh exact
 freeze and the identical 49 controls are required before qualification.
+
+## Final owner-reader fix: identical 49 controls pass
+
+Production commit `4d4ae04b` removes only the unvalidated trailing owner-reader
+callback. The post-pipeline inspection lookup remains, followed by the exact
+owner identity and copied-field validation. There is no callback after that final
+copy in `held()`. The new test and every earlier assertion remain byte-identical
+to the 48-pass/1-fail RED attempt. This addresses the demonstrated app owner-reader
+mutation; it does not claim atomic security against every arbitrary Proxy or
+concurrent caller behavior.
+
+All 49 controls ACTUALLY passed (20 consumer + 19 live owner + 10 composition):
+Node v24.19.0 TAP reported 49 passes, zero failures/skips/cancellations. Tool exit
+was 0 (session 95188, terminal output ca0402), full Bash `time -p` was 16.36 seconds
+and observer elapsed 16.253098032 seconds. CPU contention is included in the
+observed time; this is not a phone latency benchmark.
+
+All 31 source/runtime/package identities held before and after the run. The
+owned process group 4532 and all four recorded PID/start epochs were absent at
+the observer's final check. Peak sampled owned group RSS was 92,000,256 bytes;
+peak sampled shared usage was 1,923,670,016 bytes; all three OOM deltas were zero.
+The same CPU 3, 35-second work/40-second outer timeout, 256-MiB owned group RSS,
+6-GiB concurrent reserve, 15-GiB shared ceiling and 1-MiB output cap remained.
+Sampling remains best effort and outer Bash/observer epoch absence is unproven
+by this observer. The execution tool did observe its command terminate.
+
+Exact command:
+
+```sh
+time -p timeout 40s python -B /tmp/indoor-live-gauge-evidence/owner-lookup-green/run.py
+```
+
+| GREEN artifact | SHA-256 |
+| --- | --- |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-green/plan.json` | `bacbdd250169d6704030a425c14fa2a5c1b469ff9525fd7e7b66202c9b573535` |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-green/run.py` | `da74fc88ce08adc408e89f85d955154d024cb1b44e4c580bd9fe5b012383310d` |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-green/summary.json` | `5c8c34026112238a70a334ba0e85b9294bdcc1f6a7cffa681337cc3433f68624` |
+| `/tmp/indoor-live-gauge-evidence/owner-lookup-green/node-output.txt` | `0c30cfa2e41614e0a9fa5a24c8881e0fe0ad93c4044cd33ad1f407279ebfe7df` |
+
+The RED→GREEN manifest differs only in `consumer.mjs`, now 9,876 bytes, SHA-256
+`9c1b21353f41d7c3767e2491f8c9c1e412d8b0c706de9292b79d912559f63130`.
+The new 49-control test source SHA-256 is
+`fc7ee230aa51e6938d1748e46cecde99a6c63feb5dcf2ad5b545c76987bd62a6`.
+The preserved first-attempt manifest plus the nearest package identity and these
+explicit consumer/test identities reconstruct all 31 pinned input bytes. The
+remaining executable next step is still actual opt-in capture mounting and
+combined producer/capture/consumer controls plus full mobile types. This source
+and authored qualification do not complete the owner goal.
