@@ -1,0 +1,21 @@
+{
+  "assertions": 6,
+  "negative_indent_rejected": true,
+  "node_checks": 2,
+  "provided_images_or_numerical_modules_executed": false,
+  "python_AST": [
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/producer.py",
+      "sha256": "6ea42f4f46d499825e9c6c963f03ae83246b56f3f00cc8b5e60d42ce1f152745"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/runtime/owner.py",
+      "sha256": "2a5e4ff0d101f0709e25f72343bb5780d9e580ecbfb72255d8609fde82c4b2a4"
+    },
+    {
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/runtime/commands.py",
+      "sha256": "a487291ae6059271e0a02ba7fbc9a20dd9e75e2c210b4bc076fa543220f0a26e"
+    }
+  ],
+  "schema": "ordinal-public320-entry-syntax6/v1"
+}

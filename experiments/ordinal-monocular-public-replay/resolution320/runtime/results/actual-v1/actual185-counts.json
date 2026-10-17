@@ -1,0 +1,98 @@
+{
+  "bootstrap_PnP_pose_or_GT_executed": false,
+  "cases": [
+    {
+      "featureCountHistogram": {
+        "0": 1
+      },
+      "frontendReasons": {
+        "insufficient-seed-features": 1
+      },
+      "name": "empty",
+      "portStates": {
+        "unknown": 1
+      },
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "transactions": 1
+    },
+    {
+      "featureCountHistogram": {
+        "0": 2
+      },
+      "frontendReasons": {
+        "repeated-pixels-capture-freshness-unknown": 1,
+        "source-context-seeded": 1
+      },
+      "name": "frozen",
+      "portStates": {
+        "seeded": 1,
+        "unknown": 1
+      },
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "transactions": 2
+    },
+    {
+      "featureCountHistogram": {
+        "0": 1,
+        "46": 31,
+        "47": 22,
+        "48": 1,
+        "49": 3,
+        "50": 3
+      },
+      "frontendReasons": {
+        "pixel-correspondences-only": 60,
+        "source-context-seeded": 1
+      },
+      "name": "prefix",
+      "portStates": {
+        "observed": 60,
+        "seeded": 1
+      },
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "transactions": 61
+    },
+    {
+      "featureCountHistogram": {
+        "0": 1,
+        "46": 91,
+        "47": 22,
+        "48": 1,
+        "49": 3,
+        "50": 3
+      },
+      "frontendReasons": {
+        "pixel-correspondences-only": 120,
+        "source-context-seeded": 1
+      },
+      "name": "nominal",
+      "portStates": {
+        "observed": 120,
+        "seeded": 1
+      },
+      "producerExit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "transactions": 121
+    }
+  ],
+  "causal_prefix61": true,
+  "physical_Expo_or_native_capture_qualified": false,
+  "provided_image_decode_DS_remap_tracker_adapter_and_port_executed": true,
+  "schema": "ordinal-public320-current-frontend185-denominators/v1",
+  "transactions": 185
+}

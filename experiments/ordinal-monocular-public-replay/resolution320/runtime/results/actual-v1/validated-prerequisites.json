@@ -1,0 +1,18 @@
+{
+  "base_plan_sha256": "5bfcf55a59ef46528245c81dd2061cbefef4c9c5668b20e78e017f01deed6826",
+  "changed_fields": [
+    "frontend_runtime_admission"
+  ],
+  "controls": {
+    "actual18_controls": true,
+    "actual_tool_exit": 0,
+    "known_outer_and_inner_groups_absent": true,
+    "saved_preexecution_observer_AST_witness": null,
+    "scope": "authored controls only; no provided-image or streaming/pose qualification",
+    "source_pre_post_held": true
+  },
+  "derived_input_plan_sha256": "f8d2e1f18fa0e25d113e8652183f2e02cf87adb809865c557f73841e88c49626",
+  "schema": "ordinal-public320-frontend-prerequisites/v1",
+  "streaming_backend_admission": null,
+  "transactions": 185
+}

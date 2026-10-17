@@ -1,0 +1,42 @@
+{
+  "320_pose_estimator_was_run": false,
+  "canonical_tracker_thresholds_and_feature_cap_unchanged": true,
+  "geometric_eligibility_or_pose_comparison_available": false,
+  "intensity_range_or_frontend_cause_inferred": false,
+  "necessary_min24_feature_count_screen_only": {
+    "160": {
+      "queries": 121,
+      "reaching_count": 0
+    },
+    "320": {
+      "queries": 121,
+      "reaching_count": 120
+    }
+  },
+  "nominal160_histogram": {
+    "0": 1,
+    "16": 114,
+    "18": 3,
+    "19": 3
+  },
+  "nominal320_histogram": {
+    "0": 1,
+    "46": 91,
+    "47": 22,
+    "48": 1,
+    "49": 3,
+    "50": 3
+  },
+  "old160_pose_availability_preserved": {
+    "poses": 0,
+    "queries": 121
+  },
+  "replenishment_enabled": false,
+  "same_first121_source_images_calibration_and_quantization": true,
+  "schema": "ordinal-public-resolution-count-comparison/v1",
+  "source160_safe_projection": {
+    "path": "v2/runtime/results/completed/feature-count-projection.json",
+    "sha256": "dae5782a41f19b443b7f5521a9c08f1b36b51917fd79b9dde0c627526e9bbb29"
+  },
+  "source320_counts_sha256": "35fadde7e80f2feea5ff790b194caa9b2ef08dfadb990179e7eff4d7ebb34be2"
+}
