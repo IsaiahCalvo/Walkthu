@@ -1,3 +1,4 @@
+import { completePageIndices } from "../page-order";
 // Source PDF bytes + normalized annotations → new bytes with native annotation
 // objects. Exact deterministic /NM matches are replaced; unrelated source
 // annotations remain untouched.
@@ -37,6 +38,7 @@ export type BakeAudit = {
 };
 
 export type BakeOptions = {
+  pageOrder?: readonly number[];
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   /** Return { bytes, audit } instead of just bytes. */
   returnAudit?: boolean;
@@ -279,6 +281,16 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
+  if (options.pageOrder?.length) {
+    const order = completePageIndices(pageCount, options.pageOrder);
+    if (order.some((sourceIndex, displayIndex) => sourceIndex !== displayIndex)) {
+      const originalPages = pdfDoc.getPages();
+      for (let index = pageCount - 1; index >= 0; index -= 1) pdfDoc.removePage(index);
+      // Reuse page objects: native destinations, widgets and annotation page refs
+      // keep their identities instead of being copied into a different document.
+      for (const sourceIndex of order) pdfDoc.addPage(originalPages[sourceIndex]);
+    }
+  }
   throwIfPdfExportAborted(options.signal);
   // Nothing in this export lane queues embeddable fonts/images, but flushing
   // keeps the size preflight exact if that changes. Default-page insertion and

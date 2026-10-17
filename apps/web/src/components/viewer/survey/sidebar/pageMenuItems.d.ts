@@ -1,0 +1,2 @@
+export type PageMenuEntry = { key: string; label?: string; icon?: string; disabled?: boolean; danger?: boolean; separator?: boolean; header?: boolean; more?: PageMenuEntry[]; backLabel?: string };
+export function buildPageMenuItems(options: { pageNumber: number; pageNumbers?: number[] | null; pageCount: number; clipboardPage?: number | number[] | null; clipboardType?: "cut" | "copy" | null; hasTransform?: boolean; move?: { canUp: boolean; canDown: boolean } | null; select?: boolean; available?: Record<string, boolean>; compact?: boolean }): PageMenuEntry[];

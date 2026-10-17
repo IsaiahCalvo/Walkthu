@@ -17,6 +17,8 @@ import {
   PdfExportTimeoutError,
 } from "@/lib/pdf-export/errors";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
+import { floorPageOrder } from "@/lib/page-order";
+import { usePageOrderForExport } from "./page-order-display";
 import { useViewerActiveState } from "./viewer-active-state";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
@@ -69,6 +71,7 @@ export function usePdfExport({
   title: string;
 }) {
   const activeViewer = useViewerActiveState();
+  const pageOrderState = usePageOrderForExport();
   const [state, setState] = useState<{
     scopeKey: string | null;
     status: PdfExportStatus;
@@ -80,10 +83,11 @@ export function usePdfExport({
     () => resolveActivePdfFloor(floors, activeFloorId, title),
     [activeFloorId, floors, title],
   );
+  const pageOrder = useMemo(() => target ? floorPageOrder(pageOrderState.order, target.floorId, target.assetId) : [], [pageOrderState.order, target]);
   const ownsTarget =
-    activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+    activeViewer.isActive && activeViewer.walkthroughId === walkthroughId && !pageOrderState.pending;
   const scopeKey = ownsTarget && target
-    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}`
+    ? `${walkthroughId}:${target.floorId}:${target.assetId}:${target.sourceAssetId}:${target.storagePath}${pageOrder.length ? `:${pageOrder.join(",")}` : ""}`
     : null;
   const visibleState =
     state.scopeKey === scopeKey
@@ -151,6 +155,7 @@ export function usePdfExport({
           annotationsByPage,
           importedEdits,
           fileName: target.fileName,
+          ...(pageOrder.length ? { pageOrder } : {}),
           signal,
         });
       });
@@ -180,7 +185,7 @@ export function usePdfExport({
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [ownsTarget, scopeKey, target, walkthroughId]);
+  }, [ownsTarget, pageOrder, scopeKey, target, walkthroughId]);
 
   return {
     status: visibleState.status,

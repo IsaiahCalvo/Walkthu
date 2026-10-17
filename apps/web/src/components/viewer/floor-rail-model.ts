@@ -1,6 +1,8 @@
+import { orderPages, type PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 
 export type SheetEntry = {
+  assetId?: string;
   key: string;
   floorId: string;
   pageIndex: number;
@@ -205,6 +207,7 @@ export function deriveSheetEntries(
   floors: FloorRecord[],
   nodes: NodeRecord[],
   pdfPageCounts: Record<string, number>,
+  pageOrder: readonly PageOrderReference[] = [],
 ): SheetEntry[] {
   const entries: SheetEntry[] = [];
   let sheetNumber = 1;
@@ -226,6 +229,7 @@ export function deriveSheetEntries(
       entries.push({
         key: `${floor.id}:${pageIndex}`,
         floorId: floor.id,
+        assetId: activeAsset.id,
         pageIndex,
         sheetNumber,
         title: `Sheet ${sheetNumber}`,
@@ -238,7 +242,7 @@ export function deriveSheetEntries(
     }
   }
 
-  return entries;
+  return orderPages(entries, pageOrder).map((entry, index) => ({ ...entry, sheetNumber: index + 1, title: `Sheet ${index + 1}` }));
 }
 
 export function resolveActiveFloorAsset(floor: FloorRecord) {

@@ -1,0 +1,138 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { savePageOrderAction } from "@/app/actions/page-order-actions";
+import type { PageOrderReference } from "@/lib/page-order";
+
+const EMPTY_ORDER: PageOrderReference[] = [];
+
+export function useViewerPageOrder({
+  walkthroughId,
+  initialOrder = EMPTY_ORDER,
+  initialRevision = 0,
+  canEdit,
+}: {
+  walkthroughId: string;
+  initialOrder?: PageOrderReference[];
+  initialRevision?: number;
+  canEdit: boolean;
+}) {
+  const [state, setState] = useState(() => ({
+    walkthroughId,
+    order: initialOrder,
+    revision: initialRevision,
+    pending: false,
+    error: null as string | null,
+  }));
+  const inFlight = useRef(false);
+  const generation = useRef(0);
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  useEffect(
+    () => () => {
+      generation.current += 1;
+    },
+    [],
+  );
+  useEffect(() => {
+    const changedDocument = state.walkthroughId !== walkthroughId;
+    if (
+      !changedDocument &&
+      (state.pending || initialRevision <= state.revision)
+    )
+      return;
+    if (changedDocument) {
+      generation.current += 1;
+      inFlight.current = false;
+    }
+    let disposed = false;
+    queueMicrotask(() => {
+      if (disposed) return;
+      const next = {
+        walkthroughId,
+        order: initialOrder,
+        revision: initialRevision,
+        pending: false,
+        error: null,
+      };
+      stateRef.current = next;
+      setState(next);
+    });
+    return () => {
+      disposed = true;
+    };
+  }, [
+    walkthroughId,
+    initialOrder,
+    initialRevision,
+    state.walkthroughId,
+    state.pending,
+    state.revision,
+  ]);
+
+  const saveOrder = useCallback(
+    async (order: PageOrderReference[]) => {
+      const previous = stateRef.current;
+      if (
+        !canEdit ||
+        inFlight.current ||
+        previous.walkthroughId !== walkthroughId
+      )
+        return false;
+      if (JSON.stringify(order) === JSON.stringify(previous.order)) return true;
+      inFlight.current = true;
+      const requestGeneration = generation.current;
+      const optimistic = { ...previous, order, pending: true, error: null };
+      stateRef.current = optimistic;
+      setState(optimistic);
+      try {
+        const result = await savePageOrderAction({
+          walkthroughId,
+          expectedRevision: previous.revision,
+          order,
+        });
+        if (generation.current !== requestGeneration) return false;
+        if (result.ok || "conflict" in result) {
+          const next = {
+            walkthroughId,
+            order: result.order,
+            revision: result.revision,
+            pending: false,
+            error: result.ok ? null : result.reason,
+          };
+          stateRef.current = next;
+          setState(next);
+        } else {
+          const next = { ...previous, pending: false, error: result.reason };
+          stateRef.current = next;
+          setState(next);
+        }
+        return result.ok;
+      } catch {
+        if (generation.current === requestGeneration) {
+          const next = {
+            ...previous,
+            pending: false,
+            error:
+              "Could not save page order. Your previous order has been restored.",
+          };
+          stateRef.current = next;
+          setState(next);
+        }
+        return false;
+      } finally {
+        if (generation.current === requestGeneration) inFlight.current = false;
+      }
+    },
+    [canEdit, walkthroughId],
+  );
+
+  return {
+    order: state.walkthroughId === walkthroughId ? state.order : initialOrder,
+    pending: state.pending,
+    error: state.error,
+    saveOrder,
+  };
+}

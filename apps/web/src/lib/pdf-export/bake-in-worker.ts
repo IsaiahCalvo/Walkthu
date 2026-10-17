@@ -92,6 +92,7 @@ export function bakePdfInWorker(
   signal?: AbortSignal,
   createWorker: PdfBakeWorkerFactory = createPdfBakeWorker,
   importedEdits: readonly ConfirmedImportedPdfAnnotationEdit[] = [],
+  pageOrder?: readonly number[],
 ): Promise<BakeResult> {
   if (signal?.aborted) return Promise.reject(abortedPdfExportError());
 
@@ -149,7 +150,7 @@ export function bakePdfInWorker(
         : sourceBytes.slice();
     try {
       worker.postMessage(
-        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits },
+        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, ...(pageOrder?.length ? { pageOrder } : {}) },
         [transferable.buffer],
       );
     } catch {

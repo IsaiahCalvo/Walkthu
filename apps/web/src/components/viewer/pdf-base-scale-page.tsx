@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
+import { usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import {
@@ -115,6 +116,7 @@ function BaseScalePage({
   onPageLoadSuccess,
   onPageRenderSuccess,
 }: BaseScalePageProps) {
+  const pagePositions = usePageOrderDisplay();
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
     height: number;
@@ -383,14 +385,15 @@ function BaseScalePage({
       data-page-key={pageKey}
       data-page-rotation={pageRotation}
       data-pdf-asset-id={assetId}
-      data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}
+      data-pdf-page-inline-offset={pagePositions ? 0 : pageColumnAlignment.inlineOffset}
       className="relative bg-white shadow-lg"
       style={{
         width: outerWidth,
         height: outerHeight,
         position: "relative",
         overflow: "hidden",
-        transform: pageColumnAlignment.transform,
+        order: pagePositions?.get(pageKey),
+        transform: pagePositions ? undefined : pageColumnAlignment.transform,
         transformOrigin: "top left",
       }}
     >

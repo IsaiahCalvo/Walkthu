@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import type { RefObject } from "react";
 import type { FloorAssetRecord } from "@/lib/walkthroughs";
 import type { FloorAssetFormat } from "@walkthrough/shared";
+import { usePageOrderDisplay } from "./page-order-display";
 import { ImageRenderer } from "./image-renderer";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
 import type { RailSearchResult } from "./floor-rail-model";
@@ -63,6 +64,7 @@ export function AssetCanvas({
   searchResultsByPage,
   activeSearchResultId,
 }: Props) {
+  const pagePositions = usePageOrderDisplay();
   if (!asset.signedUrl) {
     return (
       <div
@@ -83,9 +85,9 @@ export function AssetCanvas({
       data-floor-id={floorId}
       data-active-asset-id={asset.id}
       data-format={format}
-      className="bg-[var(--bg-canvas-deep)] py-6 px-4 flex justify-center"
+      className={pagePositions ? "contents" : "bg-[var(--bg-canvas-deep)] py-6 px-4 flex justify-center"}
     >
-      <div className="max-w-full">
+      <div className={pagePositions ? "contents" : "max-w-full"}>
         {format === "pdf" ? (
           <PdfRenderer
             signedUrl={asset.signedUrl}
@@ -107,7 +109,7 @@ export function AssetCanvas({
           <div
             data-page-key={`${floorId}:0`}
             className="relative inline-block overflow-hidden"
-            style={{ position: "relative", overflow: "hidden" }}
+            style={{ position: "relative", overflow: "hidden", order: pagePositions?.get(`${floorId}:0`) }}
           >
             <ImageRenderer
               signedUrl={asset.signedUrl}

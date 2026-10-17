@@ -32,6 +32,8 @@ export type WalkthroughSummary = {
 };
 
 export type WalkthroughDetails = WalkthroughSummary & {
+  pageOrder?: import("../page-order").PageOrderReference[];
+  pageOrderRevision?: number;
   detailLevel?: "initial" | "full";
   /** Lightweight server audit used by destructive decisions before secondary content hydrates. */
   nodeContentAudit?: Record<string, NodeContentAudit>;

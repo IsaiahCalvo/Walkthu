@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SheetsPanel } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
@@ -45,11 +45,35 @@ describe("SheetsPanel", () => {
     );
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons[0].style.background).toBe("transparent");
-    expect(buttons[1].style.background).toBe("var(--accent-bg)");
+    expect(buttons[0].getAttribute("aria-current")).toBeNull();
+    expect(buttons[1].getAttribute("aria-current")).toBe("page");
 
     fireEvent.click(buttons[1]);
     expect(onJump).toHaveBeenCalledWith("floor-2", 0);
+  });
+
+  it("opens Survey page actions by right-click and persists cut/paste with stable keys", async () => {
+    const onOrderChange = vi.fn().mockResolvedValue(true);
+    const entries = [0, 1, 2].map((pageIndex) => sheet({ key: `floor-1:${pageIndex}`, floorId: "floor-1", pageIndex, sheetNumber: pageIndex + 1 }));
+    render(<SheetsPanel entries={entries} activePageKey="floor-1:0" thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={vi.fn()} onOrderChange={onOrderChange} />);
+    fireEvent.contextMenu(screen.getByRole("button", { name: "Page 1" }), { clientX: 80, clientY: 100 });
+    let menu = screen.getByRole("menu", { name: "Page 1 actions" });
+    expect(within(menu).getByRole("menuitem", { name: "Paste above" }).getAttribute("disabled")).not.toBeNull();
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Cut" }));
+    fireEvent.click(screen.getByRole("button", { name: "Page 3 actions" }));
+    menu = screen.getByRole("menu", { name: "Page 3 actions" });
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Paste below" }));
+    await waitFor(() => expect(onOrderChange).toHaveBeenCalledWith(["floor-1:1", "floor-1:2", "floor-1:0"]));
+  });
+
+  it("keeps page actions unavailable in readonly mode while preserving navigation", () => {
+    const onJump = vi.fn();
+    render(<SheetsPanel entries={[sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })]} activePageKey={null} thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={onJump} />);
+    const card = screen.getByRole("button", { name: "Page 1" });
+    fireEvent.contextMenu(card);
+    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.keyDown(card, { key: "Enter" });
+    expect(onJump).toHaveBeenCalledWith("floor-1", 0);
   });
 
   it("renders PDF thumbnails when available", () => {

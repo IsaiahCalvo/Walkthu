@@ -7,6 +7,7 @@ type RequestMessage = {
   sourceBytes: ArrayBuffer;
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits: ConfirmedImportedPdfAnnotationEdit[];
+  pageOrder?: number[];
 };
 
 type WorkerScope = {
@@ -22,7 +23,7 @@ workerScope.onmessage = (event) => {
       const result = await bakeAnnotationsIntoPdf(
         new Uint8Array(event.data.sourceBytes),
         event.data.annotationsByPage,
-        { returnAudit: true, importedEdits: event.data.importedEdits },
+        { returnAudit: true, importedEdits: event.data.importedEdits, pageOrder: event.data.pageOrder },
       ) as BakeResult;
       const bytes = result.bytes.slice();
       workerScope.postMessage(

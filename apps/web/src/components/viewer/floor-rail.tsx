@@ -5,6 +5,7 @@ import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
   type RailSearchResult,
+  type SheetEntry,
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
@@ -14,6 +15,10 @@ import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 
 type Props = {
   walkthroughId: string;
+  sheetEntries?: SheetEntry[];
+  onPageOrderChange?: (keys: string[]) => Promise<boolean>;
+  pageOrderPending?: boolean;
+  pageOrderError?: string | null;
   floors: FloorRecord[];
   nodes: NodeRecord[];
   pdfPageCounts: Record<string, number>;
@@ -42,6 +47,10 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
 
 export function FloorRail({
   walkthroughId,
+  sheetEntries,
+  onPageOrderChange,
+  pageOrderPending,
+  pageOrderError,
   floors,
   nodes,
   pdfPageCounts,
@@ -55,8 +64,8 @@ export function FloorRail({
   footerAction,
 }: Props) {
   const entries = useMemo(
-    () => deriveSheetEntries(floors, nodes, pdfPageCounts),
-    [floors, nodes, pdfPageCounts],
+    () => sheetEntries ?? deriveSheetEntries(floors, nodes, pdfPageCounts),
+    [floors, nodes, pdfPageCounts, sheetEntries],
   );
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -91,6 +100,9 @@ export function FloorRail({
               thumbnails={thumbnails}
               onThumbnailVisible={handleThumbnailVisible}
               onJump={onJump}
+              onOrderChange={onPageOrderChange}
+              pending={pageOrderPending}
+              error={pageOrderError}
             />
           </div>
           <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>

@@ -1,3 +1,4 @@
+import { parsePageOrder } from "../page-order";
 import { createClient } from "@/utils/supabase/server";
 import { loadAudioRanges } from "./details-audio";
 import { loadImportedPdfAnnotationEditsByAssetPage } from "./details-annotations";
@@ -81,7 +82,7 @@ export async function getWalkthroughDetails(
   const supabase = await createClient();
   const walkthroughPromise = supabase
     .from("walkthroughs")
-    .select("id,name,address,status,updated_at,owner_id")
+    .select("id,name,address,status,updated_at,owner_id,page_order,page_order_revision")
     .eq("id", walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -364,8 +365,11 @@ export async function getWalkthroughDetails(
         t.recording_id === latestCompletedRecording.id),
   );
 
+  const { page_order, page_order_revision, ...summary } = walkthrough;
   return {
-    ...walkthrough,
+    ...summary,
+    pageOrder: parsePageOrder(page_order) ?? [],
+    pageOrderRevision: page_order_revision ?? 0,
     detailLevel,
     nodeContentAudit,
     nodeContentAuditComplete,

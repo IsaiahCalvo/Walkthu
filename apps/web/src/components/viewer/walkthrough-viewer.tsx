@@ -2,6 +2,7 @@
 
 import {
   memo,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -17,6 +18,8 @@ import {
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
+import { useViewerPageOrder } from "./use-viewer-page-order";
+import { PageOrderDisplayProvider } from "./page-order-display";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -151,6 +154,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     initialViewerSession,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
+  const pageOrder = useViewerPageOrder({ walkthroughId: initialData.id, initialOrder: initialData.pageOrder, initialRevision: initialData.pageOrderRevision, canEdit: mode === "edit" && isActive });
   const floorCount = initialData.floors.length;
   const isEmpty = floorCount === 0;
   const {
@@ -171,6 +175,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   } = useViewerPageNavigation({
     isActive,
     initialActivePageKey: initialViewerSession?.activePageKey ?? null,
+    pageOrder: pageOrder.order,
     isEmpty,
     floors: initialData.floors,
     nodes: initialData.nodes,
@@ -185,6 +190,19 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
   });
+
+  const pageKeys = useMemo(() => sheetEntries.map((entry) => entry.key), [sheetEntries]);
+  const pageCountsReady = initialData.floors.every((floor) => !floor.floor_assets.some((asset) => asset.id === floor.active_asset_id && asset.format === "pdf") || Boolean(pdfPageCounts[floor.id]));
+  const handlePageOrderChange = async (keys: string[]) => {
+    if (!pageCountsReady || keys.length !== sheetEntries.length || new Set(keys).size !== keys.length) return false;
+    const byKey = new Map(sheetEntries.map((entry) => [entry.key, entry]));
+    const order = keys.flatMap((key) => {
+      const entry = byKey.get(key);
+      return entry?.assetId ? [{ floorId: entry.floorId, assetId: entry.assetId, pageIndex: entry.pageIndex }] : [];
+    });
+    if (order.length !== keys.length) return false;
+    return pageOrder.saveOrder(order);
+  };
 
   usePersistViewerSession({
     walkthroughId: initialData.id,
@@ -265,6 +283,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
+      <PageOrderDisplayProvider order={pageOrder.order} pending={pageOrder.pending} keys={pageKeys} enabled={pageOrder.order.length > 0 && pageCountsReady}>
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
           data-testid="walkthrough-viewer"
@@ -316,6 +335,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           >
             <FloorRail
               walkthroughId={initialData.id}
+              sheetEntries={sheetEntries}
+              onPageOrderChange={mode === "edit" && isActive && pageCountsReady ? handlePageOrderChange : undefined}
+              pageOrderPending={pageOrder.pending}
+              pageOrderError={pageOrder.error}
               floors={initialData.floors}
               nodes={initialData.nodes}
               pdfPageCounts={pdfPageCounts}
@@ -426,6 +449,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           </div>
         </div>
       </ViewerModeProvider>
+      </PageOrderDisplayProvider>
     </ViewerActiveStateProvider>
   );
 });

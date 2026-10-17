@@ -1,13 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
+import { createPortal } from "react-dom";
+import {
+  closestCenter,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MeasuringStrategy,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { movePageKeys } from "@/lib/page-order";
+import { SortableSheetCard } from "./sortable-sheet-card";
+import { SheetPageMenu, type SheetPageMenuState } from "./sheet-page-menu";
+import { SurveyIcon } from "./survey/SurveyIcon";
+import { CALM_LIST_AUTO_SCROLL } from "./survey/reorder/dragAutoScroll";
+import { restrictToVerticalAxis } from "./survey/reorder/axisLock";
 import type { SheetEntry } from "./floor-rail-model";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_ACCENT = "var(--accent)";
-const RAIL_ACCENT_BG = "var(--accent-bg)";
 
 export type SheetThumbnailRecord = {
   src: string;
@@ -19,10 +48,12 @@ function SheetThumbnail({
   entry,
   thumbnail,
   onVisible,
+  selected = false,
 }: {
   entry: SheetEntry;
   thumbnail: SheetThumbnailRecord | undefined;
   onVisible: (entry: SheetEntry) => void;
+  selected?: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -51,20 +82,26 @@ function SheetThumbnail({
       ? (thumbnail.height / thumbnail.width) * 100
       : 129;
   const imageSrc =
-    entry.assetFormat === "pdf" ? thumbnail?.src : entry.signedUrl ?? undefined;
+    entry.assetFormat === "pdf"
+      ? thumbnail?.src
+      : (entry.signedUrl ?? undefined);
 
   return (
     <div
       ref={ref}
       className="relative w-full overflow-hidden rounded-[2px] bg-white"
-      style={{ paddingBottom: `${ratio}%` }}
+      data-page-preview=""
+      style={{
+        paddingBottom: `${ratio}%`,
+        outline: selected ? `1px solid ${RAIL_ACCENT}` : undefined,
+      }}
     >
       {imageSrc ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed/data URLs are generated at runtime.
         <img
           src={imageSrc}
           alt={entry.title}
-          className="absolute inset-0 block h-full w-full object-contain"
+          className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
           draggable={false}
         />
       ) : (
@@ -82,51 +119,293 @@ export function SheetsPanel({
   thumbnails,
   onThumbnailVisible,
   onJump,
+  onOrderChange,
+  pending = false,
+  error,
 }: {
   entries: SheetEntry[];
   activePageKey: string | null;
   thumbnails: Record<string, SheetThumbnailRecord>;
   onThumbnailVisible: (entry: SheetEntry) => void;
   onJump: (floorId: string, pageIndex: number) => void;
+  onOrderChange?: (keys: string[]) => Promise<boolean>;
+  pending?: boolean;
+  error?: string | null;
 }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [clipboard, setClipboard] = useState<string[]>([]);
+  const [menu, setMenu] = useState<SheetPageMenuState | null>(null);
+  const [dragged, setDragged] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const suppressClick = useRef(false);
+  const keys = entries.map((entry) => entry.key);
+  const disabled = !onOrderChange || pending;
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 300, tolerance: 5 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+  const openMenu = (
+    event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>,
+    entry: SheetEntry,
+    point?: { x: number; y: number },
+  ) => {
+    if (disabled) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const selected = picked.includes(entry.key)
+      ? picked.filter((key) => keys.includes(key))
+      : [entry.key];
+    setPicked(selected);
+    setMenu({
+      key: entry.key,
+      keys: selected,
+      x: point?.x ?? ("clientX" in event ? event.clientX : 0),
+      y: point?.y ?? ("clientY" in event ? event.clientY : 0),
+      opener:
+        event.currentTarget.closest<HTMLElement>("[data-sheet-key]") ??
+        event.currentTarget,
+    });
+  };
+  const move = async (
+    selection: string[],
+    target: string,
+    position: "before" | "after",
+  ) => {
+    if (disabled) return false;
+    const next = movePageKeys(keys, selection, target, position);
+    if (next.every((key, index) => key === keys[index])) return true;
+    return onOrderChange!(next);
+  };
+  const pickMenuAction = (action: string) => {
+    if (!menu) return;
+    const current = menu;
+    setMenu(null);
+    current.opener.focus({ preventScroll: true });
+    if (action === "cut") setClipboard(current.keys);
+    else if (action === "pasteAbove" || action === "pasteBelow") {
+      void move(
+        clipboard,
+        current.key,
+        action === "pasteAbove" ? "before" : "after",
+      ).then((saved) => {
+        if (saved) setClipboard([]);
+      });
+    } else if (action === "moveUp" || action === "moveDown") {
+      const target =
+        keys[keys.indexOf(current.key) + (action === "moveUp" ? -1 : 1)];
+      if (target)
+        void move(
+          current.keys,
+          target,
+          action === "moveUp" ? "before" : "after",
+        );
+    }
+  };
+  const collisionDetection: CollisionDetection = (args) => {
+    const bounds = containerRef.current?.getBoundingClientRect();
+    const point = args.pointerCoordinates;
+    if (
+      bounds &&
+      point &&
+      (point.x < bounds.left ||
+        point.x > bounds.right ||
+        point.y < bounds.top ||
+        point.y > bounds.bottom)
+    )
+      return [];
+    return closestCenter(args);
+  };
+  const endDrag = ({ active, over }: DragEndEvent) => {
+    setDragged(null);
+    suppressClick.current = true;
+    requestAnimationFrame(() => {
+      suppressClick.current = false;
+    });
+    if (!over) return;
+    const source = String(active.id),
+      target = String(over.id);
+    const selection = picked.includes(source) ? picked : [source];
+    void move(
+      selection,
+      target,
+      keys.indexOf(source) < keys.indexOf(target) ? "after" : "before",
+    );
+  };
+  const draggedEntry = entries.find((entry) => entry.key === dragged);
   return (
     <div
-      className="flex h-full flex-col bg-[var(--bg-chrome)]"
+      className="flex h-full min-h-0 flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar">
-        {entries.map((entry) => {
-          const isSelected = entry.key === activePageKey;
-          return (
-            <button
-              key={entry.key}
-              type="button"
-              draggable
-              onClick={() => onJump(entry.floorId, entry.pageIndex)}
-              className="relative cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing"
-              style={{
-                background: isSelected ? RAIL_ACCENT_BG : "transparent",
-                borderColor: isSelected ? RAIL_ACCENT : "transparent",
-              }}
-              onMouseEnter={(event) => {
-                if (!isSelected) event.currentTarget.style.background = RAIL_PANEL_BG;
-              }}
-              onMouseLeave={(event) => {
-                if (!isSelected) event.currentTarget.style.background = "transparent";
-              }}
-            >
-              <div className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
-                {entry.sheetNumber}
-              </div>
-              <SheetThumbnail
-                entry={entry}
-                thumbnail={thumbnails[entry.key]}
-                onVisible={onThumbnailVisible}
-              />
-            </button>
-          );
-        })}
-      </div>
+      <DndContext
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              "Press Enter or Space to pick up a page. Use arrow keys to move, Enter or Space to drop, and Escape to cancel.",
+          },
+        }}
+        sensors={sensors}
+        collisionDetection={collisionDetection}
+        autoScroll={CALM_LIST_AUTO_SCROLL}
+        measuring={{
+          droppable: {
+            strategy: MeasuringStrategy.WhileDragging,
+            frequency: 100,
+          },
+        }}
+        modifiers={[restrictToVerticalAxis]}
+        onDragStart={({ active }) => {
+          setMenu(null);
+          setDragged(String(active.id));
+        }}
+        onDragEnd={endDrag}
+        onDragCancel={() => setDragged(null)}
+      >
+        <div
+          ref={containerRef}
+          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
+          aria-busy={pending}
+          onScroll={() => setMenu(null)}
+          onKeyDown={(event) => {
+            if (disabled || !(event.metaKey || event.ctrlKey)) return;
+            const key = event.key.toLowerCase();
+            if (!["a", "x", "v"].includes(key)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (key === "a") setPicked(keys);
+            else if (key === "x")
+              setClipboard(
+                picked.length ? picked : activePageKey ? [activePageKey] : [],
+              );
+            else if (key === "v" && activePageKey)
+              void move(clipboard, activePageKey, "after").then((saved) => {
+                if (saved) setClipboard([]);
+              });
+          }}
+        >
+          <SortableContext items={keys} strategy={verticalListSortingStrategy}>
+            {entries.map((entry) => {
+              const active = entry.key === activePageKey;
+              const selected = picked.includes(entry.key);
+              return (
+                <SortableSheetCard
+                  key={entry.key}
+                  entry={entry}
+                  disabled={disabled}
+                  active={active}
+                  selected={selected}
+                  onContextMenu={(event, point) =>
+                    openMenu(event, entry, point)
+                  }
+                  onClick={(event) => {
+                    if (suppressClick.current) return;
+                    if (event.detail === 2 && !disabled) {
+                      openMenu(event, entry);
+                      return;
+                    }
+                    if (!disabled && (event.metaKey || event.ctrlKey)) {
+                      setPicked(
+                        selected
+                          ? picked.filter((key) => key !== entry.key)
+                          : [...picked, entry.key],
+                      );
+                      return;
+                    }
+                    if (!disabled && event.shiftKey) {
+                      const anchor = keys.indexOf(
+                          picked[0] ?? activePageKey ?? entry.key,
+                        ),
+                        end = keys.indexOf(entry.key);
+                      setPicked(
+                        keys.slice(
+                          Math.min(anchor, end),
+                          Math.max(anchor, end) + 1,
+                        ),
+                      );
+                      return;
+                    }
+                    setPicked([entry.key]);
+                    onJump(entry.floorId, entry.pageIndex);
+                  }}
+                >
+                  <SheetThumbnail
+                    entry={entry}
+                    thumbnail={thumbnails[entry.key]}
+                    onVisible={onThumbnailVisible}
+                    selected={active || selected}
+                  />
+                  <div className="pointer-events-none absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)]">
+                    {entry.sheetNumber}
+                  </div>
+                  {!disabled ? (
+                    <button
+                      type="button"
+                      aria-label={`Page ${entry.sheetNumber} actions`}
+                      aria-haspopup="menu"
+                      aria-expanded={menu?.key === entry.key}
+                      className="absolute bottom-1 right-1 z-[2] grid h-9 w-9 place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+                      onMouseDown={(event) => event.stopPropagation()}
+                      onTouchStart={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
+                      onDoubleClick={(event) => event.stopPropagation()}
+                      onClick={(event) => {
+                        const bounds =
+                          event.currentTarget.getBoundingClientRect();
+                        openMenu(event, entry, {
+                          x: bounds.right,
+                          y: bounds.bottom,
+                        });
+                      }}
+                    >
+                      <SurveyIcon name="moreHorizontal" size={14} />
+                    </button>
+                  ) : null}
+                </SortableSheetCard>
+              );
+            })}
+          </SortableContext>
+        </div>
+        {typeof document !== "undefined"
+          ? createPortal(
+              <DragOverlay dropAnimation={null}>
+                {draggedEntry ? (
+                  <div className="w-[200px] rounded bg-white opacity-90 shadow-xl">
+                    <SheetThumbnail
+                      entry={draggedEntry}
+                      thumbnail={thumbnails[draggedEntry.key]}
+                      onVisible={onThumbnailVisible}
+                    />
+                  </div>
+                ) : null}
+              </DragOverlay>,
+              document.body,
+            )
+          : null}
+      </DndContext>
+      {pending ? (
+        <p role="status" className="px-2 py-1 text-xs text-[var(--text-muted)]">
+          Saving page order…
+        </p>
+      ) : null}
+      {error ? (
+        <p role="alert" className="px-2 py-1 text-xs text-[var(--danger-text)]">
+          {error}
+        </p>
+      ) : null}
+      {menu && !disabled ? (
+        <SheetPageMenu
+          menu={menu}
+          pageKeys={keys}
+          clipboard={clipboard.filter((key) => keys.includes(key))}
+          onPick={pickMenuAction}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
     </div>
   );
 }

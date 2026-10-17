@@ -11,6 +11,7 @@ import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapsho
 
 export type ExportPdfRequest = {
   sourceUrl: string;
+  pageOrder?: readonly number[];
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   fileName: string;
@@ -40,6 +41,7 @@ export type BakePdfLike = (
   annotationsByPage: ExportAnnotationsByPage,
   signal?: AbortSignal,
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
+  pageOrder?: readonly number[],
 ) => Promise<BakeResult>;
 
 const bakePdfInDefaultWorker: BakePdfLike = (
@@ -47,6 +49,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   annotationsByPage,
   signal,
   importedEdits,
+  pageOrder,
 ) =>
   bakePdfInWorker(
     sourceBytes,
@@ -54,6 +57,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
     signal,
     undefined,
     importedEdits,
+    pageOrder,
   );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
@@ -149,6 +153,7 @@ export async function buildAnnotatedPdfBlob(
     request.annotationsByPage,
     request.signal,
     request.importedEdits,
+    ...(request.pageOrder?.length ? [request.pageOrder] : []),
   );
   throwIfPdfExportAborted(request.signal);
   const blobBytes =
