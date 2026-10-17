@@ -1,0 +1,57 @@
+{
+  "local_port_rules": [
+    [
+      "walkthu-provided-public-local-feature-read/320x240-v1",
+      "walkthu-provided-public-individual-feature-read/320x240-v1"
+    ],
+    [
+      "result.protocol !== 'visual-feature-observations-v1'",
+      "result.protocol !== 'visual-feature-individual-observations-v1'"
+    ],
+    [
+      "!['observed', 'seeded', 'unknown'].includes(result.state)",
+      "!['observed', 'partial-observed', 'seeded', 'unknown'].includes(result.state)"
+    ],
+    [
+      "result.state !== 'observed' && currentObservations.length",
+      "!['observed', 'partial-observed'].includes(result.state) && currentObservations.length"
+    ],
+    [
+      "const currentObservations = observations(result.observations);",
+      "const currentObservations = observations(result.observations);\n      const policy = Object.freeze(record(result.policy)), quality = result.quality === null ? null : Object.freeze(record(result.quality));\n      if (policy.id !== 'visual-feature-individual-support-v1' || policy.minimumIndividualTracks !== 8 || policy.canonicalCohortMinimumRatio !== .5 || ![null, 60].includes(policy.futurePoolTarget)) throw Error('individual-feature-policy');"
+    ],
+    [
+      "height: m.height, state: result.state,",
+      "height: m.height, state: result.state, policy, quality,"
+    ]
+  ],
+  "geometry_binding_rules": [
+    [
+      "from '../ordinal-monocular-public-replay/streaming320/backend/",
+      "from '/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-public-replay/streaming320/backend/"
+    ],
+    [
+      "createContinuousOrdinalInput",
+      "createPartialOrdinalInput"
+    ],
+    [
+      "public-room1-continuous320-first201-",
+      "public-room1-partial320-first201-"
+    ],
+    [
+      "dto.protocol!=='walkthu-provided-public-local-feature-read/320x240-v1'",
+      "dto.protocol!=='walkthu-provided-public-individual-feature-read/320x240-v1'"
+    ],
+    [
+      "!['observed','seeded','unknown'].includes(dto.state)||dto.state!=='observed'&&dto.features.length",
+      "!['observed','partial-observed','seeded','unknown'].includes(dto.state)||!['observed','partial-observed'].includes(dto.state)&&dto.features.length"
+    ],
+    [
+      "const r=dto.receiptClock;",
+      "const r=dto.receiptClock;\n    const p=dto.policy,q=dto.quality,observed=['observed','partial-observed'].includes(dto.state);\n    if(!p||p.id!=='visual-feature-individual-support-v1'||p.minimumIndividualTracks!==8||p.canonicalCohortMinimumRatio!==.5||p.futurePoolTarget!==60||\n      (observed&&(!q||q.retained!==dto.features.length||q.retained<8||q.previous<q.retained||q.forwardAccepted<q.retained||q.retainedRatio!==q.retained/q.previous||\n      (dto.state==='partial-observed')!==(q.retainedRatio<.5)||p.canonicalGateStateForCurrentCohort!==(dto.state==='partial-observed'?'unknown':'tracked')||p.canonicalGateReasonForCurrentCohort!==(dto.state==='partial-observed'?'insufficient-consistent-tracks':'pixel-correspondences-only'))))throw Error('independent-partial-source-policy');"
+    ]
+  ],
+  "source_only": true,
+  "local_port_base": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs",
+  "geometry_binding_base": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-continuous-replay/geometry-binding.mjs"
+}

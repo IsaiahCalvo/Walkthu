@@ -35,7 +35,8 @@ def main():
  try:
   guard();r=resource();assert r['conservative']+512*1024**2+5*1024**3<r['ceiling'],'admission-memory';assert r['tmp_free']>528*1024**2,'admission-tmp'
   spec=importlib.util.spec_from_file_location('partial_derivation',H/'derive.py');derive=importlib.util.module_from_spec(spec);spec.loader.exec_module(derive);t,a=derive.make();assert t==(H.parent/'visual-features/partial-tracker.js').read_text()and a==(H.parent/'visual-features/partial-feature-observations.js').read_text();record['exact_named_source_derivation']=True
-  argv=[plan['node'],'--max-old-space-size=256','--test',str(H.parent/'visual-features/partial-tracker.test.js')];record['argv']=argv
+  expected_tests=plan.get('expected_tests',11)
+  argv=[plan['node'],'--max-old-space-size=256','--test',*plan.get('test_files',[str(H.parent/'visual-features/partial-tracker.test.js')])];record['argv']=argv
   with(out/'stdout').open('xb')as stdout,(out/'stderr').open('xb')as stderr:
    child=subprocess.Popen(argv,stdout=stdout,stderr=stderr,start_new_session=True,env={**os.environ,'TMPDIR':str(out),'NODE_OPTIONS':''})
    while True:
@@ -49,8 +50,8 @@ def main():
     time.sleep(.1)
    record['exit']=child.returncode
   assert child.returncode==0,'node-tests-nonzero'
-  text=(out/'stdout').read_text();assert '# tests 11\n'in text and '# pass 11\n'in text and '# fail 0\n'in text,'actual-test-counts'
-  record['tests']=11;record['pass']=11;guard();record['source_post_held']=True
+  text=(out/'stdout').read_text();assert f'# tests {expected_tests}\n'in text and f'# pass {expected_tests}\n'in text and '# fail 0\n'in text,'actual-test-counts'
+  record['tests']=expected_tests;record['pass']=expected_tests;guard();record['source_post_held']=True
  except BaseException as exc:error=type(exc).__name__+':'+str(exc)
  finally:
   if child is not None:
