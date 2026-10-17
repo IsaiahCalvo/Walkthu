@@ -1,0 +1,113 @@
+{
+  "schema": "walkthu-native-pressure-source-association-review/v1",
+  "status": "source-only-future-integration-supported-conditionally",
+  "app_snapshot": "1466e7134ff53c8e6f7a78b5ac980eedc3a23547",
+  "inputs": {
+    "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt": {
+      "git_blob": "d71045d1168987042fffa394d7cfcdf7ec6d1b4f",
+      "sha256": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967",
+      "bytes": 40149
+    },
+    "apps/mobile/src/features/capture/native-auxiliary-source.ts": {
+      "git_blob": "aae3f5e1c1f634759906ebe9116e37a3b571b460",
+      "sha256": "3a4e427977aef04f9f52c3b5e83b62be11d6592326e2a1cec53071d96bc71ac0",
+      "bytes": 3827
+    },
+    "apps/mobile/src/features/capture/indoor-capture-controller.ts": {
+      "git_blob": "ef57334cf0aaa35152598ad8b102c3859929e0fc",
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850",
+      "bytes": 54616
+    },
+    "apps/mobile/src/features/capture/NativeViewerHostBridge.ts": {
+      "git_blob": "d5537a521a520c4cbd74adcc949f1873b5704164",
+      "sha256": "f2191d5c683d3501730c866082ea2efa47f62ef620a7d8e4525196676d24beed",
+      "bytes": 16010
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.ts": {
+      "git_blob": "c7aab56325d2e47c8cd73197799dcb91066c4289",
+      "sha256": "98be1259c6720af3cf8e0c88fd222ba9b399af6fa0515244487403492b5b1fda",
+      "bytes": 5786
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-provider-original-flow.ts": {
+      "git_blob": "3a6e2b4bcf62b1a44957d3496142a3dfcdcac3e6",
+      "sha256": "15aeeb71a62845de9a6ffbfffb3d2755aa800eafd676a1707b731fd3e44b8c80",
+      "bytes": 13729
+    },
+    "apps/web/src/components/viewer/indoor-tracking/native-provider.ts": {
+      "git_blob": "df365190af6c4b98e6ad2220f9a26e9023fa2b4c",
+      "sha256": "07001e600934430c34a2a7e804da6a74f88ab75df63e7bf50973aead2b2df8b2",
+      "bytes": 17072
+    },
+    "apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx": {
+      "git_blob": "46e53795e33a30f0b605ad111665fad9a745db65",
+      "sha256": "937d749814a7fab890c74e2e6f82408fc3d145d71a216489f65b667f26035efb",
+      "bytes": 21283
+    },
+    "packages/shared/src/indoor/android-capture-qualification.ts": {
+      "git_blob": "ee97d663140470212744d0b025ffbeafc9a97cdb",
+      "sha256": "63736c6602b4d2cdbd17a2c0b8024730243bb175063bb4b8b9071cfb32bcc5ea",
+      "bytes": 23243
+    },
+    "packages/shared/src/indoor/android-camera-imu-binding.ts": {
+      "git_blob": "6ecac16cbbd92029ca8a3ff71f1624e8c99fca49",
+      "sha256": "fff9a4e0758ecd14d74008fc65cd49bded10d8180845b79095efe66e09f88766",
+      "bytes": 23531
+    },
+    "packages/shared/src/indoor/engine.ts": {
+      "git_blob": "6be6f3cddce854f059370d7489af24c8de5146e1",
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996",
+      "bytes": 29154
+    },
+    "packages/shared/src/indoor/types.ts": {
+      "git_blob": "78c897bde3453106fedc4326a6a68acd274c9023",
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e",
+      "bytes": 4352
+    },
+    "experiments/native-auxiliary-adapter/adapter.ts": {
+      "git_blob": "0828438d5297cf518064d0b67ae354a9ab251fbf",
+      "sha256": "2342d861b21ef24fd20885e005ba1940b7504b110dbde76f9f56d471177f7369",
+      "bytes": 18127
+    },
+    "docs/research/android-camera-imu-binding.md": {
+      "git_blob": "fc782933915704428fe048bbe7638bc0bd8e8b07",
+      "sha256": "c80de625691311fa61cf90a360c93ad015c3eea804e96d8275c90eb3a3baddd0",
+      "bytes": 19264
+    }
+  },
+  "primary_sources": {
+    "/workspace/scratch/android-camera-imu-binding-sources/SensorEvent.java": {
+      "sha256": "a8fae9e17c93c6463eefa0429cca4d6e1ef6e14225f8c8549a66a8d78c7baf67",
+      "bytes": 39033,
+      "scope": "Cached public AOSP API source, not SDK/runtime execution"
+    },
+    "/workspace/scratch/android-camera-imu-binding-sources/CameraMetadata.java": {
+      "sha256": "b6d61d8f13b306f96378123535ebf40a656761d4e7ef813b4f98fd25ad1d25f7",
+      "bytes": 215329,
+      "scope": "Cached public AOSP API source, not SDK/runtime execution"
+    },
+    "/workspace/scratch/android-camera-calibration-sources/CameraCharacteristics.java": {
+      "sha256": "13e2a9285f9ce10cd158b3d64952b3fc86cc43e51faec7b26d686693c7e40288",
+      "bytes": 366896,
+      "scope": "Cached public AOSP API source, not SDK/runtime execution"
+    }
+  },
+  "conclusion": "Same-native-epoch REALTIME camera and pressure timestamps support conditional source-relative age comparison. Current fix lacks exact provider/source association and core requires mapped acquisition time, so existing pressureHint must remain null.",
+  "missing_integration": [
+    "Accepted fix-to-exact native source tie/event identity",
+    "Bounded past-only pressure selection at that source target",
+    "Explicit source-relative age/availability basis distinct from web mapping",
+    "Retirement on source/profile/world loss and renewed explicit fix",
+    "Advisory-only pressure cue without automatic physical-floor/registration change"
+  ],
+  "not_established": [
+    "Physical acquisition/synchronization error",
+    "Native-to-web clock/rate mapping",
+    "Pressure acquisition age at the user tap",
+    "Weather-independent physical height/floor",
+    "ARCore-to-pressure clock equivalence"
+  ],
+  "tests_or_runtime_executed": false,
+  "vectors_or_GT_read": false,
+  "app_files_modified": false,
+  "large_artifact_or_SDK_hashes": false
+}
