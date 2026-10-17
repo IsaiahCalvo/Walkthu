@@ -1,0 +1,71 @@
+{
+  "schema": "root-retained32-assets-inspection/v1",
+  "manifestSha256": "8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65",
+  "processingSha256": "9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e",
+  "sourceCount": 17,
+  "files": [
+    {
+      "name": "native-worker.js",
+      "bytes": 358011,
+      "sha256": "921edbc1bd53da45d7ccfff5c8f2ee610b751ada73aa222eb42e336090179098",
+      "mime": "application/javascript"
+    },
+    {
+      "name": "native-host.js",
+      "bytes": 21695,
+      "sha256": "8d1b25b494e914460373612b93a94707212dbf48f4086064168ce0f48e6bb1b4",
+      "mime": "application/javascript"
+    },
+    {
+      "name": "frontend.wasm",
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "mime": "application/wasm"
+    },
+    {
+      "name": "backend.wasm",
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+      "mime": "application/wasm"
+    },
+    {
+      "name": "backend-host.js",
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+      "mime": "application/javascript"
+    },
+    {
+      "name": "config.json",
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    {
+      "name": "native-worker.html",
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+      "mime": "text/html; charset=utf-8"
+    },
+    {
+      "name": "LICENSES.txt",
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+      "mime": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "THIRD-PARTY-NOTICES.txt",
+      "bytes": 670,
+      "sha256": "ee203dbcc4b0f035fbf87f5f452a8c7eb3d7815dda34ed330a076f8deca83932",
+      "mime": "text/plain; charset=utf-8"
+    }
+  ],
+  "bodyCount": 9,
+  "totalBytes": 9208694,
+  "materializationTool": 19796,
+  "materializationActualExit": 0,
+  "nativeManifestPinBound": true,
+  "webProcessingPinBound": true,
+  "androidRuntimeQualified": false,
+  "hardwareQualified": false,
+  "rawDataRead": false
+}

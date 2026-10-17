@@ -31,7 +31,7 @@ if (originalFlowAssets) {
 // Optional current-model generic backend. Separate namespace, no baseline fallback.
 def genericFlowAssets = providers.gradleProperty('walkthuGenericFlowAssetsDir')
   .orElse(providers.environmentVariable('WALKTHU_GENERIC_FLOW_ASSETS_DIR')).orNull
-def expectedGenericFlowManifestSha256 = '16ecf68ad2e252858b524d644c236c317d2692271ca103962236679b33d6ce6a'
+def expectedGenericFlowManifestSha256 = '8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65'
 def genericFlowManifestHash = ''
 if (genericFlowAssets) {
   def manifest = new File(genericFlowAssets, 'walkthu-generic-flow-assets/manifest.json')
