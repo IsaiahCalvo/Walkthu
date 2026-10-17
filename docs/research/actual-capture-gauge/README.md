@@ -172,3 +172,22 @@ followup took4.26s. Node heap128MiB and command deadlines were bounded, but
 combined process RSS was not sampled in this small preparation stage. No Vercel
 write/deployment, phone launch, physical sensor qualification or usable path
 availability is established here. Root owns final publication and HTTP verification.
+
+## Deployment hold and actual worker implementation
+
+The above reviewed v0.5 artifact remains **unpublished/HELD**. A separate real
+causal305 benchmark measured a2.5s geometry call on the recorder JS thread, so
+that synchronous mount is unsuitable for publication. It is preserved as scoped
+evidence, not promoted into a delivered recording-safe pipeline.
+
+New `camera-observations/gauge-worker/` implements a managed optional local
+WebView JS realm with the actual consumer/tracker, a bounded strict main bridge,
+source-only generated IIFE, closed CSP, complete notices and matching pinned
+SDK57 WebView13.16.1 JS dependency. Main wrapper no longer calls or imports the
+consumer/old synchronous controller. First actual build+19 authored controls
+PASS/tool0/Bash5.87s (supervisor5.463814594s),127 sources held and sampled
+combined110,800,896B below512MiB, OOM0. Generated128,302-byte program SHA-256
+`95de22924191dc192404544277c1710a249e2c1a7b0c166f47db5d8019788993`
+has34 exact source/notices inputs. Actual independent isolated-thread305
+responsiveness, source audit, full combined controls and new Metro export remain
+required; stock native binary/physical WebView behavior remain unknown.

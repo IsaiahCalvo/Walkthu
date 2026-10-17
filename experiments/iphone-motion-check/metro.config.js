@@ -12,4 +12,11 @@ config.watchFolders = [...(config.watchFolders || []), frontend,
 const dependencies = path.join(__dirname, 'node_modules');
 if (fs.existsSync(dependencies)) config.watchFolders.push(fs.realpathSync(dependencies));
 config.resolver.extraNodeModules = { ...config.resolver.extraNodeModules, '@walkthu/visual-features': frontend };
+const workerPackage = process.env.WALKTHU_GAUGE_WEBVIEW_PATH;
+if (workerPackage) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(workerPackage, 'package.json'), 'utf8'));
+  if (manifest.name !== 'react-native-webview' || manifest.version !== '13.16.1') throw Error('Exact SDK57 WebView13.16.1 required');
+  config.watchFolders.push(workerPackage);
+  config.resolver.extraNodeModules['react-native-webview'] = workerPackage;
+}
 module.exports = config;

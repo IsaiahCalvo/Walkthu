@@ -1,0 +1,31 @@
+(node:21163) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/gauge-worker/worker-program.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ construction/off is inert; native hello and exact source initialization precede reads (67.793273ms)
+✔ actual isolated runtime consumer executes bootstrap/PnP; full original receipt survives independently (988.823627ms)
+✔ one in-flight read and bounded FIFO never rebase or skip raw ordinals (14.327196ms)
+✔ overflow withdraws synchronously instead of silently dropping/rebasing or disposing camera (3.03654ms)
+✔ stop/background withdraw before delayed result; replacement ignores only known retired scope (5.159334ms)
+✔ an old cleanup cannot close a replacement and final disposal never revives (2.968837ms)
+✔ ack and native-start timeouts are explicit; no current pose survives (1.17381ms)
+✔ processing lag/backlog cannot authorize a current gauge (2.059476ms)
+✔ a genuine displayed gauge expires and the next read clears it before processing (587.198598ms)
+✔ wrong source dimensions or ordinal rollback retire before a worker request (3.314612ms)
+✔ receipt rollback, getter mutation and unreadable source fail closed (3.442892ms)
+✔ malformed/foreign/oversized/unknown response cannot inject a pose or retain authority (12.911114ms)
+✔ actual estimator chronology/model/receipt is independently checked beyond callback header echo (11.463728ms)
+✔ extra fields, fabricated physical scale and inconsistent actual camera transform are refused (1507.360726ms)
+✔ reentrant UI cannot install a replacement before old authority withdrawal completes (318.132563ms)
+✔ UI promise/transport/native failure cannot pause or dispose the recorder producer (94.505197ms)
+✔ worker accepts no caller pose/seed/fix command and ignores retired close without killing new map (2.588352ms)
+✔ HTML is local/CSP closed; channel cannot escape script; native injection is a JSON string call (1.105899ms)
+✔ native host is guarded after opt-in and actual main wrapper imports no consumer/legacy solver controller (1.508088ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4109.814156

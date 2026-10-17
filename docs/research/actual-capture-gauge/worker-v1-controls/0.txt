@@ -1,0 +1,7 @@
+▲ [WARNING] Cannot find base config file "expo/tsconfig.base" [tsconfig.json]
+
+    apps/mobile/tsconfig.json:2:13:
+      2 │   "extends": "expo/tsconfig.base",
+        ╵              ~~~~~~~~~~~~~~~~~~~~
+
+{"programBytes":128302,"programSha256":"95de22924191dc192404544277c1710a249e2c1a7b0c166f47db5d8019788993","sourceCount":34}
