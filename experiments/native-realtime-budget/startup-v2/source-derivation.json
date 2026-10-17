@@ -1,0 +1,47 @@
+{
+  "schema": "authored-realtime-startup-v2-derivation/v1",
+  "originalPath": "experiments/native-realtime-budget/run.cjs",
+  "originalSha256": "aff4f2a52de6f7b034d9d2e49322d9400dd4533224f4ae80c818a678faac9432",
+  "derivedSha256": "74a487634fd5d7251763563c12eddd4dab201b31642f0ab042d453063c7c8915",
+  "oldProtocolAndFailurePreserved": true,
+  "sourceClockProducerModified": false,
+  "runtimeBudgetModified": false,
+  "originalReversal": true,
+  "edits": [
+    {
+      "before": "// Frozen104e URL Worker + real capture/controller, authored wall-time delivery only.",
+      "after": "// Fresh startup-admission assets + real capture/controller; authored wall-time delivery only.",
+      "occurrences": 1
+    },
+    {
+      "before": "path.resolve(__dirname,'../..')",
+      "after": "path.resolve(__dirname,'../../..')",
+      "occurrences": 1
+    },
+    {
+      "before": "path.join(__dirname,'cleanup.mjs')",
+      "after": "path.join(__dirname,'../cleanup.mjs')",
+      "occurrences": 1
+    },
+    {
+      "before": "const {settleOwnedCleanup,finalCaseOutcome}=",
+      "after": "const {assessRealtimeCase}=await import(pathToFileURL(path.join(__dirname,'verdict.mjs')).href);\n const {settleOwnedCleanup,finalCaseOutcome}=",
+      "occurrences": 1
+    },
+    {
+      "before": "path.join(__dirname,'producer-worker.mjs')",
+      "after": "path.join(__dirname,'../producer-worker.mjs')",
+      "occurrences": 1
+    },
+    {
+      "before": "entry.producerAtStop=message.snapshot;if(!closed)",
+      "after": "entry.producerAtStop=message.snapshot;entry.flowAtProductionEnd=flow.snapshot();entry.sourceErrorsAtProductionEnd=entry.sourceErrors.length;if(!closed)",
+      "occurrences": 1
+    },
+    {
+      "before": "entry.outcome=entry.retired?'retired-withdrawn':'completed-with-current-quality-unknown';entry.checksPassed=entry.strictCleanup&&entry.withdrawn&&!entry.rawOutputFailed&&!entry.producerError&&!entry.sourceTransportError&&entry.pageErrors.length===0&&(!spec.holdProcessorReturnMs||entry.heldOnce&&!entry.retiredBeforeHold&&entry.retired);entry.status='awaiting-cleanup';entry.heldCausalClaim=spec.holdProcessorReturnMs?'observed-retirement-with-reported-guards-only-not-proven-camera-gap-causation':null;",
+      "after": "Object.assign(entry,assessRealtimeCase(entry,spec,plan));entry.status='awaiting-cleanup';",
+      "occurrences": 1
+    }
+  ]
+}
