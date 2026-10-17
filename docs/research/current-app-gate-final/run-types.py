@@ -39,7 +39,7 @@ signal.signal(signal.SIGTERM,interrupt);signal.signal(signal.SIGINT,interrupt)
 try:
  first=sample('admission');assert first['conservative']+plan['bounds']['ownBytes']+plan['bounds']['otherBytes']+1024**3<15*1024**3
  guard();pre=True;assert time.monotonic()-START<25
- env={**os.environ,'PATH':str(Path(plan['node']).parent)+os.pathsep+os.environ['PATH'],'NODE_OPTIONS':'--max-old-space-size=2048','NODE_COMPILE_CACHE':str(out/'node-cache'),'NEXT_TELEMETRY_DISABLED':'1','PYTHONDONTWRITEBYTECODE':'1'}
+ env={**os.environ,'PATH':str(Path(plan['node']).parent)+os.pathsep+os.environ['PATH'],'NODE_OPTIONS':'--max-old-space-size=2048','NODE_COMPILE_CACHE':str(out/'node-cache'),'NEXT_TELEMETRY_DISABLED':'1','PYTHONDONTWRITEBYTECODE':'1','NPM_CONFIG_CACHE':str(out/'npm-cache'),'XDG_CACHE_HOME':str(out/'cache'),'TMPDIR':str(out),'TMP':str(out),'TEMP':str(out)}
  executionStart=time.monotonic()
  for command in plan['commands']:
   before=time.monotonic()
