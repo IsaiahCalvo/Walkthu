@@ -1,0 +1,91 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "command-failed:strict-es2022-v2-current-source",
+  "final_before_publication": {
+    "group_absence": {
+      "443557": true,
+      "443613": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10930843648,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1120337920,
+      "tmp_free": 555282432
+    },
+    "wall_s": 77.40910418200656
+  },
+  "final_resources": {
+    "conservative_bytes": 10901372928,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1120747520,
+    "tmp_free": 555282432
+  },
+  "group_absence": {
+    "443557": true,
+    "443613": true
+  },
+  "id": "354f8804-b294-4aa0-aa94-0f8f98d512be",
+  "initial_resources": {
+    "conservative_bytes": 10897879040,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1121259520,
+    "tmp_free": 555298816
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 419704832,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.cleanup.config.ts"
+      ],
+      "exit_code": 0,
+      "group": 443557,
+      "label": "actual-v2-consumer-cleanup3",
+      "status": "passed",
+      "system_s": 1.929212,
+      "user_s": 5.17737,
+      "wait4_maxrss_kib": 205964,
+      "wall_s": 10.089667921012733
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--project",
+        "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/witness-v2/tsconfig.json"
+      ],
+      "exit_code": 2,
+      "group": 443613,
+      "label": "strict-es2022-v2-current-source",
+      "status": "failed",
+      "system_s": 3.017471,
+      "user_s": 36.50259,
+      "wait4_maxrss_kib": 390272,
+      "wall_s": 53.19492180700763
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-v2-consumer-cleanup-source-receipt/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11265679360,
+  "source_final_held": true,
+  "source_plan_sha256": "b1f4c1666bad62891f8d39467b96abd42bd8be92c2cf6dffe140398975c42b1f",
+  "status": "failed",
+  "wall_s_lower_bound": 77.40910418200656
+}

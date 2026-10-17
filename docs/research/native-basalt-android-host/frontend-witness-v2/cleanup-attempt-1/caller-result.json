@@ -1,0 +1,7 @@
+{
+  "actual_exit_code": 1,
+  "outer_driver_elapsed_s": 80.91441183901043,
+  "time_p": "real 80.86\nuser 57.16\nsys 22.29\n",
+  "stdout": "{\"status\": \"failed\", \"receipt\": \"/tmp/walkthu-native-basalt-android-host-external/354f8804-b294-4aa0-aa94-0f8f98d512be/receipt.json\", \"wall_s_lower_bound\": 79.57668775500497, \"remaining_owned\": [], \"actual_exit0_required\": true}\n",
+  "stderr": ""
+}
