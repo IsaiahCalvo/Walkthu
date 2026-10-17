@@ -28,7 +28,7 @@ confirmation or that a software camera model describes the phone lens. It
 exposes conditional gauge geometry, not a qualified physical location. No app
 mount, browser/native capture, public image or owner phone run is claimed.
 
-## Live composition (new source only)
+## Live composition
 
 `live-session.mjs` composes the producer-bound live feature port with this owner,
 so the flow contains one tracker rather than parallel maps. Explicit physical
@@ -38,5 +38,4 @@ captured session. Events expose only volatile conditional camera gauge and
 future plan projections; snapshots cannot replay a current position or ticket.
 Source scope must come from pipeline construction, with a separately explicit
 processing declaration. There is no default K, initial-pose fabrication or
-metre/up protocol conversion. These new composition bytes have not run and are
-not included in the earlier37 pass. No application or remote bridge is mounted.
+metre/up protocol conversion. The actual composition10 +current live-owner19 controls PASS29/29, full Bash10.06s/tool0. Exact evidence is in checks/live-composition/results/green-v1. Three real owner-mutation regressions first FAILED against the original composition (7/10 pass); exact RED evidence is retained. Pre/post action, parsing and event checks now suppress and retire changed owners. The earlier37 pass covers its own source, independently of this29 batch. No application or remote bridge is mounted.

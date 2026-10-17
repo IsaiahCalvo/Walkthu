@@ -1,0 +1,65 @@
+{
+  "schema": "walkthu-live-plan-composition29-actual/v1",
+  "status": "passed-authored-only",
+  "actual_tool_exit": 0,
+  "session_id": 94149,
+  "terminal_chunk": "43032c",
+  "full_Bash_wall_s": 10.06,
+  "plan_sha256": "c66dfba3183c853dda80c3b511ebfbe75b3fa23736bbd118c9ad317dc5f44040",
+  "counts": {
+    "tests": 29,
+    "pass": 29,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "source_held": true,
+  "known_live_epochs_postcheck": [
+    {
+      "pid": 502168,
+      "start": "19763589",
+      "same_epoch_present": false
+    },
+    {
+      "pid": 502174,
+      "start": "19763616",
+      "same_epoch_present": false
+    },
+    {
+      "pid": 502183,
+      "start": "19763917",
+      "same_epoch_present": false
+    },
+    {
+      "pid": 502166,
+      "start": "19763513",
+      "same_epoch_present": false
+    },
+    {
+      "pid": 502163,
+      "start": "19763505",
+      "same_epoch_present": false
+    },
+    {
+      "pid": 502167,
+      "start": "19763513",
+      "same_epoch_present": false
+    }
+  ],
+  "all_known_epochs_absent": true,
+  "wrapper_live_source": "separate actual /proc observation c36863 before terminal; includes Bash, timeout and Python epochs, plus test-loop sampled Node children",
+  "timing_scope": "Bash reserved time includes invocation through command exit. Inner timer starts after time import and ends before publication; not whole. Display precision0.01s.",
+  "RED": "real10originalcompositioncontrols7pass3fail; allsame10nowPASS with19currentliveownercontrols. Prior45 applies to previous source only; producer29unchanged.",
+  "evidence_limits": "Authored actualbootstrap/PnP/feature-owner/fix/projection pipeline, not image/phone/app or hardware calibration. No raw pixels/traces/GT opened. RSS/group observation sampled, not global process proof or hard kernel quota.",
+  "safe_outputs": {
+    "receipt.json": {
+      "bytes": 8765,
+      "sha256": "86e721b0163f2bff104f9edc3d8cddd61fd511198e49ddb4daefcb2388e86d1a"
+    },
+    "tap.txt": {
+      "bytes": 6568,
+      "sha256": "5acc41847755f020af762b8fa9b31ff6720065de2b14fbd23cef9eb6fc5e1ef3"
+    }
+  }
+}

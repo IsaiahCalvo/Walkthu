@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: actual internal bootstrap then later PnP emits only current arbitrary camera gauge
+ok 1 - actual internal bootstrap then later PnP emits only current arbitrary camera gauge
+  ---
+  duration_ms: 962.598092
+  type: 'test'
+  ...
+# Subtest: conversion preserves genuine ID zero, original ordinal and receipt values
+ok 2 - conversion preserves genuine ID zero, original ordinal and receipt values
+  ---
+  duration_ms: 2.889414
+  type: 'test'
+  ...
+# Subtest: long unknown prefix retains ordinals without a pretend frame rate
+ok 3 - long unknown prefix retains ordinals without a pretend frame rate
+  ---
+  duration_ms: 33.140224
+  type: 'test'
+  ...
+# Subtest: a replacement owner with identical fields is foreign and withdraws once
+ok 4 - a replacement owner with identical fields is foreign and withdraws once
+  ---
+  duration_ms: 4.484832
+  type: 'test'
+  ...
+# Subtest: mutation of a captured owner retires rather than rebinding the session
+ok 5 - mutation of a captured owner retires rather than rebinding the session
+  ---
+  duration_ms: 1.934884
+  type: 'test'
+  ...
+# Subtest: missing or duplicate complete read attempts permanently retire the live session
+ok 6 - missing or duplicate complete read attempts permanently retire the live session
+  ---
+  duration_ms: 6.143568
+  type: 'test'
+  ...
+# Subtest: source pixel model and acquisition mismatches fail before tracker submission
+ok 7 - source pixel model and acquisition mismatches fail before tracker submission
+  ---
+  duration_ms: 12.440418
+  type: 'test'
+  ...
+# Subtest: seeded and unknown reads cannot smuggle nonempty observations
+ok 8 - seeded and unknown reads cannot smuggle nonempty observations
+  ---
+  duration_ms: 2.925046
+  type: 'test'
+  ...
+# Subtest: empty read retires IDs and their later resurrection cannot restart authority
+ok 9 - empty read retires IDs and their later resurrection cannot restart authority
+  ---
+  duration_ms: 5.402034
+  type: 'test'
+  ...
+# Subtest: actual lost map withdraws and refuses a later good frame
+ok 10 - actual lost map withdraws and refuses a later good frame
+  ---
+  duration_ms: 622.072796
+  type: 'test'
+  ...
+# Subtest: close and snapshots cannot repeat a current camera gauge
+ok 11 - close and snapshots cannot repeat a current camera gauge
+  ---
+  duration_ms: 366.927542
+  type: 'test'
+  ...
+# Subtest: event sink reentry cannot commit a subsequent frame or repeat withdrawal
+ok 12 - event sink reentry cannot commit a subsequent frame or repeat withdrawal
+  ---
+  duration_ms: 2.494687
+  type: 'test'
+  ...
+# Subtest: async or throwing event consumers retire without a background delivery queue
+ok 13 - async or throwing event consumers retire without a background delivery queue
+  ---
+  duration_ms: 4.38581
+  type: 'test'
+  ...
+# Subtest: construction refuses extra authority fields and incompatible camera declarations
+ok 14 - construction refuses extra authority fields and incompatible camera declarations
+  ---
+  duration_ms: 4.097684
+  type: 'test'
+  ...
+# Subtest: caller data descriptors cannot close a session and then publish a frame
+ok 15 - caller data descriptors cannot close a session and then publish a frame
+  ---
+  duration_ms: 0.945855
+  type: 'test'
+  ...
+# Subtest: hostile thrown message accessors and error proxies cannot escape sticky retirement
+ok 16 - hostile thrown message accessors and error proxies cannot escape sticky retirement
+  ---
+  duration_ms: 5.313383
+  type: 'test'
+  ...
+# Subtest: midparse owner mutation at raw or nested point descriptors cannot reach the frame consumer
+ok 17 - midparse owner mutation at raw or nested point descriptors cannot reach the frame consumer
+  ---
+  duration_ms: 6.564461
+  type: 'test'
+  ...
+# Subtest: a composable frame consumer cannot mutate the owner and leave the port active
+ok 18 - a composable frame consumer cannot mutate the owner and leave the port active
+  ---
+  duration_ms: 2.658325
+  type: 'test'
+  ...
+# Subtest: an event consumer owner mutation withdraws synchronously and cannot produce a later pose
+ok 19 - an event consumer owner mutation withdraws synchronously and cannot produce a later pose
+  ---
+  duration_ms: 509.247634
+  type: 'test'
+  ...
+# Subtest: one real live feature stream drives one map and current fixes into a future plan point
+ok 20 - one real live feature stream drives one map and current fixes into a future plan point
+  ---
+  duration_ms: 1526.136422
+  type: 'test'
+  ...
+# Subtest: a command from a replacement or mutated owner withdraws instead of rebinding
+ok 21 - a command from a replacement or mutated owner withdraws instead of rebinding
+  ---
+  duration_ms: 723.321989
+  type: 'test'
+  ...
+# Subtest: foreign tickets fail without changing the current owner or anchor count
+ok 22 - foreign tickets fail without changing the current owner or anchor count
+  ---
+  duration_ms: 833.653762
+  type: 'test'
+  ...
+# Subtest: loss withdraws once and cannot emit an old gauge or revive with later good features
+ok 23 - loss withdraws once and cannot emit an old gauge or revive with later good features
+  ---
+  duration_ms: 339.831661
+  type: 'test'
+  ...
+# Subtest: throwing and async consumers retire without unhandled pose authority
+ok 24 - throwing and async consumers retire without unhandled pose authority
+  ---
+  duration_ms: 7.233294
+  type: 'test'
+  ...
+# Subtest: reentrant delivery from an event consumer closes before another input is consumed
+ok 25 - reentrant delivery from an event consumer closes before another input is consumed
+  ---
+  duration_ms: 14.612669
+  type: 'test'
+  ...
+# Subtest: explicit physical-level change clears only plan anchors while the same camera stream continues
+ok 26 - explicit physical-level change clears only plan anchors while the same camera stream continues
+  ---
+  duration_ms: 444.949555
+  type: 'test'
+  ...
+# Subtest: owner mutation while parsing a fix cannot capture or preserve an anchor
+ok 27 - owner mutation while parsing a fix cannot capture or preserve an anchor
+  ---
+  duration_ms: 362.79499
+  type: 'test'
+  ...
+# Subtest: owner mutation during source parsing cannot publish another camera gauge
+ok 28 - owner mutation during source parsing cannot publish another camera gauge
+  ---
+  duration_ms: 405.588886
+  type: 'test'
+  ...
+# Subtest: an event consumer replacing its owner triggers immediate withdrawal
+ok 29 - an event consumer replacing its owner triggers immediate withdrawal
+  ---
+  duration_ms: 370.012979
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8515.693231

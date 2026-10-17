@@ -1,3 +1,5 @@
+Current19 live-owner controls ACTUALLY PASS with10 live-plan composition controls,29/29, tool0/full Bash10.06s. See ../ordinal-monocular-plan-session/checks/live-composition/results/green-v1. Earlier45 proof covers previous live16 plus unchanged producer29, not these new source bytes.
+
 # Local ordinal camera-gauge session
 
 The initial 16 authored controls plus 29 producer controls passed in the preserved
