@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-/// <reference path="./crypto-js-sha256.d.ts" />
 import {NATIVE_BASALT_PROTOCOL} from "./owned-port";
 import SHA256 from "crypto-js/sha256";
 import { createNativeProfile, type NativeProfile } from "../../../../experiments/native-worker-vio/profile.mjs";

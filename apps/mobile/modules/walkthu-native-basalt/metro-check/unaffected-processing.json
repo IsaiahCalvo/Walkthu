@@ -1,0 +1,24 @@
+{
+  "schema": "native-basalt-app-lint-fix-unaffected-processing/v1",
+  "scope": "No processing manifest/body/model/asset regeneration or hash changes; existing20body/2677 bindings verified unchanged after isolated UI/declaration edits.",
+  "checks": [
+    {
+      "source_root": "/tmp/walkthu-native-basalt-async",
+      "processing_sha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+      "body_count": 20,
+      "all_body_pins_match": true,
+      "gradle_scope": "Git HEAD blob; sparse file absent, not materialized",
+      "gradle_sha256": "7379602dfce1cfe3428ffb1b2d43f9f91960a3729453c25673d839f5fb8b3a04",
+      "asset_manifest_pin": "26771ae75d52ec49442b5c50a170469a3c840b9e1fc36c934b110105171f9901"
+    },
+    {
+      "source_root": "/workspace/scratch/indoor-runtime",
+      "processing_sha256": "9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7",
+      "body_count": 20,
+      "all_body_pins_match": true,
+      "gradle_scope": "regular actual source file",
+      "gradle_sha256": "7379602dfce1cfe3428ffb1b2d43f9f91960a3729453c25673d839f5fb8b3a04",
+      "asset_manifest_pin": "26771ae75d52ec49442b5c50a170469a3c840b9e1fc36c934b110105171f9901"
+    }
+  ]
+}

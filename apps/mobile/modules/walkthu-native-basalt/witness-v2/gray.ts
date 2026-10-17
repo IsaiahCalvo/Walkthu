@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-/// <reference path="./crypto-js-core.d.ts" />
 import "crypto-js/sha256";
 import CryptoJS from "crypto-js/core";
 import {hash} from "../native-context";

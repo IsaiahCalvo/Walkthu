@@ -1,0 +1,47 @@
+{
+  "schema": "native-basalt-current-app-lint-source-fixes/v1",
+  "edits": [
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/NativeBasaltIndoorSession.tsx",
+      "old": "runtime.status===\"ready\"&&capture&&!stopping",
+      "new": "runtime.status===\"ready\"&&runtime.processor&&!stopping",
+      "before_sha256": "544cddaaad91fc5a2ad7a78fb20039c42fbcfe51420d8565fd30378a1c3e46c8",
+      "after_sha256": "1c3bc3031d1dd400e4372aa16c0c444cd36d17dab3d831af99e1efbf32fb99a1",
+      "reverse_exact": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/NativeBasaltWitnessIndoorSession.tsx",
+      "old": "runtime.status===\"ready\"&&capture&&!stopping",
+      "new": "runtime.status===\"ready\"&&runtime.processor&&!stopping",
+      "before_sha256": "83bba02e24b015a2deb8ecc1f6bec5ccee2a82466179deb9aeac6655550787fc",
+      "after_sha256": "a64a69b3c7e4ec0f9b98135f99f891e0670f90ad39c9f0f578a8af576e782496",
+      "reverse_exact": true
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/native-context.ts",
+      "old": "/// <reference path=\"./crypto-js-sha256.d.ts\" />\n",
+      "new": "",
+      "before_sha256": "5105b49770ed4192499df67917708f59cf8e906e82578b6c4b7a4740236028aa",
+      "after_sha256": "ef972ce1edd1360d1e49204177cae90c7c6c311db7ab4e3c0fcefb5abb4001d9",
+      "scope": "Comment/declaration linkage only; no emitted runtime instruction change."
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/witness-v2/gray.ts",
+      "old": "/// <reference path=\"./crypto-js-core.d.ts\" />\n",
+      "new": "",
+      "before_sha256": "ed315487cbc20b1e80d0f463ae03c44db8ecdc1277602f6269d6372046515a24",
+      "after_sha256": "9be5d69a33992f8c6e1b497233efe20fd6df29338e43a57cf2551c96a8383944",
+      "scope": "Comment/declaration linkage only; no emitted runtime instruction change."
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/witness-v2/proof.ts",
+      "old": "/// <reference path=\"../crypto-js-sha256.d.ts\" />\n",
+      "new": "",
+      "before_sha256": "669965f03d6bf26912dbaf1cf4259e740c4c7a68fbf5e3f352fd337fc91dae68",
+      "after_sha256": "bfcc488f80506ca65af1da4c68fbfee94002c67872382f03d1a99427c5bf0863",
+      "scope": "Comment/declaration linkage only; no emitted runtime instruction change."
+    }
+  ],
+  "added_declaration_leaf": "apps/mobile/src/types/native-basalt-crypto.d.ts",
+  "scope": "Rendering depends on state-backed processor availability, keeping exact capture wrapper/owner callbacks and existing no-processor camera guard. Ambient imports live only in declaration file; no runtime crypto shim/import or algorithm/gate/processing change."
+}

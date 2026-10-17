@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-/// <reference path="../crypto-js-sha256.d.ts" />
 import SHA256 from 'crypto-js/sha256';
 import {copyOwned,object as rawObject,need,integer,clock,digest,strictJson,geometricUtf8Length,text} from '../../../../../packages/shared/src/indoor/basalt-geometric-quality-packet';
 type JsonRecord=Record<string,unknown>;

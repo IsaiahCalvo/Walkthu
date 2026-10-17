@@ -58,7 +58,7 @@ function NativeBasaltRun(props:RunProps){
  useEffect(()=>{const sub=AppState.addEventListener("change",value=>{if(value!=="active")void stop(false);});return()=>sub.remove();},[stop]);
  useEffect(()=>{const sub=BackHandler.addEventListener("hardwareBackPress",()=>{void stop(true);return true;});return()=>sub.remove();},[stop]);
  return <View>
-  {runtime.status==="ready"&&capture&&!stopping?<>
+  {runtime.status==="ready"&&runtime.processor&&!stopping?<>
    <Text>Experimental native camera tracking</Text>
    <IndoorCaptureSession presentation="source-only" outputProfile="tracking-320x240" frameScheduling="completion-ack" processor={capture} onClose={()=>{void stop(true);}}/>
   </>:<Text>{runtime.status==="checking"?"Checking native camera support.":"Native camera processing unavailable in this build."}</Text>}
