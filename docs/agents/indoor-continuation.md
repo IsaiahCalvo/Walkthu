@@ -13,7 +13,75 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 05:26 UTC
+## Current execution checkpoint — 2026-10-17 05:48 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer page linking is implemented and exercised;
+current app/Android platform execution and a fresh whole application gate remain.
+Latest safe source/results before this checkpoint: b5406689. All raw traces,
+coordinates, native protocol rows and per-query errors remain outside Git.
+
+The real GNUv2 fixed601 run and independent analysis both completed: runtime
+31.81s/tool0, native17.964s; analysis121.94s/tool0, all601 pre-backend witnesses,
+actual native close/footer/EOF, and469 saved-prefix records exact. There are568
+conditional and33 waiting queries; the denominator stays601. Ten carry cases
+preserve unknown/late/coincident-fix refusal. A deliberately wrong second fix
+still yields estimates, so these controls do not qualify manual-fix accuracy.
+Normal fixes were synthesized from native positions. See
+experiments/native-basalt-gnu-front-witness/results/analysis-v2.
+
+Post-seal diagnostic scoring ACTUALLY PASSED9.05s/tool0, receiptc8b017c6 and
+publicatione9cf9fcc. All601 raw/reference pairs are retained; first-source SE3
+anchor is fixed, scale1, no future fit/clock adjustment/reseed. Translation RMSE
+0.025766m across600 errors plus one forced excluded anchor;20-frame relative
+RMSE0.015373m across581 pairs. This is one short calibrated public TUMVI room1
+sequence, using reference orientation at the first anchor. It is not floor-plan,
+phone/carry/physical-up/walking-heading accuracy or source-paced20Hz proof.
+Independent safe-artifact audit6fa6f4b4 verifies publications without reopening
+raw/GT. Exact inputs/results: experiments/native-basalt-gnu-accuracy-v1/results/
+actual601-v1. A separate two-position-only map-registration experiment is being
+implemented with strict unknown-plane refusal and explicitly conditional model
+assumptions; no fabricated physical-floor certificate is permitted.
+
+Matched browser Worker ABBA ACTUALLY PASSED32.389s/tool0:12 contexts/16 calls,
+normalized parity, all1517 source pins and cleanup held. There is no consistent
+timing improvement (old/new pre-frontend means56.113/59.462ms; two packet means
+faster, two slower); cold four-packet parity is not sustained live throughput.
+See experiments/native-realtime-budget/owned-worker-packet/matched-comparison/
+results/actual-abba-v1. Existing live150 failure remains unresolved.
+
+Learned revisit v2 ACTUALLY evaluated1374 queries and joined sealed decisions to
+cached labels: all30 previously retained candidates suppressed (27 unconfirmed,
+3 contradicted), zero confirmed. Delay is8.12–8.24s. This is vacuous suppression,
+not false-positive/recall qualification; no auto-fix or app threshold promotion.
+24 authored controls pass across separate recorded stages. See
+experiments/learned-revisit-false-positive-v2/results/category-join-v1.
+
+Current ROOT module types PASS42.655s and full mobile types PASS66.513s in an
+overall FAILED356.025s app check. Scoped lint found7 errors; Metro failed on new
+cache creation and external linked-install visibility. State-backed capture
+guards/declaration-only ambient linkage fixes are integrated83fbea21/2d66f9ac;
+Metro harness correction and two added ready-without-processor controls are in
+progress. No new Metro/full app success is inferred. Earlier failed/time-limited
+attempts remain durable; existing native deadlines/model gates are unchanged.
+
+Signed dual Android smoke APK ACTUALLY BUILT128.66s/tool0, all8 jobs exit0;
+D8 completed50.221s. APK23b31e661ab066d416b5a9250ae5c38dc3e4f7cb475d0623217946dfd984c57d,
+3,350,675B; receipt6ffc479b, publicationc2ca0eb2. Original171.05s D8-cap failure
+and exact saved41-class reuse remain recorded. New guest source binds BOTH ABI1
+and direct CABI2 journals with separate retention; real guest still unexecuted.
+Production V2 Service/client/Binder harness source and4 refusal+4 AST controls
+pass, but it must consume genuine Level1 JNI proof before runtime qualification.
+Packaged registry remains NULL until actual required platform proofs pass.
+
+Next executable order: finish small controls and current app/Metro correction;
+run genuine dual Android guest under exclusive resource lease, retain actual
+journals, then run production V2 Service harness; after owned guest cleanup run
+fresh npm verify and verify:lint using preserved old Next output and fresh
+workspace output. Keep2-position-only registration lane moving independently.
+No payment, new owner walk, customer upload, merge or new reminder. Stable phone
+lab/QR/inbox and protected historical caches/AVDs/raw data remain unchanged.
+
+## Previous execution checkpoint — 2026-10-17 05:26 UTC
 
 ACTUAL GNUv2 fixed601 numerical execution PASSED31.81s/tool0/session19649.
 Real nativePID448378 exited0 after17.964s within220; all601frames/1205 ABI calls/
