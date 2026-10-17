@@ -1,0 +1,29 @@
+{
+  "schema": "positive-execution-actual-failure-publication/v1",
+  "leaves": {
+    "README.md": {
+      "bytes": 1099,
+      "sha256": "8da2f106ea3d0ef44c53470fe8f048a401232dc5a30fb0283c1180faa532144a"
+    },
+    "actual-tool.json": {
+      "bytes": 1670,
+      "sha256": "ee53f62522779d338f91b2566f18f9d493876733ef9a8d2261e7ab2bf26f11fa"
+    },
+    "inner-receipt.json": {
+      "bytes": 1208,
+      "sha256": "2d0e85072116975df1928e6b2f2cb79ab6625016204246770a0eaca4c14dcb34"
+    },
+    "inner.log": {
+      "bytes": 278,
+      "sha256": "0e328293c00349408fd9dfe74fbd4a78525614928b21a2f97fc64a2b07bd3ac8"
+    },
+    "input-path-metadata.json": {
+      "bytes": 1654,
+      "sha256": "e8e2a2f229e5766d145215bdfeb91be3a7fa56617b77054be64217821527eac4"
+    },
+    "receipt.json": {
+      "bytes": 3262,
+      "sha256": "f2ba255fbd8acc08fb477b8c845c0c890ed9ce6e468ea5371d5e6975e90879ed"
+    }
+  }
+}

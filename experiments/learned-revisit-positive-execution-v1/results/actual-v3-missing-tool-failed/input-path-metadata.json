@@ -1,0 +1,54 @@
+{
+  "schema": "positive-input-paths-after-failure/v1",
+  "cached_bodies_reread_by_this_metadata_check": false,
+  "rows": [
+    {
+      "key": "new_decisions",
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-output-v1/decisions.jsonl",
+      "exists": true,
+      "symlink": false,
+      "parent_exists": true,
+      "bytes": 491978
+    },
+    {
+      "key": "new_observation",
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-metadata-observation-v1/receipt.json",
+      "exists": true,
+      "symlink": false,
+      "parent_exists": true,
+      "bytes": 3777
+    },
+    {
+      "key": "new_seal",
+      "path": "/workspace/scratch/learned-revisit-false-positive-v2-output-v1/completion-seal.json",
+      "exists": true,
+      "symlink": false,
+      "parent_exists": true,
+      "bytes": 617
+    },
+    {
+      "key": "new_tool",
+      "path": "/workspace/scratch/indoor-native-gnu-raw-adapter/experiments/learned-revisit-false-positive-v2/results/metadata-v1/tool-observation.json",
+      "exists": false,
+      "symlink": false,
+      "parent_exists": false,
+      "bytes": null
+    },
+    {
+      "key": "old_categories",
+      "path": "/workspace/scratch/learned-revisit-clique-offline-join-output-v1/offline-label-join.jsonl",
+      "exists": true,
+      "symlink": false,
+      "parent_exists": true,
+      "bytes": 211241
+    },
+    {
+      "key": "old_predictions",
+      "path": "/workspace/scratch/learned-revisit-support-actual-output-v4/be31c7ec-acc8-4219-8212-a15188a75ce5/predictions.json",
+      "exists": true,
+      "symlink": false,
+      "parent_exists": true,
+      "bytes": 336956
+    }
+  ]
+}

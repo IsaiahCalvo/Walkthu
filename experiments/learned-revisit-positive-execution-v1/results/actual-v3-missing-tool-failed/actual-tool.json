@@ -1,0 +1,50 @@
+{
+  "schema": "positive-execution-actual-tool/v1",
+  "plan_sha256": "7d749cdca8a68d8af3c7ca047d6a52e54efa29d257cf6946309e5269d057f40d",
+  "actual_tool_session": 39485,
+  "actual_tool_exit": 1,
+  "bash_reserved_time_p": {
+    "real_s": 3.55,
+    "user_s": 2.31,
+    "sys_s": 1.2
+  },
+  "outer_status": "failed",
+  "actual_inner_exit": 1,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication": {
+    "receipt": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-supervision-6332b6b7-a25d-4b6e-ae31-a8fd4b117b33/owner/receipt.json",
+    "sha256": "f2ba255fbd8acc08fb477b8c845c0c890ed9ce6e468ea5371d5e6975e90879ed",
+    "job_passed": false,
+    "inner_receipt_verified": false
+  },
+  "phase_observations": {
+    "work": {
+      "actual_child_exit": 1,
+      "completion_observed_s_from_start": 0.7231523570080753,
+      "deadline_s_from_start": 160.0,
+      "within_declared_phase": true
+    },
+    "publication": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 2.157413175009424,
+      "deadline_s_from_start": 7.849766458995873,
+      "within_declared_phase": true
+    }
+  },
+  "postpublication_wall_s_lower_bound": 3.466184037999483,
+  "actual_worker_adapter_pid": 484615,
+  "actual_worker_start_ticks": null,
+  "live_identity_observation": "UNKNOWN: completed before scoped metadata observation; no successful transient identity fabricated",
+  "cached_saved_metadata_worker_started": true,
+  "reference_open_intent_observed": false,
+  "reference_body_read_completed": null
+}

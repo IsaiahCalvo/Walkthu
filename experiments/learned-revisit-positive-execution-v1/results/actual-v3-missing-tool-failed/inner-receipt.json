@@ -1,0 +1,27 @@
+{
+  "actual_pid": 484615,
+  "child_exit": 1,
+  "classifier_or_guard_execution": false,
+  "error_class": "FileNotFoundError",
+  "executed_worker_sha256": "a927b1d6322bf520e4d049f28eb907b93475366222bbd79a10f3c06cbc180098",
+  "execution_plan_sha256": "7d749cdca8a68d8af3c7ca047d6a52e54efa29d257cf6946309e5269d057f40d",
+  "reference_body_read_completed": null,
+  "reference_open_intent_observed": false,
+  "schema": "learned-revisit-positive-execution-inner/v1",
+  "source_unchanged": true,
+  "status": "failed",
+  "whole_inner_observed_s_before_publication": 0.3697299289924558,
+  "worker_argv": [
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/worker.py",
+    "--execute",
+    "--plan-sha256",
+    "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+    "--output",
+    "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-6332b6b7-a25d-4b6e-ae31-a8fd4b117b33"
+  ],
+  "worker_execution_started": true,
+  "worker_observed_wall_s": 0.07850809700903483,
+  "worker_plan_sha256": "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+  "worker_return_exit": null,
+  "worker_time_cap_s": 160
+}

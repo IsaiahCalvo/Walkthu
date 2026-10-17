@@ -1,0 +1,103 @@
+{
+  "budgets_s": {
+    "cleanup": 10,
+    "publication": 6,
+    "tail": 4,
+    "work": 160
+  },
+  "execution_stage": "actual",
+  "expected_plan_sha256": "7d749cdca8a68d8af3c7ca047d6a52e54efa29d257cf6946309e5269d057f40d",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "0e328293c00349408fd9dfe74fbd4a78525614928b21a2f97fc64a2b07bd3ac8",
+  "inner_receipt_verified": false,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": "RuntimeError: inner actual command failed",
+  "job_exit": 1,
+  "job_passed": false,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 1,
+      "completion_observed_s_from_start": 0.7231523570080753,
+      "deadline_s_from_start": 160.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 1.8497633470105939,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 10728534016,
+      "forecast": 14352412672,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974802944,
+      "own_growth_bytes": 3355443200,
+      "owned_output_bytes": 0,
+      "reserve_basis": "root-all-API-UI-PnP-JS-terminal; actual-positive1374-171; jointsource256MiB-only",
+      "source_free": 974802944,
+      "tmp_free": 539160576
+    },
+    {
+      "anon_shmem_kernel": 10728787968,
+      "forecast": 14352666624,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974802944,
+      "own_growth_bytes": 3355443200,
+      "owned_output_bytes": 0,
+      "reserve_basis": "root-all-API-UI-PnP-JS-terminal; actual-positive1374-171; jointsource256MiB-only",
+      "source_free": 974802944,
+      "tmp_free": 539160576
+    },
+    {
+      "anon_shmem_kernel": 10733780992,
+      "forecast": 14357659648,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974786560,
+      "own_growth_bytes": 3355443200,
+      "owned_output_bytes": 20,
+      "reserve_basis": "root-all-API-UI-PnP-JS-terminal; actual-positive1374-171; jointsource256MiB-only",
+      "source_free": 974786560,
+      "tmp_free": 539160576
+    },
+    {
+      "anon_shmem_kernel": 10739912704,
+      "forecast": 14363791360,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974786560,
+      "own_growth_bytes": 3355443200,
+      "owned_output_bytes": 20,
+      "reserve_basis": "root-all-API-UI-PnP-JS-terminal; actual-positive1374-171; jointsource256MiB-only",
+      "source_free": 974786560,
+      "tmp_free": 539160576
+    },
+    {
+      "anon_shmem_kernel": 10739912704,
+      "forecast": 14363791360,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974782464,
+      "own_growth_bytes": 3355443200,
+      "owned_output_bytes": 1228,
+      "reserve_basis": "root-all-API-UI-PnP-JS-terminal; actual-positive1374-171; jointsource256MiB-only",
+      "source_free": 974782464,
+      "tmp_free": 539160576
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}
