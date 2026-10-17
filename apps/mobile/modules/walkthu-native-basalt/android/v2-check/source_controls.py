@@ -6,10 +6,21 @@ JAVA=ROOT/'android/src/main/java'
 KT=JAVA/'expo/modules/walkthunativebasalt'
 PORT=json.loads((HERE/'baseline-port.json').read_text())['ports']
 DELTA=json.loads((HERE/'semantic-port.json').read_text())['ports']
+MODEL=json.loads((HERE/'model-directory-port.json').read_text())
 def sha(b): return hashlib.sha256(b).hexdigest()
 class SourceControls(unittest.TestCase):
+ def prior_model_calls(self,name,body):
+  change=MODEL['calls'][name]
+  self.assertEqual(sha(body),change['current_sha256'])
+  self.assertEqual(''.join(difflib.restore(change['ndiff'],2)).encode(),body)
+  prior=''.join(difflib.restore(change['ndiff'],1)).encode()
+  self.assertEqual(sha(prior),change['prior_sha256'])
+  return prior
  def reverse(self,name):
   p=PORT[name];d=DELTA[name];original=(KT/p['original']).read_bytes();actual=(KT/name).read_text()
+  if name=='NativeCallsV2.kt':
+   original=self.prior_model_calls('NativeCalls.kt',original)
+   actual=self.prior_model_calls(name,actual.encode()).decode()
   self.assertEqual(sha(original),p['original_sha256'])
   self.assertEqual(sha(actual.encode()),d['final_sha256'])
   self.assertEqual(''.join(difflib.restore(d['ndiff'],2)),actual)
@@ -18,6 +29,12 @@ class SourceControls(unittest.TestCase):
   for e in reversed(p['replacements']): baseline=baseline.replace(e['derived'],e['original'])
   self.assertEqual(baseline.encode(),original)
  def test_calls_reversal(self): self.reverse('NativeCallsV2.kt')
+ def test_shared_model_helper_closure(self):
+  self.assertEqual(sha((KT/'ModelDirectory.kt').read_bytes()),MODEL['new_helper_sha256'])
+  for name,leaf in [('NativeCalls.kt','walkthu-native-basalt-models'),('NativeCallsV2.kt','walkthu-native-basalt-models-v2')]:
+   text=(KT/name).read_text();self.assertIn('ModelDirectory.prepare(context.noBackupFilesDir, "'+leaf+'", fresh = false)',text)
+   self.assertIn('Os.chmod(it.path,448)',text)
+   self.assertNotIn('File(context.noBackupFilesDir',text)
  def test_wire_reversal(self): self.reverse('NativeWireV2.kt')
  def test_elf_reversal(self): self.reverse('ExtractedElfV2.kt')
  def test_service_reversal(self): self.reverse('NativeBasaltServiceV2.kt')

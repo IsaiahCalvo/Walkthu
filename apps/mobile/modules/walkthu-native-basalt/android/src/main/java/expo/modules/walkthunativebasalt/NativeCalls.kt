@@ -5,7 +5,6 @@ import android.content.Context
 import android.system.Os
 import org.json.JSONObject
 import org.walkthu.nativebasalt.NativeBatch
-import java.io.File
 import java.nio.ByteBuffer
 
 /** Constructed and used exclusively by the Service's single serial JNI actor. */
@@ -40,9 +39,9 @@ internal class NativeCalls(private val context: Context) {
         this.declaration = d
         scope = NativeWire.Scope(d.getString("source_clock"),d.getString("clock_epoch"),d.getString("frame_epoch"))
         loaded = ExtractedElf.load(context)
-        val parent = File(context.noBackupFilesDir,"walkthu-native-basalt-models")
-        require(parent.isDirectory || parent.mkdir()); Os.chmod(parent.path,448)
-        require(parent.canonicalPath == parent.absolutePath)
+        val parent = ModelDirectory.prepare(context.noBackupFilesDir, "walkthu-native-basalt-models", fresh = false) {
+          Os.chmod(it.path,448)
+        }
         handle = NativeBatch.create(parent.path,calibration,config,declaration)
         require(handle > 0)
         NativeBatch.creation(handle)

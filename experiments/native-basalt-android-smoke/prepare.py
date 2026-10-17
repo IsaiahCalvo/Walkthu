@@ -11,7 +11,7 @@ import pathlib
 import uuid
 
 HERE = pathlib.Path(__file__).resolve().parent
-KOTLIN = ["NativeBasaltService.kt", "NativeBasaltClient.kt", "NativeCalls.kt", "NativeWire.kt", "ExtractedElf.kt",
+KOTLIN = ["NativeBasaltService.kt", "NativeBasaltClient.kt", "NativeCalls.kt", "ModelDirectory.kt", "NativeWire.kt", "ExtractedElf.kt",
           "OwnerGate.kt", "OperationDeadline.kt", "LifecycleExit.kt", "ProcessEvidence.kt", "ProcessStat.kt", "NativeLeaseGate.kt"]
 
 

@@ -43,8 +43,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('base-plan', 'v2-publication-directory', 'v2-publication-sha256', 'v2-facade', 'v2-source-plan', 'output'):
         parser.add_argument('--' + name, required=True)
+    parser.add_argument('--base-plan-sha256', default=BASE_PLAN_SHA,
+        help='Independently reviewed current ABI1 source plan; historical default remains explicit.')
     args = parser.parse_args()
-    plan = checked_json(args.base_plan, BASE_PLAN_SHA)
+    base_sha = args.base_plan_sha256
+    if len(base_sha) != 64 or any(c not in '0123456789abcdef' for c in base_sha):
+        raise ValueError('independently-pinned-base-plan-SHA-required')
+    plan = checked_json(args.base_plan, base_sha)
+    if not any(Path(item['path']).name == 'ModelDirectory.kt' for item in plan['inputs']):
+        raise ValueError('current-compiled-shared-model-directory-helper-required')
     publication_path = Path(args.v2_publication_directory) / 'publication.json'
     # Root independently supplies and reviews the complete public receipt index.
     publication = checked_json(publication_path, args.v2_publication_sha256)
@@ -97,7 +104,7 @@ def main():
         frontend_witness_v2=True, Android_execution=False,
         v2_runtime_proof_publication=None,
         V2_Service_Binder_or_production_availability_qualified=False)
-    plan['inputs'] += own + [facade, library] + evidence + source_evidence + [pin(args.base_plan, BASE_PLAN_SHA)]
+    plan['inputs'] += own + [facade, library] + evidence + source_evidence + [pin(args.base_plan, base_sha)]
     plan['inputs'] = list({item['path']: item for item in plan['inputs']}.values())
     plan['proposed_bounds'].update(output_bytes=67108864) # whole300s/owned1.5GiB retained
     destination = Path(args.output)

@@ -58,16 +58,21 @@ class DirectV2Smoke : Instrumentation() {
         .put("facade_sha256", BuildConfig.SMOKE_V2_FACADE_SHA256)
         .put("api", Build.VERSION.SDK_INT).put("process_id", Process.myPid())
         .put("ABI", "x86_64").put("Service_or_Binder_exercised", false))
+      stage = "model-input-decode"
       val input = test.getJSONObject("create")
       val declaration = input.getJSONObject("declaration")
       val calibration = NativeWire.base64(V2WitnessChecks.text(input, "calibrationBase64"), 65536)
       val config = NativeWire.base64(V2WitnessChecks.text(input, "configBase64"), 65536)
+      stage = "model-calibration-hash"
       check(NativeWire.sha(calibration) == V2WitnessChecks.text(declaration, "calibration_sha256"))
+      stage = "model-config-hash"
       check(NativeWire.sha(config) == V2WitnessChecks.text(declaration, "config_sha256"))
-      val modelParent = File(targetContext.noBackupFilesDir, "standalone-v2-models")
-      check(!modelParent.exists() && modelParent.mkdir())
-      Os.chmod(modelParent.path, 448)
-      check(modelParent.canonicalPath == modelParent.absolutePath)
+      stage = "model-parent-create"
+      val modelParent = ModelDirectory.prepare(targetContext.noBackupFilesDir, "standalone-v2-models", fresh = true) {
+        stage = "model-parent-permissions"
+        Os.chmod(it.path, 448)
+        stage = "model-parent-postcheck"
+      }
       stage = "direct-create"
       handle = NativeBatchV2.create(modelParent.path, calibration, config, declaration.toString().toByteArray(Charsets.UTF_8)); jniCalls++
       check(handle > 0)
