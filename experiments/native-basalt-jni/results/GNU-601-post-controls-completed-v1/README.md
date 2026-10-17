@@ -1,0 +1,1 @@
+The actual 24 authored controls passed once. Both subsequent test-only TypeScript failures remain failed and charged. The final type-only completion passed with the return-annotation/explicit-undefined delta reversed exactly to the tested source. Source and cleanup guards passed. No sealed numerical replies, estimator or GT were read/run.

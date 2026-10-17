@@ -1,0 +1,17 @@
+{
+  "self_excluded": true,
+  "leaves": {
+    "README.md": {
+      "bytes": 341,
+      "sha256": "96ce6c4d9224ca3f1450b125df15e7699ef47adba0c56811b0e23a3733293a1b"
+    },
+    "summary.json": {
+      "bytes": 1774,
+      "sha256": "f5bf9257d8fdf00e420b3e1be83a76c69d8e23581e0753357a8ae45b492e3fe0"
+    },
+    "tool-observed-terminal.json": {
+      "bytes": 542,
+      "sha256": "7cbc9eae8c2330454005072daca8bffb239e54d69b02f6c22c5160b22d7aeb71"
+    }
+  }
+}

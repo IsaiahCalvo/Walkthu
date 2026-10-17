@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "plan_sha256": "2e1218618b8d48db3515fdb8ce093ce241d7bb79ac86c5257d31fa14fc07d69b",
+  "authored_counts": {
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "skipped": 0
+  },
+  "authored_controls_reused_not_rerun": true,
+  "source_pre_guard": true,
+  "source_post_guard": true,
+  "groups": [
+    {
+      "pgid": 417870,
+      "absent": true
+    }
+  ],
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "schema": "walkthu-GNU601-post-control-completion/v1",
+  "actual_tool_exit_code": 0,
+  "external_receipt_sha256": "3692669a2421e3fe430dd5347befd5291ab6969742aba4e0f7b322f71dbceaec",
+  "prior_failed_whole_charges_s": [
+    13.59,
+    12.81
+  ],
+  "final_completion_charge_s": 12.55,
+  "cumulative_controls_charge_s": 38.95,
+  "cumulative_controls_cap_s": 120,
+  "actual_final_types_exit_code": 0,
+  "actual_final_types_wall_s": 10.586760067992145,
+  "second_failure": {
+    "actual_tool_exit_code": 1,
+    "receipt_sha256": "9bf2070c0dde9163e621ffab3e5961ba78474597d9226dfd171ce3e9afba1ed6",
+    "kind": "TS2355 test-only block mutator unknown return missing explicit undefined",
+    "groups": [
+      {
+        "pgid": 417504,
+        "absent": true
+      }
+    ],
+    "cleanup": {
+      "reaped": [],
+      "signalled": [],
+      "remaining_owned_children": [],
+      "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+    }
+  },
+  "shared_conservative_peak_bytes": 11132776448,
+  "OOM_or_OOMkill_increase": false,
+  "sealed_rows_read": false,
+  "estimator_execution": false,
+  "native_qualified": false
+}
