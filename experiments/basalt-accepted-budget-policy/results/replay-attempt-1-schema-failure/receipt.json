@@ -1,0 +1,234 @@
+{
+  "schema": "walkthu-accepted-budget-replay-execution-v1",
+  "status": "failed",
+  "plan_sha256": "d6fd63d9b257369f801b165397cf1531d282051d5923a64825d856faeb223ac8",
+  "uuid": "151589d4c1614f739bae7369404c9b81",
+  "binding_path": "/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/binding.json",
+  "analysis_output": "/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/analysis",
+  "stages": [
+    {
+      "name": "reverse-source-proof",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py"
+      ],
+      "cap_s": 5,
+      "status": "passed",
+      "pid": 380801,
+      "exit_code": 0,
+      "wall_s": 0.6612444309866987,
+      "log_sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    {
+      "name": "bundle-sealed-replay",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts",
+        "--bundle",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--log-level=warning",
+        "--outfile=/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/replay.cjs"
+      ],
+      "cap_s": 20,
+      "status": "passed",
+      "pid": 380804,
+      "exit_code": 0,
+      "wall_s": 0.6374932049948256,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sealed610-post-only-policy-engine",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/replay.cjs",
+        "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-plan.json",
+        "d6fd63d9b257369f801b165397cf1531d282051d5923a64825d856faeb223ac8",
+        "/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/analysis/aggregate.json"
+      ],
+      "cap_s": 110,
+      "status": "failed-or-interrupted",
+      "pid": 380807,
+      "exit_code": 1,
+      "wall_s": 1.333835571014788,
+      "log_sha256": "569d26834efa405cf89a394aa4a1738225fe3026459abd5870527ae6818afa62"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 1.428629987000022,
+      "conservative_bytes": 10554159104,
+      "memory_current_bytes": 13592965120,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 883011584,
+      "overlay_free_bytes": 144580608
+    },
+    {
+      "at_s": 1.4292761149990838,
+      "conservative_bytes": 10554159104,
+      "memory_current_bytes": 13592965120,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 883011584,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 33292288
+    },
+    {
+      "at_s": 2.272536082979059,
+      "conservative_bytes": 10564386816,
+      "memory_current_bytes": 13603471360,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 883011584,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43388928
+    },
+    {
+      "at_s": 2.3781774259987287,
+      "conservative_bytes": 10564907008,
+      "memory_current_bytes": 13603778560,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 883011584,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43257856
+    },
+    {
+      "at_s": 3.5124158439866733,
+      "conservative_bytes": 10564718592,
+      "memory_current_bytes": 13598609408,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 883007488,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43683840
+    },
+    {
+      "at_s": 3.59175130398944,
+      "conservative_bytes": 10565488640,
+      "memory_current_bytes": 13599232000,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 883007488,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43687936
+    },
+    {
+      "at_s": 4.684981093974784,
+      "conservative_bytes": 10564894720,
+      "memory_current_bytes": 13598580736,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 882843648,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43708416
+    },
+    {
+      "at_s": 4.8266918339941185,
+      "conservative_bytes": 10565328896,
+      "memory_current_bytes": 13597655040,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 882843648,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 90038272
+    },
+    {
+      "at_s": 5.503039275994524,
+      "conservative_bytes": 10731134976,
+      "memory_current_bytes": 13763235840,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 882843648,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 247586816
+    },
+    {
+      "at_s": 6.9809835459745955,
+      "conservative_bytes": 10565955584,
+      "memory_current_bytes": 13598965760,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 882831360,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43732992
+    },
+    {
+      "at_s": 7.065055647981353,
+      "conservative_bytes": 10564988928,
+      "memory_current_bytes": 13597315072,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free_bytes": 882769920,
+      "overlay_free_bytes": 144580608,
+      "owned_rss_sum_bytes": 43732992
+    }
+  ],
+  "phase_caps_s": {
+    "work": 150,
+    "reverse": 5,
+    "bundle": 20,
+    "savedPolicyAndEngine": 110,
+    "cleanup": 10,
+    "postpublication": 20,
+    "whole": 180
+  },
+  "whole_cap_s": 180,
+  "outer_python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "outer_python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "raw_rows_parsed_by_outer": false,
+  "GT_read": false,
+  "sealed_row_access_authorized": true,
+  "sealed_rows_may_be_read": true,
+  "estimator_execution": false,
+  "source_unchanged": true,
+  "terminal_required": true,
+  "completion_contract": "exit0 plus exact final receipt plus matching passed terminal and stdout terminal marker; absent terminal is incomplete",
+  "contention": "Shared host; source-only preparation and separately granted checks may run. No runtime-performance qualification.",
+  "actual_affinity": [
+    2
+  ],
+  "admission": {
+    "analysis_forecast_bytes": 805306368,
+    "concurrent_forecast_bytes": 2147483648,
+    "conservative_plus_forecast_bytes": 13506949120,
+    "forecast_is_not_quota": true
+  },
+  "peak_output_bytes": 163677,
+  "removed_ambient_variable_names": [
+    "NODE_PATH"
+  ],
+  "error": {
+    "type": "RuntimeError",
+    "reason": "child-failed:sealed610-post-only-policy-engine"
+  },
+  "work_elapsed_s": 6.150785081990762,
+  "original_residue": [],
+  "final_owned": [],
+  "cleanup_elapsed_s": 0.31360502901952714,
+  "outputs": {
+    "sealed610-post-only-policy-engine.txt": {
+      "bytes": 474,
+      "sha256": "569d26834efa405cf89a394aa4a1738225fe3026459abd5870527ae6818afa62"
+    },
+    "replay.cjs": {
+      "bytes": 156866,
+      "sha256": "7c09b9fd9f1664c4a8c496baa9bcd93d56432ac24e83f63583347104ebd205ff"
+    },
+    "bundle-sealed-replay.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    }
+  },
+  "post_elapsed_s": 0.740512113989098,
+  "whole_elapsed_s": 7.204971186991315,
+  "receipt_timing_point": "before receipt publication; terminal includes checked postpublication samples"
+}

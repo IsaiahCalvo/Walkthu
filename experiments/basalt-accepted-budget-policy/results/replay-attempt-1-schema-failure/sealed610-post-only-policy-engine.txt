@@ -1,0 +1,5 @@
+Error: actual-engine-and-world-generation
+    at need (/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/replay.cjs:49:21)
+    at Object.checkCurrent (/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/replay.cjs:634:98)
+    at decodeCase (/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/replay.cjs:2438:11)
+    at async main (/tmp/walkthu-accepted-budget-replay/151589d4c1614f739bae7369404c9b81/replay.cjs:2487:15)

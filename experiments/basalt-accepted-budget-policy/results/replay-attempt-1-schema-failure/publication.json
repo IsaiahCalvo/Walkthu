@@ -1,0 +1,55 @@
+{
+  "schema": "accepted-budget-sealed-replay-publication/v1",
+  "status": "failed-before-comparison-aggregate",
+  "actualToolExitCode": 1,
+  "checkedAfterTerminalPublicationSeconds": 7.46658586099511,
+  "uuid": "151589d4c1614f739bae7369404c9b81",
+  "planSha256": "d6fd63d9b257369f801b165397cf1531d282051d5923a64825d856faeb223ac8",
+  "mandatoryStdoutTerminalMarkerObserved": {
+    "receipt_sha256": "40df714f77167ccb1d97991f4dcce70cc11fa435631ffcce52380d6dc5cec625",
+    "terminal_sha256": "6a7341ad3fa6ba1be4337647a9c982a4606d3cdd917a0e2236f638db08abc75c"
+  },
+  "firstFailure": "actual-engine-and-world-generation",
+  "sourceUnchanged": true,
+  "finalOwned": [],
+  "oom": 0,
+  "GTRead": false,
+  "estimatorOrWASMExecuted": false,
+  "aggregatePublished": false,
+  "completedPolicyDecisionCount": null,
+  "completedEngineQueryCount": null,
+  "plannedSavedRows": 610,
+  "plannedPolicies": 3,
+  "plannedCases": 8,
+  "plannedFixedSchedules": 4,
+  "files": {
+    "reverse-source-proof.txt": {
+      "bytes": 179,
+      "sha256": "a5f698fed58dce96100740abe0498ab28bb2e7f9b9edcf8e49b5ed45254acc88"
+    },
+    "bundle-sealed-replay.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sealed610-post-only-policy-engine.txt": {
+      "bytes": 474,
+      "sha256": "569d26834efa405cf89a394aa4a1738225fe3026459abd5870527ae6818afa62"
+    },
+    "receipt.json": {
+      "bytes": 7735,
+      "sha256": "40df714f77167ccb1d97991f4dcce70cc11fa435631ffcce52380d6dc5cec625"
+    },
+    "executed-plan.json": {
+      "bytes": 19579,
+      "sha256": "d6fd63d9b257369f801b165397cf1531d282051d5923a64825d856faeb223ac8"
+    },
+    "terminal.json": {
+      "bytes": 813,
+      "sha256": "6a7341ad3fa6ba1be4337647a9c982a4606d3cdd917a0e2236f638db08abc75c"
+    }
+  },
+  "limits": [
+    "Original packets and strict provider unchanged. No completed comparison or availability result claimed.",
+    "Authored fixture emission included a world_generation field absent from actual collector seal(). This schema mismatch is retained for separate source correction; no equality or threshold was weakened during the attempt."
+  ]
+}
