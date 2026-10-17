@@ -1,0 +1,127 @@
+{
+  "protocol": "walkthu-native-basalt-Android-host-independent-source-review/v1",
+  "status": "source-findings-await-correction",
+  "source_commit": "46fdce54008a42be259eed32e5edea6f7f84f4b8",
+  "api_plan_sha256": "228477186616db82946d7aeb9adfa4f3fa841415973028c2ff799da5e9f8624d",
+  "source_files": [
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ExtractedElf.kt",
+      "sha256": "f10ea749fc7d5cb31e03c43d1e8adaa6d3ca19a7227e273dbdc63bd5df78783b",
+      "git_blob": "07936007741e07e2f05ef0382c662df3d4936e9d"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+      "sha256": "10cedcd151926cbf1866e8346176e1458fa27b9c4591bdeafff0c04f511d75db",
+      "git_blob": "0462656bc934a3dd82ec13dd3d842080ba3d67e2"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+      "sha256": "3aac5b847fc502fb80a83d1012005e563377a6ed48febc98ce7aa70534bee328",
+      "git_blob": "144c7d59715094df64c9cd866ef69ef334846cc4"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeCalls.kt",
+      "sha256": "79141153ea110f67672a1a5920656679f487263886196b95af8d12ff900cf026",
+      "git_blob": "4e7cdbc325245f80a4e2b307fcd9387501325870"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt",
+      "sha256": "7c6b03d508e89f80ca8ade48daf65ef1490365e26e27d8eaafea16b39b0ebd8e",
+      "git_blob": "23988e8ba0f4646f2a8925a0b7705f76f6f4e076"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "sha256": "d3530ba71d46c2d4dc4104372b3afc7e3fba47261fd110eb31598d5988fdb0ca",
+      "git_blob": "0eb25367bae559e1b4e8c41ce15692812a4c37fe"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessEvidence.kt",
+      "sha256": "4f67f1123772a2249ad0a6c01783947d778cc87e33f42f180e1bdf1f98525c9a",
+      "git_blob": "e842a029394cfe5e65a25faf47023362fef3b7da"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ProcessStat.kt",
+      "sha256": "eecfe4be8bfb371f0905d18709f7f52a73a872770bc815c1adccc4b8d4cb414f",
+      "git_blob": "934edd0c9628e57bd19a6188a079cbf3e5556326"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/WalkthuNativeBasaltModule.kt",
+      "sha256": "c2ff60574e3d528d7c8f350aafcc8a07915f54e960b42545c1e849e2cb32d2c1",
+      "git_blob": "4a8d7aa612462e610eb4effe503b5e2803338657"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb",
+      "git_blob": "c696bf7eb4a7535ea468313cf00d46eaa9f2e9d5"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/AndroidManifest.xml",
+      "sha256": "f0b58b160e16c2c901da54c491832ca9ceabc6940e801a367b33df84228da6fa",
+      "git_blob": "d5899eafe5bce7db606194db358a7c2872b4dc72"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/build.gradle",
+      "sha256": "1196dbb73e90c8cd9e99e571a5b2e9e1171553fa443ee5c06ee74f2e00e8fbbb",
+      "git_blob": "a5303eda062f8149627d55cd28eb0272047c24bc"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/index.ts",
+      "sha256": "6e9389882aac1db759dcf789a05058ce35c625377668b054c9bb0e9b3793d07f",
+      "git_blob": "693ba1f064230acfde7bc95a340f3ffa96046054"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt",
+      "sha256": "1e7185863f9d8f58fdf629ea28cff42c5ac65c07f18db81830673f2aa48f168c",
+      "git_blob": "a60b6d5de80606f6e3ba232a937e4cbc6eebc931"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/README.md",
+      "sha256": "e1c7d1d8e9aea515cc204f3fb11291bd2bb24cf2aced7a8c4478eb0e9840e714",
+      "git_blob": "30a7565fa22aa90a7534dbe27c1af8c48969f573"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/expo-module.config.json",
+      "sha256": "5c76aad111ad45cf1fa8f15a880fa58b7efb898dc980e70a5da8b12f94637783",
+      "git_blob": "36956e03c6dd3dd09ba4417ea2c610b4e320d664"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+      "sha256": "5cc82cce2fc280eb62e0f97ea3f0fd8c4d03a288b22fed0bce76655d55cf7450",
+      "git_blob": "2f30e444eb1493cf40ba23d502dc8b51c368e1c5"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py",
+      "sha256": "943478ec790a897761e1b6da777f26bac5f27b0c833e608f3873cd19a1feae06",
+      "git_blob": "97cb3291ee010ed5ec64eca87a15fabb88fd6f8d"
+    }
+  ],
+  "blockers": [
+    {
+      "source": "NativeBasaltClient.kt:59",
+      "finding": "Create path grants HELLO up to5000ms, then starts another fresh5000ms native request; e.g4900ms+4900ms can succeed9800ms after create starts. HELLO also lacks a postwait monotonic deadline check. This does not enforce the existing total5000ms initialization contract.",
+      "fix": "Carry one actual startup deadline through connect and native create/reply, reject after waits if expired; preserve900ms RPC gates. Separate binding budget must not silently expand stated create cap."
+    },
+    {
+      "source": "api-check/run.py:finally",
+      "finding": "Final whole wall/resource classification occurs before final source verification/receipt write/stdout; late publication/resource change can return0 without a final observed within-cap check.",
+      "fix": "Reobserve whole/resource/cleanup/disk after final verification and receipt/stdout publication; require mandatory terminal evidence plus actualexit0. Preserve old attempt and original caps."
+    }
+  ],
+  "other_source_assessment": [
+    "Manifest nonexported private :walkthu_vio; Service verifies actual process name before native work/self-kill and message.sendingUid against app UID. Main application process never loads JNI or kills caller-supplied PID.",
+    "One static create attempt per dedicated process, synchronized gate and single serial actor; failed/timeout/stale/native-response paths poison and retire instead of JNI close/reset. Process abort is confined by intended private-process architecture, still unexecuted.",
+    "Fixed application nativeLibraryDir ELF only; lstat/fstat regular readonly file/device/inode/length/hash checks and pre/post load inspection. This is file-image identity, not mapped-pages/package/source-receipt/hardware attestation.",
+    "NativeBatch.java exactly matches reviewed JNI source byte SHAa423809f\u2026 and has no automatic loader. Actual package ABI/JNI/loading remains unqualified.",
+    "Pipes bounded512KiB request/1MiB reply; duplicate-key/finite/depth JSON prepass; canonical Base64 models64KiB each; direct gray copy before JNI plus C++ copy; dimensions64..320\u00d764..240/307200-byte capacity and128 already paired six-vector records. No asynchronous sensor pairing or480 model admission invented.",
+    "Exact signed-int64 source/frame/ordinal text and distinct scope/provenance preserved. ReceiptAcknowledged denotes Binder acceptance only; original native waiting/backpressure/consumed reply is returned unchanged.",
+    "Native destroy, endpoint loss and actual original PID/starttick absence are separate. Unsupported process evidence remains unknown/disposedfalse; fresh reentry requires old process absence. Unbind/interrupt are not process-death or native-cancellation proof.",
+    "Service/Binder/ELF/JNI/abort/watchdog/death/pipe scheduling remain source-supported only, not qualified by planned18 pure controls/API compilation. Real adapter/Android runtime gate remains necessary before app promotion."
+  ],
+  "review_limits": {
+    "source_only": true,
+    "tests_or_compilers_or_Android_or_ELF_execution": false,
+    "tool_or_large_binary_rehash": false,
+    "model_or_camera_or_IMU_or_GT_reads": false,
+    "checks": "Small source/Git hashes and exact Java-byte equality only."
+  }
+}
