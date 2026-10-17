@@ -32,7 +32,7 @@
         }
       ],
       "reverse_exact": true,
-      "source": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.test.py",
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/producer.test.py",
       "source_sha256": "ed1f2f5bf1c8b6952e364443b341315f5735058967a22327eff74e3806986a00"
     },
     {
@@ -57,7 +57,7 @@
         }
       ],
       "reverse_exact": true,
-      "source": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
       "source_sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9"
     },
     {
@@ -77,7 +77,7 @@
         }
       ],
       "reverse_exact": true,
-      "source": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/producer.py",
       "source_sha256": "b590defb09974aabc456117a5eb50e8fb1db905655aba144178f6b78426360a2"
     },
     {
@@ -97,7 +97,7 @@
         }
       ],
       "reverse_exact": true,
-      "source": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
       "source_sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
     }
   ],

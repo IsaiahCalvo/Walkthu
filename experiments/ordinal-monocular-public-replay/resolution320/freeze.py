@@ -15,7 +15,9 @@ def main():
  for item in base['source_inputs']:
   p=item['path']
   if '/experiments/visual-features/'in p or '/experiments/basalt-carry-controls/geometry.py'in p or p.endswith('double_sphere_camera.hpp')or p.endswith('BASALT-LICENSE.txt')or p.endswith('/ordinal-monocular-public-replay/LICENSE')or p.endswith('OPENCV-LICENSE.txt'):
-   current=pin(p);assert current['sha256']==item['sha256'];selected.append(current)
+   source=pathlib.Path(p);original_root=pathlib.Path(base['producer_path']).parent
+   if source.is_relative_to(original_root):source=OLD/source.relative_to(original_root)
+   current=pin(source);assert current['sha256']==item['sha256'];selected.append(current)
  selected+=[pin(OLD/'v2/plan.json'),pin(OLD/'producer.py'),pin(OLD/'producer.test.py'),pin(OLD.parent/'iphone-motion-check/camera-observations/local-feature-port.js'),pin(OLD.parent/'iphone-motion-check/camera-observations/local-feature-port.test.js'),pin(OLD/'v2/runtime/results/completed/safe-aggregate.json'),pin(OLD/'v2/runtime/results/completed/feature-count-projection.json')]
  for p in sorted(H.iterdir()):
   if p.is_file()and p.name not in ['plan.json','processing.json']:selected.append(pin(p))
