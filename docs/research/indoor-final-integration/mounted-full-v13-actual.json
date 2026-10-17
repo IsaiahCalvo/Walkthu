@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-full-gate-v13-actual-v1",
+  "goal": "active-unfinished",
+  "source_commit": "f0c96675b321890e82e5d19f985d6e39c2ba03fc",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "status": "failed",
+  "tool_exit": 1,
+  "core_exit": 2,
+  "outer_observed_wall_s": 1490.0694471909956,
+  "whole_receipt_sha256": "b04bd612e4c9f592d7f793ccadd4bb2824bbdd2d8abdbd104aacf088832ce239",
+  "log_sha256": "315d4dc29fb3b8e3bef7beac01acc3148c8301d875060455d8fac31b83e88e95",
+  "passed_stages": {
+    "lint": true,
+    "shared_tests": 624,
+    "web_tests": 2341,
+    "mobile_tests": 502,
+    "bundle_audit_node_tests": 11,
+    "shared_typecheck": true,
+    "web_typecheck": true
+  },
+  "failed_stage": "mobile typecheck",
+  "failure": "original-flow-worker-status.test.ts generic fixture missing required imuLossAdmission and startupImuWitnessState",
+  "unexecuted": [
+    "production shared/web build",
+    "client bundle audit"
+  ],
+  "source_trees_unchanged": true,
+  "remaining_owned": [],
+  "resources": {
+    "period_s": 0.5,
+    "capacity": 8000,
+    "samples": 2877,
+    "max_gap_s": 2.1114205479971133,
+    "peak_conservative_bytes": 12439793664,
+    "peak_memory_current_bytes": 15729278976,
+    "min_tmp_free_bytes": 610336768,
+    "min_overlay_free_bytes": 365899776,
+    "last": {
+      "anon": 78749696,
+      "shmem": 8829771776,
+      "kernel": 1919270912,
+      "memory_current": 14154231808,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 636354560,
+      "overlay_free": 535420928,
+      "conservative": 10827792384,
+      "ordinal": 2877,
+      "monotonic_s": 173784.003115892,
+      "stage": "after-first-outer-receipt"
+    },
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "failure": null
+  },
+  "repair": {
+    "scope": "test fixture only",
+    "typed_generic_state": true,
+    "new_fields": "explicit null, preserving unknown evidence",
+    "protocol_assertions_unchanged": true,
+    "focused_tests": 13,
+    "mobile_typecheck_exit": 0,
+    "whole_gate_after_repair": "not yet run"
+  }
+}

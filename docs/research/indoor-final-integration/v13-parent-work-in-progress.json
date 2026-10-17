@@ -1,0 +1,124 @@
+{
+  "schema": "walkthu-active-gate-parent-checkpoint/v1",
+  "observed_utc": "2026-10-17T02:10:25.498142+00:00",
+  "goal": "active-unfinished",
+  "root_head_frozen_until_gate_terminal": null,
+  "full_gate": {
+    "command": "npm run verify:lint",
+    "status": "terminal-failed-not-passed",
+    "plan": "/tmp/walkthu-final-gate-v13-released.json",
+    "plan_sha256": "4e85202042243d6fa00934f8b3832285ce0132b6445addb8cb2ec6c7898bf5f8",
+    "tool_session": 29954,
+    "outer_output": "/tmp/walkthu-final-gate-v12-5eaf6839-a3ae-4503-8656-edd3f881a07e",
+    "observed_completed": [
+      "lint",
+      "shared_tests",
+      "web_tests",
+      "mobile_tests",
+      "bundle_audit_node_tests",
+      "shared_typecheck",
+      "web_typecheck"
+    ],
+    "current_stage": "finished",
+    "source_commits_and_protected_inputs_must_not_change_during_execution": true,
+    "actual_summary": "mounted-full-v13-actual.json"
+  },
+  "actual_new_results_not_app_defaults": {
+    "native_contract_v1": {
+      "controls": 33,
+      "jobs": 7,
+      "exit": 0,
+      "terminal_s_lower_bound": 26.779233557,
+      "receipt_sha256": "8ed93757011e697f2700d5117fca567242a11e7f4fc807e600ba889f81508f0a"
+    },
+    "native_contract_v2": {
+      "controls": 34,
+      "jobs": 7,
+      "exit": 0,
+      "terminal_s_lower_bound": 20.59701572,
+      "receipt_sha256": "7bf543c73f68475178c9ba8051e28775cd38ebed9949903a5e35f4a6a7a69b24",
+      "scope": "authored boundary controls and actual NDK objects, including TLS, for x86_64 and arm64; no full link, backend or Android execution"
+    },
+    "longer_v2_post": {
+      "transactions": 906,
+      "inner_s": 49.754978,
+      "outer_s": 50.077661,
+      "exit": 0,
+      "receipt_sha256": "c902e2d5e143544cea62e47b0543211b62aa28757bc7b66e8511db331de3ec8e",
+      "aggregate_sha256": "fc2d7ce9ffa2243d3e704bb08d85b9f8e2ec1280671b5c97746bc87097fbb36d",
+      "strict_candidates": 274,
+      "v2_candidates": 276,
+      "both_first_loss": 308,
+      "both_ideal_and_wrong_map_queries": 166,
+      "readiness_extension": false
+    },
+    "additional_normal_worktree_retirement": {
+      "five_selected_trees": true,
+      "all_exit_zero": true,
+      "observed_overlay_gain_bytes": 154574848,
+      "refs_and_external_aliases_preserved": true,
+      "raw_or_cache_removed": false
+    }
+  },
+  "pending_root_integration_after_gate": {
+    "native_source_and_proof_in_order": [
+      "68095f11",
+      "d1c4ce0b",
+      "0c49a511",
+      "19f6327c",
+      "92cc38ec",
+      "fbd2f24b",
+      "5973c346",
+      "5100e29c",
+      "16c9ff0f"
+    ],
+    "native_independent_review": [
+      "2a474fe4",
+      "d089ce2d",
+      "0182cade",
+      "42e0c214",
+      "4d2dea72"
+    ],
+    "capacity_proposals_and_actual_receipts": [
+      "6b9f5570",
+      "d1769070",
+      "f97472f7"
+    ],
+    "runtime_observer_source_and_failure": [
+      "845a2ea4",
+      "cd1986b1"
+    ],
+    "learned_revisit_versions_and_findings": [
+      "52a9e81e",
+      "0edd6f5b",
+      "f05aa414",
+      "6ed411e9",
+      "4dfbcd6b"
+    ],
+    "longer_v2_source_failure_fix_and_actual_results": [
+      "9285e54d",
+      "1327e671",
+      "3905e2ed",
+      "aef2d2c6",
+      "e659abf2",
+      "e8ab9d66"
+    ],
+    "apk_binding_and_solver_source_audit": [
+      "3683af9e",
+      "c29e797d"
+    ]
+  },
+  "next_executable_work": [
+    "Finish actual full gate receipt, post-publication terminal and owned cleanup; do not infer success from completed stages.",
+    "Finish frozen GNU dependency-only preprocessing and real recorded-input case preparation admission; full GNU/NDK builds remain unrun.",
+    "Run bounded endpoint-observer controls, learned-support watchdog controls and then their independently leased actual replays.",
+    "Implement and audit exact solver retirement witness without altering equations, flags or eligibility.",
+    "Rebind current0591/1a75 APK and SDK checks; old41ee/f610 remains historical."
+  ],
+  "limits": [
+    "Actual-viewer page linking is delivered; sustained usable tracking is not.",
+    "No new owner walk, paid service/build, required AI/survey, customer upload, production merge or reminder.",
+    "Stable lab, QR and inbox unchanged. Raw source data stays outside Git/messages.",
+    "Individual agent branches retain source/proof while root HEAD remains frozen."
+  ]
+}

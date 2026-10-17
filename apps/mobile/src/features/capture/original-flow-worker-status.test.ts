@@ -2,6 +2,7 @@
 import {describe,expect,it} from "vitest";
 import {createOriginalFlowWorkerStatus} from "./original-flow-worker-status";
 import type {OriginalFlowNativeState,OriginalFlowSourceEvidence} from "../../../../../experiments/original-flow-native-runtime/controller.mjs";
+import type {OriginalFlowNativeState as GenericOriginalFlowNativeState} from "../../../../../experiments/basalt-generic-native-worker/controller.mjs";
 import type {IndoorCaptureDiagnostics} from "./IndoorCaptureSession";
 import type {NativeCaptureFrame} from "./indoor-capture-controller";
 import {originalFlowViewerFixture} from "../../../../web/src/components/viewer/indoor-tracking/native-provider-original-flow-fixture";
@@ -20,4 +21,10 @@ describe("new primitive original Flow Worker projection",()=>{
  it("does not copy an arbitrary SDK or device identifier into the marker reason",()=>{const s=createOriginalFlowWorkerStatus();expect(s.worker(worker({reason:"personal-device-model"})).reason).toBe("unrecognized-runtime-state");expect(JSON.stringify(s.snapshot())).not.toContain("personal-device-model");});
 
 });
-it("separates explicit generic and baseline callback protocols",()=>{const generic=createOriginalFlowWorkerStatus("walkthu-generic-original-flow-native-runtime/v1");expect(generic.worker({...worker(),protocol:"walkthu-generic-original-flow-native-runtime/v1"}).phase).toBe("ready");expect(generic.worker(worker()).phase).toBe("failed");expect(createOriginalFlowWorkerStatus().worker({...worker(),protocol:"walkthu-generic-original-flow-native-runtime/v1"}).phase).toBe("failed");});
+it("separates explicit generic and baseline callback protocols",()=>{
+ const genericState:GenericOriginalFlowNativeState={...worker(),protocol:"walkthu-generic-original-flow-native-runtime/v1",imuLossAdmission:null,startupImuWitnessState:null};
+ const generic=createOriginalFlowWorkerStatus("walkthu-generic-original-flow-native-runtime/v1");
+ expect(generic.worker(genericState).phase).toBe("ready");
+ expect(generic.worker(worker()).phase).toBe("failed");
+ expect(createOriginalFlowWorkerStatus().worker(genericState).phase).toBe("failed");
+});
