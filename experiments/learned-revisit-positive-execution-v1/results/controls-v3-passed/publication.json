@@ -1,0 +1,29 @@
+{
+  "schema": "positive-execution-controls-safe-publication/v1",
+  "leaves": {
+    "README.md": {
+      "bytes": 916,
+      "sha256": "03e30c540270d526e9f03f5e71a03bddd526992157b6023b333393256c1556c9"
+    },
+    "actual-tool.json": {
+      "bytes": 1384,
+      "sha256": "dd1262867cd46ceb2233eacb390f4486cc1864c7686bf54ab0ba76f302d77b2b"
+    },
+    "authored-controls.txt": {
+      "bytes": 2230,
+      "sha256": "cffa732505f6b4f21fe02e57830f061ac792e16bf75af0decad8b13af4e2efeb"
+    },
+    "inner-receipt.json": {
+      "bytes": 381,
+      "sha256": "950f28f50dc432274b44f0e1c1572e19b60960979d394a30c87ece60ded45467"
+    },
+    "inner.log": {
+      "bytes": 287,
+      "sha256": "753c4721acbe8093352e54e129a4262293c77f9fa4ea9495c4fbb5cef8bef6a7"
+    },
+    "receipt.json": {
+      "bytes": 3549,
+      "sha256": "e90e74dfac228eb31a41fa98a12ea894a77f8592a5d4553e1c5697613180ab20"
+    }
+  }
+}

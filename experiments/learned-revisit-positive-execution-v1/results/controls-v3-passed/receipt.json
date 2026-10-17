@@ -1,0 +1,105 @@
+{
+  "budgets_s": {
+    "cleanup": 10,
+    "publication": 10,
+    "tail": 5,
+    "work": 35
+  },
+  "execution_stage": "controls",
+  "expected_plan_sha256": "7d749cdca8a68d8af3c7ca047d6a52e54efa29d257cf6946309e5269d057f40d",
+  "heavy_inner_admitted": true,
+  "inner_log_sha256": "753c4721acbe8093352e54e129a4262293c77f9fa4ea9495c4fbb5cef8bef6a7",
+  "inner_receipt": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-controls-supervision-798dd4d5-847e-4c86-aec3-9c0adc68a936/owner/inner-receipt.json",
+  "inner_receipt_sha256": "950f28f50dc432274b44f0e1c1572e19b60960979d394a30c87ece60ded45467",
+  "inner_receipt_verified": true,
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "job_error": null,
+  "job_exit": 0,
+  "job_passed": true,
+  "phase_observations_before_publication": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 1.013589393987786,
+      "deadline_s_from_start": 35.0,
+      "within_declared_phase": true
+    }
+  },
+  "prepublication_wall_s_lower_bound": 1.7993980679893866,
+  "resource_samples": [
+    {
+      "anon_shmem_kernel": 10728484864,
+      "forecast": 11533791232,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 975011840,
+      "own_growth_bytes": 536870912,
+      "owned_output_bytes": 0,
+      "reserve_basis": "root-all-UI-API-PnP34-JS13-terminal-owned-clear; jointsource256MiB-only; wrappercontrols-v3",
+      "source_free": 975011840,
+      "tmp_free": 539213824
+    },
+    {
+      "anon_shmem_kernel": 10728734720,
+      "forecast": 11534041088,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 975011840,
+      "own_growth_bytes": 536870912,
+      "owned_output_bytes": 0,
+      "reserve_basis": "root-all-UI-API-PnP34-JS13-terminal-owned-clear; jointsource256MiB-only; wrappercontrols-v3",
+      "source_free": 975011840,
+      "tmp_free": 539213824
+    },
+    {
+      "anon_shmem_kernel": 10733715456,
+      "forecast": 11539021824,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974995456,
+      "own_growth_bytes": 536870912,
+      "owned_output_bytes": 20,
+      "reserve_basis": "root-all-UI-API-PnP34-JS13-terminal-owned-clear; jointsource256MiB-only; wrappercontrols-v3",
+      "source_free": 974995456,
+      "tmp_free": 539213824
+    },
+    {
+      "anon_shmem_kernel": 10741448704,
+      "forecast": 11546755072,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974991360,
+      "own_growth_bytes": 536870912,
+      "owned_output_bytes": 20,
+      "reserve_basis": "root-all-UI-API-PnP34-JS13-terminal-owned-clear; jointsource256MiB-only; wrappercontrols-v3",
+      "source_free": 974991360,
+      "tmp_free": 539213824
+    },
+    {
+      "anon_shmem_kernel": 10729906176,
+      "forecast": 11535212544,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "other_growth_bytes": 268435456,
+      "output_free": 974983168,
+      "own_growth_bytes": 536870912,
+      "owned_output_bytes": 2631,
+      "reserve_basis": "root-all-UI-API-PnP34-JS13-terminal-owned-clear; jointsource256MiB-only; wrappercontrols-v3",
+      "source_free": 974983168,
+      "tmp_free": 539213824
+    }
+  ],
+  "schema": "walkthu-magnetic-support-owned-watchdog-v4",
+  "status": "evidence-published-final-owner-tail-pending"
+}

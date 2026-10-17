@@ -1,0 +1,45 @@
+{
+  "schema": "positive-execution-controls-tool/v1",
+  "plan_sha256": "7d749cdca8a68d8af3c7ca047d6a52e54efa29d257cf6946309e5269d057f40d",
+  "actual_tool_session": 21830,
+  "actual_tool_exit": 0,
+  "bash_reserved_time_p": {
+    "real_s": 3.18,
+    "user_s": 1.76,
+    "sys_s": 1.31
+  },
+  "outer_status": "passed",
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication": {
+    "receipt": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-controls-supervision-798dd4d5-847e-4c86-aec3-9c0adc68a936/owner/receipt.json",
+    "sha256": "e90e74dfac228eb31a41fa98a12ea894a77f8592a5d4553e1c5697613180ab20",
+    "job_passed": true,
+    "inner_receipt_verified": true
+  },
+  "phase_observations": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 1.013589393987786,
+      "deadline_s_from_start": 35.0,
+      "within_declared_phase": true
+    },
+    "publication": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 2.064371612999821,
+      "deadline_s_from_start": 11.79940333898412,
+      "within_declared_phase": true
+    }
+  },
+  "postpublication_wall_s_lower_bound": 3.0996152169827837,
+  "reference_or_cached_data_executed": false
+}
