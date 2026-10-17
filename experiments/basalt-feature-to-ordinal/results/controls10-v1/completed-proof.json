@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-basalt-SE2-completed-proof/v1",
+  "status": "passed",
+  "kind": "controls10-v1",
+  "plan_sha256": "3fdebf14b51ae98464469a31c2883a00a42e6410e8330c3932eb9a654e417c39",
+  "receipt_sha256": "d766da81db0d936199648e054bb61b67122e9a807c3d5d7679404c8499016c9a",
+  "caller_result_sha256": "20f52655bd114470b64d13360da544413a852305162a47e16c610ffd2c19f609",
+  "inventory_sha256": "31cd5fd44caeac9672c949150caf6af4747c7fce5eddd60ed834b9385efd1c3d",
+  "source_pre_post_held": true,
+  "source_final_held": true,
+  "owned_groups_absent": true,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "native_numerical_parity": "failed-original-criteria",
+  "physical_metric_qualified": false,
+  "tools": {
+    "node": "v22.23.3",
+    "python": "3.12.14",
+    "bash": "5.2.37(1)-release"
+  },
+  "evidence_limits": [
+    "Tools versions queried after execution against pinned Node/Python binaries; Bash/timeout binaries not independently prehashed. Exact full Bash command/time and ancestor identity captured.",
+    "Compiled header closure inherited source/compiler audit; no rebuild or current full-header rehash.",
+    "OS/stdlib/transitive DSO closure not independently attested.",
+    "Resource figures best-effort samples, not quota/continuous timing.",
+    "One public provided rig prefix; no device/physical/accuracy/carry/heading/floor qualification."
+  ]
+}

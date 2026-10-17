@@ -1,0 +1,20 @@
+{
+  "schema": "basalt-ordinal-outer-observer/v1",
+  "self": {
+    "pid": 23810,
+    "start": "363802",
+    "pgid": 23810
+  },
+  "command": [
+    "bash",
+    "-c",
+    "time -p timeout -k 3s 40s \"$1\" -B \"$2\" \"$3\" \"$4\"",
+    "basalt-ordinal",
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/run.py",
+    "/tmp/indoor-partial-policy/experiments/basalt-feature-to-ordinal/plan-controls.json",
+    "3fdebf14b51ae98464469a31c2883a00a42e6410e8330c3932eb9a654e417c39"
+  ],
+  "plan_sha256": "3fdebf14b51ae98464469a31c2883a00a42e6410e8330c3932eb9a654e417c39",
+  "scope": "After observer stdlib imports through outer Bash exit and result publication; Bash time -p invocation-to-exit separately recorded."
+}

@@ -1,0 +1,35 @@
+{
+  "files": [
+    {
+      "path": "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c/launch.json",
+      "bytes": 736,
+      "sha256": "869e690e654ca2d1567ad043196bbb00b7abf67ff52f4bdf55e191d6adf97ef0",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c/receipt.json",
+      "bytes": 6134,
+      "sha256": "d766da81db0d936199648e054bb61b67122e9a807c3d5d7679404c8499016c9a",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c/stdout",
+      "bytes": 154,
+      "sha256": "630d3e0866a6c29f153f5cfb0d881b9f97d6039b7c97b5172f6ee84ca5ce9a0b",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-0ef4521b-645c-4bb7-bfb5-49ef9424a20c/summary.json",
+      "bytes": 2056,
+      "sha256": "4aa0cbd451ccb6b170d841e452010ab61d6a0a6a626a9438e63427c0eaafc97b",
+      "raw_or_private": false
+    }
+  ],
+  "raw_values_not_redistributed": true
+}
