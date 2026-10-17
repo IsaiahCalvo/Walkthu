@@ -1,0 +1,14 @@
+{
+  "schema": "walkthu-GNU601-post-only-numerical-port/v1",
+  "source": "experiments/causal-solver-accuracy/evaluator.py",
+  "source_sha256": "01dd84ddfcdc48f43c10f95d3b3944d528cac3cea7bea6addf98486970c30697",
+  "ported_sha256": "60bdc47d88bd1514ab766a32e1bba11e19a163cbc2641b8cb235ee20910be243",
+  "reversible_edits": [
+    "query cap201\u2192601",
+    "policy error label201\u2192601",
+    "all201 group name\u2192all601"
+  ],
+  "algorithm_changes": false,
+  "real_GT_or_outputs_read": false,
+  "executed": false
+}

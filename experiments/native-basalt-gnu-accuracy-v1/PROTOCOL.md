@@ -1,0 +1,44 @@
+# GNU601 diagnostic accuracy
+
+Source implementation; actual GNUv2 outputs and reference have not been opened
+by this lane. This does not qualify tracking or deliver a metric result.
+
+The numerical evaluator is a reversible port of the existing fixed-first-source
+SE3 scorer. Only its query cap, group name and error label change from201 to601;
+`numerical-port.json` binds both bodies. Quaternion, reference interpolation,
+statistics, first finite initialized source anchor, scale1 and RPE calculations
+are unchanged. No future best-fit, scale or clock adjustment is permitted. The
+reference alignment uses rig orientation unavailable from one app map tap.
+
+Use the entire first601 public room1 source-camera cohort. Preserve waiting,
+lost, retired and unknown states in the denominator. Strict AND-policy retirement
+does not stop independent raw-proof validation; later finite initialized raw
+poses are diagnostic only. A separately checked raw-proof cursor must validate
+actual ELF/process/model, source frames/clocks, current continuity registration,
+exact target/capture/consumption and retirement for all601. Its exact private
+normalized output and source hashes are prerequisites to a released runner.
+`normalize` alone is not that proof, and caller-supplied booleans grant no pose
+authority. Neither a missing cursor nor old ABI1 results may be substituted.
+
+After successful estimator execution and output sealing, load the already pinned
+1,876,721-byte public reference, SHA
+24c577e2dcddcd54a4b5d9d988277d00b3b1b64785033bce93775da75eb95fa5,
+through the unchanged bounded reference reader. Reuse the author-clock/IMU-frame
+provenance in `experiments/causal-solver-accuracy/source-proof.json`; no reference
+input is supplied to the estimator or AND-policy evaluator. Exact source ns or
+closed immediate20ms reference brackets are required. Missing first-anchor
+reference leaves the case UNKNOWN; never reseed later. RPE does not bridge unknown
+poses, reference gaps or camera gaps. Forced alignment is counted and excluded
+from error aggregates. Report all601 plus overlapping source/policy/solver groups.
+
+Emit aggregate counts/errors, source/model/proof hashes and limitations only.
+Keep raw poses, coordinates, reference, normalized rows and per-query derived
+trace outside Git/messages. Fresh prefix comparisons must match full-run prefix
+records without reference-assisted selection. This new consumer is source-ordered
+offline file replay; old ABI1 source-paced timing is separate. No Android capture,
+phone speed, physical up, walking direction or map-accuracy claim follows.
+
+Next executable work: finish the independent GNUv2 cursor, seal actual601 output,
+freeze its output/proof/reference/tool/source identities and a bounded child-free
+scoring runner, then execute authored controls followed by the real post-only
+evaluation. No source/GT fitting, estimator rerun or owner phone walk is needed.
