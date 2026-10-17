@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE-PREPARED-CHECKS-UNRUN",
+  "original_test_prefix_sha256": "53b5e3998a2f6f1e1f31abca934ea0d0f51f6b3d2f3d37a8ff11baca8f091211",
+  "original_all_three_test_bodies_byte_equal_prefix": true,
+  "expected_checks": {
+    "legacy_unchanged": 3,
+    "new_compatibility": 2,
+    "event_port_unchanged": 10
+  },
+  "files": {
+    "apps/mobile/src/features/capture/native-basalt-witness-owned-port.test.ts": {
+      "bytes": 4750,
+      "sha256": "c27f306602e5f32f12776f6d16a1aa5f372a1fca0eea132f54e9b01c85591be5"
+    },
+    "apps/mobile/modules/walkthu-native-basalt/witness-v2/owned-capture-port.ts": {
+      "bytes": 3332,
+      "sha256": "e0557f1f25056753dc38730540e806bf42a5cc5945a166350b1aa0919e155c49"
+    }
+  }
+}
