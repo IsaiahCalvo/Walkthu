@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-v20-readonly-fullguard-plan/v1",
+  "released_readonly": true,
+  "retirement_authorized": false,
+  "root_resource_grant": "3072MiB joint: app2048+SVD512+VO256+jointsource256; own128 included",
+  "cpu": 2,
+  "AS_bytes": 134217728,
+  "whole_s": 240,
+  "outer_TERM_s": 242,
+  "outer_KILL_grace_s": 2,
+  "output_bytes": 16777216,
+  "tmp_floor_bytes": 536870912,
+  "workspace_floor_bytes": 134217728,
+  "joint_forecast_bytes": 3221225472,
+  "conservative_limit_bytes": 16106127360,
+  "oom_all_zero_unchanged": true,
+  "pins": {
+    "full_guard.py": {
+      "bytes": 18370,
+      "sha256": "ceee3988b509c75940f5d4985d562aaee364b3e5f4a93405fd547fd7ff3d2a37"
+    },
+    "test_full_guard.py": {
+      "bytes": 1552,
+      "sha256": "dc2a707298ad2a5ca1d5e247a0bcb5ee4713edd3ace2e0d9efc3eba4763d4c74"
+    },
+    "proposal.json": {
+      "bytes": 21173,
+      "sha256": "5a76aec3fd756cdf6903faa1af479bf3c44d99bcd0cdb1f433fa5716238f75c7"
+    },
+    "owner-confirmations.json": {
+      "bytes": 2132,
+      "sha256": "96ddf39579d89035f8cc54002f4ba6f56706586f5df540a1e6e60a3ce01e92e5"
+    },
+    "approval.template.json": {
+      "bytes": 947,
+      "sha256": "3b41c1138a6d15a27e3e449341270966c54a37ef85f8c296a192f9b27091a6fb"
+    }
+  },
+  "controls": 4,
+  "expected_raw_or_private_content_output": false,
+  "external_actual_exit_wall_and_final_resource_observation_required": true
+}

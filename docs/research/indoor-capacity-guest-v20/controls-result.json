@@ -1,0 +1,29 @@
+{
+  "AST": 2,
+  "controls": 4,
+  "exit_code": 0,
+  "observed_wall_s": 0.606087085994659,
+  "source_pins": {
+    "full_guard.py": {
+      "bytes": 18195,
+      "sha256": "ce551dfb238fde81808fa4eac1c9dcc2fba6df78b02491cc4a3d4cdf8e1440c8"
+    },
+    "test_full_guard.py": {
+      "bytes": 1552,
+      "sha256": "dc2a707298ad2a5ca1d5e247a0bcb5ee4713edd3ace2e0d9efc3eba4763d4c74"
+    },
+    "proposal.json": {
+      "bytes": 21173,
+      "sha256": "5a76aec3fd756cdf6903faa1af479bf3c44d99bcd0cdb1f433fa5716238f75c7"
+    },
+    "owner-confirmations.json": {
+      "bytes": 2132,
+      "sha256": "96ddf39579d89035f8cc54002f4ba6f56706586f5df540a1e6e60a3ce01e92e5"
+    },
+    "approval.template.json": {
+      "bytes": 947,
+      "sha256": "3b41c1138a6d15a27e3e449341270966c54a37ef85f8c296a192f9b27091a6fb"
+    }
+  },
+  "scope": "tiny authored classifications, no candidate body reads, no action"
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-v20-prospective-retirement-approval/v1",
+  "released": false,
+  "status": "UNAPPROVED-READONLY-AUDIT-ONLY",
+  "proposal_sha256": "5a76aec3fd756cdf6903faa1af479bf3c44d99bcd0cdb1f433fa5716238f75c7",
+  "audit_source_sha256": "REQUIRED_AFTER_FROZEN_SOURCE",
+  "audit_receipt_sha256": "REQUIRED_AFTER_ACTUAL_READONLY_TERMINAL",
+  "audit_actual_tool_exit": null,
+  "audit_actual_whole_s": null,
+  "allowed_exact_paths": [],
+  "held_paths": "ALL until explicit root review of each hold and published approval",
+  "retained_refs_and_exact_restore_arrays": "REQUIRED_PER_APPROVED_PATH",
+  "allowed_command": ["git", "worktree", "remove", "EXACT_APPROVED_PATH"],
+  "force_or_prune_or_raw_cache_SDK_AVD_artifact_deletion": false,
+  "outbound_alias_entry_renames_authorized": false,
+  "fresh_per_action_body_ref_clean_directory_alias_process_resource_guards_required": true,
+  "no_reclamation_claim_before_actual_remove_and_df": true
+}
