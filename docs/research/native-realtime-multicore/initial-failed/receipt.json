@@ -1,0 +1,48 @@
+{
+  "status": "failed",
+  "remaining_owned": [],
+  "plan_sha256": "cc67469b5131526af8ebeab63b4b3b7466220daeaa61031a9fb512b3ae0ec383",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/multicore/test_affinity.py"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 149774336,
+  "pid": 387240,
+  "exit_code": 1,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 1.850495837017661,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10634432512,
+    "peak_memory_current_bytes": 13512982528,
+    "minimum_disk_free_bytes": 799875072,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 62386176,
+      "shmem": 8666243072,
+      "kernel": 1905803264,
+      "memory_current": 13512982528,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 799875072,
+      "conservative_bytes": 10634432512,
+      "stage": "running",
+      "monotonic_s": 171343.692409551,
+      "ordinal": 2
+    }
+  },
+  "remaining_groups": []
+}
