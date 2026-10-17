@@ -1,0 +1,25 @@
+{
+  "original": "/workspace/scratch/indoor-basalt-native-quality/experiments/native-basalt-ndk-build/exclusive/inspect.py",
+  "original_sha256": "cbaa64e04d3c21663e752fc8841756326640ed85c9a9da01518e4c0dc9d0f183",
+  "derived_sha256": "b4582e798112eccc124df7d646fc413aadfdbe1f8327f5b82840214e1cc5543b",
+  "edits": [
+    [
+      "{'wb_create','wb_submit','wb_pump','wb_close','wb_creation','wb_reject'}",
+      "{'wb2_create','wb2_submit','wb2_pump','wb2_close','wb2_creation','wb2_reject'}"
+    ],
+    [
+      "NativeBatch_",
+      "NativeBatchV2_"
+    ],
+    [
+      "symbol!='WB_NATIVE_1'",
+      "symbol!='WALKTHU_NATIVE_BATCH_V2'"
+    ],
+    [
+      "libwalkthu_basalt_jni.so",
+      "libwalkthu_basalt_batch_v2.so"
+    ]
+  ],
+  "reverse_byte_exact": true,
+  "executed": false
+}
