@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 04:21 UTC
+## Current execution checkpoint — 2026-10-17 04:34 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is delivered; sustained usable
 tracking, final app gates and Android execution remain open. Continue implementation
@@ -100,8 +100,16 @@ and no user-entered proof hashes. Packaged manifest intentionally NULL until act
 build/runtime admission, so unavailable option stays hidden. All21 selector/capability controls now actually passed across preserved attempts:
 7capability controls in24.94s run that failed on missing sparse selector imports;
 14selector controls in72.46s run whose isolated typecheck lacked two existing JS
-boundary declarations. Strict types-only completion with truthful declarations is
-HELD, no test rerun. Refreshed owner-v2 Android API compile/Metro remain UNRUN.
+boundary declarations. Isolated strict selector/module types with truthful declarations ACTUALLY PASS
+49.97s against its sealed pre20 dependency branch; no21/52/14test rerun. This is
+not a current20 whole-mobile typecheck. Current Kotlin owner API attempts failed
+before qualification:19.86s fixture-local verifier import, then fixedpublication4
+PASS and javac4.273s/headerb10f before pureKotlin50s cap (total71.57s, emptycore
+output/causeUNKNOWN). Source guards/ownedgroups held. No Kotlin24/12 or realAPI2
+success inferred. New remaining source plans: core90s compile+24/12 JVM controls
+in180whole150work, then actual missing/injected API100s each in300whole280work.
+They reuse actualpub4/verification4/source5/javacclass391378c0 without reruns and
+retain both failed attempts. HELD during exclusive NDK; Metro source-only next.
 
 Separately branded frontend-witness-v2 copies/hash-binds real frontend affine/key
 input BEFORE backend enqueue and preserves model/frame/capture/source clocks. A
@@ -154,9 +162,22 @@ finite/provenance guards remain. Actual15 authored ownership/runtime-context plu
 real frame/input/IMU/Gray8 consumer controls PASS3.820s, Node22/tool3248exit0,
 30pins held/ownedgroupsabsent/OOM0, inventoryd331b8ab/rootc120a417. Actual factory
 write/read source audit finds only private/copied buffer mutations. This is NOT
-measured speedup, actual WASM/backend execution or current asset admission. Runtime,
-new helper and unchanged contract must extend17→20 processing entries before fresh
-assets; source-only proposal is being prepared. Never relabel old17asset success.
+measured speedup, actual WASM/backend execution or current asset admission. Root now applied exact20 processing sources/282,835B as adfe1150, SHA
+9da62b1b4069b2bbf16d877bea6d0807556cd08ce1299b2d54e95d11cfa719c7, preserving all17 prior entries.
+Actual new9body materialization PASS5.229552s/tool26360exit0/336pins held/owned[],
+9,211,279B;41actual inputs include runtime/helper/default contract and the emitted
+helper definition/processcall is verified. Manifest26771ae75d52ec49442b5c50a170469a3c840b9e1fc36c934b110105171f9901.
+Actual4 marker falsifiers also PASS0.01265s childfree, no asset/module execution in
+those controls. Publication22b36a7f under experiments/native-realtime-budget/
+owned-worker-packet/results/materialize-v1. New assets at /workspace/scratch/
+native-worker-assets-external/owned-worker-packet-materialize-v1/assets/apk-assets/walkthu-generic-flow-assets.
+Source Web capability expects20PROCESSING SHA9da62b; actual native Gradle file is
+apps/mobile/modules/walkthu-vio-assets/android/build.gradle, now pinned to MANIFEST
+26771a by2d066aee. Old17/8aa assets/APK are intact. New materializer used workspace
+because tmp562MB cannot admit32MiB output+512MiB reserve; no deletion/cap change.
+Effective inherited output-filesystem guard is512MiB plus explicit workspace128.
+Full current mobile types/Metro/currentAPK and any throughput experiment remain
+unrun. Never relabel the old17asset or88focused success as20 runtime qualification.
 
 Capacity recovery ACTUALLY completed the three approved normal Git source-checkout
 removals after approval was published at e2f20137. No force/prune/rm/branch/cache/raw
@@ -168,16 +189,35 @@ unchanged. Receiptc213611e, supplementalpublicationad19fdd1 under
 Only known unreadable UID0 infrastructure handles remain UNKNOWN; no global absence
 claim. Two small proposed worktrees are preserved, no further retirement planned.
 
-Next executable work: corrected frontend55 contracts and conditional selector
-controls/types; selective native v2 build and real witness replay; current Android
-owner-v2 API/Metro then minimal APK/guest Service/Binder execution. Generic overhead
-source investigation continues in parallel, never relax guards to manufacture a pass.
-After app sources settle run fresh whole npm verify plus verify:lint and current APK
-checks. V13 whole FAILED1490.069s remains failed. Preserve root's existing .next
-symlink inode/target by normal rename into the prepared binding directory BEFORE a
-whole Next clean/build; use a fresh real output directory. No final handoff while
-useful authorized implementation remains. Commit/push reviewable changes, update
-Linear/PR evidence, and continue Goal execution.
+Selective NDK frontend-v2 source is fixed/frozen d39b57f6 (rootfe36547f), with
+independent ACKaad37071/source5d95be3d. Finalization fault and output filesystem
+reserve mismatch were fixed before execution. Stagec8d7e441/wrapper22649009 bind
+nineteen exact actual same-platform NDK core objects, three new glue units, no math
+recompile/GNU/WASM reuse; five child-free finalization fault controls run first.
+Exclusive CPU0/4GiB forecast+root256/900whole840exec820worker was admitted with
+fresh baseline10,881,966,080+4,563,402,752=15,445,368,832<15GiB; workspace894MB
+meets576MB (64output+512effective watch reserve), tmp561MB meets512. Admission
+a30bcb56; launcher/wrapperPID433317/session95381. ACTUAL tool terminal0/Bashreal
+141.87s, foreground wrapper reports passed141.421274s/owned[]/groups[]. Worker/
+ELF/static/source details and mandatory final resource/output/PID checks are being
+sealed; do not infer Android load, runtime geometry or per-compiler RSS coverage.
+Own RSS remains UNKNOWN, and original contract timeout/zombie remain retained.
+
+Next executable lanes: finish selectiveNDK actual evidence, genuine GNUv2 nineteen
+core+three glue/consumer build and public601 independent-witness/AND replay; current
+owner API90core/100+100genuineAPI plus actualROOT20 Metro; real CABI2 mobile decoder/
+raw-gray-byte hash/owned ExpectedFrame adapter and eventual conditional viewer events.
+JS additive source work may continue while heavy compilation runs, with oldABI1
+preserved. No artifact/runtime proof means packaged native manifest stays absent.
+The minimal signed ABI1 Android smoke can exercise actual Service/Binder once the
+compatible six-file private WORKSPACE copy guest overlay is executable/admitted.
+Thin backing leaves remain optional/unrun. Only NEW owned temporary guest disks
+may later be cleaned after private results/journals and safe evidence are retained;
+existing SDK/AVD/quarantine/oldclone/raw/artifacts stay protected. No guest/disk run yet.
+After app sources settle run fresh whole npm verify plus verify:lint and currentAPK;
+V13 whole FAILED1490.069s remains failed. Preserve original root .next symlink inode/
+target with prepared normal rename before a real fresh build directory. Keep Goal
+ACTIVE, commit/push reviewable work and evidence, update Linear; no report-only end.
 
 ## Earlier execution checkpoint — 2026-10-17 02:58 UTC
 
