@@ -4,8 +4,8 @@
   "plan": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/plan.json",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/plan.json",
-    "bytes": 113254,
-    "sha256": "1f7c1f40693da84d79edd2737b79ad1d757eb56875c465fd62defc3fa2faf7ba"
+    "bytes": 113691,
+    "sha256": "9e65a410e466fe8521b7393ac510c1de4fae260b3c8b86fc6137ffd3e00ebf53"
   },
   "protocol": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
@@ -20,7 +20,7 @@
     "sha256": "be1928ea0b350976daa4d2936ee7c7e2cdba8d695dface460e216a6bc8f82072"
   },
   "copiedPolicySourceFiles": 23,
-  "frozenSourceMetadataToolPins": 280,
+  "frozenSourceMetadataToolPins": 281,
   "opaqueRawPinsFromExistingSealOnly": 7,
   "independentCreationWitnesses": 5,
   "sourcePolicyCommit": "edea00b1",
@@ -33,7 +33,7 @@
     "controls24": {
       "NodeGroups": 16,
       "PythonOwnershipGroups": 8,
-      "status": "NOT EXECUTED-root-fullgate-and-resource-lease-hold"
+      "status": "CORRECTED PLAN UNRUN-awaiting root CPU0 lease"
     }
   },
   "sourcePreparationOnly": {
@@ -110,5 +110,29 @@
     "prepareTermSeconds": 55,
     "analyzeTermSeconds": 175,
     "allPublicationAndVerificationInsideTimeout": true
+  },
+  "narrowTypeDeclarationCorrection": {
+    "failureCommit": "3905e2ed",
+    "failurePublication": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-controls-first/publication.json",
+      "bytes": 13551,
+      "sha256": "b7237cd9ebe564d82b4300c96696cb05122bb36925363cba870fc6c561694ac0"
+    },
+    "preservedWholeStageStatus": "FAILED",
+    "prior24AuthoredAndES2017PassedSeparately": true,
+    "newSource": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.d.mts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.d.mts",
+      "bytes": 1041,
+      "sha256": "881a962ea51556f362d91eba3be89b9e54c67c9d5fc0f37749abaeeeb82312f6"
+    },
+    "all280PreviousPinsByteIdentical": true,
+    "allOpaqueDataPinsIdentical": true,
+    "onlyAddedPin": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.d.mts",
+    "implementationPolicyModelAndInputsUnchanged": true,
+    "anyOrCompilerSuppressionAdded": false,
+    "correctedControlsOrTypesRun": false,
+    "prepareOrNumericalRun": false
   }
 }

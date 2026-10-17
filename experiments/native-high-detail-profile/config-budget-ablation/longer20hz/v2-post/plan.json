@@ -378,6 +378,12 @@
       "sha256": "be0be55c853a3990e3fafaafa752cfa8cbd55f447bb3ad81f48b0f1fa4c97caf"
     },
     {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.d.mts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.d.mts",
+      "bytes": 1041,
+      "sha256": "881a962ea51556f362d91eba3be89b9e54c67c9d5fc0f37749abaeeeb82312f6"
+    },
+    {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.mjs",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/raw-prefix.mjs",
       "bytes": 2241,
