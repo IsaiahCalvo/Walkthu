@@ -1,0 +1,1307 @@
+{
+  "AS_is_RSS_or_aggregate_quota": false,
+  "build_config_fields": [],
+  "commands": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "port-packet"
+      ],
+      "cap_s": 30,
+      "label": "portPacket13"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "projection"
+      ],
+      "cap_s": 30,
+      "label": "projection4"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "inverse"
+      ],
+      "cap_s": 15,
+      "label": "inverse1"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+        "counts",
+        "{OUT}"
+      ],
+      "cap_s": 10,
+      "label": "actual18counts"
+    }
+  ],
+  "counts": {
+    "inverse": 1,
+    "packet": 5,
+    "port": 8,
+    "projection": 4,
+    "total": 18
+  },
+  "cpu": 1,
+  "inputs": {
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js": {
+      "bytes": 6018,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js": {
+      "bytes": 5310,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+      "sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/BASALT-LICENSE.txt": {
+      "bytes": 1633,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/BASALT-LICENSE.txt",
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/LICENSE": {
+      "bytes": 1061,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/LICENSE",
+      "sha256": "a8dfc063aba8f75cfa67667e96b96daef080027d21ce12a4623be487f7c564dd"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/OPENCV-LICENSE.txt": {
+      "bytes": 11358,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/OPENCV-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/plan.json": {
+      "bytes": 87644,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/plan.json",
+      "sha256": "3ba75dfaa56cd4c0dc69a8402e6324a63964ca0802facc41cf94f889a828ac22"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py": {
+      "bytes": 3842,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "sha256": "b590defb09974aabc456117a5eb50e8fb1db905655aba144178f6b78426360a2"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.test.py": {
+      "bytes": 2208,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.test.py",
+      "sha256": "ed1f2f5bf1c8b6952e364443b341315f5735058967a22327eff74e3806986a00"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/README.md": {
+      "bytes": 3376,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/README.md",
+      "sha256": "7066deba829620ff8e984ad15c490eceff365b0eb14bf861a7d31afb224e4b5e"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/README.md": {
+      "bytes": 2363,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/README.md",
+      "sha256": "8ec549330a2619282a60c3d138ee6217d340e043cf7f59cc17e00e7ee3e89e57"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py": {
+      "bytes": 2456,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/command.py",
+      "sha256": "993e02bde2921fea22d83948bc143086898520c619fbc79decf5d0ce292efee8"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/freeze.py": {
+      "bytes": 2516,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/freeze.py",
+      "sha256": "9155af117636cb02b75afe5679271f89f4dd9043a04733762ee876643a0bf32d"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/owner.py": {
+      "bytes": 1905,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/controls/owner.py",
+      "sha256": "7c48d8787427e5b99a4092322aac100e84effab65df552702a12c809f92a1f52"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/derivation.json": {
+      "bytes": 3276,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/derivation.json",
+      "sha256": "04d0d6756c815a4f6d9b97ba61b039de20c503a5bfcef60480cb9f8d8de69fa7"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/derive.py": {
+      "bytes": 1941,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/derive.py",
+      "sha256": "c5c2c0d3352cebe1771915e80dcb65fd97ff55bc73b6375c975dbe958ebf809f"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/freeze.py": {
+      "bytes": 5703,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/freeze.py",
+      "sha256": "7e23e96afc5777a95249764ae5fd919fd5afe4edec36bf33854a392f2a687fb6"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/frontend-driver.mjs": {
+      "bytes": 6252,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/frontend-driver.mjs",
+      "sha256": "d0dd3d940866b11e300c810347b19c53a8e1054db6b784834edf4bb0ff9d2854"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/inverse.test.py": {
+      "bytes": 868,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/inverse.test.py",
+      "sha256": "fdcde35beef218ac08478eb3a80e3e9cd87dabf46cc0eb05d5560b79d31a7406"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs": {
+      "bytes": 6039,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.cjs",
+      "sha256": "8e62bf3efd5d43484718816410d65296ad07af40852d8a47017f623818907292"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.test.cjs": {
+      "bytes": 5314,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/local-feature-port.test.cjs",
+      "sha256": "67639f616df829a9db8f7432b3293fb000a5e27e8756abc11fe79fef6604a075"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/packet.mjs": {
+      "bytes": 1615,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/packet.mjs",
+      "sha256": "9a9c81679dc1e14e3b88ec8465169436c8cf26ddce5062f9cbd07f6cefeae1c6"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/packet.test.mjs": {
+      "bytes": 3219,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/packet.test.mjs",
+      "sha256": "a71aecc894f75b6448d5ad17ac43698c0c55c48302d08999b685bc182a85bc1d"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/plan.json": {
+      "bytes": 184450,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/plan.json",
+      "sha256": "03cf8682adec419da7fba18b5117e688b4d84bc225a0b7c543623bfe192823a0"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/processing.json": {
+      "bytes": 12289,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/processing.json",
+      "sha256": "a7674a91b70938706fe5daeb3f494093c2ad031705136b37b94e06d6198f34bd"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/producer.py": {
+      "bytes": 3842,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/producer.py",
+      "sha256": "6ea42f4f46d499825e9c6c963f03ae83246b56f3f00cc8b5e60d42ce1f152745"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/producer.test.py": {
+      "bytes": 2210,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320/producer.test.py",
+      "sha256": "9e8f512fb66e018a877d584c3c22418e8b0f07bc1243d9366a8301add851af83"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/plan.json": {
+      "bytes": 119953,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/plan.json",
+      "sha256": "3171ca770ab00e4aec740c244380e88a539b43050ab9f9416455be7cc4014af9"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/feature-count-projection.json": {
+      "bytes": 6032,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/feature-count-projection.json",
+      "sha256": "dae5782a41f19b443b7f5521a9c08f1b36b51917fd79b9dde0c627526e9bbb29"
+    },
+    "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/safe-aggregate.json": {
+      "bytes": 4197,
+      "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/results/completed/safe-aggregate.json",
+      "sha256": "42ec91d40f64b8efdea481feebb2435b20a99dd12fa7db93678d505a0639db6b"
+    },
+    "/workspace/scratch/basalt-runtime-external/headers/include/basalt/camera/double_sphere_camera.hpp": {
+      "bytes": 15131,
+      "realpath": "/workspace/scratch/basalt-runtime-external/headers/include/basalt/camera/double_sphere_camera.hpp",
+      "sha256": "b44d65c24179ca3af6b87c9442429c0b868ca0ff9c3ae7963b071957bbbb3c4b"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": {
+      "bytes": 11739,
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+      "sha256": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py": {
+      "bytes": 541,
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/verification.py",
+      "sha256": "37336b1a36f91798f72450c32d8eec545b5f3196db35e4bc7006a97c3b73f4b9"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-carry-controls/geometry.py": {
+      "bytes": 3622,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-carry-controls/geometry.py",
+      "sha256": "18bf90d1d0e3c75685d79ea010dd646c31f0dc2b4d4db85f84fb83d7be79cba2"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt": {
+      "bytes": 1633,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js": {
+      "bytes": 13617,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json": {
+      "bytes": 168,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/package.json",
+      "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js": {
+      "bytes": 9683,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE": {
+      "bytes": 1077,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE": {
+      "bytes": 1772,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt": {
+      "bytes": 2086,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs": {
+      "bytes": 85279,
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/bin/python": {
+      "bytes": 30894944,
+      "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/LICENSE.txt": {
+      "bytes": 47755,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/LICENSE.txt",
+      "sha256": "c002bd26de7dc7aa464250a0de063d58fe55974452e4389e5c21c350a820bf06"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/METADATA": {
+      "bytes": 62026,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/METADATA",
+      "sha256": "22d648f53848429464ca643b40d73b49a920d47876fc77c395d4dca4e834904a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/RECORD": {
+      "bytes": 106863,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/RECORD",
+      "sha256": "2791ae02c4cb7fbafa731a932a2a95161718c5d952a574676d1d83281a035d2b"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/WHEEL": {
+      "bytes": 137,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy-2.2.6.dist-info/WHEEL",
+      "sha256": "dea2037170a4e7bec05e22b7a4389f3be804f54fcc61660682d0fbf202dadbf5"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libgfortran-040039e1-0352e75f.so.5.0.0": {
+      "bytes": 2833617,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libgfortran-040039e1-0352e75f.so.5.0.0",
+      "sha256": "c6090048eccc763522c12ef016f81da6b627cb3a044f55cf0479a839c41c0980"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libquadmath-96973f99-934c22de.so.0.0.0": {
+      "bytes": 250985,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libquadmath-96973f99-934c22de.so.0.0.0",
+      "sha256": "6ed5137f412781ad7863439fb543613f620b43c32b63292a0029246162f5bbc6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so": {
+      "bytes": 25021457,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-56d6093b.so",
+      "sha256": "0bd815d04b6b54990e3cccc7528fbb696456d09569f533d0390c13f0cdc4dd4a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/__config__.py": {
+      "bytes": 5277,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/__config__.py",
+      "sha256": "212c5766a509cdd26a2c0ff78123cac9554ff29b7046927c2cfcc5d16bca8122"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/__init__.py": {
+      "bytes": 22147,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/__init__.py",
+      "sha256": "6ae17b070c0f70a8e3cad89a510a256942e5a1f37ea5feb120cec167ed2a6236"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_array_api_info.py": {
+      "bytes": 10381,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_array_api_info.py",
+      "sha256": "aa21c90d51b9f2b024d624e55ec16b9e167b63e8213d493206926232f3cada38"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_configtool.py": {
+      "bytes": 1007,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_configtool.py",
+      "sha256": "6ac88f7f3fd35f60e9d26b283631b8de964a45880d62eb12220da279cccaf1ab"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/__init__.py": {
+      "bytes": 5612,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/__init__.py",
+      "sha256": "1fde7ecd24f4087ea99e739b8d75175e23e0b6e6fd337e4804669813eab8c2b5"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_add_newdocs.py": {
+      "bytes": 208755,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_add_newdocs.py",
+      "sha256": "b2d295ad95a4587fa0fe6a7b3303be3750e431f2978cbc41b2b96eac15e6780e"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_add_newdocs_scalars.py": {
+      "bytes": 12603,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_add_newdocs_scalars.py",
+      "sha256": "78f99ab34988e8e0a9abd5bc66ccd71f212192db01523fe1bc4b7aa336fc6627"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_asarray.py": {
+      "bytes": 3912,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_asarray.py",
+      "sha256": "ee864fa8d8ee0cbd08c48793ed5fd4256d7d96c292dde9f2fa394de076be8680"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_dtype.py": {
+      "bytes": 10734,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_dtype.py",
+      "sha256": "e0fcfa289409472c25b0c85d1fc35b22e833883c908b57a4bf664cc3bce89b3a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_dtype_ctypes.py": {
+      "bytes": 3718,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_dtype_ctypes.py",
+      "sha256": "75c647438eaa8d5d27ee5f77e16218c3b92ffb51e81f17a5bb9d282085fb1965"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_exceptions.py": {
+      "bytes": 5379,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_exceptions.py",
+      "sha256": "75958aa9f74b46f26f6c0106fdfa1fffc8a410ac636a400332dcb590b0bf97f3"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_internal.py": {
+      "bytes": 29164,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_internal.py",
+      "sha256": "07cb7a9b1bda0e8bb113e08e474d74bf8fcf507373385f261e015ab513e52569"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_machar.py": {
+      "bytes": 11565,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_machar.py",
+      "sha256": "dfdf6da6114f1b3272d5ba5b7972c38d45194de6d6b68d65a33075a6b68e45f1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_methods.py": {
+      "bytes": 9469,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_methods.py",
+      "sha256": "a6398fd7201bb557ac5d3cadbaea46217a233b9e72f0b052fbc7c440fbac3485"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_tests.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 178888,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_tests.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "b167d67f2925053a273915bfba272f05ce114699dabb3310bb860f9d4c8619dc"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 10510625,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_multiarray_umath.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "e6241082eaab01d0f68b2b661522ecb9d5d2160915104df8b112cc161dfa18b4"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_operand_flag_tests.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 16984,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_operand_flag_tests.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "e13a51c775c895385f62bd84c807c507bcd1c4877c88e2bf1d8a55130b1ab17f"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_rational_tests.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 59832,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_rational_tests.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "e3b166cefd55e6e1d5a1c943c64c8e62bd82ded78baf72ba52ede0758de36358"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_simd.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 3042312,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_simd.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "9888bb2a927432dd090f426b043652dd687692db6c3a6af3486d3cefd50ee2ef"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_string_helpers.py": {
+      "bytes": 2837,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_string_helpers.py",
+      "sha256": "82edf1d1d1274678779a73a4be25f5eebf2b0a66a05606077f120bb7d43d8ab0"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_struct_ufunc_tests.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 17120,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_struct_ufunc_tests.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "7221148456141cbd67e40570b92466935c29becc48ef466721efdf7c491a8c76"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_type_aliases.py": {
+      "bytes": 3489,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_type_aliases.py",
+      "sha256": "e0053f7157a404a0c85ced544653902ac333f27ac3c35b47aff9c1750cef373a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_ufunc_config.py": {
+      "bytes": 15030,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_ufunc_config.py",
+      "sha256": "2e51694d49c715e1d094d162b811efaea567fa743b12f2205049f71d4725b7b9"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_umath_tests.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 50512,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/_umath_tests.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "748682e30aca23d832e0571235ebbcced53a4a83163cb122314c1b6d746aae65"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/arrayprint.py": {
+      "bytes": 64812,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/arrayprint.py",
+      "sha256": "b3994c2efdd6cbf7dade10753aa51a33887525af5207f5fedf3024416d53bb81"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/cversions.py": {
+      "bytes": 347,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/cversions.py",
+      "sha256": "1ff88d229c7dfa1635710371aa34f677fe525d98496cca3f71aab8feae8b07b2"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/defchararray.py": {
+      "bytes": 37798,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/defchararray.py",
+      "sha256": "870ccd4790f86d84c353ce3a8f4b8aa139d1b19936da398ce4a797662b64be65"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py": {
+      "bytes": 52820,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/einsumfunc.py",
+      "sha256": "c6c6286b0bf32b8100d9021876d9392b2ac591409ee244ade703ad5c29bfbf5b"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py": {
+      "bytes": 143907,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py",
+      "sha256": "80af26d98de5489e6ab3380d13e17e65d37ab9a6f8d1c5b9041b03e1238d1cb0"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/function_base.py": {
+      "bytes": 19733,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/function_base.py",
+      "sha256": "85f71875abcd79e0db8988ef4c1a8303a3891f11f57ee34374cb536548b74598"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/getlimits.py": {
+      "bytes": 26112,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/getlimits.py",
+      "sha256": "532dd6e9e270bb697b47aa2fa9d7de3b24326c5e638e53c447cf2948cdff24f8"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/memmap.py": {
+      "bytes": 12664,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/memmap.py",
+      "sha256": "077939119f10c338cfc16c0eb55455c84a1f409486fe90817160859273be19a5"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/multiarray.py": {
+      "bytes": 58137,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/multiarray.py",
+      "sha256": "d0fed9047291d26234b5ab72a83087c277dec04122438f1dc2bcd52f63d0024d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/numeric.py": {
+      "bytes": 81726,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/numeric.py",
+      "sha256": "bec88470c8a0e101f031ff473f999aa8e845b1b96a19b87c02d138717d3c0fbc"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/numerictypes.py": {
+      "bytes": 16125,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/numerictypes.py",
+      "sha256": "5be12efc0bf9ccd3411c364718b36598d6f652e301c8a45dc163d3b09c40e684"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/overrides.py": {
+      "bytes": 7211,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/overrides.py",
+      "sha256": "733b9bbb924749d89ddf521fd162ea39810cdd6880634ded2e6ca86b4e2c5a38"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/printoptions.py": {
+      "bytes": 1063,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/printoptions.py",
+      "sha256": "15463efa11b4fa8a1bbed1ce63ae03e7406cffe24599ff8dcdaec2f485ce4456"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/records.py": {
+      "bytes": 36862,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/records.py",
+      "sha256": "d14bf6676c41bf161052c021a79cd9dbad9814799237a47f6dacc8fc4c91134d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/shape_base.py": {
+      "bytes": 32883,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/shape_base.py",
+      "sha256": "08adcbadc7d62a70a1a24526d5e1d8b0be3743b0f9a8fabb4310cfb9860c9c05"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/strings.py": {
+      "bytes": 45672,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/strings.py",
+      "sha256": "c027d9ddbdff58a6372d9d1c3e7e485eb4cdeb05ed0927daf09aefa739f3f397"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/umath.py": {
+      "bytes": 2093,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_core/umath.py",
+      "sha256": "3ac6dabe62d1c4a34d6d5f129cf11cde654d93d10856332165e46cf67094b135"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_distributor_init.py": {
+      "bytes": 407,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_distributor_init.py",
+      "sha256": "20acb64c7c26bb9520063b556f06c3f47f80a7cb9a509a0f2766ed43825ab5da"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_expired_attrs_2_0.py": {
+      "bytes": 3903,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_expired_attrs_2_0.py",
+      "sha256": "653577229784e147094a7d914d92f12808b1125e79ecc90a2b847bc6e6f0d51c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_globals.py": {
+      "bytes": 3090,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_globals.py",
+      "sha256": "5d5b943e914bb9ea8a513370aa23a35966a19ccfaf1b11b2e2d600de987e1001"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_pyinstaller/__init__.py": {
+      "bytes": 0,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_pyinstaller/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_pyinstaller/hook-numpy.py": {
+      "bytes": 1393,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_pyinstaller/hook-numpy.py",
+      "sha256": "3a877e5dc5a5410924f74498d320e0ed12ac505546c1ab3d4ea23e19b739f3fb"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_pytesttester.py": {
+      "bytes": 6325,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_pytesttester.py",
+      "sha256": "8ad5313045dd6104ff98262a75efbb0aa8f1380e7dc222c5c89788ca856d1a02"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/__init__.py": {
+      "bytes": 5047,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/__init__.py",
+      "sha256": "d32ef4a2e523dbf94a19c03abc66e6fcd595478f312a8caefdceeba26fc0129e"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_add_docstring.py": {
+      "bytes": 3995,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_add_docstring.py",
+      "sha256": "18753f8235adfc0eb1ed121ccedbdf6b2542b3bf0a822f0878d2896727d69168"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_array_like.py": {
+      "bytes": 5565,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_array_like.py",
+      "sha256": "403e2ec53cafb8c11133902113a3f1cdd2f9c8750c6f650e8bb1dd40514d5e82"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_char_codes.py": {
+      "bytes": 8786,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_char_codes.py",
+      "sha256": "4494af008032f1300441b15fa03368b9474b7189e0981995e17ec0b7ad9251b5"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_dtype_like.py": {
+      "bytes": 5964,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_dtype_like.py",
+      "sha256": "deaecc7bf457afbe5b6b8a75bcfcbe9f0e4d44b5ac9c29c7b1fcd51a764c3628"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_extended_precision.py": {
+      "bytes": 777,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_extended_precision.py",
+      "sha256": "7468a8b3ed64f900467b0ed817338d653cd55b1cfe69801aaa571c976fe1e41a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_nbit.py": {
+      "bytes": 632,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_nbit.py",
+      "sha256": "2e200fb8c3dd749f428d24adc3ccef5d0d66fc56cd23397f88cca03bce753348"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_nbit_base.py": {
+      "bytes": 2880,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_nbit_base.py",
+      "sha256": "1c79f6cd858dfb7c0bb328a077dedcb3dbb223736f45851c43af4e2ce742fa4b"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_nested_sequence.py": {
+      "bytes": 2608,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_nested_sequence.py",
+      "sha256": "ee274dd04c8423a36dd151fdc675958f8b32a9ebbf2caf0811267073355c2b58"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_scalars.py": {
+      "bytes": 1031,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_scalars.py",
+      "sha256": "f6ffb5c5a842f53660dbc1537c11b5e6f5827270c1d5b7d6cfb7a34f4783ad5c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_shape.py": {
+      "bytes": 231,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_shape.py",
+      "sha256": "7d8d6a8ba5031633d6d5be066b185c27db51010bba4972d920d77f572eb45d26"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_ufunc.py": {
+      "bytes": 153,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_typing/_ufunc.py",
+      "sha256": "53a3827432c7cd74add5f6d295d1c53f4be2587878bb763508306fcc1518f3e3"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/__init__.py": {
+      "bytes": 3291,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/__init__.py",
+      "sha256": "7c3b9cd8bb02e28968d2eb685a302cdcb5eec7e80f60714a8538651088b878e4"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/_convertions.py": {
+      "bytes": 329,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/_convertions.py",
+      "sha256": "d3133175e2cece20e61ec44cffc96e121e12fa441d328320e86c4d0c36acebd9"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/_inspect.py": {
+      "bytes": 7435,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/_inspect.py",
+      "sha256": "2dc6c7509d8a3c3a4f78d8b1c8878a3945af39168b1b927e1f4b88de21c8b0e0"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/_pep440.py": {
+      "bytes": 14069,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/_utils/_pep440.py",
+      "sha256": "56bec1dd0b228d1e69ea1f18033d8b8cd194cb31d4279819e2fdba3696402837"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/char/__init__.py": {
+      "bytes": 93,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/char/__init__.py",
+      "sha256": "586a449e0fa5b072b15259ae00d63c84a0a5dd90badb61d8480167a5feec8141"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/compat/__init__.py": {
+      "bytes": 727,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/compat/__init__.py",
+      "sha256": "6f7af0d49fd5dccc14f8b65ff2e21244abdf5f315a0631470026e0c8ba3bf396"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/compat/py3k.py": {
+      "bytes": 3803,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/compat/py3k.py",
+      "sha256": "da39373cf548d8b075bf89a7762d1875bfb299c817cc9e46da121dbe859abc02"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/conftest.py": {
+      "bytes": 8717,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/conftest.py",
+      "sha256": "1be058fff569cd6cb7358eca8c3bc75b4d42c86916c7ece7c765a5862512872f"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/__init__.py": {
+      "bytes": 1275,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/__init__.py",
+      "sha256": "1564647a41aa675345e1860d7e6e3a98e00ef6edefe1962db3f95cf328107ea6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_dtype.py": {
+      "bytes": 322,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_dtype.py",
+      "sha256": "dd29cdb23c652a86c3f039fc07d7a08c842e40b75b5b3f4eb55019e3fc250f0f"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_dtype_ctypes.py": {
+      "bytes": 350,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_dtype_ctypes.py",
+      "sha256": "94bcf16ae03c3d59e8a53b8687d512b759d5c36a8223c67b6cbeba7abdc9a075"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_internal.py": {
+      "bytes": 947,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_internal.py",
+      "sha256": "7f7795b51c76b4aac9c716af64d7bf7f52e7fbfd6c8614a57de4591034e5c615"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py": {
+      "bytes": 2096,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py",
+      "sha256": "61bd0739179cff070457744d354e116679404d84d442d8c01cc6262f8a6f34bb"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_utils.py": {
+      "bytes": 923,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/_utils.py",
+      "sha256": "e5f935f09378dd183a607bda9fa42376b39e3ae2ed4652d598fe8c69d0442550"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/arrayprint.py": {
+      "bytes": 338,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/arrayprint.py",
+      "sha256": "6b50e44ad9414ac555892270e76dcc9be95ba15680b4296804d0ab8a0c8ea5b2"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/defchararray.py": {
+      "bytes": 346,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/defchararray.py",
+      "sha256": "1bd4ba8e47577a04645e5e7c852a4f9e69dd8ddca6e3cd35633ab6973ce60293"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/einsumfunc.py": {
+      "bytes": 338,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/einsumfunc.py",
+      "sha256": "a71fab48f93000c6d1366a79b882e0542d904abef72272857ef5bb2d27cd186c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/fromnumeric.py": {
+      "bytes": 342,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/fromnumeric.py",
+      "sha256": "68daae2e77d95f55d9440cf9309cdae594fb225809a344cc1e547ad984f66e23"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/function_base.py": {
+      "bytes": 350,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/function_base.py",
+      "sha256": "49af44736636d643e68e7e17b21ed8d55d5cedb51dc588f38b12301d9278b02a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/getlimits.py": {
+      "bytes": 334,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/getlimits.py",
+      "sha256": "698255695aa24862ae3df4886bbaf430c64c42424fd8d44d27b65dd9db33ca05"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/multiarray.py": {
+      "bytes": 792,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/multiarray.py",
+      "sha256": "4b0545f0a366dbdab26aaeefc7caeb96334dc5f9f47ba1b9cb51fcdf49f545a7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/numeric.py": {
+      "bytes": 359,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/numeric.py",
+      "sha256": "2d2bb327d3ac434204a56dab2a5030baf372a597836740090e824eb7ddd707e9"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/numerictypes.py": {
+      "bytes": 346,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/numerictypes.py",
+      "sha256": "46f85f58587d291d123c335cac06275be3cef53280343ef938d5e12f90e3b3c4"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/overrides.py": {
+      "bytes": 334,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/overrides.py",
+      "sha256": "b1668081b1ffa623b49960de56aaa8aa416aaa93c733cec5a8e64527700ef255"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/records.py": {
+      "bytes": 326,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/records.py",
+      "sha256": "8fd05fb502cb96355d704353e357867e51bb0c0ee689743bab761fe77fb361c6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/shape_base.py": {
+      "bytes": 338,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/shape_base.py",
+      "sha256": "321bb13d1c30839848747709f8b001750d28604606571783f9aa26685b3df9fe"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/umath.py": {
+      "bytes": 318,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/core/umath.py",
+      "sha256": "7fa29bb16621e684e3dff1561e2a7f76be7505d7334c0b4caa0a67f7f787733e"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ctypeslib.py": {
+      "bytes": 18836,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ctypeslib.py",
+      "sha256": "0218155538581e37cc11c7274837c7d81de9b8753a6633f0c4f708b854a7cd10"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/doc/ufuncs.py": {
+      "bytes": 5414,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/doc/ufuncs.py",
+      "sha256": "f71b7c1f7e0686b5eb16af5c585506bc915e3daf58b87f53ab50f30279b61361"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/dtypes.py": {
+      "bytes": 1312,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/dtypes.py",
+      "sha256": "cee3f0802d228c5da80d100e27a23d24a85a26e857140ca00722d06a856d4f9e"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/exceptions.py": {
+      "bytes": 7838,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/exceptions.py",
+      "sha256": "d841f73b00d5a09b40b11383b869672d603586b8c39e2a25095911f3bf9e1c8a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/__init__.py": {
+      "bytes": 2503,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/__init__.py",
+      "sha256": "873e9cd4cd9cb0a9e528f59b2880dca52a3471b4f957450f85062410b8bccc4c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/__main__.py": {
+      "bytes": 130,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/__main__.py",
+      "sha256": "ea2da3547d9f3eb895d5aa1c4d8fdd505bd62b5f2a6bece3a6721203e3a9177c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/__version__.py": {
+      "bytes": 34,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/__version__.py",
+      "sha256": "ec71dd8d1f361420667edc0c472ae585c123fbc98641bea8087fb09543c7e0dc"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/__init__.py": {
+      "bytes": 299,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/__init__.py",
+      "sha256": "eff6c0edcff10e92dce3ff2f3df1f7dbe2f19fd7dc513823436e6caddbf0bc03"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/_backend.py": {
+      "bytes": 1187,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/_backend.py",
+      "sha256": "18a6fdf94685b334f4e39bd4815ba43ecd67f7b8b2ca3a9a86b58ac4b38a358a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/_distutils.py": {
+      "bytes": 2384,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/_distutils.py",
+      "sha256": "c21278c6a3deb753df7d539c47a5bfd8d17cc91e0b2c3877a592eb2a4974461e"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/_meson.py": {
+      "bytes": 8089,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_backends/_meson.py",
+      "sha256": "c511875a1750248b35f9cddf1de7861cbe745f28d4e8d8d7e3e5a9de08e574c6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_isocbind.py": {
+      "bytes": 2360,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_isocbind.py",
+      "sha256": "cda060a5f3cd466c551b776850895b6488b207df7432c5e2c0369bad28fd1e74"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_src_pyf.py": {
+      "bytes": 7664,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/_src_pyf.py",
+      "sha256": "e10c7ff92412b0387e820370ddd9874cb01282ed5d518ebbd3f674e9663c7253"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/auxfuncs.py": {
+      "bytes": 27020,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/auxfuncs.py",
+      "sha256": "3d2a41874ebb48d1b55d424d1ea08ba718a8ad389e7ae5538f987cb4e4df5de1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/capi_maps.py": {
+      "bytes": 30607,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/capi_maps.py",
+      "sha256": "3131e359449306781566dc942dd05ed50c401aaf48af1355f0eb61ba328aaf4c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/cb_rules.py": {
+      "bytes": 25004,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/cb_rules.py",
+      "sha256": "7d2c570318cd68f5ede7813de7bbf5f90de808cd3abdb493e6016ed43f7c89ce"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/cfuncs.py": {
+      "bytes": 52484,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/cfuncs.py",
+      "sha256": "273f9e9b41831e37b187c16254461c700315e31079069f6441550c335b8135c6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/common_rules.py": {
+      "bytes": 5131,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/common_rules.py",
+      "sha256": "80707be96ca96e456685a0ff456872f0e778cc34e08fc71b0ce754748a7a3c84"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/crackfortran.py": {
+      "bytes": 148095,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/crackfortran.py",
+      "sha256": "29f4ec19c3bde3bce24f0cfd5139ab7f25cb6ea5c622782b31192ca360b4bf91"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/diagnose.py": {
+      "bytes": 5197,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/diagnose.py",
+      "sha256": "efe4eeae4e7bdf315ad4f2198853db0b83ee926d57d2717c3f21b19e5734f057"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/f2py2e.py": {
+      "bytes": 28838,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/f2py2e.py",
+      "sha256": "8a76f4f643249188a0f1ae918b38fac6f1ee5977eba99cd7875a19833d1d66f3"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/f90mod_rules.py": {
+      "bytes": 9874,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/f90mod_rules.py",
+      "sha256": "5c6b5a839a6fd8da7e85db63c264b1a1f29b2ced94fcde3db042bf5f82e9dd20"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/func2subr.py": {
+      "bytes": 10298,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/func2subr.py",
+      "sha256": "e9dd91e5ac2e1d14f8c7381f51fc12ec91d3aa184089e497704365b2c0ffd9ce"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/rules.py": {
+      "bytes": 62938,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/rules.py",
+      "sha256": "121393a85637334517e5d40696d8739050b46fe4799c2561e124f8b69d2c9856"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/symbolic.py": {
+      "bytes": 53254,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/symbolic.py",
+      "sha256": "3ef3f46cad052c40d08f5e2edf8d0726eee08734bfd96971846429274cdb3101"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/use_rules.py": {
+      "bytes": 3515,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/f2py/use_rules.py",
+      "sha256": "a0c8e4c397cfe79321180a9d0dc3bf7649db40113da8b96353bcbaf870e87ab6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/__init__.py": {
+      "bytes": 8326,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/__init__.py",
+      "sha256": "716f28251a2b1e51b5d2686784007538e920e07a46d8d1981c38289c5348d38b"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/_helper.py": {
+      "bytes": 6775,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/_helper.py",
+      "sha256": "62fa61fb9824b1dd0779b2d25eae1429f5583b04a2a8d21ae131e9bf4680d871"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/_pocketfft.py": {
+      "bytes": 62692,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/_pocketfft.py",
+      "sha256": "43a2798a75f5d283c1b57fa56e53e5604c6ecf2728bc6afe2c5313ed061ef697"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/_pocketfft_umath.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 649272,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/_pocketfft_umath.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "18caba329ca56282504877dd05d2d3f695ac92deb044c406db1cc50f75091894"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/helper.py": {
+      "bytes": 610,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/fft/helper.py",
+      "sha256": "b2daf4349d6fa4b3650bfdef31fba54eef43f7f713871286db391a1ae6793536"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/__init__.py": {
+      "bytes": 3226,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/__init__.py",
+      "sha256": "22f52848edbb9c75a66930ace1fa892c321621c6a3fae4486d1f587e4ca9b40a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_array_utils_impl.py": {
+      "bytes": 1689,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_array_utils_impl.py",
+      "sha256": "78c19d662edabaeeb6d35878bf87906769a217c2a674c1830296c1160444fba4"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_arraypad_impl.py": {
+      "bytes": 32326,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_arraypad_impl.py",
+      "sha256": "c66f0f92e9edec300a016be7c9212ca166e332f72664bf8e0bba9ef8b41aaee4"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_arraysetops_impl.py": {
+      "bytes": 39309,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_arraysetops_impl.py",
+      "sha256": "0810e81b67d6cf1d0e2136d910a9450f9594a3d1d046a9acc1ea0c3ad1ca423b"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_arrayterator_impl.py": {
+      "bytes": 7186,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_arrayterator_impl.py",
+      "sha256": "ab1ea0ab12d3358e0b79ae8b87a27e0ae7784722c8aa710b862fa43302bcbca5"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_datasource.py": {
+      "bytes": 22729,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_datasource.py",
+      "sha256": "149ee4d4782144453bb9d87c66e3b96591779c725f3a48fb8968a3868545a884"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py": {
+      "bytes": 196038,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_function_base_impl.py",
+      "sha256": "79e65a8b3169b022de8ac2dcc6b43e78ae11fbc7a7c3a60a3d5d637833f00b35"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_histograms_impl.py": {
+      "bytes": 38762,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_histograms_impl.py",
+      "sha256": "2f0ffd2df33f67ba8179fddba1a987e4bb4beea893d748292325b2f548fa953a"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py": {
+      "bytes": 32179,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py",
+      "sha256": "d768868e36a4de188c7f09e1e7347626a03bf3ea2bfaef4fd604c609c8c90f41"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_iotools.py": {
+      "bytes": 30941,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_iotools.py",
+      "sha256": "98c87178606df93f29ae35a93619ffc6f6428fabba3965a69acbca3fabdb339c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py": {
+      "bytes": 72150,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py",
+      "sha256": "817e8d50a80240abee15348039b86a7eba9021722cc6728840e73e85e3a7eebb"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py": {
+      "bytes": 99377,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py",
+      "sha256": "500f386e9385f717c42c1b1a8004a31dfd44e4680b5afb3f63f1a6b69964a2fc"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_polynomial_impl.py": {
+      "bytes": 44294,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_polynomial_impl.py",
+      "sha256": "eab0f90b2e264839360acb807493aada17be3d26be662aac760cb2400179ab1d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_scimath_impl.py": {
+      "bytes": 15691,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_scimath_impl.py",
+      "sha256": "754c5bf570fe0093dba0afcb3b72c0d0a83290549410e1b90551ab8709b642aa"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_shape_base_impl.py": {
+      "bytes": 39353,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_shape_base_impl.py",
+      "sha256": "0076d73e9e2c1f48042604b233403dce098cf4cc26ea347fa79a56b545dea95f"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py": {
+      "bytes": 18025,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_stride_tricks_impl.py",
+      "sha256": "cb7531a778c5cc3c26210d77ecddb36a9efebd6fe338d5109979db7eaaeceb40"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_twodim_base_impl.py": {
+      "bytes": 33864,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_twodim_base_impl.py",
+      "sha256": "af7d5a067cc2481a6afde9b81f22e248c793891ce51c09fb05de325d8ab21056"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_type_check_impl.py": {
+      "bytes": 19220,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_type_check_impl.py",
+      "sha256": "0eff5aed0091d5ba811e85e00a398fac611ec06d6fd8106d13ff157dc178c925"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_ufunclike_impl.py": {
+      "bytes": 6309,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_ufunclike_impl.py",
+      "sha256": "d1e7a67ff11894b9926b88a736bde2b89d5ea1332a2f2211d27e9d4329a06b76"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_user_array_impl.py": {
+      "bytes": 7971,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_user_array_impl.py",
+      "sha256": "a6a9b3dea371eb6d339e07881664a0f0889735d4cc54102096df3584424d8796"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_utils_impl.py": {
+      "bytes": 23388,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_utils_impl.py",
+      "sha256": "e31610733a17ee2ff01e3ba09e5d1b6b5544c526d5e3c9dd568c34f12f06d164"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_version.py": {
+      "bytes": 4854,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/_version.py",
+      "sha256": "9f245a8130ae13af7ed0ff494c870a2bb8dbcd119bb209ea56d148acdcd316c3"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/array_utils.py": {
+      "bytes": 130,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/array_utils.py",
+      "sha256": "ce868bc3d4efac0151921f67f2e332afc92fba0dc8bd59544fb2dc2730774e4d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/format.py": {
+      "bytes": 36200,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/format.py",
+      "sha256": "5cc310cd83af73c2e078da715fb4297eeae58b66c6e68f6301a798e79b4ff390"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/introspect.py": {
+      "bytes": 2715,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/introspect.py",
+      "sha256": "4a24393b082f13ed51a103afdabfff58e6d2e5011406885a9f209ded77bcd145"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/mixins.py": {
+      "bytes": 7337,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/mixins.py",
+      "sha256": "ff26f78b0c3351f49b37b1e9252a77161164815dd65624c74b94801e42bc2e67"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/npyio.py": {
+      "bytes": 62,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/npyio.py",
+      "sha256": "342c6a59e7496d233933ec2bebd4c40fcc7b297732049d31e6ee3dbe3e2c3e42"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/recfunctions.py": {
+      "bytes": 59654,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/recfunctions.py",
+      "sha256": "e5f6e0d1a32e0db80ea5f6260d307286534a65680d902543740f01438cd95f30"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/scimath.py": {
+      "bytes": 118,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/scimath.py",
+      "sha256": "88ed088838291e4d44bab754bc9204d8aa83cd539fbd2b14dcc148949b2420e1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/stride_tricks.py": {
+      "bytes": 82,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/stride_tricks.py",
+      "sha256": "54647933c272c3c202e12e97101f4d37f1942d3249423ff542b22d222fc12623"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/user_array.py": {
+      "bytes": 49,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/lib/user_array.py",
+      "sha256": "12fdf278d34b65535693dc59ba20886ce0d82b043a5df606a48e5602862fb689"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/__init__.py": {
+      "bytes": 2106,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/__init__.py",
+      "sha256": "5cdb5d2e8df74954e341b5de8a62c56b966e773a441309df241368ad56f1bb27"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py": {
+      "bytes": 114680,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py",
+      "sha256": "40d795507d435d07bb5f9620a7e2d5f56d6d37bb1bc1b84c5c841b44d3d8257d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/_umath_linalg.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 227657,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/_umath_linalg.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "cc26f067e35c99248f354652fb7a941fd6c60823bb100524d245f6a54fbceba6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/lapack_lite.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 30009,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/lapack_lite.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "00b0f883636367e47297a79024ac517d4f959004434476abfc2f483a1e7e690c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/linalg.py": {
+      "bytes": 584,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/linalg/linalg.py",
+      "sha256": "25059c12f8d8fdb8e168c1d7639bc393af4e2283335f946f6e7d5e196d850af1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/__init__.py": {
+      "bytes": 1419,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/__init__.py",
+      "sha256": "8aff98c575197b8cfb5b9dd06566349dd89c578dc01ac232800aeca0dded41bf"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/core.py": {
+      "bytes": 290518,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/core.py",
+      "sha256": "8cddd9d3121bf1ade50403807148469fc6252be2a8e6a9bed5769dcc1a80a759"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/extras.py": {
+      "bytes": 70630,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/extras.py",
+      "sha256": "65bb1e66638a083d5fe70f0d64ff3ae13b643964f0e5ce4acf33cdaa6645791e"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/mrecords.py": {
+      "bytes": 27114,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/mrecords.py",
+      "sha256": "ef112a7081fa898f004f40299c209fac9bebd7b6e826b825f65a2a81b46e86ca"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/testutils.py": {
+      "bytes": 10272,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/testutils.py",
+      "sha256": "b1b8878af9b03d05f77cf00f51ef4e324b44aabc20d6b72bf3180a7cc335131d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/timer_comparison.py": {
+      "bytes": 15711,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/ma/timer_comparison.py",
+      "sha256": "142f4a86e49551dc833fe6105034172a1526ad3cc2f33b0e201adaacc212adce"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/matlib.py": {
+      "bytes": 10657,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/matlib.py",
+      "sha256": "fd22f04afc2e1d5cb89f3736945778f4ea8ad66e9a58f5f56322a0cf25b703e1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/matrixlib/__init__.py": {
+      "bytes": 242,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/matrixlib/__init__.py",
+      "sha256": "04706940aa10bf81234f452958103e0a4e0be4eb0ca9323622e636e29fae7179"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/matrixlib/defmatrix.py": {
+      "bytes": 30800,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/matrixlib/defmatrix.py",
+      "sha256": "046577a15710f7cfa0cea32cdd6342d3ec7be9f99f6864bfd9b0e72c11cf87dd"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/__init__.py": {
+      "bytes": 6760,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/__init__.py",
+      "sha256": "5cd2bb656b011020a81e7259d0da8a885d44ad9aaf771b33135349e87736573d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/_polybase.py": {
+      "bytes": 39451,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/_polybase.py",
+      "sha256": "361abe8757ca4bf01114f77a051ab26b58113a6a80d0a5f5fde18e37903262cc"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/chebyshev.py": {
+      "bytes": 62165,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/chebyshev.py",
+      "sha256": "53c3e5d2bf65dc057deb121299a0e36fe6ef6c2553eb5ae6ef35a24f92fcff08"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/hermite.py": {
+      "bytes": 54466,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/hermite.py",
+      "sha256": "a756d7d7c2fe7d4c1616d9aed09e059da84107d7162c2b1458b91722d43bcc1d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/hermite_e.py": {
+      "bytes": 52208,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/hermite_e.py",
+      "sha256": "71ed0f3a549ba904eabe47172c89fbbfb1aab6611ac5cdc9d7199a683f1511fc"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/laguerre.py": {
+      "bytes": 52379,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/laguerre.py",
+      "sha256": "7737910cfb3596f272573e9778bbbfca73c31784841468e92212dd9883247fde"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/legendre.py": {
+      "bytes": 50994,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/legendre.py",
+      "sha256": "c685c1a15193a129650ec5875379c140948140b84964184ca40fdb7a66170c74"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/polynomial.py": {
+      "bytes": 52202,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/polynomial.py",
+      "sha256": "96da368d845c495337fcfb8a9b7adb6d8907a7878c6ce557dd548eeab1e606b7"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/polyutils.py": {
+      "bytes": 22530,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/polynomial/polyutils.py",
+      "sha256": "805e3f0622e463cc92165cdac0f571af665c9e8a2cdd23119f6769b01d323f87"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/__init__.py": {
+      "bytes": 7506,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/__init__.py",
+      "sha256": "f354e19dec60e6e98de566700f94d1cb335cd98a7e775e01e940bb3418152a1f"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_bounded_integers.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 319560,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_bounded_integers.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "26cf7b75e1d56d55575f111da21942a3f24c04e044d0d4be53746312e168f815"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_common.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 238304,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_common.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "3ad9b1890b8f2a7f3f8de0c2d52c179ddf333b7a1a6d51972cc407748c900339"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/cffi/extending.py": {
+      "bytes": 880,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/cffi/extending.py",
+      "sha256": "c5295adf35aac62e878f8f04be761f0f75877c4d7cf55bc2e17b0abb8fd3fc8c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/cffi/parse.py": {
+      "bytes": 1751,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/cffi/parse.py",
+      "sha256": "67af4561263a4109d900974856513e236240904bad45b76f6435e59badf76279"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/numba/extending.py": {
+      "bytes": 1957,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/numba/extending.py",
+      "sha256": "229cb37a5fe1e6253f0cc27fbe75d48100b7f2e303327eda754a5649e1102c51"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/numba/extending_distributions.py": {
+      "bytes": 2036,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_examples/numba/extending_distributions.py",
+      "sha256": "33746df512aea7012aef5263c694056d43bb58a48eb8b7d1d6c9113366be85b2"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_generator.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 988680,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_generator.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "16eb02f2ebc5b4d1e26dedfa18b65aede9f2a8a095a07d3cd2c257008a25d24c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_mt19937.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 137616,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_mt19937.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "acefbf04c22e4b674b9c0c2ac792e4be1201ff6ea010eb1b5154b25ba53dd1c6"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_pcg64.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 147744,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_pcg64.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "f5d9a4164344d1180404de6dbb7d0951e77b5b2437ea5089aa3af2d1d38206c9"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_philox.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 120360,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_philox.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "b11e1768ba1d8c96de1213f1ef8db1dccac95e69866ede511fa8dd043d3fc495"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_pickle.py": {
+      "bytes": 2743,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_pickle.py",
+      "sha256": "e224bda1fbefb83d0a28cb51a5911d06c947efd6e584af30b63ab179637f81c1"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_sfc64.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 89456,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/_sfc64.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "64f12f308bea1252f284056af2d98e781942b5c5089b05b958966abf687ce163"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/bit_generator.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 234720,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/bit_generator.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "e580315a2cd8803c90f87ed63d999c0d32c7a4f21881f2b5fcca13a959f49e2c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/mtrand.cpython-312-x86_64-linux-gnu.so": {
+      "bytes": 781008,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/random/mtrand.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "bb95b388fbfc1f87a332b5c08dd6b0f565c7c9a7c5a4a7e18e9dac2a884a4eb5"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/rec/__init__.py": {
+      "bytes": 83,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/rec/__init__.py",
+      "sha256": "c361bf9e9926aa6e6fad681db3c57a1aeb1e8668b56d16e2a82c6c97dc8e8e8c"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/strings/__init__.py": {
+      "bytes": 83,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/strings/__init__.py",
+      "sha256": "fa14f51d8a5bb302e4456b3089e250c00627ef6200c2e692080e52d6c7523cc9"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/__init__.py": {
+      "bytes": 595,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/__init__.py",
+      "sha256": "227a552a80c0ccc28efe5fc735c6adce25bfbb593dfc96737bffedda7c9bacbd"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/_private/__init__.py": {
+      "bytes": 0,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/_private/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/_private/extbuild.py": {
+      "bytes": 8106,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/_private/extbuild.py",
+      "sha256": "7f2e0397e0aa32da81bba3128493487bd0c0b981fc90dfd766551d39571bd614"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/_private/utils.py": {
+      "bytes": 95700,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/_private/utils.py",
+      "sha256": "52b5a931fb20403e782b8eae8f4d1d015c753db97c2450abd3fc9bee6d6e6644"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/overrides.py": {
+      "bytes": 2133,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/overrides.py",
+      "sha256": "222570b26ddc0f09c976b934154161ec92c96049d1fc07d859046a58878e14d4"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/print_coercion_tables.py": {
+      "bytes": 6223,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/testing/print_coercion_tables.py",
+      "sha256": "bfd465a459ce95ac37e101969c3228bc31a11b5725c068616b45270aa9e2d111"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/typing/__init__.py": {
+      "bytes": 5267,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/typing/__init__.py",
+      "sha256": "a61f7f5ad0c227bb4aadb6d1733e4e6446d7c3145765fcd27762b598b69bf75d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/typing/mypy_plugin.py": {
+      "bytes": 6470,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/typing/mypy_plugin.py",
+      "sha256": "7a08608b34ba771ed5b9088d6d083f7027f33416fb2b2b7702898f341f2e9a5d"
+    },
+    "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/version.py": {
+      "bytes": 293,
+      "realpath": "/workspace/scratch/rgbd-odometry-venv/lib/python3.12/site-packages/numpy/version.py",
+      "sha256": "a7fcfa08bc3d730a77a7d31ec027bf53a9695812c353a526dd077dc1451b7d7a"
+    },
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "bytes": 124827920,
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  },
+  "module_root": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/resolution320",
+  "numpy_authored_projection_only": true,
+  "output_cap_bytes": 8388608,
+  "owned_rss_bytes": 536870912,
+  "physical_estimate_bytes": 536870912,
+  "projection_process_AS_bytes": 2147483648,
+  "public_image_or_GT_or_solver_execution": false,
+  "receipt_schema": "ordinal-public320-authored18-owned/v1",
+  "root_execution_lease": null,
+  "runner": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+  "runtime_OS_stdlib_DSO_closure_known": false,
+  "schema": "ordinal-public320-authored18-plan/v1",
+  "status": "source-only-awaiting-root-lease",
+  "whole_cap_s": 120,
+  "work_cap_s": 100
+}
