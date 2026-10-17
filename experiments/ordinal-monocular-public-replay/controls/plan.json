@@ -159,9 +159,9 @@
       "sha256": "74bd11f3d891bcf7b41f107dc337a2d4315cb6db73fabc9b05e4cc91f9d4d681"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/command.py": {
-      "bytes": 2809,
+      "bytes": 2812,
       "realpath": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/command.py",
-      "sha256": "f17b77e9670c0205ec094249d6768bc5ae3bfad17f3a0de4812e79568692a232"
+      "sha256": "ffa630899899bea9ae9d2f5570f150cf2c4a6058c199652c574509e25ba953d8"
     },
     "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/controls/derivation.test.py": {
       "bytes": 1173,

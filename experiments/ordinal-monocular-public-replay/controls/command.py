@@ -23,7 +23,7 @@ if counts!={'tests':8,'pass':8,'fail':0,'cancelled':0,'skipped':0,'todo':0}or le
 results={'adapter':counts}
 for label,count in [('projection4',4),('derivation1',1)]:
  text=(out/(label+'.stderr')).read_text()
- if re.findall(r'^Ran (\d+) tests? in ',text,re.M)!=[str(count)]or re.findall(r'^OK\s*$',text,re.M)!=['OK']or re.search(r'\b(skipped|expected failures|unexpected successes)\b',text):raise ValueError('exact-unittest-count-no-skip:'+label)
+ if re.findall(r'^Ran (\d+) tests? in ',text,re.M)!=[str(count)]or re.findall(r'^OK[ \t]*$',text,re.M)!=['OK']or re.search(r'\b(skipped|expected failures|unexpected successes)\b',text):raise ValueError('exact-unittest-count-no-skip:'+label)
  results[label]={'tests':count,'passed':count,'skipped':0}
 results.update(total=13,public_images_opened=False,VO_or_PnP_executed=False,NumPy_imported_only_for_authored_projection=True)
 body=(json.dumps(results,indent=2,sort_keys=True)+'\n').encode();path=out/'actual-counts.json'
