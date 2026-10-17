@@ -7,7 +7,7 @@
   "git_child_seconds": 10,
   "inner_body_seconds": 25,
   "live_paths_authorized": false,
-  "other_forecast_bytes": 268435456,
+  "other_forecast_bytes": 536870912,
   "output_cap_bytes": 1048576,
   "own_forecast_bytes": 134217728,
   "schema": "walkthu-exact-projection-six-controls/v1",

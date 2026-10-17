@@ -1,0 +1,1 @@
+{"status": "failed", "receipt": "/workspace/scratch/native-basalt-model-directory-external/projection-six-632dd10d-91b0-4287-a3c7-90b3d5ffa07a-result/receipt.json", "sha256": "0d16e1e6d9f55fc62f45df99e71526de05971e376bca600619567a4b0fa08e44"}

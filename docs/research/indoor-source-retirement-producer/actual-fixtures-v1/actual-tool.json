@@ -1,0 +1,65 @@
+{
+  "Bash_time_p_python_real_s": [
+    1.43
+  ],
+  "actual_complete_Bash_invocation_s": 1.4650703610095661,
+  "actual_tool_exit": 1,
+  "argv": [
+    "bash",
+    "--noprofile",
+    "--norc",
+    "-c",
+    "time -p python -B \"$1\" \"$2\" \"$3\" \"$4\"",
+    "fixture-observer",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/run_projection_controls.py",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/projection-control-plan.json",
+    "f745abb5a9bd3e49d2854bb2be88583daa6213f12f611122569d3e572620ce04",
+    "/workspace/scratch/native-basalt-model-directory-external/projection-six-632dd10d-91b0-4287-a3c7-90b3d5ffa07a-result"
+  ],
+  "identity": {
+    "group": 506683,
+    "pid": 506683,
+    "start_ticks": "19877573"
+  },
+  "known_PID_absent": true,
+  "known_process_group_absent": true,
+  "output": "/workspace/scratch/native-basalt-model-directory-external/projection-six-632dd10d-91b0-4287-a3c7-90b3d5ffa07a-result",
+  "peak_sampled_measured_memory_bytes": 10881802240,
+  "plan_sha256": "f745abb5a9bd3e49d2854bb2be88583daa6213f12f611122569d3e572620ce04",
+  "resource_guard_failure": null,
+  "resources_after": {
+    "OOM": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "measured_memory_bytes": 10881802240,
+    "tmp_free_bytes": 538030080,
+    "workspace_free_bytes": 610496512
+  },
+  "resources_before": {
+    "OOM": {
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0
+    },
+    "measured_memory_bytes": 10870865920,
+    "tmp_free_bytes": 538030080,
+    "workspace_free_bytes": 610521088
+  },
+  "schema": "walkthu-exact-projection-six-external-tool/v1",
+  "source_post": {
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/projection-control-plan.json": "f745abb5a9bd3e49d2854bb2be88583daa6213f12f611122569d3e572620ce04",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/projection.py": "38d9714ff459aa4a40c259fde7edb40637e9aa331156ee520ef18e2580b6f70d",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/run_projection_controls.py": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/test_projection.py": "ac7be2cba53a88cfd215a35b3643a960779cbaa48ab36d7e2b7ae15fb5e6b32a"
+  },
+  "source_pre": {
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/projection-control-plan.json": "f745abb5a9bd3e49d2854bb2be88583daa6213f12f611122569d3e572620ce04",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/projection.py": "38d9714ff459aa4a40c259fde7edb40637e9aa331156ee520ef18e2580b6f70d",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/run_projection_controls.py": "cc069768073b8a8c7c6e23d091b8926363a4ecb712da960b6c03341837b34756",
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-source-retirement-producer/test_projection.py": "ac7be2cba53a88cfd215a35b3643a960779cbaa48ab36d7e2b7ae15fb5e6b32a"
+  },
+  "source_pre_post_held": true,
+  "timing_scope": "External monotonic begins before Popen(Bash) and ends after wait; Bash time-p measures its Python command separately."
+}

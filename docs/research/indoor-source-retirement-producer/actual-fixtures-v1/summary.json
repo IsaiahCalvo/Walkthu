@@ -1,0 +1,33 @@
+{
+  "Bash_time_p_Python_real_s": 1.43,
+  "actual_controls": 6,
+  "complete_external_Bash_s": 1.4650703610095661,
+  "errors": 1,
+  "files": {
+    "actual-tool.json": {
+      "bytes": 3483,
+      "sha256": "35f62f905e281c3f304a369eaa708d91eb6654e08039215622af1f629af790c6"
+    },
+    "controls.json": {
+      "bytes": 4392,
+      "sha256": "0d16e1e6d9f55fc62f45df99e71526de05971e376bca600619567a4b0fa08e44"
+    },
+    "plan.json": {
+      "bytes": 962,
+      "sha256": "f745abb5a9bd3e49d2854bb2be88583daa6213f12f611122569d3e572620ce04"
+    },
+    "stderr-time.txt": {
+      "bytes": 29,
+      "sha256": "90cfcb2f11836c0a1bfb38bb760a1dfa9156fc668eb2855c51bc49d68f6e9edc"
+    },
+    "stdout.txt": {
+      "bytes": 243,
+      "sha256": "ca4e3020ed9eb971a548895ec218dce7b92a0cba7024dbb17aa0e3745997d315"
+    }
+  },
+  "helper_runtime_validity": "Not-qualified-by-this-failed-suite",
+  "live_scan_or_projection": false,
+  "next_task": "Create only missing owned fixture .git/info directory, then request narrow control rerun; original helper unchanged.",
+  "passed": 5,
+  "status": "ACTUAL-FAILED-fixture-setup-missing-git-info-directory"
+}
