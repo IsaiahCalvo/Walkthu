@@ -1,0 +1,106 @@
+{
+  "schema": "walkthu-dual-smoke-build-external-phase-logs/v1",
+  "logs": {
+    "aapt.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/aapt.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "align.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/align.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "badging.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/badging.stdout",
+      "bytes": 622,
+      "sha256": "610e0e0cfd53942b7557863c73364abef94b9aabd0297cd54657d7fe48cba739"
+    },
+    "d8.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/d8.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "debug-key.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/debug-key.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "javac.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/javac.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kotlin.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/kotlin.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "manifest.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/manifest.stdout",
+      "bytes": 2442,
+      "sha256": "564cb7d2eafaba4b544cbe8d65fa775ac0ed1ffeee39b30528f68cf5a8ad55e0"
+    },
+    "sign.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/sign.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signature.stdout": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/signature.stdout",
+      "bytes": 944,
+      "sha256": "de305e4184958ca3831e5d7b92c060549c0a02e7cb009bab81c0fa1b7cfc8ade"
+    },
+    "aapt.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/aapt.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "align.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/align.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "badging.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/badging.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "d8.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/d8.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "debug-key.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/debug-key.stderr",
+      "bytes": 586,
+      "sha256": "48a618459a1c00bf27e0e30d9c4d4bbc2c0a6c8d3b407067ef58d1144190ed66"
+    },
+    "javac.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/javac.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kotlin.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/kotlin.stderr",
+      "bytes": 1654,
+      "sha256": "1a303168c50962af2000821396a9f9391e86d24e0c70ccab15febc8bdd81e821"
+    },
+    "manifest.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/manifest.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sign.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/sign.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "signature.stderr": {
+      "path": "/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/signature.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "raw_log_bodies_external": true
+}

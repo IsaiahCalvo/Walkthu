@@ -19,6 +19,39 @@ collapse their counts or compare their RMSE as an isolated algorithm ablation.
 They are also not phone tests. The three-pose monocular fallback is a separate
 uncalibrated-camera research lane, not a replacement for this full VIO core.
 
+## Actual current dual APK build — new checkpoint
+
+Root reviewed all160 candidate pins and actual static native/link/notice evidence,
+then admitted exact root39196936 / candidate19cdc1a6 with4GiB reserved other
+growth. The canonical builder actually completed PASS/tool0/full Bash133.535s,
+under the original400whole/360work/1.5GiB/64MiB/CPU2 bounds. All **10** phases
+exit0, including Kotlin56.217761s and D855.616601s. The earlier eight-phase
+handoff expectation was stale; a future binder must name these10 actual phases.
+
+New APK3,350,675B SHA
+`b2d833c62c28f407e583120ddc7872542dd59e5926b21ccac227561157c390e9`.
+Receipt SHA`6bb67ba9f3badccbf9f0c775b4a45f71fecd9f22c2d5c8d865117770f9a3b9f7`;
+inspection SHA`6642b99f7f002d71226a1768c64fa486fac85b5c7f1541ed0dac7435a26d328a`.
+The original builder APK remains0600 and unchanged. A separately created, fsynced
+and byte-verified **new**0444 copy is
+/workspace/scratch/native-basalt-android-smoke-external/model-directory-71b49f88fedf4cba81871179162ef05e/smoke-readonly.apk.
+
+The builder reports held source hashes, empty owned list and all10 groups absent.
+An independent final rehash verifies all160 unique input pins, each phase PID/
+start epoch and the outer Bash epoch absent. Post external OOM counters are0.
+The original builder enforced sampled1.5GiB RSS/global guards but did not serialize
+peak RSS or sample gaps; those remain UNKNOWN. It asserted initial OOM0; the
+external before helper did not separately log those initial counters. Receipt
+129.108642s is explicitly a lower bound before final guard/save/stdout; complete
+Bash133.535s includes them. Post disk workspace508383232B/tmp2270494720B.
+
+Safe receipt/inspection/admission/tool observation and immutable external hashes
+are in experiments/full-vio-mvp-next/results/actual-dual-APK-build-v1. No APK body
+is committed. No guest, JNI/Service, actual capture, native/phone accuracy or
+registry promotion follows. CPU2/1.5GiB execution lease is released. Next source
+action is a NEW actual-hash/10-phase guest binder, then independently reviewed
+full-forensic tmp runtime binding and a separate serialized guest admission.
+
 ## Concrete integration blockers
 
 The actual native-to-viewer integration already exists. ABI1 capability consults
@@ -45,7 +78,7 @@ and detailed V2 model-decode/hash/parent/chmod/direct-create stages. All23 curre
 native production source files are byte-identical to the actual Android36 API
 compile proof (two scenarios,199.86s complete reported Bash time). That is source
 and API evidence, not proof that Android ART/Context/JNI now works. The corrected
-source has not yet been built into a new APK or run in a guest.
+source is now in the newly built APK above; Android runtime remains unexecuted.
 
 Stock Go camera texture APIs do not expose the capture timestamp, native frame
 counter or calibration required by this native full-VIO source contract. The
@@ -101,7 +134,7 @@ The resulting **actual, unreleased** current-source dual APK candidate is:
 The metadata candidate and receipts are safely copied under
 experiments/full-vio-mvp-next/results/actual-package-preparation-v1. No raw frame,
 source IMU, calibration body, coordinate or pose rows are in this publication.
-The earlier failed/old APK receipts have not been rewritten. No new APK exists.
+The earlier failed/old APK receipts have not been rewritten. The later actual build checkpoint above supersedes this preparation-only state.
 
 ## Exact next heavy action
 
@@ -122,7 +155,7 @@ timeout --kill-after=10s 410s python -B /workspace/scratch/indoor-runtime/experi
 ```
 
 The builder's400s pass cap remains authoritative; outer10s is failure cleanup,
-not a pass extension. Require actual exit, full Bash wall, all eight real phase
+not a pass extension. Require actual exit, full Bash wall, all ten real phase
 results, exact source/tool hashes, strict package/notices/ELF inspection, actual
 signed readonly APK hash, empty owned groups and final resource/source checks.
 A build alone does not enable either native registry or qualify a phone.
