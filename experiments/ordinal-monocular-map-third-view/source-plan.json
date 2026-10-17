@@ -1,0 +1,64 @@
+{
+  "actual_node_or_tests_executed": false,
+  "authored_controls": 19,
+  "dependency_files": [
+    {
+      "bytes": 6092,
+      "path": "experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "bytes": 7859,
+      "path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    }
+  ],
+  "no_tracker_or_source_authority": true,
+  "prospective": {
+    "argv": [
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "--max-old-space-size=512",
+      "--test",
+      "--test-concurrency=1",
+      "experiments/ordinal-monocular-map-third-view/third-view.test.mjs"
+    ],
+    "explicit_concurrent_growth_reserve_required": true,
+    "output_bytes": 4194304,
+    "own_growth_bytes": 536870912,
+    "per_file_bytes": 1048576,
+    "runtime_root": "CHECKOUT_WITH_PINNED_ROOT_DEPENDENCIES_AND_NEW_NAMESPACE",
+    "source_prepost_and_actual_exit_and_ownership_required": true,
+    "watch_s": 0.5,
+    "whole_s": 60
+  },
+  "released": false,
+  "schema": "ordinal-pending-third-view-source-plan/v1",
+  "source_files": [
+    {
+      "bytes": 1094,
+      "path": "experiments/ordinal-monocular-map-third-view/LICENSE",
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016"
+    },
+    {
+      "bytes": 6142,
+      "path": "experiments/ordinal-monocular-map-third-view/README.md",
+      "sha256": "f85bc97841fdbc1849ad8fc07ed3bc91c9f344c27c34220bbb3ccfbde81315cb"
+    },
+    {
+      "bytes": 10291,
+      "path": "experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "bytes": 9096,
+      "path": "experiments/ordinal-monocular-map-third-view/third-view.test.mjs",
+      "sha256": "ecfcb31aac68f3ecf564ffc94b585ac44aad182f1f745158c78c1adb27dc1541"
+    }
+  ],
+  "source_pinning_does_not_qualify_current_execution": true,
+  "source_roots_commits": [
+    "a3b4cc0e",
+    "51b088"
+  ],
+  "status": "SOURCE-ONLY-CONTROLS-UNRUN"
+}
