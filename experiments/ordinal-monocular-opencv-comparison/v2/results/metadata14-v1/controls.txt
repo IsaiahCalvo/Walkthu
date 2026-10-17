@@ -1,0 +1,19 @@
+test_actual42_and_independent_sameA_chain_is_joined (test_prerequisites.ActualPrerequisiteControls.test_actual42_and_independent_sameA_chain_is_joined) ... ok
+test_failed_sameA_active_factor_cannot_admit_thin_solver (test_prerequisites.ActualPrerequisiteControls.test_failed_sameA_active_factor_cannot_admit_thin_solver) ... ok
+test_false_actual_source_postguard_refused (test_prerequisites.ActualPrerequisiteControls.test_false_actual_source_postguard_refused) ... ok
+test_known_live_owner_not_proved_absent_refused (test_prerequisites.ActualPrerequisiteControls.test_known_live_owner_not_proved_absent_refused) ... ok
+test_looser_sameA_arithmetic_gate_cannot_be_substituted (test_prerequisites.ActualPrerequisiteControls.test_looser_sameA_arithmetic_gate_cannot_be_substituted) ... ok
+test_old37_count_cannot_be_called42 (test_prerequisites.ActualPrerequisiteControls.test_old37_count_cannot_be_called42) ... ok
+test_changed_body_cannot_reuse_seal (test_seals.SealControls.test_changed_body_cannot_reuse_seal) ... ok
+test_changed_intrinsics_refused (test_seals.SealControls.test_changed_intrinsics_refused) ... ok
+test_duplicate_feature_identity_refused (test_seals.SealControls.test_duplicate_feature_identity_refused) ... ok
+test_exact_all600_metadata_points_retained (test_seals.SealControls.test_exact_all600_metadata_points_retained) ... ok
+test_nonfinite_correspondence_refused (test_seals.SealControls.test_nonfinite_correspondence_refused) ... ok
+test_omitted_pair_cannot_become_valid_comparison_subset (test_seals.SealControls.test_omitted_pair_cannot_become_valid_comparison_subset) ... ok
+test_unrun_prerequisite_refused_before_solver_import (test_seals.SealControls.test_unrun_prerequisite_refused_before_solver_import) ... ok
+test_worker_boolean_without_actual_TAP_owner_tool_refused (test_seals.SealControls.test_worker_boolean_without_actual_TAP_owner_tool_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 1.855s
+
+OK

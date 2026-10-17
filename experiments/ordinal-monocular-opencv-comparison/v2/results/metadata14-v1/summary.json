@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-scene-v2-metadata14-safe-actual-summary/v1",
+  "status": "passed",
+  "source_commit": "6628e02b",
+  "plan_sha256": "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4",
+  "actual_tests": 14,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "actual_tool_exit": 0,
+  "Bash_reserved_time_p": "real 8.06\nuser 1.31\nsys 0.70\n",
+  "monotonic_whole_s": 8.070698612020351,
+  "owner_elapsed_s": 6.094642014999408,
+  "source_held": true,
+  "forecast_bytes": 14282366976,
+  "minor_reservation_bytes": 3087007744,
+  "final_owned_children": [],
+  "known_start_identities_absent": true,
+  "actual_group_post_absence": {
+    "479605": true,
+    "479606": true
+  },
+  "OOM0": true,
+  "CPU2_released": true,
+  "scenes_or_solver_CV_NumPy_executed": false,
+  "comparison_still_unrun": true,
+  "external_output": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/controls-4564cf1d-bb65-441a-acfd-b238b8603068",
+  "files": {
+    "controls.txt": {
+      "bytes": 1989,
+      "sha256": "ee1b5341a5a9c93991951f352a0565b38beaa9d9c9e7a15d4572d37d57bb8581"
+    },
+    "actual-tool-observation.json": {
+      "bytes": 1979,
+      "sha256": "1bcf16def08c66436ee08ec18f2ed71c331800e1593dad82d25ae53d99a47ca4"
+    },
+    "receipt.json": {
+      "bytes": 2833,
+      "sha256": "81c2eeffda164e89e4e8f8611143d9c24e6a3b737b2f7b7f2264ca0a113425bf"
+    }
+  }
+}

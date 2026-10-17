@@ -1,0 +1,68 @@
+{
+  "schema": "walkthu-scene-v2-metadata14-actual-tool-observation/v1",
+  "argv": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=5",
+    "35",
+    "taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-monocular-opencv-comparison/v2/controls_owner.py",
+    "--execute",
+    "--plan-sha256",
+    "5a3e5ec312b5ad5b04a88d21bdf074a8cc47785c30dbe39d08fab055f5c447a4",
+    "--minor-reservation-mib",
+    "2944",
+    "--output",
+    "/workspace/scratch/ordinal-monocular-opencv-comparison-external/controls-4564cf1d-bb65-441a-acfd-b238b8603068"
+  ],
+  "output": "/workspace/scratch/ordinal-monocular-opencv-comparison-external/controls-4564cf1d-bb65-441a-acfd-b238b8603068",
+  "actual_tool_exit": 0,
+  "monotonic_whole_s": 8.070698612020351,
+  "Bash_reserved_time_p": "real 8.06\nuser 1.31\nsys 0.70\n",
+  "stdout": "{\"status\": \"passed\", \"receipt_sha256\": \"81c2eeffda164e89e4e8f8611143d9c24e6a3b737b2f7b7f2264ca0a113425bf\", \"elapsed_s\": 6.094642014999408, \"actual_exit0_required\": true}\n",
+  "live_owned_identities": [
+    {
+      "pid": 479605,
+      "ppid": 479604,
+      "group": 479605,
+      "start_ticks": 19287462
+    },
+    {
+      "pid": 479606,
+      "ppid": 479605,
+      "group": 479606,
+      "start_ticks": 19287462
+    },
+    {
+      "pid": 479607,
+      "ppid": 479606,
+      "group": 479606,
+      "start_ticks": 19287463
+    }
+  ],
+  "known_identity_post_absence": {
+    "479605": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    },
+    "479606": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    },
+    "479607": {
+      "original_identity_absent": true,
+      "pid_reused": false
+    }
+  },
+  "outer_group_absent": true,
+  "final_3OOM": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "numerical_import_or_scene_execution": false
+}
