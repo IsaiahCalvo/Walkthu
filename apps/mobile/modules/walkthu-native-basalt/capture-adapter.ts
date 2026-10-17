@@ -54,25 +54,33 @@ export function createNativeBasaltAsyncCapture(options:NativeAsyncOptions){
   if(lastSource!==null&&(source<=lastSource||backendAdmitted&&source-lastSource>250000000n)||lastReceipt!==null&&receipt<lastReceipt)throw Error("native-frame-gap-or-order");
   lastSource=source;lastReceipt=receipt;return profile;
  }
- async function boundedCall(work:Promise<NativeCompletion|NativeUnavailable>,deadline:number):Promise<NativeCompletion>{
+ async function boundedAwait<T>(work:Promise<T>,deadline:number,reason:string):Promise<T>{
   let timer:ReturnType<typeof setTimeout>|undefined;
-  try{const value=await Promise.race([work,new Promise<never>((_,reject)=>{timer=setTimeout(()=>{fail("native-frame-deadline");reject(Error("native-frame-deadline"));},Math.max(0,deadline-clock()));})]);
-   if(clock()>=deadline)throw Error("native-result-observed-late");const result=fulfilled(value);
-   if(result.nativeFailed||result.status==="retired"){failedCompletion=result;options.onRetirementEvidence?.(result);throw Error("actual-native-failed-response");}return result;
+  try{const value=await Promise.race([work,new Promise<never>((_,reject)=>{timer=setTimeout(()=>{fail(reason);reject(Error(reason));},Math.max(0,deadline-clock()));})]);
+   if(clock()>=deadline)throw Error("native-result-observed-late");return value;
   }finally{if(timer!==undefined)clearTimeout(timer);}
+ }
+ async function boundedCall(work:Promise<NativeCompletion|NativeUnavailable>,deadline:number):Promise<NativeCompletion>{
+  const result=fulfilled(await boundedAwait(work,deadline,"native-frame-deadline"));
+  if(result.nativeFailed||result.status==="retired"){failedCompletion=result;options.onRetirementEvidence?.(result);throw Error("actual-native-failed-response");}return result;
  }
  function initialize(profile:NativeProfile){
   if(!port||!artifactAdmission)throw Error("native-unavailable");
+  const initializationDeadline=clock()+5000;
   model=prepare.prepare(profile,hash(options.processingImplementationSha256));imu=createNativePairedImu(profile);phase="initializing";reason="native-startup-frame-unadmitted";notify();
-  const own=model;initialization=(async()=>{
+  const own=model;initialization=boundedAwait((async()=>{
+   if(clock()>=initializationDeadline)throw Error("native-initialization-observed-late");
    const inspection=await port.inspect();inspectNativeAdmission(inspection,artifactAdmission);
    if(retiring)throw Error("native-retired-before-create");
+   if(clock()>=initializationDeadline)throw Error("native-initialization-observed-late");
    const created=fulfilled(await port.create(own.request));owner=ownNativeCreated(own,artifactAdmission,created);
    if(pendingWithdrawals.some(e=>e.ownerLease===owner!.ownerLease&&e.owner===owner!.owner&&e.processEpoch===owner!.processEpoch))throw Error("native-owner-withdrawn-during-create");pendingWithdrawals.length=0;
    if(retiring)throw Error("native-retired-during-create");
    imu!.bindRuntimeOwner(Object.freeze({protocol:JNI_CAPTURE_PROTOCOL,source:"actual-native-service-creation",owner:owner.owner,processEpoch:owner.processEpoch,nativeContext:owner.context,artifact:owner.artifact}));
-   if(!retiring){phase="ready";reason="native-ready-awaiting-current-source";notify();}
-  })().catch(error=>{fail(error instanceof Error?error.message:"native-initialization-failed");});
+  })(),initializationDeadline,"native-initialization-deadline").then(()=>{
+   if(retiring||clock()>=initializationDeadline)throw Error("native-retired-or-initialization-late");
+   phase="ready";reason="native-ready-awaiting-current-source";notify();
+  }).catch(error=>{fail(error instanceof Error?error.message:"native-initialization-failed");});
  }
  function provenance(frame:NativeCaptureFrame):Record<string,JsonValue>{
   if(!model)throw Error("native-no-model");

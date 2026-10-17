@@ -5,6 +5,7 @@ import {prior,declaration,frame as oldFrame,initial,sample,stamp} from "../../..
 import type {NativeCaptureFrame,NativeImuBatch} from "../../src/features/capture/indoor-capture-controller";
 import type {NativeBasaltPort,NativeCompletion,NativeCreate,NativeGrayFrame,NativeWithdrawal} from "./index";
 import {JNI_FACADE_SHA256,sha256Text,type NativeArtifactAdmission} from "./native-context";
+import {bindNativeBasaltPort,NATIVE_BASALT_PROTOCOL,type NativeOwnedModule} from "./owned-port";
 import {createNativeBasaltAsyncCapture,type NativeSourceOutput} from "./capture-adapter";
 const H="a".repeat(64);
 function fixture(){const p=prior(),d=declaration(),s=d.sessionEpoch;p.scope.cameraBindingEpoch=d.cameraBindingEpoch=`${s}:camera-binding`;p.scope.opticalFrameId=d.opticalFrameId=`${s}:logical-camera-output`;d.registration={epoch:`${s}:sensor-registrations`,accelerometerId:`${s}:registered-accelerometer`,gyroscopeId:`${s}:registered-gyroscope`};return createNativeProfile(p,d,"{}");}
@@ -39,3 +40,27 @@ it("service death withdraws immediately and no close ABI is entered",async()=>{c
 it("missing native proof does not call native create",async()=>{const x=setup();const source=createNativeBasaltAsyncCapture({port:x.port,artifactAdmission:null,processingImplementationSha256:H,deriveProfile:()=>x.profile});expect(source.snapshot().phase).toBe("unavailable");expect(x.counters().creates).toBe(0);await source.close();});
 
 it("stale previous-owner withdrawal cannot poison a new creation",async()=>{const x=setup();x.foreignDeath();await x.ready();expect(x.source.snapshot().phase).toBe("ready");expect((await x.source.close()).disposed).toBe(true);});
+
+function stalledOwnedSource(stage:"inspect"|"create"){
+ const fixture=setup();let reserves=0,creates=0,withdraws=0,closes=0;
+ const native:NativeOwnedModule={protocol:()=>NATIVE_BASALT_PROTOCOL,
+  inspect:()=>stage==="inspect"?new Promise<never>(()=>{}):fixture.port.inspect(),
+  reserveOwner(){reserves++;return{status:"reserved",protocol:NATIVE_BASALT_PROTOCOL,ownerLease:"authored-stalled-lease"};},
+  createOwned(){creates++;return new Promise<never>(()=>{});},
+  submitOwned(){throw Error("unexpected authored submit");},pumpOwned(){throw Error("unexpected authored pump");},
+  closeOwned(){closes++;throw Error("close must not reenter unknown create");},withdrawOwned(){withdraws++;},
+  addListener(){return{remove(){throw Error("authored-listener-remove-failure");}};},
+ };
+ const source=createNativeBasaltAsyncCapture({port:bindNativeBasaltPort(native),artifactAdmission:fixture.admission,
+  processingImplementationSha256:H,deriveProfile:()=>fixture.profile});
+ return{source,profile:fixture.profile,counts:()=>({reserves,creates,withdraws,closes})};
+}
+it("actual adapter close settles a never-delivered inspection without native owner",async()=>{
+ const x=stalledOwnedSource("inspect");await x.source.processor.processFrame(sourceFrame(x.profile,10));
+ const result=await x.source.close();expect(result.disposed).toBe(false);expect(x.counts()).toEqual({reserves:0,creates:0,withdraws:0,closes:0});
+});
+it("actual adapter close cancels never-delivered create without close ABI reentry",async()=>{
+ const x=stalledOwnedSource("create");await x.source.processor.processFrame(sourceFrame(x.profile,10));
+ for(let i=0;i<15;i++)await Promise.resolve();expect(x.counts().creates).toBe(1);
+ const result=await x.source.close();expect(result.disposed).toBe(false);expect(x.counts().withdraws).toBe(1);expect(x.counts().closes).toBe(0);
+});

@@ -1,5 +1,6 @@
 // Authored port/queue/lease races only: no Binder, JNI, ELF or real process claims.
-import {it,expect} from "vitest";
+import {it,expect,vi,afterEach} from "vitest";
+afterEach(()=>{vi.restoreAllMocks();vi.useRealTimers();});
 import {bindNativeBasaltPort,NATIVE_BASALT_PROTOCOL,type NativeOwnedModule} from "./owned-port";
 import type {NativeCompletion,NativeCreate,NativeUnavailable,NativeWithdrawal} from "./index";
 const request={} as NativeCreate;
@@ -23,7 +24,7 @@ function harness(){
   withdrawOwned(exact){calls.push({kind:"withdraw",token:exact});if(token===exact){cancelled=true;active=false;}},
   addListener(_event,callback){callbacks.push(callback);return{remove(){/* Saved callback deliberately remains callable in this race harness. */}};},
  };
- return{port:()=>bindNativeBasaltPort(native),calls,callbacks,get token(){return token;},get creates(){return creates;},get queued(){return queued;},
+ return{native,port:()=>bindNativeBasaltPort(native),calls,callbacks,get token(){return token;},get creates(){return creates;},get queued(){return queued;},
   deferCreate(){createGate=deferred<void>();return createGate;},foreign(){foreign=true;},fail(){failed=true;},
   event(lease:string):NativeWithdrawal{return{ownerLease:lease,owner:"authored-binder-owner",processEpoch:"authored-process",reason:"authored-death",nativeQualified:false,metricPose:null};}};
 }
@@ -41,3 +42,14 @@ it("foreign completion poisons only this immutable lease",async()=>{const h=harn
 it("oversized owned payload cancels without async native entry",async()=>{const h=harness(),p=h.port();await p.create({padding:"x".repeat(524289)} as unknown as NativeCreate);expect(h.creates).toBe(0);expect(h.calls.some(x=>x.kind==="create-dispatch")).toBe(false);expect(h.calls.at(-1)?.kind).toBe("withdraw");});
 it("actual retired reply retains distinct death/exit evidence",async()=>{const h=harness(),p=h.port();h.fail();const r=await p.create(request);expect(r.status).toBe("retired");if(r.status!=="unavailable")expect(r.processExitObserved).toBe(true);expect((await p.close()).status).toBe("unavailable");});
 it("one active lease withdrawal is delivered once and blocks further sends",async()=>{const h=harness(),p=h.port();let n=0;p.onWithdrawal(()=>n++);await p.create(request);for(let i=0;i<2;i++)h.callbacks[0](h.event(h.token!));expect(n).toBe(1);const before=h.calls.length;await p.pump({} as never);expect(h.calls).toHaveLength(before);});
+
+it("never-delivered create settles promptly on local cancellation",async()=>{const h=harness(),p=h.port();h.deferCreate();const create=p.create(request);p.withdraw();expect((await create).status).toBe("unavailable");expect((await p.close()).status).toBe("unavailable");expect(h.creates).toBe(0);});
+it("never-delivered inspection cancels with no lease or native create",async()=>{const h=harness(),p=bindNativeBasaltPort({...h.native,inspect:()=>new Promise<never>(()=>{})});const inspect=p.inspect();p.withdraw();expect((await inspect).status).toBe("unavailable");expect(h.calls).toEqual([]);});
+it("never-delivered create reaches the unchanged5000 deadline",async()=>{vi.useFakeTimers();const h=harness(),p=h.port();h.deferCreate();const work=p.create(request);await vi.advanceTimersByTimeAsync(5000);expect((await work).status).toBe("unavailable");expect(h.calls.at(-1)).toEqual({kind:"withdraw",token:"lease-1"});});
+it("never-delivered inspect reaches bounded metadata deadline without reservation",async()=>{vi.useFakeTimers();const h=harness(),p=bindNativeBasaltPort({...h.native,inspect:()=>new Promise<never>(()=>{})});const work=p.inspect();await vi.advanceTimersByTimeAsync(5000);expect((await work).status).toBe("unavailable");expect(h.calls).toEqual([]);});
+it("create observed after5000 is rejected even before timer delivery",async()=>{let now=100;vi.spyOn(performance,"now").mockImplementation(()=>now);const h=harness(),gate=h.deferCreate(),p=h.port();const work=p.create(request);now=5100;gate.resolve();expect((await work).status).toBe("unavailable");expect(h.calls.at(-1)?.kind).toBe("withdraw");});
+it("operation observed after900 never receives a delayed-timer pass",async()=>{let now=100;vi.spyOn(performance,"now").mockImplementation(()=>now);const h=harness(),p=h.port();await p.create(request);const work=p.pump({}as never);now=1000;expect((await work).status).toBe("unavailable");});
+it("clock rollback cancels only the exact lease",async()=>{let now=100;vi.spyOn(performance,"now").mockImplementation(()=>now);const h=harness(),gate=h.deferCreate(),p=h.port();const work=p.create(request);now=99;gate.resolve();expect((await work).status).toBe("unavailable");expect(h.calls.at(-1)).toEqual({kind:"withdraw",token:"lease-1"});});
+it("throwing listener removal cannot prevent cancellation or withdrawal",async()=>{const h=harness(),p=bindNativeBasaltPort({...h.native,addListener:()=>({remove(){throw Error("authored-remove-failed");}})});p.onWithdrawal(()=>{});h.deferCreate();const work=p.create(request);expect(()=>p.withdraw()).not.toThrow();expect((await work).status).toBe("unavailable");expect(h.calls.at(-1)).toEqual({kind:"withdraw",token:"lease-1"});});
+it("close has only its existing900 delivery plus1000 exit envelope",async()=>{vi.useFakeTimers();const h=harness(),p=bindNativeBasaltPort({...h.native,closeOwned:()=>new Promise<never>(()=>{})});await p.create(request);const work=p.close();await vi.advanceTimersByTimeAsync(1900);expect((await work).status).toBe("unavailable");});
+it("inspection occupies only one bounded flight without claiming ownership",async()=>{const h=harness(),wait=deferred<Awaited<ReturnType<NativeOwnedModule["inspect"]>>>(),p=bindNativeBasaltPort({...h.native,inspect:()=>wait.promise});const work=p.inspect();expect((await p.create(request)).status).toBe("unavailable");expect(h.calls).toEqual([]);p.withdraw();expect((await work).status).toBe("unavailable");});
