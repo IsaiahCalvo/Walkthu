@@ -1,0 +1,25 @@
+{
+  "actual_child_pid": 458237,
+  "actual_child_start_ticks": "18747647",
+  "actual_tool_exit": 0,
+  "actual_tool_wall_s": 0.401941528,
+  "actualproof_artifact_model_SDK_read": false,
+  "authored_methods": 1,
+  "branches": [
+    "publisher-exit1",
+    "publisher-exit0-status-failed-or-unknown"
+  ],
+  "direct_child_reaped": true,
+  "evidence_origin": "Agent serializes actual exec result and owned observation; not a runner-written tool terminal or byte-exact stream",
+  "files": {
+    "controls.log": "e1822bef07e9512d3bfd844db80af46a3abea1ca4083f11c31ddd15455c35de5",
+    "receipt.json": "f8021a9b56016f566a485d06faa22f23c804e5ceb8c5a0b5f429397d3bd70da7"
+  },
+  "manifest_emitted_or_registry_modified": false,
+  "original14_controls_not_rerun": true,
+  "owned_observation_whole_s": 0.3878711739962455,
+  "process_group_absent": true,
+  "schema": "walkthu-native-v2-package-targeted-control-actual-tool-return/v1",
+  "source_commit": "81960cd5",
+  "source_unchanged": true
+}

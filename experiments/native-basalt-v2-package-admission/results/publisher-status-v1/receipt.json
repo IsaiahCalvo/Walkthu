@@ -1,0 +1,48 @@
+{
+  "AS_bytes": 134217728,
+  "actual_child_exit": 0,
+  "actual_child_pid": 458237,
+  "actual_child_start_ticks": "18747647",
+  "affinity": [
+    1
+  ],
+  "after": {
+    "conservative_bytes": 11070390272,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "authored_methods": 1,
+  "before": {
+    "conservative_bytes": 11070365696,
+    "oom": 0,
+    "oom_kill": 0
+  },
+  "cases": [
+    "publisher-exit1",
+    "publisher-exit0-status-failed-or-unknown"
+  ],
+  "direct_child_reaped": true,
+  "log_sha256": "e1822bef07e9512d3bfd844db80af46a3abea1ca4083f11c31ddd15455c35de5",
+  "observation_whole_s": 0.3878711739962455,
+  "package_generated_or_registry_modified": false,
+  "process_group_absent": true,
+  "real_artifact_proof_model_SDK_read": false,
+  "schema": "walkthu-native-v2-package-publisher-status-refusal-control/v1",
+  "source_commit": "81960cd5",
+  "source_post": {
+    "CONTRACT.md": "556a90c0b70765116d817a91d9ff6c9d12a76d15639be7b0146928bb8cda2400",
+    "admission.py": "3bdf76ae7bb4adfc565772c9510d41d331f1cb243432c7d09df5946e3eb8d3b9",
+    "level1.py": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356",
+    "level2.py": "8b6ed4ce30c8092415eccc31fe97d3b98e0f9cece2711c1eff61d3fb57aec544",
+    "test_admission.py": "f416e16f2c54b5f2ce896562115d055274e4010c65cb526343f6891f64e3d465"
+  },
+  "source_pre": {
+    "CONTRACT.md": "556a90c0b70765116d817a91d9ff6c9d12a76d15639be7b0146928bb8cda2400",
+    "admission.py": "3bdf76ae7bb4adfc565772c9510d41d331f1cb243432c7d09df5946e3eb8d3b9",
+    "level1.py": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356",
+    "level2.py": "8b6ed4ce30c8092415eccc31fe97d3b98e0f9cece2711c1eff61d3fb57aec544",
+    "test_admission.py": "f416e16f2c54b5f2ce896562115d055274e4010c65cb526343f6891f64e3d465"
+  },
+  "source_unchanged": true,
+  "status": "passed"
+}
