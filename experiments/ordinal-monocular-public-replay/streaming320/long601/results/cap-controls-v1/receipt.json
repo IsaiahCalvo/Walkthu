@@ -1,0 +1,97 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    3
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "504965": true,
+      "504971": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10913320960,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "overlay_free": 626413568,
+      "tmp_free": 538030080
+    },
+    "wall_s": 11.83641930599697
+  },
+  "final_resources": {
+    "conservative_bytes": 10912567296,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 626413568,
+    "tmp_free": 538030080
+  },
+  "group_absence": {
+    "504965": true,
+    "504971": true
+  },
+  "id": "e37758b5-37fb-4202-9319-14b8e5371140",
+  "initial_resources": {
+    "conservative_bytes": 10879696896,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 626458624,
+    "tmp_free": 538030080
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 8388608,
+  "owned_rss_sampled_peak_bytes": 46174208,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-controls.py"
+      ],
+      "cap_s": 45,
+      "exit_code": 0,
+      "group": 504965,
+      "label": "researchCap8",
+      "pid": 504965,
+      "status": "passed",
+      "system_s": 0.148835,
+      "user_s": 0.37665,
+      "wait4_maxrss_kib": 43904,
+      "wall_s": 1.6246354899776634
+    },
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-counts.py",
+        "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140"
+      ],
+      "cap_s": 10,
+      "exit_code": 0,
+      "group": 504971,
+      "label": "actual8counts",
+      "pid": 504971,
+      "status": "passed",
+      "system_s": 0.020319,
+      "user_s": 0.070919,
+      "wait4_maxrss_kib": 43904,
+      "wall_s": 0.9138625049963593
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "provided-streaming320-long601-cap8-owned/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 10913320960,
+  "source_final_held": true,
+  "source_plan_sha256": "aa3816021f24e3b3ad61b6465e2241d73c3373a1fbb0eeec69e76ba4856d73aa",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/tmp",
+  "wall_s_lower_bound": 11.83641930599697
+}

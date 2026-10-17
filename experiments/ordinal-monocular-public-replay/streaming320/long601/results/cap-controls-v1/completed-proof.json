@@ -1,0 +1,74 @@
+{
+  "CPU3_released_before_publication": true,
+  "actual_outer_monotonic_s": 15.910090028017294,
+  "actual_primary_generic_output_cap_exercised": true,
+  "actual_research_helper_exercised": true,
+  "actual_terminal_chunk": "184a19",
+  "actual_tool_exit": 0,
+  "actual_tool_session": 75054,
+  "all_inner_groups_absent": true,
+  "all_three_OOM_counters_zero": true,
+  "bash_real_s": 14.2,
+  "caller_result": {
+    "bytes": 1156,
+    "path": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-cap-control-callers/9ada0355-90ff-45ad-946e-1abd0c2526a4/caller-result.json",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-external/streaming-long601-cap-control-callers/9ada0355-90ff-45ad-946e-1abd0c2526a4/caller-result.json",
+    "sha256": "d08a56897aabaaf9b6d46b75450b9bb7d79388099354e6a9f22abeaef9fa773a"
+  },
+  "counts": {
+    "bytes": 161,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/actual-cap-controls.json",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/actual-cap-controls.json",
+    "sha256": "37b4f54802aaf21d34d0684e7a8b9b4d5eb41509563344e96ab0d026ebf644b8"
+  },
+  "does_not_authorize_905": true,
+  "fail": 0,
+  "inner_groups": [
+    504965,
+    504971
+  ],
+  "known_outer_group": 504962,
+  "known_outer_identity_and_group_absent": true,
+  "known_outer_pid": 504962,
+  "known_outer_start_ticks": "19835419",
+  "launch_AST_resource_tool_chunk": "15cc20",
+  "new_research_owner_exact_inverse_checked": true,
+  "new_research_owner_main_invoked": false,
+  "original_generic16MiB_preserved": true,
+  "pass": 8,
+  "post_write": {
+    "bytes": 448,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/post-write-observation.json",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/post-write-observation.json",
+    "sha256": "2d6068192ad805cd9e4a97917033c8e495366e4f3e0e386cc51ec41095ae3b5f"
+  },
+  "provided_image_bytes_read_decode_or_geometry_executed": false,
+  "receipt": {
+    "bytes": 2957,
+    "path": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/receipt.json",
+    "realpath": "/workspace/scratch/native-basalt-v2-android-api-external/e37758b5-37fb-4202-9319-14b8e5371140/receipt.json",
+    "sha256": "e0f5b378d51c2cb7115d570db5869da632f6dae8225bb57bd1ce696df671d801"
+  },
+  "remaining_owned": [],
+  "research_wrapper_future_marker": "research905-exact64MiB-output-admission-and-three-OOM-counter/v1",
+  "resource_scope": "prepublication samples; per-child wait4RSS is not summed",
+  "sampled_owned_peak_bytes": 46174208,
+  "sampled_shared_peak_bytes": 10913320960,
+  "saved_complete_observer_rehashed_and_AST_parsed_immediately_before_execution": true,
+  "saved_complete_observer_sha256": "348482d2598692d1752aa19e73850e79e6cbe6ecf6d5655fc477c72f60111741",
+  "schema": "provided-streaming320-long601-research-cap8-completed/v1",
+  "skip": 0,
+  "source_commit": "3c878c68",
+  "source_pins": 12,
+  "source_plan": {
+    "bytes": 6329,
+    "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-controls-plan.json",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/runtime/cap-controls-plan.json",
+    "sha256": "aa3816021f24e3b3ad61b6465e2241d73c3373a1fbb0eeec69e76ba4856d73aa"
+  },
+  "source_pre_post_final_held": true,
+  "status": "passed",
+  "tests": 8,
+  "unchanged_control_owner_marker_stats_only_is_accurate": true,
+  "whole_cap_s": 120
+}

@@ -1,0 +1,13 @@
+test_case_count_order_missing_and_boolean_refused (__main__.Controls.test_case_count_order_missing_and_boolean_refused) ... ok
+test_exact_declared_research64_is_admitted_without_mutation (__main__.Controls.test_exact_declared_research64_is_admitted_without_mutation) ... ok
+test_foreign_receipt_and_wrong_or_boolean_total_refused (__main__.Controls.test_foreign_receipt_and_wrong_or_boolean_total_refused) ... ok
+test_noninteger_boolean_missing_undersize_and_overflow_caps_refused (__main__.Controls.test_noninteger_boolean_missing_undersize_and_overflow_caps_refused) ... ok
+test_other_schema_cannot_obtain_extended_envelope (__main__.Controls.test_other_schema_cannot_obtain_extended_envelope) ... ok
+test_primary_generic_keeps_exact_original16MiB_ceiling (__main__.Controls.test_primary_generic_keeps_exact_original16MiB_ceiling) ... ok
+test_research_wrapper_reverses_exactly_and_original_source_is_unchanged (__main__.Controls.test_research_wrapper_reverses_exactly_and_original_source_is_unchanged) ... ok
+test_row_case_and_total_caps_cannot_expand_or_disappear (__main__.Controls.test_row_case_and_total_caps_cannot_expand_or_disappear) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.032s
+
+OK
