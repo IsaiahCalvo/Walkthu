@@ -1,0 +1,362 @@
+{
+  "schema": "sealed-native-realtime-budget-chronology/v1",
+  "wholeStatus": "failed",
+  "wholeSeconds": 11.713349702011328,
+  "appSourceUnchanged": true,
+  "sourceInputs": 365,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "operationalStatus": "passed",
+      "productionMs": 998.125867,
+      "backendFrameTransactions": 0,
+      "actualOwnedWorkerCreateRecords": 1,
+      "startupFramesNotAdmitted": 6,
+      "startupImuRecordsUnknown": 240,
+      "startupBatches": 31,
+      "attemptedAfterReadyBatches": 1,
+      "firstNonzeroLossBatchZeroBased": 5,
+      "firstNonzeroLossWasStartupBatch": true,
+      "dropAttemptsDeliveredInRecordOrderBeforeReady": 36,
+      "dropAttemptsDeliveredInRecordOrderAfterReadyBeforeFailure": 0,
+      "dropAttemptCount": 36,
+      "droppedSampleCount": 62,
+      "lastDropOffsetMs": 598.807899,
+      "lastStartupBatch": {
+        "records": 8,
+        "droppedSamples": "62",
+        "droppedBatchesForUnacknowledgedImu": "36",
+        "firstSensorOrdinal": 301,
+        "lastSensorOrdinal": 308,
+        "sourceOffsetFirstMs": 941.91896,
+        "sourceOffsetLastMs": 968.523589,
+        "withinBatchPerKindGaps": {
+          "maximumNs": "7992872",
+          "over20ms": 0,
+          "nonpositive": 0
+        }
+      },
+      "firstAttemptedReadyBatch": {
+        "records": 9,
+        "droppedSamples": "62",
+        "droppedBatchesForUnacknowledgedImu": "36",
+        "firstSensorOrdinal": 309,
+        "lastSensorOrdinal": 317,
+        "sourceOffsetFirstMs": 968.658552,
+        "sourceOffsetLastMs": 993.859257,
+        "withinBatchPerKindGaps": {
+          "maximumNs": "8706156",
+          "over20ms": 0,
+          "nonpositive": 0
+        }
+      },
+      "lossCountersChangedBetweenLastStartupAndFailedBatch": false,
+      "generatedPerKindGaps": {
+        "maximumNs": "25318872",
+        "over20ms": 2,
+        "nonpositive": 0
+      },
+      "startupPublishedPerKindGaps": {
+        "maximumNs": "99886511",
+        "over20ms": 8,
+        "nonpositive": 0
+      },
+      "attemptedFreshBatchPerKindGaps": {
+        "maximumNs": "8706156",
+        "over20ms": 0,
+        "nonpositive": 0
+      },
+      "rawOrdinalStrictlyIncreasing": true,
+      "rawSampleConservation": true,
+      "cameraDenominatorConservation": true,
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        }
+      ],
+      "heldOnce": false,
+      "retired": true,
+      "withdrawn": true,
+      "strictCleanup": true,
+      "producer": {
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 10,
+        "missedCameraSchedulerSlots": 0,
+        "remainingScheduledAfterLastObservedSlot": 40,
+        "framesPublished": 6,
+        "frameAcks": 6,
+        "cameraDroppedForPendingAck": 1,
+        "cameraCadenceSkipped": 3,
+        "rawRecordsGenerated": 311,
+        "rawRecordsPublished": 249,
+        "imuBatchesPublished": 32,
+        "imuAcks": 31,
+        "droppedSamples": 62,
+        "droppedBatchesForUnacknowledgedImu": 36,
+        "retiredUnpublishedSamples": 0,
+        "retiredPendingImu": 1,
+        "maximumPublishedCameraGapNs": "201408129",
+        "observedSensorTiming": {
+          "accelerometer": {
+            "callbacks": 156,
+            "spanNs": "993333871",
+            "minimumIntervalNs": "4230567",
+            "maximumIntervalNs": "23488880",
+            "observedHz": 156.04018399569907
+          },
+          "gyroscope": {
+            "callbacks": 155,
+            "spanNs": "990708455",
+            "minimumIntervalNs": "4179436",
+            "maximumIntervalNs": "25318872",
+            "observedHz": 155.44431787452547
+          }
+        }
+      },
+      "rawFile": {
+        "path": "/tmp/walkthu-native-realtime-budget-external/run-393be034-6c2b-4740-a2e8-6880abdb5dca/actual/diagnostic160-wall-authored-raw.jsonl",
+        "bytes": 455610,
+        "sha256": "576e18a08cb65eeedfd3c11ca972df417abb784c4f4563aae67c35d9dd384da8"
+      }
+    },
+    {
+      "id": "tracking240-wall",
+      "operationalStatus": "passed",
+      "productionMs": 919.855381,
+      "backendFrameTransactions": 0,
+      "actualOwnedWorkerCreateRecords": 1,
+      "startupFramesNotAdmitted": 7,
+      "startupImuRecordsUnknown": 227,
+      "startupBatches": 31,
+      "attemptedAfterReadyBatches": 1,
+      "firstNonzeroLossBatchZeroBased": 9,
+      "firstNonzeroLossWasStartupBatch": true,
+      "dropAttemptsDeliveredInRecordOrderBeforeReady": 18,
+      "dropAttemptsDeliveredInRecordOrderAfterReadyBeforeFailure": 0,
+      "dropAttemptCount": 18,
+      "droppedSampleCount": 40,
+      "lastDropOffsetMs": 875.76368,
+      "lastStartupBatch": {
+        "records": 1,
+        "droppedSamples": "40",
+        "droppedBatchesForUnacknowledgedImu": "18",
+        "firstSensorOrdinal": 273,
+        "lastSensorOrdinal": 273,
+        "sourceOffsetFirstMs": 880.255919,
+        "sourceOffsetLastMs": 880.255919,
+        "withinBatchPerKindGaps": {
+          "maximumNs": null,
+          "over20ms": 0,
+          "nonpositive": 0
+        }
+      },
+      "firstAttemptedReadyBatch": {
+        "records": 8,
+        "droppedSamples": "40",
+        "droppedBatchesForUnacknowledgedImu": "18",
+        "firstSensorOrdinal": 274,
+        "lastSensorOrdinal": 282,
+        "sourceOffsetFirstMs": 880.716946,
+        "sourceOffsetLastMs": 905.40286,
+        "withinBatchPerKindGaps": {
+          "maximumNs": "8330604",
+          "over20ms": 0,
+          "nonpositive": 0
+        }
+      },
+      "lossCountersChangedBetweenLastStartupAndFailedBatch": false,
+      "generatedPerKindGaps": {
+        "maximumNs": "30095004",
+        "over20ms": 4,
+        "nonpositive": 0
+      },
+      "startupPublishedPerKindGaps": {
+        "maximumNs": "58954927",
+        "over20ms": 8,
+        "nonpositive": 0
+      },
+      "attemptedFreshBatchPerKindGaps": {
+        "maximumNs": "8330604",
+        "over20ms": 0,
+        "nonpositive": 0
+      },
+      "rawOrdinalStrictlyIncreasing": true,
+      "rawSampleConservation": true,
+      "cameraDenominatorConservation": true,
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        }
+      ],
+      "heldOnce": false,
+      "retired": true,
+      "withdrawn": true,
+      "strictCleanup": true,
+      "producer": {
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 10,
+        "missedCameraSchedulerSlots": 0,
+        "remainingScheduledAfterLastObservedSlot": 40,
+        "framesPublished": 7,
+        "frameAcks": 7,
+        "cameraDroppedForPendingAck": 0,
+        "cameraCadenceSkipped": 3,
+        "rawRecordsGenerated": 280,
+        "rawRecordsPublished": 235,
+        "imuBatchesPublished": 32,
+        "imuAcks": 31,
+        "droppedSamples": 40,
+        "droppedBatchesForUnacknowledgedImu": 18,
+        "retiredUnpublishedSamples": 5,
+        "retiredPendingImu": 1,
+        "maximumPublishedCameraGapNs": "201019768",
+        "observedSensorTiming": {
+          "accelerometer": {
+            "callbacks": 140,
+            "spanNs": "918034789",
+            "minimumIntervalNs": "4161721",
+            "maximumIntervalNs": "21242920",
+            "observedHz": 151.4103840785929
+          },
+          "gyroscope": {
+            "callbacks": 140,
+            "spanNs": "916699999",
+            "minimumIntervalNs": "4158160",
+            "maximumIntervalNs": "30095004",
+            "observedHz": 151.6308499526899
+          }
+        }
+      },
+      "rawFile": {
+        "path": "/tmp/walkthu-native-realtime-budget-external/run-393be034-6c2b-4740-a2e8-6880abdb5dca/actual/tracking240-wall-authored-raw.jsonl",
+        "bytes": 826796,
+        "sha256": "0bd732a45fe998e27a6bb46048163b6d8c77cab1c6ff62d51e5e4738692b302a"
+      }
+    },
+    {
+      "id": "diagnostic160-held450",
+      "operationalStatus": "failed",
+      "productionMs": 943.401119,
+      "backendFrameTransactions": 0,
+      "actualOwnedWorkerCreateRecords": 1,
+      "startupFramesNotAdmitted": 7,
+      "startupImuRecordsUnknown": 274,
+      "startupBatches": 33,
+      "attemptedAfterReadyBatches": 1,
+      "firstNonzeroLossBatchZeroBased": 5,
+      "firstNonzeroLossWasStartupBatch": true,
+      "dropAttemptsDeliveredInRecordOrderBeforeReady": 8,
+      "dropAttemptsDeliveredInRecordOrderAfterReadyBeforeFailure": 0,
+      "dropAttemptCount": 8,
+      "droppedSampleCount": 25,
+      "lastDropOffsetMs": 816.677715,
+      "lastStartupBatch": {
+        "records": 10,
+        "droppedSamples": "25",
+        "droppedBatchesForUnacknowledgedImu": "8",
+        "firstSensorOrdinal": 297,
+        "lastSensorOrdinal": 306,
+        "sourceOffsetFirstMs": 876.507797,
+        "sourceOffsetLastMs": 911.517308,
+        "withinBatchPerKindGaps": {
+          "maximumNs": "11185526",
+          "over20ms": 0,
+          "nonpositive": 0
+        }
+      },
+      "firstAttemptedReadyBatch": {
+        "records": 10,
+        "droppedSamples": "25",
+        "droppedBatchesForUnacknowledgedImu": "8",
+        "firstSensorOrdinal": 307,
+        "lastSensorOrdinal": 316,
+        "sourceOffsetFirstMs": 911.591964,
+        "sourceOffsetLastMs": 939.240157,
+        "withinBatchPerKindGaps": {
+          "maximumNs": "6262695",
+          "over20ms": 0,
+          "nonpositive": 0
+        }
+      },
+      "lossCountersChangedBetweenLastStartupAndFailedBatch": false,
+      "generatedPerKindGaps": {
+        "maximumNs": "22214220",
+        "over20ms": 2,
+        "nonpositive": 0
+      },
+      "startupPublishedPerKindGaps": {
+        "maximumNs": "43770919",
+        "over20ms": 6,
+        "nonpositive": 0
+      },
+      "attemptedFreshBatchPerKindGaps": {
+        "maximumNs": "6262695",
+        "over20ms": 0,
+        "nonpositive": 0
+      },
+      "rawOrdinalStrictlyIncreasing": true,
+      "rawSampleConservation": true,
+      "cameraDenominatorConservation": true,
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        }
+      ],
+      "heldOnce": false,
+      "retired": true,
+      "withdrawn": true,
+      "strictCleanup": true,
+      "producer": {
+        "scheduledCameraOpportunities": 50,
+        "observedCameraOpportunities": 10,
+        "missedCameraSchedulerSlots": 0,
+        "remainingScheduledAfterLastObservedSlot": 40,
+        "framesPublished": 7,
+        "frameAcks": 7,
+        "cameraDroppedForPendingAck": 0,
+        "cameraCadenceSkipped": 3,
+        "rawRecordsGenerated": 310,
+        "rawRecordsPublished": 284,
+        "imuBatchesPublished": 34,
+        "imuAcks": 33,
+        "droppedSamples": 25,
+        "droppedBatchesForUnacknowledgedImu": 8,
+        "retiredUnpublishedSamples": 1,
+        "retiredPendingImu": 1,
+        "maximumPublishedCameraGapNs": "199174439",
+        "observedSensorTiming": {
+          "accelerometer": {
+            "callbacks": 155,
+            "spanNs": "939025494",
+            "minimumIntervalNs": "4210491",
+            "maximumIntervalNs": "22214220",
+            "observedHz": 163.99980722994087
+          },
+          "gyroscope": {
+            "callbacks": 155,
+            "spanNs": "938013514",
+            "minimumIntervalNs": "4161877",
+            "maximumIntervalNs": "21980177",
+            "observedHz": 164.17673914237446
+          }
+        }
+      },
+      "rawFile": {
+        "path": "/tmp/walkthu-native-realtime-budget-external/run-393be034-6c2b-4740-a2e8-6880abdb5dca/actual/diagnostic160-held450-authored-raw.jsonl",
+        "bytes": 499598,
+        "sha256": "7484c0b23dc1f73f9d52c1809fa6ad56be346e4dbbb6eda17cf34f24b6d819d3"
+      }
+    }
+  ],
+  "clockInterpretation": "authored shared JS monotonic only; state/drop relation is parent record delivery order, not an Android acquisition or independently mapped cross-realm clock",
+  "knownMeasurementGap": "Exact IMU-ACK receipt times were not recorded; counters/window state and observed callback/drop order are retained. No causal ACK-latency or exact ready-source-time inference.",
+  "noEarlierFrameAbiOrRetainedImuWindow": true,
+  "startupBaselineAuthorization": false,
+  "internalOrPostAdmissionLossRemainsFatal": true,
+  "runtimeRerun": false,
+  "nativeQualified": false,
+  "metricPose": null
+}

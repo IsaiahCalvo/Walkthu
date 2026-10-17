@@ -1,0 +1,291 @@
+{
+  "schema": "native-realtime-budget-actual-sanitized/v1",
+  "status": "failed",
+  "exitCode": 1,
+  "wholeSeconds": 11.713349702011328,
+  "sourceBeforeAfterUnchanged": true,
+  "sourceInputs": 365,
+  "remainingOwned": [],
+  "remainingGroups": [],
+  "assetManifestSha256": "104e9568f99b5592304338d3ce04fd990746908dbce14d4548be850dc69b65d9",
+  "processingSha256": "a3d0b22352b352b59b882331a3dd7eb296e89a1cfd978702e341dd1da0107d30",
+  "browserClosed": true,
+  "serverClosed": true,
+  "cases": [
+    {
+      "id": "diagnostic160-wall",
+      "operationalStatus": "passed",
+      "outcome": "retired-withdrawn",
+      "productionMs": 998.125867,
+      "scheduledCameraOpportunities": 50,
+      "observedCameraOpportunities": 10,
+      "missedCameraSchedulerSlots": 0,
+      "remainingScheduledAfterLastObservedSlot": 40,
+      "publishedCameraFrames": 6,
+      "pendingAckCameraDrops": 1,
+      "cameraCadenceSkipped": 3,
+      "maximumPublishedCameraGapNs": "201408129",
+      "startupFramesNotAdmitted": 6,
+      "startupImuRecordsUnknown": 240,
+      "completedWorkerFrames": 0,
+      "candidates": 0,
+      "rawRecordsGenerated": 311,
+      "rawRecordsPublished": 249,
+      "rawSamplesDropped": 62,
+      "imuBatchClaimsDropped": 36,
+      "retiredUnpublishedSamples": 0,
+      "retiredPendingImu": 1,
+      "sensorTiming": {
+        "accelerometer": {
+          "callbacks": 156,
+          "spanNs": "993333871",
+          "minimumIntervalNs": "4230567",
+          "maximumIntervalNs": "23488880",
+          "observedHz": 156.04018399569907
+        },
+        "gyroscope": {
+          "callbacks": 155,
+          "spanNs": "990708455",
+          "minimumIntervalNs": "4179436",
+          "maximumIntervalNs": "25318872",
+          "observedHz": 155.44431787452547
+        }
+      },
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        }
+      ],
+      "holdReached": false,
+      "retired": true,
+      "withdrawn": true,
+      "strictCleanup": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "sourceWorkerTerminated": true,
+      "browserContextClosed": true,
+      "rawBytes": 455610,
+      "rawSha256": "576e18a08cb65eeedfd3c11ca972df417abb784c4f4563aae67c35d9dd384da8"
+    },
+    {
+      "id": "tracking240-wall",
+      "operationalStatus": "passed",
+      "outcome": "retired-withdrawn",
+      "productionMs": 919.855381,
+      "scheduledCameraOpportunities": 50,
+      "observedCameraOpportunities": 10,
+      "missedCameraSchedulerSlots": 0,
+      "remainingScheduledAfterLastObservedSlot": 40,
+      "publishedCameraFrames": 7,
+      "pendingAckCameraDrops": 0,
+      "cameraCadenceSkipped": 3,
+      "maximumPublishedCameraGapNs": "201019768",
+      "startupFramesNotAdmitted": 7,
+      "startupImuRecordsUnknown": 227,
+      "completedWorkerFrames": 0,
+      "candidates": 0,
+      "rawRecordsGenerated": 280,
+      "rawRecordsPublished": 235,
+      "rawSamplesDropped": 40,
+      "imuBatchClaimsDropped": 18,
+      "retiredUnpublishedSamples": 5,
+      "retiredPendingImu": 1,
+      "sensorTiming": {
+        "accelerometer": {
+          "callbacks": 140,
+          "spanNs": "918034789",
+          "minimumIntervalNs": "4161721",
+          "maximumIntervalNs": "21242920",
+          "observedHz": 151.4103840785929
+        },
+        "gyroscope": {
+          "callbacks": 140,
+          "spanNs": "916699999",
+          "minimumIntervalNs": "4158160",
+          "maximumIntervalNs": "30095004",
+          "observedHz": 151.6308499526899
+        }
+      },
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        }
+      ],
+      "holdReached": false,
+      "retired": true,
+      "withdrawn": true,
+      "strictCleanup": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "sourceWorkerTerminated": true,
+      "browserContextClosed": true,
+      "rawBytes": 826796,
+      "rawSha256": "0bd732a45fe998e27a6bb46048163b6d8c77cab1c6ff62d51e5e4738692b302a"
+    },
+    {
+      "id": "diagnostic160-held450",
+      "operationalStatus": "failed",
+      "outcome": "retired-withdrawn",
+      "productionMs": 943.401119,
+      "scheduledCameraOpportunities": 50,
+      "observedCameraOpportunities": 10,
+      "missedCameraSchedulerSlots": 0,
+      "remainingScheduledAfterLastObservedSlot": 40,
+      "publishedCameraFrames": 7,
+      "pendingAckCameraDrops": 0,
+      "cameraCadenceSkipped": 3,
+      "maximumPublishedCameraGapNs": "199174439",
+      "startupFramesNotAdmitted": 7,
+      "startupImuRecordsUnknown": 274,
+      "completedWorkerFrames": 0,
+      "candidates": 0,
+      "rawRecordsGenerated": 310,
+      "rawRecordsPublished": 284,
+      "rawSamplesDropped": 25,
+      "imuBatchClaimsDropped": 8,
+      "retiredUnpublishedSamples": 1,
+      "retiredPendingImu": 1,
+      "sensorTiming": {
+        "accelerometer": {
+          "callbacks": 155,
+          "spanNs": "939025494",
+          "minimumIntervalNs": "4210491",
+          "maximumIntervalNs": "22214220",
+          "observedHz": 163.99980722994087
+        },
+        "gyroscope": {
+          "callbacks": 155,
+          "spanNs": "938013514",
+          "minimumIntervalNs": "4161877",
+          "maximumIntervalNs": "21980177",
+          "observedHz": 164.17673914237446
+        }
+      },
+      "sourceErrors": [
+        {
+          "channel": "imu",
+          "reason": "native-imu-loss-reset-required"
+        }
+      ],
+      "holdReached": false,
+      "retired": true,
+      "withdrawn": true,
+      "strictCleanup": true,
+      "finalCleanup": {
+        "ok": true,
+        "results": [
+          {
+            "name": "stop-producer",
+            "status": "fulfilled"
+          },
+          {
+            "name": "stop-capture",
+            "status": "fulfilled"
+          },
+          {
+            "name": "await-outstanding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-flow",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-binding",
+            "status": "fulfilled"
+          },
+          {
+            "name": "terminate-source",
+            "status": "fulfilled"
+          },
+          {
+            "name": "close-context",
+            "status": "fulfilled"
+          }
+        ]
+      },
+      "sourceWorkerTerminated": true,
+      "browserContextClosed": true,
+      "rawBytes": 499598,
+      "rawSha256": "7484c0b23dc1f73f9d52c1809fa6ad56be346e4dbbb6eda17cf34f24b6d819d3"
+    }
+  ],
+  "totalScheduledCameraOpportunities": 150,
+  "totalObservedCameraOpportunities": 30,
+  "totalUnexecutedCameraSuffix": 120,
+  "actualOwnedModuleCreateCount": 3,
+  "backendFrameOrImuProcessingTransactions": 0,
+  "holdFalsifier": "unexecuted-in-all-cases-because-ordinary-loss-retirement-preceded-first-fulfilled-frame",
+  "qualification": "authored-shared-JS-monotonic-contract-software-backpressure-only",
+  "acquiredSamples": 0,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "metricPose": null,
+  "rawDataExternalOnly": true,
+  "phonePerformanceClaim": false,
+  "runtimeRerun": false
+}

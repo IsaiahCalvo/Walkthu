@@ -1,0 +1,41 @@
+{
+  "schema": "native-realtime-budget-actual-publication/v1",
+  "rawDataExternalOnly": true,
+  "files": [
+    {
+      "path": "admission.json",
+      "bytes": 570,
+      "sha256": "ff64057638daed0b7d229de8b814398f829d30673d93c7ea26f80dfdb8518cd1"
+    },
+    {
+      "path": "chronology.json",
+      "bytes": 12257,
+      "sha256": "adff7b0c343b22e58ecbafabde3885f3620b72674b134bc5f8a10efe05694f27"
+    },
+    {
+      "path": "external-inventory.json",
+      "bytes": 2129,
+      "sha256": "4fca29ff92248fcd8c4aa5cefdcf0782df423b64fb566625534d884f74736bbe"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 93148,
+      "sha256": "ddda6c1cbe1d5e382a38471eeca4d3c43972cb696d800170c388ada5de993325"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 1562,
+      "sha256": "8371ffea6e5bac95b2d5ee81240bf6cb1ae62183fd5fce558353ac5ffeb1b512"
+    },
+    {
+      "path": "stdout.txt",
+      "bytes": 810,
+      "sha256": "a32802f1d0ee1cf6ee72fdea45b1f21d761cef8657642f2ff11f81df6984543a"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 8539,
+      "sha256": "eae19cda9b6ddd0d6dd66dde06006e18d4a9dc8a32648b504bd53077a10e5e1e"
+    }
+  ]
+}
