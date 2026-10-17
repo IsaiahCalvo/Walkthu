@@ -1,0 +1,6 @@
+test_copier_admission_uses_the_same128MiB_boundary (controls.Source.test_copier_admission_uses_the_same128MiB_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+OK

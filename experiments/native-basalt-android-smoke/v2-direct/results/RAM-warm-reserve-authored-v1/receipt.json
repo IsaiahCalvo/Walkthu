@@ -1,0 +1,21 @@
+{
+  "AST_files": 2,
+  "AS_bytes": 134217728,
+  "CPU": 0,
+  "SDK_or_original_AVD_body_or_guest_or_realcopy": false,
+  "actual_pid": 463415,
+  "authored_methods": 1,
+  "elapsed_s": 0.13309284401475452,
+  "errors": 0,
+  "failures": 0,
+  "previous7_repeated": false,
+  "remaining_owned": [],
+  "schema": "walkthu-RAM-forensic-reserve-boundary-control/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "controls.py": "1087c29816c64242d25fa7ee9ac3c18a0dea2db9036a96f4bd84aa4e749f6ffd",
+    "prepare_ram.py": "cbb0c84cbe55a33708ee52e95cd1f3b71dfd7e067e6557c97456264aaa77969a"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 30
+}

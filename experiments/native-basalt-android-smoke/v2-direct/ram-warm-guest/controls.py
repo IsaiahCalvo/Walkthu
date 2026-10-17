@@ -37,6 +37,20 @@ class Source(unittest.TestCase):
         self.assertEqual(before,{p.name:sha(p)for p in original.glob('*.py')})
 
 
+    def test_copier_admission_uses_the_same128MiB_boundary(self):
+        original=Path('/workspace/scratch/indoor-runtime/experiments/android-cloud-runtime/quarantine_avd.py').read_text()
+        source=prepare_ram.amend_quarantine(original);tree=ast.parse(source)
+        node=next(n for n in ast.walk(tree)if isinstance(n,ast.If)and 'estimated_copy + 128 * MIB' in ast.get_source_segment(source,n.test))
+        code=compile(ast.Module(body=[node],type_ignores=[]),'<same-generated-copy-storage-admission>','exec')
+        estimated=916*1024**2;floor=128*1024**2
+        # Near128MiB and below the old512MiB floor genuinely passes this branch.
+        namespace={'available':SimpleNamespace(f_bavail=estimated+floor,f_frsize=1),'estimated_copy':estimated,'MIB':1024**2,'result':{},'save':lambda:None}
+        exec(code,namespace);self.assertEqual(namespace['result'],{})
+        namespace['available'].f_bavail-=1
+        with self.assertRaises(ValueError):exec(code,namespace)
+        self.assertEqual(namespace['result']['copy_storage_admission']['required_reserve_bytes'],floor)
+
+
 class Watch(unittest.TestCase):
     def setUp(self):
         self.current=100;self.events={'oom':0,'oom_kill':0,'oom_group_kill':0};self.baseline=10*1024**3

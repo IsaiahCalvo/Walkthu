@@ -78,6 +78,8 @@ def amend_quarantine(source):
     # Only this NEW workspace destination uses the owner128MiB floor; original
     # helper and its original /tmp512MiB contract remain unchanged.
     source=one(source,'< 512 * MIB:','< 128 * MIB:')
+    source=one(source,'< estimated_copy + 512 * MIB:','< estimated_copy + 128 * MIB:')
+    source=one(source,"'required_reserve_bytes': 512 * MIB","'required_reserve_bytes': 128 * MIB")
     source=one(source,"Quarantine reached parent 512MiB reserve","NEW-workspace-forensic-copy-reached128MiB-floor")
     return source
 
