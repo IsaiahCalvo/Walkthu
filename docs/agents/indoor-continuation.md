@@ -13,7 +13,54 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 01:48 UTC
+## Current execution checkpoint — 2026-10-17 02:22 UTC
+
+Goal ACTIVE/UNFINISHED. Actual-viewer links remain delivered; sustained tracking
+is still being implemented and qualified. No app admission policy promoted.
+
+Full verify:lint V13 ACTUALLY FAILED after1490.069s: lint,624shared,2341web,
+502mobile,11Node checks and shared/web types PASS. Mobile types rejected one
+stale protocol-only test fixture missing two required generic fields. Root adds
+explicit null unknowns and types that fixture with the actual generic state;
+13focused tests and mobile types now PASS. Build/client audit were unexecuted.
+Whole receipt b04bd612/owned[]/OOM0, protected trees unchanged. Full rerun required,
+not inferred from the repair. See mounted-full-v13-actual.json.
+
+Actual native contract smoke v2 PASS20.597s:34 authored controls and7jobs,
+including javac JNI declarations plus actual x86_64/arm64 NDK objects emitting
+the thread-local reply helper. Receipt7bf543c7; publication103e6066. Root caught
+and fixed a cross-thread C ABI response lifetime race. Exact11-export linker
+whitelist blocks legacy entry points in source; full ELF verification not run.
+No linked estimator/Android/device execution is implied by object compilation.
+
+Exact sealed906 v2 post ACTUALLY PASS49.755s/outer50.078,705 raw causal prefixes
+and all policy/engine/fix prefixes unchanged. Strict274 vs v2276 candidates,
+both stop at308 with293 sticky lost queries; ideal and wrong-second both166map
+queries. V2 fixed schedules[0,0,0,108] differ only because33 is newly eligible;
+there is no sustained-readiness extension. Source row308 diagnostic projection
+PASS1.617s: actual MAX_DAMPING nonconvergence,9trials/2accepted/7rejected,
+7exact public-subset restores. Do not infer293 later raw solves also failed.
+No threshold relaxation, physical accuracy or app default change.
+
+Next genuine native GNU core pipeline is executable but UNRUN:22 dependency
+preprocessor jobs, strict actual closure/CMake signature/link-map binding,
+14math TUs and a fixed first8camera measured320x240/config15 case. No old archive
+reuse or silent480 resize. GNU is separate from Android/WASM identities. Parent
+plan bb4e23b8, dependency aadf472c. Root will admit stages serially after current
+learned1374 single-pass support replay (v4 plan9aa3eb09,300s,CPU1). Its24 authored
+watchdog/storage controls ACTUALLY PASS39.357s, no reference/numerical reads.
+Actual1374 is RUNNING, no result inferred. Full gate is currently inactive.
+
+Retirement witness7796662f now requires each sequential frame's drain before
+next kernel call, monotonic lifetime ledger and bounded fail-closed journal;
+independent source ACK f9f4f462. Its authored controls and real instrumented
+kernel remain UNRUN. Carry-post source integration exposes original long research
+provider IDs separately from actual mobile emitter-compatible bounded IDs;
+no phone-yaw or rig orientation walking claim. Raw inputs/results remain local,
+stable lab/QR/inbox and production preserved. No owner walk, paid service/build,
+required AI/survey, merge or hourly reminder. Keep advancing authorized lanes.
+
+## Earlier execution checkpoint — 2026-10-17 01:48 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page links are delivered; sustained usable
 tracking remains open. Production processing0591ee87/asset1a75d430 and all source
