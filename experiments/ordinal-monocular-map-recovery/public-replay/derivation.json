@@ -1,0 +1,273 @@
+{
+  "schema": "walkthu-old-map-recovery-public-model-derivation/v1",
+  "original_commit": "7474ee88127c01b4fc5d3385f0ecc1fa5b47a8fb",
+  "actual21_proof_sha256": "3a9a43afcbe245cd521b8f2bceb8a4440ab6d30c96195ba7a3d4408e757d9093",
+  "runtime_files": 20,
+  "only_four_public_model_literals_changed": true,
+  "entries": [
+    {
+      "path": "backend/ordinal-monocular-map-extension/candidates.mjs",
+      "original_path": "experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "bytes": 6092,
+      "original_sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+      "derived_sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-map-recovery/owner.mjs",
+      "original_path": "experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "bytes": 8448,
+      "original_sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
+      "derived_sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "original_path": "experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "original_sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+      "derived_sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "original_path": "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "bytes": 5829,
+      "original_sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
+      "derived_sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "original_path": "experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "bytes": 8807,
+      "original_sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
+      "derived_sha256": "d8e8832563aa77504c7996c0f36de98f15dd5a795086a430665d4901c0258173",
+      "edits": [
+        {
+          "before": "'walkthu-declared-ordinal-camera-model/v1'",
+          "after": "'walkthu-provided-virtual-pinhole-model/v1'",
+          "count": 1
+        },
+        {
+          "before": "'explicit-developer-intrinsics-not-measured'",
+          "after": "'provided-ds-derived-virtual-camera-not-phone'",
+          "count": 1
+        },
+        {
+          "before": "'declared-zero-unmeasured'",
+          "after": "'rectified-projection-model-zero'",
+          "count": 1
+        },
+        {
+          "before": "'unsupported-declared-model'",
+          "after": "'unsupported-provided-virtual-model'",
+          "count": 1
+        }
+      ],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "original_path": "experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 15807,
+      "original_sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
+      "derived_sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "original_path": "experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "bytes": 2225,
+      "original_sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+      "derived_sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "original_path": "experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "bytes": 1685,
+      "original_sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+      "derived_sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "original_path": "experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "bytes": 11194,
+      "original_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "derived_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "original_path": "experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "bytes": 14812,
+      "original_sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "derived_sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "original_path": "experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "bytes": 4961,
+      "original_sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "derived_sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/contract.mjs",
+      "original_path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "bytes": 7859,
+      "original_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+      "derived_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/linalg.mjs",
+      "original_path": "experiments/ordinal-monocular-vo/linalg.mjs",
+      "bytes": 4216,
+      "original_sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+      "derived_sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "original_path": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "bytes": 43665,
+      "original_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "derived_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-streaming-lineage/lineage.mjs",
+      "original_path": "experiments/ordinal-streaming-lineage/lineage.mjs",
+      "bytes": 5036,
+      "original_sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
+      "derived_sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/extractor-profile.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "bytes": 1286,
+      "original_sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
+      "derived_sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/extractor.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/extractor.mjs",
+      "bytes": 6580,
+      "original_sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
+      "derived_sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/matcher.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/matcher.mjs",
+      "bytes": 5118,
+      "original_sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
+      "derived_sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "bytes": 20211,
+      "original_sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
+      "derived_sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-features/vendor/jsfeat-selected.cjs",
+      "original_path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "bytes": 85279,
+      "original_sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "derived_sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "original_path": "experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "original_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "derived_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "original_path": "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "bytes": 1770,
+      "original_sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6",
+      "derived_sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/vendor-orb/sources.json",
+      "original_path": "experiments/visual-descriptor-recovery/vendor-orb/sources.json",
+      "bytes": 2973,
+      "original_sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363",
+      "derived_sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt",
+      "original_path": "experiments/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt",
+      "bytes": 20040,
+      "original_sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8",
+      "derived_sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-features/vendor/JSFEAT-LICENSE",
+      "original_path": "experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "original_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "derived_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "original_path": "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "bytes": 2086,
+      "original_sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "derived_sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "original_path": "experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "bytes": 1077,
+      "original_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "derived_sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "edits": [],
+      "reverse_exact": true
+    }
+  ]
+}
