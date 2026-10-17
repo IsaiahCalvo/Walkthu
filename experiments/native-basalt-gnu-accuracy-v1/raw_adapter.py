@@ -209,6 +209,9 @@ class RawAdapter:
               d.get('native_qualified_position') is False and d.get('synthetic_support_eligible') is False and
               d.get('sensor_to_host_mapping', 'MISSING') is None and
               d.get('physical_up_qualification', 'MISSING') is None, 'raw-diagnostic-authority')
+        _need(d.get('frame') == 'Basalt-local-world-from-IMU-body-T_world_imu' and
+              d.get('units') == 'm', 'actual-raw-IMU-body-world-metres')
+        _need(_ns(d.get('maximum_consumed_imu_gap_ns')) <= 20_000_000, 'actual-raw-consumed-IMU-gap')
         initialized, certificate = self._certificate(d, target, consumed)
         observer = d.get('source_support_observer')
         fault_free = False

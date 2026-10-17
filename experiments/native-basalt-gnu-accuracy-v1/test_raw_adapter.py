@@ -63,7 +63,8 @@ def authored(n=1, maximum=7):
             'consumed_imu_ns': consumed, 'emission_steady_ns': str(1000+i*50_000_000),
             'receipt_steady_ns': str(1001+i*50_000_000), 'revision': 0, 'native_qualified_position': False,
             'synthetic_support_eligible': False, 'sensor_to_host_mapping': None, 'physical_up_qualification': None,
-            'source_valid': True, 'finite': True, 'position': [i*.01, 2, 3], 'quaternion_wxyz': [1, 0, 0, 0],
+            'source_valid': True, 'finite': True, 'frame': 'Basalt-local-world-from-IMU-body-T_world_imu',
+            'units': 'm', 'maximum_consumed_imu_gap_ns': '5000000', 'position': [i*.01, 2, 3], 'quaternion_wxyz': [1, 0, 0, 0],
             'solver_continuity': q, 'source_support_observer': observer, **scope}
         decision = {'index': i, 'witnessSha256': 'e'*64, 'policy': 'evaluated', 'strictState': 'conditional',
             'strictReason': 'authored-strict', 'modelState': 'compatible', 'modelReason': 'authored-model',
@@ -215,6 +216,25 @@ class RawAdapterControls(unittest.TestCase):
     def test_no_native_clock_receipt_or_order_substitution(self):
         for key, value in [('target_ns', '09007199254740993'), ('consumed_imu_ns', '9007199254740993'), ('receipt_steady_ns', '999')]:
             s, r = authored(); r[0]['diagnosticOutput'][key] = value
+            with self.assertRaises(ValueError): convert(s, r)
+
+    def test_camera_frame_cannot_be_scored_as_IMU_body_world(self):
+        s, r = authored(); r[0]['diagnosticOutput']['frame'] = 'camera-frame'
+        with self.assertRaisesRegex(ValueError, 'IMU-body-world-metres'): convert(s, r)
+
+    def test_centimetres_cannot_be_scored_as_metres(self):
+        s, r = authored(); r[0]['diagnosticOutput']['units'] = 'cm'
+        with self.assertRaisesRegex(ValueError, 'IMU-body-world-metres'): convert(s, r)
+
+    def test_consumed_IMU_gap_above_original_bound_is_refused(self):
+        s, r = authored(); r[0]['diagnosticOutput']['maximum_consumed_imu_gap_ns'] = '20000001'
+        with self.assertRaisesRegex(ValueError, 'consumed-IMU-gap'): convert(s, r)
+        r[0]['diagnosticOutput']['maximum_consumed_imu_gap_ns'] = '20000000'
+        self.assertTrue(convert(s, r)[0]['source_pose_validated'])
+
+    def test_consumed_IMU_gap_requires_explicit_canonical_ns(self):
+        for value in (True, 5000000, '05000000', '-1', None):
+            s, r = authored(); r[0]['diagnosticOutput']['maximum_consumed_imu_gap_ns'] = value
             with self.assertRaises(ValueError): convert(s, r)
 
     def test_capture_reuse_is_not_a_second_frame(self):
