@@ -1,0 +1,153 @@
+{
+  "schema": "walkthu-full-vio-current-package-metadata-preparation/v1",
+  "JSON_is_execution_authorization": false,
+  "output": "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110",
+  "commands": [
+    {
+      "label": "base-current-ABI1-helper-source",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/prepare.py",
+        "--module-root",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt",
+        "--api-plan",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json",
+        "--library",
+        "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/build/ndk/libwalkthu_basalt_jni.so",
+        "--library-sha256",
+        "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+        "--runtime",
+        "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+        "--runtime-sha256",
+        "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+        "--case",
+        "/workspace/scratch/native-basalt-jni-external/gnu-public-case-v1/case/case.json",
+        "--case-sha256",
+        "ed1742662594c23467d6e7dd28e20977cfc4763a609a7623c58cbabd9899658b",
+        "--build-receipt",
+        "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/receipt.json",
+        "--build-receipt-sha256",
+        "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105",
+        "--build-terminal",
+        "/workspace/scratch/native-basalt-ndk-build-external/a80ed8bc6930475f9143414f2b463b11/terminal.json",
+        "--build-terminal-sha256",
+        "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce",
+        "--notice-root",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-ndk-build/redistribution",
+        "--output",
+        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/base-plan.json"
+      ]
+    },
+    {
+      "label": "dual-current-helper-source",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
+        "--base-plan",
+        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/base-plan.json",
+        "--base-plan-sha256",
+        "@BASE_SHA@",
+        "--v2-publication-directory",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/results/actual-selective-NDK-v2",
+        "--v2-publication-sha256",
+        "697469a7150598ff88eb7bb57b9718eefadfbae7ab59a9bf6d35be3242054876",
+        "--v2-facade",
+        "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatchV2.java",
+        "--v2-source-plan",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-jni/frontend-witness-v2/source-plan.json",
+        "--output",
+        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/dual-plan.json"
+      ]
+    },
+    {
+      "label": "candidate-and-actual-API-source-join",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/bind-current.py",
+        "--base-plan",
+        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/dual-plan.json",
+        "--base-plan-sha256",
+        "@DUAL_SHA@",
+        "--API-publication-root",
+        "/workspace/scratch/indoor-runtime/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1",
+        "--API-publication-sha256",
+        "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46",
+        "--output",
+        "/tmp/walkthu-full-vio-package-prep-2883b2ac7b4c4aa2890dbcadfad29110/candidate-plan.json"
+      ]
+    }
+  ],
+  "pins": {
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/api_source_paths.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/api_source_paths.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/api_source_paths.py",
+      "bytes": 1896,
+      "sha256": "9ae7298263eeda4ff6a8e7b604b7c7ff6d8b765d1048e5649b92a754d21612d8"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/bind-current.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/bind-current.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/bind-current.py",
+      "bytes": 3337,
+      "sha256": "df9b41980fb5027f0d5dce95b8878cc9312e8e3b6e7eb4e95beff76ee04d3f0d"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/prepare-plan.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/prepare-plan.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/prepare-plan.py",
+      "bytes": 2960,
+      "sha256": "ce951d69f4088c610eefcbf338d28fdcf739f5355e4af1419991c558b49fe112"
+    },
+    "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-preparation.py": {
+      "path": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-preparation.py",
+      "realpath": "/tmp/walkthu-full-vio-next/experiments/full-vio-mvp-next/run-preparation.py",
+      "bytes": 4260,
+      "sha256": "d8cbd7d0d3d65220b10740cf95c78efadac61931bfd1728e8b358a6f38c70654"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json": {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json",
+      "realpath": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/api-check/owner-v2-core-remaining-plan.json",
+      "bytes": 79564,
+      "sha256": "2a76f71cdd31c828a29bfc42cc7268ec2e278bc34678aba10df0ad614d9282c1"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/prepare.py": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/prepare.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/prepare.py",
+      "bytes": 10186,
+      "sha256": "9240c93ce6e4e693dc7355bfbf361904451dade5f8ec23cc8ea134528b10524a"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/preparation-proposal.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/preparation-proposal.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/preparation-proposal.json",
+      "bytes": 6460,
+      "sha256": "b77d9f550384a03df7bbc9543d13dda8e0a9225bfd16769e9344b69b59e2926f"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-android-smoke/v2-direct/prepare_dual.py",
+      "bytes": 7115,
+      "sha256": "7846ad5d5630d722bac462d6745934e871fd70f9eae60a1c697ec225238b9a68"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1/publication.json": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1/publication.json",
+      "realpath": "/workspace/scratch/indoor-runtime/experiments/native-basalt-model-directory/results/actual-cached-Android36-API-v1/publication.json",
+      "bytes": 3426,
+      "sha256": "d148edb1e1ead47245feca110f787e03aabd00986c6b1d5e85ea7eb295e2cd46"
+    }
+  },
+  "bounds": {
+    "whole_seconds": 60,
+    "own_bytes": 268435456,
+    "other_bytes": 1073741824,
+    "shared_floor_bytes": 1073741824,
+    "strict_shared_bytes": 16106127360,
+    "cpu": [
+      2
+    ],
+    "output_bytes": 2097152
+  },
+  "scope": "Source/hash preparation only. Exact cached tools/artifacts/public8/notice bodies are read by existing pure preparers, no SDK tool/compiler/guest/native execution. Old receipts/APK unchanged. Each next SHA is independently supplied after observing prior new file.",
+  "old_metadata_unique_expected_bytes": 281954065,
+  "old_metadata_unique_expected_pins": 120
+}
