@@ -1,0 +1,19 @@
+test_changed_production_source_is_not_the_tested_service (test_admission.PackageAdmissionRefusals.test_changed_production_source_is_not_the_tested_service) ... ok
+test_compileSDK_does_not_replace_actual_tested_API (test_admission.PackageAdmissionRefusals.test_compileSDK_does_not_replace_actual_tested_API) ... ok
+test_direct_jni_cannot_be_substituted_for_Service (test_admission.PackageAdmissionRefusals.test_direct_jni_cannot_be_substituted_for_Service) ... ok
+test_each_native_counter_boolean_or_incomplete_is_refused (test_admission.PackageAdmissionRefusals.test_each_native_counter_boolean_or_incomplete_is_refused) ... ok
+test_foreign_Level1_proof_and_unchanged_ELF_are_not_enough (test_admission.PackageAdmissionRefusals.test_foreign_Level1_proof_and_unchanged_ELF_are_not_enough) ... ok
+test_missing_critical_observation_is_not_assumed_true (test_admission.PackageAdmissionRefusals.test_missing_critical_observation_is_not_assumed_true) ... ok
+test_missing_real_proofs_cannot_emit_or_stage (test_admission.PackageAdmissionRefusals.test_missing_real_proofs_cannot_emit_or_stage) ... ok
+test_no_RN_or_hardware_promotion_can_be_smuggled_in (test_admission.PackageAdmissionRefusals.test_no_RN_or_hardware_promotion_can_be_smuggled_in) ... ok
+test_provisional_triplet_cannot_invent_its_publishers_actual_exit (test_admission.PackageAdmissionRefusals.test_provisional_triplet_cannot_invent_its_publishers_actual_exit) ... ok
+test_same_PID_with_foreign_start_ticks_is_not_same_process (test_admission.PackageAdmissionRefusals.test_same_PID_with_foreign_start_ticks_is_not_same_process) ... ok
+test_static_build_alone_is_never_Android_evidence (test_admission.PackageAdmissionRefusals.test_static_build_alone_is_never_Android_evidence) ... ok
+test_tool_failure_timeout_or_live_residue_blocks (test_admission.PackageAdmissionRefusals.test_tool_failure_timeout_or_live_residue_blocks) ... ok
+test_unbind_without_binder_death_and_PID_exit_is_not_close (test_admission.PackageAdmissionRefusals.test_unbind_without_binder_death_and_PID_exit_is_not_close) ... ok
+test_x86_proof_does_not_admit_arm64_or_ios (test_admission.PackageAdmissionRefusals.test_x86_proof_does_not_admit_arm64_or_ios) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.012s
+
+OK

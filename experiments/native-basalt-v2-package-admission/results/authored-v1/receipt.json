@@ -1,0 +1,50 @@
+{
+  "AS_bytes": 268435456,
+  "actual_child_exit": 0,
+  "actual_child_pid": 457420,
+  "actual_child_start_ticks": "18734723",
+  "after": {
+    "conservative_bytes": 11163201536,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 539725824,
+    "workspace_free_bytes": 1108713472
+  },
+  "app_registry_modified": false,
+  "before": {
+    "conservative_bytes": 11161522176,
+    "oom": 0,
+    "oom_kill": 0,
+    "tmp_free_bytes": 539725824,
+    "workspace_free_bytes": 1108717568
+  },
+  "cpu_affinity": [
+    1
+  ],
+  "direct_child_reaped": true,
+  "log_sha256": "8249eee5392b1f81519fc9194b830bd8bb1c751df3a75850b2620159bf2a852c",
+  "methods": 14,
+  "other_reservation_bytes": 2147483648,
+  "package_manifest_emitted": false,
+  "process_group_absent": true,
+  "real_artifact_proof_model_or_SDK_read": false,
+  "schema": "walkthu-native-v2-package-authored-refusal-controls/v1",
+  "source_commit": "c790fff8",
+  "source_post": {
+    "CONTRACT.md": "556a90c0b70765116d817a91d9ff6c9d12a76d15639be7b0146928bb8cda2400",
+    "admission.py": "8ef8ce4dfb80aa18c3a146067852e8805d89f7b92c0489630a6e9b0489f0c5d5",
+    "level1.py": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356",
+    "level2.py": "8b6ed4ce30c8092415eccc31fe97d3b98e0f9cece2711c1eff61d3fb57aec544",
+    "test_admission.py": "7486cf016865f4493fa60b71024a33cfd0ac53b77fe63469f2c9428c83594c35"
+  },
+  "source_pre": {
+    "CONTRACT.md": "556a90c0b70765116d817a91d9ff6c9d12a76d15639be7b0146928bb8cda2400",
+    "admission.py": "8ef8ce4dfb80aa18c3a146067852e8805d89f7b92c0489630a6e9b0489f0c5d5",
+    "level1.py": "bedeae79677e831f522397bc200f73d178bed3a4ffc35c839a2e1f799d186356",
+    "level2.py": "8b6ed4ce30c8092415eccc31fe97d3b98e0f9cece2711c1eff61d3fb57aec544",
+    "test_admission.py": "7486cf016865f4493fa60b71024a33cfd0ac53b77fe63469f2c9428c83594c35"
+  },
+  "source_unchanged": true,
+  "status": "passed",
+  "whole_observation_s": 0.669251491985051
+}

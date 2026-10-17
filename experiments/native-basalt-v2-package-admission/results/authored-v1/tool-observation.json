@@ -1,0 +1,19 @@
+{
+  "actual_Android_proof_or_artifact_read": false,
+  "actual_child_pid": 457420,
+  "actual_child_start_ticks": "18734723",
+  "actual_tool_exit": 0,
+  "actual_tool_wall_s": 0.704919629,
+  "app_registry_modified": false,
+  "direct_child_reaped": true,
+  "evidence_origin": "Agent serializes actual exec result and owned child observation; not runner-written external tool terminal or byte-exact stream",
+  "files": {
+    "controls.log": "8249eee5392b1f81519fc9194b830bd8bb1c751df3a75850b2620159bf2a852c",
+    "receipt.json": "641a260af9798779f4fba9b91632cec53d0cd827b979fa9846f95525d04b5493"
+  },
+  "owned_observation_whole_s": 0.669251491985051,
+  "package_admission_generated": false,
+  "process_group_absent": true,
+  "schema": "walkthu-native-v2-package-controls-actual-tool-return/v1",
+  "source_commit": "c790fff8"
+}
