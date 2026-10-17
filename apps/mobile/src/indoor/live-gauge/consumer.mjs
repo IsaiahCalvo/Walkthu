@@ -50,8 +50,7 @@ export function createLiveGaugeConsumer(options) {
       }
       // Inspecting a caller pipeline can itself replace the separately held owner.
       const final = o.getCurrentOwner();
-      return !closed && final === o.owner && JSON.stringify(copyLiveOwner(final)) === JSON.stringify(owner) &&
-        o.getCurrentOwner() === o.owner;
+      return !closed && final === o.owner && JSON.stringify(copyLiveOwner(final)) === JSON.stringify(owner);
     } catch { return false; }
   }
   function metadata() {
