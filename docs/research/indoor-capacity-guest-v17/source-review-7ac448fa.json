@@ -1,0 +1,52 @@
+{
+  "schema": "walkthu-independent-source-review/v1",
+  "source_commit": "7ac448fa",
+  "status": "source-ack",
+  "prior_reviewed_executor": "a1cb866d",
+  "scope": "Exact one-candidate port; no execution or materialized body verification by reviewer",
+  "source_pins": {
+    "retire.py": {
+      "bytes": 14715,
+      "sha256": "21d377e1623135c96a4df7bc74b64175afdd91fa4891d57d8b8cbda4e85c3fee"
+    },
+    "proposal.json": {
+      "bytes": 56862,
+      "sha256": "12b72c546be0e1eadc31bfa821f3d1ed4e342310ac5155a0e101ec5312d4551c"
+    },
+    "references.json": {
+      "bytes": 391,
+      "sha256": "a24f0e77de349ede810013100fa4753a87bcd7179a6fa9a54921ecf557701413"
+    }
+  },
+  "candidate": {
+    "path": "/workspace/scratch/indoor-android-cloud-selftest",
+    "head": "e5cf1cf9e18cbf80035e73971fd1f7697f6cbc77",
+    "ref": "refs/heads/feature/android-cloud-selftest",
+    "tracked_count": 5067,
+    "prospective_allocated_bytes": 179552256
+  },
+  "delta": [
+    "Exact candidate PATHS/status changed from two to one",
+    "New v17 output/publication namespace",
+    "No guard algorithm change"
+  ],
+  "guards_retained": [
+    "Published exact approval/executor/proposal binding before action",
+    "Full independent regular-source Git-blob comparison and protected root pre/post checks",
+    "Exact complete clean file/directory inventory; ignored or untracked data refuses",
+    "Fresh HEAD/symbolic/retained ref, alias and readable process checks immediately before normal Git remove",
+    "No force/prune/branch/raw/cache/SDK/AVD/artifact deletion",
+    "Observed per-command cap, whole240/resource/OOM guards and explicit all recorded PG absence through terminal publication"
+  ],
+  "limits": {
+    "actual_operation": "not executed by reviewer",
+    "global_process_absence": false,
+    "unreadable_infrastructure_unknown": [
+      221,
+      274
+    ],
+    "observed_reclaimed_bytes": null,
+    "root_approval_publication_and_release_required": true
+  },
+  "finding": null
+}
