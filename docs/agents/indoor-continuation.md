@@ -72,12 +72,18 @@ reconcile. Nine of37 old reference-negative false candidates withdrawn,28 remain
 retained; one additional withdrawn candidate lacks established-negative status.
 No positive truth, held-out FPR or automatic correction authority. Publicationd2470eaa.
 
-New optional Android Expo module/private :walkthu_vio Service and typed Binder/JNI
-source is integrated, API compile UNRUN. Review fixed total5000ms bind/create and
-final publication checks; one1000ms death/PID observation deadline correction is
-pending. Native destroy/Binder death/PID-starttick absence remain separate; no
-Service/library execution or NDK full-link claim. Real chronological witness harness
-source64e3a01d also awaits its new controls/compile, and does not yet run480 frame308.
+Optional Android Expo module/private :walkthu_vio Service and typed Binder/JNI
+source is integrated. Three independent-review findings fixed: shared5000ms startup,
+postpublication API checks, and shared1000ms death/PID observation with late evidence
+remaining unknown. Actual cached Android36/Expo API check PASSED234.280s/exit0:
+24 production-helper controls,4 publication controls,5 source groups, exact javac
+header comparison and both missing/injected optional-pin API compilations. All53
+pins held, nine groups absent, OOM0; receipt1af4be24/publication2a7538ab. No Service,
+Binder, ELF/library or actual JNI execution; native destroy/death/PID absence remain
+separate. New asynchronous mobile adapter and fresh NDK full library are next.
+Real chronological witness harness source64e3a01d now passes all10 freezer methods
+in2.141s checked whole/exit0/source held/owned empty (receiptf3ea7b51/terminalfd77f2f7).
+Instrumented kernel compile/run and480 frame308 remain unexecuted.
 
 Whole verify:lint V13 remains FAILED1490.069s (lint/624shared/2341web/502mobile/11Node
 and shared/web types passed; old mobile fixture repaired by actual13-test/type pass).
