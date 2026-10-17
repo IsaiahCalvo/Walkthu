@@ -1,0 +1,44 @@
+{
+  "schema": "high-detail-longer-source-inventory-proposal-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/current-closure.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/current-closure.json",
+      "bytes": 2955,
+      "sha256": "3ac111b769e9437294aee6f2f4b21ebb263c251d62a99370e10d93a9a2246e73"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+      "bytes": 357835,
+      "sha256": "d7b61602995f13d31bf4916efccbc8d553273d2961585ddaeb86867fb339cd5d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.py",
+      "bytes": 6188,
+      "sha256": "a307b8bee46bd70952f79428d72c34c597e0209ad0a270d08f9849764524f405"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/proposal.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/proposal.md",
+      "bytes": 8045,
+      "sha256": "5e19e9364f127cab0a5e75e0e4c08860f4e31ac0564c0a45051714ddd9ed6417"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/prospective-plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/prospective-plan.json",
+      "bytes": 14720,
+      "sha256": "f961323cbb16f7d0104ad16503a97ca31f957609877f7d00ef2d74525bcac022"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
+      "bytes": 1786,
+      "sha256": "3abe0489c200aadb77f047c8741e19f3d77faaef3b0c8401b5f5a2e023b8066b"
+    }
+  ],
+  "newNumericalEvaluation": false,
+  "heavyRuntime": "HELD",
+  "GTRead": false
+}

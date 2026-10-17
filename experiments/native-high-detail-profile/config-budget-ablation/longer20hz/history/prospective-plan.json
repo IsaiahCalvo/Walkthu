@@ -1,0 +1,288 @@
+{
+  "schema": "high-detail-config15-longer20Hz-prospective-source-plan/v1",
+  "status": "SOURCE-ONLY-NOT-EXECUTABLE; new count-driver and source freeze required",
+  "sourceInventory": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+    "bytes": 357835,
+    "sha256": "d7b61602995f13d31bf4916efccbc8d553273d2961585ddaeb86867fb339cd5d"
+  },
+  "currentOpaqueClosure": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/current-closure.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/current-closure.json",
+    "bytes": 2955,
+    "sha256": "3ac111b769e9437294aee6f2f4b21ebb263c251d62a99370e10d93a9a2246e73"
+  },
+  "currentAssetsManifest": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
+    "bytes": 29518,
+    "sha256": "07b7d5380883eb060151c5fe7b486f0d53918c69c3d0ce82d2ac48e74cee44df"
+  },
+  "noNewModulesOrCompile": true,
+  "noNewTransferExtractionOrDataCopies": true,
+  "selection": "first601 chronologicalcamera0, known development dataset/unexecuted tail for this exact variant",
+  "rate": "original author source20Hz only; not measured Android cadence",
+  "cases": [
+    {
+      "name": "source20Hz-empty",
+      "kind": "empty",
+      "count": 1,
+      "sourceIndices": "0",
+      "freshWorld": true,
+      "caseCapSeconds": 30
+    },
+    {
+      "name": "source20Hz-frozen",
+      "kind": "frozen",
+      "count": 2,
+      "sourceIndices": "0,1",
+      "freshWorld": true,
+      "caseCapSeconds": 30
+    },
+    {
+      "name": "source20Hz-prefix101",
+      "kind": "prefix101",
+      "count": 101,
+      "sourceIndices": "0..100",
+      "freshWorld": true,
+      "caseCapSeconds": 120
+    },
+    {
+      "name": "source20Hz-prefix201",
+      "kind": "prefix201",
+      "count": 201,
+      "sourceIndices": "0..200",
+      "freshWorld": true,
+      "caseCapSeconds": 180
+    },
+    {
+      "name": "source20Hz-nominal601",
+      "kind": "nominal",
+      "count": 601,
+      "sourceIndices": "0..600",
+      "freshWorld": true,
+      "caseCapSeconds": 600
+    }
+  ],
+  "transactions": 906,
+  "providedCalibrationSha256": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+  "configSha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+  "configIterations": 15,
+  "opticalFlowIterations": 5,
+  "processing": {
+    "id": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
+    "sha256": "952091e5a9b986a4a850a1b3a3f531e5631bbe6e51b3a64f7c186471e7b658dc",
+    "definition": {
+      "protocol": "provided-public-high-detail-processing/v1",
+      "id": "tumvi-provided-gray8-floor-nearest480-source20Hz/v1",
+      "selectionStep": 1,
+      "sourceInput": "original source ns and corrected author IMU with no host rewrite",
+      "sampling": "floor-center nearest16bit then //256,512square\u2192480square",
+      "sourceCalib": {
+        "path": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "realpath": "/workspace/scratch/basalt-runtime-external/source/data/tumvi_512_ds_calib.json",
+        "bytes": 10779,
+        "sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c"
+      },
+      "derivedFileHashes": {
+        "calibration.json": "0829809f2550537ac4c31777d93bc67f93acb0354a24bfd537d14edf93087e68",
+        "config.json": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+      },
+      "frontend": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/high-detail-build-620cf7f5-4406-4470-85af-c44ca38d0785/frontend.wasm",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/high-detail-build-620cf7f5-4406-4470-85af-c44ca38d0785/frontend.wasm",
+        "bytes": 3277652,
+        "sha256": "37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1",
+        "mime": "application/wasm"
+      },
+      "sources": [
+        {
+          "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/producer.py",
+          "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/producer.py",
+          "bytes": 3355,
+          "sha256": "ea890b9ef58c3ec88d557bca6cb8421e9a404752d3e1a5f7c3a676299aae737d"
+        },
+        {
+          "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/profile.mjs",
+          "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/profile.mjs",
+          "bytes": 1960,
+          "sha256": "0fcf357eceff41e973770194c597c764781d22cb1554943461a2d89efe04fb1b"
+        },
+        {
+          "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
+          "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/pipeline.mjs",
+          "bytes": 6942,
+          "sha256": "d205b27dde8377868619dfc14b58dc971738671882c3526ef211bf3c1051278d"
+        },
+        {
+          "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
+          "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/backend.mjs",
+          "bytes": 3316,
+          "sha256": "e37a6447add16778c5b293e0579eb0e5390aa95cc9bea434125096c20cf78ce0"
+        },
+        {
+          "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/../worker/variant/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+          "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/variant/experiments/basalt-frontend-pipeline/wasi/client.mjs",
+          "bytes": 6744,
+          "sha256": "922129800d6c52bda1ceeb6d48c129ee17487d8f953fdcf69d285dd7caa72926"
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "frontend.wasm": {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/high-detail-build-620cf7f5-4406-4470-85af-c44ca38d0785/frontend.wasm",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/high-detail-build-620cf7f5-4406-4470-85af-c44ca38d0785/frontend.wasm",
+      "bytes": 3277652,
+      "sha256": "37d3fec8ccde71938291191f99b03271a0fca393a4d5af0257d9150bc8d232c1"
+    },
+    "backend.wasm": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/generic/reactor.wasm",
+      "realpath": "/tmp/walkthu-basalt-generic-context-external/build-9f2bdb4e-cb39-4f60-92e0-2cf570ac6851/generic/reactor.wasm",
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516"
+    },
+    "backend-host.js": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js",
+      "realpath": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/host-binary.js",
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8"
+    }
+  },
+  "existingBaselines": {
+    "nominal201": {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-nominal/raw.jsonl",
+      "bytes": 20781066,
+      "sha256": "f18a6e7d9f0b5f2ef254c841ac34f52eec36e62762ca473d46876293cc44ba61"
+    },
+    "prefix101": {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-prefix/raw.jsonl",
+      "bytes": 9022200,
+      "sha256": "8e659842551898a09f912c7a18cea39cb4dbc4eb7d30381baaf635769b07e342"
+    },
+    "independentCreationSummary": {
+      "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json",
+      "bytes": 822380,
+      "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4"
+    },
+    "sourcePlan": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/plan.json",
+      "bytes": 248195,
+      "sha256": "7f3b5f60837ef93a2b08d09c8ad0824af7bb0d77274c3b18913d750b6dcd3a46"
+    },
+    "fixedZeroSchedulePublication": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/publication.json",
+      "bytes": 4977,
+      "sha256": "197e8fe2f287138a31f658b3a33d3ded535217faf4baef04616c1105c56ae97b"
+    }
+  },
+  "prefixRequirements": [
+    "601[:201] == fresh201 == sealedcurrent201",
+    "601[:101] == fresh101 == sealedcurrent101",
+    "all actual input/source clocks, IMU records, pixels and ordered affine/ID/solver/provider fields",
+    "only existing explicit control/steady-clock/fresh-random-owner normalization; no stripping changed model/context to force pass"
+  ],
+  "readiness": {
+    "method": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/plan.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/plan.json",
+      "bytes": 30574,
+      "sha256": "373145ff6f9f03d79b601af8edb88fe8e5879c26d3d451e528022c77cfe72f1d"
+    },
+    "sourceRecords": 903,
+    "engineQueries": 4515,
+    "variants": [
+      "normal",
+      "missing-second",
+      "late-second",
+      "same-page-second",
+      "wrong-second"
+    ],
+    "minimumSeparationM": 0.5,
+    "firstFix": "firstCURRENTstricteligible",
+    "secondFix": "firstlaterCURRENTstricteligible.5mfromfirstanchor",
+    "noRetrospectiveAnchorOrSavedTieOrReentry": true,
+    "softwareOracleFixesNotPhysicalAccuracy": true,
+    "postWholeCapSeconds": 180
+  },
+  "bounds": {
+    "wholeSeconds": 900,
+    "executionSeconds": 870,
+    "rpcMs": 900,
+    "initMs": 5000,
+    "perRpcProgress": 32,
+    "senderMs": 1000,
+    "watchdogMs": 1001,
+    "wireBytes": 524288,
+    "rawImuRecords": 64,
+    "maximumFeatures": 512,
+    "newFileCapBytes": 134217728,
+    "newTotalOutputCapBytes": 268435456,
+    "tmpReserveBytes": 536870912,
+    "overlayReserveBytes": 134217728,
+    "ownPhysicalForecastBytes": 2415919104,
+    "concurrentMinorForecastBytes": 536870912,
+    "engineeringEstimateNotQuota": true,
+    "sharedConservativeLimitBytes": 16106127360,
+    "watchSeconds": 0.5,
+    "parentHeapMiB": 256,
+    "workerOldHeapMiB": 256,
+    "workerYoungHeapMiB": 64,
+    "wasmMaximaMiB": [
+      512,
+      512
+    ]
+  },
+  "fileCapReason": "existing201raw20,781,066B;601nominal projection~62MB cannot fit old32MiB perfile; fixed newstoragebound declared before any longer output",
+  "sameAllQualityGates": true,
+  "sameCurrentNativeDefaults": true,
+  "noGTImagesOrIMUVectorsOrPosesParsedDuringProposal": true,
+  "unknowns": [
+    "tail candidate/optimizer/geometry/clock behavior",
+    "tail runtimeperRPC availability",
+    "human response/hardware source profile/cadence/calibration correctness",
+    "physical accuracy/geometry/coherent false match",
+    "actual output storage and memory beyondengineering forecast"
+  ],
+  "implementationNeeded": [
+    "newcount-onlydriver/producerlauncherclosedagainstunchangedactualpixelmathfunctions",
+    "sameassets/modeladmission; do not reuse oldprocessinghash for changed pixelimplementation",
+    "independentfreshcase+old201/101 exactfullstreamcomparison",
+    "newfrozenprotocol/controls/sourceclosure before moduleexecution"
+  ],
+  "sourcePins": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/current-closure.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/current-closure.json",
+      "bytes": 2955,
+      "sha256": "3ac111b769e9437294aee6f2f4b21ebb263c251d62a99370e10d93a9a2246e73"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.json",
+      "bytes": 357835,
+      "sha256": "d7b61602995f13d31bf4916efccbc8d553273d2961585ddaeb86867fb339cd5d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/inventory.py",
+      "bytes": 6188,
+      "sha256": "a307b8bee46bd70952f79428d72c34c597e0209ad0a270d08f9849764524f405"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/proposal.md",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/proposal.md",
+      "bytes": 8045,
+      "sha256": "5e19e9364f127cab0a5e75e0e4c08860f4e31ac0564c0a45051714ddd9ed6417"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/verify_current.py",
+      "bytes": 1786,
+      "sha256": "3abe0489c200aadb77f047c8741e19f3d77faaef3b0c8401b5f5a2e023b8066b"
+    }
+  ]
+}

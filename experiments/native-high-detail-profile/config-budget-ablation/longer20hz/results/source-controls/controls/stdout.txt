@@ -1,0 +1,91 @@
+TAP version 13
+# test_exact_counts (__main__.Adaptation.test_exact_counts) ... ok
+# test_global_reverse (__main__.Adaptation.test_global_reverse) ... ok
+# test_no_scientific_import (__main__.Adaptation.test_no_scientific_import) ... ok
+# test_private_instance_original_unchanged (__main__.Adaptation.test_private_instance_original_unchanged) ... ok
+# test_reject_wrong_rate_kind_before_produce (__main__.Adaptation.test_reject_wrong_rate_kind_before_produce) ... ok
+# test_same_transform_and_produce_objects (__main__.Adaptation.test_same_transform_and_produce_objects) ... ok
+# ----------------------------------------------------------------------
+# Ran 6 tests in 0.014s
+# OK
+# Subtest: six Python count-only controls run without scientific imports
+ok 1 - six Python count-only controls run without scientific imports
+  ---
+  duration_ms: 196.756344
+  type: 'test'
+  ...
+# Subtest: driver and inbox exact reverse reconstruction
+ok 2 - driver and inbox exact reverse reconstruction
+  ---
+  duration_ms: 220.579977
+  type: 'test'
+  ...
+# Subtest: fixed906/five-world chronological denominators before outcome
+ok 3 - fixed906/five-world chronological denominators before outcome
+  ---
+  duration_ms: 6.615982
+  type: 'test'
+  ...
+# Subtest: raw source integer ns and cache ordinal ordering retained
+ok 4 - raw source integer ns and cache ordinal ordering retained
+  ---
+  duration_ms: 5.983001
+  type: 'test'
+  ...
+# Subtest: source-rejected poison with no ABI reentry and actual exit accepted
+ok 5 - source-rejected poison with no ABI reentry and actual exit accepted
+  ---
+  duration_ms: 0.75016
+  type: 'test'
+  ...
+# Subtest: active backend is never called disposed
+ok 6 - active backend is never called disposed
+  ---
+  duration_ms: 0.186895
+  type: 'test'
+  ...
+# Subtest: missing/unknown exit or no no-reentry proof is rejected
+ok 7 - missing/unknown exit or no no-reentry proof is rejected
+  ---
+  duration_ms: 0.870061
+  type: 'test'
+  ...
+# Subtest: all fresh and old prefix denominators fixed
+ok 8 - all fresh and old prefix denominators fixed
+  ---
+  duration_ms: 0.261757
+  type: 'test'
+  ...
+# Subtest: prefix exclusions keep config/IMU/source/solver identity
+ok 9 - prefix exclusions keep config/IMU/source/solver identity
+  ---
+  duration_ms: 17.298963
+  type: 'test'
+  ...
+# Subtest: ordered prefix compares full rows and rejects missing/tail framing
+ok 10 - ordered prefix compares full rows and rejects missing/tail framing
+  ---
+  duration_ms: 12.364449
+  type: 'test'
+  ...
+# Subtest: research storage change leaves phone/body/deadline caps intact
+ok 11 - research storage change leaves phone/body/deadline caps intact
+  ---
+  duration_ms: 1.806102
+  type: 'test'
+  ...
+# Subtest: no GT or app/asset/module changes and post methods preserved
+ok 12 - no GT or app/asset/module changes and post methods preserved
+  ---
+  duration_ms: 0.352936
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 696.559062
