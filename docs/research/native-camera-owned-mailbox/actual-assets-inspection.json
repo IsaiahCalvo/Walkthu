@@ -1,0 +1,54 @@
+{
+  "status": "inspected-generic-assets",
+  "manifestSha256": "8892ff08967665656e2481c874a3db557e428cddc06586451e5132def2ccbe0c",
+  "files": {
+    "native-worker.html": {
+      "bytes": 351,
+      "sha256": "6001fc5ff3117bbb12a5bf6daf17f37075f119eef61aeb8da3f84cfbfde19010",
+      "mime": "text/html; charset=utf-8"
+    },
+    "native-host.js": {
+      "bytes": 21695,
+      "sha256": "769c402b518978ef4190124339e83658d95a33384508e5742d5567788ecee1dd",
+      "mime": "application/javascript"
+    },
+    "native-worker.js": {
+      "bytes": 355378,
+      "sha256": "785a3d45bb4ab4fc33dcc6fff1766b1c25448d6ed82c9b25319f76ac0232d1e3",
+      "mime": "application/javascript"
+    },
+    "frontend.wasm": {
+      "bytes": 3271389,
+      "sha256": "fd7751a110df17204dc2b1e346b93679c679a2f0770aa9417bf12df2d1f74bd9",
+      "mime": "application/wasm"
+    },
+    "backend.wasm": {
+      "bytes": 5295052,
+      "sha256": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
+      "mime": "application/wasm"
+    },
+    "backend-host.js": {
+      "bytes": 83508,
+      "sha256": "dc47a7674c5568e907a3eac73933000a588c2afdf8c52434e7a1b1f80e3102b8",
+      "mime": "application/javascript"
+    },
+    "config.json": {
+      "bytes": 2403,
+      "sha256": "3b4d22e20da0f19ada6af656ca29a931f010bd7eb2daf36fbe4b4e9a6b8c2b3d",
+      "mime": "application/json"
+    },
+    "THIRD-PARTY-NOTICES.txt": {
+      "bytes": 670,
+      "sha256": "ee203dbcc4b0f035fbf87f5f452a8c7eb3d7815dda34ed330a076f8deca83932",
+      "mime": "text/plain; charset=utf-8"
+    },
+    "LICENSES.txt": {
+      "bytes": 175615,
+      "sha256": "8c2340f49f7a7e8e2ac95a45f9570b9d3d2e91116e6250591ac6f188c2ef5c43",
+      "mime": "text/plain; charset=utf-8"
+    }
+  },
+  "totalBytes": 9206061,
+  "nativeQualified": false,
+  "physicalAccuracy": null
+}

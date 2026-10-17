@@ -1,0 +1,91 @@
+{
+  "schema": "owned-camera-processing-rebind-v1",
+  "previousProcessingSha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "processingSha256": "827e55975e65206ba8cc01737de9dc2f6a3c943f1483faea08ac0b2d17a47efb",
+  "runtimeSources": 15,
+  "sources": [
+    {
+      "bytes": 12806,
+      "path": "experiments/basalt-generic-native-worker/pipeline.mjs",
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02"
+    },
+    {
+      "bytes": 2216,
+      "path": "experiments/native-worker-vio/frame.mjs",
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "bytes": 13016,
+      "path": "experiments/go-webview-vio-bridge/bridge.cjs",
+      "sha256": "ea317dc2390dac0ab0f4cd81f7d1c7f33f9a5e935d123ec339be4b01530f97fa"
+    },
+    {
+      "bytes": 11348,
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4"
+    },
+    {
+      "bytes": 7934,
+      "path": "experiments/basalt-generic-native-worker/imu.mjs",
+      "sha256": "9fd84ecd125143553b04dbe99fc2b7083bb700c38236f7544e88117ed3de03b8"
+    },
+    {
+      "bytes": 13223,
+      "path": "experiments/basalt-native-quality/native.ts",
+      "sha256": "0dda284a4e3f98ef235c272b8ec98223795286ec9e529d4225249500b761c99e"
+    },
+    {
+      "bytes": 23810,
+      "path": "experiments/basalt-native-quality/model-quality.ts",
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    {
+      "bytes": 17836,
+      "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "bytes": 10254,
+      "path": "experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+    },
+    {
+      "bytes": 7827,
+      "path": "experiments/basalt-generic-native-worker/input.mjs",
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "bytes": 12939,
+      "path": "experiments/basalt-generic-native-worker/controller.mjs",
+      "sha256": "481e1b8a77459da247aa155d0dedcca905209ef2d2acf321e2bf54299455bf7e"
+    },
+    {
+      "bytes": 12788,
+      "path": "apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+      "sha256": "db6ffb79b20ba16781e9d94c01d81aca9f40bd6de7fb654d24a32b44ba47985a"
+    },
+    {
+      "bytes": 59560,
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "sha256": "459924a46846437a36dd6a1c8ad3cf2c5b4338a180e08ac1e56004a97d410e09"
+    },
+    {
+      "bytes": 11041,
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "sha256": "f64f7dde911a1ec9bb4dfeb274dc17e719a607511b0ce9f52034e8b9ccbb0099"
+    },
+    {
+      "bytes": 12041,
+      "path": "apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+      "sha256": "7018a66bfdfb42e2d517e269fd648969ddf756b54b1b7334f9d996a0bd19af80"
+    }
+  ],
+  "reason": "explicit generic-route owned-latest camera scheduling and side-effect-free full model admission",
+  "numericalModulesChanged": false,
+  "hardwareQualification": null,
+  "newAssetsMaterialized": true,
+  "oldManifestPreserved": "1a75d4303fc1518c4d2dce940d63566717520cdffea674e552af44536f269bee",
+  "newManifestSha256": "8892ff08967665656e2481c874a3db557e428cddc06586451e5132def2ccbe0c",
+  "totalAssetBytes": 9206061,
+  "currentApkBuilt": false
+}
