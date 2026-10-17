@@ -1,0 +1,38 @@
+[
+  {
+    "attempt": "compact-envelope83",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-envelope-controls-1af28ba0-683c-4107-b886-d84042e1bf83/receipt.json",
+    "bytes": 1927,
+    "sha256": "a92e6b2b41e74a22ba79c087c1a63c39c66e17317f70c262ea171898d80d4233"
+  },
+  {
+    "attempt": "compact-envelope83",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-envelope-controls-1af28ba0-683c-4107-b886-d84042e1bf83/resource-samples.jsonl",
+    "bytes": 1252,
+    "sha256": "35269e49f0f0cebead9bcf343ffa0944b86be19a8a5d38db823636336cecbf0c"
+  },
+  {
+    "attempt": "compact-envelope83",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-envelope-controls-1af28ba0-683c-4107-b886-d84042e1bf83/stdout.log",
+    "bytes": 8440,
+    "sha256": "2e871c939b2b171bc81a293ae8c9ded42524bec2e788ef75c43c1fae839886b1"
+  },
+  {
+    "attempt": "compact-worker83",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-wire-controls-385254e3-3426-4f88-befb-a166c28664df/receipt.json",
+    "bytes": 1926,
+    "sha256": "fbbed618520c9029c8044f968dd0434af3b22f2290e9ade7145d5ade558ea907"
+  },
+  {
+    "attempt": "compact-worker83",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-wire-controls-385254e3-3426-4f88-befb-a166c28664df/resource-samples.jsonl",
+    "bytes": 1500,
+    "sha256": "c0067aef4b089475ad1c782f91377e71919deb7108f4d5da4accb1dc80aba945"
+  },
+  {
+    "attempt": "compact-worker83",
+    "path": "/tmp/walkthu-basalt-generic-native-worker-external/startup-wire-controls-385254e3-3426-4f88-befb-a166c28664df/stdout.log",
+    "bytes": 8445,
+    "sha256": "edb326fe5d0de05d13b6ec462ea2fdfbb0caf5100b8ac8f67d063d4986d1201e"
+  }
+]

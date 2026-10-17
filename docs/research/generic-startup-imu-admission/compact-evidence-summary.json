@@ -1,0 +1,22 @@
+{
+  "schema": "generic-native-startup-compact-evidence-proof/v1",
+  "functionalSourceCommit": "2ec5d7de",
+  "status": "focused-software-controls-passed",
+  "processingSha256": "e085f45f1b7649964a62508acf8b1d6a9b8b51083d2304b5c26363669ad54cff",
+  "nodeTests": 83,
+  "sourceReversalTests": 3,
+  "actualElapsedS": 3.6039551680150907,
+  "actualHostBridge": true,
+  "authoredEventModelOnly": true,
+  "envelopeBytes": {
+    "currentNativeProfilePrivate": 57926,
+    "currentNativeProfileCompact": 9922,
+    "legalPaddedPrivate": 121926,
+    "legalPaddedCompact": 9922,
+    "unchangedHostCap": 32768
+  },
+  "actualModuleOrBrowserExecution": false,
+  "historicalSourceCommit": "863b9038",
+  "rawOrPrivateSamplesInGit": false,
+  "CPU3Released": true
+}

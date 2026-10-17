@@ -1,0 +1,115 @@
+{
+  "schema": "sanitized-proof-publication/v1",
+  "files": [
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-envelope83/plan.json",
+      "bytes": 79604,
+      "sha256": "fe417b557b15ea8da219f8df96fe51451e9afa4a5cac1c678fb1d180fccbfa9f"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-envelope83/receipt.json",
+      "bytes": 1927,
+      "sha256": "a92e6b2b41e74a22ba79c087c1a63c39c66e17317f70c262ea171898d80d4233"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-envelope83/stdout.txt",
+      "bytes": 8440,
+      "sha256": "2e871c939b2b171bc81a293ae8c9ded42524bec2e788ef75c43c1fae839886b1"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-evidence-summary.json",
+      "bytes": 743,
+      "sha256": "451e3a6dc7e2e6b4caae0f576150fe23fec43d266619114d9f11cb840463bab7"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-external-inventory.json",
+      "bytes": 1729,
+      "sha256": "3f5838fcfc451e73ff37fd0f3a48e0de6bf928c70bf992a953c0e204d292c545"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-worker83/plan.json",
+      "bytes": 79604,
+      "sha256": "a88417f3aa7ff66a17340f90ac4da6993d0fe65c2998fd2b69be908feb1d67fe"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-worker83/receipt.json",
+      "bytes": 1926,
+      "sha256": "fbbed618520c9029c8044f968dd0434af3b22f2290e9ade7145d5ade558ea907"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/compact-worker83/stdout.txt",
+      "bytes": 8445,
+      "sha256": "edb326fe5d0de05d13b6ec462ea2fdfbb0caf5100b8ac8f67d063d4986d1201e"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/external-inventory.json",
+      "bytes": 3363,
+      "sha256": "a150327a84ded90c923d19a346186ed77bd2b83fc3b4e523334986b340e921df"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/final82-pass/plan.json",
+      "bytes": 21568,
+      "sha256": "33ec61f72e6de505a0e6e541e4e604c7f5db50545790ede219fffdbe1e2ce00c"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/final82-pass/receipt.json",
+      "bytes": 1856,
+      "sha256": "a2d6bd3e9bff4e1ab66e44f5e3db710bf25cbf7e1a04c9e603a3f08ae4d3faf4"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/final82-pass/stdout.txt",
+      "bytes": 8150,
+      "sha256": "5e155c35c46b905f6c44b12fda1ac65ec2ca5035534772c858ec20c954b04b04"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/first-green-failed-diagnostic/plan.json",
+      "bytes": 21439,
+      "sha256": "d2deb6c091ede992b7c571278a5c5a597349bde09c47c59c064f85e62a7d20d6"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/first-green-failed-diagnostic/receipt.json",
+      "bytes": 1727,
+      "sha256": "d33440a5119d507ea5a8ffeffb67c6bc57429e4e17fb1798278d77ff4a2c1e99"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/first-green-failed-diagnostic/stdout.txt",
+      "bytes": 8404,
+      "sha256": "a6030ffc8d45039cfb26a08557ed03cb6e633a7f465cf50b2ff13edb6ebdff94"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/initial81-pass/plan.json",
+      "bytes": 21568,
+      "sha256": "18dd4c1f99ed4d769b04e5b54fc20b74d0acebd934de78171df8237c4ca1f2dd"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/initial81-pass/receipt.json",
+      "bytes": 1857,
+      "sha256": "5e910e387ca7a79c848641fd5ef7c924b122bb2825a0aeb19c566969ea0186e2"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/initial81-pass/stdout.txt",
+      "bytes": 8051,
+      "sha256": "3c0906b3838392a046ff9d697a4343ab1b0b39d00eabfdf141fcbcd613b5a4ed"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/red/plan.json",
+      "bytes": 1722,
+      "sha256": "b931b3ee2b8de7f7650e1b769d6159673de3d24fd86e9c52ff52926f49a0ba87"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/red/receipt.json",
+      "bytes": 1343,
+      "sha256": "962d0c5a8472524b033169c073d53356a7ab9bd4c8b2ed25af97bc62bfc942c8"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/red/stdout.txt",
+      "bytes": 2020,
+      "sha256": "d2394b5c1e4c843e1c450146b267bd424b157e0af73fb4e80bb03ac2386eaa22"
+    },
+    {
+      "path": "docs/research/generic-startup-imu-admission/summary.json",
+      "bytes": 5619,
+      "sha256": "f25d3638abafdcf1000eefd3370774d96d011756d22e11d06ba0e3c1df8dac6b"
+    }
+  ]
+}
