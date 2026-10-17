@@ -13,7 +13,61 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 07:54 UTC
+## Current execution checkpoint — 2026-10-17 08:08 UTC
+
+Goal ACTIVE/UNFINISHED. Independent fixed-map PnP/OpenCV11-scene comparison
+ACTUALLY PASSED660 pairs, tool0/external23.713799s/Bash23.63. Six portable
+acceptances (five required plus noise diagnostic), five abstentions; required
+positive/abstention/reference/clean-bound/exception counters all0. No fitted
+alignment or threshold change. Proof4479e3c7, owner9aa077d4. Only the outer
+PID/start was independently observed live; scoped v4 inner/group absence is not
+a global process proof. Actual current public backend11 binding controls also
+PASSED19.037181s/tool0/Bash18.98, all79 pins held/OOM3zero/owned groups absent;
+proof3b49ccc7. Original185 first121+61-prefix+empty/frozen2 image stream is
+still HELD for its reviewed supervisor; never skip the stationary prefix or
+hide the original16-frame bootstrap/128-frame map limit.
+
+Corrected full-cohort learned revisit audit ACTUALLY PASSED28.97s/Bash/tool0,
+all1374 queries/171 catalog entries/234954 causally eligible pairs. Ordered-
+curve proxy finds10 positive queries/14 pairs; retrieval misses ALL10
+(7 ambiguous,3 low-information). Compact co-location has0 positives, so its
+recall is NULL. Query denominators10positive/1127negative/215indeterminate/
+22unknown; all40 selected candidate pairs reference-negative. Historical37/
+1127 original negative-query emissions remain unchanged. This exposes missing
+positive coverage, NOT physical/population FPR or qualified magnetic fixes.
+Proofdd7e5092/publication551145aa; source/seals held, OOM3zero, observed PID/
+start identities and groups absent. Earlier missing-input failure retained.
+
+New pure pending-landmark geometry bfbcc002 ACTUALLY PASS14 authored controls,
+Bash3.32s/tool0/source held/OOM3zero/owned group absent. It triangulates bounded
+known-pose candidates with explicit arbitrary gauge, strict proper rotations,
+baseline/parallax/cheirality/reprojection and complete denominators. Duplicate
+pixels cannot provide independent support; overflow fails without a geometric
+verdict. Every point stays pending and unusable for pose until an independently
+accepted future view verifies it. No map insertion/tracker authority/real-image
+execution is inferred. A pre-test observer SyntaxError is retained,0 tests.
+New constant-memory monotonic feature lineage e236ba8d/988ad1d7 has26 authored
+controls UNRUN; separately versioned rolling bootstrap is under construction.
+Old arbitrary-ID ownership and original replay inputs remain unchanged.
+
+Native smoke candidate six source controls passed Bash0.77s/tool0; original
+observer0.383359s is a PARTIAL after-import-through-child-wait interval, not
+whole execution. Correctionedd3e598 preserves original bytes and explicit
+timing scope, including prior JVM/API observer intervals; actual complete Bash
+durations112.30/199.86 remain inside budgets. New candidate budget binding
+0bd5a7ec/adbef2aa checks complete Bash duration and prepares one new negative
+control, UNRUN. No cached-input preparation, new compiler or Android guest.
+
+Full verify:lint still REQUIRED/UNRUN. Narrow v18 helper1be463a4 now preserves
+old real shared/dist and web buildinfo by normal rename as well as old.next,
+routes TMP/TEMP/TMPDIR/Node cache to workspace, and restores owned originals on
+failure. Ten new lifecycle controls are being executed independently before root
+freeze. No old artifact/cache/raw/SDK/AVD deletion. Next: actual185 image replay,
+streaming lineage/bootstrap controls, whole verify:lint, then internal causal
+map maintenance/native runtime as admitted. Stable lab/QR/inbox unchanged; no
+new owner walk, payment, production merge or hourly reminder.
+
+## Previous execution checkpoint — 2026-10-17 07:54 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking now survives rail navigation
 interrupting entry animation: original production leaf FAILED the exact mounted
