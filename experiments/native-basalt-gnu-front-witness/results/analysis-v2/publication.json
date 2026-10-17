@@ -1,0 +1,50 @@
+{
+  "schema": "walkthu-GNU-v2-analysis-safe-publication/v1",
+  "leaves": {
+    "inner-stdout.txt": {
+      "bytes": 209,
+      "sha256": "e8682989740648bfc144bd26d000f91cbc762a0df2258ba1d1360d589f453e0a"
+    },
+    "analysis-stdout.txt": {
+      "bytes": 198,
+      "sha256": "d736e59782aa7e24c1ce50350c310e8e1d433580fc6387efb371a9b321aa3efc"
+    },
+    "bundle.txt": {
+      "bytes": 98,
+      "sha256": "d0a268a682fd14c89fed46418cf09bd569b17d9156755efb9617957249e0b32c"
+    },
+    "summary.json": {
+      "bytes": 20276,
+      "sha256": "1e99e6d0449439d22d1b5b29831a5d86e8273464422c50b6383467817f4832fe"
+    },
+    "accuracy-input-binding.json": {
+      "bytes": 4325,
+      "sha256": "6528b7e6f82bb1de2026fd5ef1e8ee85d4950156efd4ef3ddbec1f557468ff8f"
+    },
+    "tests.meta.json": {
+      "bytes": 9867,
+      "sha256": "142471877c1db57ab4184385de818900d17dd8b37d071b8d633e99b589ee297c"
+    },
+    "owner-receipt.json": {
+      "bytes": 93477,
+      "sha256": "3af9f273781949efce1e816c7437117e54f203d872733434f4f8219108787da3"
+    },
+    "completion-seal.json": {
+      "bytes": 1044,
+      "sha256": "37d1525f3b141e65c8d05e83228fad2a3b1b62bbba2da69333dc344c05806ad5"
+    },
+    "strict-types.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "worker.json": {
+      "bytes": 3621,
+      "sha256": "0eb25bbbe2b23ec116ed50fb740a8eea7d06ac276a6c5991c6244de6d2754db8"
+    },
+    "tool-terminal.json": {
+      "bytes": 1778,
+      "sha256": "e7b1957f214519f44eb43ff202e0592fa7724a57774eaaf9d6f1124408277c78"
+    }
+  },
+  "raw_verified_decisions_protocol_or_GT_bodies_included": false
+}

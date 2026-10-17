@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-GNU-v2-601-qualification-completion-seal/v1",
+  "status": "all601-raw-witness-policy-and-retirement-verified",
+  "frames": 601,
+  "analysisPlanSha256": "c51e356bcd546fbd5c5283166cb2029df77ef3ceb95398642ba5c4aad03e4e08",
+  "protocolSha256": "9c767196b594b0f854feac00e4f709ed9fce9140cb8ed7afa4f7a412a4d8e5d5",
+  "summarySha256": "1e99e6d0449439d22d1b5b29831a5d86e8273464422c50b6383467817f4832fe",
+  "nativeFullRetirementVerified": true,
+  "protocolFooterVerified": true,
+  "protocolEOFVerified": true,
+  "all601RawProofsVerified": true,
+  "sourceAndInputPostguardsVerified": true,
+  "decisionsSha256": "50e80c8c538d3862c6a7a4d93a9aaf40f583915bf4735529a0e435014814429c",
+  "rawVerifiedSha256": "fb7a6400d35a85789949d365ed57454412715bd8c08525da25c558aa894243c8",
+  "rawVerifiedRows": 601,
+  "rawVerifiedBytes": 31866822,
+  "rawVerifiedCanonicalFiveKeyRows": true,
+  "GTRead": false,
+  "estimatorExecution": false,
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "ownedWrapperAndActualToolExitStillRequired": true
+}

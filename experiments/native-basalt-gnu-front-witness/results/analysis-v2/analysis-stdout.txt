@@ -1,0 +1,1 @@
+{"status":"completed-sealed-GNU-v2-analysis","frames":601,"candidates":568,"policyRetiredRows":0,"prefixRecords":469,"sealSha256":"37d1525f3b141e65c8d05e83228fad2a3b1b62bbba2da69333dc344c05806ad5"}

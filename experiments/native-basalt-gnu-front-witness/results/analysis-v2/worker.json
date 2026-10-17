@@ -1,0 +1,93 @@
+{
+  "schema": "walkthu-GNU-frontend-analysis-worker/v1",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "strict-types",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "commonjs",
+        "--moduleResolution",
+        "node",
+        "--esModuleInterop",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-core.ts",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-cli.ts"
+      ],
+      "launch_monotonic_s": 185306.949650671,
+      "wait_returned": true,
+      "pid": 449506,
+      "completion_observed_monotonic_s": 185329.058954201,
+      "observed_wall_s": 22.109303529985482,
+      "completion_within_phase": true,
+      "exit_code": 0
+    },
+    {
+      "name": "bundle",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-cli.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--format=cjs",
+        "--outfile=/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/analysis.cjs",
+        "--metafile=/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/tests.meta.json"
+      ],
+      "launch_monotonic_s": 185329.075747665,
+      "wait_returned": true,
+      "pid": 449526,
+      "completion_observed_monotonic_s": 185329.14518675,
+      "observed_wall_s": 0.06943908502580598,
+      "completion_within_phase": true,
+      "exit_code": 0
+    },
+    {
+      "name": "analysis",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/analysis.cjs",
+        "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-v1/sealed-analysis-plan-v2.json",
+        "c51e356bcd546fbd5c5283166cb2029df77ef3ceb95398642ba5c4aad03e4e08",
+        "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results"
+      ],
+      "launch_monotonic_s": 185329.152515056,
+      "wait_returned": true,
+      "pid": 449529,
+      "completion_observed_monotonic_s": 185423.367498601,
+      "observed_wall_s": 94.21498354501091,
+      "completion_within_phase": true,
+      "exit_code": 0
+    }
+  ],
+  "GT_or_estimator_execution": false,
+  "configured_saved_public_case_protocol_read": true,
+  "saved_file_analysis_execution": "invocation-pending-outcome-unknown",
+  "actual_bundle_inputs": 13,
+  "summary_sha256": "1e99e6d0449439d22d1b5b29831a5d86e8273464422c50b6383467817f4832fe",
+  "completion_seal_sha256": "37d1525f3b141e65c8d05e83228fad2a3b1b62bbba2da69333dc344c05806ad5",
+  "frames": 601,
+  "prefixRecords": 469,
+  "raw_verified_sha256": "fb7a6400d35a85789949d365ed57454412715bd8c08525da25c558aa894243c8",
+  "raw_verified_bytes": 31866822,
+  "raw_verified_rows": 601
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "walkthu-GNU-v2-accuracy-input-binding/v1",
+  "analysis_plan": {
+    "path": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-v1/sealed-analysis-plan-v2.json",
+    "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-v1/sealed-analysis-plan-v2.json",
+    "bytes": 409365,
+    "sha256": "c51e356bcd546fbd5c5283166cb2029df77ef3ceb95398642ba5c4aad03e4e08"
+  },
+  "analysis_execution_plan": {
+    "path": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-v1/plan-v2.json",
+    "realpath": "/workspace/scratch/generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-v1/plan-v2.json",
+    "bytes": 410393,
+    "sha256": "5743dcdb346b07c842ff76119137c453add36780b6d3cdc7824fdf78efedefff"
+  },
+  "analysis_worker": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/worker.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/worker.json",
+    "bytes": 3621,
+    "sha256": "0eb25bbbe2b23ec116ed50fb740a8eea7d06ac276a6c5991c6244de6d2754db8"
+  },
+  "analysis_outer": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/owner/receipt.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/owner/receipt.json",
+    "bytes": 93477,
+    "sha256": "3af9f273781949efce1e816c7437117e54f203d872733434f4f8219108787da3"
+  },
+  "analysis_tool": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/tool-terminal.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/tool-terminal.json",
+    "bytes": 1778,
+    "sha256": "e7b1957f214519f44eb43ff202e0592fa7724a57774eaaf9d6f1124408277c78"
+  },
+  "summary": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/summary.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/summary.json",
+    "bytes": 20276,
+    "sha256": "1e99e6d0449439d22d1b5b29831a5d86e8273464422c50b6383467817f4832fe"
+  },
+  "completion_seal": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/completion-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/completion-seal.json",
+    "bytes": 1044,
+    "sha256": "37d1525f3b141e65c8d05e83228fad2a3b1b62bbba2da69333dc344c05806ad5"
+  },
+  "raw_verified": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/raw-verified.jsonl",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/raw-verified.jsonl",
+    "bytes": 31866822,
+    "sha256": "fb7a6400d35a85789949d365ed57454412715bd8c08525da25c558aa894243c8"
+  },
+  "decisions": {
+    "path": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/decisions.jsonl",
+    "realpath": "/workspace/scratch/native-basalt-gnu-front-witness-external/analysis-v2/results/decisions.jsonl",
+    "bytes": 964925,
+    "sha256": "50e80c8c538d3862c6a7a4d93a9aaf40f583915bf4735529a0e435014814429c"
+  },
+  "calibration": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/calibration.json",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/calibration.json",
+    "bytes": 2685,
+    "sha256": "974a5e0d2ea9d47e7481b11a1026bea8de62bea36721d402744bf78eb02a3b59"
+  },
+  "config": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/config.json",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/config.json",
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9"
+  },
+  "declaration": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/declaration.json",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-601-preparation-v2/case/declaration.json",
+    "bytes": 699,
+    "sha256": "8ce6dd6348ac9e3e330327cbb196263762126e0fca1c569694911936559903c9"
+  }
+}

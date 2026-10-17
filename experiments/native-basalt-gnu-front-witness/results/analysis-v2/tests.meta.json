@@ -1,0 +1,279 @@
+{
+  "inputs": {
+    "packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+      "bytes": 17836,
+      "imports": [],
+      "format": "esm"
+    },
+    "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2.ts": {
+      "bytes": 6884,
+      "imports": [
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/crypto-js/core.js": {
+      "bytes": 23629,
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/crypto-js/sha256.js": {
+      "bytes": 5538,
+      "imports": [
+        {
+          "path": "node_modules/crypto-js/core.js",
+          "kind": "require-call",
+          "original": "./core"
+        }
+      ],
+      "format": "cjs"
+    },
+    "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof.ts": {
+      "bytes": 6810,
+      "imports": [
+        {
+          "path": "node_modules/crypto-js/sha256.js",
+          "kind": "import-statement",
+          "original": "crypto-js/sha256"
+        },
+        {
+          "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-strict.ts": {
+      "bytes": 18899,
+      "imports": [],
+      "format": "esm"
+    },
+    "experiments/basalt-native-quality/model-quality.ts": {
+      "bytes": 23810,
+      "imports": [
+        {
+          "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/qualification-v2.ts": {
+      "bytes": 4250,
+      "imports": [
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2.ts",
+          "kind": "import-statement",
+          "original": "./native-proof-v2"
+        },
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof.ts",
+          "kind": "import-statement",
+          "original": "./proof"
+        },
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-strict.ts",
+          "kind": "import-statement",
+          "original": "../long-profile-v1/post-analysis/provider-strict"
+        },
+        {
+          "path": "experiments/basalt-native-quality/model-quality.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/experiments/basalt-native-quality/model-quality"
+        },
+        {
+          "path": "packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/basalt-geometric-quality-packet"
+        }
+      ],
+      "format": "esm"
+    },
+    "../generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-core.ts": {
+      "bytes": 10955,
+      "imports": [
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2"
+        },
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/qualification-v2.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/qualification-v2"
+        },
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof"
+        }
+      ],
+      "format": "esm"
+    },
+    "packages/shared/src/indoor/registration.ts": {
+      "bytes": 5347,
+      "imports": [],
+      "format": "esm"
+    },
+    "packages/shared/src/indoor/engine.ts": {
+      "bytes": 29154,
+      "imports": [
+        {
+          "path": "packages/shared/src/indoor/registration.ts",
+          "kind": "import-statement",
+          "original": "./registration"
+        }
+      ],
+      "format": "esm"
+    },
+    "experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/readiness.ts": {
+      "bytes": 6959,
+      "imports": [
+        {
+          "path": "node:assert/strict",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "packages/shared/src/indoor/engine.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine"
+        }
+      ],
+      "format": "esm"
+    },
+    "../generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-cli.ts": {
+      "bytes": 8867,
+      "imports": [
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "../generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-core.ts",
+          "kind": "import-statement",
+          "original": "./analysis-core"
+        },
+        {
+          "path": "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2"
+        },
+        {
+          "path": "experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/readiness.ts",
+          "kind": "import-statement",
+          "original": "/workspace/scratch/indoor-runtime/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/readiness"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../native-basalt-gnu-front-witness-external/analysis-v2/analysis.cjs": {
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:assert/strict",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "../generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-cli.ts",
+      "inputs": {
+        "node_modules/crypto-js/core.js": {
+          "bytesInOutput": 20329
+        },
+        "node_modules/crypto-js/sha256.js": {
+          "bytesInOutput": 4189
+        },
+        "../generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-cli.ts": {
+          "bytesInOutput": 10062
+        },
+        "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/native-proof-v2.ts": {
+          "bytesInOutput": 6805
+        },
+        "packages/shared/src/indoor/basalt-geometric-quality-packet.ts": {
+          "bytesInOutput": 17328
+        },
+        "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/proof.ts": {
+          "bytesInOutput": 5822
+        },
+        "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-strict.ts": {
+          "bytesInOutput": 15600
+        },
+        "experiments/basalt-native-quality/model-quality.ts": {
+          "bytesInOutput": 20109
+        },
+        "../indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/qualification-v2.ts": {
+          "bytesInOutput": 3952
+        },
+        "../generic-web-cache-admission/experiments/native-basalt-gnu-front-witness/analysis-core.ts": {
+          "bytesInOutput": 9648
+        },
+        "experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/readiness.ts": {
+          "bytesInOutput": 6969
+        },
+        "packages/shared/src/indoor/registration.ts": {
+          "bytesInOutput": 4357
+        },
+        "packages/shared/src/indoor/engine.ts": {
+          "bytesInOutput": 26441
+        }
+      },
+      "bytes": 154289
+    }
+  }
+}
