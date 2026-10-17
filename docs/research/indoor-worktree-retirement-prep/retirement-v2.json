@@ -1,0 +1,266 @@
+{
+  "schema": "walkthu-ordinary-source-worktree-retirement-v2",
+  "status": "completed",
+  "started_utc": "2026-10-17T01:45:28Z",
+  "proposal_sha256": "34256f786a8517cc9da4b4152a37b1a2805cee00e8a1a476da8aa9f5954849c2",
+  "root_head": "efbe247c3dd0b940dbb7162d6ae330b83e5db63e",
+  "authorization": "Root explicitly authorized exactly three primary normal retirements; all five lanes cleared current/planned pins. Backup excluded. UID0 infrastructure unknown accepted explicitly.",
+  "spaces_before": {
+    "/workspace": 169160704,
+    "/tmp": 707473408
+  },
+  "entries": [
+    {
+      "path": "/workspace/scratch/indoor-db-integration-plan",
+      "branch": "refs/heads/research/db-integration-gate-plan",
+      "head": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13",
+      "started_utc": "2026-10-17T01:45:29Z",
+      "spaces_before": {
+        "/workspace": 169156608,
+        "/tmp": 707473408
+      },
+      "clean_status": "",
+      "ignored_symlinks": [
+        {
+          "path": "/workspace/scratch/indoor-db-integration-plan/apps/web/node_modules",
+          "link": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+          "target_before": {
+            "realpath": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+            "device": 27,
+            "inode": 698322,
+            "mode": 16832,
+            "size": 4096,
+            "mtime_ns": 1792098960173730298
+          },
+          "target_after": {
+            "realpath": "/workspace/scratch/indoor-runtime/apps/web/node_modules",
+            "device": 27,
+            "inode": 698322,
+            "mode": 16832,
+            "size": 4096,
+            "mtime_ns": 1792098960173730298
+          }
+        },
+        {
+          "path": "/workspace/scratch/indoor-db-integration-plan/node_modules",
+          "link": "/workspace/scratch/indoor-runtime/node_modules",
+          "target_before": {
+            "realpath": "/workspace/scratch/indoor-runtime/node_modules",
+            "device": 27,
+            "inode": 698367,
+            "mode": 16832,
+            "size": 28672,
+            "mtime_ns": 1792160776224128118
+          },
+          "target_after": {
+            "realpath": "/workspace/scratch/indoor-runtime/node_modules",
+            "device": 27,
+            "inode": 698367,
+            "mode": 16832,
+            "size": 28672,
+            "mtime_ns": 1792160776224128118
+          }
+        }
+      ],
+      "references": {
+        "time_utc": "2026-10-17T01:45:30Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1781,
+        "known_inbound_aliases": [],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-db-integration-plan"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T01:45:30Z",
+      "spaces_after": {
+        "/workspace": 212176896,
+        "/tmp": 707473408
+      },
+      "retained_branch_head": "c3af7a82ddbe8cd2c6c3110eb538d182f7d53b13",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 43020288,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    },
+    {
+      "path": "/workspace/scratch/indoor-v4-supervisor",
+      "branch": "refs/heads/fix/indoor-v4-supervisor",
+      "head": "f084623e24e35fb519986b20b9a946ed24237177",
+      "started_utc": "2026-10-17T01:45:30Z",
+      "spaces_before": {
+        "/workspace": 212172800,
+        "/tmp": 707473408
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T01:45:32Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1781,
+        "known_inbound_aliases": [],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-v4-supervisor"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T01:45:33Z",
+      "spaces_after": {
+        "/workspace": 254095360,
+        "/tmp": 707473408
+      },
+      "retained_branch_head": "f084623e24e35fb519986b20b9a946ed24237177",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 41922560,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    },
+    {
+      "path": "/workspace/scratch/indoor-android-camera-imu-binding",
+      "branch": "refs/heads/research/android-camera-imu-binding",
+      "head": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3",
+      "started_utc": "2026-10-17T01:45:33Z",
+      "spaces_before": {
+        "/workspace": 254095360,
+        "/tmp": 707473408
+      },
+      "clean_status": "",
+      "ignored_symlinks": [],
+      "references": {
+        "time_utc": "2026-10-17T01:45:34Z",
+        "readable_process_matches": [],
+        "unreadable_processes": [
+          {
+            "pid": 221,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          },
+          {
+            "pid": 274,
+            "uid": 0,
+            "state": "S",
+            "fields": [
+              "cwd",
+              "exe",
+              "fd",
+              "maps"
+            ]
+          }
+        ],
+        "zombies_skipped": 1781,
+        "known_inbound_aliases": [],
+        "root_source_reference_matches": [],
+        "global_no_reference_claim": false
+      },
+      "command": [
+        "git",
+        "-C",
+        "/workspace/scratch/indoor-runtime",
+        "worktree",
+        "remove",
+        "/workspace/scratch/indoor-android-camera-imu-binding"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "ended_utc": "2026-10-17T01:45:35Z",
+      "spaces_after": {
+        "/workspace": 304529408,
+        "/tmp": 707153920
+      },
+      "retained_branch_head": "f2f9ea8ff414c3f4b3f57d1f0fc261ee175989d3",
+      "worktree_registered_after": false,
+      "observed_overlay_delta_bytes": 50434048,
+      "status": "removed-normally-ref-retained-targets-unchanged"
+    }
+  ],
+  "limits": [
+    "No force/prune/cache deletion/raw relocation; normal git worktree remove only.",
+    "Known alias and readable process checks are bounded; unreadable infrastructure references remain UNKNOWN.",
+    "External source/cache symlink targets retained; tracked historical artifacts remain in Git and root-equivalent history.",
+    "Observed free-space delta includes unrelated concurrent filesystem activity; no unattributed reclaim claim."
+  ],
+  "backup": {
+    "path": "/workspace/scratch/dense-motion-source-audit",
+    "present": true,
+    "head": "df2547e0beb5931c259024741e75ee55a58aeddc",
+    "retained_ref": "df2547e0beb5931c259024741e75ee55a58aeddc"
+  },
+  "ended_utc": "2026-10-17T01:45:35Z",
+  "elapsed_s": 6.79467757299426,
+  "spaces_after": {
+    "/workspace": 304529408,
+    "/tmp": 707153920
+  },
+  "observed_overlay_delta_bytes": 135368704
+}
