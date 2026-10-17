@@ -1,0 +1,10 @@
+{
+  "schema": "walkthu-tmp-forensic-controls-tool-receipt/v1",
+  "source_commit": "815090b6",
+  "tool_exit": 0,
+  "completion_chunk": "ea7dda",
+  "full_bash_seconds": 0.685,
+  "tests": 8,
+  "passed": 8,
+  "SDK_AVD_disk_copy_or_guest_executed": false
+}
