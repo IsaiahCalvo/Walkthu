@@ -1,0 +1,21 @@
+{
+  "AST_files": 3,
+  "AS_bytes": 134217728,
+  "CPU": 0,
+  "actual_RAM_mount_or_SDK_or_AVD_body_or_emulator": false,
+  "actual_pid": 462533,
+  "authored_methods": 7,
+  "elapsed_s": 0.25641800099401735,
+  "errors": 0,
+  "failures": 0,
+  "remaining_owned": [],
+  "schema": "walkthu-NEW-RAM-warm-source-controls/v1",
+  "source_pre_post_held": true,
+  "sources_sha256": {
+    "controls.py": "84b5d0f9409c07dfd04d2ff2c911700f2b9263e65295e8e35dbe9ac5c589f6ab",
+    "prepare_ram.py": "3f5f4dd3c117ebac119a2cd99f28a206a18f9cee07d85096a9745d82fb6c6bcb",
+    "ram_watch.py": "476e9a2f816d5dd535726ebd7e099be73078b5556f5bd1bd1f606cb710abc145"
+  },
+  "status": "passed-authored-only",
+  "whole_cap_s": 30
+}

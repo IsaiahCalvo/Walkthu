@@ -1,0 +1,12 @@
+test_actual_source_overlay_only_preserves_old_native_and_new_finite_budget (controls.Source.test_actual_source_overlay_only_preserves_old_native_and_new_finite_budget) ... ok
+test_15GiB_boundary_refused (controls.Watch.test_15GiB_boundary_refused) ... ok
+test_OOM_change_refused (controls.Watch.test_OOM_change_refused) ... ok
+test_exact_sampled_limit_inclusive (controls.Watch.test_exact_sampled_limit_inclusive) ... ok
+test_floor_refused (controls.Watch.test_floor_refused) ... ok
+test_observed_gap_is_measured_not_claimed_exact (controls.Watch.test_observed_gap_is_measured_not_claimed_exact) ... ok
+test_one_block_above_budget_refused (controls.Watch.test_one_block_above_budget_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.154s
+
+OK
