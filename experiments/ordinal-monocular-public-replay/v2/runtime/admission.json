@@ -1,0 +1,29 @@
+{
+  "base_public_plan_sha256": "3171ca770ab00e4aec740c244380e88a539b43050ab9f9416455be7cc4014af9",
+  "current_binding_controls": {
+    "counts": {
+      "bytes": 312,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/checks/results/first/actual-counts.json",
+      "sha256": "d13375f8b2529e049143e5f92dac876d18d8081d546deaa2f4ebd650401cae56"
+    },
+    "receipt": {
+      "bytes": 2910,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/checks/results/first/receipt.json",
+      "sha256": "37d021b4b78f1c7a78b66e7ad2e71d570387e2c85076606740d4cebb1ede687e"
+    },
+    "tool": {
+      "bytes": 678,
+      "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/checks/results/first/tool-observation.json",
+      "sha256": "6754ff6be827b75a7caad3c9b57347d400a465d820a487aef8fe0d2fb3a63cec"
+    }
+  },
+  "independent_fixed_map_pnp_11_reference": {
+    "bytes": 2292,
+    "path": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/prerequisites/pnp11-completed-proof.json",
+    "sha256": "389f1fb15aee8e4882dbcf79d4cfe7ef66b5afc1a65de9f3b413d5c47c7dc627"
+  },
+  "note": "Actual11binding and genuineMono11/660reference bound. root_execution_lease NULL is honest source-only audit state; execution authorization must be independently recorded in actual parent tool lease/caller evidence, not manufactured from a JSON verified flag. No images/replay yet.",
+  "root_execution_lease": null,
+  "schema": "ordinal-public-v2-prerequisites/v1",
+  "status": "actual-proofs-bound-external-root-lease-required"
+}

@@ -1,0 +1,47 @@
+{
+  "actual_source": "d1bb2fc7",
+  "files": {
+    "input_seal": {
+      "bytes": 516,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/input-seal.json",
+      "sha256": "08397924ba059a6d57395c200fa123e1ae165adcc057ef17ec433ce0c5a8e722"
+    },
+    "opencv_seal": {
+      "bytes": 331,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/opencv-seal.json",
+      "sha256": "1ee62da8e47d77cb7747b900e41bc802babf0f55ad9493f70d1081401b50b083"
+    },
+    "owner": {
+      "bytes": 9151,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/owner/receipt.json",
+      "sha256": "9aa077d49e3c8870c5294d8496bf1634e47e95966eb07567500076aa6760b437"
+    },
+    "portable_seal": {
+      "bytes": 198,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/portable-seal.json",
+      "sha256": "bec1fd870fc91fa629b7861760f1ab4e00e85e3c27b3581af11889df9051ce70"
+    },
+    "report": {
+      "bytes": 30025,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/comparison.json",
+      "sha256": "a4a8d6e67e01be144661d18f278120c3ccf0b136e7d2cf50a705f559a1b1885b"
+    },
+    "runner_plan": {
+      "bytes": 32811,
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/v2/plan.json",
+      "sha256": "06606c2141eb67a37dfc08a6d4b9ff2d2e6985a31e7b24eeffb9ec040e45bacc"
+    },
+    "tool": {
+      "bytes": 2846,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/actual-tool-observation.json",
+      "sha256": "2f2d7eb6043c1c29f6cdec1576905ddd9c0b49e13a5bf7ba8132111f37b51664"
+    },
+    "worker": {
+      "bytes": 2942,
+      "path": "/workspace/scratch/ordinal-fixed-map-pnp-reference-external/actual-e2461357-ccad-42b6-8b28-f2228cb3da35/worker.json",
+      "sha256": "a69618ccad15dc52f1c18ae57e1a3d46e83325db55eec835edb831f391a326b6"
+    }
+  },
+  "role": "fixed-map-PnP-reference-v2",
+  "schema": "walkthu-root-reviewed-ordinal-completed-proof/v1"
+}
