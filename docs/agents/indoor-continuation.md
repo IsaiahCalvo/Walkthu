@@ -48,8 +48,13 @@ callers retain completion ACK. One active plus one latest pending frame, explici
 replacement/retirement counters, actual backend completion kept separate, fatal
 raw128/derived64/camera250ms/RPC900ms guards retained. Independent source ACKeecae8c8.
 Exact72 authored mailbox/model/controller/capacity controls PASSED1.722662s/exit0,
-all38 pins held, owned/groups empty; receipt344c63d2. Actual mobile React/type/lint
-and continuous150-opportunity replay still required. Root also found and repaired
+all38 pins held, owned/groups empty; receipt344c63d2. Actual Node22 mobile82 tests
+PASS16.188s and full mobile types PASS28.833s after a narrow typed ACK-mock repair.
+Scoped ESLint verified all9 files actually admitted, then FAILED on an existing
+render-time constructor callback accessing a React ref; mailbox diagnostic memo
+also omitted its new dependency. Source ownership/subscription correction is in
+progress, with no lint suppression; next rebind processing/assets and rerun focused
+checks. Both failed batches retained. Continuous150 replay still unexecuted. Root also found and repaired
 exact reversible source derivation and cross-worktree proof portability; those
 three unchanged Python derivation controls await the focused integration gate.
 
@@ -2996,3 +3001,22 @@ have passed; web/mobile/types/build/audit are not yet complete. No protected
 apps/packages/root dependency changes while it runs. Native posthoc proposals
 and20Hz cadence work are SOURCE-ONLY disjoint experimental lanes during this
 CPU lease; tests/replays/full runtime hashes wait for explicit release.
+
+## Capacity and next execution — 2026-10-17 03:15 UTC
+
+Exact historical Expo-Go, platform and independent tracking/editing summaries are
+archived under docs/research/indoor-source-archive/2026-10-15 with hashes/restore
+refs. Customer/source-specific noise and supplied-plan summaries are excluded from
+new archival and their original checkouts/refs remain. Three safe clean worktrees
+may be normally retired after archive-push confirmation; no force/raw/cache removal.
+Fresh-checkout duplicate stage-b results were omitted only after identical original
+files and Git objects verified retained, restoring tmp reserve; no original data
+removed. An initial focused retry refused before any test at the disk guard.
+
+Long same320/config15 fixed601 preparation f01ff1c9 is leased CPU0/512MiB under
+admission9f289c60; no result inferred here. Thin GNU driver build17decfed and real
+source-paced runtime36bff9e5 are HELD. Exclusive genuine NDK22-TU/14math build685c8cc1
+is source-only,4GiB+root256/1800whole,workspace-only output; no GNU object reuse or
+Android runtime claim. Packaged C++ runtime/strip identity must be verified before
+APK qualification. New separate asynchronous JNI mobile adapter source is ongoing;
+cached MIT crypto-js4.2 is explicitly declared, no native hashing/API change.
