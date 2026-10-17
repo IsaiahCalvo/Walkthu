@@ -1,0 +1,22 @@
+// MIT. All4 sealed streams plus all fresh101 prefixes; no estimator/GT or raw coordinates out.
+import fs from'node:fs';import assert from'node:assert/strict';import{evaluate,type Sample}from'./evaluator';import{currentContext,bindActualOutput,denyReentry,canonical,bodySha}from'./admission';
+import{createSavedPublicDecoder}from'../usability/experiments/public-tracking-usability/evaluator';
+const[planFile,want,outFile]=process.argv.slice(2),bytes=fs.readFileSync(planFile);assert.equal(bodySha(bytes),want);const p=JSON.parse(bytes.toString());
+const read=(x:any)=>{const b=fs.readFileSync(x.path);assert.equal(b.length,x.bytes);assert.equal(bodySha(b),x.sha256);return b;};
+const results:any={schema:'config7-vs15-prospective-readiness-post/v1',status:'pending',streams:{},originalFixedSchedulesUnchanged:true,physicalAccuracy:null,GTRead:false,estimatorRerun:false,automaticPhysicalFixes:false,sourceToHostMapping:null};
+const save=()=>fs.writeFileSync(outFile,JSON.stringify(results,null,2)+'\n');save();let decoded=0,queries=0,pairs=0;
+for(const stream of p.streams){
+ const sourcePlan=JSON.parse(read(stream.sourcePlan).toString()),summary=JSON.parse(read(stream.summary).toString()),manifest=JSON.parse(read(stream.manifest).toString());assert.equal(summary.status,'passed');const series:any={};
+ for(const kind of['nominal','prefix']){
+  const spec=stream[kind],caseMeta=summary.cases.find((c:any)=>c.name===spec.caseName),a=caseMeta.actualGenericAdmission;assert(caseMeta.status==='passed'&&caseMeta.completed===spec.count&&caseMeta.acknowledged===spec.count);
+  const profile=manifest.profiles[stream.rate];assert.equal(JSON.parse(profile.files['config.json']).value0['config.vio_max_iterations'],stream.configuration==='config7'?7:15);for(const f of['calibration.json','config.json'])assert.equal(bodySha(profile.files[f]),sourcePlan.derivedFilesSha256[f]);
+  const expected={rate:stream.rate,step:stream.step,scope:{source_clock:'TUMVI-author-common-nanoseconds',clock_epoch:'room1-author-export-1',frame_epoch:'high-detail-public-'+stream.rate+'-world-v1'},filesSha256:sourcePlan.derivedFilesSha256,processing:sourcePlan.processing[stream.rate],moduleSha:sourcePlan.artifacts['backend.wasm'].sha256,hostSha:sourcePlan.artifacts['backend-host.js'].sha256};
+  const context=currentContext(a,expected),decode=createSavedPublicDecoder(context),raw=read(spec.rows).toString();assert(raw.endsWith('\n'));const lines=raw.trimEnd().split('\n');assert.equal(lines.length,spec.count);const inputHashes:string[]=[];
+  const samples:Sample[]=lines.map((line:string,i:number)=>{assert(Buffer.byteLength(line)<=1048576);const row=JSON.parse(line);bindActualOutput(row.output,a);inputHashes.push(bodySha(canonical({...row.input,control:'normalized-case-kind'})));const s=decode(row),c=s.candidate;decoded++;return{index:i,sourceNs:s.targetNs,consumedNs:s.source.consumedNs,sourceClock:s.source.sourceClock,clockEpoch:s.source.clockEpoch,frameEpoch:s.source.frameEpoch,ownerKey:canonical(a.context),eligible:c!==null,qualification:c?'initial':'none',status:s.state,reason:s.reason,position:c?[c.xM,c.yM,c.upM]:null,receiptSteadyNs:s.source.receiptSteadyNs,emissionSteadyNs:s.source.emissionSteadyNs};});denyReentry(samples);series[kind]={samples,inputHashes};
+ }
+ assert.deepEqual(series.prefix.inputHashes,series.nominal.inputHashes.slice(0,101),'all-fresh-prefix-inputs-exact');
+ const cases:any[]=[];
+ for(const variant of p.variants){const options={minimumChordM:.5 as const,variant},full=evaluate(series.nominal.samples,options),prefix=evaluate(series.prefix.samples,options);assert.deepEqual(prefix.records,full.records.slice(0,101),'independent-prefix-engine-records');assert.deepEqual(prefix.summary.fixes,full.summary.fixes.filter((f:any)=>f.index<101),'causal-prefix-fixes');queries+=302;pairs+=101;cases.push({variant,nominal:full.summary,prefix:prefix.summary,prefixExactRecords:101});}
+ results.streams[stream.label]={sourceNominal:201,sourcePrefix:101,all302DecodedAgainstIndependentCreate:true,noReentryAllowed:true,cases};save();
+}
+assert.equal(decoded,1208);assert.equal(queries,6040);assert.equal(pairs,2020);results.status='completed-ideal-user-readiness-software-only';results.decodedSourceRecords=decoded;results.engineQueries=queries;results.independentPrefixRecordComparisons=pairs;for(const stream of p.streams)for(const k of['nominal','prefix'])read(stream[k].rows);assert.equal(bodySha(fs.readFileSync(planFile)),want);save();console.log(JSON.stringify({status:results.status,decoded,queries,pairs}));
