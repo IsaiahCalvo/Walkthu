@@ -13,7 +13,65 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 06:58 UTC
+## Current execution checkpoint — 2026-10-17 07:18 UTC
+
+Goal ACTIVE/UNFINISHED. Causal heading comparison ACTUALLY PASS20.94s/180/tool0:
+same601 source rows, source-selected33/173 twoXY fixes, identical step distances
+and scale. Across427 common future queries, shipped VIO XY RMSE0.0336205m versus
+camera-optical-heading shortcut8.2063425m; maxima0.067371m/12.5155644m. Both428/601
+estimates,173 initial unknowns, all5 prefixes exact. Selection sealed before2XY
+reference access, both predictions sealed before future reference scoring; no
+reference orientation. One calibrated TUMVI rig/configured-gravity plane only,
+NOT human heading, physical-up or phone/map accuracy. Controls18+strict types
+separately PASS. Full publication b8749072817371af42fca45dffe6d6c635813d7907843f574f79ed9803abff77;
+results in experiments/native-basalt-carry-heading-qualification-v1/results.
+
+The optional local Go feature port ACTUALLY PASS33/33, tool0/Bash12.56s, all29
+source/tool guards held, owned[]/OOM0. Exact current feature adapter/real tracker
+is used before the unchanged summary boundary; no image/coordinate journal or
+upload, App mount, default change, Expo export or QR publication. Source ea8a849b/
+1ac30fbf, proof a90d4ae7. Learned compact/ordered-curve controls ACTUALLY PASS22
+after preserving a real sparse-checkout fixture-path failure and narrowly binding
+the existing reviewed source paths. No public reference reread yet. Proof9b341c9d.
+
+Portable monocular initializer ACTUALLY FAILED37:33 pass/4 genuine positive/math
+failures, tool1/Bash8.46s. No relabeling those inputs as unsupported. Single-scene
+unchanged-throw diagnostic ACTUALLY identified unused tall-U completion columns
+for a38x9 SVD; this does not yet prove active-U/full-V/reconstruction. Original
+c388 source remains unchanged. A separately versioned thin-U implementation,
+independent same-matrix NumPy reference and genuine fixed-map PnP continuation
+are being implemented; no phone tracking or ready-map claim. OpenCV comparison
+is frozen but blocked by the failed positive prerequisite, not run.
+
+Actual Android guest TERMINAL FAILED2616.737345s/tool1/Bash2616.29. Boot1454.942880
+and exact APK installation597.674207 passed; System.load plus post-load ELF hashes
+actually succeeded. ABI1 connect failed IllegalStateException before create;
+directV2 failed after loading/before create, exact guard UNKNOWN. Both JNI call
+counts0: no L1/Service-L2/native tracking qualification. Both private journals and
+logcat retained and guest-SHA checked. Full new AVD forensics INCOMPLETE: SDK
+rehashes used23.847791s of the shared30s phase, leaving6.152209s for a copier that
+timed out. Partial state retained; never claim full-state preservation. Original
+SDK/AVD/cache/quarantine unchanged. All54 actual PID/start identities and their
+groups absent, OOM0. RamWatch best-effort4814 samples/max gap14.693432s, not
+continuous enforcement. Exact safe proof1b054c32 under v2-direct/results/
+actual-RAM-guest-v1-failed. No publisher, retry or L2 guest launched.
+
+Factory capture/controller/qualifier source5ad8b201/d77a14fb is now integrated
+after heading publication released its pins. Twenty-eight new cases, current
+project types/lint and real Kotlin API compile remain pending. The current model20
+and defaults remain unchanged. A separate production fix will normalize only the
+trusted Android private-root alias while retaining strict child-path guards;
+aliasing is a source hazard, NOT the established cause of this failed guest.
+
+Next: current app/Kotlin v19 checks then fresh whole verify:lint v18, while disjoint
+lanes fix/test portable numerical continuation and qualify learned revisits. Exact
+v20 metadata proposes ten dormant SOURCE checkouts (831.98MiB potential ONLY);
+all current owners cleared but full body/root/alias/process checks and exact root
+approval remain required before normal retirement. No old cache/raw/artifact
+deletion. Stable lab/QR/inbox unchanged; no payment, owner walk, customer upload,
+production merge or hourly reminder.
+
+## Previous execution checkpoint — 2026-10-17 06:58 UTC
 
 Goal ACTIVE/UNFINISHED. The same frozen private-tmpfs Android attempt has now
 ACTUALLY BOOTED in1454.942880s within its original1800s boot bound. API/ABI and
