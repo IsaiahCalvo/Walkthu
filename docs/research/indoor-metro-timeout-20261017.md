@@ -34,3 +34,20 @@ Read-only primary-source identities (SHA256):
 - `metro/src/index.flow.js`: c94ba99cfbde23da39eb35f8ee1edd31a4160765882dabd5e17eaf590d41f8ae
 - `metro/src/DeltaBundler/WorkerFarm.js`: f393bbf5b1c1a373de5b2f7e0c329c3bf07212600c9e3073031619ab2aa7a4c5
 - `metro-file-map/src/index.js`: 3e19b6f5ea5a203d520dc9e7477c3849f1d7bef9b733d68247917c7081d5b9bc
+
+Live follow-up plan051c66e5 reaches `onBegin` at2.819s but still reports
+`dep_graph_loading` and progress0/0. `runMetro` returning does not establish
+dependency-graph readiness; initialization can remain asynchronous. These are
+partial host observations, not a terminal result or a demonstrated cause.
+
+Read-only manifest analysis finds122 dependency installation roots whose union
+has only4 ancestry-minimal roots. Combined default watchFolders may reduce that
+further; production config was not executed for this count. Installed FileMap
+index.js:172 performs exact-string Set deduplication, not ancestor pruning.
+Watcher passes those roots to the crawler; node crawler index.js:112 recursively
+searches every root, and its native-find path also passes every root. Repeated
+nested roots can therefore repeat directory walks even when the output Map
+deduplicates files. This is a concrete redundant-work candidate, not proof it
+caused240s. After the frozen run, test an ancestry-pruned identical visibility
+union with sibling-boundary/coverage controls; preserve resolver/ignore behavior,
+native deadlines and the original failed attempt.
