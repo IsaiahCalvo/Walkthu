@@ -276,6 +276,11 @@
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java",
       "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
     },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/__pycache__/verification.cpython-312.pyc": {
+      "bytes": 1004,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/__pycache__/verification.cpython-312.pyc",
+      "sha256": "8e1e2fc2004faa55dd6a62c9d66af11f8456ff152ec7f5e5f000165c0f3f006e"
+    },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py": {
       "bytes": 5474,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/api-check/freeze.py",
@@ -356,6 +361,11 @@
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/native-context.ts",
       "sha256": "5105b49770ed4192499df67917708f59cf8e906e82578b6c4b7a4740236028aa"
     },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/original-boundaries.d.ts": {
+      "bytes": 5129,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/original-boundaries.d.ts",
+      "sha256": "ea7534eefe716f01e4023e9c2bb8005f8cef376fb1964d589fe6459c9136b1f4"
+    },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.test.ts": {
       "bytes": 7427,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.test.ts",
@@ -366,10 +376,20 @@
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owned-port.ts",
       "sha256": "0c64afe6c98da154d22cb31fd23f66bc1b8c854a1e8a30fdbd04bddf3056099d"
     },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze-types.py": {
+      "bytes": 1998,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze-types.py",
+      "sha256": "33e623a8d72dcb656fffeaeb738a2d1993ccf2f24c02c8fcc8031aa52598acc1"
+    },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py": {
       "bytes": 3229,
       "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/freeze.py",
       "sha256": "222f7a36f59f28db66d68d84e8d1a049d94ceebbc9540ba8f7453cdfc91ae927"
+    },
+    "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/types-plan.json": {
+      "bytes": 701014,
+      "realpath": "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/owner-check/types-plan.json",
+      "sha256": "04444b51f271155bbf778cee0a6d4e70904a38ad6a0bb0b72af2cf568a1e67b0"
     },
     "/tmp/walkthu-native-basalt-async/apps/mobile/modules/walkthu-native-basalt/package.json": {
       "bytes": 100,
@@ -505,6 +525,61 @@
       "bytes": 796,
       "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-preflight-failed/summary.json",
       "sha256": "f898ff6c8d5a7177c6d7317a2943705118e2e6f8e521dab4f1b0035dcbe68efc"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-typescript-controls.stderr": {
+      "bytes": 0,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-typescript-controls.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-typescript-controls.stdout": {
+      "bytes": 219,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-typescript-controls.stdout",
+      "sha256": "e5950f0c60d9217f136062452a00dfda82f429bc2f5908a860fd82d66bf37caa"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-verification-controls.stderr": {
+      "bytes": 102,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-verification-controls.stderr",
+      "sha256": "b6a161abed43b9a0dba9259cd451b39b20b10425ac13cc14786554c0e6fac7f1"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-verification-controls.stdout": {
+      "bytes": 0,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/authored-verification-controls.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/caller-result.json": {
+      "bytes": 354,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/caller-result.json",
+      "sha256": "49110ae92cd17f09fdac4d21a6882db36125ace0254706aa1b11ee014f3fc506"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/post-write-observation.json": {
+      "bytes": 443,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/post-write-observation.json",
+      "sha256": "4c0558a3d70e30b2e778ee4b5a33e75ea15ba199838387d994eff758a59c9169"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/publication.json": {
+      "bytes": 1497,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/publication.json",
+      "sha256": "1166368f91c703b586573b7ba50e004c0d6ce3faf02dcb2e8f5721b802866b2d"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/receipt.json": {
+      "bytes": 3297,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/receipt.json",
+      "sha256": "9dc5c8a1bac3cf02522a95fa5d4e36b3abaccd1cbbfd3b814756b134074bf406"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/strict-es2022-async-types.stderr": {
+      "bytes": 0,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/strict-es2022-async-types.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/strict-es2022-async-types.stdout": {
+      "bytes": 1508,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/strict-es2022-async-types.stdout",
+      "sha256": "47d26232b41f4bd6b617bcd09c231ee1f0d4ec0bb4e250b609aa79b67c64614c"
+    },
+    "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/summary.json": {
+      "bytes": 487,
+      "realpath": "/tmp/walkthu-native-basalt-async/docs/research/native-basalt-android-host/results/owner-controls-types-failed/summary.json",
+      "sha256": "9beb0ac894da60ba6cb3261d2ddb36469432f393f2b75777a36ffefdecccb48e"
     },
     "/usr/bin/timeout": {
       "bytes": 47984,
