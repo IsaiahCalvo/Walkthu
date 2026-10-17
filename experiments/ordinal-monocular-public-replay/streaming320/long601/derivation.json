@@ -1,0 +1,68 @@
+{
+  "edits": [
+    {
+      "bytes": 3843,
+      "derived_sha256": "5cc9f4120e659e95ed66c8f3fc9f852eeb2a138e64767b55a7a2904512c2c49f",
+      "edits": [
+        {
+          "after": "COUNTS={'nominal':601,'prefix':301,'empty':1,'frozen':2}",
+          "before": "COUNTS={'nominal':121,'prefix':61,'empty':1,'frozen':2}",
+          "count": 1
+        }
+      ],
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/producer.py",
+      "reverse_exact": true,
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/resolution320/producer.py",
+      "source_sha256": "6ea42f4f46d499825e9c6c963f03ae83246b56f3f00cc8b5e60d42ce1f152745"
+    },
+    {
+      "bytes": 3695,
+      "derived_sha256": "e36724c3da90866c6e2851cbd219f97d18b71bdc3c2773a547235b6a4784f610",
+      "edits": [
+        {
+          "after": "from '../backend/",
+          "before": "from './backend/",
+          "count": 1
+        },
+        {
+          "after": "const epoch='public-room1-streaming320-long601-'+caseName",
+          "before": "const epoch='public-room1-streaming320-'+caseName",
+          "count": 1
+        }
+      ],
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "reverse_exact": true,
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/adapter.mjs",
+      "source_sha256": "86b097a3a0ebca17047e034b9fa7bf4ea56495de831a2d0475b155239c31775e"
+    },
+    {
+      "bytes": 6848,
+      "derived_sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1",
+      "edits": [
+        {
+          "after": "from '../normalize.mjs'",
+          "before": "from './normalize.mjs'",
+          "count": 1
+        },
+        {
+          "after": "totalBytes>40*1024*1024",
+          "before": "totalBytes>8*1024*1024",
+          "count": 1
+        }
+      ],
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+      "reverse_exact": true,
+      "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/driver.mjs",
+      "source_sha256": "9a9829eec483000da2f574ef4e8ae703a84b225e8ab356959c70614dd06b1730"
+    }
+  ],
+  "numerical_or_pixel_threshold_or_projection_edits": false,
+  "original185_unchanged": true,
+  "packet_bytes_unchanged": 311300,
+  "research_only_case_bytes_changed": [
+    8388608,
+    41943040
+  ],
+  "row_bytes_unchanged": 65536,
+  "schema": "provided-streaming320-long601-count-only-derivation/v1"
+}

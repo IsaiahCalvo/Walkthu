@@ -1,0 +1,40 @@
+{
+  "calibration_sha256": "6286c43a43b2cce8f4c3974765106a8da13c357b888d4a5c44f085616e96a04c",
+  "changed_scope": "fixed601/301 research cohort, fresh owner labels and40MiB durable case bound only",
+  "hardware_or_capture_authority": false,
+  "implementation": [
+    {
+      "bytes": 3843,
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/producer.py",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/producer.py",
+      "sha256": "5cc9f4120e659e95ed66c8f3fc9f852eeb2a138e64767b55a7a2904512c2c49f"
+    },
+    {
+      "bytes": 6848,
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+      "sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1"
+    },
+    {
+      "bytes": 3695,
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/adapter.mjs",
+      "sha256": "e36724c3da90866c6e2851cbd219f97d18b71bdc3c2773a547235b6a4784f610"
+    },
+    {
+      "bytes": 2787,
+      "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/derivation.json",
+      "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/derivation.json",
+      "sha256": "fbb7c0d0e4d126ee7f2f1649dbd47028196dd06a4b551805720b7593df232acc"
+    }
+  ],
+  "original_pixel_transform_id": "provided-room1-ds512-to-virtual320x240-quantize-then-linear/v1",
+  "original_processing_sha256": "c05d25bedcf47b2b165a6111b9d9fa010532d590b64c01f9454b0e1416bd5ade",
+  "pixel_or_numerical_math_changed": false,
+  "resolution": [
+    320,
+    240
+  ],
+  "same_projection_quantization_tracker_backend_and_thresholds": true,
+  "schema": "provided-streaming320-long601-count-only-processing/v1"
+}

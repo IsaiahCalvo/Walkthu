@@ -1,0 +1,161 @@
+{
+  "derived_sha256": "0e916aa937f3f72a73ddc382b348c8f27c607dc1824e94a91e75712821ce1a9f",
+  "edits": [
+    {
+      "after": "Fixed real streaming320905.",
+      "before": "Fixed real streaming320185.",
+      "count": 1
+    },
+    {
+      "after": "C = H.parent / 'checks/results/actual-v1'",
+      "before": "C = H / 'checks/results/actual-v1'",
+      "count": 1
+    },
+    {
+      "after": "sys.path.insert(0, str(H.parent))",
+      "before": "sys.path.insert(0, str(H))",
+      "count": 1
+    },
+    {
+      "after": "BASE_SHA = None  # Exact immutable base SHA is independently pinned in runtime/plan.json.",
+      "before": "BASE_SHA = '723054167c6538897b04dcfa767e5cdc18c4326797c21d8c641cfae517782aa0'",
+      "count": 1
+    },
+    {
+      "after": "    evidence = validate()\n    previous = json.loads((H / 'baseline-input-seals.json').read_text())\n    receipt = json.loads(Path(previous['receipt']['path']).read_text())\n    tool = json.loads(Path(previous['tool']['path']).read_text())\n    assert receipt['status'] == 'passed' and receipt['source_pre_post_held'] and receipt['source_final_held']\n    assert receipt['source_plan_sha256'] == '929825ba38fa357e3e261030935d3cbb981dfd3923f568ca72b0f596cbf3ba28'\n    assert receipt['remaining_owned'] == [] and all(receipt['group_absence'].values())\n    assert tool['actual_tool_exit'] == 0 and tool['actual_outer_monotonic_s'] < 180\n    assert tool['poses'] == 0 and tool['internal_accepted_seeds'] == 0",
+      "before": "    evidence = validate()",
+      "count": 1
+    },
+    {
+      "after": "'base_source_plan_sha256': sha((H / 'plan.json').read_bytes())",
+      "before": "'base_source_plan_sha256': BASE_SHA",
+      "count": 1
+    },
+    {
+      "after": "summary['transactions'] == 905",
+      "before": "summary['transactions'] == 185",
+      "count": 1
+    },
+    {
+      "after": "expected = {'empty': 1, 'frozen': 2, 'prefix': 301, 'nominal': 601}",
+      "before": "expected = {'empty': 1, 'frozen': 2, 'prefix': 61, 'nominal': 121}",
+      "count": 1
+    },
+    {
+      "after": "",
+      "before": "    baseline = json.loads((R / 'baseline-input-seals.json').read_text())\n    original_summary = json.loads(Path(baseline['summary']['path']).read_text())\n",
+      "count": 1
+    },
+    {
+      "after": "",
+      "before": "        original = next(c for c in original_summary['cases'] if c['name'] == name)\n",
+      "count": 1
+    },
+    {
+      "after": "with (out / (name + '.jsonl')).open('rb') as stream:",
+      "before": "with (out / (name + '.jsonl')).open('rb') as stream, Path(baseline['raw'][name]['path']).open('rb') as old:",
+      "count": 1
+    },
+    {
+      "after": "                assert sha(line) == case['rowsSha256'][ordinal]\n                row = json.loads(line)",
+      "before": "                old_line = old.readline()\n                assert sha(line) == case['rowsSha256'][ordinal] and sha(old_line) == original['rowsSha256'][ordinal]\n                row = json.loads(line); prior = json.loads(old_line)",
+      "count": 1
+    },
+    {
+      "after": "                assert source['sourceIndex'] == ordinal and source['sourceNs'] == json.loads((H / 'plan.json').read_text())['frames'][ordinal]['sourceNs']\n",
+      "before": "                # The only pixel-header change is its separately declared backend/source context SHA.\n                assert {k: v for k, v in source.items() if k != 'processingSha256'} == {k: v for k, v in prior['providedSource'].items() if k != 'processingSha256'}\n                assert row['localPort']['features'] == prior['localPort']['features']\n                assert row['localPort']['state'] == prior['localPort']['state']\n",
+      "count": 1
+    },
+    {
+      "after": "assert ordinal + 1 == expected[name]",
+      "before": "assert ordinal + 1 == expected[name] and old.readline() == b''",
+      "count": 1
+    },
+    {
+      "after": "'old185_full_record_equality_requires_separate_sealed_comparison': True,",
+      "before": "'rawPixelAndFeatureEqualityWithFrontend185': True,",
+      "count": 1
+    },
+    {
+      "after": "nominal['normalizedRowsSha256'][:301]",
+      "before": "nominal['normalizedRowsSha256'][:61]",
+      "count": 1
+    },
+    {
+      "after": "'actual905-counts.json'",
+      "before": "'actual185-counts.json'",
+      "count": 1
+    },
+    {
+      "after": "'transactions': 905, 'cases': safe, 'causalPrefix301': True,\n              'old185_full_record_equality_requires_separate_sealed_comparison': True",
+      "before": "'transactions': 185, 'cases': safe, 'causalPrefix61': True,\n              'samePixelsAndFeaturesAsCurrentFrontend185': True",
+      "count": 1
+    },
+    {
+      "after": "'all905_sealed_counts'",
+      "before": "'all185_sealed_counts'",
+      "count": 1
+    },
+    {
+      "after": "    raw = (H / 'plan.json').read_bytes()\n    runtime = json.loads((R / 'plan.json').read_text())\n    assert sha(raw) == runtime['base_plan_sha256']",
+      "before": "    raw = (H / 'plan.json').read_bytes(); assert sha(raw) == BASE_SHA",
+      "count": 1
+    },
+    {
+      "after": "'base_plan_sha256': sha(raw)",
+      "before": "'base_plan_sha256': BASE_SHA",
+      "count": 1
+    },
+    {
+      "after": "fixed-real905-action",
+      "before": "fixed-real185-action",
+      "count": 1
+    },
+    {
+      "after": "provided-streaming320905",
+      "before": "provided-streaming320185",
+      "count": 2
+    },
+    {
+      "after": "provided-streaming320-real905",
+      "before": "provided-streaming320-real185",
+      "count": 1
+    },
+    {
+      "after": "    source_frames = json.loads((H / 'plan.json').read_text())['frames']\n    safe = []\n",
+      "before": "    safe = []\n",
+      "count": 1
+    },
+    {
+      "after": "source_frames[ordinal]['sourceNs']",
+      "before": "json.loads((H / 'plan.json').read_text())['frames'][ordinal]['sourceNs']",
+      "count": 1
+    },
+    {
+      "after": "    evidence = validate()\n    controls = json.loads((R / 'plan.json').read_text())['new_source7_completed_proof']\n    assert controls is not None, 'new-source-controls7-actual-proof-missing-runtime-held'\n    proof_raw = Path(controls['path']).read_bytes()\n    assert len(proof_raw) == controls['bytes'] and sha(proof_raw) == controls['sha256']\n    proof = json.loads(proof_raw)\n    assert proof['schema'] == 'provided-streaming320-long601-source7-completed/v1'\n    assert proof['status'] == 'passed' and proof['actual_tool_exit'] == 0\n    assert proof['tests'] == 7 and proof['pass'] == 7 and proof['fail'] == 0 and proof['skip'] == 0\n    assert proof['source_pre_post_final_held'] and proof['remaining_owned'] == []\n",
+      "before": "    evidence = validate()\n",
+      "count": 1
+    },
+    {
+      "after": "phases = {}; reasons = {}; features = {}; bootstrap_reasons = {}; maintenance = {}; frontend_states = {}; at_least24 = 0",
+      "before": "phases = {}; reasons = {}; features = {}; bootstrap_reasons = {}; maintenance = {}",
+      "count": 1
+    },
+    {
+      "after": "                features[str(n)] = features.get(str(n), 0) + 1\n                state = row['localPort']['state']; frontend_states[state] = frontend_states.get(state, 0) + 1\n                at_least24 += int(n >= 24)",
+      "before": "                features[str(n)] = features.get(str(n), 0) + 1",
+      "count": 1
+    },
+    {
+      "after": "'inputFeatureCountHistogram': features, 'frontendStateHistogram': frontend_states,\n                     'currentInputAtLeast24Count': at_least24, 'waitingBootstrapReasons': bootstrap_reasons,",
+      "before": "'inputFeatureCountHistogram': features, 'waitingBootstrapReasons': bootstrap_reasons,",
+      "count": 1
+    }
+  ],
+  "forward_derivation_exact": true,
+  "numerical_backend_or_pixel_equations_changed": false,
+  "removed_old185_comparison_replaced_by_full_record_compare_saved_phase": true,
+  "schema": "long601-counting-orchestration-derivation/v1",
+  "source": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/runtime/commands.py",
+  "source_sha256": "c226e47b11ddee6e58bdb4266d370574f68659d707ee558f1d0dc10015138652"
+}
