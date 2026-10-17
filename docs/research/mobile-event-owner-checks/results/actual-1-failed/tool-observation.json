@@ -1,0 +1,29 @@
+{
+  "schema": "mobile-event-owner-checks-actual/v1",
+  "status": "FAILED-one-Host-absence-assertion",
+  "actual_tool_exit": 1,
+  "actual_tool_chunk": "7f1662",
+  "independent_whole_s": 50.78786003799178,
+  "Bash_real_s": 50.77,
+  "counts": {
+    "tests": 28,
+    "passed": 27,
+    "failed": 1
+  },
+  "event_port_new_tests_passed": 10,
+  "auxiliary_tests_passed": 7,
+  "Host_passed": 10,
+  "source_final_held": true,
+  "owned_pids_and_groups_independently_absent": true,
+  "three_OOM_counters": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "not_run": [
+    "V2-UI config",
+    "four-leaf lint",
+    "mobile types"
+  ],
+  "limits": "Source inputs and selected tools pinned; dynamic installed dependency/DSO closure UNKNOWN. No native/camera/hardware/data/phone execution."
+}

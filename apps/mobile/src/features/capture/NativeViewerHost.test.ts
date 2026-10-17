@@ -4,6 +4,7 @@ import {nativeAuxiliaryFixture} from "../../../../web/src/components/viewer/indo
 import { createElement, type PropsWithChildren } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { runInNewContext } from "node:vm";
 import type { WebViewProps } from "react-native-webview";
 import type { ArcoreIndoorSessionProps } from "./ArcoreIndoorSession";
 import { NativeViewerHost } from "./NativeViewerHost";
@@ -128,7 +129,15 @@ it("forwards request-scoped absence without replacing the manual web viewer",()=
   let port:NativeViewerProviderPortProps|null=null;
   render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner",walkthroughId:"walk",renderProvider:p=>{port=p;return null;}}));
   load();receive(command("start"));const old=port! as NativeViewerProviderPortProps;
-  act(()=>old.onUnavailable?.());expect(mock.scripts.some(s=>s.includes('"state":"unsupported"'))).toBe(true);
+  act(()=>old.onUnavailable?.());
+  const packets:Record<string,unknown>[]=[];
+  const nativeWindow={dispatchEvent:(event:{data:string})=>packets.push(JSON.parse(event.data) as Record<string,unknown>)};
+  for(const script of mock.scripts.filter(s=>s.startsWith("window.dispatchEvent("))){
+    runInNewContext(script,{window:nativeWindow,MessageEvent:class {constructor(_type:string,options:{data:string}){Object.assign(this,options);}}});
+  }
+  expect(packets.filter(packet=>packet.state==="unsupported")).toEqual([
+    expect.objectContaining({...old.request,kind:"ready",state:"unsupported",reason:"native-provider-capabilities-unavailable"}),
+  ]);
   expect(screen.getByTestId("real-host-webview-seam")).toBeTruthy();expect(mock.web!.source).toEqual({uri:url});
   receive(command("start",{requestId:"replacement-available"}));const count=mock.scripts.length;
   act(()=>old.onUnavailable?.());expect(mock.scripts).toHaveLength(count);

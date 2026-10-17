@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-mobile-event-owner-external-caller/v1",
+  "plan_sha256": "25db9b398fa780ac0c9a98fd3a49140ff9c36297d2a81a7978d080443c684200",
+  "caller_pid": 481546,
+  "source_commit": "cc278e79c1f948cff0778b77a9dc69c75bfc7b07",
+  "other_forecast_bytes": 805306368,
+  "basis": "UI512MiB+jointsource256MiB; AndroidAPI held; Mono numerical terminal",
+  "argv": [
+    "/bin/bash",
+    "-c",
+    "time -p \"$@\"",
+    "walkthu-mobile-focused",
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=5s",
+    "725s",
+    "/usr/bin/taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+    "--plan",
+    "/workspace/scratch/mobile-event-owner-checks-external/4a81d6bd-8de7-4200-bfea-926d6e1a2ac8/plan.json",
+    "--expected-plan-sha256",
+    "25db9b398fa780ac0c9a98fd3a49140ff9c36297d2a81a7978d080443c684200",
+    "--minor-reserve-bytes",
+    "805306368"
+  ],
+  "actual_exit": 1,
+  "whole_s": 50.78786003799178,
+  "tool_exit_still_required": true,
+  "child_pid": 481569,
+  "within720": true,
+  "outputs": {
+    "stdout.log": {
+      "bytes": 237,
+      "sha256": "3a79992616d26b43ca2c6dbc67fd90ed83a4b94194c0a400fbea04157accbd38"
+    },
+    "stderr-time.log": {
+      "bytes": 32,
+      "sha256": "88b34637d9aaef1e545988c4416c9aed9545dbfae7021748d957022240faee02"
+    }
+  }
+}

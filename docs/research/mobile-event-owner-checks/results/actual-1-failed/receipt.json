@@ -1,0 +1,91 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "command-failed:actual-Host-port-auxiliary-28",
+  "final_before_publication": {
+    "group_absence": {
+      "481605": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10741239808,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1029099520,
+      "tmp_free": 539324416
+    },
+    "wall_s": 49.3417927059927
+  },
+  "final_resources": {
+    "conservative_bytes": 10735636480,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1029115904,
+    "tmp_free": 539324416
+  },
+  "group_absence": {
+    "481605": true
+  },
+  "id": "d061bb51-f630-412f-8013-977455c1422b",
+  "initial_resources": {
+    "conservative_bytes": 10724253696,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1031462912,
+    "tmp_free": 539324416
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 16777216,
+  "owned_rss_sampled_peak_bytes": 505118720,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+        "run",
+        "--root",
+        "/workspace/scratch/indoor-runtime/apps/mobile",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--config",
+        "/workspace/scratch/indoor-runtime/apps/mobile/vitest.config.ts",
+        "src/features/capture/NativeViewerHost.test.ts",
+        "src/features/capture/native-basalt-witness-capture-port.test.ts",
+        "src/features/capture/native-basalt-witness-auxiliary.test.ts",
+        "--outputFile=/workspace/scratch/native-basalt-v2-android-api-external/d061bb51-f630-412f-8013-977455c1422b/mobile-28.json"
+      ],
+      "cap_s": 120,
+      "error": "command-failed:actual-Host-port-auxiliary-28",
+      "exit_code": 1,
+      "failure_observed_wall_s": 36.56268292700406,
+      "group": 481605,
+      "label": "actual-Host-port-auxiliary-28",
+      "pid": 481605,
+      "status": "failed",
+      "system_s": 4.97739,
+      "user_s": 19.578938,
+      "wait4_maxrss_kib": 277324,
+      "wall_s": 36.562143845978426
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "walkthu-mobile-event-owner-focused-check-result/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11481260032,
+  "source_final_held": true,
+  "source_plan_sha256": "25db9b398fa780ac0c9a98fd3a49140ff9c36297d2a81a7978d080443c684200",
+  "status": "failed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/d061bb51-f630-412f-8013-977455c1422b/tmp",
+  "wall_s_lower_bound": 49.3417927059927
+}

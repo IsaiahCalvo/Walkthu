@@ -1,0 +1,22 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/capture/NativeViewerHost.test.ts > forwards request-scoped absence without replacing the manual web viewer
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/capture/NativeViewerHost.test.ts:131:100
+    129|   render(createElement(NativeViewerHost,{viewerUrl:url,ownerId:"owner"…
+    130|   load();receive(command("start"));const old=port! as NativeViewerProv…
+    131|   act(()=>old.onUnavailable?.());expect(mock.scripts.some(s=>s.include…
+       |                                                                                                    ^
+    132|   expect(screen.getByTestId("real-host-webview-seam")).toBeTruthy();ex…
+    133|   receive(command("start",{requestId:"replacement-available"}));const …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

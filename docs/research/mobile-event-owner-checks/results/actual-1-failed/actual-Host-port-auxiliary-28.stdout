@@ -1,0 +1,25 @@
+
+ RUN  v4.1.10 /workspace/scratch/indoor-runtime/apps/mobile
+
+ ❯ src/features/capture/NativeViewerHost.test.ts (11 tests | 1 failed) 2893ms
+     ✓ mounts the real default source in external-viewer mode only after a current web request  1237ms
+     ✓ uses ordinary web sign-in without a provider and returns to the trusted walkthrough 127ms
+     ✓ retires the native source on background and never automatically restarts it 269ms
+     ✓ readonly mode never advertises or mounts a provider, including stale prior callbacks 171ms
+     ✓ preserves a live source through same-walkthrough SPA page/hash changes and retires another route 133ms
+     ✓ retires on a foreign SPA message URL even before its navigation callback 214ms
+     ✓ removes the descriptor during same-document auth navigation and requires a fresh request on return  309ms
+     ✓ routes all schemes through the explicit HTTPS policy instead of automatic external linking 23ms
+     ✓ passes a separate request-scoped auxiliary callback and rejects it after readOnly retirement 151ms
+   × forwards request-scoped absence without replacing the manual web viewer 154ms
+   ✓ rejects stale absence after readonly navigation without altering the viewer 81ms
+ ✓ src/features/capture/native-basalt-witness-capture-port.test.ts (10 tests) 78ms
+ ✓ src/features/capture/native-basalt-witness-auxiliary.test.ts (7 tests) 1179ms
+   ✓ auxiliary waits actual active controller admission without binding inactive cleanup  829ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 27 passed (28)
+   Start at  07:37:28
+   Duration  34.46s (transform 5.88s, setup 0ms, import 10.05s, tests 4.15s, environment 17.92s)
+
+JSON report written to /workspace/scratch/native-basalt-v2-android-api-external/d061bb51-f630-412f-8013-977455c1422b/mobile-28.json
