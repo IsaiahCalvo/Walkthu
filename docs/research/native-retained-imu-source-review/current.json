@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-native-retained-imu-source-review/v1",
+  "status": "SOURCE-ACK-ONLY-NO-CONCRETE-BLOCKER",
+  "utc": "2026-10-17T03:41:08.636389+00:00",
+  "root_base_head": "fa899b1258e4645304cc7883709f214be3e36ad7",
+  "snapshot": "Root-owned uncommitted source. ACK binds listed exact working bytes; not a committed-source or actual Android execution claim.",
+  "source_files": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11512,
+      "sha256": "7330c52c323055b1701029d034298045a7eed3db22771eb24b20f5d883f1a7b7"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "bytes": 1257,
+      "sha256": "56d18ef2b0b91fa93aaa9e9ae8ded74fd9430d20f92410c520c847337f211ac2"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40027,
+      "sha256": "ebebd25223c2663feddda1332038a09f3797be7b2e95eb4ce8648464f0beff37"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/controls/RetainedImuBatchControls.kt",
+      "bytes": 3624,
+      "sha256": "d85ecf9f5fdc17551c15062a5275b1f74c46f64778afc0dc24fe1959f7b6633c"
+    }
+  ],
+  "findings": [],
+  "assessments": [
+    "RetainedImuBatch synchronizes offer/takeReady/size. takeReady obtains the buffer lock then claims AckWindow atomically through synchronized claimIfAvailable. Main-thread acknowledge touches only AckWindow, not the buffer: no opposite lock order exists in this integration. Java/Kotlin synchronized monitor reentrancy makes claimIfAvailable calling claim safe.",
+    "Actual onSensorChanged remains on the session.worker handler. Existing per-kind SourceClock.admit rejects source rollback, sensor slot identity is checked, source nanoseconds and native receipt nanoseconds are copied unchanged, global ordinals remain actual callback order, and event value arrays are copied into independent lists/maps before retention.",
+    "Existing32 buffer and25ms-or16 dispatch threshold remain. Pending ACK does not claim/throw away the retained samples or increment a fictitious dropped batch. A rejected offer when32 are retained increments saturated droppedSamples once for that actually discarded record; takeReady still runs so the full retained buffer can recover after a valid ACK.",
+    "Delivery copies the bounded list before clearing the producer list. Previously published samples therefore cannot be changed by later offer/clear. Production never mutates retained sample maps/value lists after their construction.",
+    "Session keys are new UUIDs and each owns a separate AckWindow. Stale or foreign ACK tokens do not clear a current replacement session. Session live/current/generation/closed/failure checks still gate queued main-thread publication; shutdown unregisters listeners and quits the worker safely. No replay into a new session is added.",
+    "The new policy marker says retention, not backend consumption or measured cadence. droppedSamples describes actual capacity rejection; droppedBatchesForUnacknowledgedImu no longer increments for retained deferral. Existing no-calibration/no-mapping/no-metric/no-heading fields remain unchanged."
+  ],
+  "limits": [
+    "Drain occurs on the next actual sensor callback after an ACK, not synchronously within acknowledgeImu. This patch makes no EOF/stop-tail delivery promise.",
+    "Sensor hardware rates, JS scheduling, actual loss absence, sustained tracking and on-device API compilation are not proved by source inspection.",
+    "New authored production-helper controls were read only. Root JVM session77862 is a separate execution; no result is inferred here.",
+    "No tests/compiler/runtime/raw trace/coordinate/GT reads or app edits by reviewer. No changes to32/16/25ms, source timestamps, producer sample values or source qualification were made by this review."
+  ]
+}
