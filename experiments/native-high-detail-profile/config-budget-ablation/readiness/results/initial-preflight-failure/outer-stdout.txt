@@ -1,0 +1,1 @@
+{"status": "failed", "output": "/tmp/walkthu-native-high-detail-profile-external/readiness-600cab7f-d928-40be-8cdd-d0739e239d7d", "wholeSeconds": 0.22131974998046644, "remainingOwned": []}

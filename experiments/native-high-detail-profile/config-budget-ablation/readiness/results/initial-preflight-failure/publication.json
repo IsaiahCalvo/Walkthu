@@ -1,0 +1,39 @@
+{
+  "schema": "readiness-initial-preflight-failure/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/failed-freeze.py",
+      "bytes": 4094,
+      "sha256": "d6551668ca97bcb8d52c3343158110e0d2252010a1a0aeba5b679de24bfde37d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/failed-plan.json",
+      "bytes": 27102,
+      "sha256": "8a1aba54208340bd54676929dd5c0b666ccf7d285fdf33905a3537dd3d139063"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/failed-run.py",
+      "bytes": 6468,
+      "sha256": "2b3156416509270326f26bfa84b4cdb2a784daaa5d0dcdf84462cf1add48c328"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/outer-stdout.txt",
+      "bytes": 189,
+      "sha256": "4fcd2b96bef1b6ba56cf82490c2e7d4e67848478be8ede5d7dfc4a0f8ac25a47"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/outer-time.txt",
+      "bytes": 29,
+      "sha256": "2dee10ad4292a609bd9020a41de7895cd376e6df69c46e838a06d2295ab19a83"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/results/initial-preflight-failure/receipt.json",
+      "bytes": 795,
+      "sha256": "ecca31a3031d74983d4d3a4d878b950cb7a1253bb8a8f4c0db0b3f018073dcea"
+    }
+  ],
+  "rowParsing": false,
+  "testsExecuted": 0,
+  "numericalReadinessExecuted": false,
+  "remainingOwned": []
+}

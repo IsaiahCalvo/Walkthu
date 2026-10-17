@@ -1,0 +1,19 @@
+{
+  "schema": "high-detail-prospective-readiness-stage/v1",
+  "status": "failed",
+  "uuid": "readiness-600cab7f-d928-40be-8cdd-d0739e239d7d",
+  "planSha256": "8a1aba54208340bd54676929dd5c0b666ccf7d285fdf33905a3537dd3d139063",
+  "wholeCapSeconds": 180,
+  "stages": [],
+  "remainingOwned": [],
+  "GTRead": false,
+  "estimatorExecuted": false,
+  "wasmExecuted": false,
+  "sourceRoot": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness",
+  "output": "/tmp/walkthu-native-high-detail-profile-external/readiness-600cab7f-d928-40be-8cdd-d0739e239d7d",
+  "reason": "KeyError:'realpath'",
+  "cleanups": [],
+  "finalReason": "KeyError:'realpath'",
+  "wholeSeconds": 0.22131974998046644,
+  "postWriteObservedSeconds": 0.22146837698528543
+}

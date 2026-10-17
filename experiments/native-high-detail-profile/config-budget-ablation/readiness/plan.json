@@ -17,7 +17,8 @@
       "summary": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
         "bytes": 822425,
-        "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+        "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json"
       },
       "manifest": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
@@ -31,7 +32,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
           "bytes": 20563451,
-          "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+          "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl"
         }
       },
       "prefix": {
@@ -40,7 +42,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl",
           "bytes": 8939943,
-          "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011"
+          "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl"
         }
       }
     },
@@ -58,7 +61,8 @@
       "summary": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
         "bytes": 822425,
-        "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+        "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json"
       },
       "manifest": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
@@ -72,7 +76,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
           "bytes": 20799646,
-          "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+          "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl"
         }
       },
       "prefix": {
@@ -81,7 +86,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl",
           "bytes": 10076889,
-          "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4"
+          "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl"
         }
       }
     },
@@ -99,7 +105,8 @@
       "summary": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json",
         "bytes": 822380,
-        "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4"
+        "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json"
       },
       "manifest": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
@@ -113,7 +120,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-nominal/raw.jsonl",
           "bytes": 20781066,
-          "sha256": "f18a6e7d9f0b5f2ef254c841ac34f52eec36e62762ca473d46876293cc44ba61"
+          "sha256": "f18a6e7d9f0b5f2ef254c841ac34f52eec36e62762ca473d46876293cc44ba61",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-nominal/raw.jsonl"
         }
       },
       "prefix": {
@@ -122,7 +130,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-prefix/raw.jsonl",
           "bytes": 9022200,
-          "sha256": "8e659842551898a09f912c7a18cea39cb4dbc4eb7d30381baaf635769b07e342"
+          "sha256": "8e659842551898a09f912c7a18cea39cb4dbc4eb7d30381baaf635769b07e342",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-prefix/raw.jsonl"
         }
       }
     },
@@ -140,7 +149,8 @@
       "summary": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json",
         "bytes": 822380,
-        "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4"
+        "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4",
+        "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json"
       },
       "manifest": {
         "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
@@ -154,7 +164,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-nominal/raw.jsonl",
           "bytes": 20806575,
-          "sha256": "550ec3556c2b8c9431bb58e5dde2a029c72382c759051a1b27c442a7d53e8e20"
+          "sha256": "550ec3556c2b8c9431bb58e5dde2a029c72382c759051a1b27c442a7d53e8e20",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-nominal/raw.jsonl"
         }
       },
       "prefix": {
@@ -163,7 +174,8 @@
         "rows": {
           "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-prefix/raw.jsonl",
           "bytes": 10083681,
-          "sha256": "507ef2575b5a1d77f99e267abebaac0ed04fcea41098a244f3be6412989f2bce"
+          "sha256": "507ef2575b5a1d77f99e267abebaac0ed04fcea41098a244f3be6412989f2bce",
+          "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-prefix/raw.jsonl"
         }
       }
     }
@@ -246,7 +258,8 @@
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json",
       "bytes": 822425,
-      "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+      "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/public-materialize-3341b746-ed74-49c5-a6bf-6f577c2dc063/assets/manifest.json",
@@ -257,22 +270,26 @@
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl",
       "bytes": 20563451,
-      "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4"
+      "sha256": "bc9bef6a0c1536ef227f923437aa1bb3dac605b986c52947d3f416fe2a2af8e4",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-nominal/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl",
       "bytes": 8939943,
-      "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011"
+      "sha256": "0730aa565065be9357a1ffed236cd8c2c532d108e531504b4e8e6d39d116b011",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/source20Hz-prefix/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl",
       "bytes": 20799646,
-      "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac"
+      "sha256": "a634734214c8172f025087fc2430baa6869aacab9052e8d99ea58b64a59ef6ac",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-nominal/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl",
       "bytes": 10076889,
-      "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4"
+      "sha256": "a4c79b286ec5e0c8183f666bfd91fa73d6561118fa9d6cb2c069f1b9c552efb4",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/authored10Hz-prefix/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/publication.json",
@@ -301,7 +318,8 @@
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json",
       "bytes": 822380,
-      "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4"
+      "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/summary.json"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
@@ -312,22 +330,26 @@
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-nominal/raw.jsonl",
       "bytes": 20781066,
-      "sha256": "f18a6e7d9f0b5f2ef254c841ac34f52eec36e62762ca473d46876293cc44ba61"
+      "sha256": "f18a6e7d9f0b5f2ef254c841ac34f52eec36e62762ca473d46876293cc44ba61",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-nominal/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-prefix/raw.jsonl",
       "bytes": 9022200,
-      "sha256": "8e659842551898a09f912c7a18cea39cb4dbc4eb7d30381baaf635769b07e342"
+      "sha256": "8e659842551898a09f912c7a18cea39cb4dbc4eb7d30381baaf635769b07e342",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/source20Hz-prefix/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-nominal/raw.jsonl",
       "bytes": 20806575,
-      "sha256": "550ec3556c2b8c9431bb58e5dde2a029c72382c759051a1b27c442a7d53e8e20"
+      "sha256": "550ec3556c2b8c9431bb58e5dde2a029c72382c759051a1b27c442a7d53e8e20",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-nominal/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-prefix/raw.jsonl",
       "bytes": 10083681,
-      "sha256": "507ef2575b5a1d77f99e267abebaac0ed04fcea41098a244f3be6412989f2bce"
+      "sha256": "507ef2575b5a1d77f99e267abebaac0ed04fcea41098a244f3be6412989f2bce",
+      "realpath": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/authored10Hz-prefix/raw.jsonl"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/cli.ts",
@@ -434,8 +456,8 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/freeze.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/freeze.py",
-      "bytes": 4094,
-      "sha256": "d6551668ca97bcb8d52c3343158110e0d2252010a1a0aeba5b679de24bfde37d"
+      "bytes": 4164,
+      "sha256": "3888961317925ca9d605e1157829b035441b9a564350fdc87fed6ea29af2b367"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/run.py",
