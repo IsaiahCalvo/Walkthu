@@ -3,6 +3,12 @@
 Source implementation; actual GNUv2 outputs and reference have not been opened
 by this lane. This does not qualify tracking or deliver a metric result.
 
+Actual authored verification:42 controls pass in0.416616s (tool exit0/0.535864s),
+including full601 denominator/endpoint, missing/extra rows, sticky retirement,
+unknown initialization, scope/clock substitution, prefix equality and the
+unchanged numerical mechanics. Source pre/post identities held; no child,
+reference or real pose records were used. Receipt5f94162d is in `results/controls.json`.
+
 The numerical evaluator is a reversible port of the existing fixed-first-source
 SE3 scorer. Only its query cap, group name and error label change from201 to601;
 `numerical-port.json` binds both bodies. Quaternion, reference interpolation,

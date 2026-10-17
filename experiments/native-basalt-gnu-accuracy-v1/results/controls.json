@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-GNU601-postmetric-authored-controls/v1",
+  "status": "passed",
+  "tests": 42,
+  "failures": 0,
+  "errors": 0,
+  "elapsed_s": 0.41661637599463575,
+  "source_pins": {
+    "experiments/native-basalt-gnu-accuracy-v1/LICENSE": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc",
+    "experiments/native-basalt-gnu-accuracy-v1/normalized.py": "a6382de993532288d52bd1daedc5a07e762c63205ca35503eea72a5331bebdcc",
+    "experiments/native-basalt-gnu-accuracy-v1/test_normalized.py": "4dac01494e3930403462c7cf5ab0301e96d87765c1fc42f6e52d71b9c8652c1c",
+    "experiments/native-basalt-gnu-accuracy-v1/numerical-port.json": "bbbbceca6f4ff0eb824ca0d4d7fa0cc0e38ab5533b4bab439a86446218d9e2ea",
+    "experiments/native-basalt-gnu-accuracy-v1/PROTOCOL.md": "2e6b81b20671a5a3117615b5079d4e39d06d4e67ed1b0645f0a4224ac442e293",
+    "experiments/native-basalt-gnu-accuracy-v1/test_numerical_port.py": "6b787151abb4906d49cedbaad4fa0577a3ce408bcf21c5953ef50a1e78da282d",
+    "experiments/native-basalt-gnu-accuracy-v1/evaluator.py": "60bdc47d88bd1514ab766a32e1bba11e19a163cbc2641b8cb235ee20910be243",
+    "experiments/causal-solver-accuracy/evaluator.py": "01dd84ddfcdc48f43c10f95d3b3944d528cac3cea7bea6addf98486970c30697",
+    "experiments/public-device-translation-score/assess.py": "82c0ad11ab2df48e939867201b2f218009d7bf0861f808bf5cd6439d4be9c9bd",
+    "experiments/basalt-optimizer-admission/classify.py": "17f29ae0acac80464a78c657395aeadab2a3457dfdd01d8c9b362999cbacb828"
+  },
+  "source_pre_post_held": true,
+  "before": {
+    "conservative": 10904313856,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/workspace": 847319040,
+      "/tmp": 560594944
+    }
+  },
+  "after": {
+    "conservative": 10907054080,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/workspace": 847319040,
+      "/tmp": 560594944
+    }
+  },
+  "child_processes_launched": 0,
+  "real_GT_or_pose_records_read": false,
+  "physical_accuracy_qualified": false
+}
