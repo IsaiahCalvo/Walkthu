@@ -4,7 +4,7 @@ import type {IndoorCaptureProcessor,NativeCaptureFrame,NativeImuBatch,FrameProce
 import type {NativeProfile} from "../../../../../experiments/native-worker-vio/profile.mjs";
 import {createNativePairedImu} from "../paired-imu";
 import {hash,utf8} from "../native-context";
-import {prepareCurrentV2Model} from "./binding";
+import {assertV2StartupClock,prepareCurrentV2Model} from "./binding";
 import type {NativeWitnessV2Admission} from "./context";
 import {createWitnessV2Session,type NativeWitnessV2Port,type WitnessV2Emission,type WitnessV2Close} from "./session";
 import {createNativeWitnessV2Quality} from "./quality";
@@ -26,10 +26,10 @@ export function createNativeWitnessV2Capture(options:NativeWitnessV2CaptureOptio
  const notify=()=>{try{options.onState?.(Object.freeze({phase,reason,completed,startupFramesNotAdmitted:startup}));}catch{}};
  const withdraw=()=>{try{options.onCandidate?.(null,null);}catch{}};
  const clock=()=>{const value=(options.nowMs??(()=>performance.now()))();if(!Number.isFinite(value)||value<0||lastClock!==null&&value<lastClock)throw Error("native-v2-capture-clock");lastClock=value;return value;};
- const fail=(why:string)=>{if(stopped)return;stopped=true;generation++;phase="failed";reason=why;quality?.close();imu?.close();wake?.();wake=null;session?.withdraw();withdraw();notify();};
- function start(frame:NativeCaptureFrame){
+ const fail=(why:string)=>{if(stopped)return;stopped=true;generation++;phase="failed";reason=why;quality?.close();imu?.close();wake?.();wake=null;try{if(session)session.withdraw();else options.port?.withdraw();}catch{}withdraw();notify();};
+ function start(frame:NativeCaptureFrame,profile:NativeProfile){
   if(!options.port||!options.admission)throw Error("native-v2-unavailable");
-  const model=prepareCurrentV2Model(frame,hash(options.processingImplementationSha256),options.deriveProfile),profile=model.profile;
+  const model=prepareCurrentV2Model(frame,hash(options.processingImplementationSha256),()=>profile);
   imu=createNativePairedImu(profile);phase="initializing";reason="native-v2-startup-frame-not-admitted";
   session=createWitnessV2Session({port:options.port,admission:options.admission,model,deriveProfile:options.deriveProfile,nowMs:options.nowMs,onRetirementEvidence:options.onRetirementEvidence,onWithdrawal(){fail("native-v2-source-withdrawal");}});
   const exact=session;initialization=exact.ready().then(owner=>{
@@ -42,7 +42,12 @@ export function createNativeWitnessV2Capture(options:NativeWitnessV2CaptureOptio
  async function run(frame:NativeCaptureFrame):Promise<FrameProcessing>{
   const exactGeneration=generation;
   try{if(stopped||phase==="unavailable")throw Error("native-v2-unavailable-or-stopped");
-   if(!session){start(frame);startup++;notify();return unknown("native-v2-startup-frame-not-admitted");}
+   if(!session){
+    assertV2StartupClock(frame);
+    let profile:NativeProfile;
+    try{profile=options.deriveProfile(frame);}catch{startup++;phase="waiting-model";reason="native-v2-current-model-unavailable";notify();return unknown(reason);}
+    start(frame,profile);startup++;notify();return unknown("native-v2-startup-frame-not-admitted");
+   }
    if(phase==="initializing"){startup++;return unknown("native-v2-startup-frame-not-admitted");}
    if(!imu||!quality||phase!=="ready")throw Error("native-v2-capture-not-ready");
    if(!imu.hasInitialPastGrid(frame.sourceClock.value)){startup++;return unknown("native-v2-initial-raw-brackets-unknown");}
@@ -80,7 +85,7 @@ export function createNativeWitnessV2Capture(options:NativeWitnessV2CaptureOptio
   if(closing)return closing;const active=phase==="ready"&&!flight&&!stopped;stopped=true;generation++;phase="closing";quality?.close();imu?.close();wake?.();wake=null;withdraw();notify();
   // Cancellation settles locally even if inspect/create never reaches JS. No await
   // of initialization is needed to cancel the exact port lifetime.
-  if(!active)session?.withdraw();
+  if(!active){try{if(session)session.withdraw();else options.port?.withdraw();}catch{}}
   closing=(session?session.close():Promise.resolve(Object.freeze({disposed:true,nativeDestroyed:false,binderDeathObserved:false,processExitObserved:false,reason:"native-v2-no-native-attempt"}))).then(evidence=>{phase=evidence.disposed?"closed":"failed";reason=evidence.reason;notify();return evidence;});
   return closing;
  }

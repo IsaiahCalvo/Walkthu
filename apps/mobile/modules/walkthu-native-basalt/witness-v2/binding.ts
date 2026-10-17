@@ -38,6 +38,12 @@ export function prepareV2Model(profile:NativeProfile,processingSha256:string):Pr
  const request=Object.freeze({...original.request,declaration});
  return Object.freeze({...original,declaration,request});
 }
+/** Source clock/order evidence is fatal even before a model exists. Missing
+ * calibration/profile metadata may wait, but cannot disguise a bad raw clock. */
+export function assertV2StartupClock(frame:NativeCaptureFrame):void{
+ const s=frame.sessionEpoch;
+ if(frame.sourceClock.id!=="android-camera-imageinfo"||frame.sourceClock.epoch!==s||frame.sourceClock.unit!=="ns"||frame.sourceClock.semantics!=="api-image-timestamp"||frame.sourceClock.timestampSource!=="api-reported-realtime"||frame.receiptClock.id!=="android-elapsed-realtime"||frame.receiptClock.epoch!==s||frame.receiptClock.unit!=="ns"||frame.receiptClock.semantics!=="receipt-only"||exactNs(frame.sourceClock.value)<1n||exactNs(frame.receiptClock.value)<exactNs(frame.sourceClock.value))throw Error("native-raw-clock-evidence");
+}
 export function prepareCurrentV2Model(frame:NativeCaptureFrame,processingSha256:string,deriveProfile:(frame:NativeCaptureFrame)=>NativeProfile):PreparedNativeModel{
  const profile=deriveProfile(frame);currentFrame(frame,profile);return prepareV2Model(profile,processingSha256);
 }
