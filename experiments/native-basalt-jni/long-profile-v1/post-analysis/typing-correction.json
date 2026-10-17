@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-post-controls-annotation-only-correction/v1",
+  "original_sha256": "32070688fd7e7a167f0f062db71410807a421548de89c8ca88c927bbd21b62f7",
+  "derived_sha256": "2f3f15bf2b80d65c36c5ef04104811c06625ce8d27976d024ce5ef96e1fb7266",
+  "replacements": [
+    {
+      "from": "(a:any)=>",
+      "to": "(a:any):unknown=>"
+    },
+    {
+      "from": "(d:any)=>",
+      "to": "(d:any):unknown=>"
+    }
+  ],
+  "reverse_byte_exact": true,
+  "policy_or_assertion_change": false,
+  "prior_receipt_sha256": "b1214a730741d770fec57b3b2877dd31463286c7ddc84f8af8107ccdb349d2e9",
+  "prior_actual_controls": 24,
+  "prior_charged_s": 13.59
+}
