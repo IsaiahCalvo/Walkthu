@@ -1,0 +1,86 @@
+{
+  "schema": "high-detail-longer20Hz-ownership604-actual-publication/v1",
+  "actualStatus": "PASSED-SOFTWARE-REPLAY-ONLY",
+  "sourceCommit": "07c91e01",
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/plan.json",
+    "bytes": 742573,
+    "sha256": "455964c6c26fb6a7ba13be9c53d4006a2914ffc20b71e1e54797e5d0726ac0d2"
+  },
+  "runtimeAdmission": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/runtime-admission.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/runtime-admission.json",
+    "bytes": 2427,
+    "sha256": "6ed41d7f1e60e47045d483146627c4a5ab82c81b248b5d76d1702d7030636014"
+  },
+  "actualExternalReceipt": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/receipt.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/receipt.json",
+    "bytes": 1246386,
+    "sha256": "d489f8b71be0b45e2143bca7eff19f1723463b9129872e5d05877e0a95066bec"
+  },
+  "actualExternalSeal": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime-seal.json",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime-seal.json",
+    "bytes": 3934,
+    "sha256": "64a6c508062a5bc628faa4709fd151a9cf6d8ddda88f3f6af196eed1e258f557"
+  },
+  "callerFolder": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-604-caller-62b1de5a",
+  "metadataLeaves": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/receipt.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/receipt.json",
+      "bytes": 1246386,
+      "sha256": "d489f8b71be0b45e2143bca7eff19f1723463b9129872e5d05877e0a95066bec"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/summary.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/summary.json",
+      "bytes": 1172358,
+      "sha256": "048869061d6944baee9cdd824d6c8a2dbf0419be03d12d1debeada49c9128d61"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/external-output-seal.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/external-output-seal.json",
+      "bytes": 3934,
+      "sha256": "64a6c508062a5bc628faa4709fd151a9cf6d8ddda88f3f6af196eed1e258f557"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/stdout.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/stdout.txt",
+      "bytes": 613,
+      "sha256": "bef08eec5b6a3d1ea732564de220eabc311a689f8e8e4b544e513f35d273e0ee"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/outer-stdout.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/outer-stdout.txt",
+      "bytes": 414,
+      "sha256": "3b98e47e1f24aaeccc9f624052b84e69d034d79562201b0408f0c3d476a0c870"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/outer-stderr-time.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/outer-stderr-time.txt",
+      "bytes": 34,
+      "sha256": "929a5069f11afa7ddcda0b6c42b343bfbb4552276e5e54f5152352d73be6c01d"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/outer-fresh-resource-admission.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/outer-fresh-resource-admission.json",
+      "bytes": 445,
+      "sha256": "f99a0c60b94dae8115301f2772850a136d380b51125d59ebd74b4174d566ef18"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/aggregate.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/results/runtime-ownership604/aggregate.json",
+      "bytes": 8309,
+      "sha256": "1a39f735081bb07c0bed5cae65c054ef0dd8a7eac8eb5956afaa51edd883503b"
+    }
+  ],
+  "allExternalLeavesByteVerified": 18,
+  "verificationSeconds": 1.1333721879927907,
+  "remainingOwned": [],
+  "noNewNumericalRunDuringPublication": true,
+  "postAnalysis": "HELD/UNEXECUTED",
+  "noPosePixelIMUVectorGTInGit": true
+}

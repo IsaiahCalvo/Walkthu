@@ -1,0 +1,16 @@
+{
+  "schema": "longer20Hz-failed-prefix101-storage-relocation/v1",
+  "rootAuthorizedRelocation": true,
+  "historicalLogicalPath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/raw.jsonl",
+  "historicalRealpathAtFailure": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/raw.jsonl",
+  "currentRealpath": "/workspace/scratch/indoor-retained-public-replay-20261017/failed101-004c02a3-raw.jsonl",
+  "aliasIsSymlink": true,
+  "bytes": 9022386,
+  "sha256": "ba0d8383cbbc46db6b11b13402a9461931092023ad4d18cc0b27ee4af2219253",
+  "currentModeOctal": "0o600",
+  "currentMtimeNs": "1792197080081694887",
+  "modeMtimePreservationEvidence": "parent reports preserved; no independent pre-move stat captured here",
+  "currentBytesVerified": true,
+  "rawScientificContentsParsed": false,
+  "oldFailedVerdictAndPublicationUnchanged": true
+}

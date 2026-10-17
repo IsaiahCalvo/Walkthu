@@ -1,0 +1,281 @@
+{
+  "schema": "high-detail-longer20Hz-ownership604-actual-results/v1",
+  "status": "PASSED-SOFTWARE-REPLAY",
+  "sourcePlanSha256": "455964c6c26fb6a7ba13be9c53d4006a2914ffc20b71e1e54797e5d0726ac0d2",
+  "admissionSha256": "6ed41d7f1e60e47045d483146627c4a5ab82c81b248b5d76d1702d7030636014",
+  "actualRun": "longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3",
+  "wholeSeconds": 183.46722358101397,
+  "directChildSeconds": 175.68638011001167,
+  "directChildExitCode": 0,
+  "outerShellWallSecondsRounded": 183.72,
+  "outerTimingRaw": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-604-caller-62b1de5a/outer-stderr-time.txt",
+    "realpath": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-604-caller-62b1de5a/outer-stderr-time.txt",
+    "bytes": 34,
+    "sha256": "929a5069f11afa7ddcda0b6c42b343bfbb4552276e5e54f5152352d73be6c01d"
+  },
+  "expected": 906,
+  "completed": 906,
+  "acknowledged": 906,
+  "unknown": 0,
+  "cases": [
+    {
+      "name": "source20Hz-empty",
+      "kind": "empty",
+      "expectedFrames": 1,
+      "completed": 1,
+      "acknowledged": 1,
+      "emitted": 0,
+      "candidates": 0,
+      "sourceRejected": 1,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 1,
+      "maximumProcessMs": 189.62029100000018,
+      "wholeMs": 3092.6278740000002,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "retirement": {
+        "accepted": true,
+        "reason": "source-rejected-poison-no-ABI-reentry-and-owned-exit"
+      },
+      "ownershipRecords": [
+        3
+      ],
+      "ownerExitWitnesses": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-frozen",
+      "kind": "frozen",
+      "expectedFrames": 2,
+      "completed": 2,
+      "acknowledged": 2,
+      "emitted": 1,
+      "candidates": 0,
+      "sourceRejected": 1,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 2,
+      "maximumProcessMs": 300.6179809999994,
+      "wholeMs": 1764.7486980000003,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "retirement": {
+        "accepted": true,
+        "reason": "source-rejected-poison-no-ABI-reentry-and-owned-exit"
+      },
+      "ownershipRecords": [
+        4
+      ],
+      "ownerExitWitnesses": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-prefix101",
+      "kind": "prefix101",
+      "expectedFrames": 101,
+      "completed": 101,
+      "acknowledged": 101,
+      "emitted": 101,
+      "candidates": 67,
+      "sourceRejected": 0,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 101,
+      "maximumProcessMs": 779.795897,
+      "wholeMs": 18421.568555,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "retirement": null,
+      "ownershipRecords": [
+        103
+      ],
+      "ownerExitWitnesses": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-prefix201",
+      "kind": "prefix201",
+      "expectedFrames": 201,
+      "completed": 201,
+      "acknowledged": 201,
+      "emitted": 201,
+      "candidates": 167,
+      "sourceRejected": 0,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 201,
+      "maximumProcessMs": 385.82128499999817,
+      "wholeMs": 31640.77968,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "retirement": null,
+      "ownershipRecords": [
+        203
+      ],
+      "ownerExitWitnesses": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "source20Hz-nominal601",
+      "kind": "nominal",
+      "expectedFrames": 601,
+      "completed": 601,
+      "acknowledged": 601,
+      "emitted": 601,
+      "candidates": 274,
+      "sourceRejected": 0,
+      "status": "passed",
+      "error": null,
+      "productCompletions": 601,
+      "maximumProcessMs": 883.5509290000045,
+      "wholeMs": 110959.54938999999,
+      "missing": 0,
+      "pipelineDisposed": true,
+      "retirement": null,
+      "ownershipRecords": [
+        603
+      ],
+      "ownerExitWitnesses": [
+        {
+          "terminationRequested": true,
+          "exitObserved": true,
+          "exitCode": 1
+        }
+      ]
+    }
+  ],
+  "fullLogicalCausalComparisons": {
+    "fresh601-fresh101": {
+      "status": "completed",
+      "expected": 101,
+      "exact": 101,
+      "firstMismatch": null,
+      "passed": true,
+      "excludedFields": [
+        "input.control",
+        "emission/receipt steady timestamps",
+        "module_instance_token",
+        "owner_binding"
+      ],
+      "contextScope": "actual loader binds independent creation before each emission; model/config/processing/clock/solver and all remaining fields retained"
+    },
+    "fresh601-fresh201": {
+      "status": "completed",
+      "expected": 201,
+      "exact": 201,
+      "firstMismatch": null,
+      "passed": true,
+      "excludedFields": [
+        "input.control",
+        "emission/receipt steady timestamps",
+        "module_instance_token",
+        "owner_binding"
+      ],
+      "contextScope": "actual loader binds independent creation before each emission; model/config/processing/clock/solver and all remaining fields retained"
+    },
+    "fresh201-fresh101": {
+      "status": "completed",
+      "expected": 101,
+      "exact": 101,
+      "firstMismatch": null,
+      "passed": true,
+      "excludedFields": [
+        "input.control",
+        "emission/receipt steady timestamps",
+        "module_instance_token",
+        "owner_binding"
+      ],
+      "contextScope": "actual loader binds independent creation before each emission; model/config/processing/clock/solver and all remaining fields retained"
+    },
+    "fresh601-sealed201": {
+      "status": "completed",
+      "expected": 201,
+      "exact": 201,
+      "firstMismatch": null,
+      "passed": true,
+      "excludedFields": [
+        "input.control",
+        "emission/receipt steady timestamps",
+        "module_instance_token",
+        "owner_binding"
+      ],
+      "contextScope": "actual loader binds independent creation before each emission; model/config/processing/clock/solver and all remaining fields retained"
+    },
+    "fresh601-sealed101": {
+      "status": "completed",
+      "expected": 101,
+      "exact": 101,
+      "firstMismatch": null,
+      "passed": true,
+      "excludedFields": [
+        "input.control",
+        "emission/receipt steady timestamps",
+        "module_instance_token",
+        "owner_binding"
+      ],
+      "contextScope": "actual loader binds independent creation before each emission; model/config/processing/clock/solver and all remaining fields retained"
+    }
+  },
+  "exactComparedRows": 705,
+  "sourcePreGuard": true,
+  "sourcePostGuard": true,
+  "noNewOOM": true,
+  "wait4": {
+    "maxRssLinuxKiB": 390576,
+    "userSeconds": 141.434167,
+    "systemSeconds": 24.451016,
+    "scope": "direct owned child wait4; not simultaneous process-tree RSS sum"
+  },
+  "resourceWatch": {
+    "samples": 339,
+    "peakAccountedBytes": 11170541568,
+    "failure": null,
+    "threadCpuSeconds": 2.198316878
+  },
+  "finalDisk": {
+    "outputBytes": 95554838,
+    "tmpFreeBytes": 712314880,
+    "scope": "sampled pre/during/post, no hard aggregate quota"
+  },
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "currentOwnedGroupAbsent": true,
+  "numericMethodAndAllQualityGatesUnchanged": true,
+  "researchOwnershipMetadataMaxRecords": 604,
+  "actualNominalRetainedOwnershipRecords": 603,
+  "ownershipLimitNote": "last shutdown telemetry may arrive after client detachment;604 is a declared maximum, not an observed count",
+  "prior816of906FailureUnchanged": true,
+  "priorMissingAbiDisposalNotRewritten": true,
+  "noGTRead": true,
+  "NodeOnlyNoUI250PassClaim": true,
+  "historicalAffineParity": "FAILED",
+  "nativeOrPhysicalAccuracyQualified": false,
+  "mapReadinessPostStage": "HELD/UNEXECUTED",
+  "rawDataExternalOnly": true,
+  "postWriteObservationSeconds": 183.5311006020056,
+  "terminalObservedLowerBoundSeconds": 183.57806621599593
+}

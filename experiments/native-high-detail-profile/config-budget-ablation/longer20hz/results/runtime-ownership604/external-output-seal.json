@@ -1,0 +1,86 @@
+{
+  "schema": "high-detail-longer20Hz-output-seal/v1",
+  "planSha256": "455964c6c26fb6a7ba13be9c53d4006a2914ffc20b71e1e54797e5d0726ac0d2",
+  "summary": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/summary.json",
+    "bytes": 1172358,
+    "sha256": "048869061d6944baee9cdd824d6c8a2dbf0419be03d12d1debeada49c9128d61"
+  },
+  "cases": {
+    "source20Hz-empty": {
+      "expected": 1,
+      "completed": 1,
+      "acknowledged": 1,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-empty/raw.jsonl",
+        "bytes": 2086,
+        "sha256": "a12f3bd2f074e7d2403f657cdd3c712c5ff5856a59227ac40d02cede56d8f25e"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-empty/trace.jsonl",
+        "bytes": 6060,
+        "sha256": "516d403c900bedda6eca3df2dff095998387ff23e6015c863721587e335a10d7"
+      }
+    },
+    "source20Hz-frozen": {
+      "expected": 2,
+      "completed": 2,
+      "acknowledged": 2,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-frozen/raw.jsonl",
+        "bytes": 61576,
+        "sha256": "52f992c7884cbc7353849c868197e3b1a6eef17a03155def53476ebdb8025885"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-frozen/trace.jsonl",
+        "bytes": 7296,
+        "sha256": "f8b298732f6bc82e69f503ce343d6cb602a918296a157b4c14edf618987e3b07"
+      }
+    },
+    "source20Hz-prefix101": {
+      "expected": 101,
+      "completed": 101,
+      "acknowledged": 101,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-prefix101/raw.jsonl",
+        "bytes": 9022452,
+        "sha256": "510b6ae0b920e0a21c72680ff11b34f8c41e6b0b717a75c8558f3d164f99569d"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-prefix101/trace.jsonl",
+        "bytes": 130513,
+        "sha256": "f7b797d8153bdcea4ce832ce0a6abd7b6404e76c7a5954316ec737dc42d3d790"
+      }
+    },
+    "source20Hz-prefix201": {
+      "expected": 201,
+      "completed": 201,
+      "acknowledged": 201,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-prefix201/raw.jsonl",
+        "bytes": 20781700,
+        "sha256": "97c318a64f82a4733afe7574037b9efd29132e5098e31bc4b221bd31962b30a5"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-prefix201/trace.jsonl",
+        "bytes": 256174,
+        "sha256": "752dd1a3076175b9b37ed822e23dc2c7e3c9cc71b1d9925f8c9b2526fec6983f"
+      }
+    },
+    "source20Hz-nominal601": {
+      "expected": 601,
+      "completed": 601,
+      "acknowledged": 601,
+      "rows": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-nominal601/raw.jsonl",
+        "bytes": 63344603,
+        "sha256": "1ed692ae2d80ece73569435a627e21e758eb909610c4e8b6dd54f971e42d7f06"
+      },
+      "trace": {
+        "path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-a590861a-cfdf-48f2-827a-b656459551c3/runtime/source20Hz-nominal601/trace.jsonl",
+        "bytes": 761461,
+        "sha256": "f43b43de2b2b273e8179cda601220166455b8093e7945629b5342d9ad3d3dbc3"
+      }
+    }
+  }
+}
