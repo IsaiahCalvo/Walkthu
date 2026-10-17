@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-longer-v2-full-gate-joint-admission/v1",
+  "plan_sha256": "9e65a410e466fe8521b7393ac510c1de4fae260b3c8b86fc6137ffd3e00ebf53",
+  "full_gate_plan_sha256": "4e85202042243d6fa00934f8b3832285ce0132b6445addb8cb2ec6c7898bf5f8",
+  "full_gate_original_baseline": 10788806656,
+  "full_gate_allowance": 3221225472,
+  "safety": 268435456,
+  "fresh_conservative": 11574132736,
+  "own": 1342177280,
+  "minor_reserve_bytes": 2704334848,
+  "combined_forecast": 15620644864,
+  "limit": 16106127360,
+  "oom": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "free": {
+    "/tmp": 611708928,
+    "/workspace": 535994368
+  },
+  "monotonic_s": 173376.000047436,
+  "scope": "One actual sealed906 four-policy/causal-engine postanalysis CPU0 only. No new estimator/WASM/GT/source/default changes. All other execution held except existing full gate.",
+  "analysis_admission_sha256": "0e0bf333eb8777dc1851c830d929b1e682154c83201ac11a136378c4c116c044"
+}

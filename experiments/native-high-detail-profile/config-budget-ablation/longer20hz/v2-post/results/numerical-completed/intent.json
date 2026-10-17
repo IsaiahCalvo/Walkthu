@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "e659abf2",
+  "planSha256": "9e65a410e466fe8521b7393ac510c1de4fae260b3c8b86fc6137ffd3e00ebf53",
+  "analysisAdmissionSha256": "0e0bf333eb8777dc1851c830d929b1e682154c83201ac11a136378c4c116c044",
+  "cpu": 0,
+  "minorReserveBytes": 2704334848,
+  "onlySealedPostAnalysis": true,
+  "expectedDecoded": 906,
+  "noWasmEstimatorOrGT": true
+}
