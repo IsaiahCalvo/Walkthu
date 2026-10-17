@@ -80,7 +80,9 @@ def main():
    p=pathlib.Path(path)
    if str(p.resolve())!=meta['realpath']or p.stat().st_size!=meta['bytes']or digest(p)!=meta['sha256']:raise RuntimeError('input-guard:'+p.name)
    if initial is not None:guard(final=final)
+ def request_stop(signum,_frame):raise TimeoutError('outer-signal:'+str(signum))
  try:
+  signal.signal(signal.SIGTERM,request_stop)
   assert ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)==0,'subreaper-unavailable'
   os.sched_setaffinity(0,{plan['cpu']});receipt['affinity']=sorted(os.sched_getaffinity(0))
   initial=stats();receipt['initial_resources']=initial

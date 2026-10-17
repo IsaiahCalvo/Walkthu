@@ -247,9 +247,9 @@
       "sha256": "0e1d2f43eafcc76bef9c613b78b825740d80472cc606677da630a7bce05d2ca1"
     },
     "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/run.py": {
-      "bytes": 9547,
+      "bytes": 9673,
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
-      "sha256": "eefcdbdec9d1d832a7af186ef0865de83215fe0bb59dfc6646203a21148ecaa9"
+      "sha256": "642754655c023c84109cff2a48d5675ebd81c28b0debe6d6828c0fd1e963316f"
     },
     "/tmp/walkthu-original-flow-packaged-replay/apps/mobile/modules/walkthu-native-basalt/api-check/source_controls.py": {
       "bytes": 1401,
