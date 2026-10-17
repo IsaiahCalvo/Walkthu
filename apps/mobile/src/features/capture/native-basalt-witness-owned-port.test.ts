@@ -30,7 +30,7 @@ it("auxiliary port preserves frame IMU and exact retired-owner reset",async()=>{
 it("compatibility scope stays withdrawn without evaluating a hostile replacement lookup",()=>{
  const owner={live:true,retired:false,auxiliary:null};let allowLookup=true;
  const currentOwner=vi.fn(()=>{if(!allowLookup)throw Error("replacement-lookup-must-not-run");return owner;});
- const source={processFrame:vi.fn(()=>({state:"unknown"as const,featureCount:0})),reset:vi.fn()},retire=vi.fn();
+ const source={processFrame:vi.fn(()=>({state:"unknown"as const,featureCount:0,reason:"authored"})),reset:vi.fn()},retire=vi.fn();
  const port=createWitnessCapturePort({source,currentOwner,retire});
  port.sourceScope({controllerId:"authored",generation:1,nativeSessionEpoch:"native",active:true});
  expect(currentOwner).toHaveBeenCalledOnce();port.processor!.reset?.();allowLookup=false;
@@ -42,7 +42,7 @@ it("compatibility inactive cleanup still checks the current lifetime after a rea
  const scopeSink=vi.fn(),auxiliary={scope:scopeSink,processAuxiliary:vi.fn(),close:vi.fn(),diagnostics:()=>({failed:0,unknown:0})};
  const owner={live:true,retired:false,auxiliary};let current=owner;
  const currentOwner=vi.fn(()=>current),retire=vi.fn();
- const source={processFrame:vi.fn(()=>({state:"unknown"as const,featureCount:0})),reset:vi.fn()};
+ const source={processFrame:vi.fn(()=>({state:"unknown"as const,featureCount:0,reason:"authored"})),reset:vi.fn()};
  const port=createWitnessCapturePort({source,currentOwner,retire});
  const active={controllerId:"authored",generation:1,nativeSessionEpoch:"native",active:true},inactive={...active,active:false};
  port.sourceScope(active);port.sourceScope(inactive);
