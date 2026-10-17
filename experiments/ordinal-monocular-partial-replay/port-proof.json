@@ -1,0 +1,15 @@
+{
+  "actual_exit": 0,
+  "tests": 4,
+  "pass": 4,
+  "fail": 0,
+  "tool": "0d4959",
+  "full_bash_s": 1.15,
+  "receipt": {
+    "path": "/tmp/partial-controls-1e72c75c-f135-4fbd-a709-e2332051024e/receipt.json",
+    "realpath": "/tmp/partial-controls-1e72c75c-f135-4fbd-a709-e2332051024e/receipt.json",
+    "bytes": 2801,
+    "sha256": "295ed7c7b8a280327671532fbd7f7fde22296f8c099908eb897bd6444e0d0c56"
+  },
+  "plan_sha256": "a71ca26254b3d20a17da9e9a5009fa715e1be20a675eb30d0b8c0992389c94f9"
+}
