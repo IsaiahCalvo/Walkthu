@@ -132,3 +132,43 @@ The existing preparation script's prefix omits this notice. JSFeat's MIT text is
 identical across existing/new vendors. The root publisher must add the distinct
 ORB notice before distributing a new bundle; no publisher file is changed here.
 Current-source Metro export and compatible release artifact remain pending below.
+
+Combined320 Metro ACTUAL PASS/tool0/full Bash66.51s, supervisor66.323680958s,
+frozen sourceb62c5a72.678 modules,1,176,932-byte raw bundle SHA-256
+`d3b05c7d4678f08309ab538136c38ff4979c090655eb0661054b9e4774148718`.
+All12,504 tracked sources and22,861 dependency entries held pre/post; fresh
+path-set audit confirms no protected dependency additions/removals. Combined
+sampled peak557,793,280B below1GiB; max sample gap.629898191s, owned group18467
+absent, OOM counters zero. Actual320 model/profile/consumer and unknown-building
+position label appear in the compiled artifact. No native execution is claimed.
+The external complete hash inventory is
+`/tmp/walkthu-capture-gauge-export320/inputs.json`, SHA-256
+`29b96ff53eb3485df21055c6bbafca27b0e87b10502f43b0fb7e55738e1c4e23`.
+
+After terminal source verification, publishera9179d4b was normally merged. The
+previously frozen runtime-subtree files were separately byte-compared and remain
+identical; new publisher version/notices are packaging changes. The actual
+unchanged preparation script ran against the qualified export in fresh own
+`phone-site`/`dist-phone` paths, retaining both publishedv0.4 and the explicitly
+known previously retainedv0.3 launch assets through bounded same-origin HTTP
+SHA verification. No site crawl or original artifact deletion occurred.
+
+The reviewed **unpublished** v0.5.0 artifact has seven closed files/3,207,681B.
+New served bundle SHA-256
+`24dc3a3da1517141e8cbf9cc8be3e937d47630e1b62d349c82d783297bad6b2b`
+is exactly the8255-byte five-notice prefix plus the qualified raw export.
+Protocol0/runtime`exposdk:57.0.0`/scope remain unchanged. All three bundles pass
+actual Node syntax checks (including retainedv0.3 Bash.10s). The QR is byte-exact
+`dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa`.
+Landing/config hashes also match the earlier published files. Public oldmanifest
+SHA-256 is`3312ce0b9e410ddb0b3494bd5ae7b6a7d8730fca24308ec41bcf0d9816da8578`.
+
+`release050-preparation/review.json` records each allowed file's SHA1/SHA256,
+bytes and own external base64 path. The exact deployment payload stays external
+at`/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/phone-site/`;
+encoded upload files stay at`/tmp/walkthu-phone-release050-review/encoded/`.
+Preparation first six-file stage took actual Bash2.71s; explicitv0.3 retention
+followup took4.26s. Node heap128MiB and command deadlines were bounded, but
+combined process RSS was not sampled in this small preparation stage. No Vercel
+write/deployment, phone launch, physical sensor qualification or usable path
+availability is established here. Root owns final publication and HTTP verification.

@@ -1,0 +1,8 @@
+{
+  "dependencyPathSetHeld": true,
+  "dependencyEntryCount": 22861,
+  "previouslyFrozenRuntimeSubtreeFilesComparedAfterPublisherMerge": 301,
+  "runtimeSubtreeDifferences": [],
+  "actualConsumerAndModelMarkers": true,
+  "qualification": "Finite artifact, dependency-path-set and frozen runtime-subtree byte audit; no native execution."
+}

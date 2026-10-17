@@ -1,0 +1,111 @@
+{
+  "published": false,
+  "sourceCommit": "5fae0a0b466d1052d832248c33abc1ed816e852a",
+  "rawExportSourceCommit": "b62c5a72",
+  "version": "0.5.0",
+  "runtime": "exposdk:57.0.0",
+  "scope": "@anonymous/walkthu-motion-check-selfhosted",
+  "experience": "exps://walkthu-phone-lab.vercel.app/manifest.json",
+  "updateId": "2aff1c50-ae92-4f9f-a647-841c2abfdf8c",
+  "oldUpdateId": "3f1b22ba-3f0b-402c-8282-ff31fd51f003",
+  "oldResponseHeaders": {
+    "cache-control": "no-store, max-age=0",
+    "content-type": "application/expo+json; charset=utf-8",
+    "expo-protocol-version": "0"
+  },
+  "oldManifestSha256": "3312ce0b9e410ddb0b3494bd5ae7b6a7d8730fca24308ec41bcf0d9816da8578",
+  "oldQrSha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+  "qrByteIdentical": true,
+  "oldCompatibleBundleRetained": true,
+  "oldBundleSha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+  "bundleSha256": "24dc3a3da1517141e8cbf9cc8be3e937d47630e1b62d349c82d783297bad6b2b",
+  "rawBundleSha256": "d3b05c7d4678f08309ab538136c38ff4979c090655eb0661054b9e4774148718",
+  "noticePrefixBytes": 8255,
+  "rawExportSuffixExact": true,
+  "requiredNotices": [
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    }
+  ],
+  "syntaxBothBundles": true,
+  "headers": {
+    "expo-protocol-version": "0",
+    "expo-sfv-version": "0",
+    "content-type": "application/expo+json",
+    "cache-control": "no-store, max-age=0"
+  },
+  "files": [
+    {
+      "file": "bundles/19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94.js",
+      "bytes": 1039694,
+      "sha1": "74676a8913646d2bc186dbe0df3994101332e7f4",
+      "sha256": "19a4f19b1ad117cd196b30e3d6c0b20ff0d66a16898da9dc3dacfea15cbecf94",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/0.b64"
+    },
+    {
+      "file": "bundles/24dc3a3da1517141e8cbf9cc8be3e937d47630e1b62d349c82d783297bad6b2b.js",
+      "bytes": 1185187,
+      "sha1": "d1d40503eb1ad090267861d72b10a240220ee21b",
+      "sha256": "24dc3a3da1517141e8cbf9cc8be3e937d47630e1b62d349c82d783297bad6b2b",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/1.b64"
+    },
+    {
+      "file": "bundles/9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f.js",
+      "bytes": 976518,
+      "sha1": "2f7d10977a13056f5fcc4fff2ddfb970601edb24",
+      "sha256": "9cc16a21ed458906bb2d692d18589db258e909e5b38ba80cbfd564337f5efe0f",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/v03.b64"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1461,
+      "sha1": "7828adb6cea4f253275ebf8c000276fd6e73f32c",
+      "sha256": "ac9c26d0a9a67a7a82bab526fad61edae56a13dbecd46031b210015442291528",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/2.b64"
+    },
+    {
+      "file": "manifest.json",
+      "bytes": 675,
+      "sha1": "390c1adc73aa855fb88809a30be260855332a91a",
+      "sha256": "f24fd72ea6d849acf83930b35aff62898fab98788a3054dba2004e41bf7e2a74",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/3.b64"
+    },
+    {
+      "file": "phone-qr.png",
+      "bytes": 3373,
+      "sha1": "ad6989b603cfeffbeea317b869961f582f941689",
+      "sha256": "dbe98e9d77810e35ac92e44c7f329077c57bdada956d78a6c4c97226e1467daa",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/4.b64"
+    },
+    {
+      "file": "vercel.json",
+      "bytes": 773,
+      "sha1": "4d267d238b5faf0c5730f3e16ae8a81c561e96a9",
+      "sha256": "620c466fb1715e08f364e96d91ae3323a329df8a2cfa5e961783dfada3e02d20",
+      "base64Path": "/tmp/walkthu-phone-release050-review/encoded/5.b64"
+    }
+  ],
+  "totalBytes": 3207681,
+  "limits": "Prepared static artifact only; no deployment or native launch. Public free original lab HTTP reads only; no camera/customer data.",
+  "previouslyRetainedV03AlsoRetained": true,
+  "retainedV03Source": "closed verified URL in docs/research/phone-camera-release/http-verification.json; no site crawl",
+  "syntaxAllThreeBundles": true,
+  "runtimeSubtreeMatchesQualifiedExportAfterPublisherMerge": true
+}
