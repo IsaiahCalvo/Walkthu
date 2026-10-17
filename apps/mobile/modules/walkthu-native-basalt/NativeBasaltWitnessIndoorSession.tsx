@@ -63,8 +63,8 @@ function NativeBasaltRun(props:RunProps){
   return{processor,sourceScope(scope:NativeAuxiliarySourceScope){
    // Only actual active controller admission binds an unacquired owner. An old
    // inactive cleanup cannot attach to the replacement effect lifetime.
-   if(scope.active&&!acquired){const owner=lifetime.current;if(!owner?.live||owner.retired)return;acquired=owner;}
-   const owner=acquired;if(owner?.live&&!owner.retired&&lifetime.current===owner)owner.auxiliary?.scope(scope);
+   const owner=scope.active?(acquired??lifetime.current):acquired;
+   if(owner?.live&&!owner.retired&&lifetime.current===owner){if(scope.active)bind();owner.auxiliary?.scope(scope);}
   }};
  },[runtime.processor,runtime.close,retire]);
  useEffect(()=>{const sub=AppState.addEventListener("change",value=>{if(value!=="active")void stop(false);});return()=>sub.remove();},[stop]);
