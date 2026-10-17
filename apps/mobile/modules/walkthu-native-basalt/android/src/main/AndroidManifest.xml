@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Dedicated same-UID process, never an exported binder or camera provider. -->
+    <service android:name="expo.modules.walkthunativebasalt.NativeBasaltService"
+      android:exported="false" android:process=":walkthu_vio" android:stopWithTask="true" />
+  </application>
+</manifest>

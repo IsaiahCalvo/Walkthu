@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'expo.modules.walkthunativebasalt'
+version = '0.0.1'
+// Optional: source compiles without any native artifact. No download/CMake task.
+def libs = providers.gradleProperty('walkthuNativeBasaltLibsDir').orNull ?: System.getenv('WALKTHU_NATIVE_BASALT_LIBS_DIR')
+def pin = { String key ->
+  def value = providers.gradleProperty(key).orNull ?: ''
+  if (value && !(value ==~ /[0-9a-f]{64}/)) throw new GradleException("Invalid native Basalt SHA property: ${key}")
+  '"' + value + '"'
+}
+android {
+  namespace 'expo.modules.walkthunativebasalt'
+  buildFeatures { buildConfig true }
+  defaultConfig {
+    versionCode 1
+    versionName '0.0.1'
+    buildConfigField 'String', 'NATIVE_BASALT_ARM64_SHA256', pin('walkthuNativeBasaltArm64Sha256')
+    buildConfigField 'String', 'NATIVE_BASALT_X86_64_SHA256', pin('walkthuNativeBasaltX8664Sha256')
+    buildConfigField 'String', 'NATIVE_BASALT_SOURCE_RECEIPT_SHA256', pin('walkthuNativeBasaltSourceReceiptSha256')
+  }
+  if (libs) sourceSets.main.jniLibs.srcDir(file(libs))
+}

@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "operation": "source/metadata freeze only",
+  "exit_code": 1,
+  "error": "TypeError: unsupported operand type(s) for +: PosixPath and str",
+  "location": "freeze.py core source-path construction",
+  "compiler_executed": false,
+  "native_library_loaded": false,
+  "service_launched": false
+}

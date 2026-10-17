@@ -1,0 +1,11 @@
+# Native Basalt private Android process host
+
+Implementation is in `apps/mobile/modules/walkthu-native-basalt`. It adds an optional Expo module and non-exported bound `:walkthu_vio` Service without changing any camera controller, JNI experiment, native math, viewer, package default or existing runtime.
+
+The new source boundary deliberately uses the native JNI model/context schema, **not** the existing WASM generic context or its artifact qualification. Reviewed `NativeBatch.java` is byte-identical and generated-header comparison is planned against its actual javac header. Tracking owns the NDK/C++ source/build closure. No native library has been packaged or executed by this lane.
+
+Transport ownership consists of application UID, client UUID, Service epoch, actual private PID/start tick and strictly increasing per-owner request IDs. The serial actor owns JNI; receipt ACK is separate from original native JSON and actual consumed clocks. Bounded pipes avoid Binder inline reply limits. Failure closes the software owner and kills only the independently checked private process; it does not attempt same-process JNI reset. New process admission requires previous PID/start-tick absence, with unknown evidence closed to reuse.
+
+Current state: source prepared; source controls, cached API compilation, Android IPC and native runtime are **UNRUN**. The exact finite API plan will bind source, cached compilers/jars and reviewed header before execution. Compiler resource allowance is an engineering forecast, not a hard aggregate memory reservation. A separate OS Service/NDK test is still required after source compilation; fake state controls are not that proof.
+
+Next bounded checks: compile reviewed Java and generate JNI header; run eighteen authored tests against the production ownership gate/process-stat parser; compile all Kotlin against cached Android36 + installed Expo/React APIs under missing/injected optional pins; type-check the typed port. Then, after a separately admitted NDK artifact exists, test actual Service startup/load, one-thread calls, raw int64 preservation, delayed/stale/death withdrawal, no ABI re-entry after invalid source, actual native destroy and process disappearance. No source/default promotion is inferred from compilation.
