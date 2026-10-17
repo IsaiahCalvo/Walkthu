@@ -1,0 +1,40 @@
+{
+  "schema": "walkthu-SE2-existing12-completed-proof/v1",
+  "status": "passed",
+  "plan_sha256": "01b86ce39a9dd719c503d7e5b57652c13180fa89232d7fb61e1a8208917305a8",
+  "receipt_sha256": "63a06e7a23946c9ba56f47760ca9686870b07c5b987a8c1d68ca681f6c7d5e00",
+  "caller_result_sha256": "a6bda7438dbedf15be2c29452801bfc890cdf9c3fe84d6f0b745b51b47823b86",
+  "inventory_sha256": "e9b2b9e2f8e6f8d1b8d0d610872024e86d03ed8dffdce642ffba306331e5b032",
+  "source_pre_post_held": true,
+  "source_final_held": true,
+  "owned_groups_absent": true,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "all305InputFieldsExact": true,
+  "all133UnaffectedCanonicalOutputsExact": true,
+  "fresh101FullCausalOutputsExact": true,
+  "emptyFrozenPoses": 0,
+  "imageDecodeExecuted": false,
+  "frontendOrWASMExecuted": false,
+  "GTRead": false,
+  "newNumericalChanges": false,
+  "existingExperimental12Unchanged": true,
+  "knownAdverseCoherentWrongIDAcceptanceAt12And24": true,
+  "nominalPoses": 14,
+  "nominalDenominator": 201,
+  "poseOrdinals": "132..145",
+  "spanSourceNs": 649852772,
+  "insertedIndependentThirdViewLandmarks": 6,
+  "physicalMetricAccuracyQualified": false,
+  "defaultChanged": false,
+  "evidence_limits": [
+    "One brief conditional camera-gauge segment; not sustained MVP or physical position.",
+    "Existing support12 controls inherited by exact source seals, not rerun.",
+    "Image/calibration/module qualification inherited through sealed original-SE2 journals; no current pixel decode or module execution.",
+    "Known coherent repeated constellations may pass both12/24 and next-frame consistency.",
+    "OS/stdlib/transitive DSO closure not independently attested; resources best-effort sampled."
+  ]
+}

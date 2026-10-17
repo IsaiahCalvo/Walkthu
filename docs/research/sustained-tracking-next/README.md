@@ -117,11 +117,24 @@ or Android timing guarantee follows, and the current recording worker is not yet
 full-VIO qualified merely because it isolates the JS solver.
 
 Concrete integration task: reuse current isolated-worker ingress with an explicit
-capability-selected full-VIO factory (no automatic fallback authority). In cloud,
-run the existing sealed raw camera+IMU/ABI tapes through that worker and require
+capability-selected full-VIO factory (no automatic fallback authority). For provided
+rig cloud replay use existing `worker-source-v3/createPublicFlowPipeline` with its
+actual provided files/source ns and659 identity. For current Android use generic
+`createGenericOriginalFlowNativeFactory`321a and `createOriginalFlowInputAdapter`.
+Do not relabel public TUM VI packets as acquired Android Camera2 packets. Run the
+existing sealed raw camera+IMU/ABI tapes through the public worker and require
 full numerical/source/continuity equality, full101 causal prefix, negative retirement
 and main heartbeat responsiveness. Then join an available actual native provider
 to its current model/clock contract; Go's missing fields remain unavailable. Keep
 camera-only as a separately labeled degraded capability and never claim it equals
 the stronger125-position public benchmark. No additional phone walk is required
 to build and replay this integration.
+
+The authorized fixed SE2×EXISTING support12 cross-ablation now actually PASS305
+(Bash5.71s):14/201 poses132–145,0.650s, six independent third-view insertions. This
+establishes actual component interoperability and improves camera-only availability,
+while remaining shorter/weaker than full VIO. At14620 mapped points fail the existing
+six-cell guard with5 cells; rank/refinement were not executed. All305 sealed inputs,
+133 unaffected canonical outputs and fresh101 full causal outputs are exact;
+negatives0poses,51 heldpins, groups absent/OOM0. Known coherent wrong-ID acceptance
+from the inherited12/24 authored controls is retained. No default/gate change.

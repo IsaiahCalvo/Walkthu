@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/empty.geometry.jsonl",
+      "bytes": 8897,
+      "sha256": "8def030065214c5029d5f6e29bb0a64a801bdb70e077e7f59402cccf4869ec43",
+      "raw_or_private": true
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/frozen.geometry.jsonl",
+      "bytes": 18298,
+      "sha256": "2f7a265768ffe607bc9c4a1ea0031bb004d50177f44d43bdb093c8147314188c",
+      "raw_or_private": true
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/launch.json",
+      "bytes": 749,
+      "sha256": "565110605b695b18ee0213e8adf8be7537355b529943b6569c4d7e2cb61a8b16",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/nominal.geometry.jsonl",
+      "bytes": 4001243,
+      "sha256": "959bda7bb2a02b33c56bc656bf34c120c39996cd82dc26dc771049d6e3740e25",
+      "raw_or_private": true
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/prefix.geometry.jsonl",
+      "bytes": 1842528,
+      "sha256": "f7fdd86ea8f3d1a8f98ea099089381445d1d662dd54f76fc3976a3ca99eff00d",
+      "raw_or_private": true
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/receipt.json",
+      "bytes": 52822,
+      "sha256": "63a06e7a23946c9ba56f47760ca9686870b07c5b987a8c1d68ca681f6c7d5e00",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_or_private": false
+    },
+    {
+      "path": "/tmp/indoor-basalt-ordinal-low12-d12dbba3-0d35-454f-9ed7-0a2d16494282/summary.json",
+      "bytes": 24244,
+      "sha256": "ec8f413b852b307f69962d7d5449be20749bb5c4d956ef818b857c96b8d1b5f1",
+      "raw_or_private": false
+    }
+  ],
+  "raw_values_not_redistributed": true
+}

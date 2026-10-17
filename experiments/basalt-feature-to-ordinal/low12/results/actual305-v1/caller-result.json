@@ -1,0 +1,16 @@
+{
+  "schema": "basalt-ordinal-outer-observer/v1",
+  "outer_bash": {
+    "pid": 25967,
+    "start": "388967",
+    "pgid": 25967
+  },
+  "outer_bash_epoch_remaining": false,
+  "exit_code": 0,
+  "elapsed_s": 5.754042886000207,
+  "stdout_bytes": 234,
+  "stderr_bytes": 29,
+  "plan_sha256": "01b86ce39a9dd719c503d7e5b57652c13180fa89232d7fb61e1a8208917305a8",
+  "stdout_sha256": "6a93cebd0137ee618f0aa06f2a17875d9cc8170b41c2d56d654fdc7629ea7314",
+  "stderr_sha256": "3604e3eae0810a4e5e06127851eff77b10effffb2a9ada710c9984f25b1c8bb4"
+}
