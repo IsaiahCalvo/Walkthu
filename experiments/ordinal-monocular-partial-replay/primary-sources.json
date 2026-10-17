@@ -1,0 +1,19 @@
+{
+  "fetched_date_utc": "2026-10-17",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.10.0/modules/video/include/opencv2/video/tracking.hpp",
+      "path": "/tmp/indoor-partial-policy-primary-sources/opencv-tracking.hpp",
+      "bytes": 43836,
+      "sha256": "420f6bbfed8bd8d502a5e0a52b013a20a8a5d1207383486e09c6bfd4a3b7723f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/VINS-Mono/master/feature_tracker/src/feature_tracker.cpp",
+      "path": "/tmp/indoor-partial-policy-primary-sources/vins-feature_tracker.cpp",
+      "bytes": 9498,
+      "sha256": "8ec708e91ff6f32231f1bc38739504d5773fc5e44df8a6a1e0b365d4958791aa"
+    }
+  ],
+  "source_code_copied_or_linked": false,
+  "scope": "Read-only source investigation. Existing MIT Walkthu algorithm supplies implementation; VINS-Mono source is GPL and is referenced only for the separation of feature-status filtering and geometry."
+}
