@@ -1,0 +1,138 @@
+{
+  "schema": "walkthu-v20-root-duplicate-holds/v1",
+  "source": "actual failed read-only receipt, precheck only",
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount",
+      "protected_files": [
+        {
+          "path": "apps/mobile/modules/walkthu-vio-assets/expo-module.config.json",
+          "blob": "2880ecd7ab0832d2fe70666124f1bf4ce3589029",
+          "bytes": 169
+        },
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "244194cea09d7f9ec717488fd03be80adb3948b3",
+          "bytes": 1508
+        }
+      ],
+      "historical_source_count": 62
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-native",
+      "protected_files": [
+        {
+          "path": "apps/mobile/modules/walkthu-vio-assets/expo-module.config.json",
+          "blob": "b718a489742257abcb93b7a2db30a6e706523ab0",
+          "bytes": 105
+        },
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "244194cea09d7f9ec717488fd03be80adb3948b3",
+          "bytes": 1508
+        }
+      ],
+      "historical_source_count": 50
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-consumer",
+      "protected_files": [
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "244194cea09d7f9ec717488fd03be80adb3948b3",
+          "bytes": 1508
+        }
+      ],
+      "historical_source_count": 60
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration",
+      "protected_files": [
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "244194cea09d7f9ec717488fd03be80adb3948b3",
+          "bytes": 1508
+        }
+      ],
+      "historical_source_count": 37
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose",
+      "protected_files": [
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "108dba54b56d32b3b113c4e309f8e32e1329df86",
+          "bytes": 1415
+        },
+        {
+          "path": "package-lock.json",
+          "blob": "678cf985d614710d29bdf5c2cae2035c72edee0b",
+          "bytes": 684740
+        }
+      ],
+      "historical_source_count": 50
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "protected_files": [
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "108dba54b56d32b3b113c4e309f8e32e1329df86",
+          "bytes": 1415
+        },
+        {
+          "path": "apps/web/package.json",
+          "blob": "71c37954d50313253253d49b502b01bc3f9bbabb",
+          "bytes": 2903
+        },
+        {
+          "path": "docs/research/indoor-final-integration/validation.json",
+          "blob": "46da2a7612d13aa888e1878311c0dd2c2cda95bb",
+          "bytes": 5760
+        },
+        {
+          "path": "package-lock.json",
+          "blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "bytes": 684327
+        }
+      ],
+      "historical_source_count": 50
+    },
+    {
+      "path": "/workspace/scratch/indoor-validation",
+      "protected_files": [
+        {
+          "path": "apps/mobile/package.json",
+          "blob": "108dba54b56d32b3b113c4e309f8e32e1329df86",
+          "bytes": 1415
+        },
+        {
+          "path": "apps/web/package.json",
+          "blob": "71c37954d50313253253d49b502b01bc3f9bbabb",
+          "bytes": 2903
+        },
+        {
+          "path": "package-lock.json",
+          "blob": "00e35ab945e81a6520a857d05c9d2f9e93d6375b",
+          "bytes": 684327
+        }
+      ],
+      "historical_source_count": 34
+    },
+    {
+      "path": "/workspace/scratch/generic-web-final-processing",
+      "protected_files": [],
+      "historical_source_count": 0
+    },
+    {
+      "path": "/workspace/scratch/generic-web-startup-admission",
+      "protected_files": [],
+      "historical_source_count": 0
+    },
+    {
+      "path": "/workspace/scratch/continuity-independent-producer-audit",
+      "protected_files": [],
+      "historical_source_count": 0
+    }
+  ]
+}

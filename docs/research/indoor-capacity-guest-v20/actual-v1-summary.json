@@ -1,0 +1,222 @@
+{
+  "schema": "walkthu-v20-partial-readonly-audit-publication/v1",
+  "status": "FAILED-PARTIAL-NO-ACTION",
+  "source_commit": "7c3fa734",
+  "source_sha256": "ceee3988b509c75940f5d4985d562aaee364b3e5f4a93405fd547fd7ff3d2a37",
+  "plan_sha256": "f292d5cb2a4b3d92096b1df0e73f129b9ec92772e610ea5f59c14394c32d4c63",
+  "actual_tool_exit": 1,
+  "actual_whole_s": 234.35959904201445,
+  "termination": {
+    "kind": "SIGINT only verified owned read-only worker",
+    "worker_pid": 476379,
+    "verified_parent_pid": 476378,
+    "verified_group": 476377,
+    "worker_elapsed_s_at_signal": 231.7585563500179,
+    "reason": "preserve failed receipt and owned cleanup inside unchanged240s whole"
+  },
+  "all74_git_groups_plus_outer_group_absent": true,
+  "OOM_all_zero_unchanged": true,
+  "source_and_plan_pre_post_held": true,
+  "source_body_postcheck_completed": false,
+  "root_duplicate_body_postcheck_completed": false,
+  "actions": [],
+  "observed_reclaimed_bytes": 0,
+  "manifest": {
+    "bytes": 7940695,
+    "sha256": "500a7a8ace5ecb9d45627d096927dae62529983a5d9f4b7b679f7ecba576e60f"
+  },
+  "external_directory": "/workspace/scratch/indoor-capacity-guest-v20-external/run-ef5f96f9-f522-411e-ae66-c8d27b82b18a",
+  "external_receipt_sha256": "4bb36d323d363a653b63e66a6c6218d4237432156325f4b399c28f4f19081260",
+  "external_actual_tool_observation_sha256": "8e3fbaa502157727ed3f95ef7499abb9a518a59e04e5a91ac6b7abad89548e42",
+  "first_body_count": 23977,
+  "candidate_count_first_complete": 8,
+  "candidate_count": 10,
+  "candidates": [
+    {
+      "path": "/workspace/scratch/indoor-original-flow-mount",
+      "head": "caf783f6dad6a4ff96d5545905fac3607462560a",
+      "branch": "refs/heads/feature/indoor-original-flow-mount",
+      "actual_first_body_count": 6030,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 2,
+      "historical_source_without_current_root_duplicate_count": 62,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-original-flow-native",
+      "head": "1eb3db0c0c65e1510addccf049428f0e1cf4b8dc",
+      "branch": "refs/heads/feature/indoor-original-flow-native",
+      "actual_first_body_count": 5581,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 2,
+      "historical_source_without_current_root_duplicate_count": 50,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-consumer",
+      "head": "66b2f18d9215da38bd493fd49c6f26841539e219",
+      "branch": "refs/heads/feature/native-broker-consumer-checked",
+      "actual_first_body_count": 3907,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 1,
+      "historical_source_without_current_root_duplicate_count": 60,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/native-auxiliary-integration",
+      "head": "8393b4f6cf8fc4cd8b470e5e0762964cbc5f5c44",
+      "branch": "refs/heads/research/native-auxiliary-integration",
+      "actual_first_body_count": 1859,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 1,
+      "historical_source_without_current_root_duplicate_count": 37,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-arcore-pose",
+      "head": "b1040487e1561701a415420a6c34669edff188d5",
+      "branch": "refs/heads/feature/arcore-pose-source",
+      "actual_first_body_count": 3551,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 2,
+      "historical_source_without_current_root_duplicate_count": 50,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-device-envelope",
+      "head": "9da8dd9b1e65a72b6ce0e1dd173926a86df9eab8",
+      "branch": "refs/heads/research/basalt-device-envelope",
+      "actual_first_body_count": 1841,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 4,
+      "historical_source_without_current_root_duplicate_count": 50,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/indoor-validation",
+      "head": "5701454e7940d65d9854d95af273cf5341501bc0",
+      "branch": "refs/heads/research/indoor-validation",
+      "actual_first_body_count": 1191,
+      "first_bodies_complete": true,
+      "recorded_holds": [
+        "protected-data-like-root-duplicate-missing",
+        "historical-source-integration-root-review-required"
+      ],
+      "protected_current_root_duplicate_missing_count": 3,
+      "historical_source_without_current_root_duplicate_count": 34,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/generic-web-final-processing",
+      "head": "0b30f93e4627ab91d83c3b084e24e08b2105cee6",
+      "branch": "refs/heads/fix/generic-web-final-processing",
+      "actual_first_body_count": 0,
+      "first_bodies_complete": false,
+      "recorded_holds": [
+        "AssertionError:git-refused-or-late"
+      ],
+      "protected_current_root_duplicate_missing_count": 0,
+      "historical_source_without_current_root_duplicate_count": 0,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/generic-web-startup-admission",
+      "head": "fc423bb1be76591938cf797180594412bff75312",
+      "branch": "refs/heads/fix/generic-web-startup-admission",
+      "actual_first_body_count": 0,
+      "first_bodies_complete": false,
+      "recorded_holds": [
+        "AssertionError:git-refused-or-late"
+      ],
+      "protected_current_root_duplicate_missing_count": 0,
+      "historical_source_without_current_root_duplicate_count": 0,
+      "retirement_eligible": false
+    },
+    {
+      "path": "/workspace/scratch/continuity-independent-producer-audit",
+      "head": "9cb032c54eb0709198193bcd3980aac7b353c204",
+      "branch": "refs/heads/research/continuity-independent-producer-audit",
+      "actual_first_body_count": 17,
+      "first_bodies_complete": true,
+      "recorded_holds": [],
+      "protected_current_root_duplicate_missing_count": 0,
+      "historical_source_without_current_root_duplicate_count": 0,
+      "retirement_eligible": false
+    }
+  ],
+  "reference_scan": {
+    "files": 9523,
+    "bytes": 264601973,
+    "inventory_sha256": "eeb03a31d01401992df45715c2af2ec5bedf8d05db2eb5ff5ad3b617da9d366f",
+    "literal_hits": 72,
+    "unknown_roots": 0,
+    "all_hits_candidate": "/workspace/scratch/indoor-arcore-pose",
+    "classification": "historical versus executable review still required"
+  },
+  "readable_process_scan": {
+    "matches": 0,
+    "unreadable": [
+      {
+        "pid": 221,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      },
+      {
+        "pid": 274,
+        "uid": 0,
+        "fields": [
+          "cwd",
+          "exe",
+          "fd",
+          "maps"
+        ]
+      }
+    ],
+    "global_absence_claimed": false
+  },
+  "incoming_alias_scope_matches": 0,
+  "final_external_sample": {
+    "elapsed_s": 234.31547157801106,
+    "conservative_bytes": 10754678784,
+    "joint_future_bytes": 3221225472,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 539643904,
+      "/workspace": 1108930560
+    }
+  },
+  "scope": "metadata and digest audit only; no candidate deletion/move, no raw contents, no ROOT mutation; all10 remain held"
+}
