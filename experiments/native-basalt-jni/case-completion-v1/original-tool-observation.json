@@ -1,0 +1,10 @@
+{
+  "provenance": "Agent serialization of tool session7338 actual terminal andexit1, not runner-created/byte-exact stream",
+  "actual_exit_code": 1,
+  "receipt_sha256": "233eac437d6f212662324c8bc58322c6486447ea0cb9ab65148ac3a8b2ea50e1",
+  "terminal_status": "failed",
+  "post_publication_s_lower_bound": 2.9455402070016135,
+  "cumulative_post_publication_s_lower_bound": 2.945541241002502,
+  "GNU_time_real_s_rounded": 3.03,
+  "prior_charged_wall_s": 3.04
+}

@@ -1,0 +1,9 @@
+# Saved first8 GNU protocol completion
+
+The real fixed8 consumer already exited0 after create/creation,8 submit+pump emissions and close. Its first supervisor nevertheless FAILED JSON parsing because unchanged Basalt startup diagnostics share stdout. That failure/exit1 and3.040-second conservative cost remain historical.
+
+This child-free completion hashes the sealed original consumer log and every source/tool/model/input/ELF binding before and after. It frames only exact21 records of the versioned consumer protocol, with exact schema/action order. Malformed JSON-looking lines, foreign JSON protocols, unframed protocol identifiers, duplicate/missing records and wrong shapes fail. Other original stdout is preserved as counted/hashed diagnostic text, never protocol evidence. Six authored negative parser controls precede the saved actual log. The SAME frozen validator then independently checks all owned context/model/clock/target/continuity/retirement correlations. No kernel or numeric experiment is rerun.
+
+Raw log,validation targets,clocks,capture IDs,images,positions remain external. Publish only aggregate counts,hashes and unknown qualifications. Runtime/full-rank/accuracy/Android qualifications remain unknown. The original120-second cumulative case cap includes3.040 prior:100-second work and120 whole leave96.960/116.960 new respectively;CPU0,256MiB resident forecast (unmeasured,not quota),.5-second best-effort15GiB/OOM guard,32MiB output,overlay128MiB/tmp512MiB reserves. Exact root admission and actual terminal+exit0 required.
+
+A future separate host consumer can redirect original diagnostic stdout to stderr at the executable boundary while writing protocol through a saved stdout descriptor. That would be a new consumer artifact, not a reinterpretation or silent change to this executed ELF/JNI/library.
