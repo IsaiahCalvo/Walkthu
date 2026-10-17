@@ -1,0 +1,7 @@
+{
+  "actual_exit_code": 1,
+  "outer_driver_elapsed_s": 209.02739048897638,
+  "time_p": "real 209.01\nuser 94.25\nsys 66.39\n",
+  "stdout": "{\"status\": \"failed\", \"receipt\": \"/workspace/scratch/native-basalt-current-app-closure-external/81d1d6ce-c064-4aec-a729-291c8c4bf492/receipt.json\", \"wall_s_lower_bound\": 207.82322787601152, \"remaining_owned\": [], \"actual_exit0_required\": true}\n",
+  "stderr": ""
+}

@@ -1,0 +1,67 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "error": "child-cap:actual-ROOT-full-mobile-types",
+  "final_before_publication": {
+    "group_absence": {
+      "447842": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 11160752128,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1242386432,
+      "tmp_free": 546148352
+    },
+    "wall_s": 206.5290438180091
+  },
+  "final_resources": {
+    "conservative_bytes": 11102318592,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1278672896,
+    "tmp_free": 546148352
+  },
+  "group_absence": {
+    "447842": true
+  },
+  "id": "81d1d6ce-c064-4aec-a729-291c8c4bf492",
+  "initial_resources": {
+    "conservative_bytes": 11105128448,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1104707584,
+    "tmp_free": 546152448
+  },
+  "native_library_loaded": false,
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "owned_rss_sampled_peak_bytes": 451534848,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=1024",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--project",
+        "/workspace/scratch/indoor-runtime/apps/mobile/tsconfig.json"
+      ],
+      "group": 447842,
+      "label": "actual-ROOT-full-mobile-types",
+      "status": "started"
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "native-basalt-actual-current-app-closure-receipt/v3",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11489337344,
+  "source_final_held": true,
+  "source_plan_sha256": "cfc935fe7e1076eda1d84058f0082c21dc5b3bb30ab0a4f14761e671c6fda6f3",
+  "status": "failed",
+  "wall_s_lower_bound": 206.5290438180091
+}
