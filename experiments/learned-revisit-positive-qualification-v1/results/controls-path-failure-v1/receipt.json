@@ -1,0 +1,42 @@
+{
+  "status": "failed",
+  "plan_sha256": "61ec0a4b5e56cae9aafca6f674c4cf04ac34b9b858773bf5f3556a44af3961aa",
+  "source_held": true,
+  "control_count": 22,
+  "cached_data_or_reference_bodies_read": false,
+  "actual_numerical_public_replay": false,
+  "childfree_control_body": true,
+  "minor_reservation_bytes": 1207959552,
+  "forecast_bytes": 11999703040,
+  "tests_run": 22,
+  "failures": 1,
+  "errors": 10,
+  "skipped": 0,
+  "final_owned_children": [],
+  "samples": [
+    {
+      "elapsed_s": 0.008666501002153382,
+      "conservative_bytes": 10657525760,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 539672576,
+      "workspace_free": 1141747712
+    },
+    {
+      "elapsed_s": 0.2691232450015377,
+      "conservative_bytes": 10662473728,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 539672576,
+      "workspace_free": 1141714944
+    }
+  ],
+  "monitor_best_effort": true,
+  "elapsed_before_receipt_s": 0.43048078499850817
+}

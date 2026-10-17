@@ -1,6 +1,7 @@
 """MIT. Authored mechanics/geometry controls; not public positive qualification."""
 from dataclasses import dataclass
 from pathlib import Path
+import json
 import unittest
 from coverage import audit, seal_decisions
 from positive_proxy import pair_category, audit_catalog, audit_both_catalog
@@ -8,7 +9,10 @@ from ordered_curve import Work, Curve, paired_within, MAX_PHASE_ENDPOINTS, MAX_C
 from fractions import Fraction
 from source_loader import load_source, LABEL_SHA, GUARD_SHA
 
-ROOT = Path(__file__).resolve().parents[1]
+SOURCE_PLAN = json.loads((Path(__file__).resolve().parent/'plan.json').read_bytes())
+REFERENCE_SOURCE = Path(SOURCE_PLAN['reference_function_source']['path'])
+GUARD_SOURCE = Path(next(row['path'] for row in SOURCE_PLAN['reviewed_existing_sources']
+                         if row['path'].endswith('/learned-revisit-false-positive-v2/guard.py')))
 
 
 @dataclass(frozen=True)
@@ -78,7 +82,7 @@ class QualificationControls(unittest.TestCase):
                                                   [{**c, 'offline_reference_category': 'positive'}])
 
     def labels(self):
-        return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+        return load_source(REFERENCE_SOURCE,
                            LABEL_SHA, '_authored_positive_labels')
 
     def catalog(self, selected='a', state='unconfirmed', old_b_position=(20., 0., 0.),
@@ -119,7 +123,7 @@ class QualificationControls(unittest.TestCase):
             self.catalog(current_start=1_000_000)
 
     def test_actual_guard_authored_confirmation_does_not_confirm_remote_geometry(self):
-        g = load_source(ROOT/'learned-revisit-false-positive-v2/guard.py', GUARD_SHA, '_authored_v2_guard')
+        g = load_source(GUARD_SOURCE, GUARD_SHA, '_authored_v2_guard')
         def w(key, a, b): return {'id': key, 'start_us': a, 'end_us': b, 'scope': 'authored-clock'}
         def row(key, a, b, selected):
             return {'query_id': key, 'original_prediction': {'window': w(key, a, b), 'status': 'candidate',

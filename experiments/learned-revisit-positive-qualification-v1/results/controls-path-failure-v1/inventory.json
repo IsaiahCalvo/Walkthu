@@ -1,0 +1,30 @@
+{
+  "status": "FAILED-retained-no-retry",
+  "source_commit": "1ffd32ae",
+  "plan_sha256": "61ec0a4b5e56cae9aafca6f674c4cf04ac34b9b858773bf5f3556a44af3961aa",
+  "output": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/controls-0bcfcd7d-f375-4f66-8bd4-bd651dc8664d",
+  "actual_tool_exit": 1,
+  "actual_wall_s": 0.6204696639906615,
+  "group_absent": true,
+  "tests_run": 22,
+  "passed": 11,
+  "failures": 1,
+  "errors": 10,
+  "skipped": 0,
+  "source_held": true,
+  "files": {
+    "receipt.json": {
+      "bytes": 1057,
+      "sha256": "a42775b3b37f2dbd540bfad2d942f008b9c8e5689ca1e80af0f1f112800c4812"
+    },
+    "controls.log": {
+      "bytes": 19294,
+      "sha256": "30b9b4697d72038fbe843639d3727ff846e18c4cd16eea4952aaa261276e0ca6"
+    },
+    "actual-tool-observation.json": {
+      "bytes": 1142,
+      "sha256": "15114fd55a793f493fe414684d862d589110118a64e0bbda7118bd8da7e655f4"
+    }
+  },
+  "cause": "test-local sibling lookup has no reviewed source in sparse producer checkout; exact pinned ROOT sources exist; no cached input/reference bodies read"
+}

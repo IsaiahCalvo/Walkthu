@@ -1,0 +1,201 @@
+test_actual_guard_authored_confirmation_does_not_confirm_remote_geometry (test_qualification.QualificationControls.test_actual_guard_authored_confirmation_does_not_confirm_remote_geometry) ... ERROR
+test_all_abstentions_and_explicit_zero_denominators_retained (test_qualification.QualificationControls.test_all_abstentions_and_explicit_zero_denominators_retained) ... ok
+test_all_catalog_positive_denominator_survives_reject_all_policy (test_qualification.QualificationControls.test_all_catalog_positive_denominator_survives_reject_all_policy) ... ERROR
+test_coverage_over_100ms_remains_unknown_with_real_label_adapter (test_qualification.QualificationControls.test_coverage_over_100ms_remains_unknown_with_real_label_adapter) ... ERROR
+test_entire_box_inclusive_one_metre_positive (test_qualification.QualificationControls.test_entire_box_inclusive_one_metre_positive) ... ok
+test_expensive_work_failure_cannot_return_partial_positive_metrics (test_qualification.QualificationControls.test_expensive_work_failure_cannot_return_partial_positive_metrics) ... ok
+test_foreign_seal_and_positive_category_injection_rejected (test_qualification.QualificationControls.test_foreign_seal_and_positive_category_injection_rejected) ... ok
+test_invalid_or_overflowing_bounds_stay_unknown (test_qualification.QualificationControls.test_invalid_or_overflowing_bounds_stay_unknown) ... ok
+test_missing_full_window_coverage_is_unknown (test_qualification.QualificationControls.test_missing_full_window_coverage_is_unknown) ... ok
+test_missing_other_catalog_support_cannot_erase_known_positive (test_qualification.QualificationControls.test_missing_other_catalog_support_cannot_erase_known_positive) ... ERROR
+test_moving_gap_does_not_create_phase_correspondence (test_qualification.QualificationControls.test_moving_gap_does_not_create_phase_correspondence) ... ERROR
+test_neither_positive_nor_negative_stays_indeterminate (test_qualification.QualificationControls.test_neither_positive_nor_negative_stays_indeterminate) ... ok
+test_not_negative_cannot_manufacture_positive_coverage (test_qualification.QualificationControls.test_not_negative_cannot_manufacture_positive_coverage) ... ok
+test_overlapping_boxes_are_not_automatically_positive (test_qualification.QualificationControls.test_overlapping_boxes_are_not_automatically_positive) ... ok
+test_perfect_moving_revisit_over1m_is_ordered_positive_and_compact_false (test_qualification.QualificationControls.test_perfect_moving_revisit_over1m_is_ordered_positive_and_compact_false) ... ERROR
+test_perfect_reverse_moving_revisit_and_actual_declared_direction (test_qualification.QualificationControls.test_perfect_reverse_moving_revisit_and_actual_declared_direction) ... ERROR
+test_remote_ordered_alias_cannot_become_positive_and_is_safely_pruned (test_qualification.QualificationControls.test_remote_ordered_alias_cannot_become_positive_and_is_safely_pruned) ... ERROR
+test_reordered_or_incomplete_denominators_rejected (test_qualification.QualificationControls.test_reordered_or_incomplete_denominators_rejected) ... ok
+test_temporal_self_match_rejected_before_reference_access (test_qualification.QualificationControls.test_temporal_self_match_rejected_before_reference_access) ... FAIL
+test_union_interior_knot_not_just_window_endpoints_bounds_entire_curve (test_qualification.QualificationControls.test_union_interior_knot_not_just_window_endpoints_bounds_entire_curve) ... ERROR
+test_vertical_separation_is_not_discarded (test_qualification.QualificationControls.test_vertical_separation_is_not_discarded) ... ok
+test_wrong_selected_pair_cannot_wash_out_other_catalog_positive (test_qualification.QualificationControls.test_wrong_selected_pair_cannot_wash_out_other_catalog_positive) ... ERROR
+
+======================================================================
+ERROR: test_actual_guard_authored_confirmation_does_not_confirm_remote_geometry (test_qualification.QualificationControls.test_actual_guard_authored_confirmation_does_not_confirm_remote_geometry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 122, in test_actual_guard_authored_confirmation_does_not_confirm_remote_geometry
+    g = load_source(ROOT/'learned-revisit-false-positive-v2/guard.py', GUARD_SHA, '_authored_v2_guard')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_all_catalog_positive_denominator_survives_reject_all_policy (test_qualification.QualificationControls.test_all_catalog_positive_denominator_survives_reject_all_policy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 100, in test_all_catalog_positive_denominator_survives_reject_all_policy
+    r = self.catalog()
+        ^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 87, in catalog
+    m = self.labels(); training = [m.Window('a', 0, 100_000), m.Window('b', 200_000, 300_000)]
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_coverage_over_100ms_remains_unknown_with_real_label_adapter (test_qualification.QualificationControls.test_coverage_over_100ms_remains_unknown_with_real_label_adapter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 145, in test_coverage_over_100ms_remains_unknown_with_real_label_adapter
+    m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_missing_other_catalog_support_cannot_erase_known_positive (test_qualification.QualificationControls.test_missing_other_catalog_support_cannot_erase_known_positive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 113, in test_missing_other_catalog_support_cannot_erase_known_positive
+    r = self.catalog(old_b_position=None)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 87, in catalog
+    m = self.labels(); training = [m.Window('a', 0, 100_000), m.Window('b', 200_000, 300_000)]
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_moving_gap_does_not_create_phase_correspondence (test_qualification.QualificationControls.test_moving_gap_does_not_create_phase_correspondence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 193, in test_moving_gap_does_not_create_phase_correspondence
+    r = self.moving(old_path=[(0, 0.), (200_000, 4.)])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 152, in moving
+    m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_perfect_moving_revisit_over1m_is_ordered_positive_and_compact_false (test_qualification.QualificationControls.test_perfect_moving_revisit_over1m_is_ordered_positive_and_compact_false)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 165, in test_perfect_moving_revisit_over1m_is_ordered_positive_and_compact_false
+    r = self.moving()
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 152, in moving
+    m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_perfect_reverse_moving_revisit_and_actual_declared_direction (test_qualification.QualificationControls.test_perfect_reverse_moving_revisit_and_actual_declared_direction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 172, in test_perfect_reverse_moving_revisit_and_actual_declared_direction
+    good = self.moving(reverse=True, declared='reverse')['ordered-curve']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 152, in moving
+    m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_remote_ordered_alias_cannot_become_positive_and_is_safely_pruned (test_qualification.QualificationControls.test_remote_ordered_alias_cannot_become_positive_and_is_safely_pruned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 180, in test_remote_ordered_alias_cannot_become_positive_and_is_safely_pruned
+    r = self.moving(remote=20.)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 152, in moving
+    m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_union_interior_knot_not_just_window_endpoints_bounds_entire_curve (test_qualification.QualificationControls.test_union_interior_knot_not_just_window_endpoints_bounds_entire_curve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 187, in test_union_interior_knot_not_just_window_endpoints_bounds_entire_curve
+    r = self.moving(old_path=[(0, 0.), (100_000, 4.), (200_000, 0.)],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 152, in moving
+    m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+ERROR: test_wrong_selected_pair_cannot_wash_out_other_catalog_positive (test_qualification.QualificationControls.test_wrong_selected_pair_cannot_wash_out_other_catalog_positive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 106, in test_wrong_selected_pair_cannot_wash_out_other_catalog_positive
+    r = self.catalog(selected='b')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 87, in catalog
+    m = self.labels(); training = [m.Window('a', 0, 100_000), m.Window('b', 200_000, 300_000)]
+        ^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 81, in labels
+    return load_source(ROOT/'learned-revisit-reference-labels/reference_labels.py',
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/source_loader.py", line 14, in load_source
+    raise ValueError('small-exact-existing-source')
+ValueError: small-exact-existing-source
+
+======================================================================
+FAIL: test_temporal_self_match_rejected_before_reference_access (test_qualification.QualificationControls.test_temporal_self_match_rejected_before_reference_access)
+----------------------------------------------------------------------
+ValueError: small-exact-existing-source
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/test_qualification.py", line 118, in test_temporal_self_match_rejected_before_reference_access
+    with self.assertRaisesRegex(ValueError, 'causal frozen training'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "causal frozen training" does not match "small-exact-existing-source"
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.009s
+
+FAILED (failures=1, errors=10)

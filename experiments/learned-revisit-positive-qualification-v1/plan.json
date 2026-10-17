@@ -85,7 +85,7 @@
     "positive_proxy.py": "2de7a25fd12b2bde177a1315fb4244cc05c5d07352cb93af630351d2a4a32fcf",
     "worker.py": "a927b1d6322bf520e4d049f28eb907b93475366222bbd79a10f3c06cbc180098",
     "source_loader.py": "ff690fc39cbd863959b5806277bea61308e282f8b2ef9d29f81d9e5c599012a0",
-    "test_qualification.py": "8b7793225d8c3e7a68fdbec257578191513395af24f9ff0a22fa1769f0a4ad75",
+    "test_qualification.py": "f5b4120833ada3473af4a33b8b71ea2c64c55eb44f305008fd802a3f67e0eeb0",
     "README.md": "6f447962f7530964bb59d55487147d57b249020e308a8d84bbdeb4b8c36d9104",
     "LICENSE": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57",
     "ordered_curve.py": "2ce910ad8fc2740e8c3bb5f1e6da42109ba0a5226ed5d9e77f759798edf62218",
@@ -215,5 +215,7 @@
     "ordered-curve-proxy.json",
     "proxy-work.json",
     "receipt.json"
-  ]
+  ],
+  "historical_failed_controls_plan_sha256": "61ec0a4b5e56cae9aafca6f674c4cf04ac34b9b858773bf5f3556a44af3961aa",
+  "controls_source_path_correction": "tests load exact already-reviewed source paths from this plan; no algorithm/assertion/count change"
 }
