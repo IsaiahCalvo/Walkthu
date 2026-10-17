@@ -1,0 +1,206 @@
+{
+  "schema": "walkthu-opt-in-windowed-map-derivation/v1",
+  "source_commit": "41b2fdafe35390f5207e0542fb2627df4419e9a6",
+  "runtime_files": 20,
+  "only_tracker_lifecycle_history_and_protocol_changed": true,
+  "geometry_thresholds_changed": false,
+  "entries": [
+    {
+      "path": "backend/ordinal-monocular-map-extension/candidates.mjs",
+      "original_path": "experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "original_sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+      "derived_sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-map-recovery/owner.mjs",
+      "original_path": "experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "original_sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
+      "derived_sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-map-third-view/third-view.mjs",
+      "original_path": "experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "original_sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+      "derived_sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "original_path": "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "original_sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
+      "derived_sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "original_path": "experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "original_sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
+      "derived_sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "original_path": "experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "original_sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
+      "derived_sha256": "aba43465b6b293bf6e9a6d624ee112b216d680c400885abab80ff6a2040768df",
+      "edits": [
+        {
+          "before": "protocol: 'walkthu-causal-streaming-camera-map/v1', maxAcceptedFrames: 4096,",
+          "after": "protocol: 'walkthu-causal-streaming-windowed-camera-map/v1', maxAcceptedFrames: 4096,\n  maxAcceptedPoseHistory: 8, earliestSurvivingObservation: true, maximumPendingBatches: 8,"
+        },
+        {
+          "before": "let landmarks = null, pending = null, previousAccepted = null, seed = null, scope = null;",
+          "after": "let landmarks = null, pending = null, acceptedHistory = [], seed = null, scope = null;"
+        },
+        {
+          "before": "pendingLandmarks: pending?.candidates.length ?? 0, insertedLandmarks: inserted,",
+          "after": "pendingLandmarks: pending?.reduce((n, batch) => n + batch.candidates.length, 0) ?? 0,\n    acceptedPoseHistory: acceptedHistory.length, insertedLandmarks: inserted,"
+        },
+        {
+          "before": "pending = null; previousAccepted = null;",
+          "after": "pending = null; acceptedHistory = [];"
+        },
+        {
+          "before": "        if (pending !== null) {\n          verification = checkThirdViewCandidates(pending.ticket, { scope, readOrdinal: current.readOrdinal,\n            model, worldToCamera: pose, observations: current.features });\n          for (const candidate of verification.candidates) {",
+          "after": "        if (pending !== null) {\n          verification = { pendingCandidateCount: 0, unknown: {}, rejected: {} };\n          for (const batch of pending) {\n            const checked = checkThirdViewCandidates(batch.ticket, { scope, readOrdinal: current.readOrdinal,\n              model, worldToCamera: pose, observations: current.features });\n            verification.pendingCandidateCount += checked.pendingCandidateCount;\n            for (const category of ['unknown', 'rejected']) for (const [why, count] of Object.entries(checked[category]))\n              verification[category][why] = (verification[category][why] ?? 0) + count;\n          for (const candidate of checked.candidates) {"
+        },
+        {
+          "before": "            added++;\n          }\n        }",
+          "after": "            added++;\n          }\n          }\n        }"
+        },
+        {
+          "before": "        let nextPending = null;\n        if (previousAccepted !== null) {\n          const old = new Map(previousAccepted.frame.features.map(p => [p.id, p.point]));\n          const newPairs = current.features.filter(p => !nextLandmarks.has(p.id) && old.has(p.id))\n            .map(p => ({ id: p.id, past: old.get(p.id), current: p.point }));\n          nextPending = prepareThirdViewCandidates({ scope,\n            pastReadOrdinal: previousAccepted.frame.readOrdinal, birthReadOrdinal: current.readOrdinal,\n            pairs: newPairs, model, pastPose: previousAccepted.pose, birthPose: pose });\n        }\n        landmarks = nextLandmarks; pending = nextPending; inserted += added; pruned += removed;\n        previousAccepted = { frame: current, pose }; lastPose = pose; successfulPnP++;",
+          "after": "        const groups = new Map();\n        // Only independently accepted PnP frames enter history. Seed never enters this list.\n        for (const feature of current.features) {\n          if (nextLandmarks.has(feature.id)) continue;\n          for (const past of acceptedHistory) {\n            const observation = past.frame.features.find(p => p.id === feature.id);\n            if (!observation) continue;\n            if (!groups.has(past.frame.requestSequence)) groups.set(past.frame.requestSequence, { past, pairs: [] });\n            groups.get(past.frame.requestSequence).pairs.push({ id: feature.id, past: observation.point, current: feature.point });\n            break; // Deterministic earliest surviving observation, never a geometry-score search.\n          }\n        }\n        const nextPending = [];\n        const birthRejections = {};\n        for (const { past, pairs } of groups.values()) {\n          const batch = prepareThirdViewCandidates({ scope,\n            pastReadOrdinal: past.frame.readOrdinal, birthReadOrdinal: current.readOrdinal,\n            pairs, model, pastPose: past.pose, birthPose: pose });\n          nextPending.push(batch);\n          for (const [why, count] of Object.entries(batch.geometry.rejected)) birthRejections[why] = (birthRejections[why] ?? 0) + count;\n        }\n        const pendingCount = nextPending.reduce((n, batch) => n + batch.candidates.length, 0);\n        if (nextPending.length > 8 || pendingCount > 80) throw Error('windowed-pending-bound');\n        landmarks = nextLandmarks; pending = nextPending; inserted += added; pruned += removed;\n        acceptedHistory.push({ frame: current, pose });\n        if (acceptedHistory.length > 8) acceptedHistory.shift();\n        lastPose = pose; successfulPnP++;"
+        },
+        {
+          "before": "createdPending: pending?.candidates.length ?? 0, birthRejections: pending?.geometry.rejected ?? {},",
+          "after": "createdPending: pendingCount, birthRejections, pendingBatches: pending.length,\n            birthHistoryReadOrdinals: [...groups.values()].map(group => group.past.frame.readOrdinal),\n            acceptedHistoryReadOrdinals: acceptedHistory.map(value => value.frame.readOrdinal),"
+        },
+        {
+          "before": "export function createStreamingCameraTracker(options) { return createTracker(options); }",
+          "after": "export function createWindowedCameraTracker(options) { return createTracker(options); }"
+        }
+      ],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "original_path": "experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "original_sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+      "derived_sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "original_path": "experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "original_sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+      "derived_sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-tracking-v2/pnp.mjs",
+      "original_path": "experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "original_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "derived_sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo-v2/initializer.mjs",
+      "original_path": "experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "original_sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "derived_sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo-v2/linalg.mjs",
+      "original_path": "experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "original_sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "derived_sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/contract.mjs",
+      "original_path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "original_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+      "derived_sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/linalg.mjs",
+      "original_path": "experiments/ordinal-monocular-vo/linalg.mjs",
+      "original_sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+      "derived_sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "original_path": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "original_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "derived_sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/ordinal-streaming-lineage/lineage.mjs",
+      "original_path": "experiments/ordinal-streaming-lineage/lineage.mjs",
+      "original_sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
+      "derived_sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/extractor-profile.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "original_sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
+      "derived_sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/extractor.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/extractor.mjs",
+      "original_sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
+      "derived_sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/matcher.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/matcher.mjs",
+      "original_sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
+      "derived_sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "original_path": "experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "original_sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
+      "derived_sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
+      "edits": [],
+      "reverse_exact": true
+    },
+    {
+      "path": "backend/visual-features/vendor/jsfeat-selected.cjs",
+      "original_path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "original_sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "derived_sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "edits": [],
+      "reverse_exact": true
+    }
+  ]
+}
