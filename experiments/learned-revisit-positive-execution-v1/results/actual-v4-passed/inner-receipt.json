@@ -1,0 +1,95 @@
+{
+  "actual_pid": 486476,
+  "child_exit": 0,
+  "classifier_or_guard_execution": false,
+  "executed_worker_sha256": "a927b1d6322bf520e4d049f28eb907b93475366222bbd79a10f3c06cbc180098",
+  "execution_plan_sha256": "9d0cfbc2698c5cd0dbb57c0127ff330af8bf4cb5abd64001d5798d629ded3fd0",
+  "metadata_dependency_preflight": {
+    "bytes_by_key": {
+      "new_decisions": 491978,
+      "new_observation": 3777,
+      "new_seal": 617,
+      "new_tool": 1105,
+      "old_categories": 211241,
+      "old_predictions": 336956
+    },
+    "provided_reference_body_opened": false,
+    "saved_category_dependency_hashed": true,
+    "semantic_label_parse": false,
+    "sha256_by_key": {
+      "new_decisions": "768859fd9a895291fbbb319412940fd4cc5eea0d694e4672636f8f7711afb6c6",
+      "new_observation": "9c263299b8b280a098e29d6f71e5b591abd9e4177824744aad198742f4d94dd6",
+      "new_seal": "9ce2c5142e6500a380658e6bc6253180fac14ff0702db523ef2054c444dc2812",
+      "new_tool": "d8a1954708695bdde4448f4534be3bef052b332b40fd1a7a540afcf728d4fbad",
+      "old_categories": "d4d5cf2052d9e5d37a73810e8e5d08530ca71f3916bd191e7fd7f3429e292e8a",
+      "old_predictions": "e80082241c2bba6e76f78b17ca1794cfd91b6e28d21e1e34bbca4e9cd3686d3c"
+    },
+    "verified_count": 6
+  },
+  "queries": 1374,
+  "reference_body_read_completed": true,
+  "reference_open_intent_observed": true,
+  "schema": "learned-revisit-positive-execution-inner/v1",
+  "source_unchanged": true,
+  "stage": "final-source-and-tool-postguards",
+  "status": "passed",
+  "training": 171,
+  "whole_inner_observed_s_before_publication": 25.218372021015966,
+  "worker_argv": [
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/learned-revisit-positive-qualification-v1/worker.py",
+    "--execute",
+    "--plan-sha256",
+    "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+    "--output",
+    "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8"
+  ],
+  "worker_execution_started": true,
+  "worker_observed_wall_s": 24.975273621006636,
+  "worker_outputs": {
+    "aggregate.json": {
+      "bytes": 5926,
+      "sha256": "328b0d309cd17a630de17c5ea35fc26e44a5153090d84ee1ebb1b716407a05fb"
+    },
+    "compact-colocation-proxy.json": {
+      "bytes": 5285,
+      "sha256": "437bc1a3c1c3ba1a284e57cb4b84ee79c39e7439be9ae83432c342e7f26f0dca"
+    },
+    "ordered-curve-proxy.json": {
+      "bytes": 5670,
+      "sha256": "71d0c9196f9097601b258b6d1486345936ae3480cddd3a213d352a9d150e9ac4"
+    },
+    "pre-category-seal.json": {
+      "bytes": 391,
+      "sha256": "31a0e28186f8eeaf4d14af651a76d37fae3cf2f631dc65ba54eadf6a851a133c"
+    },
+    "proxy-work.json": {
+      "bytes": 417,
+      "sha256": "c409952f6a55b79d55454cf7363a4ad230099584a7339fcf72aa120b9fba6e00"
+    },
+    "receipt.json": {
+      "bytes": 827,
+      "sha256": "59fb25b7cf19c337bdb53c2b04ee8dfad728b1b9b6c09066b95d3e895f687d2b"
+    },
+    "reference-open-intent.json": {
+      "bytes": 262,
+      "sha256": "dbd6088c191dbe385c9d7b66ac0f94b48af29e097f9a9871e4601aee009a8209"
+    }
+  },
+  "worker_plan_sha256": "11fe6b5710d841a58307eedaeac9661623bcdc42dca06353c99b7bf159a8a02e",
+  "worker_receipt": {
+    "bytes": 827,
+    "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/receipt.json",
+    "sha256": "59fb25b7cf19c337bdb53c2b04ee8dfad728b1b9b6c09066b95d3e895f687d2b"
+  },
+  "worker_return_exit": 0,
+  "worker_terminal": {
+    "compact_colocation_positive_queries": 0,
+    "ordered_curve_positive_queries": 10,
+    "physical_positive_recall": null,
+    "population_false_positive_rate": null,
+    "queries": 1374,
+    "status": "passed",
+    "useful_detector_qualified": false
+  },
+  "worker_time_cap_s": 160
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "positive-execution-actual-tool/v1",
+  "plan_sha256": "9d0cfbc2698c5cd0dbb57c0127ff330af8bf4cb5abd64001d5798d629ded3fd0",
+  "actual_tool_session": 79345,
+  "actual_tool_exit": 0,
+  "bash_reserved_time_p": {
+    "real_s": 28.97,
+    "user_s": 23.61,
+    "sys_s": 5.74
+  },
+  "outer_status": "passed",
+  "actual_inner_exit": 0,
+  "publisher_exit": 0,
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publication": {
+    "receipt": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/positive-supervision-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/owner/receipt.json",
+    "sha256": "1780189bccfa73cbc77d4e09a4d7e5992e276b7cce7a770b777df82538fc9ba1",
+    "job_passed": true,
+    "inner_receipt_verified": true
+  },
+  "phase_observations": {
+    "work": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 25.50415549299214,
+      "deadline_s_from_start": 160.0,
+      "within_declared_phase": true
+    },
+    "publication": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 27.329605128994444,
+      "deadline_s_from_start": 32.82974889699835,
+      "within_declared_phase": true
+    }
+  },
+  "postpublication_wall_s_lower_bound": 28.917746940016514,
+  "environment_observation": {
+    "TMP": "/workspace/scratch/learned-revisit-positive-qualification-v1-external",
+    "TEMP": "/workspace/scratch/learned-revisit-positive-qualification-v1-external",
+    "TMPDIR": "removed by frozen entry; Python fallback uses workspace TMP/TEMP",
+    "tempfile_creation_or_absence": "not inferred from environment"
+  },
+  "no_following_heavy_job": true
+}

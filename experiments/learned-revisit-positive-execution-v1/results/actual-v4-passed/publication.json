@@ -1,0 +1,58 @@
+{
+  "schema": "positive-v4-safe-actual-publication/v1",
+  "execution_plan_sha256": "9d0cfbc2698c5cd0dbb57c0127ff330af8bf4cb5abd64001d5798d629ded3fd0",
+  "leaves": {
+    "README.md": {
+      "bytes": 3824,
+      "sha256": "95f5ade1f6eb9cbb352ecd5bbf3ac3e95e562d568fc4ec09a81d35b9d27dd200"
+    },
+    "actual-tool.json": {
+      "bytes": 1720,
+      "sha256": "9455017f1b8b2255aff827b4e67cb06554231d8a64b69199b03a7fd3bf1d831f"
+    },
+    "aggregate.json": {
+      "bytes": 5926,
+      "sha256": "328b0d309cd17a630de17c5ea35fc26e44a5153090d84ee1ebb1b716407a05fb"
+    },
+    "compact-colocation-proxy.json": {
+      "bytes": 5285,
+      "sha256": "437bc1a3c1c3ba1a284e57cb4b84ee79c39e7439be9ae83432c342e7f26f0dca"
+    },
+    "external-output-inventory.json": {
+      "bytes": 2233,
+      "sha256": "3059bc45f13e4d1e69f0c8c0504fe0910946219ec4458e610275ec6a103e933f"
+    },
+    "inner-receipt.json": {
+      "bytes": 3775,
+      "sha256": "ea3805b8d9cecad00dd1d7a0454e6dd5d96693e908ff031384e879f5c27f19c3"
+    },
+    "live-identities.json": {
+      "bytes": 562,
+      "sha256": "f2e5a44b5cd16cde7adf65b57187e43c0f33686dc2f0f6942a01f22cda34491f"
+    },
+    "ordered-curve-proxy.json": {
+      "bytes": 5670,
+      "sha256": "71d0c9196f9097601b258b6d1486345936ae3480cddd3a213d352a9d150e9ac4"
+    },
+    "owner-receipt.json": {
+      "bytes": 26844,
+      "sha256": "1780189bccfa73cbc77d4e09a4d7e5992e276b7cce7a770b777df82538fc9ba1"
+    },
+    "post-identities.json": {
+      "bytes": 632,
+      "sha256": "ce1e2fc2270a31b7f1a5ccac5aa743202d2eaa38c43cce9e0b2019baab435f71"
+    },
+    "proxy-work.json": {
+      "bytes": 417,
+      "sha256": "c409952f6a55b79d55454cf7363a4ad230099584a7339fcf72aa120b9fba6e00"
+    },
+    "safe-execution-summary.json": {
+      "bytes": 740,
+      "sha256": "d2043a2b75f04f758c72bc2f5e2ffd5d1c9b498066a36c828a993f58d8e63755"
+    },
+    "worker-receipt.json": {
+      "bytes": 827,
+      "sha256": "59fb25b7cf19c337bdb53c2b04ee8dfad728b1b9b6c09066b95d3e895f687d2b"
+    }
+  }
+}

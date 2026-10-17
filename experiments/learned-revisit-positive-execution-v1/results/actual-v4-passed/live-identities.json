@@ -1,0 +1,23 @@
+{
+  "schema": "positive-execution-scoped-live-identity-observation/v1",
+  "monotonic_observed_s": 194679.762432046,
+  "rows": [
+    {
+      "role": "outer-owner",
+      "pid": 486475,
+      "state": "S",
+      "ppid": 486474,
+      "process_group": 486474,
+      "start_ticks": "19467445"
+    },
+    {
+      "role": "actual-worker-adapter",
+      "pid": 486476,
+      "state": "R",
+      "ppid": 486475,
+      "process_group": 486476,
+      "start_ticks": "19467456"
+    }
+  ],
+  "scope": "only-exact-owned-entry-argv; transient-unobserved-identities-unknown"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "positive-execution-known-identity-postcheck/v1",
+  "monotonic_observed_s": 194718.11450547,
+  "known": [
+    {
+      "role": "outer-owner",
+      "pid": 486475,
+      "start_ticks": "19467445",
+      "process_group": 486474,
+      "known_identity_absent": true,
+      "current_start_ticks": null
+    },
+    {
+      "role": "actual-worker-adapter",
+      "pid": 486476,
+      "start_ticks": "19467456",
+      "process_group": 486476,
+      "known_identity_absent": true,
+      "current_start_ticks": null
+    }
+  ],
+  "remaining_known_groups": [],
+  "unreadable_stat_pids": [],
+  "all_known_identities_absent": true
+}

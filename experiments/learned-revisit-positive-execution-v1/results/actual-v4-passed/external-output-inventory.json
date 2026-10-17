@@ -1,0 +1,42 @@
+{
+  "schema": "positive-v4-external-output-inventory/v1",
+  "output_files": {
+    "aggregate.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/aggregate.json",
+      "bytes": 5926,
+      "sha256": "328b0d309cd17a630de17c5ea35fc26e44a5153090d84ee1ebb1b716407a05fb"
+    },
+    "compact-colocation-proxy.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/compact-colocation-proxy.json",
+      "bytes": 5285,
+      "sha256": "437bc1a3c1c3ba1a284e57cb4b84ee79c39e7439be9ae83432c342e7f26f0dca"
+    },
+    "ordered-curve-proxy.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/ordered-curve-proxy.json",
+      "bytes": 5670,
+      "sha256": "71d0c9196f9097601b258b6d1486345936ae3480cddd3a213d352a9d150e9ac4"
+    },
+    "pre-category-seal.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/pre-category-seal.json",
+      "bytes": 391,
+      "sha256": "31a0e28186f8eeaf4d14af651a76d37fae3cf2f631dc65ba54eadf6a851a133c"
+    },
+    "proxy-work.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/proxy-work.json",
+      "bytes": 417,
+      "sha256": "c409952f6a55b79d55454cf7363a4ad230099584a7339fcf72aa120b9fba6e00"
+    },
+    "receipt.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/receipt.json",
+      "bytes": 827,
+      "sha256": "59fb25b7cf19c337bdb53c2b04ee8dfad728b1b9b6c09066b95d3e895f687d2b"
+    },
+    "reference-open-intent.json": {
+      "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/reference-open-intent.json",
+      "bytes": 262,
+      "sha256": "dbd6088c191dbe385c9d7b66ac0f94b48af29e097f9a9871e4601aee009a8209"
+    }
+  },
+  "provided_reference_body_copied_to_git": false,
+  "raw_query_or_pair_rows_copied_to_git": false
+}

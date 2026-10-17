@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "stage": "final-source-and-tool-postguards",
+  "worker_return_exit": 0,
+  "source_unchanged": true,
+  "queries": 1374,
+  "training": 171,
+  "worker_observed_wall_s": 24.975273621006636,
+  "worker_receipt": {
+    "bytes": 827,
+    "path": "/workspace/scratch/learned-revisit-positive-qualification-v1-external/actual-53d1ed13-7cc8-4fcb-94db-e1ef890a22b8/receipt.json",
+    "sha256": "59fb25b7cf19c337bdb53c2b04ee8dfad728b1b9b6c09066b95d3e895f687d2b"
+  },
+  "metadata_preflight_count": 6,
+  "reference_open_intent_observed": true,
+  "reference_body_read_completed": true,
+  "samples": 52,
+  "max_joint_forecast": 14715494400,
+  "min_tmp_free": 538791936,
+  "min_workspace_free": 963481600,
+  "OOM_all3_zero": true
+}
