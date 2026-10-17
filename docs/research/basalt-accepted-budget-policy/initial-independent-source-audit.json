@@ -1,0 +1,339 @@
+{
+  "schema": "walkthu-accepted-budget-independent-source-audit/v1",
+  "status": "initial-source-blocker-confirmed",
+  "head": "26a1e88e84c5b11e6d5e1c4a95836f1c48adcbb1",
+  "checks": [
+    {
+      "check": "provider-original-pin",
+      "passed": true
+    },
+    {
+      "check": "provider-derived-pin",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "provider-independent-forward-byte-proof",
+      "passed": true
+    },
+    {
+      "check": "model-quality-original-pin",
+      "passed": true
+    },
+    {
+      "check": "model-quality-derived-pin",
+      "passed": true
+    },
+    {
+      "check": "model-quality-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "model-quality-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "model-quality-independent-forward-byte-proof",
+      "passed": true
+    },
+    {
+      "check": "strict-provider-exact-original",
+      "passed": true
+    },
+    {
+      "check": "engine/engine.ts-exact",
+      "passed": true
+    },
+    {
+      "check": "engine/registration.ts-exact",
+      "passed": true
+    },
+    {
+      "check": "engine/types.ts-exact",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-replacement-count",
+      "passed": true
+    },
+    {
+      "check": "public-helper-exact-declared-port",
+      "passed": true
+    },
+    {
+      "check": "summary-source-pin",
+      "passed": true
+    },
+    {
+      "check": "seal-source-pin",
+      "passed": true
+    },
+    {
+      "check": "witness-contexts-exact-seal",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-nominal-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-nominal-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-prefix-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-prefix-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-empty-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-empty-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-frozen-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "source20Hz-frozen-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-nominal-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-nominal-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-prefix-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-prefix-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-empty-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-empty-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-frozen-independent-init-admission",
+      "passed": true
+    },
+    {
+      "check": "authored10Hz-frozen-preframe-registration",
+      "passed": true
+    },
+    {
+      "check": "primary-world-generation-registration-only",
+      "passed": true
+    }
+  ],
+  "files": {
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derivation.json": {
+      "bytes": 4533,
+      "sha256": "27f249bb61012742d0107e3250d5baa16a941699e35865c0abf2dbe1b7ae8cde"
+    },
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/variant/experiments/basalt-generic-native-worker/provider.ts": {
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts": {
+      "bytes": 19258,
+      "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/model-quality.ts": {
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.ts": {
+      "bytes": 23789,
+      "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/strict-provider.ts": {
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-derivation.json": {
+      "bytes": 2396,
+      "sha256": "4009d74a18192021b20a30fcf644a1b31b3f18c2db8e5d02d3c3139a14e2b0f7"
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts": {
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/engine.ts": {
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts": {
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts": {
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts": {
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/types.ts": {
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/usability/experiments/public-tracking-usability/evaluator.ts": {
+      "bytes": 12278,
+      "sha256": "981231966595461c0fb75d778de1f43e3f4e3218ada59d3834a8af884d66cc91"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/usability.ts": {
+      "bytes": 12406,
+      "sha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-witnesses.json": {
+      "bytes": 27511,
+      "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
+    },
+    "/tmp/walkthu-native-high-detail-profile-external/public-runtime-de304bf9-8dff-4345-85ac-62255d0afcb1/runtime/summary.json": {
+      "bytes": 822425,
+      "sha256": "8ecd5bdb5851b6ecab4a694c086f4b05655eb93c5b9bc66c5b67c6a3705906b3"
+    },
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/results/public-first/external-output-seal.json": {
+      "bytes": 6510,
+      "sha256": "1b8dac2fddd1d219422c8c0ecb285c70974904a7f275b493e0c076f99cfa9db7"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts": {
+      "bytes": 8994,
+      "sha256": "85b7e896a98d240a4ea540247a1d76f5b61767223b4b62c35f753943da04a8d1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.ts": {
+      "bytes": 6652,
+      "sha256": "4eac81e66cef0dcc15f2d9551140532be1f5005351bd6780ae334e4028cfe315"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts": {
+      "bytes": 12265,
+      "sha256": "c914e100d1b6fb5efaed3c9d0bc879c0fbeff3a5c03002635332ecabcdc8a5b4"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/fixtures.ts": {
+      "bytes": 6573,
+      "sha256": "8a42ac1f3d92b60e610421b2618e0e0fa996701519d39b540d8e825a659104c4"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts": {
+      "bytes": 9762,
+      "sha256": "7c326352908aa320e2a2ee2a900e139da6efd0974b01a33fe964cea3b88a0a6d"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/PROTOCOL.md": {
+      "bytes": 7072,
+      "sha256": "29d42c52d3376563165ac2c205dacf9e26757027f651523937f97e8df372c43b"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/README.md": {
+      "bytes": 2537,
+      "sha256": "d11ff8ce10bf69bc73aa0216124f1274173db67ded5eb3dfaf10c7ab44b59bbd"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-proof.json": {
+      "bytes": 9654,
+      "sha256": "7724183b7756aa643348c0a468ed7c5ac965f3c6438ae162981d451e8df21616"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-plan.json": {
+      "bytes": 19579,
+      "sha256": "d6fd63d9b257369f801b165397cf1531d282051d5923a64825d856faeb223ac8"
+    },
+    "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/continuity_collector.h": {
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+    }
+  },
+  "finding": {
+    "file": "proof.ts",
+    "reason": "checkCurrent requires emitted world_generation; primary seal emits only engine_generation and source_owned_engine_generation. Registration alone publishes world_generation equal to source generation.",
+    "correction": "Check registered world_generation equals registered source-owned generation; match emitted engine and source-owned generations; optional emitted world generation must agree if supplied. Omit invented fixture field, add contradictory-supplied negative."
+  },
+  "review": {
+    "exact-budget": "inclusive max+1, every trial accepted, no reason/termination, contiguous valid finite linearizations",
+    "strict": "byte-identical independent strict provider preserved",
+    "geometry": "only candidate type and qualification label changed; same AND/current keys/model/lineage thresholds",
+    "fatal": "new solver rejection/nonfinite/contracts catch to sticky loss before initial candidate; no automatic reentry",
+    "unknown": "conditioning/fullRank/allTrialCosts/finalCost/physicalAccuracy remain null; no app/default integration"
+  },
+  "limits": [
+    "No tests/project imports/WASM/estimator execution",
+    "No raw row/GT/image parsing or hashing",
+    "Metadata summary read only for creation witness comparisons",
+    "No actual numerical-result audit; runtime owned by Activity"
+  ]
+}

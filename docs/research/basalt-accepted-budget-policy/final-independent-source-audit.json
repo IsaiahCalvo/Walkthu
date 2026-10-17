@@ -1,0 +1,291 @@
+{
+  "schema": "walkthu-accepted-budget-final-independent-source-audit/v1",
+  "status": "source-only-ACK",
+  "head": "1105039d30f70844c94e65908666e3c48d6fe8be",
+  "source_amendment_commit": "020315d6",
+  "metadata_commit": "1105039d",
+  "replay_plan_sha256": "bb9938ac347d8daa33de819aba1622b08499f5e4d5b47b14e315129ca2321cc5",
+  "prior_audit": {
+    "path": "/tmp/walkthu-accepted-budget-initial-independent-source-audit.json",
+    "sha256": "f9c42b0574e1ba09067c7521dde05f7e9cf25f95d7b33455fb78b1147b1458cd",
+    "checks": 50
+  },
+  "checks": [
+    {
+      "check": "reviewed-final-replay-plan",
+      "passed": true
+    },
+    {
+      "check": "pin:source-proof.json",
+      "passed": true
+    },
+    {
+      "check": "pin:verify.py",
+      "passed": true
+    },
+    {
+      "check": "pin:replay-derivation.json",
+      "passed": true
+    },
+    {
+      "check": "pin:model-quality.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:source-witnesses.json",
+      "passed": true
+    },
+    {
+      "check": "pin:proof.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:LICENSE",
+      "passed": true
+    },
+    {
+      "check": "pin:usability.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:fixtures.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:derive.py",
+      "passed": true
+    },
+    {
+      "check": "pin:README.md",
+      "passed": true
+    },
+    {
+      "check": "pin:policy.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:run-replay.py",
+      "passed": true
+    },
+    {
+      "check": "pin:strict-provider.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:derivation.json",
+      "passed": true
+    },
+    {
+      "check": "pin:controls-plan.json",
+      "passed": true
+    },
+    {
+      "check": "pin:checks.py",
+      "passed": true
+    },
+    {
+      "check": "pin:provider.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:derive-replay.py",
+      "passed": true
+    },
+    {
+      "check": "pin:policy.test.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:provider.patch",
+      "passed": true
+    },
+    {
+      "check": "pin:PROTOCOL.md",
+      "passed": true
+    },
+    {
+      "check": "pin:model-quality.patch",
+      "passed": true
+    },
+    {
+      "check": "pin:replay.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:engine/registration.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:engine/types.ts",
+      "passed": true
+    },
+    {
+      "check": "pin:engine/engine.ts",
+      "passed": true
+    },
+    {
+      "check": "registered-world-source-generation-equality",
+      "passed": true
+    },
+    {
+      "check": "two-actual-emission-generation-fields",
+      "passed": true
+    },
+    {
+      "check": "optional-emission-world-exact-if-present",
+      "passed": true
+    },
+    {
+      "check": "fixture-omits-invented-emitted-world",
+      "passed": true
+    },
+    {
+      "check": "authored-control-source:actual seal omits world_generation",
+      "passed": true
+    },
+    {
+      "check": "authored-control-source:contradictory supplied emission world generation",
+      "passed": true
+    },
+    {
+      "check": "authored-control-source:registration world generation cannot differ",
+      "passed": true
+    },
+    {
+      "check": "only-source-derived-proof-amendment",
+      "passed": true
+    },
+    {
+      "check": "initial-audit-unchanged",
+      "passed": true
+    },
+    {
+      "check": "no-uncommitted-owned-source",
+      "passed": true
+    }
+  ],
+  "source_pins": {
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-proof.json": {
+      "bytes": 10926,
+      "sha256": "7f0fb449382430b1c78f881d953222c9ecf5a54a98a1ee826d207fb93d405fd1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py": {
+      "bytes": 1671,
+      "sha256": "2dca01e8dfcd9aba90b98d08cf6de307b0d18b2fa7233768436ac13aa78ac30c"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay-derivation.json": {
+      "bytes": 2396,
+      "sha256": "4009d74a18192021b20a30fcf644a1b31b3f18c2db8e5d02d3c3139a14e2b0f7"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.ts": {
+      "bytes": 23789,
+      "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/source-witnesses.json": {
+      "bytes": 27511,
+      "sha256": "04501d89d2604ce827dc5562c955bd10a292af64d4aac1ab43333e6e67dbf271"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts": {
+      "bytes": 8994,
+      "sha256": "85b7e896a98d240a4ea540247a1d76f5b61767223b4b62c35f753943da04a8d1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/LICENSE": {
+      "bytes": 1077,
+      "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/usability.ts": {
+      "bytes": 12406,
+      "sha256": "ab51ccd697b07c729936219d09e2edd0a959d50925234866643a8a6642e69ffd"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/fixtures.ts": {
+      "bytes": 6573,
+      "sha256": "8a42ac1f3d92b60e610421b2618e0e0fa996701519d39b540d8e825a659104c4"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive.py": {
+      "bytes": 4765,
+      "sha256": "642763f08350cd4dc5616f636788a20a10f9d278b5face3c1291d4e166c408c7"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/README.md": {
+      "bytes": 3076,
+      "sha256": "b2eda6b6b35a30dab88f4baf546eb098d9fbb8d318daef3a232ef57adcbe2806"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.ts": {
+      "bytes": 6652,
+      "sha256": "4eac81e66cef0dcc15f2d9551140532be1f5005351bd6780ae334e4028cfe315"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/run-replay.py": {
+      "bytes": 12350,
+      "sha256": "99823d0f90dd5e9667886efc5d6fce878640574715488cbd827eb769211a572b"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/strict-provider.ts": {
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derivation.json": {
+      "bytes": 4533,
+      "sha256": "27f249bb61012742d0107e3250d5baa16a941699e35865c0abf2dbe1b7ae8cde"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/controls-plan.json": {
+      "bytes": 9318,
+      "sha256": "d589ec33e0e3fd8cff587cfb42be686e9c957aa1401b2d277b18e04089f356e8"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py": {
+      "bytes": 11964,
+      "sha256": "8109ea6065b675d8bcfbd2b0ecfdccbc05faa069564edcc2a4f22b874747ea17"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts": {
+      "bytes": 19258,
+      "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive-replay.py": {
+      "bytes": 2202,
+      "sha256": "0ac099e911004b12c1201a810c0cd41c50b5b8e607fcdd7a55c7e0c51c182bc3"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts": {
+      "bytes": 12265,
+      "sha256": "c914e100d1b6fb5efaed3c9d0bc879c0fbeff3a5c03002635332ecabcdc8a5b4"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.patch": {
+      "bytes": 3971,
+      "sha256": "152d9ab729570074ae5409a5614fde320d7948432459b6d6652d8e308e3b42a5"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/PROTOCOL.md": {
+      "bytes": 7072,
+      "sha256": "29d42c52d3376563165ac2c205dacf9e26757027f651523937f97e8df372c43b"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.patch": {
+      "bytes": 1431,
+      "sha256": "554debbc121e7414267751abc5e7e31577508c4884d1fb7af37d8cfd19632be9"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/replay.ts": {
+      "bytes": 9762,
+      "sha256": "7c326352908aa320e2a2ee2a900e139da6efd0974b01a33fe964cea3b88a0a6d"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts": {
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/types.ts": {
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/engine.ts": {
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    }
+  },
+  "finding_resolved": "Primary collector publishes world_generation only at registration, identical to source-owned generation; amended proof matches actual emission schema and fails contradictory optional field.",
+  "scope": [
+    "Independent preframe creation witness chain and exact current input/metadata scope",
+    "All-accepted unconverged exception exact configured max+1, zero rejects, contiguous finite valid linearizations, empty reason and no terminated flag",
+    "Original strict provider byte-identical; geometry only type/label port with unchanged model thresholds/current keys/AND lineage",
+    "Real source/solver/geometry contract faults sticky and no automatic recovery",
+    "Conditioning/full-rank/trial-cost completeness/final cost/physical accuracy remain unknown; no app/default integration"
+  ],
+  "limits": [
+    "Source/hash/metadata inspection only; authored controls/results not rerun or independently attested",
+    "No raw saved rows/GT/images/WASM/estimator execution",
+    "Numerical retry/results audit separate; known development dataset remains known regression",
+    "Saved preframe ownership witnesses do not implement current live native ownership adapter"
+  ]
+}
