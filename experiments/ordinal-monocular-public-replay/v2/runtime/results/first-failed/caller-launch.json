@@ -1,0 +1,10 @@
+{
+  "caller": "/workspace/scratch/ordinal-monocular-public-runtime-external/callers/ab2950f5-9fb1-466c-b330-ec2305462bdb",
+  "identity": {
+    "group": 489051,
+    "pid": 489051,
+    "start_ticks": "19506302",
+    "state": "R"
+  },
+  "plan_sha256": "25e35ad3b2d4d8416605bd25a1fd45619c610eb04eda1d80621c582b0a094034"
+}

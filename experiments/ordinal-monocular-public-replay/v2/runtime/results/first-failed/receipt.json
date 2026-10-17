@@ -1,0 +1,81 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    1
+  ],
+  "binder_runtime_qualified": false,
+  "error": "command-failed:prerequisites",
+  "final_before_publication": {
+    "group_absence": {
+      "489099": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10774528000,
+      "oom": 0,
+      "oom_group_kill": 0,
+      "oom_kill": 0,
+      "overlay_free": 957419520,
+      "tmp_free": 538533888
+    },
+    "wall_s": 17.196283998986473
+  },
+  "final_resources": {
+    "conservative_bytes": 10767060992,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 957419520,
+    "tmp_free": 538533888
+  },
+  "group_absence": {
+    "489099": true
+  },
+  "id": "c6019c45-7f3a-4caa-b89b-3fc997006a97",
+  "initial_resources": {
+    "conservative_bytes": 10741047296,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0,
+    "overlay_free": 957509632,
+    "tmp_free": 538533888
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 16777216,
+  "owned_rss_sampled_peak_bytes": 47038464,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/rgbd-odometry-venv/bin/python",
+        "-B",
+        "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/v2/runtime/commands.py",
+        "admission",
+        "/workspace/scratch/native-basalt-v2-android-api-external/c6019c45-7f3a-4caa-b89b-3fc997006a97"
+      ],
+      "cap_s": 15,
+      "error": "command-failed:prerequisites",
+      "exit_code": 1,
+      "failure_observed_wall_s": 0.7760652189899702,
+      "group": 489099,
+      "label": "prerequisites",
+      "pid": 489099,
+      "status": "failed",
+      "system_s": 0.025428,
+      "user_s": 0.018653,
+      "wait4_maxrss_kib": 160368,
+      "wall_s": 0.7759872630122118
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "ordinal-public-v2-actual185-owned-runtime/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 10774773760,
+  "source_final_held": true,
+  "source_plan_sha256": "25e35ad3b2d4d8416605bd25a1fd45619c610eb04eda1d80621c582b0a094034",
+  "status": "failed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/c6019c45-7f3a-4caa-b89b-3fc997006a97/tmp",
+  "wall_s_lower_bound": 17.196283998986473
+}
