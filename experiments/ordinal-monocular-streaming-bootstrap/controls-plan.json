@@ -20,7 +20,10 @@
   "output_cap_bytes": 16777216,
   "own_RSS_coverage": "UNKNOWN;forecast-not-quota",
   "own_growth_forecast_bytes": 268435456,
-  "owned_runner_and_tools": null,
+  "owned_runner_and_tools": {
+    "path": "checks/plan.json",
+    "release": "external exact SHA and fresh joint root lease required"
+  },
   "released": false,
   "root_fresh_joint_release": null,
   "schema": "walkthu-streaming-ordinal-bootstrap-authored-plan/v1",
