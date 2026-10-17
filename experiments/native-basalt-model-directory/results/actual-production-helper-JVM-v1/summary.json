@@ -1,0 +1,29 @@
+{
+  "actual_Bash_time_p_s": 112.3,
+  "actual_caller_s": 112.16981594200479,
+  "actual_group_absence": {
+    "479470": true,
+    "479715": true
+  },
+  "actual_outer_tool_exit": 0,
+  "cases": 12,
+  "compile_actual_s": 86.74517818100867,
+  "compile_cap_s": 90,
+  "execute_actual_s": 2.0323710959928576,
+  "execute_cap_s": 10,
+  "final_owned": [],
+  "helper_source_sha256": "a6f5c58d2dc221b93256c2c7705dc4cad7adc2c38da9f8942a5bef63c73ec9c9",
+  "limits": [
+    "Host cached OpenJDK/Kotlin filesystem execution; Android Context/chmod0700, ART, Service, Binder, JNI and physical tracking are not qualified.",
+    "Original actual Android guard failure remains unknown; this validates an independent source defect fix.",
+    "Sampled owned RSS and shared anon+shmem+kernel guards are best-effort, not hard total resource enforcement.",
+    "API runner samples oom/oom_kill; independent external caller also joined oom_group_kill pre/post.",
+    "All original frozen APK/native/raw/guest failure evidence remains preserved."
+  ],
+  "source_commit": "9610a46f17a5eddbcc668eb0f2ddeab91cc9ad91",
+  "source_pre_post_held": true,
+  "status": "passed-host-production-helper-only",
+  "three_external_OOM_counters_pre_post_zero": true,
+  "tool_session": 91310,
+  "tool_terminal_chunk": "b1d312"
+}

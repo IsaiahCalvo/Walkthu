@@ -1,0 +1,58 @@
+{
+  "files": {
+    "caller-launch.json": {
+      "bytes": 1131,
+      "sha256": "771371e9db39da8826a0c84f23528ffd94634b4f07d9ce64d9d92f06ca01fff5"
+    },
+    "caller-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "caller-stdout.log": {
+      "bytes": 238,
+      "sha256": "990bd31b0f75d70c03aac480a9c0ebf72e8c3cc4c583e0bb966cbda2f89cb803"
+    },
+    "caller-tool-observation.json": {
+      "bytes": 2079,
+      "sha256": "b8ce7982a6ac4fd8f394b4ee48de6ebc3d39b1755ec844eae5cb9c46e11594bd"
+    },
+    "compile-production-File-helper-controls.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compile-production-File-helper-controls.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compiled-class-pins.json": {
+      "bytes": 465,
+      "sha256": "7d46148e6781c9f53396f1e56c484be48a0177d6ed5f0cc2de653a014ee639ca"
+    },
+    "executed-plan.json": {
+      "bytes": 11528,
+      "sha256": "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756"
+    },
+    "post-write-observation.json": {
+      "bytes": 422,
+      "sha256": "b8349c5f7c16e39569eda1c4a591decba42a766cb33a87a1992fa0fc51017ec6"
+    },
+    "production-File-helper-controls.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "production-File-helper-controls.stdout": {
+      "bytes": 98,
+      "sha256": "063fdb08b3088829fbdd8fab42e14eae46efe411befca6b636c6e3d940e89212"
+    },
+    "receipt.json": {
+      "bytes": 5866,
+      "sha256": "046ed752b31993e2ea393541cbd663b8fe2a4c127323d1ec969a89c6a731f501"
+    },
+    "summary.json": {
+      "bytes": 1280,
+      "sha256": "a13e47f1bc09f7d6162863fa7f9c71bf5cff85dea0906108ab63b8967f54734d"
+    }
+  },
+  "raw_Android_traces_or_coordinates_included": false,
+  "schema": "walkthu-model-directory-safe-evidence-publication/v1"
+}

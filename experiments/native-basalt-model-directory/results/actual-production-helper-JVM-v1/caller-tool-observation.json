@@ -1,0 +1,51 @@
+{
+  "Android_executed": false,
+  "actual_runner_exit": 0,
+  "actual_whole_s": 112.16981594200479,
+  "argv": [
+    "taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+    "--plan",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/plan.json",
+    "--expected-plan-sha256",
+    "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756",
+    "--minor-reserve-bytes",
+    "2415919104"
+  ],
+  "declared_whole_s": 150,
+  "events_after": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "events_before": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "identity": {
+    "group": 479395,
+    "pid": 479395,
+    "start_ticks": "19279929"
+  },
+  "native_library_loaded": false,
+  "post_pid_absent": true,
+  "schema": "walkthu-model-directory-actual-JVM-caller/v1",
+  "source_post_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/plan.json": "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756"
+  },
+  "source_pre_post_held": true,
+  "source_pre_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/plan.json": "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756"
+  },
+  "status": "passed",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "990bd31b0f75d70c03aac480a9c0ebf72e8c3cc4c583e0bb966cbda2f89cb803",
+  "timeout": false
+}

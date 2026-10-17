@@ -1,0 +1,14 @@
+{
+  "actual_classes": {
+    "model-directory/expo/modules/walkthunativebasalt/ModelDirectory.class": {
+      "bytes": 4057,
+      "sha256": "568d8934d7d3228df497bf63108fa987f75455ebf2afb5647839e6c47596118d"
+    },
+    "model-directory/expo/modules/walkthunativebasalt/ModelDirectoryControlsKt.class": {
+      "bytes": 15060,
+      "sha256": "c057ea72c3e1efa8082b2d877393bd82bff78fa20e8b01380fdda1f62c4c0ef1"
+    }
+  },
+  "contents_published": false,
+  "count": 2
+}

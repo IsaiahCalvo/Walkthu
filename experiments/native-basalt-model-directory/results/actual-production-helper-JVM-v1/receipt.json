@@ -1,0 +1,110 @@
+{
+  "actual_exit0_and_external_duration_required": true,
+  "affinity": [
+    2
+  ],
+  "binder_runtime_qualified": false,
+  "final_before_publication": {
+    "group_absence": {
+      "479470": true,
+      "479715": true
+    },
+    "remaining_owned": [],
+    "resources": {
+      "conservative_bytes": 10786357248,
+      "oom": 0,
+      "oom_kill": 0,
+      "overlay_free": 1045032960,
+      "tmp_free": 539348992
+    },
+    "wall_s": 105.56451223499607
+  },
+  "final_resources": {
+    "conservative_bytes": 10785251328,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1045032960,
+    "tmp_free": 539467776
+  },
+  "group_absence": {
+    "479470": true,
+    "479715": true
+  },
+  "id": "f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9",
+  "initial_resources": {
+    "conservative_bytes": 11202965504,
+    "oom": 0,
+    "oom_kill": 0,
+    "overlay_free": 1073434624,
+    "tmp_free": 539439104
+  },
+  "native_library_loaded": false,
+  "neutralized_environment_names": [],
+  "observation_scope": "lower-bound before publication; success additionally requires post-stdout checks and actual exit 0",
+  "output_cap_bytes": 4194304,
+  "owned_rss_sampled_peak_bytes": 339824640,
+  "phases": [
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Djava.io.tmpdir=/workspace/scratch/native-basalt-v2-android-api-external/f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9/tmp",
+        "-Xmx256m",
+        "-cp",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.1.20/4ef56b3316798316bfac7a0ae443391c9e900ea1/kotlin-compiler-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.1.20/f7c623d7f7bdb01f5ccd6b437bc0a937fcd7c57e/kotlin-script-runtime-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-reflect/1.6.10/1cbe9c92c12a94eea200d23c2bbaedaf3daf5132/kotlin-reflect-1.6.10.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-embeddable/2.1.20/95670fce77befd02a70a0bc3abe8ee4533521334/kotlin-daemon-embeddable-2.1.20.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.intellij.deps/trove4j/1.0.20200330/3afb14d5f9ceb459d724e907a21145e8ff394f02/trove4j-1.0.20200330.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.8.0/ac1dc37a30a93150b704022f8d895ee1bd3a36b3/kotlinx-coroutines-core-jvm-1.8.0.jar:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-jvm-target",
+        "17",
+        "-no-stdlib",
+        "-no-reflect",
+        "-classpath",
+        "/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "-d",
+        "/workspace/scratch/native-basalt-v2-android-api-external/f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9/model-directory",
+        "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/ModelDirectory.kt",
+        "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/ModelDirectoryControls.kt"
+      ],
+      "cap_s": 90,
+      "exit_code": 0,
+      "group": 479470,
+      "label": "compile-production-File-helper-controls",
+      "pid": 479470,
+      "status": "passed",
+      "system_s": 4.073805,
+      "user_s": 55.798822,
+      "wait4_maxrss_kib": 316736,
+      "wall_s": 86.74517818100867
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/bin/java",
+        "-Djava.io.tmpdir=/workspace/scratch/native-basalt-v2-android-api-external/f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9/tmp",
+        "-Xmx64m",
+        "-cp",
+        "/workspace/scratch/native-basalt-v2-android-api-external/f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9/model-directory:/workspace/scratch/walkthu-android-stage-b/gradle-home/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.1.20/aa8ca79cd50578314f6d1180c47cbe14c0fee567/kotlin-stdlib-2.1.20.jar",
+        "expo.modules.walkthunativebasalt.ModelDirectoryControlsKt",
+        "/workspace/scratch/native-basalt-v2-android-api-external/f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9"
+      ],
+      "cap_s": 10,
+      "exit_code": 0,
+      "group": 479715,
+      "label": "production-File-helper-controls",
+      "pid": 479715,
+      "status": "passed",
+      "system_s": 0.43254099999999995,
+      "user_s": 0.759443,
+      "wait4_maxrss_kib": 69308,
+      "wall_s": 2.0323710959928576
+    }
+  ],
+  "remaining_owned": [],
+  "runtime_executed": false,
+  "schema": "walkthu-native-model-directory-pure-JVM-result/v1",
+  "service_launched": false,
+  "shared_conservative_sampled_peak_bytes": 11330457600,
+  "source_final_held": true,
+  "source_plan_sha256": "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756",
+  "source_pre_post_held": true,
+  "status": "passed",
+  "temporary_directory": "/workspace/scratch/native-basalt-v2-android-api-external/f1c9ff04-d2c9-43e8-9670-1eb4bf6dd5f9/tmp",
+  "wall_s_lower_bound": 105.56451223499607
+}

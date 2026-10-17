@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "2",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py",
+    "--plan",
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/plan.json",
+    "--expected-plan-sha256",
+    "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756",
+    "--minor-reserve-bytes",
+    "2415919104"
+  ],
+  "identity": {
+    "pid": 479395,
+    "start_ticks": "19279929",
+    "group": 479395
+  },
+  "whole_cap_s": 150,
+  "source_pre_sha256": {
+    "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-model-directory/plan.json": "37c8c3de7b19826cbe8e5fb16c126447aed8557798090a1e3e06db4ca0056756",
+    "/workspace/scratch/native-basalt-model-directory/apps/mobile/modules/walkthu-native-basalt/android/v2-check/run.py": "0eb266232aa7b0fbfe0ec417c74df46e2380b7c7866b725109fd0108d3200ac5"
+  },
+  "events_before": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}
