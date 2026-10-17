@@ -1,0 +1,64 @@
+{
+  "schema": "walkthu-ordinal-bootstrap-controls-actual/v1",
+  "status": "FAILED-original-positive-numerical-controls",
+  "algorithm_commit": "c3884b55253b1a87c023a673f0aed147fe376683",
+  "runner_commit": "8267d146",
+  "plan_sha256": "2d4ac472b3051364dfb7231b57c50358ffb0888fb8a9189e29f9890265f90689",
+  "actual_counts": {
+    "tests": 37,
+    "pass": 33,
+    "fail": 4,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "actual_test_exit": 1,
+  "actual_Node_wall_s": 2.6611708129930776,
+  "actual_Bash_wall_s": 8.46,
+  "actual_outer_lower_bound_s": 8.394582834996982,
+  "failed_tests": [
+    "nonplanar parallax recovers actual analytic camera motion up to a unit scale gauge",
+    "bounded RANSAC retains genuine geometry while excluding mismatched correspondences",
+    "deterministic bounds give identical decisions for identical current/past inputs",
+    "one proposal is current-frame bound, arbitrary camera geometry, and never a metric/up/floor claim"
+  ],
+  "failure": "svd-nonorthogonal during homography refit",
+  "source_pre_held": true,
+  "source_post_held": true,
+  "worker_source_unchanged_field": false,
+  "worker_field_limitation": "source_unchanged was only set on job success; independent pre/post checks held, this does not convert failed job to pass",
+  "outer_owned_remaining": [],
+  "publisher_exit": 0,
+  "actual_tool_exit": 1,
+  "geometry_or_VO_qualification": false,
+  "phone_camera_dataset_or_reference_executed": false,
+  "evidence": {
+    "worker.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v1/worker.json",
+      "bytes": 733,
+      "sha256": "4585269b0c961f9a9bbc7aac305bda05226df03b6cec8902e2c9b8b98119b22a"
+    },
+    "controls.tap": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v1/controls.tap",
+      "bytes": 12364,
+      "sha256": "55258e4cee5f6bb59c9d3aa13dfe702fcf41ac6a6cfb2874053198f690af9095"
+    },
+    "receipt.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v1/owner/receipt.json",
+      "bytes": 6049,
+      "sha256": "7e0a1219b046e62d0cca9330688817fb73e40d639f07e1d969db6fdfbdda1773"
+    },
+    "tool-observed-terminal.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/controls-v1/tool-observed-terminal.json",
+      "bytes": 1990,
+      "sha256": "a69e814b80605fefb44da392db8cfc744bd77a8e097b9628d81d5e4578714979"
+    },
+    "launch-time-tool-v1.json": {
+      "path": "/workspace/scratch/ordinal-monocular-vo-external/launch-time-tool-v1.json",
+      "bytes": 753,
+      "sha256": "3e9f6eacb0dbd770d1407f59f1ed04c611a6e56720f9ed543f9544a7d9c0622c"
+    }
+  },
+  "tool_observation_provenance": "agent-serialized actual exec_command session58681 final stdout and exit; not a runner-produced tool claim",
+  "outer_wrapper_PID_start": "UNKNOWN; original actual tool waited/reaped, no retrospective invented PID"
+}
