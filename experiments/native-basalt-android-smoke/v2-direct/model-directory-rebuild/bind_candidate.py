@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""MIT. Metadata/source-only NEW candidate binding after separately admitted base preparation."""
+import argparse,hashlib,json,uuid
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+
+def read_json(path,expected):
+    raw=Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError('explicit-metadata-pin-required')
+    return json.loads(raw)
+def pin(path):
+    p=Path(path).absolute();raw=p.read_bytes()
+    return {'path':str(p),'realpath':str(p.resolve(strict=True)),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    for key in ('base-plan','base-plan-sha256','API-publication-root','API-publication-sha256','output'):parser.add_argument('--'+key,required=True)
+    a=parser.parse_args();plan=read_json(a.base_plan,a.base_plan_sha256);evidence=Path(a.API_publication_root)
+    publication=read_json(evidence/'publication.json',a.API_publication_sha256)
+    pins=[]
+    for name,expected in publication['files'].items():
+        if Path(name).name!=name:raise ValueError('API-evidence-sibling-only')
+        p=pin(evidence/name)
+        if p['sha256']!=expected['sha256']or p['bytes']!=expected['bytes']:raise ValueError('API-evidence-body-mismatch')
+        pins.append(p)
+    summary=read_json(evidence/'summary.json',publication['files']['summary.json']['sha256'])
+    tool=read_json(evidence/'caller-tool-observation.json',publication['files']['caller-tool-observation.json']['sha256'])
+    receipt=read_json(evidence/'receipt.json',publication['files']['receipt.json']['sha256'])
+    if (summary['actual_tool_exit']!=0 or summary['actual_API_scenarios']!=2 or tool['actual_runner_exit']!=0
+        or tool['status']!='passed'or not 0<tool['actual_whole_s']<360 or tool['source_pre_post_held']is not True
+        or receipt['status']!='passed'or receipt['source_final_held']is not True or receipt['remaining_owned']!=[]
+        or not all(receipt['group_absence'].values())or not all(v==0 for v in tool['resources_after']['events'].values())):
+        raise ValueError('actual-cached-API-source-evidence-required-no-runtime-inference')
+    tested=read_json(evidence/'actual-class-source-pins.json',publication['files']['actual-class-source-pins.json']['sha256'])['tested_production_source_closure']
+    required={'ModelDirectory.kt','NativeCalls.kt','NativeBasaltClient.kt','NativeBasaltService.kt'}
+    for name in required:
+        item=next((p for p in plan['inputs']if Path(p['path']).name==name),None)
+        if item is None or item['path']not in tested or any(item[k]!=tested[item['path']][k]for k in ('realpath','bytes','sha256')):
+            raise ValueError('same-actual-tested-production-source-required:'+name)
+    if plan['schema']!='walkthu-dual-ABI1-service-and-direct-JNIv2-build/v1'or plan['production_v2_gate_or_registry_modified']is not False:
+        raise ValueError('actual-ABI1-and-standalone-V2-only')
+    derivation=json.loads((HERE/'derivation.json').read_bytes());own=[pin(p)for p in HERE.iterdir()if p.is_file()]
+    builder=pin(HERE/'build.py')
+    if builder['sha256']!=derivation['candidate_sha256']:raise ValueError('frozen-candidate-source-required')
+    plan.update(schema='walkthu-model-directory-dual-smoke-candidate/v1',release=False,
+        status='UNRELEASED-new-source-binding-requires-root-source-audit-and-build-lease',
+        output_root='/workspace/scratch/native-basalt-android-smoke-external/model-directory-'+uuid.uuid4().hex,
+        candidate_builder=builder,candidate_root=str(HERE),proposed_bounds=derivation['candidate_bounds'],
+        actual_cached_API_publication_sha256=a.API_publication_sha256,Android_execution=False)
+    plan['inputs']+=own+pins+[pin(a.base_plan),pin(evidence/'publication.json')]
+    plan['inputs']=list({p['path']:p for p in plan['inputs']}.values())
+    with Path(a.output).open('x')as out:out.write(json.dumps(plan,indent=2,sort_keys=True)+'\n')
+    print(json.dumps({'status':plan['status'],'plan':pin(a.output),'native_runtime_qualified':False}))
+if __name__=='__main__':main()

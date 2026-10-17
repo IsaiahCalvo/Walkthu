@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Source/guard controls only. UNRUN; never executes a compiler or SDK tool."""
+import ast,difflib,hashlib,json,unittest
+from pathlib import Path
+from build_guards import child_environment,temporary_argv,finish_observed,JAVA_ENV_FLAGS
+HERE=Path(__file__).resolve().parent
+class Controls(unittest.TestCase):
+    def test_late_zero_keeps_actual_terminal(self):
+        for elapsed in (150.,150.25,float('nan'),float('inf'),-1):
+            phase={'label':'d8','pid':7,'start_ticks':'9','group':7}
+            with self.assertRaises(RuntimeError):finish_observed(phase,0,elapsed,150)
+            self.assertEqual(phase['exit_code'],0);self.assertEqual(phase['pid'],7);self.assertEqual(phase['start_ticks'],'9');self.assertEqual(phase['status'],'failed')
+        phase={'label':'d8'};finish_observed(phase,0,149.999,150);self.assertEqual(phase['status'],'passed')
+    def test_nonzero_never_passes(self):
+        phase={'label':'d8'}
+        with self.assertRaises(RuntimeError):finish_observed(phase,1,1,150)
+        self.assertEqual(phase['exit_code'],1);self.assertEqual(phase['status'],'failed')
+    def test_workspace_environment_and_exact_argv(self):
+        env,removed=child_environment({**{k:'authored-flag'for k in JAVA_ENV_FLAGS},'PATH':'public'},Path('/workspace/owned/tmp'))
+        self.assertEqual(removed,sorted(JAVA_ENV_FLAGS));self.assertFalse(set(env)&set(JAVA_ENV_FLAGS))
+        for name in ('TMPDIR','TMP','TEMP'):self.assertEqual(env[name],'/workspace/owned/tmp')
+        self.assertEqual(temporary_argv(['/jdk/java','Main'],Path('/workspace/owned/tmp')),['/jdk/java','-Djava.io.tmpdir=/workspace/owned/tmp','Main'])
+        self.assertEqual(temporary_argv(['/jdk/javac','Main.java'],Path('/workspace/owned/tmp')),['/jdk/javac','-J-Djava.io.tmpdir=/workspace/owned/tmp','Main.java'])
+        with self.assertRaises(ValueError):temporary_argv(['/jdk/java','-Djava.io.tmpdir=/tmp'],Path('/workspace/owned/tmp'))
+    def test_actual_derivation_is_reversible(self):
+        meta=json.loads((HERE/'derivation.json').read_bytes());source=(HERE/'build.py').read_text()
+        old=''.join(difflib.restore(meta['reversible_ndiff'],1));new=''.join(difflib.restore(meta['reversible_ndiff'],2))
+        self.assertEqual(source,new);self.assertEqual(hashlib.sha256(old.encode()).hexdigest(),meta['original_sha256'])
+        self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),meta['candidate_sha256']);ast.parse(source)
+    def test_actual_command_source_boundaries_and_new_D8_cap(self):
+        tree=ast.parse((HERE/'build.py').read_bytes());main=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='main')
+        command=next(n for n in ast.walk(main)if isinstance(n,ast.FunctionDef)and n.name=='command')
+        launch=next(n for n in ast.walk(command)if isinstance(n,ast.Assign)and isinstance(n.value,ast.Call)and isinstance(n.value.func,ast.Attribute)and n.value.func.attr=='Popen')
+        with_=next(n for n in ast.walk(command)if isinstance(n,ast.With)and launch in n.body)
+        self.assertEqual(ast.unparse(with_.body[with_.body.index(launch)-1]),'at = time.monotonic()')
+        source=ast.unparse(command);self.assertIn('finish_observed(phase, current.returncode, time.monotonic() - at, cap)',source)
+        calls=[n for n in ast.walk(main)if isinstance(n,ast.Call)and isinstance(n.func,ast.Name)and n.func.id=='command']
+        d8=next(n for n in calls if isinstance(n.args[0],ast.Constant)and n.args[0].value=='d8');self.assertEqual(d8.args[-1].value,150)
+        self.assertIn('oom_group_kill',ast.unparse(main))
+if __name__=='__main__':unittest.main()
