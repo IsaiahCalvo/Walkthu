@@ -1,4 +1,11 @@
-# Same-start continuous frontend qualification
+# Same-start continuous frontend and geometry qualification
+
+The subsequent actual geometry replay now creates a real internal seed at198
+from anchor193, with38 landmarks. It emits **zero poses**: read199 has zero
+published frontend features, so the first actual PnP call fails with zero old-map
+matches and tracking becomes sticky lost. More pixel support enabled a seed but
+has not delivered a usable trajectory. Details and remaining work follow the
+separately qualified frontend result below.
 
 The optional local continuous frontend has now processed the original public
 FIRST201 camera0 images, a fresh FIRST101 prefix, empty1 and frozen2 controls:
@@ -70,12 +77,56 @@ PnP, metric position, walking direction, phone performance and accuracy were not
 executed or established.** App defaults, stable lab/QR and production remain
 unchanged; app integration and its full gate belong to their owning lanes.
 
+## Actual geometry replay
+
+The unchanged actual streaming bootstrap/PnP/map owner consumed the sealed
+frontend journals. No PNG was decoded again and no solver/model/gate changed.
+The new binding has an exact inverse to the original long601 binding except
+its module location, exported name and explicit owner label. Nine authored
+binding/clock/model/ID-resurrection controls actually passed, tool0/full Bash.73s.
+All14 local numerical source bodies exactly match the original actual905 backend.
+
+Runtime geometry plan SHA256:
+`aafed2df593eaa99b102b40103d844dbe2533a60226b0c51a2ff60223ca0b187`;
+604 pins held pre/post/final. Actual tool exited0, Bash `time -p`7.15s at.01s
+precision, outer observer7.190226597s. CPU3,120s whole/100s work,
+768MiB combined owned-RSS allowance,4GiB other-work growth reservation,
+strict15GiB shared ceiling plus1GiB floor,512MiB temporary/128MiB workspace
+floors and24MiB output cap were retained. Sampled combined peak119,812,096B,
+maximum gap.226025s; no continuous-memory attestation. OOM3 deltas0; all5 known
+PID epochs, Bash11190/start141008 and owned process group were absent.
+
+Nominal201 results:198 waiting,1 provisional seed at198(anchor193),2 sticky
+lost outputs at199–200. The seed holds38 landmarks. At199 the frontend's
+unknown result publishes0 features, so the single PnP call fails
+`pnp-insufficient-map-matches` with0 mapped matches; successfulPnP=0 and poses=0.
+The fresh101 prefix reproduces the full normalized causal input/output exactly,
+all101 waiting. Empty/frozen produce0 seeds/PnP/poses.
+
+Every305 journal row is delivered to the binding and tracker. The binding accepts
+all305 and the tracker receives305 calls, but accepts304 current requests:
+nominal read200 occurs after sticky loss and is refused as a new current request,
+while the other cases accept all their requests. The driver does not abort or
+skip that final row. This distinction is retained in the derived counts.
+
+Safe results, postcheck and external inventory are committed under
+`results/geometry305-v1`; raw geometry/pose/feature matrices remain external.
+Receipt SHA256:
+`6f53f774c388e7cea7e1bd941866654f6c4f2c6c8c2a5199814a92f335fbc914`.
+Summary SHA256:
+`1b14b720d884be4d5fc0733095aaac4ff5fe795b9785d5798fe6549e4b37053e`.
+No metric scale, up direction, walking heading, phone runtime or accuracy is
+established. App defaults/lab/QR remain unchanged. This qualification is still
+short of product delivery.
+
 ## Next executable task
 
-One useful causal comparison is to feed these sealed feature journals through
-the actual streaming geometry using an independently held current processing
-profile, with the same FIRST201/fresh101 and negative cases. Verify the binding
-changes only owner/processing provenance and preserves the model and numerical
-bodies. Report startup/pose/map availability and loss158/199 honestly, even if
-still negative. More features alone are insufficient reason to enable a product
-default, extend to a favourable image offset or loosen any acceptance threshold.
+The concrete next comparison is independent old-map image recovery at199,
+using the real internal198 seed from anchor193 and original199 pixels, with
+unchanged geometric PnP gates and private provenance. Keep original loss and
+all raw journal seals. A separately declared partial-flow investigation may
+study the27 per-track-consistent correspondences that the frontend's.5 ratio
+withheld, but this result does not authorize promoting them or loosening a gate.
+Require successful future PnP, causality, empty/frozen refusal and exact prefix
+checks before claiming recovered tracking. Do not choose a favourable image
+start or request another owner walk.
