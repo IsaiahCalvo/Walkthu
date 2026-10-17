@@ -16,7 +16,7 @@
       "sha256": "9dc932b4d69e3aa92bc807b70a874755aa4772db1bd0a68c4657908764d433b8"
     },
     {
-      "path": "docs/research/native-realtime-multicore/corrected-passed/stdout.log",
+      "path": "docs/research/native-realtime-multicore/corrected-passed/stdout.txt",
       "bytes": 110,
       "sha256": "82f73b7d31ec97aeccbbafc9010eeab3c8220fb6ade75955854be5e7e4a88692"
     },
@@ -36,7 +36,7 @@
       "sha256": "1c182e45134581e14d9e531995eae692755cb99d3d69d15aeec69417a30faa1c"
     },
     {
-      "path": "docs/research/native-realtime-multicore/initial-failed/stdout.log",
+      "path": "docs/research/native-realtime-multicore/initial-failed/stdout.txt",
       "bytes": 795,
       "sha256": "c894e11087614e2608fa27c55f135932aa14478ed067fb4bacbbece01b5bdb03"
     },

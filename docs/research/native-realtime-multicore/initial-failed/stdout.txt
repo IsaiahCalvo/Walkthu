@@ -1,0 +1,14 @@
+........E..
+======================================================================
+ERROR: test_supervisor_reverses_exactly_to_prior (__main__.AffinityControls.test_supervisor_reverses_exactly_to_prior)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/multicore/test_affinity.py", line 47, in test_supervisor_reverses_exactly_to_prior
+    start=new.index(' if affinity_watch:\n');end=new.index(' try:\n  r[',start)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: substring not found
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.021s
+
+FAILED (errors=1)
