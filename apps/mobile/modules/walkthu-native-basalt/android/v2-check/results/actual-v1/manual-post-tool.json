@@ -1,0 +1,34 @@
+{
+  "UTC": "2026-10-17T04:59:17.936726+00:00",
+  "actual_phase_groups": [
+    439636,
+    439637,
+    439886,
+    439901,
+    439918,
+    440430,
+    440444
+  ],
+  "matching_group_rows": [],
+  "conservative_bytes": 11206565888,
+  "memory_current_bytes": 13951832064,
+  "memory_components": {
+    "anon": 357826560,
+    "shmem": 8907587584,
+    "kernel": 1941151744
+  },
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "workspace_free_bytes": 1133404160,
+  "tmp_free_bytes": 558538752,
+  "output_bytes": 960000,
+  "root_runner_PID": "not retained; actual tool0 and no matching command argv census required, not an invented PID",
+  "sampling_scope": "manual single post-tool observation",
+  "exact_runner_argv_PID_census": []
+}

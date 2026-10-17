@@ -1,0 +1,91 @@
+{
+  "schema": "walkthu-native-v2-android-api-publication/v1",
+  "status": "passed-source-controls-and-real-cached-API-compilation-only",
+  "source_commit": "6fe7ccf7",
+  "plan_sha256": "5c6b18fe21bc13d7ae7c9e7eb0392cb972b085299510935735db4a660a666f0e",
+  "actual_tool_exit": 0,
+  "actual_whole_wall_s": 214.63,
+  "controls": {
+    "source_methods_passed": 12,
+    "pure_contract_assertions_passed": 35,
+    "real_API_scenarios_passed": 2,
+    "Java_facades_per_scenario": 2
+  },
+  "phases": [
+    {
+      "label": "source-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 0.9070428349950816,
+      "group": 439636
+    },
+    {
+      "label": "compile-contract-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 27.348020167002687,
+      "group": 439637
+    },
+    {
+      "label": "contract-controls",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 1.0524512080010027,
+      "group": 439886
+    },
+    {
+      "label": "javac-missing",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 2.719105534022674,
+      "group": 439901
+    },
+    {
+      "label": "compile-real-api-missing",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 73.9186881360074,
+      "group": 439918
+    },
+    {
+      "label": "javac-injected",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 2.7289223870029673,
+      "group": 440430
+    },
+    {
+      "label": "compile-real-api-injected",
+      "status": "passed",
+      "exit_code": 0,
+      "wall_s": 95.91042970700073,
+      "group": 440444
+    }
+  ],
+  "source_pre_post_held": true,
+  "source_final_held": true,
+  "remaining_owned": [],
+  "group_absence": {
+    "439636": true,
+    "439637": true,
+    "439886": true,
+    "439901": true,
+    "439918": true,
+    "440430": true,
+    "440444": true
+  },
+  "own_rss_sampled_peak_bytes": 480993280,
+  "shared_conservative_sampled_peak_bytes": 11746607104,
+  "class_file_count": 200,
+  "runtime_executed": false,
+  "native_library_loaded": false,
+  "service_launched": false,
+  "Binder_runtime_qualified": false,
+  "physical_qualification": null,
+  "notes": [
+    "Empty and injected BuildConfig constants are authored compile fixtures; no fabricated runtime proof or artifact availability",
+    "Actual7groups absent and no exact runner argv remains; runner PID itself was not retained",
+    "Manual post-tool resources plus guarded post-publication/post-stdout runner checks are observations, not continuous enforcement or a measured reserved-memory quota",
+    "Existing Parcelable deprecation warnings remain; no errors or source edits during execution"
+  ]
+}

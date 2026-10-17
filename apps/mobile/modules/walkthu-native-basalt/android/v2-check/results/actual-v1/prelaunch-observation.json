@@ -1,0 +1,16 @@
+{
+  "UTC": "2026-10-17T04:55:25.192253+00:00",
+  "conservative_bytes": 10902155264,
+  "forecast_with_own_and_minor": 13854945280,
+  "limit": 16106127360,
+  "workspace_free": 832393216,
+  "tmp_free": 559603712,
+  "events": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

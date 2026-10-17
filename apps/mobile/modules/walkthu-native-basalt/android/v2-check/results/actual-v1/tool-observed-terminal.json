@@ -1,0 +1,10 @@
+{
+  "provenance": "Agent serialization of actual exec session43236 terminal, not a runner-created terminal or byte-exact stream",
+  "actual_tool_exit": 0,
+  "Bash_time_p_real_s": 214.63,
+  "Bash_time_p_user_s": 175.15,
+  "Bash_time_p_sys_s": 33.88,
+  "stdout_status": "passed",
+  "stdout_wall_lower_bound_s": 213.96017645200482,
+  "remaining_owned": []
+}

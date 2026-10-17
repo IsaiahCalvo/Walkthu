@@ -1,0 +1,25 @@
+{
+  "files": {
+    "javac-injected.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "javac-missing.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prelaunch-observation.json": "bfcd0160d2fd737243776cf2868cde0e46eee86cd35e0643ca28357f5643e02b",
+    "summary.json": "40dd453f278666407862f53d0c9148710c44940710a99c93101d2d5a664b7cd7",
+    "contract-controls.stdout": "601eabc66cf7ef27d6eb1e2f1ca68dcf90af7eacd6b12afdb8bf38e998a43fa9",
+    "compile-real-api-missing.stderr": "7a09f1392796babe2c93d1d33ca80e442feda44bcadba97cc16e768c4ec60ad4",
+    "source-controls.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "manual-post-tool.json": "4495635a2d1d7588a8374afc0f76608dd450fbdf719a98d209fa9fc1f7367f5a",
+    "compile-real-api-injected.stderr": "7a09f1392796babe2c93d1d33ca80e442feda44bcadba97cc16e768c4ec60ad4",
+    "compile-real-api-injected.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contract-controls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile-contract-controls.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "javac-missing.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "post-write-observation.json": "bcd7f88e14762bd0ef8d470b661c70cac383f0a07779a6a25df30de7306af5a0",
+    "class-file-identities.json": "ca32ab7f8b36893df40e84f991d4d86a608164c6d4da52725a38790670aa240e",
+    "compile-contract-controls.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tool-observed-terminal.json": "e86dad7a458ddb2f4d2810499e8943679200bdc304af40962a5412e7a74062ed",
+    "source-controls.stderr": "a9a62c93b51eee640410bdd1924c2eb7632ed5f8a5eac2ea425b405c1a8a196c",
+    "receipt.json": "7cfc625ad42ce99b167b03a2d792fd119c6b0e32ae44ea007e7fe4fc526435d9",
+    "javac-injected.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile-real-api-missing.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
