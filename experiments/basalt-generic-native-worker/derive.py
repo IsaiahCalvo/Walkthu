@@ -6,6 +6,12 @@ ROOT=HERE.parents[1]
 OLD='659bc07edfef93fc786cd1c6314c1374b0053ae24c8fc8f88aaf70b23b63e701'
 NEW='321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516'
 def sha(b):return hashlib.sha256(b).hexdigest()
+def source_label(source):
+ # Proof labels survive a worktree cherry; actual source bytes are still read
+ # from these exact admitted repository/provider paths and hashed below.
+ if source==Path('/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/original-flow-native-source.ts'):
+  return 'apps/mobile/src/features/capture/original-flow-native-source.ts'
+ return source.relative_to(ROOT).as_posix()
 def derive():
  proof={};outputs={}
  for name in ['pipeline.mjs','controller.mjs','input.mjs','candidate.mjs','pins.mjs','controller.d.mts']:
@@ -64,7 +70,7 @@ def derive():
    if recovered.count(after)!=n:raise ValueError('unique-inverse:'+name)
    recovered=recovered.replace(after,before)
   if recovered!=original:raise ValueError('whole-original-reversal:'+name)
-  outputs[name]=text;proof[name]={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':a,'after':b,'occurrences':n}for a,b,n in edits]}
+  outputs[name]=text;proof[name]={'original_path':source_label(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':a,'after':b,'occurrences':n}for a,b,n in edits]}
  source=ROOT/'experiments/native-worker-vio/imu.mjs';original=source.read_text();text=original
  changes=[("from './data.mjs'","from '../native-worker-vio/data.mjs'"),('raw.length+samples.length>64','raw.length+samples.length>128')]
  for before,after in changes:
@@ -73,10 +79,10 @@ def derive():
  recovered=text
  for before,after in reversed(changes):recovered=recovered.replace(after,before)
  if recovered!=original:raise ValueError('whole-original-imu-numerics-reversal')
- outputs['imu.mjs']=text;proof['imu.mjs']={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'raw_capacity':128,'derived_grid_capacity':64,'edits':[{'before':a,'after':b,'occurrences':1}for a,b in changes]}
+ outputs['imu.mjs']=text;proof['imu.mjs']={'original_path':source_label(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'raw_capacity':128,'derived_grid_capacity':64,'edits':[{'before':a,'after':b,'occurrences':1}for a,b in changes]}
  source=ROOT/'experiments/basalt-frontend-pipeline/rolling/provider.ts';original=source.read_text();text=original.replace(OLD,NEW)
  if text.count(NEW)!=1 or text.replace(NEW,OLD)!=original:raise ValueError('provider-exact-one-artifact-pin-change')
- outputs['provider.ts']=text;proof['provider.ts']={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':OLD,'after':NEW,'occurrences':1}]}
+ outputs['provider.ts']=text;proof['provider.ts']={'original_path':source_label(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':OLD,'after':NEW,'occurrences':1}]}
  source=Path('/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/original-flow-native-source.ts');original=source.read_text();text=original
  changes=[('../../../../../experiments/native-worker-vio/developer-profile','../native-worker-vio/developer-profile'),('../../../../../experiments/original-flow-native-runtime/controller.mjs','./controller.mjs'),('../../../../../experiments/basalt-frontend-pipeline/rolling/provider','./provider'),('createOriginalFlowNativeSource','createGenericOriginalFlowNativeSource')]
  for before,after in changes:
@@ -85,7 +91,7 @@ def derive():
  recovered=text
  for before,after in reversed(changes):recovered=recovered.replace(after,before)
  if recovered!=original:raise ValueError('whole-current-owned-native-scope-reversal')
- outputs['native-source.ts']=text;proof['native-source.ts']={'original_path':str(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':a,'after':b}for a,b in changes]}
+ outputs['native-source.ts']=text;proof['native-source.ts']={'original_path':source_label(source),'original_sha256':sha(original.encode()),'derived_sha256':sha(text.encode()),'whole_original_reversal':True,'edits':[{'before':a,'after':b}for a,b in changes]}
  for overlay in ['startup-admission-edits.json','owned-mailbox-edits.json']:
   for name,edits in json.loads((HERE/overlay).read_text()).items():
    text=outputs[name];original=text

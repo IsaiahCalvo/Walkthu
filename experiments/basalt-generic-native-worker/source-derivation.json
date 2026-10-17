@@ -8,7 +8,7 @@
   "new_artifact": "321a2dda7d3accfa06e06e4c02e5b400b9edf57ef6d264cb9db70f2ba5e54516",
   "files": {
     "pipeline.mjs": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pipeline.mjs",
+      "original_path": "experiments/original-flow-native-runtime/pipeline.mjs",
       "original_sha256": "66f266975887b380a5c78ce7c4720598645299f4a76b94fd6b630fd89e5fedba",
       "derived_sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02",
       "whole_original_reversal": true,
@@ -141,7 +141,7 @@
       ]
     },
     "controller.mjs": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.mjs",
+      "original_path": "experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
       "derived_sha256": "481e1b8a77459da247aa155d0dedcca905209ef2d2acf321e2bf54299455bf7e",
       "whole_original_reversal": true,
@@ -274,7 +274,7 @@
       ]
     },
     "input.mjs": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/input.mjs",
+      "original_path": "experiments/original-flow-native-runtime/input.mjs",
       "original_sha256": "3b52df2297deb85938095e83e9cacfaa53f74af320271c9445d83d43775eb344",
       "derived_sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76",
       "whole_original_reversal": true,
@@ -347,14 +347,14 @@
       ]
     },
     "candidate.mjs": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/candidate.mjs",
+      "original_path": "experiments/original-flow-native-runtime/candidate.mjs",
       "original_sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
       "derived_sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061",
       "whole_original_reversal": true,
       "edits": []
     },
     "pins.mjs": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/pins.mjs",
+      "original_path": "experiments/original-flow-native-runtime/pins.mjs",
       "original_sha256": "1bb379ded10b58eb158559c185b5ffcf7d39eec309470cb98936fd1abdae5682",
       "derived_sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2",
       "whole_original_reversal": true,
@@ -382,7 +382,7 @@
       ]
     },
     "controller.d.mts": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.d.mts",
+      "original_path": "experiments/original-flow-native-runtime/controller.d.mts",
       "original_sha256": "decb9ae92afa64a7eca7346ce5074858ded6c975efb83beebdc25da001ab88d4",
       "derived_sha256": "10881d58ad091ff1f280c05f5383d1f3b2041e11c4043168ef8d229b5bf5c726",
       "whole_original_reversal": true,
@@ -425,7 +425,7 @@
       ]
     },
     "imu.mjs": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-worker-vio/imu.mjs",
+      "original_path": "experiments/native-worker-vio/imu.mjs",
       "original_sha256": "8d518b6efd5972d9e94198297dfba79e9b799032cfa057dfb6c364f0a7ba7185",
       "derived_sha256": "9fd84ecd125143553b04dbe99fc2b7083bb700c38236f7544e88117ed3de03b8",
       "whole_original_reversal": true,
@@ -485,7 +485,7 @@
       ]
     },
     "provider.ts": {
-      "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/basalt-frontend-pipeline/rolling/provider.ts",
+      "original_path": "experiments/basalt-frontend-pipeline/rolling/provider.ts",
       "original_sha256": "4d5fdd5c6bb8907b24bc316cba4df5a6447e34e41fc366f1574d03f185d35099",
       "derived_sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
       "whole_original_reversal": true,
@@ -498,7 +498,7 @@
       ]
     },
     "native-source.ts": {
-      "original_path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/original-flow-native-source.ts",
+      "original_path": "apps/mobile/src/features/capture/original-flow-native-source.ts",
       "original_sha256": "dbc59785782eef57481493272805f55c6761359eac0405c7488b8d9b348fd420",
       "derived_sha256": "8946931644a8fc3632691d61d3cdcfb40344f134e3b34f147c942b09683498c9",
       "whole_original_reversal": true,
@@ -523,5 +523,6 @@
     }
   },
   "owned_camera_publication_mailbox": true,
-  "owned_camera_ack_semantics": "independent-copied-packet-publication-only;actual-selected-processing-unchanged"
+  "owned_camera_ack_semantics": "independent-copied-packet-publication-only;actual-selected-processing-unchanged",
+  "original_path_basis": "repository-relative-exact-admitted-source"
 }
