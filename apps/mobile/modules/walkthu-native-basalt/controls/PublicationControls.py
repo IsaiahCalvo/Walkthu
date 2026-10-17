@@ -3,7 +3,13 @@
 import importlib.util,pathlib,sys
 sys.dont_write_bytecode=True
 path=pathlib.Path(__file__).resolve().parents[1]/'api-check/run.py'
-spec=importlib.util.spec_from_file_location('native_host_api_runner',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+spec=importlib.util.spec_from_file_location('native_host_api_runner',path);module=importlib.util.module_from_spec(spec)
+# Match the production script's local import context without replacing its helper.
+sys.path.insert(0,str(path.parent))
+try:spec.loader.exec_module(module)
+finally:sys.path.pop(0)
+assert pathlib.Path(module.verify_inputs.__code__.co_filename).resolve()==path.with_name('verification.py').resolve()
+
 def case(failure):
  events=[];saved={};emitted=[];calls=0
  def observe():
