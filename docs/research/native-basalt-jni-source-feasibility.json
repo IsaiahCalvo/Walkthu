@@ -1,0 +1,389 @@
+{
+  "schema": "walkthu-native-basalt-jni-readonly-feasibility/v1",
+  "observed_utc": "2026-10-17T01:36:02.854435+00:00",
+  "status": "source-feasible-requires-new-adapter-and-NDK-rebuild-not-executed",
+  "source_pins": {
+    "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "bytes": 22041,
+      "sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c"
+    },
+    "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/generic_context.h": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/generic_context.h",
+      "bytes": 2994,
+      "sha256": "3eb16696ccc163ee1ecd0bfd24fd88f106affb0ac7abff608c18f665acb5aa57"
+    },
+    "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/residual_integration.h": {
+      "path": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/residual_integration.h",
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4"
+    },
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+      "bytes": 66770,
+      "sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917"
+    },
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/continuity_collector.h": {
+      "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/continuity_collector.h",
+      "bytes": 9776,
+      "sha256": "ffb3925d3b876a5b52bb3e2d97500d53efd4c9cf362b9e9fc67cbe99a2712f30"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/prepare.py": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/prepare.py",
+      "bytes": 7884,
+      "sha256": "420671a55a90da7bd67d53656bd5ac3c7ae570f8c197273039efa329bc656615"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/shim/tbb/serial.h": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/shim/tbb/serial.h",
+      "bytes": 3036,
+      "sha256": "61a22c9b76ec1a2136c3062e7638f7a891afa5258a8fb0007fa1ecbef7079679"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-runtime/authored/common.h": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-runtime/authored/common.h",
+      "bytes": 712,
+      "sha256": "925e671b468d6080976db8e4b94d39307727605ee053023968c7fac15233edc0"
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp": {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp",
+      "bytes": 15728,
+      "sha256": "5fc0b6945991717cfe408730a0cdc86cd5edfa18b85035317945ea99ac84d184"
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp": {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp",
+      "bytes": 5005,
+      "sha256": "820ad6b4ddad700c600084fe2cc5113deeb7a2f5fb38cc7b1673a40d1a817f94"
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/detector-port/bounded_cv.hpp": {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/detector-port/bounded_cv.hpp",
+      "bytes": 2542,
+      "sha256": "199de3cc39feba5f8e764002fcda39155ebe17ee970993005d4df04b3726d598"
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h": {
+      "path": "/workspace/scratch/basalt-browser-frontend-external/port/include/basalt/optical_flow/frame_to_frame_optical_flow.h",
+      "bytes": 12847,
+      "sha256": "75227c7d29103c6f980e18be9fd315c52604655689ec47dadea4f94112161a60"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/THIRD-PARTY-NOTICES.md": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/THIRD-PARTY-NOTICES.md",
+      "bytes": 1728,
+      "sha256": "1b4891ba8a803f3063c2606363c73c2f8b48698cddb241dfb6b6e7ef5be8ba23"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/FAST-NOTICE.txt",
+      "bytes": 1919,
+      "sha256": "11dce3c1824c00408272c544b86c7d95f372087aaad026f55e47bf9f7dc40ae7"
+    },
+    "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt": {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/BASALT-LICENSE.txt",
+      "bytes": 1633,
+      "sha256": "fae14bbf6763c3fa37f8911884c0b503f320980beff0890729495e8efd79d27e"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle": {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/build.gradle",
+      "bytes": 714,
+      "sha256": "0d34527179c0be15a8a9481168dc3160861de5e810b85ed779a6b6c2fb93891f"
+    },
+    "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt": {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "bytes": 1365,
+      "sha256": "b356e0aeed177c62e0230161f61f753e22961e85ab13bc1af5019bc751e0241c"
+    },
+    "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build.gradle": {
+      "path": "/workspace/scratch/indoor-native-apk/node_modules/expo-modules-core/android/build.gradle",
+      "bytes": 9966,
+      "sha256": "f0b2e4f50f1b330425b80148644398d1233ff4fee10f67687169006fab2fe6dc"
+    },
+    "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/source.properties": {
+      "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/source.properties",
+      "bytes": 108,
+      "sha256": "e9b907b9c90bc2f0aaa87049580cc0c3ee0bb6aff50b58e4d1a8876ba3aeb026"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp",
+      "bytes": 2446,
+      "sha256": "33b8a56a2264be4d949dabf81c35c50ebb465c96cc012dcb96af65659480b787"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp": {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp",
+      "bytes": 22939,
+      "sha256": "6fdf01ef6718b789862da7e6a9cdfba4ecc0e89b7487a980efad84d9c7f859d8"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp": {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp",
+      "bytes": 14109,
+      "sha256": "0f5e4496cf459d3fa776f16e83b20703786361f713802e924d7180f73da15fe2"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp",
+      "bytes": 4802,
+      "sha256": "ceecd7fa7583ea60ba4dfdba1db9654c87d718939aabf946af0a3e3a68a44803"
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp": {
+      "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp",
+      "bytes": 14144,
+      "sha256": "94d15e03febd14fdcae7ceab82fffd1f634c845039d9c71258b0c589c7e13a26"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+      "bytes": 20581,
+      "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+      "bytes": 7544,
+      "sha256": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp",
+      "bytes": 12415,
+      "sha256": "5ea4164cbabbb8e3891eea25c366dcac4d16de9c6863f4ae164bf7eefcdb6d77"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp",
+      "bytes": 30135,
+      "sha256": "fe4821771ca1204b90d5117c8b2371c55308a458b8d530a9840dd1830d86d733"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp",
+      "bytes": 9848,
+      "sha256": "663b1ddf8105a684ecd440457272220cf4d90aa37d74afd533aebace4b3306a4"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp",
+      "bytes": 6678,
+      "sha256": "a28fefd329f2b5c52bc09d07d77c0f2337e4cafaef2e0afc7ae66b3126e30707"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp",
+      "bytes": 7151,
+      "sha256": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564"
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp": {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp",
+      "bytes": 2979,
+      "sha256": "e908b38624e01dd9ee74cb34d0b0a64ff590189a33bf19bcec11828839addc23"
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc": {
+      "path": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc",
+      "bytes": 1393,
+      "sha256": "c253dc156509a9cba330bbad3f3d7057d8de33acedbe64fc3e8c5a18bc171def"
+    }
+  },
+  "missing_inventory_paths": [],
+  "tools": {
+    "x86_64": {
+      "compiler": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang++",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang++",
+        "bytes": 204
+      },
+      "libcxx": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+        "bytes": 1617608
+      },
+      "liblog": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/liblog.so",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/24/liblog.so",
+        "bytes": 11624
+      },
+      "jni_header": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/jni.h",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/jni.h",
+        "bytes": 52236
+      }
+    },
+    "arm64-v8a": {
+      "compiler": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++",
+        "bytes": 205
+      },
+      "libcxx": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so",
+        "bytes": 1794776
+      },
+      "liblog": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24/liblog.so",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24/liblog.so",
+        "bytes": 12280
+      },
+      "jni_header": {
+        "path": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/jni.h",
+        "exists": true,
+        "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/jni.h",
+        "bytes": 52236
+      }
+    }
+  },
+  "observed_tool_versions": {
+    "ndk": "27.1.12297006 r27b",
+    "clang": "Android12285214 r522817b clang18.0.2; actual --version exit0",
+    "cmake": "3.31.6; actual --version exit0",
+    "gradle": "9.0.0 installed distribution metadata, Gradle not executed",
+    "java": "Temurin17.0.20.1+1 release metadata, JVM not launched",
+    "android_platform": "36 revision2 extension17 metadata",
+    "expo_modules_core": "55.0.25 installed source",
+    "react_native": "0.83.6 installed source"
+  },
+  "source_units": {
+    "backend_estimator": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
+    "backend_other13": [
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp",
+        "bytes": 2446,
+        "sha256": "33b8a56a2264be4d949dabf81c35c50ebb465c96cc012dcb96af65659480b787"
+      },
+      {
+        "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp",
+        "bytes": 22939,
+        "sha256": "6fdf01ef6718b789862da7e6a9cdfba4ecc0e89b7487a980efad84d9c7f859d8"
+      },
+      {
+        "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp",
+        "bytes": 14109,
+        "sha256": "0f5e4496cf459d3fa776f16e83b20703786361f713802e924d7180f73da15fe2"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp",
+        "bytes": 4802,
+        "sha256": "ceecd7fa7583ea60ba4dfdba1db9654c87d718939aabf946af0a3e3a68a44803"
+      },
+      {
+        "path": "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp",
+        "bytes": 14144,
+        "sha256": "94d15e03febd14fdcae7ceab82fffd1f634c845039d9c71258b0c589c7e13a26"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+        "bytes": 20581,
+        "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp",
+        "bytes": 7544,
+        "sha256": "ddbc0236dbbb610e1ec9fb32c99f7012d104171982e85b4868c4c7e69afc970d"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp",
+        "bytes": 12415,
+        "sha256": "5ea4164cbabbb8e3891eea25c366dcac4d16de9c6863f4ae164bf7eefcdb6d77"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp",
+        "bytes": 30135,
+        "sha256": "fe4821771ca1204b90d5117c8b2371c55308a458b8d530a9840dd1830d86d733"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp",
+        "bytes": 9848,
+        "sha256": "663b1ddf8105a684ecd440457272220cf4d90aa37d74afd533aebace4b3306a4"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp",
+        "bytes": 6678,
+        "sha256": "a28fefd329f2b5c52bc09d07d77c0f2337e4cafaef2e0afc7ae66b3126e30707"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp",
+        "bytes": 7151,
+        "sha256": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564"
+      },
+      {
+        "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp",
+        "bytes": 2979,
+        "sha256": "e908b38624e01dd9ee74cb34d0b0a64ff590189a33bf19bcec11828839addc23"
+      }
+    ],
+    "fmt": "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc",
+    "frontend": [
+      "new JNI/front wrapper instantiating unchanged FrameToFrameOpticalFlow<float,Pattern51>",
+      "opencv_fast_scalar.cpp",
+      "basalt_detect_entry.cpp"
+    ],
+    "diagnostics": [
+      "existing support bridge",
+      "existing residual bridge",
+      "existing continuity collector/observer insertions unchanged"
+    ],
+    "estimated_translation_units": "backend14 +fmt1 +support/residual bridges2 +frontend wrapper/detector3 +JNI/session glue; exact final link closure needs actual NDK depfiles"
+  },
+  "blockers_to_dropin": [
+    "generic_context.h explicitly rejects WALKTHU_NATIVE_HARNESS and loads/trusts /run/generic-context.json as owned immutable WASI files; Android must use distinct honest native-owned context",
+    "reactor has process-global current/request/result/allocations/usedWorlds and requires one fresh module instance; must not claim reopening .so creates fresh ownership",
+    "WASM objects and cached GNU/Linux native objects cannot be linked into Android ABI; all numerical units rebuilt with NDK C++17/PIC",
+    "existing serial shim and Basalt assertions may abort; JNI C++ exceptions must not cross JVM and a native crash must not become a fabricated invalid reply",
+    "native capture/model/grid provenance still required; JNI removes no calibration/clock/geometry or physical qualification requirements"
+  ],
+  "recommended_boundary": {
+    "module": "Optional future Expo module with one serial native worker; source-only first, not app mounted",
+    "crash_isolation": "Prefer app-private secondary-process bound Service (not camera owner), one process per fresh estimator epoch; preserve genuine death/loss. Alternative per-instance glue refactor requires independent ownership review. No dlclose-as-reset assumption.",
+    "calls": [
+      "createOwned(calibration/config copied bytes, processing/model hashes, actual clock/frame/source scope) -> opaque generation handle",
+      "submitFrame(handle, exact jlong acquisition target, bounded direct gray ByteBuffer plus stride/crop/model identity, typed IMU batch) -> bounded typed diagnostics",
+      "close(handle) -> drained/retired witness; late jobs rejected by exact generation"
+    ],
+    "batching": "Use jlong timestamps and primitive numeric arrays/direct buffers; ingest current already-qualified paired grid via same incremental methods in a single JNI job, run actual frontend, feed full exact ID observations, pump once. Distinguish raw retained timestamps from derived paired-grid source times and consumed watermark. No per-record JSON/WebView/loopback. Raw asynchronous native IMU to paired-grid interpolation requires exact existing causal algorithm/provenance port, not guessed sample pairing.",
+    "clock": "Native jlong stays int64; no Double -> invented native ns. Include consumed raw-source watermark/gaps/receipt separately. Camera-to-IMU mapping UNKNOWN remains UNKNOWN.",
+    "model": "Native owner snapshots bytes before hashing/loading, never accepts caller-supplied hashes as verification. Record fresh .so artifact identity and native context, never reuse321a WASM hash. No arbitrary K/extrinsic fallback.",
+    "output": "Finite software diagnostic pose +original graph/solver metadata only; strict eligibility separate; physical accuracy/full rank/recovery remain unknown"
+  },
+  "licenses": {
+    "Basalt/basalt-headers": "BSD-3-Clause exact pinned sources/notices",
+    "Eigen5.0.1": "MPL2 and individual notices; header-source obligations must be preserved",
+    "Sophus1.24.6/fmt11.1.4/json3.11.3/magic_enum0.9.7": "MIT",
+    "cereal1.3.2": "BSD-3-Clause",
+    "serial TBB API": "Walkthu MIT compatibility source, actual oneTBB not linked",
+    "FAST": "Edward Rosten BSD-style notice in extracted scalar implementation; retain original license and extraction provenance",
+    "OpenCV": "Full OpenCV library not required; selected FAST source retains own notice plus existing upstream notices",
+    "NDK runtime": "libc++/LLVM runtime and Android SDK distribution notices apply; OS-bound binaries are not relicensed as Basalt BSD"
+  },
+  "next_bounded_checks_NOT_authorized_or_executed": [
+    {
+      "stage": "source adapter/header preparation",
+      "scope": "New experiments/native-basalt-jni only after root path approval; reversible glue edits, unchanged equations, own JNI headers/controls",
+      "budget_proposal_s": 120
+    },
+    {
+      "stage": "NDK contract/header smoke for both targets",
+      "scope": "-fsyntax-only dependency inventory plus minimal JNI typed-buffer compilation to ELF objects, no estimator execution",
+      "budget_proposal_s": 180
+    },
+    {
+      "stage": "one x86_64 full native backend/frontend link",
+      "scope": "Fresh frozen NDK source/dependency closure, serial O1/no-fast-math/native exceptions, one ABI first, bounded sampled resource/disk/cleanup; no reuse of WASM objects",
+      "budget_proposal_s": 1800
+    },
+    {
+      "stage": "authored Android parity/lifecycle/batch controls",
+      "scope": "Only after real guest available; no acquired camera/position qualification; exact clocks/IDs/causal-prefix and tolerant numerical comparison versus saved authored references",
+      "budget_proposal_s": 180
+    }
+  ],
+  "performance_limit": "Transport overhead structurally removed; estimator CPU/floating-point behavior and actual Android speed remain unmeasured. Not a solution to missing acquired calibration or physical validation.",
+  "work_done": [
+    "source/metadata inventory",
+    "actual clang --version",
+    "actual cmake --version"
+  ],
+  "not_done": [
+    "no compilation/preprocessing/tests",
+    "no SDK/Gradle execution or download",
+    "no app/source/cache edits",
+    "no raw data or credentials read",
+    "no JNI module or performance/physical success claim"
+  ]
+}

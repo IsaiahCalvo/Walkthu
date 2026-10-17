@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-public-replay-local-relocation/v1",
+  "status": "completed",
+  "source_logical_path": "/tmp/walkthu-native-high-detail-profile-external/longer20Hz-runtime-004c02a3-552a-428c-9fdc-eb022400dbbe/runtime/source20Hz-prefix101/raw.jsonl",
+  "retained_bytes_path": "/workspace/scratch/indoor-retained-public-replay-20261017/failed101-004c02a3-raw.jsonl",
+  "bytes": 9022386,
+  "sha256": "ba0d8383cbbc46db6b11b13402a9461931092023ad4d18cc0b27ee4af2219253",
+  "mode_and_mtime_preserved": true,
+  "old_logical_path_reads_exact_bytes": true,
+  "source_plan_or_trace_contents_changed": false,
+  "purpose": "Restore prospectively required initial805306368B tmp space for the bounded906 retry without deleting data; restore both retained public raw files before final APK if needed.",
+  "before_free_bytes": {
+    "tmp": 799633408,
+    "overlay": 184160256
+  },
+  "after_free_bytes": {
+    "tmp": 808656896,
+    "overlay": 175136768
+  },
+  "elapsed_s": 0.1593528900120873,
+  "raw_published_to_git": false
+}
