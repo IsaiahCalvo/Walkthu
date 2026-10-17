@@ -68,7 +68,9 @@ target_include_directories(walkthu_basalt_jni PRIVATE
   "${WB_DEPS}/magic_enum-extracted/magic_enum-0.9.7/include" "${WB_DEPS}/fmt-extracted/fmt-11.1.4/include")
 target_compile_definitions(walkthu_basalt_jni PRIVATE BASALT_INSTANTIATIONS_DOUBLE EIGEN_DONT_PARALLELIZE NDEBUG)
 target_compile_options(walkthu_basalt_jni PRIVATE -O1 -g0 -fPIC -fexceptions -frtti)
-target_link_options(walkthu_basalt_jni PRIVATE -Wl,--no-undefined -Wl,-z,max-page-size=16384)
+target_link_options(walkthu_basalt_jni PRIVATE -Wl,--no-undefined -Wl,-z,max-page-size=16384
+  "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/include/exports.map")
+set_property(TARGET walkthu_basalt_jni APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/exports.map")
 target_link_libraries(walkthu_basalt_jni PRIVATE dl log)
 # This is the serial compatibility shim, not a link to stock oneTBB/OpenCV.
 # Gradle registration/Service/CameraX mounting intentionally do not exist here.

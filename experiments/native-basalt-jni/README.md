@@ -61,6 +61,12 @@ bytes on the owner thread while JNI copies them. The same publication helper is
 used by an authored two-thread buffer-lifetime control. This correction and its
 new control have not yet been executed; the original 33-control result below
 does not qualify the changed response code.
+The NDK model compile-only unit also emits a real call to this TLS helper on
+both architectures. The full shared-library linker uses an exact export map:
+only wb_* entry points and the five generated Java JNI entry points are public.
+Legacy reactor/frontend walkthu_* entry points remain internal to the library,
+so callers cannot bypass owner validation through an exported old wrapper.
+Actual dynamic-symbol inspection remains a full-link check, not a source claim.
 
 The prospective `smoke-plan.json` is unreleased. Its <=180s check compiles/runs
 only the authored host contracts, compiles Java declarations, and compiles JNI

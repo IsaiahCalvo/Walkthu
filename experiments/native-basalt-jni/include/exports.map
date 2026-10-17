@@ -1,0 +1,15 @@
+WB_NATIVE_1 {
+  global:
+    wb_create;
+    wb_submit;
+    wb_pump;
+    wb_close;
+    wb_creation;
+    wb_reject;
+    Java_org_walkthu_nativebasalt_NativeBatch_create;
+    Java_org_walkthu_nativebasalt_NativeBatch_submit;
+    Java_org_walkthu_nativebasalt_NativeBatch_pump;
+    Java_org_walkthu_nativebasalt_NativeBatch_close;
+    Java_org_walkthu_nativebasalt_NativeBatch_creation;
+  local: *;
+};

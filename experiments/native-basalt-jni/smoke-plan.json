@@ -33,8 +33,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/LICENSE"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/CMakeLists.txt": {
-      "bytes": 4007,
-      "sha256": "677453f2152a5f48ff0b104ba468ac2cc0344eb288ec47621c1af82c9a20d866",
+      "bytes": 4199,
+      "sha256": "8990bdc527bf167ca4814572f81e9749259f736d8c572b1f88546d687457a743",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/CMakeLists.txt"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepare.py": {
@@ -43,8 +43,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepare.py"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/README.md": {
-      "bytes": 4909,
-      "sha256": "06396fbdd9a51add43ab9f4eeadfb60def9bc94093864b6c1741933de270aaf6",
+      "bytes": 5377,
+      "sha256": "8efb8173cc57a869ac96ed01594b8d6f8a9b89859cf2a202becb421bcfc29254",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/README.md"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/frontend_batch.inc": {
@@ -98,8 +98,8 @@
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/controls/contract.cpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/controls/model_syntax.cpp": {
-      "bytes": 206,
-      "sha256": "57a360c0d291387766be80d128d5625bef3dcd9d494a2171746dd4d3911cba30",
+      "bytes": 526,
+      "sha256": "fd4da2895b4f78249c066c04111163f27acb1231cd760b13e457c1dc10839b57",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/controls/model_syntax.cpp"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/contract.hpp": {
@@ -116,6 +116,11 @@
       "bytes": 1903,
       "sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/batch.h"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/exports.map": {
+      "bytes": 397,
+      "sha256": "1aed7eb82fd915fda8c116f1bf420eb9a8c937b333874a017d6ad5ec1dfce401",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/exports.map"
     },
     "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/reply_buffer.hpp": {
       "bytes": 530,
