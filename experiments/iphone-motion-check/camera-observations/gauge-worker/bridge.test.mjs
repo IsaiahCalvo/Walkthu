@@ -112,3 +112,9 @@ test('native host is guarded after opt-in and actual main wrapper imports no con
  assert.ok(!native.includes("from 'react-native-webview'"));assert.match(native,/try\{const component=require\('react-native-webview'\)/);assert.match(native,/catch\{bridge.workerFailed\(\)/);
  assert.ok(!wrapper.includes('createLiveGaugeConsumer')&&!wrapper.includes('createCameraGaugeController'));assert.ok(wrapper.includes('createIsolatedGaugeBridge'));
 });
+test('stale original receipt with recent enqueue cannot publish a genuine newly computed gauge as current',()=>{
+ const f=fixture(),p=f.start();walk(f,p);f.setClock(2500);
+ f.host.onLocalFeatures(read(p,4,points(R,[.3,.04,.03])));f.flush();
+ assert.ok(JSON.parse(f.responses.at(-1)).cameraGauge,'The actual worker did compute independent current-read geometry');
+ assert.equal(f.events.at(-1).state,'lagging');assert.equal(f.events.at(-1).cameraGauge,null);
+});

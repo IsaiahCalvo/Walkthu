@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "command": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-name-pattern=stale original receipt",
+        "/tmp/walkthu-actual-capture-gauge/experiments/iphone-motion-check/camera-observations/gauge-worker/bridge.test.mjs"
+      ],
+      "exitCode": 1,
+      "elapsedSeconds": 1.361656604000018,
+      "violation": null,
+      "logSha256": "6992850b179f5e45abcbd9c18c44e18200d23ac3770ac0a20c324a07a9ed1a89"
+    }
+  ],
+  "sourceCount": 130,
+  "sourceHeld": true,
+  "combinedSampledPeakBytes": 95191040,
+  "limitBytes": 536870912,
+  "oomBefore": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "oomAfter": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "elapsedSeconds": 1.3732652950002375,
+  "limits": "Actual authored controls; no WebView native/device execution. Sampled groupRSS+Python maxRSS, not continuous. Generatedsource is deliberate declaredoutput, excluded from inputhashes."
+}
