@@ -1,0 +1,64 @@
+{
+  "schema": "walkthu-v18-shared-dist-authored-plan/v1",
+  "release": false,
+  "status": "SOURCE-PREPARED-UNRUN",
+  "source_namespace": "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18",
+  "expected_authored_controls": 10,
+  "argv": [
+    "taskset",
+    "-c",
+    "1",
+    "/usr/bin/python3",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v18-current/docs/research/indoor-final-gate-v18/shared_controls.py"
+  ],
+  "whole_s": 30,
+  "worker_s": 20,
+  "child_AS_MiB": 128,
+  "own_forecast_MiB": 128,
+  "other_forecast_MiB": 384,
+  "joint_forecast_MiB": 512,
+  "tmp_floor_MiB": 512,
+  "workspace_floor_MiB": 128,
+  "RLIMIT_FSIZE_MiB": 8,
+  "actual_outer_exit0_and_inclusive_wall_below30_required": true,
+  "production_output_or_Node_or_compiler_or_gate_executed": false,
+  "source_pins": {
+    "run.py": {
+      "bytes": 16950,
+      "sha256": "2ec7d00244a9b35e2e1263b512c757855ab2be0615f5ddb8653010c3a73ecc75"
+    },
+    "freeze.py": {
+      "bytes": 4453,
+      "sha256": "580f739766af8155978988a795fd51d3e5ce27238bc1512ee34baf48df36aee4"
+    },
+    "derive.py": {
+      "bytes": 7215,
+      "sha256": "adc37f464092bb4f83a9182ff2bdc13b5a761e7b99d31abdd8df56ece6c86462"
+    },
+    "shared_dist_binding.py": {
+      "bytes": 7448,
+      "sha256": "30139283d6ff631a7c5793d6faf950b5f40211b222c427b82708c1f4289aa205"
+    },
+    "shared_controls.py": {
+      "bytes": 5009,
+      "sha256": "b6fdff2afab6ca6ebd84798ccf76eb87b6141f2a70ac4e3184455e135f8a729e"
+    },
+    "test_shared_dist_binding.py": {
+      "bytes": 7048,
+      "sha256": "c4125a9aae4a88540f59d21d18b7fb71e8736f65a9f972b3688a7411cddd5727"
+    },
+    "next_binding.py": {
+      "bytes": 5924,
+      "sha256": "899b35f097e15b8c855ec8281ca0b055b0e132db7cffd2b4d0f2346ffa62a18d"
+    },
+    "resource_watch.py": {
+      "bytes": 4369,
+      "sha256": "587796a4be3165f6f6c60ae786979ffb631b1100d7ea42c1de2c7eb2eec5062d"
+    },
+    "derivation.json": {
+      "bytes": 445,
+      "sha256": "cfd5906291414540199e97d7c1248d94b161b2d2d1378f8ed2cef80cf29ec1f7"
+    }
+  }
+}

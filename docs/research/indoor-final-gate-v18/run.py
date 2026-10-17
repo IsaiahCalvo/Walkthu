@@ -15,6 +15,7 @@ import time
 import types
 import uuid
 from next_binding import NextBinding, require_workspace_admission
+from shared_dist_binding import SharedDistBinding, BuildInfoBinding
 
 START = time.monotonic()
 HERE = Path(__file__).resolve().parent
@@ -93,13 +94,14 @@ def main():
     if hashlib.sha256(data).hexdigest()!=args.plan_sha256: raise RuntimeError('Exact plan-byte hash mismatch')
     plan=json.loads(data);validate_plan(plan)
     root=Path(plan['root']).resolve();tools=plan['tools']
-    for name in ['wrapper','monitor','supervisor','node','npm','python','git','binding']:
+    for name in ['wrapper','monitor','supervisor','node','npm','python','git','binding','dist_binding']:
         if digest(tools[name]['path'])!=tools[name]['sha256']: raise RuntimeError('Tool source identity mismatch: '+name)
     if Path(tools['wrapper']['path']).resolve()!=Path(__file__).resolve() or Path(tools['monitor']['path']).resolve()!=HERE/'resource_watch.py':
         raise RuntimeError('Owned wrapper/monitor location mismatch')
     if Path(tools['supervisor']['path']).resolve()!=root/'scripts/check-application-gate.py': raise RuntimeError('Supervisor root mismatch')
     if Path(tools['python']['path']).resolve()!=Path(sys.executable).resolve(): raise RuntimeError('Interpreter differs from plan')
     if Path(tools['binding']['path']).resolve()!=HERE/'next_binding.py': raise RuntimeError('Binding helper location mismatch')
+    if Path(tools['dist_binding']['path']).resolve()!=HERE/'shared_dist_binding.py': raise RuntimeError('Shared dist helper location mismatch')
     # The same verified bytes are compiled; no project helper executes before its digest guard.
     monitor_bytes=(HERE/'resource_watch.py').read_bytes()
     if hashlib.sha256(monitor_bytes).hexdigest()!=tools['monitor']['sha256']: raise RuntimeError('Monitor changed before load')
@@ -108,6 +110,8 @@ def main():
     target=Path(plan['output_directory']);target.mkdir(mode=0o700)
     temporary=target/'owned-temp';temporary.mkdir(mode=0o700)
     binding=NextBinding(root/'apps/web/.next',target/'next-binding',plan['next_binding'])
+    dist_binding=SharedDistBinding(root/'packages/shared/dist',target/'shared-dist-binding',plan['shared_dist_binding'])
+    build_info_binding=BuildInfoBinding(root/'apps/web/tsconfig.tsbuildinfo',target/'build-info-binding',plan['build_info_binding'])
     result={'schema':'walkthu-final-gate-v12-resource-result-v1','status':'pending','plan_sha256':args.plan_sha256,'plan':plan,'out':str(target),'command_started':False}
     def publish():
         with (target/'receipt.pending.json').open('w') as f:
@@ -135,7 +139,7 @@ def main():
         if first['conservative']+plan['projected_extra_bytes']>module.LIMIT: raise RuntimeError('3GiB projected extra exceeds15GiB conservative cap')
         thread=threading.Thread(target=sample_loop,daemon=True);thread.start()
         if ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)!=0: raise RuntimeError('Outer subreaper unavailable')
-        env={**os.environ,'PATH':str(Path(tools['node']['path']).parent)+os.pathsep+os.environ.get('PATH',''),'NODE_OPTIONS':plan['node_options'],'VITEST_MAX_WORKERS':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':str(temporary)}
+        env={**os.environ,'PATH':str(Path(tools['node']['path']).parent)+os.pathsep+os.environ.get('PATH',''),'NODE_OPTIONS':plan['node_options'],'VITEST_MAX_WORKERS':'1','PYTHONDONTWRITEBYTECODE':'1','TMPDIR':str(temporary),'TMP':str(temporary),'TEMP':str(temporary),'NODE_COMPILE_CACHE':str(temporary/'node-compile-cache')}
         if Path(shutil.which('node',path=env['PATH']) or '').resolve()!=Path(tools['node']['path']).resolve() or Path(shutil.which('npm',path=env['PATH']) or '').resolve()!=Path(tools['npm']['path']).resolve(): raise RuntimeError('PATH does not resolve pinned Node/npm')
         version=subprocess.check_output([tools['node']['path'],'--version'],text=True,timeout=5).strip()
         if version!=tools['node']['version'] or not version.startswith('v22.'): raise RuntimeError('Pinned Node22 version mismatch')
@@ -147,6 +151,8 @@ def main():
         if {p:git('rev-parse','HEAD:'+p) for p in paths}!=plan['source_trees']: raise RuntimeError('Protected source trees mismatch')
         if abort.is_set(): raise RuntimeError('Resource/interrupt failure before command')
         result['next_cutover']=binding.begin();publish()
+        result['shared_dist_cutover']=dist_binding.begin();publish()
+        result['build_info_cutover']=build_info_binding.begin();publish()
         if abort.is_set(): raise RuntimeError('Resource/interrupt failure during output cutover')
         stage[0]='full-supervisor'
         argv=[tools['python']['path'],tools['supervisor']['path'],str(root),'--label',plan['label'],'--workers','1','--stage','full']
@@ -197,6 +203,18 @@ def main():
         except Exception as error:
             failure=failure or 'next-finalization: '+repr(error)
             result['next_finalization']={'state':'failed','error':repr(error)}
+        try:
+            result['shared_dist_finalization']=dist_binding.finish(early_passed and not failure,early_clean)
+            if result['shared_dist_finalization'].get('preserved_target_verified') is False:failure=failure or 'preserved-shared-dist-changed'
+        except Exception as error:
+            failure=failure or 'shared-dist-finalization: '+repr(error)
+            result['shared_dist_finalization']={'state':'failed','error':repr(error)}
+        try:
+            result['build_info_finalization']=build_info_binding.finish(early_passed and not failure,early_clean)
+            if result['build_info_finalization'].get('preserved_target_verified') is False:failure=failure or 'preserved-build-info-changed'
+        except Exception as error:
+            failure=failure or 'build-info-finalization: '+repr(error)
+            result['build_info_finalization']={'state':'failed','error':repr(error)}
         publish();stop.set()
         if thread:thread.join(timeout=1)
         if thread and thread.is_alive():failure=failure or 'monitor-thread-did-not-stop'
@@ -209,6 +227,12 @@ def main():
         if not passed and result.get('next_finalization',{}).get('state')=='success-fresh-next-retained':
             try:result['next_finalization']=binding.finish(False,clean)
             except Exception as error:failure=failure or 'late-failure-restoration: '+repr(error)
+        if not passed and result.get('shared_dist_finalization',{}).get('state')=='success-fresh-dist-retained':
+            try:result['shared_dist_finalization']=dist_binding.finish(False,clean)
+            except Exception as error:failure=failure or 'late-shared-dist-restoration: '+repr(error)
+        if not passed and result.get('build_info_finalization',{}).get('state')=='success-fresh-build-info-retained':
+            try:result['build_info_finalization']=build_info_binding.finish(False,clean)
+            except Exception as error:failure=failure or 'late-build-info-restoration: '+repr(error)
         result.update(status='passed' if passed else 'failed',failure=failure,resources=monitor_summary,elapsed_s_before_final_receipt=time.monotonic()-START)
         publish()
         terminal={'status':result['status'],'post_receipt_wall_s':time.monotonic()-START,'within3740':time.monotonic()-START<=3740,'receipt':str(target/'receipt.json'),'receipt_sha256':digest(target/'receipt.json'),'remaining_owned':owned(child.pid if child else None)}

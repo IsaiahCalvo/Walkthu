@@ -10,6 +10,7 @@ import subprocess
 import sys
 import uuid
 from next_binding import snapshot
+from shared_dist_binding import snapshot_directory, snapshot_build_info
 
 HERE = Path(__file__).resolve().parent
 
@@ -47,7 +48,7 @@ def main():
         raise RuntimeError('Cached Node22 identity differs')
     output = parent / ('walkthu-final-gate-v18-' + str(uuid.uuid4()))
     paths = {'wrapper': HERE/'run.py', 'monitor': HERE/'resource_watch.py',
-             'binding': HERE/'next_binding.py', 'supervisor': supervisor, 'node': node,
+             'binding': HERE/'next_binding.py', 'dist_binding': HERE/'shared_dist_binding.py', 'supervisor': supervisor, 'node': node,
              'npm': npm, 'python': Path(sys.executable).resolve(), 'git': Path(shutil.which('git')).resolve()}
     plan = {'schema': 'walkthu-final-gate-resource-plan-v12', 'release': args.release,
             'label': args.label, 'root': str(root), 'command': ['npm', 'run', 'verify:lint'],
@@ -60,10 +61,12 @@ def main():
             'tools': {name: {'path': str(path), 'sha256': digest(path)} for name, path in paths.items()},
             'output_directory': str(output), 'output_readers_released': True,
             'next_binding': snapshot(root/'apps/web/.next'),
+            'shared_dist_binding': snapshot_directory(root/'packages/shared/dist'),
+            'build_info_binding': snapshot_build_info(root/'apps/web/tsconfig.tsbuildinfo'),
             'output_limits': {'tmp_floor_bytes': 536870912, 'workspace_floor_bytes': 134217728,
                               'workspace_prospective_admission_bytes': 419430400,
                               'sampled_not_disk_quota': True},
-            'variant': 'v18-workspace-output-temp-default-Next-cutover/v1'}
+            'variant': 'v18-workspace-output-temp-default-Next-and-shared-dist-cutover/v2'}
     plan['tools']['node']['version'] = version
     args.plan.parent.mkdir(parents=True, exist_ok=True)
     with args.plan.open('x') as stream:
