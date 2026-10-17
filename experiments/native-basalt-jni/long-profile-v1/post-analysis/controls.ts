@@ -16,6 +16,7 @@ for(const [name,mutate]of Object.entries({
 }))test('reject '+name,()=>{const a=authored().admission;mutate(a);assert.throws(()=>createGNUProof(a));});
 for(const [name,mutate]of Object.entries({
  'foreign current owner':(d:any)=>d.native_context.owner_token='2'.repeat(32),
+ 'foreign stable observer':(d:any)=>d.source_support_observer.local_instance_epoch='2',
  'stale sequence':(d:any)=>d.solver_continuity.frame_sequence='2',
  'foreign complete registration':(d:any)=>d.solver_continuity.registration.handle=2,
  'foreign world':(d:any)=>d.solver_continuity.source_owned_engine_generation='2',

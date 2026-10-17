@@ -29,13 +29,14 @@ export function createGNUProof(input:Admission){
  same(r.context,{calibration_sha256:c.calibration_sha256,config_sha256:c.config_sha256,image_processing_identity:c.image_processing_identity},'registered-model');
  let next=0,retired=false,lastTarget:string|null=null;
  const checkCurrent=(value:unknown,expected:Readonly<{target:string;capture:string;consumed:string}>)=>{
-  need(!retired,'GNU-proof-retired');const d=object(copyOwned(value)),q=object(d.solver_continuity);
+  need(!retired,'GNU-proof-retired');const d=object(copyOwned(value)),q=object(d.solver_continuity),observer=object(d.source_support_observer);
   same(d.native_context,c,'unchanged-actual-native-context');same(q.registration,r,'unchanged-registration');
   need(d.target_ns===expected.target&&d.capture_id===expected.capture&&d.consumed_imu_ns===expected.consumed,'independent-case-target-capture-consumed');
   need(clock(expected.consumed)>clock(expected.target)&&clock(expected.consumed)-clock(expected.target)<=10000000n,'actual-strictly-later-consumption');
   need(lastTarget===null||clock(expected.target)>clock(lastTarget),'chronological-complete-source-prefix');
   need(q.contract==='basalt-trial-continuity-v1'&&q.complete===true&&q.phase==='sealed-post-optimize-and-marginalize-emission'&&q.source_emission_revision===0&&q.target_ns===expected.target&&clock(q.frame_sequence)===BigInt(next+1),'current-continuity-target-sequence');
   need(q.initialization_count===1&&q.world_establishment_count===1&&q.handle===r.handle&&q.observer_local_instance_epoch===r.observer_local_instance_epoch&&q.diagnostic_owner_epoch===r.diagnostic_owner_epoch,'single-owned-initialization-and-world');
+  need(observer.local_instance_epoch===r.observer_local_instance_epoch,'current-observer-is-actual-registered-instance');
   for(const k of ['engine_generation','source_owned_engine_generation'])need(q[k]===r[k],'same-actual-engine');
   if(Object.hasOwn(q,'world_generation'))need(q.world_generation===r.world_generation,'optional-world-generation');
   for(const k of ['source_clock','clock_epoch','frame_epoch'])need(d[k]===c[k]&&q[k]===c[k],'current-native-source-scope');

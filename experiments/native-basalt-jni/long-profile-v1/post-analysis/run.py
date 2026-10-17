@@ -75,7 +75,7 @@ def main():
    command('bundle-controls',[es,str(H/'controls.ts'),'--bundle','--platform=node','--target=node22','--outfile='+str(a.output/'controls.cjs')])
    command('authored-controls',[*node,'--test','--test-reporter=tap',str(a.output/'controls.cjs')])
    tap=(a.output/'authored-controls.log').read_text();counts={k:int(re.search(r'^# '+k+r' (\d+)$',tap,re.M).group(1))for k in ['tests','pass','fail','skipped']};r['authored_counts']=counts
-   if counts!={'tests':23,'pass':23,'fail':0,'skipped':0}:raise ValueError('exact23-authored-controls')
+   if counts!={'tests':24,'pass':24,'fail':0,'skipped':0}:raise ValueError('exact24-authored-controls')
    command('post-source-types',[*node,plan['tools']['tsc']['path'],'--noEmit','--strict','--skipLibCheck','--module','ESNext','--moduleResolution','Bundler','--target','ES2022','--lib','ES2022,DOM','--typeRoots',plan['nodeTypeRoots'],'--types','node',str(H/'controls.ts'),str(H/'analyze.ts')])
   else:
    witness=admission['controls_receipt'];check(witness);prior=json.loads(Path(witness['path']).read_bytes())

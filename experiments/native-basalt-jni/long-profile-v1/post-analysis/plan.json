@@ -8,8 +8,8 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/README.md",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/README.md",
-      "bytes": 2541,
-      "sha256": "8713806e7271e412e6fe055c03bf571c7c03d2ee513ce0a0d12cdda451f393e1"
+      "bytes": 2561,
+      "sha256": "a49d936cacdfa06326c5292ccc7b454c34b3272bdf2d7a414a9e7d62c319bc0e"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/analyze.ts",
@@ -20,8 +20,8 @@
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/controls.ts",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/controls.ts",
-      "bytes": 3799,
-      "sha256": "dfebae494a687356d80803e77a0b62c377a706e4c3491f1483a0ba5029477b6c"
+      "bytes": 3887,
+      "sha256": "32070688fd7e7a167f0f062db71410807a421548de89c8ca88c927bbd21b62f7"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/fixtures.ts",
@@ -33,13 +33,13 @@
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/freeze.py",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/freeze.py",
       "bytes": 3672,
-      "sha256": "1a4dd73b702fc8265d0831300d6e07991ee59bb88de78f5f768a792fe8a42ac5"
+      "sha256": "bdd95ab5bf0b39683c93515fd72d2f54f4451ae8c22e4c2da57cdb0ea4343083"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/native-proof.ts",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/native-proof.ts",
-      "bytes": 6719,
-      "sha256": "8dc907c584cf227f132942d44d234bf5cc6a7746ead6c30d586ed120d46e0598"
+      "bytes": 6884,
+      "sha256": "d8000232eb2c22b54766b190e929ac23d4c8a418224b045c74987558dd757bec"
     },
     {
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/provider-port.json",
@@ -63,7 +63,7 @@
       "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/run.py",
       "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/post-analysis/run.py",
       "bytes": 8278,
-      "sha256": "62ac67cc2f40393bae6db988ee393e4924a14871cd1d5a9d2cdd45c3ff802cb6"
+      "sha256": "e630ffab103e98001329a6fbc26707feb150d457815546c774abb19af566605b"
     },
     {
       "path": "/workspace/scratch/indoor-runtime/experiments/basalt-accepted-budget-policy/../../packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
@@ -1516,7 +1516,7 @@
     "whole_s": 120,
     "work_s": 100,
     "forecast_bytes": 536870912,
-    "expected_tests": 23
+    "expected_tests": 24
   },
   "analyze": {
     "whole_s": 180,
