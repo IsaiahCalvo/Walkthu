@@ -10,15 +10,16 @@
     "bridge.cpp": "0385688a61219a6015061a8cbf0c6201bb006ee632b452246330e67e90e674b4",
     "serialize.h": "0ab59274d8c693d1766694e40c2151d2042d39ffa52441ed586d789d139d8788",
     "test_source.py": "2a237cbe9246af9b00d342e4ebfd6412c83e7e8529d2857d726b9a68cba16b47",
-    "test_collector.cc": "84ded4b612b9df44dcf9ea721f4789c96a6be1c433b7e095a117e92e7f2dafb8",
+    "test_collector.cc": "7afc8126a195fa906c51b61fd7a32f88bae612277368527dafb827e00d48442c",
     "test_serialize.cc": "5cf51748f7e17bb8d83f6f77c2beefad61f6ac4cf30bf0f2282109033e105543",
     "test_bridge.cc": "7b8530d8ca64a5b91e5ef0ca0818398ed9ac921479a3d774a4d953d0de5f5f82",
-    "README.md": "1a3f3e740dd843f9f56154a00fdc90f9c93f089bc3677ba44f82db514e24739d",
+    "README.md": "e5527355e570f457cde7ee2846a3a0462293515110184047632994da91b79032",
     "LICENSE": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
     "retirement.patch": "157e441818bf736c092cc16dcb6ad7ff8b386707c551da71a124cb93d5a0f35a",
     "source-derivation.json": "ef589ffb4d6b96cffe73fa787cd95c43d32f1ce2c9dfb55845c4439e2e038e21",
     "LICENSE.basalt": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
-    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    ".gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "known-trigger.json": "76fb7f805704e00e907897aba50bc9f4466e4b5c3bd0f0c0049ee45c8a6fedc6"
   },
   "canonical_estimator": {
     "path": "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp",
@@ -112,7 +113,7 @@
   },
   "controls": {
     "python_methods": 9,
-    "collector_assertions_authored": 29,
+    "collector_assertions_authored": 30,
     "serializer_assertions_authored": 6,
     "bridge_scenarios": 3,
     "executed": false

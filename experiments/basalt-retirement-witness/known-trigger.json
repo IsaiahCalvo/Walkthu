@@ -1,0 +1,34 @@
+{
+  "protocol": "walkthu-retirement-witness-known-trigger/v1",
+  "provenance": {
+    "commit": "bca6c743aafa14e608fd89b53d9dfa83a4d5a8ca",
+    "publication_path": "experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/first-loss308-descriptive/publication.json",
+    "publication_sha256": "8244bf9e33fb6158053a62d22a6ab40804c035722c6f5bffff0a465fd93a5ecc",
+    "source": "parent-authorized sealed single-row projection; reused aggregate metadata only, no raw row opened by this lane"
+  },
+  "actual_descriptor": {
+    "row": 308,
+    "converged": false,
+    "terminated": true,
+    "source_reason": "Solver did not converge and reached maximum damping lambda",
+    "trials": 9,
+    "accepted": 2,
+    "rejected": 7,
+    "returned_restores": 7,
+    "public_subset_equal_restores": 7
+  },
+  "not_observed_by_that_projection": {
+    "trial_order": null,
+    "last_accepted_iteration": null,
+    "exact_trial_costs": null,
+    "gradient": null,
+    "rank": null,
+    "conditioning": null,
+    "final_retained_objective": null,
+    "later_293_row_outcomes": null
+  },
+  "authored_regression": "same aggregate class, explicitly synthetic order two accepts then seven rejects; does not reconstruct actual row308 trial order",
+  "policy_implication": "genuine source-terminated maximum damping; not normal all-accepted16 budget exit; v2 loss remains intact",
+  "new_numerical_execution": false,
+  "threshold_or_eligibility_change": false
+}

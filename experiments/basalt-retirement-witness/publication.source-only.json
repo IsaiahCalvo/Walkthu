@@ -19,8 +19,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6321,
-      "sha256": "1a3f3e740dd843f9f56154a00fdc90f9c93f089bc3677ba44f82db514e24739d"
+      "bytes": 6929,
+      "sha256": "e5527355e570f457cde7ee2846a3a0462293515110184047632994da91b79032"
     },
     {
       "path": "bridge.cpp",
@@ -41,6 +41,11 @@
       "path": "kernel-comparison.plan.json",
       "bytes": 4019,
       "sha256": "df18942e2bd705c910eeee8f86c449198e5ff861fd31107755de27591e332b20"
+    },
+    {
+      "path": "known-trigger.json",
+      "bytes": 1467,
+      "sha256": "76fb7f805704e00e907897aba50bc9f4466e4b5c3bd0f0c0049ee45c8a6fedc6"
     },
     {
       "path": "prepare.py",
@@ -64,8 +69,8 @@
     },
     {
       "path": "source-plan.json",
-      "bytes": 4177,
-      "sha256": "864093554a0d7f60354ca36c274390755f9ea95c6591017005f4879a2cd1695c"
+      "bytes": 4271,
+      "sha256": "43c5dd5d183b9ae389fe03ac0b1457cfcb495fa313c4d62d714ad0a659417894"
     },
     {
       "path": "test_bridge.cc",
@@ -74,8 +79,8 @@
     },
     {
       "path": "test_collector.cc",
-      "bytes": 10112,
-      "sha256": "84ded4b612b9df44dcf9ea721f4789c96a6be1c433b7e095a117e92e7f2dafb8"
+      "bytes": 10663,
+      "sha256": "7afc8126a195fa906c51b61fd7a32f88bae612277368527dafb827e00d48442c"
     },
     {
       "path": "test_serialize.cc",
@@ -104,7 +109,8 @@
     "source text generation into new external directory",
     "own Python AST and JSON syntax checks",
     "own source hash manifest verification",
-    "source review amendments for unproved public restore and late/rebinding lifetime"
+    "source review amendments for unproved public restore and late/rebinding lifetime",
+    "reuse only parent sealed single-row308 descriptor metadata for explicitly synthetic aggregate-class control, no raw row read"
   ],
   "not_executed": [
     "authored controls",
