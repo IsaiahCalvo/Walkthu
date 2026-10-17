@@ -1,0 +1,28 @@
+{
+  "schema": "walkthu-generic-native-web-cache-admission-check-v1",
+  "status": "passed-focused-software-controls",
+  "source_commit": "215e94ad",
+  "root_base": "4a6147445dcbd2fde97b6fa7650c375d7df4e910",
+  "producer_functional_source": "e31ae72b",
+  "processing_manifest_sha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e",
+  "processing_sources_verified": 11,
+  "tests": {
+    "total": 132,
+    "passed": 132,
+    "failed": 0,
+    "pending": 0,
+    "additional_historical_e085_rejection": 1
+  },
+  "actual_wall_s_after_receipt": 72.33026008598972,
+  "persisted_wall_s_lower_bound": 72.32279151299736,
+  "exit_tail_measured": false,
+  "cap_s": 180,
+  "source_pins_unchanged": 180,
+  "fresh_OOM_delta": 0,
+  "remaining_owned": [],
+  "remaining_groups": [],
+  "nativeQualified": false,
+  "physicalAccuracy": null,
+  "same_compact_protocol": true,
+  "new_browser_WASM_or_native_execution_by_reviewer": false
+}

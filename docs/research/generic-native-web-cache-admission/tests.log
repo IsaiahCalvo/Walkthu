@@ -1,0 +1,12 @@
+
+ RUN  v4.1.10 /workspace/scratch/generic-web-cache-admission
+
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-auxiliary-decoder.test.ts (9 tests) 681ms
+ ✓ apps/web/src/components/viewer/indoor-tracking/native-provider.test.ts (123 tests) 384ms
+
+ Test Files  2 passed (2)
+      Tests  132 passed (132)
+   Start at  01:28:57
+   Duration  6.14s (transform 2.99s, setup 0ms, import 3.85s, tests 1.06s, environment 0ms)
+
+JSON report written to /tmp/walkthu-generic-web-cache-admission/efb98fe6-c746-4e6c-97b8-2c8f4ddfd450/vitest.json

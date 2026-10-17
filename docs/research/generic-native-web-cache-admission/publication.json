@@ -1,0 +1,57 @@
+{
+  "schema": "walkthu-owned-evidence-publication-v1",
+  "entries": [
+    {
+      "path": "docs/research/generic-native-web-cache-admission/README.md",
+      "bytes": 2013,
+      "sha256": "3a808a4e3526f57ffd1d099a9ef6761abf63213431574e916e0a0ad3f0eee01d"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/lint.log",
+      "bytes": 257,
+      "sha256": "29a843bec6e3b20532759d8454a74915895e9350db4d324c67e5415f9db6dbe9"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/processing-source.json",
+      "bytes": 1971,
+      "sha256": "0591ee87736c6c05e5131389da2d9f63c2ca35af856098e39f60d9d484a9a39e"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/receipt.json",
+      "bytes": 54376,
+      "sha256": "96533fd2275c385529a649866315d898e4b0cfc9e6e95c2236fd91de6c37fb76"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/run.py.source",
+      "bytes": 7901,
+      "sha256": "bf64a7d314e63b91288784cc9434a56b50c84f7e6b1b1fb548393c306c4dd59f"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/summary.json",
+      "bytes": 934,
+      "sha256": "5efdb38120f944be19e249bf8428c627b5fcea43bfb30896282c1bed9c1fd4b6"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/tests.log",
+      "bytes": 543,
+      "sha256": "7a0a843d2f4daf9082d971ee971a0ad3f8182ff00ce6068adce11c17475d1b71"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/tsconfig.focused.json",
+      "bytes": 508,
+      "sha256": "f1d5fc68e405ea9b41978eae6424154d0060052c5a65478af8c2ac326cea5a8a"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/types.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/research/generic-native-web-cache-admission/vitest.json",
+      "bytes": 49997,
+      "sha256": "8eaa33f3c18726e1c7aa2075fcd0b7993c193e809cd4ea1f4902126e31c152fd"
+    }
+  ],
+  "total_bytes": 118500,
+  "excludes_self": true
+}
