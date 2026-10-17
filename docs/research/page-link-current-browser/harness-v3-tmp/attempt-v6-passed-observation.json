@@ -1,0 +1,437 @@
+{
+  "schema": "walkthu-current-browser-tmp-attempt-observation/v1",
+  "status": "PASSED-actual-viewer-desktop-and-portrait",
+  "source_head": "d55ac1e5b8d086385ce4bb7a3a046991c1b5a4b0",
+  "plan_sha256": "4df727b28617f837d0a69f60d97c323a67f5ae366a61a737204564494fb1c5dc",
+  "actual_tool_exit": 0,
+  "actual_tool_chunk": "27ac5a",
+  "whole_Bash_time_s": 84.712,
+  "Bash_time_precision_s": 0.001,
+  "terminal_owner_status": "passed",
+  "inner_actual_exit": 0,
+  "publisher_actual_exit": 0,
+  "publication_inner_receipt_verified": true,
+  "worker_receipt": {
+    "app_base": "ec7a618f125cf49d9663d1f2d1342f8d758d7e05",
+    "browser_passed_cases": 2,
+    "browser_results": {
+      "bytes": 43490,
+      "path": "/tmp/walkthu-page-link-delivery-external/attempt-ed670cbc-bd01-4a72-ac89-d4e8e74de4fc/worker/browser/results.json",
+      "realpath": "/tmp/walkthu-page-link-delivery-external/attempt-ed670cbc-bd01-4a72-ac89-d4e8e74de4fc/worker/browser/results.json",
+      "sha256": "dd7b1c8c141c5f19e32c1a38308e8e564e239ca4d8fdac206bd73320edc39bd8"
+    },
+    "browser_transport_decision": "Browser skill was read; associated Browser js/CUA tools not exposed, no tabs or pairing/reachability probed. Owner-authorized cloud Playwright targets isolated authored fixture at127.0.0.1:3067.",
+    "child_exit": 0,
+    "chromium_after": {
+      "bytes": 185257184,
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+    },
+    "chromium_before": {
+      "bytes": 185257184,
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+    },
+    "cleanup": {
+      "initial": [
+        {
+          "group": 6432,
+          "pid": 6432,
+          "ppid": 6306,
+          "start": "86257",
+          "state": "S"
+        },
+        {
+          "group": 6432,
+          "pid": 6444,
+          "ppid": 6432,
+          "start": "86286",
+          "state": "S"
+        },
+        {
+          "group": 6432,
+          "pid": 6497,
+          "ppid": 6444,
+          "start": "87815",
+          "state": "S"
+        }
+      ],
+      "remaining": []
+    },
+    "commands": [
+      {
+        "actual_exit": 0,
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/tmp/walkthu-page-link-delivery-v6/node_modules/next/dist/bin/next",
+          "dev",
+          "--port",
+          "3067",
+          "--hostname",
+          "127.0.0.1"
+        ],
+        "identity": {
+          "group": 6432,
+          "pid": 6432,
+          "start_ticks": "86257"
+        },
+        "kind": "next-server",
+        "readiness_observed_s": 33.68338377600003
+      },
+      {
+        "actual_exit": 0,
+        "argv": [
+          "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+          "/tmp/walkthu-page-link-delivery-v6/docs/research/page-link-current-browser/harness-v3-tmp/scenario.cjs",
+          "/tmp/walkthu-page-link-delivery-external/attempt-ed670cbc-bd01-4a72-ac89-d4e8e74de4fc/worker/browser"
+        ],
+        "cap_s": 210.0,
+        "identity": {
+          "group": 6540,
+          "pid": 6540,
+          "start_ticks": "89626"
+        },
+        "kind": "browser-scenario",
+        "observed_wall_s": 18.782870817999992
+      }
+    ],
+    "elapsed_s": 75.34106457500002,
+    "failure": null,
+    "fonts": "genuine Next/default Turbopack official font fetch or explicit genuine fallback; inspect actual server log/emitted files, no font/application/CSS substitution",
+    "limits": {
+      "browser_binary_expected_sha_before_runtime": null,
+      "no_customer_assets": true,
+      "no_native_or_physical_qualification": true,
+      "no_uploads": true
+    },
+    "network_variables_present": [
+      "HTTP_PROXY",
+      "HTTPS_PROXY",
+      "NO_PROXY",
+      "http_proxy",
+      "https_proxy",
+      "no_proxy",
+      "SSL_CERT_FILE",
+      "NODE_EXTRA_CA_CERTS",
+      "REQUESTS_CA_BUNDLE"
+    ],
+    "remaining_owned": [],
+    "schema": "walkthu-current-page-link-browser-worker/v1",
+    "server_network_policy": "Owner authorizes actual free official Google font GETs as build dependencies; normal inherited proxy/CA preserved in least-needed child env. JS denial preload removed for actual default Turbopack native fetching. This is not an OS network sandbox and native requests are not exhaustively observed. Browser policy remains exact loopback GET/HEAD only; no customer data/credentials injected.",
+    "server_network_refusals": null,
+    "source_head": "d55ac1e5b8d086385ce4bb7a3a046991c1b5a4b0",
+    "source_unchanged": true,
+    "status": "passed"
+  },
+  "worker_receipt_sha256": "64433e7a53f59374b9a331785c9d3866c0204b7aef3ed3cde691620d7ea71cd4",
+  "owner_receipt_sha256": "331ee9493319a024ddccfd205c870a741906b041c85d18b4d40f1e4c86fba15c",
+  "browser_result_sha256": "dd7b1c8c141c5f19e32c1a38308e8e564e239ca4d8fdac206bd73320edc39bd8",
+  "browser_version": {
+    "version": "147.0.7727.15"
+  },
+  "cases": [
+    {
+      "name": "desktop-content-600x900",
+      "state": "passed",
+      "focusRect": {
+        "x": 48,
+        "y": 89,
+        "width": 600,
+        "height": 900
+      },
+      "viewport": {
+        "width": 648,
+        "height": 989
+      },
+      "dimensions": [
+        [
+          44,
+          44,
+          28,
+          28
+        ],
+        [
+          44,
+          44,
+          28,
+          28
+        ],
+        [
+          44,
+          44,
+          28,
+          28
+        ],
+        [
+          44,
+          44,
+          28,
+          28
+        ]
+      ],
+      "outerHit": {
+        "x": 366,
+        "y": 354.328125,
+        "width": 44,
+        "height": 44,
+        "discWidth": 28,
+        "discHeight": 28,
+        "unobstructed": true
+      },
+      "placement": "anchored",
+      "restored": {
+        "samePages": true,
+        "sameTransform": true,
+        "sameScroll": true,
+        "sameFocus": true,
+        "samePageNumber": true,
+        "inert": false,
+        "hidden": "false"
+      },
+      "rail": {
+        "before": "false",
+        "dispatch": "actual-DOM-click-before-next-animation-frame",
+        "hit": {
+          "x": 478,
+          "y": 353.703125,
+          "width": 44,
+          "height": 44,
+          "discWidth": 28,
+          "discHeight": 28,
+          "unobstructed": true
+        },
+        "restored": {
+          "samePages": true,
+          "sameTransform": true,
+          "sameScroll": true,
+          "sameFocus": true,
+          "samePageNumber": true,
+          "inert": false,
+          "hidden": "false"
+        }
+      },
+      "expectedFontFallbackConsole": [],
+      "contextClosed": true,
+      "motion": {
+        "changed": true,
+        "intermediate": true,
+        "transitions": true,
+        "required": true
+      },
+      "motion_samples": 56,
+      "actual_transition_events": {
+        "transitionrun": 4,
+        "transitionstart": 4,
+        "transitionend": 4
+      },
+      "request_count": 66,
+      "blocked_requests": [],
+      "page_errors": [],
+      "console_errors": [],
+      "console_warnings": []
+    },
+    {
+      "name": "portrait-390x844",
+      "state": "passed",
+      "focusRect": {
+        "x": 48,
+        "y": 89,
+        "width": 342,
+        "height": 755
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dimensions": [
+        [
+          44,
+          44,
+          28,
+          28
+        ],
+        [
+          44,
+          44,
+          28,
+          28
+        ],
+        [
+          44,
+          44,
+          28,
+          28
+        ],
+        [
+          44,
+          44,
+          28,
+          28
+        ]
+      ],
+      "outerHit": {
+        "x": 237,
+        "y": 367.828125,
+        "width": 44,
+        "height": 44,
+        "discWidth": 28,
+        "discHeight": 28,
+        "unobstructed": true
+      },
+      "placement": "sheet",
+      "restored": {
+        "samePages": true,
+        "sameTransform": true,
+        "sameScroll": true,
+        "sameFocus": true,
+        "samePageNumber": true,
+        "inert": false,
+        "hidden": "false"
+      },
+      "rail": null,
+      "expectedFontFallbackConsole": [],
+      "contextClosed": true,
+      "motion": {
+        "changed": true,
+        "intermediate": true,
+        "transitions": true,
+        "required": false
+      },
+      "motion_samples": 51,
+      "actual_transition_events": {
+        "transitionrun": 4,
+        "transitionstart": 4,
+        "transitionend": 4
+      },
+      "request_count": 61,
+      "blocked_requests": [],
+      "page_errors": [],
+      "console_errors": [],
+      "console_warnings": []
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "desktop-content-600x900-done.png",
+      "bytes": 59263,
+      "sha256": "d034d47a3a432dc1accd4bec04d613bf5b929686d6f5f052818ad7377332991a"
+    },
+    {
+      "name": "desktop-content-600x900-picker.png",
+      "bytes": 38100,
+      "sha256": "2046b118616d6056c250d4c2d9d0484b0c2da1e06048ec66fa87f9fbe9325790"
+    },
+    {
+      "name": "portrait-390x844-done.png",
+      "bytes": 29450,
+      "sha256": "0305a1a711cb18cbb44e47692fb81150887e4e4cc3d152d7cdd31ba505a1fca6"
+    },
+    {
+      "name": "portrait-390x844-picker.png",
+      "bytes": 31185,
+      "sha256": "ef1cccf625b2838e3d48acd8dcc2319b7f3a7cb20b39be1305b3bda8f8adc8f0"
+    }
+  ],
+  "observer_scope": "owner best-effort .5s watch; Bash invocation-to-exit independent; no OS/network reservation",
+  "sample_count": 151,
+  "peak_conservative_memory_bytes": 7240585216,
+  "peak_forecast_bytes": 13683036160,
+  "min_tmp_free_bytes": 4709568512,
+  "min_protected_workspace_free_bytes": 586637312,
+  "max_Next_bytes": 298292043,
+  "max_external_bytes": 5395160,
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "outer_epochs": [
+    {
+      "pid": 6305,
+      "start_ticks": "84911",
+      "group": 6302,
+      "same_epoch_still_present": false
+    }
+  ],
+  "known_process_groups": [
+    6302,
+    6432,
+    6540
+  ],
+  "known_group_rows_still_present": [],
+  "final_owned": [],
+  "font_emitted_files": [
+    {
+      "name": "4fa387ec64143e14-s.2tuy5pz7dlieh.woff2",
+      "bytes": 12872,
+      "sha256": "75b3bedbebc35f347c0ae3b416aa871941555357e7b0f83767eb5987875589ed"
+    },
+    {
+      "name": "53b9e256198e5412-s.390ncx5urfkfu.woff2",
+      "bytes": 7968,
+      "sha256": "f689f638f29fff460a2d5749edb5d5c38d7bef0389f32032d871f23fc6ebb008"
+    },
+    {
+      "name": "5ce348bf30bf5439-s.31988l_ccedte.woff2",
+      "bytes": 6204,
+      "sha256": "e27f657e38d52887baa3b6b2f812bef93dfdd356f0810e40edd4ee284cc7e9f6"
+    },
+    {
+      "name": "6306c77e7c8268e4-s.2dbetqa9o8jxf.woff2",
+      "bytes": 5892,
+      "sha256": "d67e4a94ba498635f764ddca7d1ec4271f5642f032eb24b426764480f66f8497"
+    },
+    {
+      "name": "7178b3e590c64307-s.21jp631_3pja2.woff2",
+      "bytes": 16540,
+      "sha256": "58a6b173d5ca1dec92166ea3c6cb1a84a4144556d10928ac14e8e6b40e4787bd"
+    },
+    {
+      "name": "797e433ab948586e-s.p.0r6juujl39pe6.woff2",
+      "bytes": 23108,
+      "sha256": "5f3d6ad60f29d6cb708414ec6887163d63bf197377ef5417d2483ff31ace6c3b"
+    },
+    {
+      "name": "7d817b4c03b0c5f1-s.1uyisp29ctx0d.woff2",
+      "bytes": 7728,
+      "sha256": "16e1d48b6dd29eb240aec5db36184eb182933c082cd43de7f35af686d58087d2"
+    },
+    {
+      "name": "8a480f0b521d4e75-s.1qq4vpdcun5oj.woff2",
+      "bytes": 14900,
+      "sha256": "6129fc8571c3e0cb0a4c41f5160c974a843b055009dc4ad8858bd808e18a2d86"
+    },
+    {
+      "name": "bbc41e54d2fcbd21-s.1rgnod-3esatf.woff2",
+      "bytes": 14712,
+      "sha256": "745994b5cd950ec201b66526375f057d540847cccfc70f4f24f5f571d26d3923"
+    },
+    {
+      "name": "caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2",
+      "bytes": 29288,
+      "sha256": "9b6f5ff45b278c744b5f379a2c4ecbaf858a842b8eaf82ac8d21b699ca16c608"
+    },
+    {
+      "name": "fef07dbb0973bf53-s.3p2_lha1f2xer.woff2",
+      "bytes": 7252,
+      "sha256": "b7a545bbb08256bd809f11cfe66d88da3e22d169ea4407737b1ef0ec1ed3d791"
+    }
+  ],
+  "server_log_sha256": "af0c30a84f312fea7632c2b3d75edd7c9208508b79bc123b770379187c2d2d85",
+  "fonts_observed": "11 actual emitted woff2 files and corresponding local browser requests, no font failure/fallback or app/browser console errors; native upstream request stream and FontFaceSet not separately observed",
+  "visual_review": "Actual authored desktop/portrait picker PNGs inspected. All four compact edge controls and readable decoded candidate thumbnail visible. Portrait uses sheet; desktop anchored. Candidate row repeats Level unassigned and Floor unassigned, optional later clarity polish, not a failed functional assertion.",
+  "limits": [
+    "Authored two-page PDF plus PNG only; no customer asset upload",
+    "Exact actual WalkthroughViewer; no app/CSS/font/RAF substitution",
+    "Desktop focus600x900 is content, actualbrowser648x989; portrait390x844",
+    "Rail interruption is explicitly real DOM-click before RAF, not physical pointer timing",
+    "Portrait motion observed intermediate transitions but only desktop requires animation assertion",
+    "Browser title/FontFaceSet not separately collected; no rerun solely metadata",
+    "No Safari/device/physical tracking qualification",
+    "Server official free font request policy changed explicitly for default Turbo; no OS/native socket sandbox claimed",
+    "Previous v3/v4/v5 FAILED attempts and outputs remain failed/preserved"
+  ],
+  "next_executable_task": "Qualify the final integrated app source with full repository gate. Optional bounded picker clarity: remove duplicated unassigned level/floor text while preserving existing-neighbor information and actual-viewer guards."
+}

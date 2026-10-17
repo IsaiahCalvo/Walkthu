@@ -1,3 +1,11 @@
+# Actual viewer browser validation passed
+
+The actual default-Turbopack version6 run **passed both desktop and portrait** with unchanged application/UI source. Full Bash time84.712s, tool exit0, owner passed, actual worker/publisher exits0 and complete source/copied-dependency/Chromium postguards all agree. Both contexts/browser closed; captured outer epoch and known process groups are absent; all3 OOM deltas0. `attempt-v6-passed-observation.json` stores exact inputs, safe actual results, hashes and limits; full telemetry/authored screenshots remain external. Prior failed attempts remain failed and preserved.
+
+Desktop genuinely observed intermediate animation and transition start/end, four44×44 hit areas around28px discs, actual pointer18px outside disc center, anchored decoded thumbnail/search/existing-neighbor picker and connection indication, exact Done focus/DOM/transform/scroll/page restoration, and a real rail click before arrival. Portrait390×844 passed visible sheet placement, decoded picker interaction and restoration. Its intermediate motion was observed but not required as a separate assertion. No browser page errors, console errors/warnings, blocked requests or framework overlay. Visual inspection confirms all four compact controls and readable actual thumbnails in both picker screenshots.
+
+This qualifies the authored real-viewer flow, not Safari/native/physical tracking or customer layouts. The real font build emitted11 woff2 files without failure/fallback logs; upstream native network requests and FontFaceSet were not exhaustively instrumented. Browser title was not separately collected. No rerun solely for metadata. One optional clarity issue visible in both screenshots is redundant unassigned level/floor copy in candidate rows; existing-neighbor information and functional behavior are present.
+
 # Current attempt: version6 / actual default Turbopack
 
 Version5 actually served the genuine host and launched Chromium, but pdfjs5.4.296 failed in the harness-selected webpack dev eval scope before Link interactions. Its complete failure, real framework-overlay screenshot, 60s canvas timeout, source/tool pre/post guards and empty cleanup remain preserved. No portrait/animation/hit/focus success is claimed.
