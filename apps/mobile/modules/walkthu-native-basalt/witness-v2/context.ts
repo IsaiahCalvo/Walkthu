@@ -52,3 +52,17 @@ export function ownV2Created(model:PreparedNativeModel,admission:NativeWitnessV2
  if(record(created.native_frontend).status!=="ready")throw Error("native-v2-frontend-not-created");
  return Object.freeze({protocol:NATIVE_BATCH_V2,artifact:Object.freeze({...admission}),model:own(model) as unknown as PreparedNativeModel,context:c,registration:r,resolution:Object.freeze([resolution[0],resolution[1]]) as readonly[number,number],ownerLease:result.ownerLease,owner:result.owner,processEpoch:result.processEpoch,handle,creationReplySha256:result.nativeReplySha256});
 }
+/** Portable current-emission joins from the reviewed native proof, without its
+ * GNU/config15/320x240 admission. Authenticate before any strict provider row. */
+export function authenticateV2Current(owner:NativeWitnessV2Owner,value:unknown,current:Readonly<{target_ns:string;capture_id:string;consumed_raw_imu_ns:string;capture_sequence:number}>):Record<string,unknown>{
+ const d=record(value),q=record(d.solver_continuity),observer=record(d.source_support_observer),r=owner.registration,c=owner.context;
+ if(!same(d.native_context,c)||!same(q.registration,r)||d.target_ns!==current.target_ns||d.capture_id!==current.capture_id||d.consumed_imu_ns!==current.consumed_raw_imu_ns)throw Error("native-v2-current-model-target-consumption");
+ const target=exactNs(current.target_ns),consumed=exactNs(current.consumed_raw_imu_ns);
+ if(consumed<=target||consumed>target+10000000n||q.contract!=="basalt-trial-continuity-v1"||q.complete!==true||q.phase!=="sealed-post-optimize-and-marginalize-emission"||q.source_emission_revision!==0||q.target_ns!==current.target_ns||exactNs(q.frame_sequence)!==BigInt(current.capture_sequence+1))throw Error("native-v2-current-continuity-target-sequence");
+ if(q.initialization_count!==1||q.world_establishment_count!==1||q.handle!==r.handle||q.observer_local_instance_epoch!==r.observer_local_instance_epoch||q.diagnostic_owner_epoch!==r.diagnostic_owner_epoch||observer.local_instance_epoch!==r.observer_local_instance_epoch)throw Error("native-v2-current-registered-observer");
+ for(const key of ["engine_generation","source_owned_engine_generation"])if(q[key]!==r[key])throw Error("native-v2-current-registered-engine");
+ if(Object.prototype.hasOwnProperty.call(q,"world_generation")&&q.world_generation!==r.world_generation)throw Error("native-v2-current-registered-world");
+ for(const key of ["source_clock","clock_epoch","frame_epoch"])if(d[key]!==c[key]||q[key]!==c[key])throw Error("native-v2-current-registered-clock");
+ if(q.consumed_raw_imu_ns!==current.consumed_raw_imu_ns||d.revision!==0||d.native_qualified_position!==false||d.sensor_to_host_mapping!==null||d.physical_up_qualification!==null)throw Error("native-v2-current-no-physical-promotion");
+ return d;
+}

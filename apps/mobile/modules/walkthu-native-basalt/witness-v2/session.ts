@@ -4,7 +4,7 @@ import type {NativeCaptureFrame} from "../../../src/features/capture/indoor-capt
 import type {NativeProfile} from "../../../../../experiments/native-worker-vio/profile.mjs";
 import type {PairedNativeGrid} from "../paired-imu";
 import {exactNs,object,same,utf8,type PreparedNativeModel} from "../native-context";
-import {assertV2Admission,inspectV2Admission,ownV2Completion,ownV2Created,type NativeWitnessV2Admission,type NativeWitnessV2Owner} from "./context";
+import {authenticateV2Current,assertV2Admission,inspectV2Admission,ownV2Completion,ownV2Created,type NativeWitnessV2Admission,type NativeWitnessV2Owner} from "./context";
 import {bindV2Frame,prepareV2Model,type BoundV2Frame} from "./binding";
 import {ownFrontendWitness,currentInputFromPump,type FrontendSnapshot} from "./proof";
 import type {BasaltGeometricCurrentInput} from "../../../../../experiments/basalt-native-quality/model-quality";
@@ -97,7 +97,8 @@ export function createWitnessV2Session(options:WitnessV2Options){
    }
    const d=backend.diagnostic_output;
    if(!object(d)||!same(d.native_context,currentOwner.context)||d.target_ns!==bound.expected.sourceNs||d.capture_id!==bound.expected.captureId||d.consumed_imu_ns!==backend.consumed_imu_ns||d.finite!==true||d.revision!==0||d.native_qualified_position!==false||d.synthetic_support_eligible!==false||backend.native_qualified_position!==false||backend.metric_pose!==null||exactNs(backend.consumed_imu_ns)>available||exactNs(d.maximum_consumed_imu_gap_ns)>20000000n)throw Error("native-v2-actual-current-emission-correlation");
-   const currentInput=currentInputFromPump(original,envelope,bound.expected),consumed=exactNs(currentInput.consumed_raw_imu_ns),emission=exactNs(d.emission_steady_ns);
+   const currentInput=currentInputFromPump(original,envelope,bound.expected);authenticateV2Current(currentOwner,d,currentInput);
+   const consumed=exactNs(currentInput.consumed_raw_imu_ns),emission=exactNs(d.emission_steady_ns);
    if(!grid.pairedGridSourceNs.includes(currentInput.consumed_raw_imu_ns)||lastConsumed!==null&&consumed<=lastConsumed)throw Error("native-v2-watermark-not-owned-ordered-grid");lastConsumed=consumed;
    if(exactNs(d.receipt_steady_ns)<emission||lastEmission!==null&&emission<lastEmission||now()>=deadline||now()-start>=1000)throw Error("native-v2-emission-or-frame-clock");lastEmission=emission;
    return freeze({owner:currentOwner,binding:bound,submitSnapshot:original,completion:reply,envelope,backend,currentInput,actualConsumedNs:currentInput.consumed_raw_imu_ns,nativeQualified:false as const,physicalAccuracy:null,sourceToHostMapping:null});

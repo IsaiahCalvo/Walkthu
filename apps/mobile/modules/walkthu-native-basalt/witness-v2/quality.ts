@@ -3,7 +3,7 @@ import {createBasaltProviderState} from "./provider";
 import {createSurvivingHostModelQuality} from "../../../../../experiments/basalt-native-quality/model-quality";
 import {text} from "../../../../../packages/shared/src/indoor/basalt-geometric-quality-packet";
 import {exactNs,object,same} from "../native-context";
-import {assertV2Admission,type NativeWitnessV2Owner} from "./context";
+import {authenticateV2Current,assertV2Admission,type NativeWitnessV2Owner} from "./context";
 import {currentInputFromPump} from "./proof";
 import type {WitnessV2Emission} from "./session";
 /** Actual Android-native admission is independent of the GNU/WASI whitelists.
@@ -25,7 +25,7 @@ export function createNativeWitnessV2Quality(owner:NativeWitnessV2Owner,options:
     const current=currentInputFromPump(value.submitSnapshot,value.envelope,value.binding.expected);
     if(!same(current,value.currentInput)||current.consumed_raw_imu_ns!==value.actualConsumedNs||!same(value.envelope.backend_reply,value.backend)||!object(value.backend.diagnostic_output))throw Error("native-v2-quality-fulfilled-current-input");
     const target=exactNs(current.target_ns);if(lastTarget!==null&&target<=lastTarget)throw Error("native-v2-quality-current-order");lastTarget=target;nextOrdinal++;
-    const diagnostic=value.backend.diagnostic_output;
+    const diagnostic=authenticateV2Current(owner,value.backend.diagnostic_output,current);
     if(!same(diagnostic.native_context,c))throw Error("native-v2-quality-model-owner");
     const strict=provider.accept({diagnosticOutput:diagnostic,expectedCaptureId:current.capture_id,expectedTargetNs:current.target_ns});
     const model=quality.accept({packet:diagnostic.current_observation_reprojection??null,diagnosticOutput:diagnostic,currentInput:current,providerResult:strict});
