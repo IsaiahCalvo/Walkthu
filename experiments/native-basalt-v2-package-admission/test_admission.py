@@ -94,6 +94,16 @@ class PackageAdmissionRefusals(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'production-Service'):
             level2.validate(*args)
 
+    def test_old_thirteen_sources_cannot_qualify_the_new_model_directory_helper(self):
+        args = list(draft())
+        old_sources = {key: value for key, value in args[5].items() if key != 'ModelDirectory.kt'}
+        self.assertEqual(len(old_sources), 13)
+        args[0]['production_sources'] = old_sources
+        # Even a mutually consistent old proof and old expected set is insufficient.
+        args[5] = old_sources
+        with self.assertRaisesRegex(ValueError, 'production-Service'):
+            level2.validate(*args)
+
     def test_tool_failure_timeout_or_live_residue_blocks(self):
         for mutate in (lambda t: t.update(actual_tool_exit=1), lambda t: t.update(actual_whole_s=901),
                        lambda t: t.update(final_owned=[123])):

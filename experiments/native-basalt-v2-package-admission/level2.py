@@ -6,7 +6,8 @@ SCHEMA = 'walkthu-native-batch-v2-android-service-proof/v1'
 PRODUCTION = {'NativeBasaltClientV2.kt', 'NativeBasaltServiceV2.kt', 'NativeCallsV2.kt',
               'NativeWireV2.kt', 'ExtractedElfV2.kt', 'NativeV2Contract.kt',
               'OperationDeadline.kt', 'OwnerGate.kt', 'ProcessEvidence.kt',
-              'ProcessStat.kt', 'LifecycleExit.kt', 'NativeWire.kt', 'NativeBatchV2.java'}
+              'ProcessStat.kt', 'LifecycleExit.kt', 'NativeWire.kt', 'NativeBatchV2.java',
+              'ModelDirectory.kt'}
 NATIVE_FACTS = ('all_pre_submit_inputs_verified', 'all_witness_bodies_verified',
                 'all_consumed_watermarks_verified', 'all_model_source_scopes_verified',
                 'registration_verified', 'installed_native_files_verified',
