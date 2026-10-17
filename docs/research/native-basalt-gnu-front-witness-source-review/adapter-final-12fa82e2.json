@@ -1,0 +1,49 @@
+{
+  "schema": "walkthu-independent-GNU601-front-witness-adapter-source-review/v1",
+  "status": "SOURCE_ACK_ADAPTER_ONLY_NO_ACTUAL_RUNTIME_SEAL",
+  "reviewed_commit": "12fa82e22952d6051bd903f0c7b69b666de5be4c",
+  "historical_blocked_source": "5f00ace0",
+  "resolved_finding": {
+    "issue": "onDecision received mutable internal decision before carry/rawhook construction; callback could inject eligibility/candidate on a retired row.",
+    "fix": "Deep owned copy/freeze occurs before internal storage, onDecision, carry and rawhook. Authored callback mutation negative retains no eligible pose."
+  },
+  "reviewed_properties": [
+    "Admission independently joins actual ELF/process ID/model bytes/declaration to actual create/creation/registration before any frame. No WASI/Android identity substitution.",
+    "Every source frame requires sealed-case ordinal/capture/packed gray digest/dimensions/target and explicit past submit grid/strictly later first pump timestamp, not expectations derived from diagnostic response.",
+    "Separate submit witness is owned before pump; current pump must retain original exact witness digest and actual consumed timestamp. Raw current cursor verifies native context/registration/generation/observer/source/target/capture/consumed/revision/sequence for every row, even after policy retirement.",
+    "Strict/provider AND geometric model cursor is invoked only through its first retirement. Later decisions are permanently retired, no candidate and no policy register/complete recreation.",
+    "Carry sample positions come only from immutable actual AND eligible candidate; finite raw postloss positions are separate diagnostic data, never revived carry.",
+    "Only complete601 raw cursor checks actual drained retirement, exact footer and EOF. Retired prefix gate is not falsely closed with full-run native retirement; saved prefixes make no full close claim.",
+    "RawVerified callback is a deeply frozen private copy and explicitly partial until caller validates all601/footer/EOF plus source/input/stream hash/runtime terminal/cleanup seal. No GT is accepted by adapter.",
+    "Source receipt/emission clocks are monotone in their own scope; raw author target/consumed clock remains separate, no source-to-host or physical mapping invented."
+  ],
+  "required_actual_next_steps": [
+    "13 authored Node controls and typechecks, separately bounded and retained; reviewer did not execute them.",
+    "Caller freezes and independently validates real GNU601 runtime terminal/tool exit/PID/ELF/models/case/full protocol hash before this adapter. All partial failure rows remain externally incomplete.",
+    "Final exact raw-normalized output hash and independent initialization/solver interpretation are necessary before postsealed metrics. Caller booleans alone are no pose authority.",
+    "Any actual false/unknown ownership, consumed/witness/context mismatch, missing final close/footer/EOF or cleanup evidence prevents completion.",
+    "No actual geometry/model pass, candidate count, carry/heading/physical/native accuracy/default promotion follows from source ACK."
+  ],
+  "scope_limits": [
+    "No tests/typecheck/compiler/module/estimator/replay/current tool/header/object hashes or raw case/pose/GT reads by reviewer.",
+    "Canonical helper source behavior read only; historical source ACKs and earlier failed/runtime outcomes are not extended to new outputs."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-gnu-front-witness/analysis-core.ts": {
+      "bytes": 10599,
+      "sha256": "73ece73fb783c55c807e209c2908e568697ce40d32157e7bc9114368ac579273"
+    },
+    "experiments/native-basalt-gnu-front-witness/analysis-fixtures.ts": {
+      "bytes": 4047,
+      "sha256": "80848a616d2eea30bbb41a2027597e55787798a009acecd964ff38329a837e2b"
+    },
+    "experiments/native-basalt-gnu-front-witness/analysis.test.ts": {
+      "bytes": 4464,
+      "sha256": "a84809471468448aa0d8dbe21286ba487cbe1bc5d1b8e022aa8907ce4353cfc1"
+    },
+    "experiments/native-basalt-gnu-front-witness/RAW-CURSOR-HOOK.md": {
+      "bytes": 4652,
+      "sha256": "7ecdf25da7adeec6531d9deddd05ea4065e500640370d22a8ee0b5e259272542"
+    }
+  }
+}
