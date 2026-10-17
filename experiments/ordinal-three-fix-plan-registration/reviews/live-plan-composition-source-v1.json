@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-owned-live-plan-composition-source-review/v1",
+  "status": "SOURCE-FINDING-owner-currentness-TOCTOU",
+  "reviewer": "monocular_odometry",
+  "pins": {
+    "live_session": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs",
+      "source_ref": "e8b4c5c3",
+      "bytes": 4860,
+      "sha256": "53fbe0f4be16d3cd9600fb42d36ed038573fb9cde25d01ff0eaa16a295c03719"
+    },
+    "tests": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+      "source_ref": "3bec685a",
+      "bytes": 6323,
+      "sha256": "9180da17fe08a9408e9a04eef4bbc95c36e0601aeb79a9cbb431ad322545272e"
+    },
+    "feature_port": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/feature-port.mjs",
+      "source_ref": "e8b4c5c3",
+      "bytes": 5698,
+      "sha256": "f9333d61fba3c426cc49f791ccea9494550da8b6b5c87c3757557c21e2b55efc"
+    },
+    "README": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/README.md",
+      "source_ref": "e8b4c5c3",
+      "bytes": 2715,
+      "sha256": "e5c85958bc0f3e91b9f27552623f071f9c41cdd118507202c0a667b0224e1d57"
+    }
+  },
+  "findings": [
+    {
+      "id": "current-owner-changes-during-untrusted-read",
+      "priority": 2,
+      "locations": {
+        "live_session_command_lines": [
+          50,
+          57
+        ],
+        "live_session_onFrame_lines": [
+          61,
+          69
+        ],
+        "feature_port_deliver": "owner check before owned(raw), no post-parse comparison"
+      },
+      "issue": "Owner identity plus six-field value equality is checked before untrusted data parsing only. A descriptor/Proxy callback can mutate the original externally held owner while a command or read is parsed. The result may capture a fix or emit camera gauge under a now-different owner before the next precheck.",
+      "source_counterexamples": [
+        "With a genuine latest confirmation, call confirmHere using the actual original owner and a fix/page Proxy whose ownKeys trap mutates owner.navigationNonce. command precheck has passed, plan input reads run, actual current ticket still matches, anchor may commit and wrapper stays open.",
+        "Call deliver with actual owner and an otherwise valid raw read Proxy whose ownKeys trap mutates owner.navigationNonce. Feature port precheck has passed; frame is owned, onFrame only tests closed, and stale-owner gauge event may publish."
+      ],
+      "recommended_delta": "Retain initial checks; revalidate exact original owner identity plus captured full value snapshot after each untrusted parse/plan action and immediately before onFrame/event publication. Suppress the result and permanently stop/withdraw on mismatch. Recheck after external sink if it can mutate owner. A command action latch before reading owner also closes reentry during a hostile owner read.",
+      "tests_scope": "Seven authored source tests cover owner replacement/mutation BEFORE command, not mutation DURING command/read. This review did not execute either counterexample."
+    }
+  ],
+  "otherwise_reviewed": [
+    "Composition constructs one feature port plus one actual PlanTrackingSession; the port is a frame/lineage owner, not a parallel map or pose estimator.",
+    "Real internal current PnP result remains the only confirmation pose; same-realm opaque latest identity is passed unchanged through event delivery and command. No caller pose/world setter added.",
+    "Source is bound at construction; complete readOrdinal is not rebased, requestSequence is local delivery order, and raw capture/native clock remain null/unknown.",
+    "Emit has publishing guard; action reentry stops; stop marks closed before synchronous teardown and sends at most one null-source/null-gauge/null-plan/null-confirmation withdrawal.",
+    "Synchronous sink exceptions and any nonundefined/Promise result retire. Real Promise rejection is attached to avoid unhandled direct async result; no async sink result grants pose authority.",
+    "Snapshot exposes no last pose, plan point or ticket, so it cannot replay an old current result.",
+    "Level/reset command results clear internal plan anchors; camera stream may continue without rebootstrap/reseed. A consumer must apply returned command state rather than treat a previous plan event as indefinitely current."
+  ],
+  "evidence_limits": [
+    "Source-only; no root or helper edits, module imports, tests, numerical execution, pixels/private traces or GT reads.",
+    "All seven integration controls remain UNRUN by reviewer; prior numerical/control passes cannot qualify new composition.",
+    "Counterexamples are source reasoning, not measured runtime exploits.",
+    "Current event token is software identity only: no phone/camera calibration, sourceclock mapping, freshness, physical consent, native acquisition, metric scale, physical up/floor or walking direction attestation."
+  ]
+}
