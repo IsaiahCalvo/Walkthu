@@ -1,0 +1,35 @@
+{
+  "status": "FAILED-as-required-regression-RED-not-qualified",
+  "tool_exit": 1,
+  "session_id": 63135,
+  "chunk": "d00c89",
+  "full_Bash_wall_s": 7.53,
+  "counts": {
+    "tests": 10,
+    "pass": 7,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "source_held": true,
+  "failure_scope": "Node test assertions only; three owner-mutation regressions fail, originalseven pass. No skip/cancel/resource failure.",
+  "post_sampled_test_epochs": [
+    {
+      "pid": 501638,
+      "start": "19753919",
+      "same_epoch_present": false
+    },
+    {
+      "pid": 501644,
+      "start": "19753940",
+      "same_epoch_present": false
+    }
+  ],
+  "outer_wrapper_live_identity": "UNKNOWN; observation attempted after terminal yielded no live rows, not a retrospective identity proof",
+  "raw_source_clock_or_dataset_read": false,
+  "safe_output_sha256": {
+    "receipt.json": "918e4525338ffdff9ac835e91ef28385a07e876c738b70984d4ff6ed35d64b5f",
+    "tap.txt": "4c125b26df9acc7e1778005e4ad3c4e47e2375d8bb77b198c1da755bfc3a796c"
+  }
+}

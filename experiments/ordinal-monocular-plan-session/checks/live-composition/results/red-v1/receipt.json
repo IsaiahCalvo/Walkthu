@@ -1,0 +1,312 @@
+{
+  "schema": "walkthu-owned-plan-session-controls/v1",
+  "status": "failed",
+  "plan_sha256": "79243416958b4063ce4f3561bcf2af1be4fe247333472e30c7ef7fd24efdc313",
+  "counts": {
+    "tests": 10,
+    "pass": 7,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "child_exit": 1,
+  "failure": null,
+  "source_held": true,
+  "resource_samples": [
+    {
+      "conservative_bytes": 10837864448,
+      "forecast_bytes": 14595960832,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883208192
+    },
+    {
+      "conservative_bytes": 10837864448,
+      "forecast_bytes": 14595960832,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883204096
+    },
+    {
+      "conservative_bytes": 10856275968,
+      "forecast_bytes": 14614372352,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10864844800,
+      "forecast_bytes": 14622941184,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10871382016,
+      "forecast_bytes": 14629478400,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10873188352,
+      "forecast_bytes": 14631284736,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10871889920,
+      "forecast_bytes": 14629986304,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10873032704,
+      "forecast_bytes": 14631129088,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10872127488,
+      "forecast_bytes": 14630223872,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10874384384,
+      "forecast_bytes": 14632480768,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10878234624,
+      "forecast_bytes": 14636331008,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10878599168,
+      "forecast_bytes": 14636695552,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879688704,
+      "forecast_bytes": 14637785088,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879184896,
+      "forecast_bytes": 14637281280,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879373312,
+      "forecast_bytes": 14637469696,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879692800,
+      "forecast_bytes": 14637789184,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879492096,
+      "forecast_bytes": 14637588480,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879754240,
+      "forecast_bytes": 14637850624,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879918080,
+      "forecast_bytes": 14638014464,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10880086016,
+      "forecast_bytes": 14638182400,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10879365120,
+      "forecast_bytes": 14637461504,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10882482176,
+      "forecast_bytes": 14640578560,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10882748416,
+      "forecast_bytes": 14640844800,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10883194880,
+      "forecast_bytes": 14641291264,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883200000
+    },
+    {
+      "conservative_bytes": 10838667264,
+      "forecast_bytes": 14596763648,
+      "OOM3": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "tmp_free": 538030080,
+      "workspace_free": 883195904
+    }
+  ],
+  "known_sampled_identities": [
+    {
+      "pid": 501638,
+      "start": "19753919",
+      "state": "Z",
+      "rss_bytes": 0
+    },
+    {
+      "pid": 501644,
+      "start": "19753940",
+      "state": "R",
+      "rss_bytes": 79495168
+    }
+  ],
+  "remaining_process_group": [],
+  "child_launch_through_reaped_exit_s": 6.673342590976972,
+  "after_imports_through_prepublication_lower_bound_s": 7.47312676301226,
+  "whole_external_Bash_tool_exit_required": true,
+  "limits": "authored mathematical/lifecycle evidence only; sampled RSS/groups, not global cleanup or physical calibration"
+}

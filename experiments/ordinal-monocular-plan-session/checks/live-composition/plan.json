@@ -1,5 +1,5 @@
 {
-  "schema": "walkthu-live-plan-composition10-red-prospective/v1",
+  "schema": "walkthu-live-plan-composition10-green-prospective/v1",
   "status": "UNRUN",
   "argv": [
     "/usr/bin/taskset",
@@ -11,7 +11,7 @@
     "--test-concurrency=1",
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs"
   ],
-  "output": "/workspace/scratch/owned-live-plan-composition10-red-v1",
+  "output": "/workspace/scratch/owned-live-plan-composition10-green-v1",
   "pins": {
     "/bin/bash": {
       "realpath": "/usr/bin/bash",
@@ -55,8 +55,8 @@
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs",
-      "bytes": 4860,
-      "sha256": "53fbe0f4be16d3cd9600fb42d36ed038573fb9cde25d01ff0eaa16a295c03719"
+      "bytes": 5548,
+      "sha256": "6e3ddc3971af8b2a0f1dd326e8edb59e18b106295d20a12ea92bb2e4e7877174"
     },
     "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs": {
       "realpath": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
@@ -150,6 +150,6 @@
   "forecast_other_MiB": 3328,
   "physical_own_RSS_sampled_abort_MiB": 256,
   "other_basis": "Conservative idle full-app allowance3072MiB plus source256MiB retained from actual37 wrapper; no app launch is authorized by this plan. Serialize before another heavy job.",
-  "scope": "New10 authored controls, original composition source unchanged; last3 assert source-audit owner-mutation failures. Expected RED is not a usable-pipeline pass.",
+  "scope": "Same10 authored controls after exactowner pre/post parse/action/publication guards. No model/geometry/input/test changes from RED.",
   "expected_tests": 10
 }

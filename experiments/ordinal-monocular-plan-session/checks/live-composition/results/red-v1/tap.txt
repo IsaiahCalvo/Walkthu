@@ -1,0 +1,132 @@
+TAP version 13
+# Subtest: one real live feature stream drives one map and current fixes into a future plan point
+ok 1 - one real live feature stream drives one map and current fixes into a future plan point
+  ---
+  duration_ms: 1850.005055
+  type: 'test'
+  ...
+# Subtest: a command from a replacement or mutated owner withdraws instead of rebinding
+ok 2 - a command from a replacement or mutated owner withdraws instead of rebinding
+  ---
+  duration_ms: 864.561782
+  type: 'test'
+  ...
+# Subtest: foreign tickets fail without changing the current owner or anchor count
+ok 3 - foreign tickets fail without changing the current owner or anchor count
+  ---
+  duration_ms: 749.267898
+  type: 'test'
+  ...
+# Subtest: loss withdraws once and cannot emit an old gauge or revive with later good features
+ok 4 - loss withdraws once and cannot emit an old gauge or revive with later good features
+  ---
+  duration_ms: 427.190198
+  type: 'test'
+  ...
+# Subtest: throwing and async consumers retire without unhandled pose authority
+ok 5 - throwing and async consumers retire without unhandled pose authority
+  ---
+  duration_ms: 8.660004
+  type: 'test'
+  ...
+# Subtest: reentrant delivery from an event consumer closes before another input is consumed
+ok 6 - reentrant delivery from an event consumer closes before another input is consumed
+  ---
+  duration_ms: 20.67668
+  type: 'test'
+  ...
+# Subtest: explicit physical-level change clears only plan anchors while the same camera stream continues
+ok 7 - explicit physical-level change clears only plan anchors while the same camera stream continues
+  ---
+  duration_ms: 432.159701
+  type: 'test'
+  ...
+# Subtest: owner mutation while parsing a fix cannot capture or preserve an anchor
+not ok 8 - owner mutation while parsing a fix cannot capture or preserve an anchor
+  ---
+  duration_ms: 365.174711
+  type: 'test'
+  location: '/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'fix-captured'
+    - 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'fix-captured'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs:103:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: owner mutation during source parsing cannot publish another camera gauge
+not ok 9 - owner mutation during source parsing cannot publish another camera gauge
+  ---
+  duration_ms: 636.386876
+  type: 'test'
+  location: '/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs:106:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs:110:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an event consumer replacing its owner triggers immediate withdrawal
+not ok 10 - an event consumer replacing its owner triggers immediate withdrawal
+  ---
+  duration_ms: 397.863577
+  type: 'test'
+  location: '/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs:117:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 7
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6210.661515

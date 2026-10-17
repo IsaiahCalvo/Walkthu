@@ -14,6 +14,7 @@ export function createOwnedLivePlanSession(options) {
   let plan, port, closed = false, withdrawn = false, publishing = false, action = false;
   let reason = null, eventSequence = 0;
   function emit(fields) {
+    if (!closed && !isCurrent(o.owner)) { stop('live-plan-owner-replaced-or-mutated'); return; }
     if (publishing) { stop('live-plan-event-reentry'); return; }
     publishing = true;
     try {
@@ -21,6 +22,7 @@ export function createOwnedLivePlanSession(options) {
         eventSequence: ++eventSequence, ...fields, sourceQualified: false,
         calibrationQualified: false, hardwareQualified: false, metricScale: null,
         physicalUp: null, walkingHeadingRad: null }));
+      if (!closed && !isCurrent(o.owner)) stop('live-plan-owner-replaced-or-mutated');
       if (result !== undefined) {
         try { Promise.prototype.then.call(result, () => {}, () => {}); } catch { /* Not a Promise. */ }
         stop('live-plan-sink-must-return-undefined');
@@ -52,7 +54,15 @@ export function createOwnedLivePlanSession(options) {
     if (publishing || action) { stop('live-plan-action-reentry'); return freeze({ actionStatus: 'unknown', actionReason: 'live-plan-action-reentry' }); }
     if (!isCurrent(currentOwner)) { stop('live-plan-owner-replaced-or-mutated'); return freeze({ actionStatus: 'unknown', actionReason: 'live-plan-owner-replaced-or-mutated' }); }
     action = true;
-    try { return fn(); }
+    try {
+      const result = fn();
+      // Parsing an untrusted command can synchronously replace its owner.
+      if (closed || !isCurrent(currentOwner)) {
+        stop('live-plan-owner-replaced-or-mutated');
+        return freeze({ actionStatus: 'unknown', actionReason: 'live-plan-owner-replaced-or-mutated' });
+      }
+      return result;
+    }
     catch { stop('live-plan-action-failed'); return freeze({ actionStatus: 'unknown', actionReason: 'live-plan-action-failed' }); }
     finally { action = false; }
   }
@@ -60,8 +70,10 @@ export function createOwnedLivePlanSession(options) {
     onRetired: why => stop(why),
     onFrame: frame => {
       if (closed) return;
+      if (!isCurrent(o.owner)) { stop('live-plan-owner-replaced-or-mutated'); return; }
       const row = plan.accept(frame);
       if (closed) return;
+      if (!isCurrent(o.owner)) { stop('live-plan-owner-replaced-or-mutated'); return; }
       if (row.closed || ['failed', 'lost', 'retired'].includes(row.tracking?.phase)) { stop('live-plan-tracking-withdrawn'); return; }
       emit({ kind: row.tracking?.pose ? 'camera-gauge' : 'status', reason: row.tracking?.reason ?? row.reason,
         currentSource: row.tracking?.sourceCurrent ?? null, cameraGauge: row.tracking?.pose ?? null,
