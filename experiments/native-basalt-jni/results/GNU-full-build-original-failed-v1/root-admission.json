@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-native-basalt-execution-admission/v1",
+  "released": true,
+  "stage_plan_sha256": "2b0a9e70b5c4ef5a919552ce02d7aee46c8d3720459e6d68cc3cd4d16be1d858",
+  "other_future_growth_bytes": 805306368,
+  "dependency_receipt_sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a",
+  "dependency_charged_wall_s": 56.01,
+  "created_utc": "2026-10-17T02:41:55.947485+00:00",
+  "fresh_conservative_baseline_bytes": 10814111744,
+  "fresh_joint_forecast_bytes": 15914385408,
+  "other_future_growth_basis": "Root metadata/safety256MiB plus at most ONE separately root-leased <=512MiB pure source-control batch. No such batch currently active. No replay/NumPy/Chromium/Gradle/guest/NDK/full app gate overlap. Full GNU compile4GiB forecast remains unmeasured, not quota; .5s shared15GiB/OOM/disk/owned guards enforce.",
+  "evidence": "Exact896headers/perTU22closures incl22newpaths independently reviewed; actual17controls and22GNU-M reused, old failure/cost preserved; all23oldPGs absent. New GNU14math build only, no Android or physical inference. Actual .d/header/compile-signature/link-map/ELF postchecks mandatory."
+}

@@ -1,0 +1,26 @@
+{
+  "actual-link-map.txt": {
+    "sha256": "00d6a32d0d58a0ef31ae0c90e56e3caabcfe29d7fa1bb44380dddc9c11fa643f",
+    "bytes": 2877340
+  },
+  "compile-commands.json": {
+    "sha256": "4f73bbdb22d3d99d88e635f8c2b3653a7904425244afc80a3f29fcc759bd8fb7",
+    "bytes": 50452
+  },
+  "receipt.json": {
+    "sha256": "c8badbf59fe3cd7d7c865e87580dbbc3cd53ae7985e7f248ba72f0289a48b898",
+    "bytes": 142520
+  },
+  "root-admission.json": {
+    "sha256": "b56f0cdbdc4311a1727c27b2098e5bb6f320e97475539d76ba20cb8970598b00",
+    "bytes": 1147
+  },
+  "summary.json": {
+    "sha256": "591262d32935b0601197ee1c4dfb2cdfa462af26bba90f2dafc5e952177f43fd",
+    "bytes": 1207
+  },
+  "tool-observed-terminal.json": {
+    "sha256": "730ef0f02e8cec6eb66388a3830e3f6f9ece12addc335182c5ed8652fe07bd35",
+    "bytes": 566
+  }
+}

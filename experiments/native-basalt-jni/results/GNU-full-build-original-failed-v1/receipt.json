@@ -1,0 +1,5194 @@
+{
+  "schema": "walkthu-native-basalt-bounded-stage/v1",
+  "status": "failed",
+  "phases": [
+    {
+      "name": "configure",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake",
+        "-S",
+        "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build",
+        "-B",
+        "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host",
+        "-G",
+        "Ninja",
+        "-DCMAKE_MAKE_PROGRAM=/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/ninja",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_CXX_FLAGS=",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG",
+        "-DCMAKE_EXE_LINKER_FLAGS=",
+        "-DCMAKE_SHARED_LINKER_FLAGS=",
+        "-DCMAKE_CXX_COMPILER=/usr/bin/c++",
+        "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-Map=/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host-link.map,--trace"
+      ],
+      "cwd": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build",
+      "pid": 405130,
+      "exit_code": 0,
+      "group": {
+        "pgid": 405130,
+        "absent": true
+      },
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "wall_s": 1.3294770659995265,
+      "log_sha256": "5d0487bd2e9264acf2feec7dea2f136b44bac59e7da1ffb3d8339ba789758f26"
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "argv": [
+        "/workspace/scratch/android-local-apk-delivery/tools/cmake-3.31.6/bin/cmake",
+        "--build",
+        "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host",
+        "--parallel",
+        "1",
+        "--target",
+        "walkthu_basalt_host",
+        "--",
+        "-d",
+        "keepdepfile"
+      ],
+      "cwd": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build",
+      "pid": 405173,
+      "exit_code": 0,
+      "group": {
+        "pgid": 405173,
+        "absent": true
+      },
+      "cleanup": {
+        "reaped": [],
+        "signalled": [],
+        "remaining_owned_children": [],
+        "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+      },
+      "wall_s": 309.61453020200133,
+      "log_sha256": "9dd048c56d9915b837a66bad9c4ff89a759968a8d778216820bed3dd17e97e0a"
+    }
+  ],
+  "memory": [
+    {
+      "at_s": 0.05938654602505267,
+      "conservative_bytes": 10816425984,
+      "current_bytes": 13770342400,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": null
+    },
+    {
+      "at_s": 0.5594774120254442,
+      "conservative_bytes": 10818252800,
+      "current_bytes": 13772357632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000908660003915
+    },
+    {
+      "at_s": 1.0599327240197454,
+      "conservative_bytes": 10818981888,
+      "current_bytes": 13773697024,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5004553119943012
+    },
+    {
+      "at_s": 1.561003166018054,
+      "conservative_bytes": 10818887680,
+      "current_bytes": 13773860864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5010704419983085
+    },
+    {
+      "at_s": 2.0610315740050282,
+      "conservative_bytes": 10818887680,
+      "current_bytes": 13774934016,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000284079869743
+    },
+    {
+      "at_s": 2.8548947790113743,
+      "conservative_bytes": 10830770176,
+      "current_bytes": 13787480064,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.7938632050063461
+    },
+    {
+      "at_s": 3.6735841570189223,
+      "conservative_bytes": 10822475776,
+      "current_bytes": 13779415040,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.8186893780075479
+    },
+    {
+      "at_s": 4.260651980002876,
+      "conservative_bytes": 10865860608,
+      "current_bytes": 13823025152,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5870678229839541
+    },
+    {
+      "at_s": 4.762865145021351,
+      "conservative_bytes": 10899849216,
+      "current_bytes": 13856903168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022131650184747
+    },
+    {
+      "at_s": 5.268236967007397,
+      "conservative_bytes": 10899849216,
+      "current_bytes": 13886242816,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053718219860457
+    },
+    {
+      "at_s": 5.778754441998899,
+      "conservative_bytes": 10899849216,
+      "current_bytes": 13914554368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5105174749915022
+    },
+    {
+      "at_s": 6.28358950902475,
+      "conservative_bytes": 10899849216,
+      "current_bytes": 13949026304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5048350670258515
+    },
+    {
+      "at_s": 6.786162319011055,
+      "conservative_bytes": 11021938688,
+      "current_bytes": 13979897856,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025728099863045
+    },
+    {
+      "at_s": 7.291523457010044,
+      "conservative_bytes": 11056668672,
+      "current_bytes": 14014398464,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053611379989889
+    },
+    {
+      "at_s": 7.793882409023354,
+      "conservative_bytes": 11093708800,
+      "current_bytes": 14051622912,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.50235895201331
+    },
+    {
+      "at_s": 8.307519892026903,
+      "conservative_bytes": 11115601920,
+      "current_bytes": 14073372672,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5136374830035493
+    },
+    {
+      "at_s": 8.832523614022648,
+      "conservative_bytes": 11128692736,
+      "current_bytes": 14086365184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5250037219957449
+    },
+    {
+      "at_s": 9.334442220017081,
+      "conservative_bytes": 11123326976,
+      "current_bytes": 14081376256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5019186059944332
+    },
+    {
+      "at_s": 9.83944118701038,
+      "conservative_bytes": 11125444608,
+      "current_bytes": 14083448832,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5049989669932984
+    },
+    {
+      "at_s": 10.341698295000242,
+      "conservative_bytes": 11126845440,
+      "current_bytes": 14084362240,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022571079898626
+    },
+    {
+      "at_s": 10.848204723006347,
+      "conservative_bytes": 11127283712,
+      "current_bytes": 14085148672,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5065064280061051
+    },
+    {
+      "at_s": 11.365673225023784,
+      "conservative_bytes": 11130949632,
+      "current_bytes": 14088445952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5174685020174365
+    },
+    {
+      "at_s": 11.87186315501458,
+      "conservative_bytes": 11137396736,
+      "current_bytes": 14094999552,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5061899299907964
+    },
+    {
+      "at_s": 12.390591157018207,
+      "conservative_bytes": 10830737408,
+      "current_bytes": 13788278784,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5187280020036269
+    },
+    {
+      "at_s": 12.906050943012815,
+      "conservative_bytes": 10891513856,
+      "current_bytes": 13848702976,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.515459785994608
+    },
+    {
+      "at_s": 13.411443685006816,
+      "conservative_bytes": 10972942336,
+      "current_bytes": 13930082304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505392741994001
+    },
+    {
+      "at_s": 13.913728709012503,
+      "conservative_bytes": 11011891200,
+      "current_bytes": 13968879616,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022850240056869
+    },
+    {
+      "at_s": 14.41985974900308,
+      "conservative_bytes": 11043348480,
+      "current_bytes": 14000599040,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5061310399905778
+    },
+    {
+      "at_s": 14.94131442302023,
+      "conservative_bytes": 11079213056,
+      "current_bytes": 14036250624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.52145467401715
+    },
+    {
+      "at_s": 15.46230271802051,
+      "conservative_bytes": 11120332800,
+      "current_bytes": 14077407232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5209882950002793
+    },
+    {
+      "at_s": 15.969732991012279,
+      "conservative_bytes": 11142823936,
+      "current_bytes": 14099951616,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.507430272991769
+    },
+    {
+      "at_s": 16.50743040101952,
+      "conservative_bytes": 11146153984,
+      "current_bytes": 14103097344,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5376974100072403
+    },
+    {
+      "at_s": 17.009607583022444,
+      "conservative_bytes": 11178930176,
+      "current_bytes": 14135865344,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021771820029244
+    },
+    {
+      "at_s": 17.515938292024657,
+      "conservative_bytes": 11193192448,
+      "current_bytes": 14150283264,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5063307090022136
+    },
+    {
+      "at_s": 18.03368947902345,
+      "conservative_bytes": 11214237696,
+      "current_bytes": 14171254784,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5177511869987939
+    },
+    {
+      "at_s": 18.53947864600923,
+      "conservative_bytes": 11249414144,
+      "current_bytes": 14206382080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057891669857781
+    },
+    {
+      "at_s": 19.04224285300006,
+      "conservative_bytes": 11281145856,
+      "current_bytes": 14238101504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027642069908325
+    },
+    {
+      "at_s": 19.547448847006308,
+      "conservative_bytes": 11308298240,
+      "current_bytes": 14265364480,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052059940062463
+    },
+    {
+      "at_s": 20.060317170020426,
+      "conservative_bytes": 11331731456,
+      "current_bytes": 14288957440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5128683230141178
+    },
+    {
+      "at_s": 20.593681270023808,
+      "conservative_bytes": 11359506432,
+      "current_bytes": 14316482560,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5333641000033822
+    },
+    {
+      "at_s": 21.100010941008804,
+      "conservative_bytes": 11329961984,
+      "current_bytes": 14287118336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5063296709849965
+    },
+    {
+      "at_s": 21.61944300000323,
+      "conservative_bytes": 11329961984,
+      "current_bytes": 14287118336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5194320589944255
+    },
+    {
+      "at_s": 22.122778422024567,
+      "conservative_bytes": 11336024064,
+      "current_bytes": 14293147648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033354220213369
+    },
+    {
+      "at_s": 22.645136684004683,
+      "conservative_bytes": 11361718272,
+      "current_bytes": 14318837760,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5223582619801164
+    },
+    {
+      "at_s": 23.147338142007357,
+      "conservative_bytes": 11388047360,
+      "current_bytes": 14346100736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022014580026735
+    },
+    {
+      "at_s": 23.650162482023006,
+      "conservative_bytes": 11406659584,
+      "current_bytes": 14364712960,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028243400156498
+    },
+    {
+      "at_s": 24.16730970100616,
+      "conservative_bytes": 11433336832,
+      "current_bytes": 14391451648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5171472189831547
+    },
+    {
+      "at_s": 24.670132371014915,
+      "conservative_bytes": 11453370368,
+      "current_bytes": 14411898880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028226700087544
+    },
+    {
+      "at_s": 25.192845561017748,
+      "conservative_bytes": 11484790784,
+      "current_bytes": 14442983424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5227131900028326
+    },
+    {
+      "at_s": 25.695999846007908,
+      "conservative_bytes": 11506450432,
+      "current_bytes": 14465265664,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031542849901598
+    },
+    {
+      "at_s": 26.215586628008168,
+      "conservative_bytes": 11535409152,
+      "current_bytes": 14493839360,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5195867820002604
+    },
+    {
+      "at_s": 26.719034628011286,
+      "conservative_bytes": 11557249024,
+      "current_bytes": 14515597312,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034480000031181
+    },
+    {
+      "at_s": 27.252595480007585,
+      "conservative_bytes": 11582267392,
+      "current_bytes": 14540763136,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5335608519962989
+    },
+    {
+      "at_s": 27.75518056700821,
+      "conservative_bytes": 11597094912,
+      "current_bytes": 14555443200,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025850870006252
+    },
+    {
+      "at_s": 28.270422811998287,
+      "conservative_bytes": 11622985728,
+      "current_bytes": 14581395456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5152422449900769
+    },
+    {
+      "at_s": 28.776399606023915,
+      "conservative_bytes": 11643744256,
+      "current_bytes": 14602104832,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059767940256279
+    },
+    {
+      "at_s": 29.293729851022363,
+      "conservative_bytes": 11670929408,
+      "current_bytes": 14629367808,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5173302449984476
+    },
+    {
+      "at_s": 29.799440538015915,
+      "conservative_bytes": 11660730368,
+      "current_bytes": 14619045888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057106869935524
+    },
+    {
+      "at_s": 30.302271486027166,
+      "conservative_bytes": 11661746176,
+      "current_bytes": 14619807744,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028309480112512
+    },
+    {
+      "at_s": 30.807436415023403,
+      "conservative_bytes": 11660832768,
+      "current_bytes": 14619205632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505164928996237
+    },
+    {
+      "at_s": 31.309828254015883,
+      "conservative_bytes": 11660828672,
+      "current_bytes": 14619205632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023918389924802
+    },
+    {
+      "at_s": 31.826608653005678,
+      "conservative_bytes": 11675971584,
+      "current_bytes": 14634147840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5167803989897948
+    },
+    {
+      "at_s": 32.3314417610236,
+      "conservative_bytes": 11697319936,
+      "current_bytes": 14655643648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5048331080179196
+    },
+    {
+      "at_s": 32.833918706019176,
+      "conservative_bytes": 11715108864,
+      "current_bytes": 14673489920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024769449955784
+    },
+    {
+      "at_s": 33.339458538015606,
+      "conservative_bytes": 11729477632,
+      "current_bytes": 14688219136,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055398319964297
+    },
+    {
+      "at_s": 33.842374054016545,
+      "conservative_bytes": 11751931904,
+      "current_bytes": 14710095872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029155160009395
+    },
+    {
+      "at_s": 34.347640596999554,
+      "conservative_bytes": 11758522368,
+      "current_bytes": 14716911616,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052665429830085
+    },
+    {
+      "at_s": 34.86512292100815,
+      "conservative_bytes": 11774496768,
+      "current_bytes": 14732640256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5174823240085971
+    },
+    {
+      "at_s": 35.37800630100537,
+      "conservative_bytes": 11793293312,
+      "current_bytes": 14751379456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5128833799972199
+    },
+    {
+      "at_s": 35.90139625701704,
+      "conservative_bytes": 11812868096,
+      "current_bytes": 14771040256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5233899560116697
+    },
+    {
+      "at_s": 36.403179083019495,
+      "conservative_bytes": 11833724928,
+      "current_bytes": 14791749632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5017828260024544
+    },
+    {
+      "at_s": 36.90622150999843,
+      "conservative_bytes": 11848998912,
+      "current_bytes": 14806953984,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030424269789364
+    },
+    {
+      "at_s": 37.42195383500075,
+      "conservative_bytes": 11872436224,
+      "current_bytes": 14830546944,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157323250023182
+    },
+    {
+      "at_s": 37.92744372901507,
+      "conservative_bytes": 11895721984,
+      "current_bytes": 14853877760,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054898940143175
+    },
+    {
+      "at_s": 38.429593364009634,
+      "conservative_bytes": 11919712256,
+      "current_bytes": 14877732864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021496349945664
+    },
+    {
+      "at_s": 38.9356858820247,
+      "conservative_bytes": 11939774464,
+      "current_bytes": 14897917952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5060925180150662
+    },
+    {
+      "at_s": 39.446381507004844,
+      "conservative_bytes": 11962748928,
+      "current_bytes": 14920724480,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5106956249801442
+    },
+    {
+      "at_s": 39.95145050302381,
+      "conservative_bytes": 11980500992,
+      "current_bytes": 14938804224,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050689960189629
+    },
+    {
+      "at_s": 40.45469876300194,
+      "conservative_bytes": 12010741760,
+      "current_bytes": 14969090048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503248259978136
+    },
+    {
+      "at_s": 40.959747759014135,
+      "conservative_bytes": 12029747200,
+      "current_bytes": 14988218368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050489960121922
+    },
+    {
+      "at_s": 41.47554514702642,
+      "conservative_bytes": 12054245376,
+      "current_bytes": 15012597760,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157973880122881
+    },
+    {
+      "at_s": 41.97831963500357,
+      "conservative_bytes": 12070539264,
+      "current_bytes": 15028850688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502774487977149
+    },
+    {
+      "at_s": 42.49545682800817,
+      "conservative_bytes": 12090384384,
+      "current_bytes": 15048773632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5171371930046007
+    },
+    {
+      "at_s": 42.997913454019,
+      "conservative_bytes": 12116512768,
+      "current_bytes": 15074365440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024566260108259
+    },
+    {
+      "at_s": 43.50343644901295,
+      "conservative_bytes": 12135858176,
+      "current_bytes": 15093895168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505522994993953
+    },
+    {
+      "at_s": 44.005738720006775,
+      "conservative_bytes": 12153970688,
+      "current_bytes": 15112245248,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023022709938232
+    },
+    {
+      "at_s": 44.51169808401028,
+      "conservative_bytes": 12194217984,
+      "current_bytes": 15152353280,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059593640035018
+    },
+    {
+      "at_s": 45.02331877301913,
+      "conservative_bytes": 12210278400,
+      "current_bytes": 15169130496,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5116206890088506
+    },
+    {
+      "at_s": 45.54821042701951,
+      "conservative_bytes": 12250718208,
+      "current_bytes": 15208976384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5248916540003847
+    },
+    {
+      "at_s": 46.05545299401274,
+      "conservative_bytes": 12285018112,
+      "current_bytes": 15243317248,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5072425669932272
+    },
+    {
+      "at_s": 46.56432506200508,
+      "conservative_bytes": 12292313088,
+      "current_bytes": 15250657280,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5088720679923426
+    },
+    {
+      "at_s": 47.07993201300269,
+      "conservative_bytes": 12301459456,
+      "current_bytes": 15259566080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5156069509976078
+    },
+    {
+      "at_s": 47.58215091199963,
+      "conservative_bytes": 12307468288,
+      "current_bytes": 15265595392,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022188989969436
+    },
+    {
+      "at_s": 48.08775012200931,
+      "conservative_bytes": 12317462528,
+      "current_bytes": 15275556864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055992100096773
+    },
+    {
+      "at_s": 48.59813845300232,
+      "conservative_bytes": 12327284736,
+      "current_bytes": 15285141504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5103883309930097
+    },
+    {
+      "at_s": 49.103763784019975,
+      "conservative_bytes": 12324950016,
+      "current_bytes": 15282614272,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056253310176544
+    },
+    {
+      "at_s": 49.61448487199959,
+      "conservative_bytes": 12325040128,
+      "current_bytes": 15282876416,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5107210879796185
+    },
+    {
+      "at_s": 50.1194917440007,
+      "conservative_bytes": 12325040128,
+      "current_bytes": 15282876416,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050068720011041
+    },
+    {
+      "at_s": 50.62888337802724,
+      "conservative_bytes": 12325040128,
+      "current_bytes": 15282876416,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5093916340265423
+    },
+    {
+      "at_s": 51.13158791800379,
+      "conservative_bytes": 12325040128,
+      "current_bytes": 15282876416,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027045399765484
+    },
+    {
+      "at_s": 51.6520453900157,
+      "conservative_bytes": 12325339136,
+      "current_bytes": 15283662848,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5204574720119126
+    },
+    {
+      "at_s": 52.15566821102402,
+      "conservative_bytes": 12326551552,
+      "current_bytes": 15284187136,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5036228210083209
+    },
+    {
+      "at_s": 52.67866727799992,
+      "conservative_bytes": 12328763392,
+      "current_bytes": 15286546432,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.522999066975899
+    },
+    {
+      "at_s": 53.18344956802321,
+      "conservative_bytes": 12363456512,
+      "current_bytes": 15321149440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5047822900232859
+    },
+    {
+      "at_s": 53.685697389999405,
+      "conservative_bytes": 12364374016,
+      "current_bytes": 15322198016,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022478219761979
+    },
+    {
+      "at_s": 54.191447993012844,
+      "conservative_bytes": 12363137024,
+      "current_bytes": 15322722304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057506030134391
+    },
+    {
+      "at_s": 54.69365860900143,
+      "conservative_bytes": 12363759616,
+      "current_bytes": 15323508736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502210615988588
+    },
+    {
+      "at_s": 55.19944483001018,
+      "conservative_bytes": 12364521472,
+      "current_bytes": 15324295168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057862210087478
+    },
+    {
+      "at_s": 55.70241117902333,
+      "conservative_bytes": 12365496320,
+      "current_bytes": 15325081600,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029663490131497
+    },
+    {
+      "at_s": 56.21665712201502,
+      "conservative_bytes": 12367839232,
+      "current_bytes": 15327703040,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5142459429916926
+    },
+    {
+      "at_s": 56.731731728010345,
+      "conservative_bytes": 12368338944,
+      "current_bytes": 15327965184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5150746059953235
+    },
+    {
+      "at_s": 57.24647916300455,
+      "conservative_bytes": 12370489344,
+      "current_bytes": 15330324480,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5147474349942058
+    },
+    {
+      "at_s": 57.751526234002085,
+      "conservative_bytes": 12370489344,
+      "current_bytes": 15330586624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050470709975343
+    },
+    {
+      "at_s": 58.25373479700647,
+      "conservative_bytes": 12371718144,
+      "current_bytes": 15331373056,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022085630043875
+    },
+    {
+      "at_s": 58.76065267602098,
+      "conservative_bytes": 12375437312,
+      "current_bytes": 15335043072,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5069178790145088
+    },
+    {
+      "at_s": 59.28917339100735,
+      "conservative_bytes": 10823413760,
+      "current_bytes": 13784895488,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5285207149863709
+    },
+    {
+      "at_s": 59.7948335930123,
+      "conservative_bytes": 10849427456,
+      "current_bytes": 13809016832,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056602020049468
+    },
+    {
+      "at_s": 60.311554860003525,
+      "conservative_bytes": 10907103232,
+      "current_bytes": 13866684416,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.516721266991226
+    },
+    {
+      "at_s": 60.813929077005014,
+      "conservative_bytes": 10956967936,
+      "current_bytes": 13916749824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023742170014884
+    },
+    {
+      "at_s": 61.319618467998225,
+      "conservative_bytes": 11001982976,
+      "current_bytes": 13961576448,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056893909932114
+    },
+    {
+      "at_s": 61.88703414599877,
+      "conservative_bytes": 11035811840,
+      "current_bytes": 13995393024,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5674156780005433
+    },
+    {
+      "at_s": 62.40363821902429,
+      "conservative_bytes": 11074465792,
+      "current_bytes": 14034452480,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.516604073025519
+    },
+    {
+      "at_s": 62.919418793026125,
+      "conservative_bytes": 11122495488,
+      "current_bytes": 14082162688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157805740018375
+    },
+    {
+      "at_s": 63.42197234102059,
+      "conservative_bytes": 11139608576,
+      "current_bytes": 14099202048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025535479944665
+    },
+    {
+      "at_s": 63.9379210480256,
+      "conservative_bytes": 11139600384,
+      "current_bytes": 14099202048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.515948707005009
+    },
+    {
+      "at_s": 64.45298032500432,
+      "conservative_bytes": 11159187456,
+      "current_bytes": 14118862848,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5150592769787181
+    },
+    {
+      "at_s": 64.97943565502646,
+      "conservative_bytes": 11184029696,
+      "current_bytes": 14143905792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5264553300221451
+    },
+    {
+      "at_s": 65.48275526901125,
+      "conservative_bytes": 11228315648,
+      "current_bytes": 14187945984,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503319613984786
+    },
+    {
+      "at_s": 65.98619235501974,
+      "conservative_bytes": 11251769344,
+      "current_bytes": 14211538944,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034370860084891
+    },
+    {
+      "at_s": 66.5026038820215,
+      "conservative_bytes": 11297959936,
+      "current_bytes": 14257676288,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5164115270017646
+    },
+    {
+      "at_s": 67.00749107601587,
+      "conservative_bytes": 11333521408,
+      "current_bytes": 14293327872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5048871939943638
+    },
+    {
+      "at_s": 67.51005202002125,
+      "conservative_bytes": 11313295360,
+      "current_bytes": 14272888832,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025609440053813
+    },
+    {
+      "at_s": 68.0248455350229,
+      "conservative_bytes": 11313295360,
+      "current_bytes": 14273150976,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5147935150016565
+    },
+    {
+      "at_s": 68.54344774901983,
+      "conservative_bytes": 11314733056,
+      "current_bytes": 14274461696,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5186022139969282
+    },
+    {
+      "at_s": 69.0460199980007,
+      "conservative_bytes": 11332210688,
+      "current_bytes": 14291943424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025722489808686
+    },
+    {
+      "at_s": 69.56231866302551,
+      "conservative_bytes": 11357908992,
+      "current_bytes": 14318141440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5162986650248058
+    },
+    {
+      "at_s": 70.08220159701887,
+      "conservative_bytes": 11378507776,
+      "current_bytes": 14338863104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5198829339933582
+    },
+    {
+      "at_s": 70.58775582400267,
+      "conservative_bytes": 11394568192,
+      "current_bytes": 14354853888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055542269838043
+    },
+    {
+      "at_s": 71.09887216301286,
+      "conservative_bytes": 11417276416,
+      "current_bytes": 14377615360,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5111163390101865
+    },
+    {
+      "at_s": 71.61416394001571,
+      "conservative_bytes": 11444088832,
+      "current_bytes": 14404657152,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.515291777002858
+    },
+    {
+      "at_s": 72.11604862401146,
+      "conservative_bytes": 11477704704,
+      "current_bytes": 14438211584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5018846839957405
+    },
+    {
+      "at_s": 72.61865204101196,
+      "conservative_bytes": 11483652096,
+      "current_bytes": 14444240896,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026034170005005
+    },
+    {
+      "at_s": 73.13383534702007,
+      "conservative_bytes": 11495792640,
+      "current_bytes": 14456299520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5151833060081117
+    },
+    {
+      "at_s": 73.63977271801559,
+      "conservative_bytes": 11501989888,
+      "current_bytes": 14462328832,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059373709955253
+    },
+    {
+      "at_s": 74.15067208200344,
+      "conservative_bytes": 11511648256,
+      "current_bytes": 14472028160,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5108993639878463
+    },
+    {
+      "at_s": 74.65612104901811,
+      "conservative_bytes": 11518283776,
+      "current_bytes": 14478843904,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054489670146722
+    },
+    {
+      "at_s": 75.17167418100871,
+      "conservative_bytes": 11527770112,
+      "current_bytes": 14488281088,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5155531319906004
+    },
+    {
+      "at_s": 75.67500638400088,
+      "conservative_bytes": 10841858048,
+      "current_bytes": 13802143744,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033322029921692
+    },
+    {
+      "at_s": 76.17841948900605,
+      "conservative_bytes": 10919063552,
+      "current_bytes": 13879230464,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034131050051656
+    },
+    {
+      "at_s": 76.68420087001869,
+      "conservative_bytes": 10966175744,
+      "current_bytes": 13926416384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505781381012639
+    },
+    {
+      "at_s": 77.19396314202459,
+      "conservative_bytes": 11027566592,
+      "current_bytes": 13987758080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5097622720059007
+    },
+    {
+      "at_s": 77.70031826602644,
+      "conservative_bytes": 11045527552,
+      "current_bytes": 14019477504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5063551240018569
+    },
+    {
+      "at_s": 78.21751671802485,
+      "conservative_bytes": 11045527552,
+      "current_bytes": 14064304128,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5171984519984107
+    },
+    {
+      "at_s": 78.72344416400301,
+      "conservative_bytes": 11045527552,
+      "current_bytes": 14098399232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059274459781591
+    },
+    {
+      "at_s": 79.22610091400566,
+      "conservative_bytes": 11045527552,
+      "current_bytes": 14109933568,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026567500026431
+    },
+    {
+      "at_s": 79.74098211701494,
+      "conservative_bytes": 11161333760,
+      "current_bytes": 14130118656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5148812030092813
+    },
+    {
+      "at_s": 80.25959681899985,
+      "conservative_bytes": 11161333760,
+      "current_bytes": 14162886656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5186147019849159
+    },
+    {
+      "at_s": 80.77758064999944,
+      "conservative_bytes": 11161333760,
+      "current_bytes": 14209810432,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.517983830999583
+    },
+    {
+      "at_s": 81.28372277400922,
+      "conservative_bytes": 11161333760,
+      "current_bytes": 14247559168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5061421240097843
+    },
+    {
+      "at_s": 81.79426038102247,
+      "conservative_bytes": 11161333760,
+      "current_bytes": 14291861504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5105376070132479
+    },
+    {
+      "at_s": 82.3008286600234,
+      "conservative_bytes": 11350007808,
+      "current_bytes": 14310211584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5065682790009305
+    },
+    {
+      "at_s": 83.02343099800055,
+      "conservative_bytes": 11315122176,
+      "current_bytes": 14275325952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.7226023379771505
+    },
+    {
+      "at_s": 83.52770430702367,
+      "conservative_bytes": 11319521280,
+      "current_bytes": 14279520256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5042733090231195
+    },
+    {
+      "at_s": 84.06343626501621,
+      "conservative_bytes": 11340681216,
+      "current_bytes": 14300753920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5357319579925388
+    },
+    {
+      "at_s": 84.56625239001005,
+      "conservative_bytes": 11362856960,
+      "current_bytes": 14323036160,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028161249938421
+    },
+    {
+      "at_s": 85.07958526100265,
+      "conservative_bytes": 11391406080,
+      "current_bytes": 14351609856,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.513332870992599
+    },
+    {
+      "at_s": 85.58462175200111,
+      "conservative_bytes": 11415699456,
+      "current_bytes": 14375989248,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050364909984637
+    },
+    {
+      "at_s": 86.09841793202213,
+      "conservative_bytes": 11445334016,
+      "current_bytes": 14405611520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5137961800210178
+    },
+    {
+      "at_s": 86.60344550901209,
+      "conservative_bytes": 11475701760,
+      "current_bytes": 14436020224,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050275769899599
+    },
+    {
+      "at_s": 87.10678140501841,
+      "conservative_bytes": 11501412352,
+      "current_bytes": 14461710336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033358960063197
+    },
+    {
+      "at_s": 87.6284242880065,
+      "conservative_bytes": 11524251648,
+      "current_bytes": 14484516864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5216428829880897
+    },
+    {
+      "at_s": 88.13174031901872,
+      "conservative_bytes": 11549114368,
+      "current_bytes": 14509420544,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033160310122184
+    },
+    {
+      "at_s": 88.65371606501867,
+      "conservative_bytes": 11585003520,
+      "current_bytes": 14545334272,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5219757459999528
+    },
+    {
+      "at_s": 89.1600346500054,
+      "conservative_bytes": 11605213184,
+      "current_bytes": 14565519360,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5063185849867295
+    },
+    {
+      "at_s": 89.67738391601597,
+      "conservative_bytes": 11611799552,
+      "current_bytes": 14572072960,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5173492660105694
+    },
+    {
+      "at_s": 90.18353855900932,
+      "conservative_bytes": 11622653952,
+      "current_bytes": 14582820864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5061546429933514
+    },
+    {
+      "at_s": 90.68633137800498,
+      "conservative_bytes": 11629785088,
+      "current_bytes": 14589898752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027928189956583
+    },
+    {
+      "at_s": 91.20299915701617,
+      "conservative_bytes": 11638476800,
+      "current_bytes": 14598811648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5166677790111862
+    },
+    {
+      "at_s": 91.70595162000973,
+      "conservative_bytes": 11653091328,
+      "current_bytes": 14613413888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029524629935622
+    },
+    {
+      "at_s": 92.2114465960185,
+      "conservative_bytes": 11662413824,
+      "current_bytes": 14622851072,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054949760087766
+    },
+    {
+      "at_s": 92.71442724001827,
+      "conservative_bytes": 11671429120,
+      "current_bytes": 14631763968,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029806439997628
+    },
+    {
+      "at_s": 93.21946755200042,
+      "conservative_bytes": 11680710656,
+      "current_bytes": 14641201152,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050403119821567
+    },
+    {
+      "at_s": 93.72236699302448,
+      "conservative_bytes": 10841071616,
+      "current_bytes": 13801496576,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028994410240557
+    },
+    {
+      "at_s": 94.22612377000041,
+      "conservative_bytes": 10905890816,
+      "current_bytes": 13866389504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5037567769759335
+    },
+    {
+      "at_s": 94.73193946899846,
+      "conservative_bytes": 10922561536,
+      "current_bytes": 13909381120,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5058156989980489
+    },
+    {
+      "at_s": 95.24333451400162,
+      "conservative_bytes": 10922561536,
+      "current_bytes": 13973344256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5113950450031552
+    },
+    {
+      "at_s": 95.74609775701538,
+      "conservative_bytes": 10922561536,
+      "current_bytes": 13999558656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027632430137601
+    },
+    {
+      "at_s": 96.2617309250054,
+      "conservative_bytes": 10922561536,
+      "current_bytes": 14048579584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5156331679900177
+    },
+    {
+      "at_s": 96.76766805601073,
+      "conservative_bytes": 11138727936,
+      "current_bytes": 14099173376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059371310053393
+    },
+    {
+      "at_s": 97.27141527101048,
+      "conservative_bytes": 11148201984,
+      "current_bytes": 14108381184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5037472149997484
+    },
+    {
+      "at_s": 97.7748541960027,
+      "conservative_bytes": 11180367872,
+      "current_bytes": 14140497920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034389249922242
+    },
+    {
+      "at_s": 98.29018315600115,
+      "conservative_bytes": 11215761408,
+      "current_bytes": 14176653312,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5153289599984419
+    },
+    {
+      "at_s": 98.79400879601599,
+      "conservative_bytes": 11265880064,
+      "current_bytes": 14226722816,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5038256400148384
+    },
+    {
+      "at_s": 99.2994571790041,
+      "conservative_bytes": 11319058432,
+      "current_bytes": 14279938048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054483829881065
+    },
+    {
+      "at_s": 99.808297288022,
+      "conservative_bytes": 11364159488,
+      "current_bytes": 14325026816,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5088401090179104
+    },
+    {
+      "at_s": 100.31068872602191,
+      "conservative_bytes": 11326672896,
+      "current_bytes": 14287618048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023914379999042
+    },
+    {
+      "at_s": 100.8255796470039,
+      "conservative_bytes": 11329228800,
+      "current_bytes": 14289977344,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5148909209819976
+    },
+    {
+      "at_s": 101.33153328901972,
+      "conservative_bytes": 11351863296,
+      "current_bytes": 14312783872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059536420158111
+    },
+    {
+      "at_s": 101.83364251500461,
+      "conservative_bytes": 11381501952,
+      "current_bytes": 14342279168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021092259848956
+    },
+    {
+      "at_s": 102.33968815702247,
+      "conservative_bytes": 11394678784,
+      "current_bytes": 14355386368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5060456420178525
+    },
+    {
+      "at_s": 102.85016773300595,
+      "conservative_bytes": 11426471936,
+      "current_bytes": 14387105792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5104795759834815
+    },
+    {
+      "at_s": 103.3543394410226,
+      "conservative_bytes": 11456864256,
+      "current_bytes": 14417514496,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5041717080166563
+    },
+    {
+      "at_s": 103.8687950130261,
+      "conservative_bytes": 11479502848,
+      "current_bytes": 14440058880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5144555720034987
+    },
+    {
+      "at_s": 104.37120539500029,
+      "conservative_bytes": 11499151360,
+      "current_bytes": 14459719680,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024103819741867
+    },
+    {
+      "at_s": 104.88618474302348,
+      "conservative_bytes": 11531264000,
+      "current_bytes": 14491963392,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5149793480231892
+    },
+    {
+      "at_s": 105.39144683201448,
+      "conservative_bytes": 11562164224,
+      "current_bytes": 14522896384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052620889910031
+    },
+    {
+      "at_s": 105.89385456801392,
+      "conservative_bytes": 11589001216,
+      "current_bytes": 14549635072,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024077359994408
+    },
+    {
+      "at_s": 106.39953830500599,
+      "conservative_bytes": 11623686144,
+      "current_bytes": 14584238080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056837369920686
+    },
+    {
+      "at_s": 106.90171468901099,
+      "conservative_bytes": 11654340608,
+      "current_bytes": 14614908928,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021763840049971
+    },
+    {
+      "at_s": 107.40745488501852,
+      "conservative_bytes": 11663056896,
+      "current_bytes": 14623821824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057401960075367
+    },
+    {
+      "at_s": 107.9095810650033,
+      "conservative_bytes": 11673759744,
+      "current_bytes": 14634565632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021261799847707
+    },
+    {
+      "at_s": 108.41545053600566,
+      "conservative_bytes": 11682922496,
+      "current_bytes": 14643478528,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5058694710023701
+    },
+    {
+      "at_s": 108.91794980902341,
+      "conservative_bytes": 11698057216,
+      "current_bytes": 14658682880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024992730177473
+    },
+    {
+      "at_s": 109.42350006601191,
+      "conservative_bytes": 11708022784,
+      "current_bytes": 14668644352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055502569884993
+    },
+    {
+      "at_s": 109.92564556901925,
+      "conservative_bytes": 11714998272,
+      "current_bytes": 14675914752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021455030073412
+    },
+    {
+      "at_s": 110.43143735002377,
+      "conservative_bytes": 11723108352,
+      "current_bytes": 14684041216,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057917810045183
+    },
+    {
+      "at_s": 110.9348440990143,
+      "conservative_bytes": 11702829056,
+      "current_bytes": 14663680000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034067489905283
+    },
+    {
+      "at_s": 111.43772848902154,
+      "conservative_bytes": 11702829056,
+      "current_bytes": 14663680000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028843900072388
+    },
+    {
+      "at_s": 111.94344818399986,
+      "conservative_bytes": 11702829056,
+      "current_bytes": 14663680000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057196949783247
+    },
+    {
+      "at_s": 112.44837427700986,
+      "conservative_bytes": 11702890496,
+      "current_bytes": 14664204288,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.504926093009999
+    },
+    {
+      "at_s": 112.95068915601587,
+      "conservative_bytes": 11703836672,
+      "current_bytes": 14664728576,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023148790060077
+    },
+    {
+      "at_s": 113.45490526800859,
+      "conservative_bytes": 10865594368,
+      "current_bytes": 13826572288,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5042161119927187
+    },
+    {
+      "at_s": 113.95811903200229,
+      "conservative_bytes": 10926825472,
+      "current_bytes": 13887647744,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5032137639936991
+    },
+    {
+      "at_s": 114.46401703901938,
+      "conservative_bytes": 10969305088,
+      "current_bytes": 13930115072,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5058980070170946
+    },
+    {
+      "at_s": 114.96720319701126,
+      "conservative_bytes": 11037270016,
+      "current_bytes": 13998010368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031861579918768
+    },
+    {
+      "at_s": 115.47296213402296,
+      "conservative_bytes": 11065233408,
+      "current_bytes": 14026321920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057589370117057
+    },
+    {
+      "at_s": 115.98877158001415,
+      "conservative_bytes": 11116576768,
+      "current_bytes": 14077440000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5158094459911808
+    },
+    {
+      "at_s": 116.49072185400291,
+      "conservative_bytes": 11139534848,
+      "current_bytes": 14100103168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5019502739887685
+    },
+    {
+      "at_s": 116.99549272700096,
+      "conservative_bytes": 11163893760,
+      "current_bytes": 14124548096,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5047708729980513
+    },
+    {
+      "at_s": 117.49834096501581,
+      "conservative_bytes": 11194204160,
+      "current_bytes": 14154694656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028482380148489
+    },
+    {
+      "at_s": 118.01388533602585,
+      "conservative_bytes": 10872696832,
+      "current_bytes": 13833338880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5155443710100371
+    },
+    {
+      "at_s": 118.51944505801657,
+      "conservative_bytes": 10957160448,
+      "current_bytes": 13917745152,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055597219907213
+    },
+    {
+      "at_s": 119.02173287302139,
+      "conservative_bytes": 11031875584,
+      "current_bytes": 13992456192,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.50228781500482
+    },
+    {
+      "at_s": 119.52575688101933,
+      "conservative_bytes": 11075776512,
+      "current_bytes": 14036496384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5040240079979412
+    },
+    {
+      "at_s": 120.05479176601511,
+      "conservative_bytes": 11126026240,
+      "current_bytes": 14086565888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5290348849957809
+    },
+    {
+      "at_s": 120.56930612502038,
+      "conservative_bytes": 11150704640,
+      "current_bytes": 14111076352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5145143590052612
+    },
+    {
+      "at_s": 121.076362961001,
+      "conservative_bytes": 11247636480,
+      "current_bytes": 14208069632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5070568359806202
+    },
+    {
+      "at_s": 121.57911307000904,
+      "conservative_bytes": 11257651200,
+      "current_bytes": 14218129408,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027501090080477
+    },
+    {
+      "at_s": 122.0818755600194,
+      "conservative_bytes": 11288756224,
+      "current_bytes": 14249218048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027624900103547
+    },
+    {
+      "at_s": 122.58742849901319,
+      "conservative_bytes": 11437936640,
+      "current_bytes": 14398689280,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055529389937874
+    },
+    {
+      "at_s": 123.08943774501677,
+      "conservative_bytes": 11355975680,
+      "current_bytes": 14316613632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5020092460035812
+    },
+    {
+      "at_s": 123.5955186909996,
+      "conservative_bytes": 11321720832,
+      "current_bytes": 14282354688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5060809459828306
+    },
+    {
+      "at_s": 124.09856929900707,
+      "conservative_bytes": 11321720832,
+      "current_bytes": 14282354688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030506080074701
+    },
+    {
+      "at_s": 124.63009037301526,
+      "conservative_bytes": 11337900032,
+      "current_bytes": 14298607616,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5315210740081966
+    },
+    {
+      "at_s": 125.1454073820205,
+      "conservative_bytes": 11362877440,
+      "current_bytes": 14323511296,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5153170090052299
+    },
+    {
+      "at_s": 125.65388087101746,
+      "conservative_bytes": 11379863552,
+      "current_bytes": 14340550656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5084734889969695
+    },
+    {
+      "at_s": 126.17110264502116,
+      "conservative_bytes": 11390824448,
+      "current_bytes": 14351560704,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5172217740037013
+    },
+    {
+      "at_s": 126.69072824800969,
+      "conservative_bytes": 11412598784,
+      "current_bytes": 14373318656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5196256029885262
+    },
+    {
+      "at_s": 127.19375621402287,
+      "conservative_bytes": 11448508416,
+      "current_bytes": 14409232384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030279660131782
+    },
+    {
+      "at_s": 127.69944137902348,
+      "conservative_bytes": 11484033024,
+      "current_bytes": 14444621824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056851650006138
+    },
+    {
+      "at_s": 128.20250586300972,
+      "conservative_bytes": 11511500800,
+      "current_bytes": 14472146944,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030644839862362
+    },
+    {
+      "at_s": 128.70764128302108,
+      "conservative_bytes": 11537428480,
+      "current_bytes": 14498099200,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5051354200113565
+    },
+    {
+      "at_s": 129.21015871100826,
+      "conservative_bytes": 11563536384,
+      "current_bytes": 14524313600,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025174279871862
+    },
+    {
+      "at_s": 129.71552753599826,
+      "conservative_bytes": 11592282112,
+      "current_bytes": 14552887296,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053688249900006
+    },
+    {
+      "at_s": 130.21802661201218,
+      "conservative_bytes": 11625742336,
+      "current_bytes": 14586441728,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502499076013919
+    },
+    {
+      "at_s": 130.72429787000874,
+      "conservative_bytes": 11655630848,
+      "current_bytes": 14616326144,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5062712579965591
+    },
+    {
+      "at_s": 131.2348259530263,
+      "conservative_bytes": 11668647936,
+      "current_bytes": 14629523456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5105280830175616
+    },
+    {
+      "at_s": 131.7434129890171,
+      "conservative_bytes": 11674484736,
+      "current_bytes": 14635290624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5085870359907858
+    },
+    {
+      "at_s": 132.26594403400668,
+      "conservative_bytes": 11681357824,
+      "current_bytes": 14642106368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5225310449895915
+    },
+    {
+      "at_s": 132.77117905201158,
+      "conservative_bytes": 11687636992,
+      "current_bytes": 14648397824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052350180048961
+    },
+    {
+      "at_s": 133.28511549701216,
+      "conservative_bytes": 11703521280,
+      "current_bytes": 14664388608,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5139364450005814
+    },
+    {
+      "at_s": 133.78724703402258,
+      "conservative_bytes": 11710685184,
+      "current_bytes": 14671466496,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021315370104276
+    },
+    {
+      "at_s": 134.2898828840116,
+      "conservative_bytes": 11688480768,
+      "current_bytes": 14649270272,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026358499890193
+    },
+    {
+      "at_s": 134.79543544200715,
+      "conservative_bytes": 11688452096,
+      "current_bytes": 14649184256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055525579955429
+    },
+    {
+      "at_s": 135.298398894025,
+      "conservative_bytes": 11689013248,
+      "current_bytes": 14649708544,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029634520178661
+    },
+    {
+      "at_s": 135.8122322030249,
+      "conservative_bytes": 11690287104,
+      "current_bytes": 14651281408,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5138333089998923
+    },
+    {
+      "at_s": 136.31431164601236,
+      "conservative_bytes": 11691274240,
+      "current_bytes": 14652067840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5020794429874513
+    },
+    {
+      "at_s": 136.8195183140051,
+      "conservative_bytes": 10828992512,
+      "current_bytes": 13789761536,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505206667992752
+    },
+    {
+      "at_s": 137.32259603301645,
+      "conservative_bytes": 10901983232,
+      "current_bytes": 13862576128,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503077719011344
+    },
+    {
+      "at_s": 137.82588686002418,
+      "conservative_bytes": 10967683072,
+      "current_bytes": 13928964096,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5032908270077314
+    },
+    {
+      "at_s": 138.3315110130061,
+      "conservative_bytes": 11022143488,
+      "current_bytes": 13983637504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505624152981909
+    },
+    {
+      "at_s": 138.83542975599994,
+      "conservative_bytes": 11076026368,
+      "current_bytes": 14037639168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5039187429938465
+    },
+    {
+      "at_s": 139.38044026700663,
+      "conservative_bytes": 11123191808,
+      "current_bytes": 14085087232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5450105110066943
+    },
+    {
+      "at_s": 139.89577835102682,
+      "conservative_bytes": 11137208320,
+      "current_bytes": 14098718720,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5153380840201862
+    },
+    {
+      "at_s": 140.39802397001768,
+      "conservative_bytes": 11166269440,
+      "current_bytes": 14127816704,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022456189908553
+    },
+    {
+      "at_s": 140.9034916680248,
+      "conservative_bytes": 11209203712,
+      "current_bytes": 14170546176,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054676980071235
+    },
+    {
+      "at_s": 141.40665530701517,
+      "conservative_bytes": 11240828928,
+      "current_bytes": 14202265600,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031636389903724
+    },
+    {
+      "at_s": 141.92289650300518,
+      "conservative_bytes": 11289935872,
+      "current_bytes": 14251286528,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5162411959900055
+    },
+    {
+      "at_s": 142.438636107021,
+      "conservative_bytes": 11333771264,
+      "current_bytes": 14295326720,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157396040158346
+    },
+    {
+      "at_s": 142.94427255602204,
+      "conservative_bytes": 11309223936,
+      "current_bytes": 14270767104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505636449001031
+    },
+    {
+      "at_s": 143.46343879500637,
+      "conservative_bytes": 11309223936,
+      "current_bytes": 14270767104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5191662389843259
+    },
+    {
+      "at_s": 143.97896173101617,
+      "conservative_bytes": 11317256192,
+      "current_bytes": 14278631424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5155229360098019
+    },
+    {
+      "at_s": 144.48158075101674,
+      "conservative_bytes": 11336015872,
+      "current_bytes": 14297505792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026190200005658
+    },
+    {
+      "at_s": 144.98757609599852,
+      "conservative_bytes": 11353862144,
+      "current_bytes": 14315331584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505995344981784
+    },
+    {
+      "at_s": 145.4901861420076,
+      "conservative_bytes": 11367292928,
+      "current_bytes": 14328700928,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026100460090674
+    },
+    {
+      "at_s": 146.00415534400963,
+      "conservative_bytes": 11396239360,
+      "current_bytes": 14359109632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5139692020020448
+    },
+    {
+      "at_s": 146.52197774502565,
+      "conservative_bytes": 11434631168,
+      "current_bytes": 14397644800,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5178224010160193
+    },
+    {
+      "at_s": 147.02744173500105,
+      "conservative_bytes": 11474685952,
+      "current_bytes": 14437490688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054639899753965
+    },
+    {
+      "at_s": 147.5298273510125,
+      "conservative_bytes": 11498242048,
+      "current_bytes": 14461083648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023856160114519
+    },
+    {
+      "at_s": 148.04528464801842,
+      "conservative_bytes": 11529334784,
+      "current_bytes": 14492278784,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5154572970059235
+    },
+    {
+      "at_s": 148.5522836500022,
+      "conservative_bytes": 11572609024,
+      "current_bytes": 14535532544,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.506999001983786
+    },
+    {
+      "at_s": 149.0547705880017,
+      "conservative_bytes": 11619999744,
+      "current_bytes": 14582980608,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024869379994925
+    },
+    {
+      "at_s": 149.57167286702315,
+      "conservative_bytes": 11632185344,
+      "current_bytes": 14595039232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5169022790214512
+    },
+    {
+      "at_s": 150.07969133701408,
+      "conservative_bytes": 11640836096,
+      "current_bytes": 14603689984,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5080184699909296
+    },
+    {
+      "at_s": 150.6067763309984,
+      "conservative_bytes": 11651932160,
+      "current_bytes": 14614958080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5270849939843174
+    },
+    {
+      "at_s": 151.11069946200587,
+      "conservative_bytes": 11661078528,
+      "current_bytes": 14624133120,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5039231310074683
+    },
+    {
+      "at_s": 151.6135844970122,
+      "conservative_bytes": 11669327872,
+      "current_bytes": 14632259584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028850350063294
+    },
+    {
+      "at_s": 152.11944017600035,
+      "conservative_bytes": 11679154176,
+      "current_bytes": 14641958912,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505855678988155
+    },
+    {
+      "at_s": 152.62154840500443,
+      "conservative_bytes": 11688542208,
+      "current_bytes": 14651396096,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021082290040795
+    },
+    {
+      "at_s": 153.1274437320244,
+      "conservative_bytes": 11675615232,
+      "current_bytes": 14638391296,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5058953270199709
+    },
+    {
+      "at_s": 153.62954383302713,
+      "conservative_bytes": 11675623424,
+      "current_bytes": 14638653440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021001010027248
+    },
+    {
+      "at_s": 154.1356117830146,
+      "conservative_bytes": 11676012544,
+      "current_bytes": 14638915584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5060679499874823
+    },
+    {
+      "at_s": 154.65632807801012,
+      "conservative_bytes": 10837467136,
+      "current_bytes": 13800337408,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5207162949955091
+    },
+    {
+      "at_s": 155.1584451509989,
+      "conservative_bytes": 10913558528,
+      "current_bytes": 13876477952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5021170729887672
+    },
+    {
+      "at_s": 155.66343921300722,
+      "conservative_bytes": 10975428608,
+      "current_bytes": 13938335744,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5049940620083362
+    },
+    {
+      "at_s": 156.1666657050082,
+      "conservative_bytes": 11029299200,
+      "current_bytes": 13992165376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5032264920009766
+    },
+    {
+      "at_s": 156.68225117999827,
+      "conservative_bytes": 11060068352,
+      "current_bytes": 14023266304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5155854749900755
+    },
+    {
+      "at_s": 157.18751629901817,
+      "conservative_bytes": 11096526848,
+      "current_bytes": 14060175360,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052651190198958
+    },
+    {
+      "at_s": 157.70755165599985,
+      "conservative_bytes": 11133194240,
+      "current_bytes": 14096875520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5200353569816798
+    },
+    {
+      "at_s": 158.21017052599927,
+      "conservative_bytes": 11150155776,
+      "current_bytes": 14113652736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026188699994236
+    },
+    {
+      "at_s": 158.72844653599896,
+      "conservative_bytes": 11170131968,
+      "current_bytes": 14133575680,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5182760099996813
+    },
+    {
+      "at_s": 159.25710120602162,
+      "conservative_bytes": 10847526912,
+      "current_bytes": 13811011584,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5286546700226609
+    },
+    {
+      "at_s": 159.76548589701997,
+      "conservative_bytes": 10919182336,
+      "current_bytes": 13882834944,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5083846909983549
+    },
+    {
+      "at_s": 160.28691847602022,
+      "conservative_bytes": 10975764480,
+      "current_bytes": 13939453952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5214325790002476
+    },
+    {
+      "at_s": 160.7914702000271,
+      "conservative_bytes": 11037224960,
+      "current_bytes": 14000795648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5045517240068875
+    },
+    {
+      "at_s": 161.29413430401473,
+      "conservative_bytes": 11070726144,
+      "current_bytes": 14034350080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026641039876267
+    },
+    {
+      "at_s": 161.90580606102594,
+      "conservative_bytes": 11113558016,
+      "current_bytes": 14077075456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6116717570112087
+    },
+    {
+      "at_s": 162.41798898900743,
+      "conservative_bytes": 11135283200,
+      "current_bytes": 14098833408,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5121829279814847
+    },
+    {
+      "at_s": 162.9251786020177,
+      "conservative_bytes": 11150188544,
+      "current_bytes": 14113775616,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5071896130102687
+    },
+    {
+      "at_s": 163.44103176202043,
+      "conservative_bytes": 11167223808,
+      "current_bytes": 14130814976,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5158531600027345
+    },
+    {
+      "at_s": 163.96945812902413,
+      "conservative_bytes": 11180535808,
+      "current_bytes": 14144167936,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5284263670037035
+    },
+    {
+      "at_s": 164.48635287300567,
+      "conservative_bytes": 11206397952,
+      "current_bytes": 14169858048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5168947439815383
+    },
+    {
+      "at_s": 164.9916942200216,
+      "conservative_bytes": 11238756352,
+      "current_bytes": 14202363904,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053413470159285
+    },
+    {
+      "at_s": 165.49470836902037,
+      "conservative_bytes": 11271385088,
+      "current_bytes": 14234869760,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030141489987727
+    },
+    {
+      "at_s": 166.01043700202717,
+      "conservative_bytes": 11283988480,
+      "current_bytes": 14247645184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157286330068018
+    },
+    {
+      "at_s": 166.52576340400265,
+      "conservative_bytes": 11283988480,
+      "current_bytes": 14247907328,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5153264019754715
+    },
+    {
+      "at_s": 167.0314469350269,
+      "conservative_bytes": 11299127296,
+      "current_bytes": 14262751232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056835310242604
+    },
+    {
+      "at_s": 167.5431505840097,
+      "conservative_bytes": 11311001600,
+      "current_bytes": 14274330624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5117036489828024
+    },
+    {
+      "at_s": 168.0459856990201,
+      "conservative_bytes": 11344355328,
+      "current_bytes": 14307749888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028351150103845
+    },
+    {
+      "at_s": 168.55157436500303,
+      "conservative_bytes": 11370745856,
+      "current_bytes": 14333960192,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055886659829412
+    },
+    {
+      "at_s": 169.05559782800265,
+      "conservative_bytes": 11380326400,
+      "current_bytes": 14343659520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5040234629996121
+    },
+    {
+      "at_s": 169.57726886001183,
+      "conservative_bytes": 11389534208,
+      "current_bytes": 14353096704,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5216710320091806
+    },
+    {
+      "at_s": 170.09258656200836,
+      "conservative_bytes": 11396292608,
+      "current_bytes": 14359650304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5153177019965369
+    },
+    {
+      "at_s": 170.60754428300424,
+      "conservative_bytes": 11405111296,
+      "current_bytes": 14368563200,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5149577209958807
+    },
+    {
+      "at_s": 171.11826746101724,
+      "conservative_bytes": 11413045248,
+      "current_bytes": 14376427520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.510723178012995
+    },
+    {
+      "at_s": 171.6342624220124,
+      "conservative_bytes": 11420188672,
+      "current_bytes": 14383505408,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5159949609951582
+    },
+    {
+      "at_s": 172.1487323900219,
+      "conservative_bytes": 11428519936,
+      "current_bytes": 14391894016,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5144699680095073
+    },
+    {
+      "at_s": 172.65112104502623,
+      "conservative_bytes": 10848665600,
+      "current_bytes": 13811941376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023886550043244
+    },
+    {
+      "at_s": 173.1537640870083,
+      "conservative_bytes": 10925453312,
+      "current_bytes": 13889069056,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026430419820827
+    },
+    {
+      "at_s": 173.65794045600342,
+      "conservative_bytes": 10981240832,
+      "current_bytes": 13944410112,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.504176368995104
+    },
+    {
+      "at_s": 174.17575289600063,
+      "conservative_bytes": 11016040448,
+      "current_bytes": 13979537408,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5178124399972148
+    },
+    {
+      "at_s": 174.6922862540232,
+      "conservative_bytes": 11086602240,
+      "current_bytes": 14049792000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5165333580225706
+    },
+    {
+      "at_s": 175.1944945070136,
+      "conservative_bytes": 11133755392,
+      "current_bytes": 14096977920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022082529903855
+    },
+    {
+      "at_s": 175.70080057601444,
+      "conservative_bytes": 11154046976,
+      "current_bytes": 14117163008,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.506306069000857
+    },
+    {
+      "at_s": 176.22289591902518,
+      "conservative_bytes": 11177357312,
+      "current_bytes": 14140493824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5220953430107329
+    },
+    {
+      "at_s": 176.73868420501822,
+      "conservative_bytes": 11227987968,
+      "current_bytes": 14191349760,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157882859930396
+    },
+    {
+      "at_s": 177.2423220500059,
+      "conservative_bytes": 11274739712,
+      "current_bytes": 14238011392,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5036378449876793
+    },
+    {
+      "at_s": 177.7477278090082,
+      "conservative_bytes": 11313434624,
+      "current_bytes": 14277070848,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054057590023149
+    },
+    {
+      "at_s": 178.2658022980031,
+      "conservative_bytes": 11340738560,
+      "current_bytes": 14304071680,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5180744889948983
+    },
+    {
+      "at_s": 178.7837423850142,
+      "conservative_bytes": 11373146112,
+      "current_bytes": 14336233472,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.517940087011084
+    },
+    {
+      "at_s": 179.29598854700453,
+      "conservative_bytes": 11327791104,
+      "current_bytes": 14290911232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5122461619903333
+    },
+    {
+      "at_s": 179.8345798549999,
+      "conservative_bytes": 11327782912,
+      "current_bytes": 14291173376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5385913079953752
+    },
+    {
+      "at_s": 180.35037118699984,
+      "conservative_bytes": 11340038144,
+      "current_bytes": 14303232000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5157913319999352
+    },
+    {
+      "at_s": 180.85544145401218,
+      "conservative_bytes": 11361755136,
+      "current_bytes": 14324989952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050702670123428
+    },
+    {
+      "at_s": 181.3578643030196,
+      "conservative_bytes": 11379159040,
+      "current_bytes": 14342291456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024228490074165
+    },
+    {
+      "at_s": 181.8734434460057,
+      "conservative_bytes": 11408310272,
+      "current_bytes": 14371389440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5155791429860983
+    },
+    {
+      "at_s": 182.38088607401005,
+      "conservative_bytes": 11431235584,
+      "current_bytes": 14394720256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5074426280043554
+    },
+    {
+      "at_s": 182.8910192620242,
+      "conservative_bytes": 11466805248,
+      "current_bytes": 14430109696,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5101331880141515
+    },
+    {
+      "at_s": 183.3954452430189,
+      "conservative_bytes": 11496333312,
+      "current_bytes": 14459469824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5044259809947107
+    },
+    {
+      "at_s": 183.89833444802207,
+      "conservative_bytes": 11526864896,
+      "current_bytes": 14490140672,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028892050031573
+    },
+    {
+      "at_s": 184.40347878201283,
+      "conservative_bytes": 11551588352,
+      "current_bytes": 14514782208,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5051443339907564
+    },
+    {
+      "at_s": 184.90640307302237,
+      "conservative_bytes": 11580825600,
+      "current_bytes": 14544142336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502924291009549
+    },
+    {
+      "at_s": 185.41176017202088,
+      "conservative_bytes": 11600101376,
+      "current_bytes": 14563278848,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053570989985019
+    },
+    {
+      "at_s": 185.92316743300762,
+      "conservative_bytes": 11628179456,
+      "current_bytes": 14591328256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5114072609867435
+    },
+    {
+      "at_s": 186.42773180402583,
+      "conservative_bytes": 11654332416,
+      "current_bytes": 14617542656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5045643710182048
+    },
+    {
+      "at_s": 186.93777968501672,
+      "conservative_bytes": 11678662656,
+      "current_bytes": 14641922048,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5100478809908964
+    },
+    {
+      "at_s": 187.44395583702135,
+      "conservative_bytes": 11673542656,
+      "current_bytes": 14637252608,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5061761520046275
+    },
+    {
+      "at_s": 187.9469794150209,
+      "conservative_bytes": 11673542656,
+      "current_bytes": 14637514752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030235779995564
+    },
+    {
+      "at_s": 188.45173400000203,
+      "conservative_bytes": 11673853952,
+      "current_bytes": 14637514752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5047545849811286
+    },
+    {
+      "at_s": 188.96322900202358,
+      "conservative_bytes": 11675381760,
+      "current_bytes": 14639087616,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5114950020215474
+    },
+    {
+      "at_s": 189.48666302202037,
+      "conservative_bytes": 11687837696,
+      "current_bytes": 14651408384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5234340199967846
+    },
+    {
+      "at_s": 189.99148973502452,
+      "conservative_bytes": 11703840768,
+      "current_bytes": 14667325440,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5048267130041495
+    },
+    {
+      "at_s": 190.49455209702137,
+      "conservative_bytes": 11721523200,
+      "current_bytes": 14685151232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030623619968537
+    },
+    {
+      "at_s": 191.00947619701037,
+      "conservative_bytes": 11730157568,
+      "current_bytes": 14693801984,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5149240999890026
+    },
+    {
+      "at_s": 191.5154425400251,
+      "conservative_bytes": 11745955840,
+      "current_bytes": 14709530624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059663430147339
+    },
+    {
+      "at_s": 192.01792031302466,
+      "conservative_bytes": 11762577408,
+      "current_bytes": 14726045696,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024777729995549
+    },
+    {
+      "at_s": 192.5238583270111,
+      "conservative_bytes": 11779792896,
+      "current_bytes": 14743347200,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059380139864516
+    },
+    {
+      "at_s": 193.1381413640047,
+      "conservative_bytes": 11781083136,
+      "current_bytes": 14744657920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6142830369935837
+    },
+    {
+      "at_s": 193.66575377402478,
+      "conservative_bytes": 11794288640,
+      "current_bytes": 14757765120,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5276124100200832
+    },
+    {
+      "at_s": 194.19144515501102,
+      "conservative_bytes": 11811069952,
+      "current_bytes": 14774542336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5256913809862453
+    },
+    {
+      "at_s": 195.05974380901898,
+      "conservative_bytes": 11818434560,
+      "current_bytes": 14781882368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.8682986540079582
+    },
+    {
+      "at_s": 195.65169871400576,
+      "conservative_bytes": 11823050752,
+      "current_bytes": 14786600960,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5919549049867783
+    },
+    {
+      "at_s": 196.25687436302542,
+      "conservative_bytes": 11831590912,
+      "current_bytes": 14794989568,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6051756490196567
+    },
+    {
+      "at_s": 196.7617396270216,
+      "conservative_bytes": 11833270272,
+      "current_bytes": 14796824576,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5048652639961801
+    },
+    {
+      "at_s": 197.29213735001395,
+      "conservative_bytes": 11835461632,
+      "current_bytes": 14798921728,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5303977229923476
+    },
+    {
+      "at_s": 197.8685159640154,
+      "conservative_bytes": 11841118208,
+      "current_bytes": 14804688896,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5763786140014417
+    },
+    {
+      "at_s": 198.379549203004,
+      "conservative_bytes": 11852267520,
+      "current_bytes": 14815698944,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5110332389886025
+    },
+    {
+      "at_s": 198.9759328040236,
+      "conservative_bytes": 11855167488,
+      "current_bytes": 14818582528,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5963836010196246
+    },
+    {
+      "at_s": 199.51591338901198,
+      "conservative_bytes": 11866664960,
+      "current_bytes": 14830116864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5399805849883705
+    },
+    {
+      "at_s": 200.01941773400176,
+      "conservative_bytes": 11893383168,
+      "current_bytes": 14856855552,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5035043449897785
+    },
+    {
+      "at_s": 200.5229674410075,
+      "conservative_bytes": 11909947392,
+      "current_bytes": 14873370624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5035497070057318
+    },
+    {
+      "at_s": 201.04612530002487,
+      "conservative_bytes": 11923800064,
+      "current_bytes": 14887264256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.523157859017374
+    },
+    {
+      "at_s": 201.56471526800306,
+      "conservative_bytes": 11938246656,
+      "current_bytes": 14901682176,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5185899679781869
+    },
+    {
+      "at_s": 202.10676679800963,
+      "conservative_bytes": 11942957056,
+      "current_bytes": 14906400768,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5420515300065745
+    },
+    {
+      "at_s": 202.6436442050035,
+      "conservative_bytes": 11951407104,
+      "current_bytes": 14915051520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5368774069938809
+    },
+    {
+      "at_s": 203.14645356099936,
+      "conservative_bytes": 11957985280,
+      "current_bytes": 14921408512,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028093559958506
+    },
+    {
+      "at_s": 203.64950845899875,
+      "conservative_bytes": 11965386752,
+      "current_bytes": 14929010688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503054897999391
+    },
+    {
+      "at_s": 204.15549114602618,
+      "conservative_bytes": 11976974336,
+      "current_bytes": 14940364800,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059826870274264
+    },
+    {
+      "at_s": 204.66485131901572,
+      "conservative_bytes": 11982548992,
+      "current_bytes": 14945841152,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5093601729895454
+    },
+    {
+      "at_s": 205.16749358200468,
+      "conservative_bytes": 11990454272,
+      "current_bytes": 14953705472,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026422629889566
+    },
+    {
+      "at_s": 205.6828520290146,
+      "conservative_bytes": 11995729920,
+      "current_bytes": 14958948352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5153584470099304
+    },
+    {
+      "at_s": 206.1862006590236,
+      "conservative_bytes": 12002205696,
+      "current_bytes": 14965477376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033486300089862
+    },
+    {
+      "at_s": 206.70181291902554,
+      "conservative_bytes": 12019273728,
+      "current_bytes": 14982516736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5156122600019444
+    },
+    {
+      "at_s": 207.20799018701655,
+      "conservative_bytes": 12027330560,
+      "current_bytes": 14990639104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5061772679910064
+    },
+    {
+      "at_s": 207.71945990200038,
+      "conservative_bytes": 12033728512,
+      "current_bytes": 14997979136,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5114697149838321
+    },
+    {
+      "at_s": 208.2226381090004,
+      "conservative_bytes": 12043554816,
+      "current_bytes": 15007047680,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503178207000019
+    },
+    {
+      "at_s": 208.73636353202164,
+      "conservative_bytes": 12051058688,
+      "current_bytes": 15015383040,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.513725423021242
+    },
+    {
+      "at_s": 209.2394458700146,
+      "conservative_bytes": 12059205632,
+      "current_bytes": 15023509504,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030823379929643
+    },
+    {
+      "at_s": 209.76181641800213,
+      "conservative_bytes": 12067061760,
+      "current_bytes": 15031373824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5223705479875207
+    },
+    {
+      "at_s": 210.26983555100742,
+      "conservative_bytes": 12075769856,
+      "current_bytes": 15040286720,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5080191330052912
+    },
+    {
+      "at_s": 210.79228925899952,
+      "conservative_bytes": 10831605760,
+      "current_bytes": 13797306368,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5224537079920992
+    },
+    {
+      "at_s": 211.31048658900545,
+      "conservative_bytes": 10866364416,
+      "current_bytes": 13830455296,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5181973300059326
+    },
+    {
+      "at_s": 211.8150816980051,
+      "conservative_bytes": 10924249088,
+      "current_bytes": 13888634880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5045951089996379
+    },
+    {
+      "at_s": 212.3201311150042,
+      "conservative_bytes": 10969587712,
+      "current_bytes": 13933985792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050494169990998
+    },
+    {
+      "at_s": 212.83700943202712,
+      "conservative_bytes": 11010502656,
+      "current_bytes": 13974880256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.516878317022929
+    },
+    {
+      "at_s": 213.37189252401004,
+      "conservative_bytes": 11029352448,
+      "current_bytes": 13993754624,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5348830919829197
+    },
+    {
+      "at_s": 213.88948611202068,
+      "conservative_bytes": 11070304256,
+      "current_bytes": 14034649088,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5175935880106408
+    },
+    {
+      "at_s": 214.39556098202593,
+      "conservative_bytes": 11120373760,
+      "current_bytes": 14084718592,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.50607487000525
+    },
+    {
+      "at_s": 214.8984964460251,
+      "conservative_bytes": 11133390848,
+      "current_bytes": 14097825792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029354639991652
+    },
+    {
+      "at_s": 215.41436660202453,
+      "conservative_bytes": 11141562368,
+      "current_bytes": 14105952256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.515870155999437
+    },
+    {
+      "at_s": 215.92792111000745,
+      "conservative_bytes": 11153465344,
+      "current_bytes": 14117748736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5135545079829171
+    },
+    {
+      "at_s": 216.43854471101076,
+      "conservative_bytes": 11174932480,
+      "current_bytes": 14139244544,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5106236010033172
+    },
+    {
+      "at_s": 216.94376143900445,
+      "conservative_bytes": 11208286208,
+      "current_bytes": 14172684288,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052167279936839
+    },
+    {
+      "at_s": 217.45766864100005,
+      "conservative_bytes": 11232751616,
+      "current_bytes": 14197063680,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5139072019956075
+    },
+    {
+      "at_s": 217.99923385301372,
+      "conservative_bytes": 11266527232,
+      "current_bytes": 14230880256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5415652120136656
+    },
+    {
+      "at_s": 218.51515455701156,
+      "conservative_bytes": 11307200512,
+      "current_bytes": 14271512576,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5159207039978355
+    },
+    {
+      "at_s": 219.0178455170244,
+      "conservative_bytes": 11343065088,
+      "current_bytes": 14307426304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502690960012842
+    },
+    {
+      "at_s": 219.5997536330251,
+      "conservative_bytes": 11309015040,
+      "current_bytes": 14273380352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5819081160007045
+    },
+    {
+      "at_s": 220.11166808201233,
+      "conservative_bytes": 11309015040,
+      "current_bytes": 14273380352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5119144489872269
+    },
+    {
+      "at_s": 220.62210794401472,
+      "conservative_bytes": 11319853056,
+      "current_bytes": 14284083200,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5104398620023858
+    },
+    {
+      "at_s": 221.12744788400596,
+      "conservative_bytes": 11346055168,
+      "current_bytes": 14310080512,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.505339939991245
+    },
+    {
+      "at_s": 221.63012965401867,
+      "conservative_bytes": 11375894528,
+      "current_bytes": 14339964928,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502681770012714
+    },
+    {
+      "at_s": 222.13575495002442,
+      "conservative_bytes": 11389612032,
+      "current_bytes": 14353858560,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056252960057463
+    },
+    {
+      "at_s": 222.6461953210237,
+      "conservative_bytes": 11402072064,
+      "current_bytes": 14366179328,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5104403709992766
+    },
+    {
+      "at_s": 223.1515443600074,
+      "conservative_bytes": 11412254720,
+      "current_bytes": 14376402944,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053490389836952
+    },
+    {
+      "at_s": 223.80038565202267,
+      "conservative_bytes": 11416690688,
+      "current_bytes": 14380859392,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6488412920152768
+    },
+    {
+      "at_s": 224.5000502570183,
+      "conservative_bytes": 11421966336,
+      "current_bytes": 14386368512,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6996646049956325
+    },
+    {
+      "at_s": 225.00319369902718,
+      "conservative_bytes": 11431624704,
+      "current_bytes": 14396067840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031434420088772
+    },
+    {
+      "at_s": 225.50944072401035,
+      "conservative_bytes": 11438788608,
+      "current_bytes": 14403145728,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5062470249831676
+    },
+    {
+      "at_s": 226.01213640300557,
+      "conservative_bytes": 10829520896,
+      "current_bytes": 13793914880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026956789952237
+    },
+    {
+      "at_s": 226.51530868301052,
+      "conservative_bytes": 10853236736,
+      "current_bytes": 13817511936,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031722800049465
+    },
+    {
+      "at_s": 227.03543524100678,
+      "conservative_bytes": 10928578560,
+      "current_bytes": 13892771840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5201265579962637
+    },
+    {
+      "at_s": 227.53773770300904,
+      "conservative_bytes": 11002933248,
+      "current_bytes": 13967179776,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023024620022625
+    },
+    {
+      "at_s": 228.04344341601245,
+      "conservative_bytes": 11053490176,
+      "current_bytes": 14017687552,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057057130034082
+    },
+    {
+      "at_s": 228.55241187900538,
+      "conservative_bytes": 11091972096,
+      "current_bytes": 14055960576,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5089684629929252
+    },
+    {
+      "at_s": 229.12024406701676,
+      "conservative_bytes": 11144134656,
+      "current_bytes": 14108127232,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5678321880113799
+    },
+    {
+      "at_s": 229.62989288201788,
+      "conservative_bytes": 11175436288,
+      "current_bytes": 14139584512,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5096488150011282
+    },
+    {
+      "at_s": 230.14603808600805,
+      "conservative_bytes": 11179982848,
+      "current_bytes": 14144040960,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5161452039901633
+    },
+    {
+      "at_s": 230.65732293200563,
+      "conservative_bytes": 11202473984,
+      "current_bytes": 14166585344,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5112848459975794
+    },
+    {
+      "at_s": 231.18696618601098,
+      "conservative_bytes": 11208859648,
+      "current_bytes": 14172876800,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5296432540053502
+    },
+    {
+      "at_s": 231.70755197500694,
+      "conservative_bytes": 11214917632,
+      "current_bytes": 14178906112,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5205857889959589
+    },
+    {
+      "at_s": 232.2101656140003,
+      "conservative_bytes": 11226435584,
+      "current_bytes": 14190440448,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026136389933527
+    },
+    {
+      "at_s": 232.71545639200485,
+      "conservative_bytes": 10841845760,
+      "current_bytes": 13805912064,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052907780045643
+    },
+    {
+      "at_s": 233.2184828100144,
+      "conservative_bytes": 10880344064,
+      "current_bytes": 13844570112,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030264180095401
+    },
+    {
+      "at_s": 233.73511337902164,
+      "conservative_bytes": 10946224128,
+      "current_bytes": 13910368256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5166305690072477
+    },
+    {
+      "at_s": 234.23766995500773,
+      "conservative_bytes": 10991648768,
+      "current_bytes": 13955719168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502556575986091
+    },
+    {
+      "at_s": 234.74343920400133,
+      "conservative_bytes": 11003809792,
+      "current_bytes": 13968035840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057692489936016
+    },
+    {
+      "at_s": 235.24629515199922,
+      "conservative_bytes": 11014529024,
+      "current_bytes": 13979041792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5028559479978867
+    },
+    {
+      "at_s": 235.7687940650212,
+      "conservative_bytes": 11023015936,
+      "current_bytes": 13986930688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.522498913021991
+    },
+    {
+      "at_s": 236.27211173201795,
+      "conservative_bytes": 10862813184,
+      "current_bytes": 13826711552,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033176669967361
+    },
+    {
+      "at_s": 237.18888634600444,
+      "conservative_bytes": 10842951680,
+      "current_bytes": 13806858240,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.9167746139864903
+    },
+    {
+      "at_s": 237.69648336802493,
+      "conservative_bytes": 10869583872,
+      "current_bytes": 13833519104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5075970220204908
+    },
+    {
+      "at_s": 238.20495088002644,
+      "conservative_bytes": 10931335168,
+      "current_bytes": 13895909376,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5084675120015163
+    },
+    {
+      "at_s": 238.70759960802388,
+      "conservative_bytes": 10989838336,
+      "current_bytes": 13954367488,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502648727997439
+    },
+    {
+      "at_s": 239.21086282201577,
+      "conservative_bytes": 11037839360,
+      "current_bytes": 14002601984,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503263213991886
+    },
+    {
+      "at_s": 239.7194678580272,
+      "conservative_bytes": 11081502720,
+      "current_bytes": 14046117888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5086050360114314
+    },
+    {
+      "at_s": 240.2504889270058,
+      "conservative_bytes": 11116699648,
+      "current_bytes": 14081241088,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.531021068978589
+    },
+    {
+      "at_s": 240.7539359620132,
+      "conservative_bytes": 11132727296,
+      "current_bytes": 14097522688,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034470350074116
+    },
+    {
+      "at_s": 241.28386257201782,
+      "conservative_bytes": 11137040384,
+      "current_bytes": 14101803008,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5299266100046225
+    },
+    {
+      "at_s": 241.8207793130132,
+      "conservative_bytes": 11148587008,
+      "current_bytes": 14113337344,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5369167409953661
+    },
+    {
+      "at_s": 242.37156248799874,
+      "conservative_bytes": 10880598016,
+      "current_bytes": 13845307392,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5507831749855541
+    },
+    {
+      "at_s": 242.8745846200036,
+      "conservative_bytes": 10853183488,
+      "current_bytes": 13817925632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503022132004844
+    },
+    {
+      "at_s": 243.37775176402647,
+      "conservative_bytes": 10910117888,
+      "current_bytes": 13874810880,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503167144022882
+    },
+    {
+      "at_s": 243.8834598280082,
+      "conservative_bytes": 10937008128,
+      "current_bytes": 13901811712,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5057080639817286
+    },
+    {
+      "at_s": 244.38694482200663,
+      "conservative_bytes": 10943721472,
+      "current_bytes": 13908365312,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034849939984269
+    },
+    {
+      "at_s": 244.90148946401314,
+      "conservative_bytes": 10953543680,
+      "current_bytes": 13918236672,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5145446420065127
+    },
+    {
+      "at_s": 245.4142626610119,
+      "conservative_bytes": 10960654336,
+      "current_bytes": 13925314560,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5127731969987508
+    },
+    {
+      "at_s": 245.92372642102418,
+      "conservative_bytes": 10967351296,
+      "current_bytes": 13932130304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5094637600122951
+    },
+    {
+      "at_s": 246.42673415402533,
+      "conservative_bytes": 10857164800,
+      "current_bytes": 13821984768,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5030077330011409
+    },
+    {
+      "at_s": 246.9308273770148,
+      "conservative_bytes": 10828357632,
+      "current_bytes": 13793128448,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5040932229894679
+    },
+    {
+      "at_s": 247.43375279501197,
+      "conservative_bytes": 10906099712,
+      "current_bytes": 13870718976,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029254179971758
+    },
+    {
+      "at_s": 247.93944777399884,
+      "conservative_bytes": 10964451328,
+      "current_bytes": 13929959424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056949789868668
+    },
+    {
+      "at_s": 248.4587537140178,
+      "conservative_bytes": 11006427136,
+      "current_bytes": 13971116032,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5193059400189668
+    },
+    {
+      "at_s": 249.00604225500138,
+      "conservative_bytes": 11029852160,
+      "current_bytes": 13994704896,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5472885409835726
+    },
+    {
+      "at_s": 249.5100421460229,
+      "conservative_bytes": 11075153920,
+      "current_bytes": 14039793664,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5039998910215218
+    },
+    {
+      "at_s": 250.01375047501642,
+      "conservative_bytes": 11108417536,
+      "current_bytes": 14073085952,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5037083289935254
+    },
+    {
+      "at_s": 250.52752607502043,
+      "conservative_bytes": 10897895424,
+      "current_bytes": 13862989824,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5137756000040099
+    },
+    {
+      "at_s": 251.03018461400643,
+      "conservative_bytes": 10945445888,
+      "current_bytes": 13910433792,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026585389859974
+    },
+    {
+      "at_s": 251.5338193240168,
+      "conservative_bytes": 11004002304,
+      "current_bytes": 13968891904,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.503634710010374
+    },
+    {
+      "at_s": 252.03943778501707,
+      "conservative_bytes": 11057893376,
+      "current_bytes": 14022893568,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056184610002674
+    },
+    {
+      "at_s": 252.5428105200117,
+      "conservative_bytes": 11107938304,
+      "current_bytes": 14072963072,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033727349946275
+    },
+    {
+      "at_s": 253.04656554601388,
+      "conservative_bytes": 11139305472,
+      "current_bytes": 14104420352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5037550260021817
+    },
+    {
+      "at_s": 253.56805502201314,
+      "conservative_bytes": 11142307840,
+      "current_bytes": 14107303936,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5214894759992603
+    },
+    {
+      "at_s": 254.07588691500132,
+      "conservative_bytes": 11161620480,
+      "current_bytes": 14127751168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5078318929881789
+    },
+    {
+      "at_s": 254.5843625960115,
+      "conservative_bytes": 11161620480,
+      "current_bytes": 14154752000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.508475681010168
+    },
+    {
+      "at_s": 255.08680803500465,
+      "conservative_bytes": 11161620480,
+      "current_bytes": 14193811456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024454389931634
+    },
+    {
+      "at_s": 255.59025377201033,
+      "conservative_bytes": 11161620480,
+      "current_bytes": 14231822336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034457370056771
+    },
+    {
+      "at_s": 256.095437365002,
+      "conservative_bytes": 11161620480,
+      "current_bytes": 14262493184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5051835929916706
+    },
+    {
+      "at_s": 256.5981915370212,
+      "conservative_bytes": 11330322432,
+      "current_bytes": 14295261184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027541720191948
+    },
+    {
+      "at_s": 257.1034383220249,
+      "conservative_bytes": 11335315456,
+      "current_bytes": 14300434432,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052467850036919
+    },
+    {
+      "at_s": 257.60637277402566,
+      "conservative_bytes": 11335315456,
+      "current_bytes": 14300434432,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029344520007726
+    },
+    {
+      "at_s": 258.1114978650003,
+      "conservative_bytes": 11338080256,
+      "current_bytes": 14303055872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5051250909746159
+    },
+    {
+      "at_s": 258.6144018030027,
+      "conservative_bytes": 11375206400,
+      "current_bytes": 14340280320,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029039380024187
+    },
+    {
+      "at_s": 259.11945036702673,
+      "conservative_bytes": 11403673600,
+      "current_bytes": 14368591872,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050485640240368
+    },
+    {
+      "at_s": 259.6221133530198,
+      "conservative_bytes": 11432112128,
+      "current_bytes": 14397165568,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026629859930836
+    },
+    {
+      "at_s": 260.1274426220043,
+      "conservative_bytes": 11467485184,
+      "current_bytes": 14432555008,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053292689844966
+    },
+    {
+      "at_s": 260.63000589000876,
+      "conservative_bytes": 11498819584,
+      "current_bytes": 14463750144,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502563268004451
+    },
+    {
+      "at_s": 261.13543455602485,
+      "conservative_bytes": 11544154112,
+      "current_bytes": 14509101056,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054286660160869
+    },
+    {
+      "at_s": 261.63801542902365,
+      "conservative_bytes": 11573743616,
+      "current_bytes": 14538723328,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025808729988057
+    },
+    {
+      "at_s": 262.1434511000116,
+      "conservative_bytes": 11582296064,
+      "current_bytes": 14547374080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054356709879357
+    },
+    {
+      "at_s": 262.6459702840075,
+      "conservative_bytes": 11592876032,
+      "current_bytes": 14557859840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025191839959007
+    },
+    {
+      "at_s": 263.1514461930201,
+      "conservative_bytes": 11604144128,
+      "current_bytes": 14569132032,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054759090126026
+    },
+    {
+      "at_s": 263.65414690901525,
+      "conservative_bytes": 11628470272,
+      "current_bytes": 14593511424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027007159951609
+    },
+    {
+      "at_s": 264.1595190830121,
+      "conservative_bytes": 11661623296,
+      "current_bytes": 14626541568,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053721739968751
+    },
+    {
+      "at_s": 264.66214753701934,
+      "conservative_bytes": 11645952000,
+      "current_bytes": 14611054592,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026284540072083
+    },
+    {
+      "at_s": 265.1674352570262,
+      "conservative_bytes": 11645952000,
+      "current_bytes": 14611054592,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052877200068906
+    },
+    {
+      "at_s": 265.6699330100091,
+      "conservative_bytes": 11647623168,
+      "current_bytes": 14612627456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5024977529828902
+    },
+    {
+      "at_s": 266.1766033800086,
+      "conservative_bytes": 11648196608,
+      "current_bytes": 14613151744,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5066703699994832
+    },
+    {
+      "at_s": 266.6995595830085,
+      "conservative_bytes": 11648573440,
+      "current_bytes": 14613676032,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5229562029999215
+    },
+    {
+      "at_s": 267.20272268902045,
+      "conservative_bytes": 11649388544,
+      "current_bytes": 14614462464,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031631060119253
+    },
+    {
+      "at_s": 267.719422663009,
+      "conservative_bytes": 11650007040,
+      "current_bytes": 14614986752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5166999739885796
+    },
+    {
+      "at_s": 268.2345918280189,
+      "conservative_bytes": 11651743744,
+      "current_bytes": 14616821760,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5151691650098655
+    },
+    {
+      "at_s": 268.7394851410063,
+      "conservative_bytes": 11653931008,
+      "current_bytes": 14618918912,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5048933129874058
+    },
+    {
+      "at_s": 269.2420920340228,
+      "conservative_bytes": 11653812224,
+      "current_bytes": 14619967488,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026068930164911
+    },
+    {
+      "at_s": 269.7474231000233,
+      "conservative_bytes": 11664138240,
+      "current_bytes": 14629801984,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053310660005081
+    },
+    {
+      "at_s": 270.249737760023,
+      "conservative_bytes": 11660754944,
+      "current_bytes": 14626897920,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5023146599996835
+    },
+    {
+      "at_s": 270.7554376620101,
+      "conservative_bytes": 11661348864,
+      "current_bytes": 14627422208,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5056999019871
+    },
+    {
+      "at_s": 271.25787072299863,
+      "conservative_bytes": 11664891904,
+      "current_bytes": 14631092224,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502433060988551
+    },
+    {
+      "at_s": 271.76148888800526,
+      "conservative_bytes": 11671875584,
+      "current_bytes": 14637907968,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5036181650066283
+    },
+    {
+      "at_s": 272.26743576300214,
+      "conservative_bytes": 11677687808,
+      "current_bytes": 14643675136,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059468749968801
+    },
+    {
+      "at_s": 272.7700487530092,
+      "conservative_bytes": 10839732224,
+      "current_bytes": 13809684480,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026129900070373
+    },
+    {
+      "at_s": 273.27552639701753,
+      "conservative_bytes": 10901123072,
+      "current_bytes": 13867270144,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5054776440083515
+    },
+    {
+      "at_s": 273.77824769201106,
+      "conservative_bytes": 10973835264,
+      "current_bytes": 13939879936,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027212949935347
+    },
+    {
+      "at_s": 274.28343958299956,
+      "conservative_bytes": 11032760320,
+      "current_bytes": 13998862336,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5051918909884989
+    },
+    {
+      "at_s": 274.7971927320177,
+      "conservative_bytes": 11066695680,
+      "current_bytes": 14032678912,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5137531490181573
+    },
+    {
+      "at_s": 275.37067072000355,
+      "conservative_bytes": 11109777408,
+      "current_bytes": 14076719104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5734779879858252
+    },
+    {
+      "at_s": 275.89409621001687,
+      "conservative_bytes": 11139006464,
+      "current_bytes": 14105030656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5234254900133237
+    },
+    {
+      "at_s": 276.3994422600081,
+      "conservative_bytes": 11158573056,
+      "current_bytes": 14124691456,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5053460499912035
+    },
+    {
+      "at_s": 276.9025810980238,
+      "conservative_bytes": 11206778880,
+      "current_bytes": 14172590080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5031388380157296
+    },
+    {
+      "at_s": 277.40761122800177,
+      "conservative_bytes": 11235229696,
+      "current_bytes": 14201688064,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5050301299779676
+    },
+    {
+      "at_s": 277.9283513110131,
+      "conservative_bytes": 11284148224,
+      "current_bytes": 14249922560,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5207400830113329
+    },
+    {
+      "at_s": 278.4306091670005,
+      "conservative_bytes": 11340566528,
+      "current_bytes": 14306283520,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5022578559874091
+    },
+    {
+      "at_s": 278.9356080889993,
+      "conservative_bytes": 11331899392,
+      "current_bytes": 14297616384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5049989219987765
+    },
+    {
+      "at_s": 279.45478256000206,
+      "conservative_bytes": 11331899392,
+      "current_bytes": 14297616384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5191744710027706
+    },
+    {
+      "at_s": 279.98147574200993,
+      "conservative_bytes": 11331887104,
+      "current_bytes": 14297616384,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5266931820078753
+    },
+    {
+      "at_s": 280.49853642002563,
+      "conservative_bytes": 11347132416,
+      "current_bytes": 14312820736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5170606780156959
+    },
+    {
+      "at_s": 281.00187063901103,
+      "conservative_bytes": 11382112256,
+      "current_bytes": 14347685888,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5033342189854011
+    },
+    {
+      "at_s": 281.522637009999,
+      "conservative_bytes": 11417374720,
+      "current_bytes": 14383075328,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5207663709879853
+    },
+    {
+      "at_s": 282.04975698300404,
+      "conservative_bytes": 11444236288,
+      "current_bytes": 14409814016,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5271199730050284
+    },
+    {
+      "at_s": 282.57267006501206,
+      "conservative_bytes": 11448807424,
+      "current_bytes": 14447562752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5229130820080172
+    },
+    {
+      "at_s": 283.0798489660083,
+      "conservative_bytes": 11448807424,
+      "current_bytes": 14476660736,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5071789009962231
+    },
+    {
+      "at_s": 283.59763150900835,
+      "conservative_bytes": 11448807424,
+      "current_bytes": 14502612992,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5177825430000667
+    },
+    {
+      "at_s": 284.1054303710116,
+      "conservative_bytes": 11448807424,
+      "current_bytes": 14531448832,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5077988620032556
+    },
+    {
+      "at_s": 284.6214545700059,
+      "conservative_bytes": 11605864448,
+      "current_bytes": 14571556864,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5160241989942733
+    },
+    {
+      "at_s": 285.127441249002,
+      "conservative_bytes": 11638992896,
+      "current_bytes": 14604587008,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059866789961234
+    },
+    {
+      "at_s": 285.6314433500229,
+      "conservative_bytes": 11619135488,
+      "current_bytes": 14584750080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5040021010208875
+    },
+    {
+      "at_s": 286.1678535750252,
+      "conservative_bytes": 11619135488,
+      "current_bytes": 14584750080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5364102250023279
+    },
+    {
+      "at_s": 286.6778550800227,
+      "conservative_bytes": 11620188160,
+      "current_bytes": 14585798656,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.51000150499749
+    },
+    {
+      "at_s": 287.1837618230202,
+      "conservative_bytes": 11642159104,
+      "current_bytes": 14607818752,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5059067429974675
+    },
+    {
+      "at_s": 287.6864442040096,
+      "conservative_bytes": 11662192640,
+      "current_bytes": 14628003840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5026823809894267
+    },
+    {
+      "at_s": 288.1917309620185,
+      "conservative_bytes": 11695517696,
+      "current_bytes": 14661275648,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5052867580088787
+    },
+    {
+      "at_s": 288.73377193900524,
+      "conservative_bytes": 11703037952,
+      "current_bytes": 14668967936,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5420409769867547
+    },
+    {
+      "at_s": 289.5904821360018,
+      "conservative_bytes": 11713118208,
+      "current_bytes": 14679191552,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.8567101969965734
+    },
+    {
+      "at_s": 290.88366548201884,
+      "conservative_bytes": 11714027520,
+      "current_bytes": 14680240128,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.293183346017031
+    },
+    {
+      "at_s": 291.9716112030146,
+      "conservative_bytes": 11714904064,
+      "current_bytes": 14680764416,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.0879457209957764
+    },
+    {
+      "at_s": 292.73031086300034,
+      "conservative_bytes": 11716493312,
+      "current_bytes": 14682599424,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.758699659985723
+    },
+    {
+      "at_s": 293.28589941901737,
+      "conservative_bytes": 11720904704,
+      "current_bytes": 14686924800,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5555885560170282
+    },
+    {
+      "at_s": 293.8116688830196,
+      "conservative_bytes": 11722477568,
+      "current_bytes": 14688395264,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5257694640022237
+    },
+    {
+      "at_s": 294.3315377990075,
+      "conservative_bytes": 11745615872,
+      "current_bytes": 14711402496,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5198689159878995
+    },
+    {
+      "at_s": 294.83450674501364,
+      "conservative_bytes": 11748802560,
+      "current_bytes": 14714531840,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502968946006149
+    },
+    {
+      "at_s": 295.4420836500067,
+      "conservative_bytes": 11750498304,
+      "current_bytes": 14716260352,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6075769049930386
+    },
+    {
+      "at_s": 296.6472072780016,
+      "conservative_bytes": 11750690816,
+      "current_bytes": 14716522496,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.205123627994908
+    },
+    {
+      "at_s": 297.3743787840067,
+      "conservative_bytes": 11751055360,
+      "current_bytes": 14716784640,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.7271715060051065
+    },
+    {
+      "at_s": 298.3818530490098,
+      "conservative_bytes": 11751055360,
+      "current_bytes": 14717046784,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.0074742650031112
+    },
+    {
+      "at_s": 299.3935985560238,
+      "conservative_bytes": 11753345024,
+      "current_bytes": 14719406080,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.011745507013984
+    },
+    {
+      "at_s": 300.0046212730231,
+      "conservative_bytes": 11754565632,
+      "current_bytes": 14721019904,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.6110227169992868
+    },
+    {
+      "at_s": 301.57788488300866,
+      "conservative_bytes": 11754504192,
+      "current_bytes": 14721093632,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.5732636099855881
+    },
+    {
+      "at_s": 302.1184333290148,
+      "conservative_bytes": 11754790912,
+      "current_bytes": 14721355776,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5405484460061416
+    },
+    {
+      "at_s": 302.6408198540157,
+      "conservative_bytes": 11763027968,
+      "current_bytes": 14729867264,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5223865250009112
+    },
+    {
+      "at_s": 303.14853710500756,
+      "conservative_bytes": 11771613184,
+      "current_bytes": 14738518016,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5077172509918455
+    },
+    {
+      "at_s": 303.656275115005,
+      "conservative_bytes": 11778813952,
+      "current_bytes": 14745595904,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5077380099974107
+    },
+    {
+      "at_s": 304.17514243602636,
+      "conservative_bytes": 11786563584,
+      "current_bytes": 14753460224,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5188673210213892
+    },
+    {
+      "at_s": 304.67854532101774,
+      "conservative_bytes": 11794128896,
+      "current_bytes": 14760800256,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034028849913739
+    },
+    {
+      "at_s": 305.1947429180145,
+      "conservative_bytes": 11798777856,
+      "current_bytes": 14765268992,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5161975969967898
+    },
+    {
+      "at_s": 305.6977375920105,
+      "conservative_bytes": 11802738688,
+      "current_bytes": 14769201152,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5029946739959996
+    },
+    {
+      "at_s": 306.2035839820164,
+      "conservative_bytes": 11809972224,
+      "current_bytes": 14776541184,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5058463900058996
+    },
+    {
+      "at_s": 306.7063380180043,
+      "conservative_bytes": 11816480768,
+      "current_bytes": 14783094784,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027540359878913
+    },
+    {
+      "at_s": 307.2224422630097,
+      "conservative_bytes": 11825442816,
+      "current_bytes": 14792007680,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5161042450054083
+    },
+    {
+      "at_s": 307.72795363600017,
+      "conservative_bytes": 11832594432,
+      "current_bytes": 14799085568,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5055113729904406
+    },
+    {
+      "at_s": 308.2446980760142,
+      "conservative_bytes": 11872124928,
+      "current_bytes": 14838669312,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5167444400140084
+    },
+    {
+      "at_s": 308.7474795220187,
+      "conservative_bytes": 11881938944,
+      "current_bytes": 14848630784,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5027814460045192
+    },
+    {
+      "at_s": 309.27001683600247,
+      "conservative_bytes": 11891376128,
+      "current_bytes": 14858067968,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5225373139837757
+    },
+    {
+      "at_s": 309.7758283560106,
+      "conservative_bytes": 11898720256,
+      "current_bytes": 14865408000,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5058115200081374
+    },
+    {
+      "at_s": 310.29243174701696,
+      "conservative_bytes": 11906887680,
+      "current_bytes": 14873534464,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5166033910063561
+    },
+    {
+      "at_s": 310.79583770100726,
+      "conservative_bytes": 11914543104,
+      "current_bytes": 14881136640,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5034059539902955
+    },
+    {
+      "at_s": 311.31674438901246,
+      "conservative_bytes": 11924455424,
+      "current_bytes": 14891098112,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5209066880051978
+    },
+    {
+      "at_s": 311.8193064640218,
+      "conservative_bytes": 11935817728,
+      "current_bytes": 14902370304,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5025620750093367
+    },
+    {
+      "at_s": 312.3219344460231,
+      "conservative_bytes": 10839109632,
+      "current_bytes": 13808590848,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.502627982001286
+    },
+    {
+      "at_s": 313.358500907023,
+      "conservative_bytes": 10829721600,
+      "current_bytes": 13799079936,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 1.036566460999893
+    },
+    {
+      "at_s": 313.86736771900905,
+      "conservative_bytes": 10830204928,
+      "current_bytes": 13799727104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5088668119860813
+    },
+    {
+      "at_s": 314.37758663200657,
+      "conservative_bytes": 10830196736,
+      "current_bytes": 13799727104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5102189129975159
+    },
+    {
+      "at_s": 314.87759754102444,
+      "conservative_bytes": 10830196736,
+      "current_bytes": 13799727104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000109090178739
+    },
+    {
+      "at_s": 315.3788082820247,
+      "conservative_bytes": 10830204928,
+      "current_bytes": 13799727104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.50121074100025
+    },
+    {
+      "at_s": 315.87885641201865,
+      "conservative_bytes": 10830204928,
+      "current_bytes": 13799727104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000481299939565
+    },
+    {
+      "at_s": 316.378903653007,
+      "conservative_bytes": 10830204928,
+      "current_bytes": 13799727104,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.5000472409883514
+    },
+    {
+      "at_s": 317.27925877901725,
+      "conservative_bytes": 10833690624,
+      "current_bytes": 13803143168,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.900355126010254
+    },
+    {
+      "at_s": 317.64428868400864,
+      "conservative_bytes": 10834345984,
+      "current_bytes": 13803929600,
+      "oom": 0,
+      "oom_kill": 0,
+      "sample_gap_s": 0.3650299049913883
+    }
+  ],
+  "Android_executed": false,
+  "native_qualified": false,
+  "elapsed_s_lower_bound": 317.6444989820011,
+  "prior_charged_wall_s": 56.01,
+  "cumulative_elapsed_s_lower_bound": 373.6544989820011,
+  "stage": "gnu-build",
+  "plan_sha256": "2b0a9e70b5c4ef5a919552ce02d7aee46c8d3720459e6d68cc3cd4d16be1d858",
+  "parent_plan_sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+  "whole_cap_s": 1800,
+  "admission_sha256": "b56f0cdbdc4311a1727c27b2098e5bb6f320e97475539d76ba20cb8970598b00",
+  "affinity": [
+    0
+  ],
+  "source_pre_guard": true,
+  "ownership": {
+    "linux_child_subreaper": true,
+    "owner_pid": 405072,
+    "historical_pid1_zombies_claimed": false
+  },
+  "dependency_cost_source": "explicit root observed whole dependency attempt, at least persisted receipt lower bound",
+  "actual_compiler_depfiles": {
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/host_consumer.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/host_consumer.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 21313,
+        "sha256": "716646619f119929935cde994d45f392d5231ff19277cd837dd8e1ccc972d15d",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/host_consumer.cpp.o.d"
+      },
+      "header_count": 408,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 62653,
+        "sha256": "3e3a2f9e95b551690e03a3be3ccdf44c7d3dc5bb580ea35493ee0d75c32ac96b",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o.d"
+      },
+      "header_count": 741,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 60967,
+        "sha256": "75dbebe9652c251748656bcdf690200c2f69dad471c15f166b74374d5b3abc8a",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o.d"
+      },
+      "header_count": 726,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 61292,
+        "sha256": "e461d33201f81feded9540e2d01f8614e39c7852ac4350a5ca17c62de56d9f2e",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o.d"
+      },
+      "header_count": 728,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 61482,
+        "sha256": "f305a2d5a454e17fa67b111fdfe92bffa95512eaf47e10f2daf7b1b487cde394",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o.d"
+      },
+      "header_count": 730,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 61635,
+        "sha256": "1534136c12ee136b35fac07a471f9d3820123ff9bebe37c1a750c5631b6d9014",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o.d"
+      },
+      "header_count": 732,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 61482,
+        "sha256": "8bcf5f6fad945daeac49ccd5a84412ebc1069e7be62c6f1a72d3bafd106a7651",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o.d"
+      },
+      "header_count": 730,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 51018,
+        "sha256": "fff398eca9be64febd9e6a22d9ad6b68c3f9b2dfce8aa9c7b6c41c3b590089be",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o.d"
+      },
+      "header_count": 641,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 50850,
+        "sha256": "4d926cf1884db9117c8f438b011a0e058adc338c941033ad8e1007a48f82ea24",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o.d"
+      },
+      "header_count": 639,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 37877,
+        "sha256": "9e326267389af02740ab89ff9c188a1844533b385a00503eca4d984dfbe55075",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o.d"
+      },
+      "header_count": 503,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 51208,
+        "sha256": "a46a06930b35002b79b292d0a9f6f0dc13dc5386f1b22d90ba02cb1f03553ada",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o.d"
+      },
+      "header_count": 643,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 51133,
+        "sha256": "f1d81d2dccb854ea964053d4322286adf141222fcc611b0d5d9991bb6897125f",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o.d"
+      },
+      "header_count": 642,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 45807,
+        "sha256": "ce60519457cd5b0e389de2e6757cd3e57f70b1928c58193031cefb3d168153eb",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o.d"
+      },
+      "header_count": 602,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 17786,
+        "sha256": "cd04a57b7ba91ef7a0b5d9a1ea3c1107d4d22cec9fe6946a3041c3a80b6163e2",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o.d"
+      },
+      "header_count": 319,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 9950,
+        "sha256": "856816726960adf589049f19587cfbe38d54d22b6d223ab97198ca62cc4d942f",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o.d"
+      },
+      "header_count": 223,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 19998,
+        "sha256": "a659aa3e2c55a4fdad797ed913807e6dc3e625d337f1f5656a2993035641d44e",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o.d"
+      },
+      "header_count": 382,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 9263,
+        "sha256": "c611d7e5763cedf276c7f951c6c3004f1e69ce909021ed339e30ce5f1c05a23c",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o.d"
+      },
+      "header_count": 206,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o.d",
+      "depfile_identity": {
+        "bytes": 11626,
+        "sha256": "295730ac75d452146dc8c9cd4b6d52cdd95009c8c6028671403a0cb843d5d00b",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o.d"
+      },
+      "header_count": 258,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 8086,
+        "sha256": "47b7fd0045d0e4e05f851ccfab943d465b9c33423262cd4b8ef1a5bd73447905",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o.d"
+      },
+      "header_count": 184,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 41900,
+        "sha256": "454219cbfc4ded6b636d55a087e0c2c6a1018e09dca2c1cc6a61593351efea62",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o.d"
+      },
+      "header_count": 554,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 61106,
+        "sha256": "3c9b60bcfa897c3d29d8d78b355e0ff54ae55e952a8f8e87dd502e3ab66238a0",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o.d"
+      },
+      "header_count": 765,
+      "matches_admitted_preprocessor_paths": true
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp": {
+      "depfile": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o.d",
+      "depfile_identity": {
+        "bytes": 59495,
+        "sha256": "541f9b72657e56afb9b2c1714de460e1b067d4e6d1f2ecd7fd19a9b6fc716ea0",
+        "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o.d"
+      },
+      "header_count": 745,
+      "matches_admitted_preprocessor_paths": true
+    }
+  },
+  "error": {
+    "type": "ValueError",
+    "reason": "actual-link-input-not-pinned-or-owned:/usr/lib/x86_64-linux-gnu/libpthread.a"
+  },
+  "final_cleanup": {
+    "reaped": [],
+    "signalled": [],
+    "remaining_owned_children": [],
+    "scope": "only children of this fresh subreaper after its single launched job; no historical/global-zero assertion"
+  },
+  "final_groups": [
+    {
+      "pgid": 405130,
+      "absent": true
+    },
+    {
+      "pgid": 405173,
+      "absent": true
+    }
+  ]
+}
