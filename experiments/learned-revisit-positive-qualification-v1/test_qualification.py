@@ -3,7 +3,9 @@ from dataclasses import dataclass
 from pathlib import Path
 import unittest
 from coverage import audit, seal_decisions
-from positive_proxy import pair_category, audit_catalog
+from positive_proxy import pair_category, audit_catalog, audit_both_catalog
+from ordered_curve import Work, Curve, paired_within, MAX_PHASE_ENDPOINTS, MAX_CACHED_KNOTS
+from fractions import Fraction
 from source_loader import load_source, LABEL_SHA, GUARD_SHA
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,15 +99,15 @@ class QualificationControls(unittest.TestCase):
     def test_all_catalog_positive_denominator_survives_reject_all_policy(self):
         r = self.catalog()
         self.assertEqual(r['positive_query_proxy_denominator'], 1)
-        self.assertEqual(r['stage_metrics']['original']['provided_reference_query_recall'], 1.)
-        self.assertEqual(r['stage_metrics']['delayed']['provided_reference_query_recall'], 0.)
+        self.assertEqual(r['stage_metrics']['original']['compact_colocation_query_recall'], 1.)
+        self.assertEqual(r['stage_metrics']['delayed']['compact_colocation_query_recall'], 0.)
 
     def test_wrong_selected_pair_cannot_wash_out_other_catalog_positive(self):
         r = self.catalog(selected='b')
         self.assertEqual(r['positive_query_proxy_denominator'], 1)
         self.assertEqual(r['selected_positive_pair_denominator'], 0)
-        self.assertEqual(r['stage_metrics']['original']['provided_reference_query_recall'], 0.)
-        self.assertIsNone(r['stage_metrics']['original']['provided_reference_selected_positive_pair_retention'])
+        self.assertEqual(r['stage_metrics']['original']['compact_colocation_query_recall'], 0.)
+        self.assertIsNone(r['stage_metrics']['original']['compact_colocation_selected_positive_pair_retention'])
 
     def test_missing_other_catalog_support_cannot_erase_known_positive(self):
         r = self.catalog(old_b_position=None)
@@ -136,7 +138,7 @@ class QualificationControls(unittest.TestCase):
         reference_audit = self.catalog(state=decision['state'], old_a_position=(20., 0., 0.),
                                        old_b_position=(30., 0., 0.))
         self.assertEqual(reference_audit['positive_query_proxy_denominator'], 0)
-        self.assertIsNone(reference_audit['stage_metrics']['delayed']['provided_reference_query_recall'])
+        self.assertIsNone(reference_audit['stage_metrics']['delayed']['compact_colocation_query_recall'])
         self.assertEqual(reference_audit['stage_metrics']['delayed']['provided_reference_negative_query_emission_fraction'], 1.)
 
     def test_coverage_over_100ms_remains_unknown_with_real_label_adapter(self):
@@ -145,6 +147,61 @@ class QualificationControls(unittest.TestCase):
         tr = m.Trajectory(batch, [m.Pose('a0', 0, (0., 0., 0.)), m.Pose('a1', 200_000, (0., 0., 0.)),
                                 m.Pose('q0', 40_000_000, (0., 0., 0.)), m.Pose('q1', 40_200_000, (0., 0., 0.))])
         self.assertEqual(pair_category(tr.envelope(old), tr.envelope(q)), 'unknown-reference-coverage')
+
+    def moving(self, reverse=False, declared='forward', remote=0., old_path=None, query_path=None):
+        m = self.labels(); old = m.Window('a', 0, 200_000); q = m.Window('q', 40_000_000, 40_200_000)
+        prediction = m.Prediction(q, 'candidate', 'a', declared, old.end_us if declared == 'forward' else old.start_us)
+        batch = m.seal_predictions([old], [prediction], 1_000_000)
+        # Different source knot calendars share the same exact linear moving path.
+        old_points = old_path or [(0, 0.), (50_000, 1.), (100_000, 2.), (200_000, 4.)]
+        query_points = query_path or [(0, 0.), (100_000, 2.), (150_000, 3.), (200_000, 4.)]
+        positions = [(t, (4.-x if reverse else x, 0., 0.)) for t, x in old_points]
+        positions += [(40_000_000+t, (x+remote, 0., 0.)) for t, x in query_points]
+        trajectory = m.Trajectory(batch, [m.Pose(str(i), t, p) for i, (t, p) in enumerate(positions)])
+        p, d, _ = fixture()
+        return audit_both_catalog(batch, trajectory, m, seal_decisions([d], [p], 1))
+
+    def test_perfect_moving_revisit_over1m_is_ordered_positive_and_compact_false(self):
+        r = self.moving()
+        self.assertEqual(r['compact-colocation']['positive_query_proxy_denominator'], 0)
+        self.assertEqual(r['ordered-curve']['positive_query_proxy_denominator'], 1)
+        self.assertEqual(r['ordered-curve']['stage_metrics']['original']['ordered_curve_direction_checked_query_recall'], 1.)
+        self.assertGreater(r['work']['phase_union_endpoint_evaluations'], 0)
+
+    def test_perfect_reverse_moving_revisit_and_actual_declared_direction(self):
+        good = self.moving(reverse=True, declared='reverse')['ordered-curve']
+        wrong = self.moving(reverse=True, declared='forward')['ordered-curve']
+        self.assertEqual(good['stage_metrics']['original']['ordered_curve_direction_checked_query_recall'], 1.)
+        self.assertEqual(wrong['positive_query_proxy_denominator'], 1)
+        self.assertEqual(wrong['selected_positive_pair_direction_mismatches'], 1)
+        self.assertEqual(wrong['stage_metrics']['original']['ordered_curve_direction_checked_query_recall'], 0.)
+
+    def test_remote_ordered_alias_cannot_become_positive_and_is_safely_pruned(self):
+        r = self.moving(remote=20.)
+        self.assertEqual(r['ordered-curve']['negative_query_proxy_denominator'], 1)
+        self.assertEqual(r['ordered-curve']['positive_query_proxy_denominator'], 0)
+        self.assertEqual(r['work']['box_minimum_over1m_pruned'], 1)
+        self.assertEqual(r['work']['phase_union_endpoint_evaluations'], 0)
+
+    def test_union_interior_knot_not_just_window_endpoints_bounds_entire_curve(self):
+        r = self.moving(old_path=[(0, 0.), (100_000, 4.), (200_000, 0.)],
+                        query_path=[(0, 0.), (100_000, 0.), (200_000, 0.)])
+        self.assertEqual(r['ordered-curve']['positive_query_proxy_denominator'], 0)
+        self.assertEqual(r['ordered-curve']['query_proxy_counts']['indeterminate-provided-reference'], 1)
+
+    def test_moving_gap_does_not_create_phase_correspondence(self):
+        r = self.moving(old_path=[(0, 0.), (200_000, 4.)])
+        self.assertEqual(r['ordered-curve']['query_proxy_counts']['unknown-reference-coverage'], 1)
+        self.assertEqual(r['work']['phase_union_endpoint_evaluations'], 0)
+
+    def test_expensive_work_failure_cannot_return_partial_positive_metrics(self):
+        work = Work(); work.phase_endpoints = MAX_PHASE_ENDPOINTS
+        curve = Curve(((Fraction(0), (0., 0., 0.)), (Fraction(1), (0., 0., 0.))))
+        with self.assertRaisesRegex(ValueError, 'whole-audit-incomplete'):
+            paired_within(curve, curve, work)
+        work = Work(); work.reserved_knots = MAX_CACHED_KNOTS
+        with self.assertRaisesRegex(ValueError, 'whole-audit-incomplete'):
+            work.reserve(1)
 
 
 if __name__ == '__main__':

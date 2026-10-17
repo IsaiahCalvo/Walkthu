@@ -9,7 +9,7 @@ import signal
 import stat
 import time
 from coverage import audit, seal_decisions
-from positive_proxy import audit_catalog
+from positive_proxy import audit_both_catalog
 from source_loader import load_source, LABEL_SHA
 
 HERE = Path(__file__).resolve().parent
@@ -121,7 +121,7 @@ def main():
     trajectory = labels.read_cached_trajectory(batch, reference, reference_pin['sha256'])
     if reference_identity() != reference_before:
         raise ValueError('provided-reference-changed-during-read')
-    proxy = audit_catalog(batch, trajectory, labels, frozen)
+    proxies = audit_both_catalog(batch, trajectory, labels, frozen)
     # Independent unchanged historical labels must still reconcile. Positive
     # proxies do not replace, weaken or relabel the original8m benchmark.
     historical = labels.label_all_queries(batch, trajectory)
@@ -132,11 +132,14 @@ def main():
     if reference_identity() != reference_before:
         raise ValueError('provided-reference-postguard')
     aggregate_sha = write('aggregate.json', result)
-    proxy_sha = write('provided-reference-proxy.json', proxy)
+    compact_sha = write('compact-colocation-proxy.json', proxies['compact-colocation'])
+    ordered_sha = write('ordered-curve-proxy.json', proxies['ordered-curve'])
+    work_sha = write('proxy-work.json', proxies['work'])
     write('receipt.json', {'status': 'passed', 'plan_sha256': a.plan_sha256,
         'queries': 1374, 'training': 171, 'pre_category_seal_sha256': pre,
         'aggregate_sha256': aggregate_sha, 'source_and_input_postguards_held': True,
-        'provided_reference_proxy_sha256': proxy_sha,
+        'compact_colocation_proxy_sha256': compact_sha,
+        'ordered_curve_proxy_sha256': ordered_sha, 'proxy_work_sha256': work_sha,
         'new_provided_reference_body_read': True, 'new_sensor_body_read': False,
         'classifier_or_guard_execution': False,
         'wall_lower_bound_before_publication_s': time.monotonic()-started})
@@ -145,7 +148,8 @@ def main():
     if reference_identity() != reference_before:
         raise ValueError('provided-reference-final-postguard')
     print(json.dumps({'status': 'passed', 'queries': 1374,
-        'provided_reference_positive_queries': proxy['positive_query_proxy_denominator'],
+        'compact_colocation_positive_queries': proxies['compact-colocation']['positive_query_proxy_denominator'],
+        'ordered_curve_positive_queries': proxies['ordered-curve']['positive_query_proxy_denominator'],
         'physical_positive_recall': None, 'population_false_positive_rate': None,
         'useful_detector_qualified': False}))
     return 0 if time.monotonic()-started < 160 else 1
