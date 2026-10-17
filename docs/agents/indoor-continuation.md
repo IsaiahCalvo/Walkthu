@@ -13,7 +13,105 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 22:37 UTC
+## Current execution checkpoint — 2026-10-17 23:01 UTC
+
+Goal ACTIVE/UNFINISHED. Main integration is /workspace/scratch/indoor-runtime,
+branch feature/indoor-runtime; push HEAD to feature/indoor-foundation / draft106.
+Latest product source is04fa3368 (browserfix5f0d2a5f); no production merge.
+Do not use stale /workspace/Walkthu or old featureworktree as current source.
+All protected old raw/cache/SDK/AVD/build/results/artifacts remain intact. No
+owner walk, paid service, mandatory survey/AI or hourly reminder is introduced.
+
+PHONE0.5 IS NOW LIVE, superseding ONLY the old synchronous held candidate.
+Dedicated Hobby deployment dpl_DVMiWSb4iJGyJwKvqmV5JRwWzxG3 READY; same website,
+experience/scope/runtime and byte-identical QR. Update889a05e1-4a8f-45b2-940e-
+98773bfbea7f. NewservedJS248147fbbc955e6e5a20f0355bd775edff7ddf7da8c67933af5e699aa0ff7f9e;
+rawMetro8e418f6783ab3a05fb75306a3b464d806b6e074e1f0550b584e8f7f750b29f6f.
+Root rechecked closed7files/3249748B, allSHA1/SHA256,6notice9405Bprefix+suffix,
+manifestSRI/runtime/scope. Public6assets200/exacthash/protocol0/sfv0/no-store,
+old0.4/0.3 retained. Publication13461c5f, docs/research/phone-worker-release050,
+HTTPproof4f2b5b62763d1af48b11dbac3f500f76f43014bd37c4df1c65a756c90a9f4c51.
+Oldheld0.5/artifactreview/exports retain original paths+hashes. Reopenfetches
+compatibleupdates; no forced active-recording reload. NativeGo/phoneaccuracy
+remain UNKNOWN, not a new owner testing dependency.
+
+Phone source: local guarded WebView geometry, originalreceipt freshness vs queue
+age separate, exact generation/owner/model/source joins, effectreplay hello,
+render containment and boundedqueue. Actual27worker+114combined PASS. Real
+Metro668modules/70.73s PASS; source13046/SDK22861/WebView121 held. Independent
+exactIIFE763cbe9632cf6afa9434c69770c30b1ab4cee956362967e678c31406c263c88e
+thread/direct309outputs equal, public3050gauges/authored4oneeach, causal101.
+ActualNode10msheartbeat max24.70ms thread vs832.39ms direct; not nativeUI/phone
+speedup evidence. IndependentstaleactualPnP GREEN; olderREDs/limits preserved.
+No rawimages/features/poseupload or inventedacquisition/calibration/up/floor.
+
+PRESERVE THE STRONGER FULLVIO CORE. Existing GNU601 is source-ordered OFFLINE,
+not source-paced:568conditionalposes/601,25.528mm conditional public-rig RMSE;
+actualsharedengine twofix map428/601; carry427commonfuture queries configured
+plane33.6205mm vsoptical-axis shortcut8.206m. Exact proofs/limits in
+ docs/research/full-vio-mvp-next. This is providedcalibratedrig/software evidence,
+not AndroidART/JNI/device/capture/20Hz/up/floor/fieldaccuracy. Do not replace it
+with weaker monocular fallback or relabel suppliedcalibration as phonehardware.
+
+New exact licensed Basalt SE2 frontend on SAME201pixels/K: canonical24 yields
+1pose132; existingEXPERIMENTAL12 yields14poses132–145,6independentlandmark
+insertions. Actual305/fullcausal101/empty/frozen/sourcechecks PASS. Lost14620map
+matches/5cells<6; solver rank/refinement unattempted. No new numerical threshold,
+default orGTtuning. Crossproof3057a1e68171bd1ebaa413e4c0fd03f756f3337e383a2a27e6fc3b3e15b5f215
+(root63af19a9). This is brief conditionalcamera evidence, not usable building
+tracking. Separatewindowedbirth16/real305 and segmented9/real1810 PASS but
+canonical601 still0poses; honestnegative preserved (8cc49c1a). Coherent repeated
+wrongconstellations can pass12/24 and nextframeconsistency; not fixed by counts.
+
+ACTUALVIEWER: page-link flow remains realdesktop/390×844PASS(b17da6ab).
+Browsercamera→realWorker→privatecurrent3fix→futureplane is implemented. Initial
+runtimefixture RED (outofimagepoints) repairedfixtureonly. Initialcurrentlint
+ACTUALFAIL6errors/64warnings at2c4c0dc3 (root3843cd89): copiedvendorstyle2 plus
+Reacteffect/renderref4. Finalfixedsource a4f4c213→root5f0d2a5f has9numerical,
+201Vitest and34filelint0errors5warnings PASS. It uses4aliases to2original vendor
+bodies, frozenbase22graph inverse,9full notices installed inWorker; scopedpure
+presentation and event/pollDOMmeasurement, owner/asset/readonly revocation.
+No vendorbody/math/gate edits or rule waiver. Currentshared/web/mobiletypes+lint
+are NOW launching on exact04fa3368 viafull_app_verification, own3GiB/other2/
+inside1margin/global15, excludingnativeCPU2. Do not claim completion yet.
+Priorfullverify:lint PASS remains frozen925a146b, not current newbrowsercode.
+
+RealNext/Worker/browserqualification is NOT yet run. Firstorchestration failed
+str.decode aftersource/dependencyguards; proof preserved. V2correctednever
+launched; heavy4GiB releasedwhilefix/typespending. Browseragentpreparedv3 with
+actualemittedWorker/9fullnoticeasset assertions, authoredcanvas→unchangedcamera
+frontend, normalReactfixinput (no injectedposes/features/tickets). It waitsfor
+currenttypesPASS, thennewfrozenplan/fresh4GiB forecast/otheractualgrowth.
+Existingcopied64826dependencybodies/1.538GB are exact and independent of older
+protectedcaches. Do nothardlinkyet: waitbrowserterminal guards first.
+
+Native fullVIO lane actualcollector17+APIpath8+TMPforensic8 PASS; current23native
+bodies exactlymatch actualAndroid36APIclosure. APKmetadata candidate19cdc1a6
+ACTUALLYprepared, all160pins independentlyrehash/reviewedbyroot. Newrootadmission
+3919693616e908e5a08890c41d77fd42cf930980f15ba05d7375af88940374c4
+allowsunreleased dualAPKbuild1.5GiB/400whole360workCPU2; reserve4GiB includes
+futuretypes3+safety1. ActualBUILD NOW RUNNING, session46404, outer33681/start
+471944/group33681; output/workspace/scratch/native-basalt-android-smoke-external/
+model-directory-71b49f88fedf4cba81871179162ef05e. No newAPK/runtime result yet.
+Productionregistries remainnull/gatesfalse. Oldzero completedJNIreturns doesNOT
+prove zeroJNIentries. Exactstandalone correctedmodel/stages/nativefacades must
+be built/inspected before a separatelybound guest. No source/SDK/ELFrebuild or
+newdownloads. Rootadmission scope/limitations copied alongside nativehandoff.
+
+NEXT: integrate currenttypes result/fixrealerrors; realNext/Worker/viewer proof;
+then unchangednpmverify:lint fullcurrentapp in NEWisolatedcheckout. Space-safe
+fullgate mayhardlink SAME-HASH source/dependencybodies from NEWbrowsercopy after
+itsfinalproof, withnewdirs/workspacealiases/.next/dist/caches andexplicitexpected
+nlink/ctime transitions; pre/postbodyhashes, no upgrades/configwaivers/oldwrites.
+Own3GiB/fullgate waitsheavybrowser. Rootapprovednoemitminimumtypesahead.
+FinishactualdualAPK8phases/hash/cleanup, thenbindNEWAPK—notold23b31e66—to guest,
+newfailclosedcollector/importclosure andNEWownedTMPfullforensiccopier. Preserve
+60sSDKpostguard/30sFULLcopy, original128MiBworkspace/512MiBTMPfloors; fullnewTMP
+forecast1532596224B. Guest6GiBprivatetmpfs/1792MiBguest+1792MiBQEMU forecasts
+mustfreshfit. Neverdropforensics/shrinkimage/fakeJNIproof toactivateprovider.
+Continueimplementation; a report or this checkpoint does notfinishgoal.
+
+## Previous execution checkpoint — 2026-10-17 22:37 UTC
 
 Goal ACTIVE/UNFINISHED. Main pushed feature/indoor-foundation is `49ab987d`,
 draft PR106, never merged. Actual-viewer page linking is implemented and passes
