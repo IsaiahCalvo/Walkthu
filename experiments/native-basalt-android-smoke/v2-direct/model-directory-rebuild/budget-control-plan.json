@@ -13,9 +13,9 @@
   "external_actual_exit_duration_source_and_PID_start_group_absence_required": true,
   "inputs": {
     "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/README.md": {
-      "bytes": 2246,
+      "bytes": 2326,
       "realpath": "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/README.md",
-      "sha256": "6621e10eb9cbd7a3fc2e48484b1a4efb14eac249eb38a8e301bdfc2e23801e0e"
+      "sha256": "7a8414b79144f350dcd47d5f9174c7a60371da0760ce137420b146e1374956b3"
     },
     "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/bind_candidate.py": {
       "bytes": 5273,
@@ -38,9 +38,9 @@
       "sha256": "f94267a182176620459e2a4fddc04620539bf79ed79b46d781ea79516d7a6f7c"
     },
     "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/check.py": {
-      "bytes": 6410,
+      "bytes": 6407,
       "realpath": "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/check.py",
-      "sha256": "bd08be1261d4ba3a4b52874151be299d2d3fcd6faf501ede54d7d3d6e8789647"
+      "sha256": "de02033caa67cc8ebf9ab7cdcc690dd86b0957765bb28e3d9c8cfa7f1602b56f"
     },
     "/workspace/scratch/native-basalt-model-directory/experiments/native-basalt-android-smoke/v2-direct/model-directory-rebuild/controls.py": {
       "bytes": 5311,

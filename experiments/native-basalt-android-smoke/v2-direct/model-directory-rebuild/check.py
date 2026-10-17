@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MIT. Bounded six pure source/guard controls; no SDK, compiler, preparer or guest."""
+"""MIT. Bounded NEW targeted budget control; no SDK, compiler, preparer or guest."""
 import argparse,contextlib,hashlib,io,json,os,resource,runpy,shutil,signal,sys,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
