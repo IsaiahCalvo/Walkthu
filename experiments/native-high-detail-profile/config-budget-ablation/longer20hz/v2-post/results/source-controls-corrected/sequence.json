@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "action": "controls",
+      "exitCode": 0,
+      "outerSeconds": 34.35245685398695,
+      "outerGroup": 397180,
+      "outerGroupAbsent": true,
+      "wait4MaxRssLinuxKiB": 225972,
+      "maxRssNotAggregate": true,
+      "stageOutput": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-controls-ea588c7c-4622-4ee2-8b2f-388d339a589c"
+    },
+    {
+      "action": "prepare",
+      "exitCode": 0,
+      "outerSeconds": 2.2384909599786624,
+      "outerGroup": 397308,
+      "outerGroupAbsent": true,
+      "wait4MaxRssLinuxKiB": 21068,
+      "maxRssNotAggregate": true,
+      "stageOutput": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-prepare-5a9e3e8c-7633-4676-9d2b-cfd1195a9fea"
+    }
+  ],
+  "numerical": "HELD-no-data-evaluation-executed"
+}

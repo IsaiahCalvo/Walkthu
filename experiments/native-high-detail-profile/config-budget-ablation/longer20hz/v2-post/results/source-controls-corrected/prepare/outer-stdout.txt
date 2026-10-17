@@ -1,0 +1,1 @@
+{"status": "passed", "output": "/tmp/walkthu-native-high-detail-profile-external/longer-v2-prepare-5a9e3e8c-7633-4676-9d2b-cfd1195a9fea", "wholeSeconds": 2.119334497023374, "terminalObservedLowerBoundSeconds": 2.120448485016823, "remainingOwned": [], "outerCallerDurationAlsoRequired": true}

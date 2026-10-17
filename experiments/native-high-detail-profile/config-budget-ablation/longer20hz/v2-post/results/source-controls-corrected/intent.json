@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "aef2d2c6",
+  "planSha256": "9e65a410e466fe8521b7393ac510c1de4fae260b3c8b86fc6137ffd3e00ebf53",
+  "cpu": 0,
+  "minorReserveBytes": 2614972416,
+  "sequence": [
+    "controls",
+    "prepare-only-if-whole-controls-passed"
+  ],
+  "numerical": "HELD"
+}
