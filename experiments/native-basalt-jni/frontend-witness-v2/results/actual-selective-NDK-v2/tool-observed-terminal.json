@@ -1,0 +1,12 @@
+{
+  "provenance": "Agent serialization of actual exec session95381 terminal; not a runner-created file or byte-exact tool stream",
+  "session_id": 95381,
+  "actual_tool_exit_code": 0,
+  "Bash_time_p_real_s": 141.87,
+  "Bash_time_p_user_s": 95.84,
+  "Bash_time_p_sys_s": 42.37,
+  "root_reported_elapsed_s": 141.42127401501057,
+  "stdout_reported_status": "passed",
+  "remaining_owned": [],
+  "remaining_groups": []
+}

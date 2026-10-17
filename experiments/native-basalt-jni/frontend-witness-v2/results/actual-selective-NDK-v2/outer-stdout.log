@@ -1,0 +1,1 @@
+{"status": "passed-selective-NDK-v2-build-and-static-ELF-only", "evidence_sha256": "ecebfa201aa427bed84147b8ddf54d364f6c5a8b3a0beb4588d2dfbce52cf245", "post_publication_s_lower_bound": 139.4818487940065, "actual_exit0_required": true, "Android_executed": false, "native_qualified": false}

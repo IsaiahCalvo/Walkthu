@@ -1,0 +1,12 @@
+{
+  "files": {
+    "finalization-fault-controls.log": "888a0c0ed615e57d32cf72be501b0c355f33b8613c81dfdaa99db33d7959487e",
+    "summary.json": "f4c2944216111bb25361b2b3716ef989088b47cf3106d52fd6dca00ad4eb36e4",
+    "build-evidence.json": "ecebfa201aa427bed84147b8ddf54d364f6c5a8b3a0beb4588d2dfbce52cf245",
+    "root-admission.json": "a30bcb565e54e8462716b60963694b6acd932fc10777b2535c019f9d03545101",
+    "outer-receipt.json": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c",
+    "manual-post-wrapper.json": "3a565959dd97c871e58a0b55b9620911c6b2923b0edfa501c68dd535525288b3",
+    "tool-observed-terminal.json": "795b5975abcae9a8dcd302df66ce9e798e03bc7d02db572cea57f84266953465",
+    "outer-stdout.log": "d659b4b92540241e973adc3be5d4b1da63af517c74cf0d2008df5839acf39732"
+  }
+}

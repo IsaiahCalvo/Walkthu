@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-root-selective-NDK-v2-release/v1",
+  "released": true,
+  "wrapper_plan_sha256": "2264900980c1d2494fbfec2715f03785f918b485bc3aa4f2c8bfe24a432f1da0",
+  "stage_plan_sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
+  "completion_actual_tool_exit": 0,
+  "additional_reservation_bytes": 4563402752,
+  "baseline_conservative_bytes": 10881966080,
+  "forecast_bytes": 15445368832,
+  "limit_bytes": 16106127360,
+  "prelaunch_free_bytes": {
+    "/workspace": 894853120,
+    "/tmp": 561741824
+  },
+  "source_review_commit": "aad37071a73857d3e74ad663d5f660753b5b94c9",
+  "source_review_sha256": "5d95be3d28c24134182d5090942af334628b5278d54142919b0518c6c8f4cf08",
+  "active_ownership": "exclusive numerical/compiler/guest slot CPU0 +root256 metadata; API/Metro/guest/replay held; otheragents source-only",
+  "resource_limit": "4GiB forecast not ownRSSquota; percompilerRSS UNKNOWN, actualcallerpostwrapper memory/OOM/disk/exit/wall/ownedgroup checks required",
+  "original_contract_history": "whole FAILED137/190s+19.960, one known outer zombie; separate childfree55 metadataPASS cumulative230.260 no rerun",
+  "issuedAtUnix": 1792211421.9536288
+}

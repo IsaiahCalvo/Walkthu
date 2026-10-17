@@ -1,0 +1,33 @@
+{
+  "observation_UTC": "2026-10-17T04:33:52.134593+00:00",
+  "actual_root_wrapper_PID": 433317,
+  "actual_worker_PID": 433318,
+  "matching_PID_or_group_rows": [],
+  "target_PIDs": [
+    433317,
+    433318
+  ],
+  "target_groups": [
+    433318
+  ],
+  "memory_current_bytes": 13609652224,
+  "memory_components": {
+    "anon": 46387200,
+    "shmem": 8904282112,
+    "kernel": 1939419136
+  },
+  "conservative_bytes": 10890088448,
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "workspace_free_bytes": 884842496,
+  "tmp_free_bytes": 561844224,
+  "output_logical_bytes": 9677891,
+  "resource_observation_scope": "single manual post-tool observation; no claim of continuous wrapper cleanup/publication sampling",
+  "own_RSS_coverage": "UNKNOWN"
+}

@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "2264900980c1d2494fbfec2715f03785f918b485bc3aa4f2c8bfe24a432f1da0",
+  "source_before": true,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/build.py",
+    "--plan",
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/frontend-witness-v2/ndk-reuse-v1/plan.json",
+    "--plan-sha256",
+    "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
+    "--output",
+    "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 886583296,
+  "pid": 433318,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 141.42127401501057,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11638099968,
+    "peak_memory_current_bytes": 14349565952,
+    "minimum_disk_free_bytes": 886583296,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 88416256,
+      "shmem": 8904282112,
+      "kernel": 1922588672,
+      "memory_current": 13634895872,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 886583296,
+      "conservative_bytes": 10915287040,
+      "stage": "running",
+      "monotonic_s": 182188.936744862,
+      "ordinal": 274
+    }
+  },
+  "remaining_groups": []
+}

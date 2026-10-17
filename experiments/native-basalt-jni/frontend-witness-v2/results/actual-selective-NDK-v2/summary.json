@@ -1,0 +1,105 @@
+{
+  "schema": "walkthu-native-v2-selective-NDK-publication/v1",
+  "status": "passed-build-and-static-inspection-only",
+  "source_commit": "d39b57f6",
+  "source_manifest_sha256": "e40b182d0aeb9088f3c73a0b905739b30456d7fbdbc1f6df56b6f66f503381ea",
+  "stage_plan_sha256": "c8d7e4410c810043f85b7a9876360eed161d54f748de9fd9fe51a20861b857ab",
+  "wrapper_plan_sha256": "2264900980c1d2494fbfec2715f03785f918b485bc3aa4f2c8bfe24a432f1da0",
+  "actual_tool_exit_code": 0,
+  "actual_whole_wall_s": 141.87,
+  "controls": {
+    "finalization_fault_controls_passed": 5
+  },
+  "reused_NDK_objects": 19,
+  "fresh_glue_objects": 3,
+  "math_objects_compiled": 0,
+  "actual_new_depfile_count": 3,
+  "old19_pre_guard": true,
+  "old19_post_guard": true,
+  "all_source_output_post_guard": true,
+  "ELF": {
+    "bytes": 1930408,
+    "sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+    "realpath": "/workspace/scratch/native-basalt-jni-external/frontend-v2-ndk-reuse-v1/build/libwalkthu_basalt_batch_v2.so"
+  },
+  "required_packaged_runtime": {
+    "bytes": 1617608,
+    "sha256": "220f048039aab19e58132614392ff8e607ea2c3c2ddca26fa021455adbac4383",
+    "realpath": "/workspace/scratch/android-local-apk-delivery/tools/android-ndk-r27b/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so",
+    "ELF64_x86_64_shared_header_checked": true,
+    "loaded": false
+  },
+  "inspection": {
+    "SONAME": [
+      "libwalkthu_basalt_batch_v2.so"
+    ],
+    "defined_dynamic_symbols": [
+      "Java_org_walkthu_nativebasalt_NativeBatchV2_close",
+      "Java_org_walkthu_nativebasalt_NativeBatchV2_create",
+      "Java_org_walkthu_nativebasalt_NativeBatchV2_creation",
+      "Java_org_walkthu_nativebasalt_NativeBatchV2_pump",
+      "Java_org_walkthu_nativebasalt_NativeBatchV2_submit",
+      "wb2_close",
+      "wb2_create",
+      "wb2_creation",
+      "wb2_pump",
+      "wb2_reject",
+      "wb2_submit"
+    ],
+    "needed": [
+      "libc++_shared.so",
+      "libc.so",
+      "libdl.so",
+      "liblog.so",
+      "libm.so"
+    ],
+    "TEXTREL": false,
+    "RPATH": [],
+    "RUNPATH": [],
+    "load_segment_alignment_bytes": [
+      16384,
+      16384,
+      16384
+    ],
+    "reply_TLS_lowering": "emulated-TLS-controls-and-resolver",
+    "runtime_thread_isolation_executed": false
+  },
+  "Android_executed": false,
+  "estimator_executed": false,
+  "native_qualified": false,
+  "per_compiler_RSS_coverage": "UNKNOWN; transitive PID/start ledger and shared resource observations are sampled, not an own-RSS quota",
+  "old_contract_failures_and_known_zombie": "Preserved in combined prerequisite proof; not retroactively qualified by this build",
+  "manual_post_wrapper": {
+    "observation_UTC": "2026-10-17T04:33:52.134593+00:00",
+    "actual_root_wrapper_PID": 433317,
+    "actual_worker_PID": 433318,
+    "matching_PID_or_group_rows": [],
+    "target_PIDs": [
+      433317,
+      433318
+    ],
+    "target_groups": [
+      433318
+    ],
+    "memory_current_bytes": 13609652224,
+    "memory_components": {
+      "anon": 46387200,
+      "shmem": 8904282112,
+      "kernel": 1939419136
+    },
+    "conservative_bytes": 10890088448,
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 101144,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "workspace_free_bytes": 884842496,
+    "tmp_free_bytes": 561844224,
+    "output_logical_bytes": 9677891,
+    "resource_observation_scope": "single manual post-tool observation; no claim of continuous wrapper cleanup/publication sampling",
+    "own_RSS_coverage": "UNKNOWN"
+  }
+}
