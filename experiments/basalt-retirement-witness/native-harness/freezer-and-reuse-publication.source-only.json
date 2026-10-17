@@ -1,0 +1,50 @@
+{
+  "protocol": "walkthu-retirement-native-freezer-and-reuse-source-publication/v1",
+  "status": "source-only-awaiting-root-exact-command-admission",
+  "files": {
+    "freezer-controls.plan.json": {
+      "bytes": 4034,
+      "sha256": "9f782a7ea67478cfe70556ff676812c6a0c1726f0cf79ff2dd6fc6f6d02a3c6b"
+    },
+    "run-freezer-controls.py": {
+      "bytes": 11700,
+      "sha256": "6b1e0241a8a22efa9f1fa97970f51080b2b3827bcd5e16fee2d179d5261f3224"
+    },
+    "freezer-supervisor-source-port.json": {
+      "bytes": 9989,
+      "sha256": "d9498f1ec61b5a8ab551da624151cd4632d11337c5c1f2c41ed49e77c929f6ee"
+    },
+    "gnu-object-reuse.source.json": {
+      "bytes": 1117537,
+      "sha256": "5f1227591f899a662a87abfeae15f72a1fc6ed145613b85978f3504f84c07664"
+    },
+    "reuse-build/CMakeLists.txt": {
+      "bytes": 10750,
+      "sha256": "8adfa3d9861393a31b91210489f524d3570f7b6d9e3d93646780566a3aa2bc3d"
+    },
+    "freezer-and-reuse-plan.md": {
+      "bytes": 5721,
+      "sha256": "48c30c36df026e119fc987b9b85b58c69a50fd5de9a601846b4bbe5f1f5754b9"
+    }
+  },
+  "launch_argv": [
+    "timeout",
+    "--kill-after=5s",
+    "55s",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/run-freezer-controls.py",
+    "9f782a7ea67478cfe70556ff676812c6a0c1726f0cf79ff2dd6fc6f6d02a3c6b"
+  ],
+  "cwd": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness",
+  "authored_methods_defined": 10,
+  "controls_executed": false,
+  "CMake_configured": false,
+  "compiler_linker_kernel_executed": false,
+  "actual_input_GT_rawlog_read": false,
+  "baseline_actual_build_commit": "8a338341",
+  "new_candidate_ELF": null,
+  "reuse_candidate_object_count": 19,
+  "new_TUs": 4,
+  "all_current_object_header_bytes_verified": false
+}

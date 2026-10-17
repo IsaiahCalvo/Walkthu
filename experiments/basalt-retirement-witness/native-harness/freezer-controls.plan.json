@@ -1,0 +1,102 @@
+{
+  "protocol": "walkthu-retirement-native-freezer-controls-plan/v1",
+  "status": "frozen-awaiting-root-admission-not-executed",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "consumer_root": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness",
+  "cpu": 1,
+  "phase_caps_s": {
+    "freezer-methods": 20
+  },
+  "whole_cap_s": 50,
+  "work_cap_s": 30,
+  "cleanup_cap_s": 10,
+  "post_cap_s": 10,
+  "outer_timeout_s": 55,
+  "outer_kill_after_s": 5,
+  "hard_external_deadline_s": 60,
+  "outer_AS_bytes": 268435456,
+  "analysis_additional_forecast_bytes": 536870912,
+  "concurrent_forecast_bytes": 134217728,
+  "forecast_note": "512MiB summed-owned RSS estimate+128MiB root metadata, no other heavy job assumed; fresh exact root release required; neither estimate is an OS quota. If additional concurrent work is admitted, amend plan prospectively.",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/run-controls.py",
+      "bytes": 11378,
+      "sha256": "b6e12845a1ae7479f01e1ddaadf079e09fef9e90fe9b56bee60f8c5d3d344c69"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/run-freezer-controls.py",
+      "bytes": 11700,
+      "sha256": "6b1e0241a8a22efa9f1fa97970f51080b2b3827bcd5e16fee2d179d5261f3224"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/freezer-supervisor-source-port.json",
+      "bytes": 9989,
+      "sha256": "d9498f1ec61b5a8ab551da624151cd4632d11337c5c1f2c41ed49e77c929f6ee"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/test_freeze_input.py",
+      "bytes": 4073,
+      "sha256": "a6388a480fe92a961f94b3875cecbbe4c45bd914d0c6b8283f8747ee871bc55c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/freeze-input.py",
+      "bytes": 6574,
+      "sha256": "4178d2c454d0fe4a764503d894951b825cf6aca37bd4e6ac49ac2d60ed398466"
+    }
+  ],
+  "tool_stat": {
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "st_dev": 27,
+      "st_ino": 9223372036854862023,
+      "st_size": 30894944,
+      "st_mtime_ns": 1791399883000000000
+    }
+  },
+  "commands": [
+    {
+      "name": "freezer-methods",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_freeze_input.py"
+      ],
+      "cap_s": 20,
+      "AS_bytes": 268435456
+    }
+  ],
+  "guard": {
+    "conservative": "anon+shmem+kernel+file_dirty+file_writeback",
+    "shared_limit_bytes": 16106127360,
+    "owned_summed_RSS_limit_bytes": 536870912,
+    "poll_s": 0.5,
+    "OOM0_and_no_drift": true,
+    "tmp_reserve_bytes": 536870912,
+    "overlay_reserve_bytes": 134217728,
+    "output_limit_bytes": 67108864,
+    "subreaper_required": true,
+    "all_state_owned_group_and_adopted_cleanup": true
+  },
+  "denominator": {
+    "commands": 1,
+    "authored_methods": 10,
+    "all_required": true
+  },
+  "forbidden": [
+    "C++compiler/linker/CMake",
+    "actual estimator/kernel/WASM",
+    "actual data/GT/public case",
+    "network/downloads",
+    "app/JNI/canonical edits"
+  ],
+  "completion": "exact10 authored methods and sole command exit0, source/tool pins unchanged, receipt+mandatory matching terminal hash marker+actual outer exit0+all-state owned0; actual tool termination mandatory",
+  "prior_actual_controls": "27800348 core13commands/76C++assertions unchanged; no rerun/no extension to native C++"
+}
