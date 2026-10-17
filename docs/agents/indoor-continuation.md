@@ -13,7 +13,68 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 05:48 UTC
+## Current execution checkpoint — 2026-10-17 06:03 UTC
+
+Goal ACTIVE/UNFINISHED. New position-only map-registration experiment ACTUALLY
+PASSED22.82s/180/tool0: exact frozen601 native/witness/AND source, two selected
+reference XY positions only, no reference orientation/Z/future fit/clock fitting
+or reseed. Source-selected first ordinal33; second173 at0.5m chord,188 at1m,
+sealed before oracle access. Under the explicitly declared configured-gravity
+model and experiment-only plane namespace, future XY RMSE is0.0336205m across427
+queries and0.0303729m across412. All post-second queries estimated; all601 remain
+in each of12 path denominators. Five prefixes per path match (5628 queries).
+Physical up/floor/uncertainty remain unknown; no hardware/map generalization.
+
+Strict unknown-plane and missing/late/coincident second-fix paths produce0/601
+estimates. A wrong second X by1m remains accepted and increases future RMSE to
+1.495918m/0.760190m; this is sensitivity, NOT negative rejection success. Raw
+sources, exact tap coordinates, engine events/predictions and errors stay external
+(10,947,691B). Safe publicationa8e49bb0/details3919be07, sourcef70f75c5;
+results in experiments/native-basalt-gnu-position-fix-v1/results/actual-v1.
+17 authored controls+strict types separately PASS21.68s. No production changes.
+
+Actual current app gate1e868108 COMPLETED FAILED533.264635s/tool1: two new camera
+guards PASS16.698s, moduleES2022 PASS42.281s, scoped55-file lint PASS48.347s with
+0errors/0warnings, full current mobile types PASS64.468s. Sole failure: Metro240s
+cap, actual242.018s/TERM, no bundle/diagnostic. All5 PGs absent/owned[]/all source
+checks held/OOM0; peak sampled owned633,765,888B. Immutable safe proof is under
+docs/research/native-basalt-android-host/frontend-witness-v2/qualified-app-attempt-2.
+Cause remains UNKNOWN. Installed-source investigation3a9fd709 identifies bounded
+runBuild/onBegin/progress/onComplete/return hooks; instrumentation is being added
+without changing native deadlines or pretending the build passed.
+
+Concrete product gap found: CABI2 was not forwarding checked magnetic/pressure
+auxiliary observations while its camera source runs. JS owns the fix in the
+CABI2 session/selector only, reusing the existing checked controller source scope,
+source-clock/owner guards and synchronous auxiliary retirement. No pose/floor
+promotion or first-batch epoch inference. Current gate terminal releases source
+freeze; follow-up tests are not yet run.
+
+Executable genuine dual guest caller8682ba88 binds ce9cc95b plan/23b31e66 APK,
+actual exit/wall/source/plan/PID-start/groups, original3990+20 bounds and full
+copy/growth reserve. Level1 independent raw-journal publisher and real publisher
+observer are implemented; source-only controls resolve failed-status, cross-run
+and reaped-child-exit preservation seams. Runtime is admitted, queued after final
+tiny pure controls; no guest/Android pass is claimed here. Production V2 Service
+guest/raw audit/publisher7111d79e and exact shipped package admission27e3c9ad/
+d28872d6 are now implemented but still require genuine L1 then L2 platform proof.
+App registry stays null. Generic x86 evidence cannot qualify arm64/iOS.
+
+Fresh whole npm verify:lint wrapper7528cf62 now owns new workspace outputs/TMPDIR
+and guards a normal-rename Next alias cutover/retained failed output/restore.
+14 lifecycle+one419430400B disk-refusal controls pass; actual old .next/target
+untouched. Execute v18 freeze/run only after guest cleanup, app source and all
+output readers settle. Preserves Node22/2048/oneworker/3740/3GiB and live tmp512/
+workspace128 guards. ARM64 NDK full22-TU crossbuild source is being prepared from
+cached genuine aarch64 tools; no compile/runtime/admission claim yet.
+
+Next: actual dual Android guest→genuine L1 publication→build/run production V2
+Service→package admission/current full APK; continue auxiliary forwarding and
+Metro phase diagnosis, then fresh whole application gate. No owner walk, payment,
+customer upload, production merge or new reminder. Stable phone lab/QR/inbox and
+protected historical raw data/caches/AVDs remain unchanged.
+
+## Previous execution checkpoint — 2026-10-17 05:48 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is implemented and exercised;
 current app/Android platform execution and a fresh whole application gate remain.
