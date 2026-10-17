@@ -13,7 +13,50 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 04:58 UTC
+## Current execution checkpoint — 2026-10-17 05:01 UTC
+
+Actual current V2 native bridge verification now PASSED214.63s/tool0/session43236:
+12 source controls,35 Kotlin assertions, both real Android/Expo/RN API scopes
+(73.919/95.910s),200 emitted classes; all7 PGs absent/sourceheld/owned[]/OOM0.
+Receipt7cfc625a/publicationc9635f75/root proof5d4ea904; sampled owned480,993,280B.
+RunnerPID was not retained; manual exact-runner-argv census empty is not invented
+PID observation. No Android/native load or Service execution follows from compile.
+
+New51 TS/UI/viewer checks all ACTUALLY PASSED in the79.1629s original attempt that
+FAILED one fixture-only ES2022 type annotation (ES2017 unrun then). A type-only
+intersection fix preserves runtime bytes; separate types-only plan8bba4d3a actually
+PASSED66.729s/tool0/Bash66.71, ES2022 AND ES2017/sourceheld/owned[]. No51 rerun.
+Final proof is being sealed; no Metro/fullmobile/wholeverify claim. Pre-attempt
+missing-model WAIT recovery is next source work; current failures after native
+attempt/model change remain fatal. Source/physical evidence limits unchanged.
+
+Two approved normal SOURCE worktree retirements ACTUALLY PASS20.46s/tool0/session
+82587 after approval9e7b9d24 was pushed. Receipt8d932d83: all542 unique root copies
+for817 large/data-like duplicate bindings held before/after; original refs remain;
+29 PGs absent/owned[]/88 aliases held; source directories absent. Observed workspace
+828,895,232→1,135,042,560B, tmp559,439,872B; concurrent attribution is limited.
+No raw/cache/SDK/AVD/branch/object deletion. Proof/restore arrays are under
+indoor-capacity-guest-v16/actual and approval.json. It fits the full prospective
+guest-copy growth formula; fresh memory/disk/runtime admission still required.
+
+Updated guest20controls/rebind/source14 ACTUALPASS0.503829s/tool0, receipt94ee42fb;
+new ccda7abe draft/full1,067,028,480B minimum is UNRELEASED, narrow source ACK pending.
+Before spending a guest boot, the Android lane now implements a separate dual
+smoke APK: existing ABI1 common Service case plus standalone actual CABI2 JNI
+Level1 proof. No fake runtime-proof pin or production-gate bypass; that new test
+produces the prerequisite for a later actual V2 Service proof. Old APK/quarantine
+remain immutable. No copy/QEMU/Android execution yet. Native4.25GiB guest lease
+is held while bounded replay/Worker tests and the new APK source/build progress.
+
+Matched Worker comparison20 pure controls actually PASS2.593842s/tool0,15Node+5
+Python/39pins held/owned[]/OOM0. OuterCPU1 override from historicalCPU3 is recorded.
+Input extraction+old/new package verification/freeze is authorized next; no ABBA
+browser or speedup claim yet. GNU13 adapter controls/types and real601 runtime
+owner/source freeze are in progress; actual replay still unrun. Root's reference
+metric adapter is delegated in disjoint new files and cannot read GT until the
+exact independently validated601 output/proof/runtime completion seal exists.
+
+## Previous execution checkpoint — 2026-10-17 04:58 UTC
 
 Goal remains ACTIVE/UNFINISHED. Actual-viewer page linking is delivered. New
 CABI2 native private Service/client/module and real mobile→host→web viewer event
