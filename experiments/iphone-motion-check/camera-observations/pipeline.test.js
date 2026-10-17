@@ -268,3 +268,59 @@ test('disposal inside tracker acceptance or post-summary clock stops later deliv
   { const f = fixture(); let pipeline, delivered = 0; class Tracker { reset() {} accept() { pipeline.dispose(); return {}; } } pipeline = f.make({ Tracker, onLocalFeatures() { delivered++; } }); await pipeline.start(); f.next(); assert.equal(delivered, 0); assert.equal(f.summaries.length, 0); assert.equal(f.timers.size, 0); }
   { const f = fixture(); let pipeline, clock = 0; pipeline = f.make({ nowPerformance() { clock++; if (clock === 3) pipeline.dispose(); return 100 + clock; } }); await pipeline.start(); f.next(); assert.equal(f.summaries.length, 1); assert.equal(f.timers.size, 0); }
 });
+
+test('producer construction exposes immutable actual local scope before any image read', async () => {
+  const f = fixture(), values = [], pipeline = f.make({ onLocalFeatures(value) { values.push(value); } });
+  const scope = pipeline.localFeatureSource;
+  assert.equal(f.readCount(), 0); assert.equal(values.length, 0);
+  assert.equal(scope.protocol, 'walkthu-go-local-feature-source/v1');
+  assert.match(scope.epoch, /^authored-session:camera-observation-\d+$/);
+  assert.equal(scope.imageFrameId, `${scope.epoch}:gl-output-pixel-frame`);
+  assert.equal(scope.width, 160); assert.equal(scope.height, 120);
+  assert.equal(scope.sourceQualified, false); assert.equal(scope.processingDeclaration, null);
+  assert.equal(scope.availability, 'construction-scope-not-camera-readiness');
+  assert.equal(scope.captureClock, null); assert.equal(scope.nativeFrameId, null);
+  assert.ok(Object.isFrozen(scope)); assert.equal(Reflect.set(pipeline, 'localFeatureSource', {}), false);
+  await pipeline.start(); f.next();
+  assert.equal(values[0].epoch, scope.epoch); assert.equal(values[0].imageFrameId, scope.imageFrameId);
+  assert.equal(values[0].pixelTransformId, scope.pixelTransformId);
+  assert.equal(values[0].width, scope.width); assert.equal(values[0].height, scope.height);
+  pipeline.dispose(); assert.equal(pipeline.localFeatureSource, scope);
+});
+test('processing identity is an owned explicit declaration separate from producer facts', async () => {
+  const declaration = { protocol: 'walkthu-go-declared-processing-source/v1', processingImplementationSha256: 'a'.repeat(64) };
+  const f = fixture(), pipeline = f.make({ localProcessingDeclaration: declaration });
+  const scope = pipeline.localFeatureSource;
+  declaration.processingImplementationSha256 = 'b'.repeat(64);
+  assert.equal(scope.processingDeclaration.processingImplementationSha256, 'a'.repeat(64));
+  assert.equal(scope.processingDeclaration.authority, 'caller-declared-source-not-runtime-attestation');
+  assert.equal(scope.sourceQualified, false); assert.ok(Object.isFrozen(scope.processingDeclaration));
+  assert.equal(Object.isFrozen(declaration), false); assert.equal('processingImplementationSha256' in scope, false);
+  await pipeline.start(); f.next(); assert.equal(f.summaries.length, 1); pipeline.dispose();
+});
+test('malformed or hostile optional processing declarations stay unknown without stopping recording', async () => {
+  let getterReads = 0;
+  const getter = Object.defineProperty({ protocol: 'walkthu-go-declared-processing-source/v1' }, 'processingImplementationSha256',
+    { enumerable: true, get() { getterReads++; throw Error('hostile-declaration'); } });
+  const hostile = new Proxy({}, { ownKeys() { throw Error('hostile-declaration-proxy'); } });
+  for (const declaration of [null, {}, { protocol: 'wrong', processingImplementationSha256: 'a'.repeat(64) },
+    { protocol: 'walkthu-go-declared-processing-source/v1', processingImplementationSha256: true },
+    { protocol: 'walkthu-go-declared-processing-source/v1', processingImplementationSha256: 'a'.repeat(64), qualified: true }, getter, hostile]) {
+    const f = fixture(), pipeline = f.make({ localProcessingDeclaration: declaration });
+    assert.equal(pipeline.localFeatureSource.processingDeclaration, null);
+    await pipeline.start(); f.next(); assert.equal(f.summaries.length, 1); assert.deepEqual(f.failures, []); pipeline.dispose();
+  }
+  assert.equal(getterReads, 0);
+});
+test('separate pipeline instances retain distinct captured scopes and stale reads cannot rebind them', async () => {
+  const old = fixture(), fresh = fixture(), before = [], after = [];
+  const first = old.make({ onLocalFeatures(value) { before.push(value); } });
+  const second = fresh.make({ onLocalFeatures(value) { after.push(value); } });
+  assert.notEqual(first.localFeatureSource.epoch, second.localFeatureSource.epoch);
+  await first.start(); const retained = old.timers.values().next().value.fn;
+  old.next(); first.dispose(); await second.start(); retained(); fresh.next();
+  assert.equal(before.length, 1); assert.equal(after.length, 1);
+  assert.equal(before[0].epoch, first.localFeatureSource.epoch);
+  assert.equal(after[0].epoch, second.localFeatureSource.epoch);
+  assert.equal(after[0].readOrdinal, 0); second.dispose();
+});

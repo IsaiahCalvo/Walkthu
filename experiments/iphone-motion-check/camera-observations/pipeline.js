@@ -1,7 +1,24 @@
 const { createLocalFeaturePort } = require('./local-feature-port');
 const WIDTH = 160, HEIGHT = 120, INTERVAL_MS = 125, SUMMARY_MS = 1000;
+const LOCAL_PIXEL_TRANSFORM = 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down';
 let nextEpoch = 0;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
+
+function ownLocalProcessingDeclaration(value) {
+  // Optional caller source identity is not an attestation of runtime processing.
+  try {
+    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        ![Object.prototype, null].includes(Object.getPrototypeOf(value)) || Object.getOwnPropertySymbols(value).length) return null;
+    const fields = Object.getOwnPropertyDescriptors(value);
+    if (Object.keys(fields).length !== 2 || !fields.protocol || !fields.processingImplementationSha256 ||
+        !('value' in fields.protocol) || !('value' in fields.processingImplementationSha256) ||
+        fields.protocol.value !== 'walkthu-go-declared-processing-source/v1' ||
+        typeof fields.processingImplementationSha256.value !== 'string' || !/^[0-9a-f]{64}$/.test(fields.processingImplementationSha256.value)) return null;
+    return Object.freeze({ protocol: fields.protocol.value,
+      processingImplementationSha256: fields.processingImplementationSha256.value,
+      authority: 'caller-declared-source-not-runtime-attestation' });
+  } catch { return null; }
+}
 
 function createPixelRenderer(gl, cameraTexture) {
   const resources = [];
@@ -48,10 +65,15 @@ function createPixelRenderer(gl, cameraTexture) {
 /** The recording summary never contains pixels/features. An explicitly injected
  * local sink may receive bounded volatile software observations before summary. */
 function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroyCameraTextureAsync,
-  Tracker, ObservationAdapter, onLocalFeatures, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
+  Tracker, ObservationAdapter, onLocalFeatures, localProcessingDeclaration, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
   schedule = (callback, delay) => setTimeout(callback, delay), cancel = timer => clearTimeout(timer) }) {
   if (typeof sessionKey !== 'string' || !sessionKey.trim() || typeof Tracker !== 'function') throw TypeError('Explicit camera session and tracker required');
   const epoch = `${sessionKey}:camera-observation-${++nextEpoch}`;
+  const localFeatureSource = Object.freeze({ protocol: 'walkthu-go-local-feature-source/v1',
+    epoch, imageFrameId: `${epoch}:gl-output-pixel-frame`, pixelTransformId: LOCAL_PIXEL_TRANSFORM,
+    width: WIDTH, height: HEIGHT, captureClock: null, nativeFrameId: null,
+    sourceQualified: false, availability: 'construction-scope-not-camera-readiness',
+    processingDeclaration: ownLocalProcessingDeclaration(localProcessingDeclaration) });
   const tracker = new Tracker();
   let disposed = false, started = false, texture = null, renderer = null, timer = null;
   let ordinal = 0, lastSummary = -Infinity, ticking = false, localFeatures = null;
@@ -83,12 +105,12 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
       const receiptClock = { id: 'expo-js-performance', epoch, value: after, unit: 'ms', semantics: 'receipt-only',
         mappedSessionMs: null, mappingErrorMs: null, acquisitionQualified: false };
       const feature = tracker.accept({ width: WIDTH, height: HEIGHT, stride: WIDTH * 4, format: 'rgba8', data: pixels,
-        frameId: `${epoch}:gl-output-pixel-frame`, epoch, imageTransformId: 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down',
+        frameId: `${epoch}:gl-output-pixel-frame`, epoch, imageTransformId: LOCAL_PIXEL_TRANSFORM,
         callbackFrameId: `${epoch}:read-attempt-${sequence}`, callbackSequence: sequence,
         nativeFrameId: null, receiptClock, captureClock: null, presentationClock: null, mediaClock: null });
       if (disposed) return;
       localFeatures?.deliver(feature, { readOrdinal: sequence, imageFrameId: `${epoch}:gl-output-pixel-frame`,
-        pixelTransformId: 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down',
+        pixelTransformId: LOCAL_PIXEL_TRANSFORM,
         width: WIDTH, height: HEIGHT, beforeMs: before, afterMs: after });
       if (disposed) return;
       if (Object.prototype.hasOwnProperty.call(statesSinceSummary, feature.state)) statesSinceSummary[feature.state]++;
@@ -114,7 +136,7 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
     } catch { if (!disposed) fail('camera-readback-or-frontend-failed'); }
     finally { ticking = false; }
   }
-  return { dispose, async start() {
+  const pipeline = { dispose, async start() {
     if (started || disposed) return false;
     started = true;
     try {
@@ -129,6 +151,9 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
       timer = pending; return true;
     } catch { if (!disposed) fail('camera-texture-unavailable'); return false; }
   } };
+  // Captured before any frame or async start; callers need not infer scope from a DTO.
+  Object.defineProperty(pipeline, 'localFeatureSource', { value: localFeatureSource, enumerable: true });
+  return pipeline;
 }
 
 class CameraModeGate {
