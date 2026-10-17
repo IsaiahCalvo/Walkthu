@@ -35,7 +35,7 @@ export function createWitnessV2Session(options:WitnessV2Options){
  const settings=Object.freeze({...options}),port=settings.port;
  // Snapshot independent model/admission before any asynchronous inspection/create.
  const capturedModel=freeze(JSON.parse(JSON.stringify(settings.model)) as PreparedNativeModel);
- const model=prepareV2Model(capturedModel.profile,capturedModel.declaration.processing_implementation_sha256);
+ const model=freeze(prepareV2Model(capturedModel.profile,capturedModel.declaration.processing_implementation_sha256));
  if(!same(model,capturedModel))throw Error("native-v2-independent-prepared-model-required");
  const admission=Object.freeze({...settings.admission});
  let owner:NativeWitnessV2Owner|null=null,initialization:Promise<NativeWitnessV2Owner>|null=null;
@@ -112,5 +112,5 @@ export function createWitnessV2Session(options:WitnessV2Options){
    return Object.freeze({disposed,nativeDestroyed:destroyed,binderDeathObserved:result.binderDeathObserved,processExitObserved:result.processExitObserved,reason:disposed?"native-v2-actual-destroy-death-exit":"native-v2-retirement-evidence-incomplete"});
   }catch{retire("native-v2-close-unconfirmed");return failedClose("native-v2-close-unconfirmed");}})();return closeResult;
  }
- return Object.freeze({ready,submit,close,retirementEvidence:()=>retirement,withdraw:()=>retire("native-v2-explicit-withdrawal"),snapshot:()=>Object.freeze({stopped,attempted,flight,nextOrdinal,requestId:request.toString()})});
+ return Object.freeze({ready,submit,close,/** Raw observed completion only; never independently grants current owner/destroy/exit. */retirementEvidence:()=>retirement,withdraw:()=>retire("native-v2-explicit-withdrawal"),snapshot:()=>Object.freeze({stopped,attempted,flight,nextOrdinal,requestId:request.toString()})});
 }
