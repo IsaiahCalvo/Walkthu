@@ -44,3 +44,34 @@ held pre/post/final, sampled Python+child215,867,392B, known group absent and
 OOM3 deltas zero. The unchanged noise fixture yields10/80 partial candidates;
 actual unchanged geometry rejects10 matches (<24). This tests a real adverse
 input, not an assertion that LK/FB can certify physical correspondence.
+
+Corrected actual305 image→unchanged geometry replay completed: tool0, full Bash
+16.31s, all633 pre/post/final source pins held. FIRST201 produces a seed at171
+from159, then three independent PnP poses at172–174. Read175 retains27 actual
+individual candidates but only22 match the existing45-point map, so the unchanged
+24-match PnP gate abstains and tracking remains lost through200. This is roughly
+0.1s of conditional arbitrary-gauge poses, not usable continuous tracking, measured
+position accuracy, phone qualification or floor-plan registration. The geometry
+owner accepts176 requests; the source binding still journals all201. Fresh101
+full feature/geometry causal equality and all305 pixel headers (except declared
+processing identity) pass. Empty/frozen yield zero poses. The original failed
+setup, orphan ownership evidence and all original baselines remain preserved.
+
+The corrected worker constructs owners and validates the exact case matrix before
+spawning, and reaps the producer before downstream cleanup. Three actual lifecycle
+controls pass for missing cases, invalid byte-header failure and SIGTERM during a
+source wait. These do not retroactively clean the first failed attempt. Actual
+new attempt group cleanup is empty; all8 recorded epochs are absent and OOM3
+counter deltas zero. Sampled whole owned chain RSS255,414,272B, maxgap.241061s;
+this remains best-effort observation rather than a continuous bound.
+
+The next bottleneck is map support, not frontend unknown/reset: at172/173/174
+mapped matches are47/47/44, each succeeds; one third-view checked landmark enters
+after174’s pose. At175,23 of45 mapped IDs are absent and five current IDs are
+unmapped (three first observed at175). Recent candidate births reject9 at173 and11
+at174 for insufficient-forward-parallax; the sole pending candidate passes its
+third view at174, with no later-view rejection/unknown. No birth/check occurs at175
+because its current independent pose fails first. Descriptor relocalization or
+stronger justified future map support can be investigated without reducing24 or
+parallax gates. Exact map-member/candidate IDs were not emitted by the tracker;
+any identity-specific claim beyond these journaled counts remains unknown.

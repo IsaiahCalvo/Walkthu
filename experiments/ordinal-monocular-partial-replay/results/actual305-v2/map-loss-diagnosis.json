@@ -1,0 +1,193 @@
+{
+  "schema": "partial305-map-loss-count-diagnosis/v1",
+  "source": {
+    "path": "/tmp/indoor-partial-first201-3d3e8538-646d-4eda-bc80-bf9cdb0a9e7f/nominal.jsonl",
+    "bytes": 3073174,
+    "sha256": "af2ff1d122205fd4e2ec9667c4f7d1c5792fc99fb359566cb32beaaad6fa5b58"
+  },
+  "source_pre_post_held": true,
+  "rows": [
+    {
+      "readOrdinal": 171,
+      "phase": "provisional-seed",
+      "reason": "owned-seed-awaiting-new-current-PnP",
+      "currentFeatures": 60,
+      "previousCurrentIDs": 60,
+      "commonCurrentIDs": 60,
+      "newCurrentIDs": 0,
+      "retiredCurrentIDs": 0,
+      "counts": null,
+      "landmarksAfter": 47,
+      "pendingAfter": 0,
+      "insertedTotal": 0,
+      "prunedTotal": 0,
+      "mapMaintenance": null,
+      "replenishment": {
+        "added": 0,
+        "retained": 60,
+        "deferredUntilFutureFlow": true,
+        "futurePool": 60
+      }
+    },
+    {
+      "readOrdinal": 172,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "currentFeatures": 58,
+      "previousCurrentIDs": 60,
+      "commonCurrentIDs": 58,
+      "newCurrentIDs": 0,
+      "retiredCurrentIDs": 2,
+      "counts": {
+        "currentFeatures": 58,
+        "mappedMatches": 47,
+        "unmappedFeatures": 11,
+        "prePoseLandmarkDenominator": 47
+      },
+      "landmarksAfter": 47,
+      "pendingAfter": 0,
+      "insertedTotal": 0,
+      "prunedTotal": 0,
+      "mapMaintenance": {
+        "inserted": 0,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 0,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 0,
+        "birthRejections": {},
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      },
+      "replenishment": {
+        "added": 2,
+        "retained": 58,
+        "deferredUntilFutureFlow": true,
+        "futurePool": 60
+      }
+    },
+    {
+      "readOrdinal": 173,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "currentFeatures": 59,
+      "previousCurrentIDs": 58,
+      "commonCurrentIDs": 57,
+      "newCurrentIDs": 2,
+      "retiredCurrentIDs": 1,
+      "counts": {
+        "currentFeatures": 59,
+        "mappedMatches": 47,
+        "unmappedFeatures": 12,
+        "prePoseLandmarkDenominator": 47
+      },
+      "landmarksAfter": 47,
+      "pendingAfter": 1,
+      "insertedTotal": 0,
+      "prunedTotal": 0,
+      "mapMaintenance": {
+        "inserted": 0,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 0,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 1,
+        "birthRejections": {
+          "insufficient-forward-parallax": 9
+        },
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      },
+      "replenishment": {
+        "added": 1,
+        "retained": 59,
+        "deferredUntilFutureFlow": true,
+        "futurePool": 60
+      }
+    },
+    {
+      "readOrdinal": 174,
+      "phase": "tracking",
+      "reason": "conditional-streaming-camera-map",
+      "currentFeatures": 57,
+      "previousCurrentIDs": 59,
+      "commonCurrentIDs": 56,
+      "newCurrentIDs": 1,
+      "retiredCurrentIDs": 3,
+      "counts": {
+        "currentFeatures": 57,
+        "mappedMatches": 44,
+        "unmappedFeatures": 13,
+        "prePoseLandmarkDenominator": 47
+      },
+      "landmarksAfter": 45,
+      "pendingAfter": 0,
+      "insertedTotal": 1,
+      "prunedTotal": 3,
+      "mapMaintenance": {
+        "inserted": 1,
+        "duplicateWorldCandidates": 0,
+        "checkedPending": 1,
+        "unknown": {},
+        "rejected": {},
+        "createdPending": 0,
+        "birthRejections": {
+          "insufficient-forward-parallax": 11
+        },
+        "insertionAfterCurrentPnP": true,
+        "automaticReseed": false
+      },
+      "replenishment": {
+        "added": 3,
+        "retained": 57,
+        "deferredUntilFutureFlow": true,
+        "futurePool": 60
+      }
+    },
+    {
+      "readOrdinal": 175,
+      "phase": "lost",
+      "reason": "pnp-insufficient-map-matches",
+      "currentFeatures": 27,
+      "previousCurrentIDs": 57,
+      "commonCurrentIDs": 24,
+      "newCurrentIDs": 3,
+      "retiredCurrentIDs": 33,
+      "counts": {
+        "currentFeatures": 27,
+        "mappedMatches": 22,
+        "unmappedFeatures": 5,
+        "prePoseLandmarkDenominator": 45
+      },
+      "landmarksAfter": 45,
+      "pendingAfter": 0,
+      "insertedTotal": 1,
+      "prunedTotal": 3,
+      "mapMaintenance": null,
+      "replenishment": {
+        "added": 26,
+        "retained": 27,
+        "deferredUntilFutureFlow": true,
+        "futurePool": 53
+      }
+    }
+  ],
+  "loss175": {
+    "mappedMatches": 22,
+    "prePoseLandmarks": 45,
+    "mappedIDsAbsentAtCurrent": 23,
+    "currentUnmapped": 5,
+    "currentNewIDs": 3,
+    "currentContinuedButUnmapped": 2,
+    "pendingAtLoss": 0,
+    "pruningBeforeFailedPnP": false,
+    "insertionBeforeCurrentPnP": false,
+    "loweredGates": false
+  },
+  "unknown": [
+    "Identity of newly inserted174 landmark and its survival at175; candidate/map IDs not emitted.",
+    "Per-birth parallax/rank/reprojection numerical values; only categorized birth reasons emitted.",
+    "Physical accuracy/drift/phone/carry/floor/plan registration."
+  ],
+  "scope": "Hash-guarded projection/count arithmetic only, no image decode/pose solver/GT/rerun/threshold changes."
+}
