@@ -1,6 +1,6 @@
 {
   "all_inner_deadline_source_resource_publication_logic_changed": false,
-  "derived_sha256": "50c1b7eaf7bc367028d434fe31abb85f95a7f51ae94a8bbd81092c8c9733e021",
+  "derived_sha256": "51cb0cc1c121687dd454ff46ede9f1291ec4cd1e2c828b7344ac4c2316d1b494",
   "edits": [
     {
       "after": "Research-only905 owner; add mandatory OOM3 and exact scoped64MiB admission.",
@@ -20,6 +20,11 @@
     {
       "after": "All inner command/PPID/starttick/PG/subreaper/source/publication and cap-enforcement logic remains original.",
       "before": "All command/cap/PPID/starttick/PG/subreaper/source/publication logic remains original.",
+      "count": 1
+    },
+    {
+      "after": "'wrapper':'research905-exact64MiB-output-admission-and-three-OOM-counter/v1'",
+      "before": "'wrapper':'stats-only-three-OOM-counter/v1'",
       "count": 1
     }
   ],

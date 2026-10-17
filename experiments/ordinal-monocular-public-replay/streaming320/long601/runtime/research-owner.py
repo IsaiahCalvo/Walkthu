@@ -24,5 +24,5 @@ module.stats=stats
 from research_cap import bind_research_output_cap
 module.output_cap=bind_research_output_cap(module.output_cap)
 code=module.main();elapsed=time.monotonic()-START
-print(json.dumps({'wrapper':'stats-only-three-OOM-counter/v1','actual_wrapper_elapsed_s':elapsed,'three_OOM_observation_calls':calls,'generic_owner_exit':code,'actual_tool_exit_required':True}),flush=True)
+print(json.dumps({'wrapper':'research905-exact64MiB-output-admission-and-three-OOM-counter/v1','actual_wrapper_elapsed_s':elapsed,'three_OOM_observation_calls':calls,'generic_owner_exit':code,'actual_tool_exit_required':True}),flush=True)
 raise SystemExit(code if code else (0 if elapsed<360 and calls>0 else 1))
