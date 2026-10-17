@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: three full anchors define only a conditional empirical mapping and all residual denominators
+ok 1 - three full anchors define only a conditional empirical mapping and all residual denominators
+  ---
+  duration_ms: 10.522821
+  type: 'test'
+  ...
+# Subtest: reflection relative to ordered empirical basis is explicit and preserves all three taps
+ok 2 - reflection relative to ordered empirical basis is explicit and preserves all three taps
+  ---
+  duration_ms: 3.450191
+  type: 'test'
+  ...
+# Subtest: arbitrary in-page rotation and translation preserve the authored mapping
+ok 3 - arbitrary in-page rotation and translation preserve the authored mapping
+  ---
+  duration_ms: 5.096068
+  type: 'test'
+  ...
+# Subtest: camera-gauge translation leaves page prediction invariant
+ok 4 - camera-gauge translation leaves page prediction invariant
+  ---
+  duration_ms: 5.667456
+  type: 'test'
+  ...
+# Subtest: tilted 3D camera basis does not require physical up or source XY projection
+ok 5 - tilted 3D camera basis does not require physical up or source XY projection
+  ---
+  duration_ms: 3.280997
+  type: 'test'
+  ...
+# Subtest: arbitrary positive camera-gauge scale leaves prediction invariant within numerical bounds
+ok 6 - arbitrary positive camera-gauge scale leaves prediction invariant within numerical bounds
+  ---
+  duration_ms: 4.954624
+  type: 'test'
+  ...
+# Subtest: reflected 3D gauge is a coordinate change, never physical handedness evidence
+ok 7 - reflected 3D gauge is a coordinate change, never physical handedness evidence
+  ---
+  duration_ms: 1.542332
+  type: 'test'
+  ...
+# Subtest: all six authored anchor orders preserve mapping when chronological confirmations follow that order
+ok 8 - all six authored anchor orders preserve mapping when chronological confirmations follow that order
+  ---
+  duration_ms: 4.221263
+  type: 'test'
+  ...
+# Subtest: exactly three confirmations are required, with no duplicate or missing anchor denominator
+ok 9 - exactly three confirmations are required, with no duplicate or missing anchor denominator
+  ---
+  duration_ms: 2.231637
+  type: 'test'
+  ...
+# Subtest: coincident camera positions reject rather than choosing an arbitrary plane
+ok 10 - coincident camera positions reject rather than choosing an arbitrary plane
+  ---
+  duration_ms: 2.926118
+  type: 'test'
+  ...
+# Subtest: coincident or nearly coincident page taps are rejected
+ok 11 - coincident or nearly coincident page taps are rejected
+  ---
+  duration_ms: 3.957847
+  type: 'test'
+  ...
+# Subtest: collinear camera positions cannot supply the missing plane
+ok 12 - collinear camera positions cannot supply the missing plane
+  ---
+  duration_ms: 1.133344
+  type: 'test'
+  ...
+# Subtest: nearly collinear camera positions fail the fixed dimensionless area gate
+ok 13 - nearly collinear camera positions fail the fixed dimensionless area gate
+  ---
+  duration_ms: 1.363793
+  type: 'test'
+  ...
+# Subtest: collinear and nearly collinear page triangles are rejected independently
+ok 14 - collinear and nearly collinear page triangles are rejected independently
+  ---
+  duration_ms: 3.353077
+  type: 'test'
+  ...
+# Subtest: inconsistent noncollinear triangles cannot silently choose an affine shear
+ok 15 - inconsistent noncollinear triangles cannot silently choose an affine shear
+  ---
+  duration_ms: 1.416979
+  type: 'test'
+  ...
+# Subtest: an inconsistent third tap fails instead of ignoring its residual
+ok 16 - an inconsistent third tap fails instead of ignoring its residual
+  ---
+  duration_ms: 0.623304
+  type: 'test'
+  ...
+# Subtest: future departure from empirical plane remains unknown and cannot refit it
+ok 17 - future departure from empirical plane remains unknown and cannot refit it
+  ---
+  duration_ms: 4.555871
+  type: 'test'
+  ...
+# Subtest: small tolerated plane residual remains explicit and is not a physical error estimate
+ok 18 - small tolerated plane residual remains explicit and is not a physical error estimate
+  ---
+  duration_ms: 5.657002
+  type: 'test'
+  ...
+# Subtest: projection before or at the last confirmation is forbidden without retrospective route fitting
+ok 19 - projection before or at the last confirmation is forbidden without retrospective route fitting
+  ---
+  duration_ms: 2.664952
+  type: 'test'
+  ...
+# Subtest: out-of-page future coordinates are explicit and never clamped
+ok 20 - out-of-page future coordinates are explicit and never clamped
+  ---
+  duration_ms: 6.018363
+  type: 'test'
+  ...
+# Subtest: same-page scope includes document, asset revision, page index and actual page size
+ok 21 - same-page scope includes document, asset revision, page index and actual page size
+  ---
+  duration_ms: 6.846119
+  type: 'test'
+  ...
+# Subtest: anchor world conflicts and future world replacement are unknown
+ok 22 - anchor world conflicts and future world replacement are unknown
+  ---
+  duration_ms: 2.190691
+  type: 'test'
+  ...
+# Subtest: fix events and source sequences must be distinct and strictly chronological
+ok 23 - fix events and source sequences must be distinct and strictly chronological
+  ---
+  duration_ms: 1.65014
+  type: 'test'
+  ...
+# Subtest: nonfinite positions, tap coordinates and source sequence cannot produce a model
+ok 24 - nonfinite positions, tap coordinates and source sequence cannot produce a model
+  ---
+  duration_ms: 2.848009
+  type: 'test'
+  ...
+# Subtest: unbounded coordinates and an unrepresentable gauge scale remain unknown
+ok 25 - unbounded coordinates and an unrepresentable gauge scale remain unknown
+  ---
+  duration_ms: 3.355847
+  type: 'test'
+  ...
+# Subtest: caller mutation cannot revise registered anchors, page or future results
+ok 26 - caller mutation cannot revise registered anchors, page or future results
+  ---
+  duration_ms: 3.002951
+  type: 'test'
+  ...
+# Subtest: serialized or caller-appointed ticket and verified/up flags cannot appoint authority
+ok 27 - serialized or caller-appointed ticket and verified/up flags cannot appoint authority
+  ---
+  duration_ms: 1.987752
+  type: 'test'
+  ...
+# Subtest: accessor inputs are rejected without invoking an accessor-supplied confirmation
+ok 28 - accessor inputs are rejected without invoking an accessor-supplied confirmation
+  ---
+  duration_ms: 1.529218
+  type: 'test'
+  ...
+# Subtest: policy is fixed before source evaluation and has no threshold fitter or future correction setter
+ok 29 - policy is fixed before source evaluation and has no threshold fitter or future correction setter
+  ---
+  duration_ms: 6.42521
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1803.518325
