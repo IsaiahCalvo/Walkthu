@@ -1,7 +1,12 @@
 # GNU601 diagnostic accuracy
 
-Source implementation; actual GNUv2 outputs and reference have not been opened
-by this lane. This does not qualify tracking or deliver a metric result.
+Actual fixed601 diagnostic evaluation completed in9.05s/tool0 after successful
+independent raw/witness/native-close/footer/EOF and actual owner/tool seals.
+All601 poses and reference brackets were scored; the forced first-source anchor
+is excluded from600 absolute errors. Translation RMSE0.025766m on this single
+known-calibration public sequence. See results/actual601-v1/REPORT.md and its exact
+plan, receipts, aggregate, tool observation and independent safe-source audit.
+Phone/map/carry accuracy remains unqualified.
 
 Actual authored verification:42 controls pass in0.416616s (tool exit0/0.535864s),
 including full601 denominator/endpoint, missing/extra rows, sticky retirement,
@@ -50,7 +55,9 @@ records without reference-assisted selection. This new consumer is source-ordere
 offline file replay; old ABI1 source-paced timing is separate. No Android capture,
 phone speed, physical up, walking direction or map-accuracy claim follows.
 
-Next executable work: finish the independent GNUv2 cursor, seal actual601 output,
-freeze its output/proof/reference/tool/source identities and a bounded child-free
-scoring runner, then execute authored controls followed by the real post-only
-evaluation. No source/GT fitting, estimator rerun or owner phone walk is needed.
+The independent601 cursor, exact12-ref binding, child-free score runner and
+actual evaluation are complete for this case. Five scored prefixes (469 rows)
+exactly match the full-run prefix; no future fit or later reseed. Next: actual
+Android JNI/Service execution, current mobile/Metro/full application checks and
+natural-carry/registration qualification beyond this short calibrated sequence.
+No source/GT fitting or new owner phone walk is needed.

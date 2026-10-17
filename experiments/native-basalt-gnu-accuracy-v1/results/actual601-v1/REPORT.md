@@ -7,8 +7,8 @@ available, with one forced first-source anchor excluded from absolute error.
 
 | Diagnostic | Queries/errors | Result |
 | --- | --- | --- |
-| Absolute translation, all601 cohort | 600 errors +1 forced anchor | RMSE0.025766m; p950.055111m; max0.063993m |
-| Conditional policy group | 568 errors | RMSE0.025528m; p950.055085m |
+| Absolute translation, all601 cohort | 600 errors +1 forced anchor | RMSE 0.025766m; p95 0.055111m; max 0.063993m |
+| Conditional policy group | 568 errors | RMSE 0.025528m; p95 0.055085m |
 | Waiting policy group | 32 errors +1 forced anchor | RMSE0.029676m |
 |20-frame relative translation |581 pairs, about1s | RMSE0.015373m |
 | Saved prefixes |1/8/32/128/300 queries | All469 trace records exactly match the full-run prefix |
