@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-worker-independent-source-audit/v1",
+  "status": "SOURCE_ONLY",
+  "reviewed_files": [
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/host-bridge.mjs",
+      "sha256": "30579784033108b9140f37f05e762c85b4458ce8c1c02a96ebfa4b34e5409218"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/protocol.mjs",
+      "sha256": "cb255532e1d809992e8a94e86ff567088f4dadd99e04db545a40e9d08f5a614f"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/worker-runtime.mjs",
+      "sha256": "11df8e3f9b9ec813c0adbac17b4deecb4e6aa92693011c39f516a5e52d175bda"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/worker-entry.mjs",
+      "sha256": "65fcaff98fc6ddd90a547c2fb4e98898004ab83d38caac527bc3aaf8641ec84f"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/html.mjs",
+      "sha256": "05bb07901bd377b024ed9b3e2d2c51b8d1cddd66d8cfb2f4532918ea250b89f2"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/NativeGaugeWorkerView.js",
+      "sha256": "7955da5a1ce35d3101bdc802e5bfcbc54dd0e3e57339792f90f9970c49362414"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/worker-source.json",
+      "sha256": "71a61816b9f3835b65bd01112d2e2c917b3f5207b32131f6d88732e835619c73"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/gauge-worker/test-fixture.mjs",
+      "sha256": "162f5c67519f28b2f862e5c0e093efb4ddc2033bcaa0e77673e85773925fbf55"
+    },
+    {
+      "path": "experiments/iphone-motion-check/camera-observations/NativeCameraGaugePanel.js",
+      "sha256": "fa7df49002348b6ce9c9a78214cf48fe3245ce7b0cb09312a737749479438ec7"
+    }
+  ],
+  "finding": "Freshness subtracts enqueue time; an already stale original readback receipt can acquire a fresh display deadline. Independent stale-receipt control prepared UNRUN.",
+  "runtime_scope": "No tests or numerical computations executed by this independent source audit. Existing sibling19-control result belongs to sibling.",
+  "next": "Freeze fixed source and run independent stale receipt control under root-agreed30s/256MiB; generated worker305 heartbeat qualification afterward."
+}
