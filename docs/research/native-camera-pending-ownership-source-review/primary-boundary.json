@@ -1,0 +1,77 @@
+{
+  "protocol": "walkthu-native-camera-transport-ownership-source-review/v1",
+  "status": "primary-source-boundary-reviewed-coordinator-pending",
+  "source_commit": "de50827d3b3d9a5ac80bef4d61ae67a0259da64a",
+  "source_files": [
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "sha256": "bbeb6dea9bfe407df7bdb21a02a7711f68de23383dfc139c64ec1b8e83d266e4",
+      "git_blob": "b1cdc67f2abc5d62a9c2c582920276c9754cd59f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "sha256": "f80d5b455e20319fe723c4c6dd2727c4a66d7b87496856399b9debc402147967",
+      "git_blob": "d71045d1168987042fffa394d7cfcdf7ec6d1b4f"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/WalkthuIndoorCaptureModule.kt",
+      "sha256": "b356e0aeed177c62e0230161f61f753e22961e85ab13bc1af5019bc751e0241c",
+      "git_blob": "98ed441a278112b242a17f570c597652ac0d58e2"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "sha256": "e61e1c4eacc807bbf0a0e57bf5afcc9a3c89469c9d4f92bba59f703e6f234850",
+      "git_blob": "ef57334cf0aaa35152598ad8b102c3859929e0fc"
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "sha256": "c65d167d2538917f8cad1f6f40803e7d3256100f90c4d3c40de4c2260cfd0dc7",
+      "git_blob": "711c7c3142c814e83acade34eb2d56917ba41f6c"
+    }
+  ],
+  "primary_source_findings": [
+    {
+      "source": "CaptureContracts.kt:164",
+      "fact": "copyGray allocates a bounded new ByteArray and copies source Y samples through a read-only view. It does not expose borrowed ImageProxy storage."
+    },
+    {
+      "source": "IndoorCaptureView.kt:470",
+      "fact": "Base64.encodeToString produces the event immutable pixel string before scheduling main dispatch. The original ImageProxy closes in analyze finally488 independently of consumer ACK."
+    },
+    {
+      "source": "IndoorCaptureView.kt:481",
+      "fact": "Publication is gated by same live session, geometry epoch and exact frame token ownership. frameDispatchPending limits the native main dispatch seam; it is reset after dispatch or withdrawal."
+    },
+    {
+      "source": "CaptureContracts.kt:92",
+      "fact": "ACK checks exact currently pending token and clears pending. It releases next frame publication/backpressure admission only. It does not close an image, stop a camera, dispose a Worker, certify backend processing or report consumed source time."
+    },
+    {
+      "source": "indoor-capture-controller.ts:171",
+      "fact": "The JS frame parser validates bounded envelope/profile/geometry and reconstructs frozen packet metadata, cloning the nested numeric arrays it retains. pixelsBase64 is a primitive immutable JS string, independent of the earlier native ByteArray/ImageProxy lifetime."
+    },
+    {
+      "source": "indoor-capture-controller.ts:563",
+      "fact": "decodeCaptureGray allocates a fresh bounded Uint8Array and validates canonical Base64. Decoding need not precede transport ACK for native-buffer safety if the immutable string and full selected metadata already have bounded current ownership."
+    },
+    {
+      "source": "indoor-capture-controller.ts:493",
+      "fact": "Existing implementation awaits processor.processFrame before ACK; native transport and backend completion are coupled by this implementation, not by AckWindow semantics. Native ACK failure invokes stop/reset, which any new coordinator must honor synchronously."
+    }
+  ],
+  "coordinator_review_requirements": [
+    "Early native packet ACK must follow successful current-owner packet validation and bounded immutable transfer into the active/latest-pending coordinator; failure must remain explicit, not a backend ACK or consumed watermark.",
+    "Validate each ingress owner/profile/source/receipt ordering before dropping/replacing pending input. A foreign profile/rollback between valid frames cannot disappear because it was overwritten before processing.",
+    "Keep active and pending packet identity/metadata immutable and paired with their own pixels. Publish processing/candidate evidence only for the actual selected frame and actual consumed IMU proof.",
+    "Synchronous reset/ACK rejection/stop/background/scope retirement must clear pending, suppress stale completions and candidates and await independently truthful backend disposal; no queued completion may resurrect a retired source.",
+    "Return/counters for queue acceptance must not claim actual backend completion. Retain selected-frame processing counters, pending replacement counts and unknown/loss states separately.",
+    "Preserve downstream128-record limits,250ms source-gap gate,900ms process deadline, exact clocks/profile/model/provenance and retirement semantics; no generic healthy-source promotion."
+  ],
+  "limits": {
+    "new_coordinator_source_ack": false,
+    "hardware_or_bridge_execution": false,
+    "tests_or_imports": false,
+    "backend_or_vectors_or_GT_read": false,
+    "scope": "Small primary source/Git hash reads only; no native process, clocks, model accuracy or acquisition-host mapping qualification."
+  }
+}
