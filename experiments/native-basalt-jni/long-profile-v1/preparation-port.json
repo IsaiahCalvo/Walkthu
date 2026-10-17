@@ -1,0 +1,47 @@
+{
+  "original_source_sha256": "f4137f6bcb05bced2caadc6aba1a91a630409c2c73f5ccbc0898c6ed0568bab0",
+  "derived_sha256": "bc67285d9ea905f2670ac19f03bb2d6e212bebc809208dd3d08db74a310beaec",
+  "changes": [
+    [
+      "Fixed eight-frame existing measured320 profile",
+      "Fixed601-frame existing measured320 profile"
+    ],
+    [
+      "data.csv',8)",
+      "data.csv',601)"
+    ],
+    [
+      "fixed-first-eight-source-camera-files",
+      "fixed-first601-source-camera-files"
+    ],
+    [
+      "gnu-public-room1-prefix8-v1",
+      "gnu-public-room1-prefix601-v1"
+    ],
+    [
+      "gnu-public-room1-prefix8-contract-v1",
+      "gnu-public-room1-prefix601-contract-v1"
+    ],
+    [
+      "len(frames)!=8",
+      "len(frames)!=601"
+    ],
+    [
+      "fixed-eight-frame-denominator",
+      "fixed601-frame-denominator"
+    ],
+    [
+      "'frames':8,",
+      "'frames':601,"
+    ]
+  ],
+  "exact_reverse_restores_original_bytes": true,
+  "geometry_model_processing_or_pairing_changes": false,
+  "counts_and_epoch_labels_only": true,
+  "executed": false,
+  "external_manifest_bridge": {
+    "original": "plan=json.loads(body);out=a.output.absolute()",
+    "replacement": "plan=json.loads(body);out=a.output.absolute()\n metadata=Path(plan['preparation_inputs']['path']).read_bytes()\n if digest(metadata)!=plan['preparation_inputs']['sha256']:raise ValueError('exact-external-input-manifest')\n owned=json.loads(metadata)\n if set(owned)!={'dataset_root','profiles_helper','pairing_helper','sealed_models','sealed_model_sha256','dataset_rights','camera_filenames','public_inputs','extra_inputs'}:raise ValueError('exact-input-manifest-schema')\n for key,value in owned['extra_inputs'].items():\n  if key in plan['extra_inputs']and plan['extra_inputs'][key]!=value:raise ValueError('conflicting-source-input-pin')\n merged=dict(plan['extra_inputs']);merged.update(owned.pop('extra_inputs'));plan.update(owned);plan['extra_inputs']=merged",
+    "purpose": "Keep public rawfilename/source-input records external; stageplan binds exact manifest body"
+  }
+}

@@ -1,0 +1,669 @@
+{
+  "schema": "walkthu-native-basalt-stage-plan/v1",
+  "released": false,
+  "parent_plan": {
+    "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json",
+    "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb"
+  },
+  "reaper": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/go-webview-vio-bridge/reaping.py",
+    "sha256": "b9dda58de8e2c276646e37ef3b3777842cd64f3e2e2ad696c3ca0d1b39c13a93"
+  },
+  "cleanup_publication_reserve_s": 20,
+  "forecast_is_not_measured_peak_or_quota": true,
+  "virtual_is_not_RSS": true,
+  "overlay_reserve_bytes": 134217728,
+  "tmp_reserve_bytes": 536870912,
+  "extra_inputs": {
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/README.md": {
+      "bytes": 3449,
+      "sha256": "f8e3c7bc6b06bcf6a0e56d9d5fe2994c53164ff255f3a3be06758b30cf92bbe4",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/README.md"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp": {
+      "bytes": 987,
+      "sha256": "cd70ea4e78047c839d10433051d34dc197c48190909af5c6a01507620680bd42",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/plan.py": {
+      "bytes": 6923,
+      "sha256": "c191ddf637f5d43a99f21fda7ca8b3959217f66744743aea79dc0c49ad774514",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/plan.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/preparation-port.json": {
+      "bytes": 2051,
+      "sha256": "c33d54caa2fe8da15025ecaf5c91678b2b33d1a46fa01903bc19eb7f820e03e1",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/preparation-port.json"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/prepare_case.py": {
+      "bytes": 8048,
+      "sha256": "bc67285d9ea905f2670ac19f03bb2d6e212bebc809208dd3d08db74a310beaec",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/prepare_case.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay.cpp": {
+      "bytes": 11809,
+      "sha256": "4a4b9efa32518b3e7c36478b2827b1ba4ffbf000d8371aec83041a95d79e35f3",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay.cpp"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay_limits.hpp": {
+      "bytes": 960,
+      "sha256": "7244d41030f49e7e81919283b8761dfc04d008506630c2299257c098be019c76",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay_limits.hpp"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/run.py": {
+      "bytes": 17521,
+      "sha256": "91c76839b713fd134ae8736d2be7fba5e48a16e7a4b930528c67312d1a421fee",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/run.py"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/validate_stream.py": {
+      "bytes": 5869,
+      "sha256": "b733bd6a5ba65554f55ce73d22ea95105e58d59d031d8b6c00ba9f5048e5b81e",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/validate_stream.py"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-build-completion-v1/receipt.json": {
+      "bytes": 38101,
+      "sha256": "b99f8244f551f9a3b27bfefec9670d4c8419f41b74686d7d12812310956eed4b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-build-completion-v1/receipt.json"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-dependency-completion-v1/receipt.json": {
+      "bytes": 1276405,
+      "sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-dependency-completion-v1/receipt.json"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json": {
+      "bytes": 1935403,
+      "sha256": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+      "realpath": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/plan.json"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/compile_commands.json": {
+      "bytes": 50452,
+      "sha256": "4f73bbdb22d3d99d88e635f8c2b3653a7904425244afc80a3f29fcc759bd8fb7",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/compile_commands.json"
+    },
+    "/workspace/scratch/native-basalt-jni-external/long-profile601-inputs-v1.json": {
+      "bytes": 2990824,
+      "sha256": "56fda3ca917925a9aa345816b3fb456833956d51b74a4b13b749d212d502d602",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/long-profile601-inputs-v1.json"
+    },
+    "/usr/lib/x86_64-linux-gnu/Scrt1.o": {
+      "bytes": 1640,
+      "sha256": "4ca31259aee8415b60fe566c00cecfa5858f1103296b8043f175ccf2489f00ec",
+      "realpath": "/usr/lib/x86_64-linux-gnu/Scrt1.o"
+    },
+    "/usr/lib/x86_64-linux-gnu/crti.o": {
+      "bytes": 1072,
+      "sha256": "78acef26a7007f5320c98633376f2903e33895e694fbc2b91d189b38addbca8a",
+      "realpath": "/usr/lib/x86_64-linux-gnu/crti.o"
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/crtbeginS.o": {
+      "bytes": 2736,
+      "sha256": "37af2040527c75078f900a29ea4a71b22576aa5c26f1f29af7b5935cebbe571e",
+      "realpath": "/usr/lib/gcc/x86_64-linux-gnu/14/crtbeginS.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/host_consumer.cpp.o": {
+      "bytes": 382736,
+      "sha256": "7a0d7c44a3cc5c276d08746fc1fd81d1162a60ea0434d3a7f579ab9cda6bcaf3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/host_consumer.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o": {
+      "bytes": 637176,
+      "sha256": "83fdc9bfc328e6ab0e031e179f2eb53f5005ec2b12dcc2413045d7d786a24d50",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o": {
+      "bytes": 196464,
+      "sha256": "f33bd2334468d1e33b32ed853e615dbedfb1096b603812bc9c3e47cc99150b04",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o": {
+      "bytes": 243032,
+      "sha256": "e7de2fe10c869896005744c0dd87bafd03d4038c45cf8eef4977230576a5db5c",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o": {
+      "bytes": 281384,
+      "sha256": "7ee5c0efc621d0ac4009a4b1267f2f395d7add5610a3a2797ed535c7d4db0a1c",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o": {
+      "bytes": 14024,
+      "sha256": "63c81469f869bd38af450b1309e36b6570ba0cae5b7c366ecffe7fc1a05d5d9b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o": {
+      "bytes": 266872,
+      "sha256": "f48f22d1e929a5317808e5e90707ce63caa8ed0c33c600680f9f119e200d7cbd",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o": {
+      "bytes": 268216,
+      "sha256": "32e5c0f56fec62f7c31db9f887fcce9f2c3ed9df87dd8579accca3aee11dc5b2",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o": {
+      "bytes": 53104,
+      "sha256": "43ec4c1c56b64007629538a277b3daf2cc4777fc4d610276e8a0b1767ed03520",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o": {
+      "bytes": 199984,
+      "sha256": "9cd86096881f3dcf1fc3fd2f92ec54360f7d676f7c119422ca9a37f7b0e60104",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o": {
+      "bytes": 429176,
+      "sha256": "305c8aa84ff466d72f48268ceb972353e70965174cba8d9596e5bc4708117eaa",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o": {
+      "bytes": 175120,
+      "sha256": "b72b165ba9546014101f2315c33602f600fa104b417d14c5229989ffa23346bf",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o": {
+      "bytes": 186656,
+      "sha256": "eeb2d83fa48644e5705e887dd683fe204045f1ae13a6062898a27b1593f8619e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o": {
+      "bytes": 239088,
+      "sha256": "267be2e9f4dfe2d2e1bf22990c2f83b24816e856be6c03b08b85151c0476756e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o": {
+      "bytes": 4880,
+      "sha256": "59253b47d606635e4034f1c1237129156d190fc746532bc10a78179686a340b3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o": {
+      "bytes": 136456,
+      "sha256": "c18d2a7b4a7d24e50084768d4b877021ef5649209a819b1530d795a4d11c286b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o": {
+      "bytes": 18896,
+      "sha256": "d2b709eb153d08ec385d71bd8e703caf02d6b9355e158975124ebe11a1c265b3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o": {
+      "bytes": 180536,
+      "sha256": "f7f3c07cfb5b8724ad624c1dbe360297942a6d3cd887d5610107c60866215ff3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o": {
+      "bytes": 17928,
+      "sha256": "2a4f2a71d2e11af4d85fbb116a04aabf57bc6f91dbc7a809d8145706fe4b8fbc",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o": {
+      "bytes": 13240,
+      "sha256": "a278bc481d506b91aa1cdb2685256a99803142a6f5690033f7adc18d674cebe6",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o": {
+      "bytes": 1210584,
+      "sha256": "75ce0fd30c348d154c77365df041c5400866a863e15d237a8aed0888a6018e72",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o": {
+      "bytes": 935904,
+      "sha256": "597d24ecea4509cd267ed8c6f052af498c099c105edbfc3191b0555cb36fce37",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o"
+    },
+    "/usr/lib/x86_64-linux-gnu/libdl.a": {
+      "bytes": 8,
+      "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libdl.a"
+    },
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": {
+      "bytes": 2497768,
+      "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33"
+    },
+    "/usr/lib/x86_64-linux-gnu/libm.so": {
+      "bytes": 140,
+      "sha256": "55de4a3e12e17c3e2b18eb95ee21b3f46a8893ea6cab68c0a1c3a5caaf32e6cf",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libm.so"
+    },
+    "/usr/lib/x86_64-linux-gnu/libm.so.6": {
+      "bytes": 977112,
+      "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    "/usr/lib/x86_64-linux-gnu/libmvec.so.1": {
+      "bytes": 1018072,
+      "sha256": "cd2f99df70ed0fa44f79bd6322396180d19eaa1fb527b1b6e2aec9cdfc034d9d",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libmvec.so.1"
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc_s.so": {
+      "bytes": 132,
+      "sha256": "69a56a9993b7729b29b274e65016031c81f2397f176ed5ad44d59bd50425e0bd",
+      "realpath": "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc_s.so"
+    },
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+      "bytes": 182856,
+      "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a": {
+      "bytes": 3243220,
+      "sha256": "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d",
+      "realpath": "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a"
+    },
+    "/usr/lib/x86_64-linux-gnu/libpthread.a": {
+      "bytes": 8,
+      "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libpthread.a"
+    },
+    "/usr/lib/x86_64-linux-gnu/libc.so": {
+      "bytes": 283,
+      "sha256": "fe2a4ce2930fc6b3966aa987fae808375446c8d3823b8c21792e991aad9c75df",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libc.so"
+    },
+    "/usr/lib/x86_64-linux-gnu/libc.so.6": {
+      "bytes": 1995216,
+      "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    "/usr/lib/x86_64-linux-gnu/libc_nonshared.a": {
+      "bytes": 5098,
+      "sha256": "22a836e3aff767b559a703d42bde40fdb0e550297dbd99dd565f6a68b3ae8dda",
+      "realpath": "/usr/lib/x86_64-linux-gnu/libc_nonshared.a"
+    },
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": {
+      "bytes": 225672,
+      "sha256": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+      "realpath": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/crtendS.o": {
+      "bytes": 1152,
+      "sha256": "8981687575c10a2e2146947bce387769cbd118f5b8c5dda489f514dc7d2ed4c7",
+      "realpath": "/usr/lib/gcc/x86_64-linux-gnu/14/crtendS.o"
+    },
+    "/usr/lib/x86_64-linux-gnu/crtn.o": {
+      "bytes": 648,
+      "sha256": "121f2a5f12b13471dd8c7dabe3ff334df08540c270564d1a2b3c47ecbd8d3101",
+      "realpath": "/usr/lib/x86_64-linux-gnu/crtn.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/host_consumer.cpp.o.d": {
+      "bytes": 21313,
+      "sha256": "716646619f119929935cde994d45f392d5231ff19277cd837dd8e1ccc972d15d",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/host_consumer.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o.d": {
+      "bytes": 62653,
+      "sha256": "3e3a2f9e95b551690e03a3be3ccdf44c7d3dc5bb580ea35493ee0d75c32ac96b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o.d": {
+      "bytes": 60967,
+      "sha256": "75dbebe9652c251748656bcdf690200c2f69dad471c15f166b74374d5b3abc8a",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o.d": {
+      "bytes": 61292,
+      "sha256": "e461d33201f81feded9540e2d01f8614e39c7852ac4350a5ca17c62de56d9f2e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o.d": {
+      "bytes": 61482,
+      "sha256": "f305a2d5a454e17fa67b111fdfe92bffa95512eaf47e10f2daf7b1b487cde394",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o.d": {
+      "bytes": 61635,
+      "sha256": "1534136c12ee136b35fac07a471f9d3820123ff9bebe37c1a750c5631b6d9014",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o.d": {
+      "bytes": 61482,
+      "sha256": "8bcf5f6fad945daeac49ccd5a84412ebc1069e7be62c6f1a72d3bafd106a7651",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o.d": {
+      "bytes": 51018,
+      "sha256": "fff398eca9be64febd9e6a22d9ad6b68c3f9b2dfce8aa9c7b6c41c3b590089be",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o.d": {
+      "bytes": 50850,
+      "sha256": "4d926cf1884db9117c8f438b011a0e058adc338c941033ad8e1007a48f82ea24",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o.d": {
+      "bytes": 37877,
+      "sha256": "9e326267389af02740ab89ff9c188a1844533b385a00503eca4d984dfbe55075",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o.d": {
+      "bytes": 51208,
+      "sha256": "a46a06930b35002b79b292d0a9f6f0dc13dc5386f1b22d90ba02cb1f03553ada",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o.d": {
+      "bytes": 51133,
+      "sha256": "f1d81d2dccb854ea964053d4322286adf141222fcc611b0d5d9991bb6897125f",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o.d": {
+      "bytes": 45807,
+      "sha256": "ce60519457cd5b0e389de2e6757cd3e57f70b1928c58193031cefb3d168153eb",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o.d": {
+      "bytes": 17786,
+      "sha256": "cd04a57b7ba91ef7a0b5d9a1ea3c1107d4d22cec9fe6946a3041c3a80b6163e2",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o.d": {
+      "bytes": 9950,
+      "sha256": "856816726960adf589049f19587cfbe38d54d22b6d223ab97198ca62cc4d942f",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o.d": {
+      "bytes": 19998,
+      "sha256": "a659aa3e2c55a4fdad797ed913807e6dc3e625d337f1f5656a2993035641d44e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o.d": {
+      "bytes": 9263,
+      "sha256": "c611d7e5763cedf276c7f951c6c3004f1e69ce909021ed339e30ce5f1c05a23c",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o.d": {
+      "bytes": 11626,
+      "sha256": "295730ac75d452146dc8c9cd4b6d52cdd95009c8c6028671403a0cb843d5d00b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o.d": {
+      "bytes": 8086,
+      "sha256": "47b7fd0045d0e4e05f851ccfab943d465b9c33423262cd4b8ef1a5bd73447905",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o.d": {
+      "bytes": 41900,
+      "sha256": "454219cbfc4ded6b636d55a087e0c2c6a1018e09dca2c1cc6a61593351efea62",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o.d": {
+      "bytes": 61106,
+      "sha256": "3c9b60bcfa897c3d29d8d78b355e0ff54ae55e952a8f8e87dd502e3ab66238a0",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o.d"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o.d": {
+      "bytes": 59495,
+      "sha256": "541f9b72657e56afb9b2c1714de460e1b067d4e6d1f2ecd7fd19a9b6fc716ea0",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o.d"
+    }
+  },
+  "original_genuine_GNU_build_conservative_charge_s": 381.86,
+  "original_first8_case_conservative_charge_s": 14.93,
+  "prior_costs_remain_historical_not_free_reuse": true,
+  "fixed_source_count": 601,
+  "width": 320,
+  "height": 240,
+  "configuration_maximum_index": 15,
+  "no_GT_or_output_metric_selection": true,
+  "stage": "thin-GNU-replay-build",
+  "whole_cap_s": 180,
+  "work_cap_s": 160,
+  "forecast_additional_bytes": 1073741824,
+  "child_virtual_limit_bytes": 2147483648,
+  "file_cap_bytes": 33554432,
+  "output_cap_bytes": 67108864,
+  "prior_build": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-build-completion-v1/receipt.json",
+    "sha256": "b99f8244f551f9a3b27bfefec9670d4c8419f41b74686d7d12812310956eed4b"
+  },
+  "prior_dependency": {
+    "path": "/workspace/scratch/native-basalt-jni-external/gnu-dependency-completion-v1/receipt.json",
+    "sha256": "5745c96c236c684887bb1b3eed3780bdc5a9a6d1d83b32472999febca52b770a"
+  },
+  "old_compile_commands": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/compile_commands.json",
+  "existing_objects": {
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o": {
+      "bytes": 637176,
+      "sha256": "83fdc9bfc328e6ab0e031e179f2eb53f5005ec2b12dcc2413045d7d786a24d50",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o": {
+      "bytes": 196464,
+      "sha256": "f33bd2334468d1e33b32ed853e615dbedfb1096b603812bc9c3e47cc99150b04",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o": {
+      "bytes": 243032,
+      "sha256": "e7de2fe10c869896005744c0dd87bafd03d4038c45cf8eef4977230576a5db5c",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o": {
+      "bytes": 281384,
+      "sha256": "7ee5c0efc621d0ac4009a4b1267f2f395d7add5610a3a2797ed535c7d4db0a1c",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o": {
+      "bytes": 14024,
+      "sha256": "63c81469f869bd38af450b1309e36b6570ba0cae5b7c366ecffe7fc1a05d5d9b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o": {
+      "bytes": 266872,
+      "sha256": "f48f22d1e929a5317808e5e90707ce63caa8ed0c33c600680f9f119e200d7cbd",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o": {
+      "bytes": 268216,
+      "sha256": "32e5c0f56fec62f7c31db9f887fcce9f2c3ed9df87dd8579accca3aee11dc5b2",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o": {
+      "bytes": 53104,
+      "sha256": "43ec4c1c56b64007629538a277b3daf2cc4777fc4d610276e8a0b1767ed03520",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o": {
+      "bytes": 199984,
+      "sha256": "9cd86096881f3dcf1fc3fd2f92ec54360f7d676f7c119422ca9a37f7b0e60104",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o": {
+      "bytes": 429176,
+      "sha256": "305c8aa84ff466d72f48268ceb972353e70965174cba8d9596e5bc4708117eaa",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o": {
+      "bytes": 175120,
+      "sha256": "b72b165ba9546014101f2315c33602f600fa104b417d14c5229989ffa23346bf",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o": {
+      "bytes": 186656,
+      "sha256": "eeb2d83fa48644e5705e887dd683fe204045f1ae13a6062898a27b1593f8619e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o": {
+      "bytes": 239088,
+      "sha256": "267be2e9f4dfe2d2e1bf22990c2f83b24816e856be6c03b08b85151c0476756e",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o": {
+      "bytes": 4880,
+      "sha256": "59253b47d606635e4034f1c1237129156d190fc746532bc10a78179686a340b3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o": {
+      "bytes": 136456,
+      "sha256": "c18d2a7b4a7d24e50084768d4b877021ef5649209a819b1530d795a4d11c286b",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o": {
+      "bytes": 18896,
+      "sha256": "d2b709eb153d08ec385d71bd8e703caf02d6b9355e158975124ebe11a1c265b3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o": {
+      "bytes": 180536,
+      "sha256": "f7f3c07cfb5b8724ad624c1dbe360297942a6d3cd887d5610107c60866215ff3",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o": {
+      "bytes": 17928,
+      "sha256": "2a4f2a71d2e11af4d85fbb116a04aabf57bc6f91dbc7a809d8145706fe4b8fbc",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o": {
+      "bytes": 13240,
+      "sha256": "a278bc481d506b91aa1cdb2685256a99803142a6f5690033f7adc18d674cebe6",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o": {
+      "bytes": 1210584,
+      "sha256": "75ce0fd30c348d154c77365df041c5400866a863e15d237a8aed0888a6018e72",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o"
+    },
+    "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o": {
+      "bytes": 935904,
+      "sha256": "597d24ecea4509cd267ed8c6f052af498c099c105edbfc3191b0555cb36fce37",
+      "realpath": "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o"
+    }
+  },
+  "commands": {
+    "compile-limits-controls": [
+      "/usr/bin/c++",
+      "-std=gnu++17",
+      "-O0",
+      "-g0",
+      "-pthread",
+      "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/limits_controls.cpp",
+      "-o",
+      "@OUT@/limits_controls"
+    ],
+    "authored-limits-controls": [
+      "@OUT@/limits_controls"
+    ],
+    "new-driver-dependencies": [
+      "/usr/bin/c++",
+      "-std=gnu++17",
+      "-O1",
+      "-g0",
+      "-DNDEBUG",
+      "-DBASALT_INSTANTIATIONS_DOUBLE",
+      "-DEIGEN_DONT_PARALLELIZE",
+      "-fPIC",
+      "-fexceptions",
+      "-frtti",
+      "-pthread",
+      "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+      "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared",
+      "-I/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/include",
+      "-I/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1",
+      "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+      "-I/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/shim",
+      "-I/workspace/scratch/basalt-vio-wasm-external/port/include",
+      "-I/workspace/scratch/basalt-browser-frontend-external/port/include",
+      "-I/workspace/scratch/basalt-browser-frontend-external/detector-port",
+      "-I/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port",
+      "-I/workspace/scratch/basalt-incremental-support-external/port",
+      "-I/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support",
+      "-I/workspace/scratch/indoor-runtime/experiments/basalt-runtime/authored",
+      "-I/workspace/scratch/basalt-runtime-external/source/include",
+      "-I/workspace/scratch/basalt-runtime-external/headers/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+      "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+      "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+      "-M",
+      "-MF",
+      "@OUT@/replay.pre.d",
+      "-MT",
+      "replay",
+      "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay.cpp"
+    ],
+    "compile-replay": [
+      "/usr/bin/c++",
+      "-std=gnu++17",
+      "-O1",
+      "-g0",
+      "-DNDEBUG",
+      "-DBASALT_INSTANTIATIONS_DOUBLE",
+      "-DEIGEN_DONT_PARALLELIZE",
+      "-fPIC",
+      "-fexceptions",
+      "-frtti",
+      "-pthread",
+      "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include",
+      "-I/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared",
+      "-I/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/include",
+      "-I/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1",
+      "-I/workspace/scratch/basalt-vio-incremental-external/port/include",
+      "-I/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/shim",
+      "-I/workspace/scratch/basalt-vio-wasm-external/port/include",
+      "-I/workspace/scratch/basalt-browser-frontend-external/port/include",
+      "-I/workspace/scratch/basalt-browser-frontend-external/detector-port",
+      "-I/workspace/scratch/basalt-geometric-residual-observer-external/backend-v1/port",
+      "-I/workspace/scratch/basalt-incremental-support-external/port",
+      "-I/workspace/scratch/indoor-runtime/experiments/basalt-incremental-support",
+      "-I/workspace/scratch/indoor-runtime/experiments/basalt-runtime/authored",
+      "-I/workspace/scratch/basalt-runtime-external/source/include",
+      "-I/workspace/scratch/basalt-runtime-external/headers/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/eigen-extracted/eigen-5.0.1",
+      "-I/workspace/scratch/basalt-runtime-external/deps/sophus-extracted/Sophus-1.24.6",
+      "-I/workspace/scratch/basalt-runtime-external/deps/cereal-extracted/cereal-1.3.2/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/json-extracted/json-3.11.3/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/magic_enum-extracted/magic_enum-0.9.7/include",
+      "-I/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/include",
+      "-MD",
+      "-MF",
+      "@OUT@/replay.o.d",
+      "-c",
+      "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/long-profile-v1/replay.cpp",
+      "-o",
+      "@OUT@/replay.o"
+    ],
+    "link-replay": [
+      "/usr/bin/c++",
+      "-O1",
+      "-DNDEBUG",
+      "-Wl,--no-undefined",
+      "-pthread",
+      "-Wl,-Map=@OUT@/replay-link.map,--trace",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/bridge.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/residual_bridge.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/tmp/walkthu-basalt-solver-health-external/continuity-prepared-final-v1/sqrt_keypoint_vio.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/basalt_detect_entry.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-browser-frontend-external/detector-port/opencv_fast_scalar.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/deps/fmt-extracted/fmt-11.1.4/src/format.cc.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/landmark_block.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/linearization/linearization_base.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/system_utils.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/time_utils.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/landmark_database.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/marg_helper.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sc_ba_base.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_ba_base.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_qr.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_abs_sc.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/basalt-vio-wasm-external/port/linearization_rel_sc.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp.o",
+      "/workspace/scratch/native-basalt-jni-external/gnu-full-host-v1/host/CMakeFiles/walkthu_basalt_host.dir/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp.o",
+      "@OUT@/replay.o",
+      "-o",
+      "@OUT@/walkthu_replay",
+      "-ldl"
+    ],
+    "inspect-replay": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/inspect_elf.py",
+      "--platform",
+      "gnu-host",
+      "@OUT@/walkthu_replay"
+    ]
+  },
+  "new_math_compilation": false,
+  "sourcepaced_driver_only": true
+}
