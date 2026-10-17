@@ -1,0 +1,9 @@
+{
+  "JDK_ZipInputStream_source": {
+    "path": "/workspace/scratch/walkthu-android-stage-b/tools/unpack-OpenJDK17U-jdk_x64_linux_hotspot_17/jdk-17.0.20.1+1/lib/src.zip!java.base/java/util/zip/ZipInputStream.java",
+    "source_SHA256": "29b6ebf18e23a9052c097c3e7154c6d188b6870639ffd9d39419862bd5774916",
+    "finding": "Forward inflater/descriptor CRC parsing exists, but getNextEntry returns null before central-directory audit. No JVM was compiled or run."
+  },
+  "stdlib_zipfile": "Uses seek for EOCD and central directory; not an unmodified forward-only network reader.",
+  "implementation": "Authored MIT ZIP32 framing using stdlib struct/zlib/hashlib/binascii. No copied JDK/GPL implementation. Actual official headers/ZIP64 compatibility remain unqualified."
+}
