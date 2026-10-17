@@ -1,0 +1,13 @@
+test_alias_refused (__main__.Guards.test_alias_refused) ... ok
+test_changed_body_during_guard_refused (__main__.Guards.test_changed_body_during_guard_refused) ... ok
+test_exact_approval_and_no_force_argv (__main__.Guards.test_exact_approval_and_no_force_argv) ... ok
+test_exact_git_blob_body_passes (__main__.Guards.test_exact_git_blob_body_passes) ... ok
+test_foreign_or_option_path_refused (__main__.Guards.test_foreign_or_option_path_refused) ... ok
+test_hardlink_refused (__main__.Guards.test_hardlink_refused) ... ok
+test_incomplete_or_stale_approval_refused (__main__.Guards.test_incomplete_or_stale_approval_refused) ... ok
+test_wrong_body_refused (__main__.Guards.test_wrong_body_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.023s
+
+OK
