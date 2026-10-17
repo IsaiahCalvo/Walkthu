@@ -1,0 +1,24 @@
+{
+  "plan": "/workspace/scratch/native-worker-assets-external/owned-worker-pool-controls-plan-5289a4c4-f389-46bd-aa4f-3658f2927ba7.json",
+  "sha256": "8dc610a77a3ff083d04de803f7cd35ba4713a514649ecc678359296da71a3694",
+  "output": "/workspace/scratch/native-worker-assets-external/owned-worker-matched-5289a4c4-f389-46bd-aa4f-3658f2927ba7",
+  "status": "prepared-unexecuted-await-root-lease",
+  "pins": 14,
+  "command": [
+    "timeout",
+    "--kill-after=5s",
+    "35s",
+    "taskset",
+    "-c",
+    "3,4",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/native-realtime-budget/owned-worker-packet/matched-comparison/owned-supervise.py",
+    "--plan",
+    "/workspace/scratch/native-worker-assets-external/owned-worker-pool-controls-plan-5289a4c4-f389-46bd-aa4f-3658f2927ba7.json",
+    "--sha256",
+    "8dc610a77a3ff083d04de803f7cd35ba4713a514649ecc678359296da71a3694",
+    "--output",
+    "/workspace/scratch/native-worker-assets-external/owned-worker-matched-5289a4c4-f389-46bd-aa4f-3658f2927ba7"
+  ]
+}

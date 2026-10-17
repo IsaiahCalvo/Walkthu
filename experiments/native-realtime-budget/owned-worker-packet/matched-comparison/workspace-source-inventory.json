@@ -1,0 +1,83 @@
+{
+  "schema": "owned-worker-workspace-source-inventory/v1",
+  "status": "source-frozen-two-new-controls-and-browser-unrun",
+  "files": [
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/owned-supervise.py",
+      "bytes": 5429,
+      "sha256": "e50be734d94f46ca6c2d1b87e5b24ffbab58a904e9944f95a463525587441481"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/pool_guard.py",
+      "bytes": 2184,
+      "sha256": "5fd3d4c185d6859142ec3cdcadedb78ef4c3a2e647e2050737df143f000877f3"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/test_pool_guard.py",
+      "bytes": 1548,
+      "sha256": "2dc963bcd9af7217cc8d940c8f9707803534eab04ca2963bc299d2493bba0dbc"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/derive-owned-supervisor.py",
+      "bytes": 3849,
+      "sha256": "091d16f03a1437bb35153a931470ff8138829dd6e9dd436a1fc4581f950a269f"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/owned-supervisor-derivation.json",
+      "bytes": 3443,
+      "sha256": "2685c6452b9a69a8b571a5e5f36b5ea84b895b61c207f4fbbc8faae98fbac8b2"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/freeze-workspace.py",
+      "bytes": 8357,
+      "sha256": "4778609035055b6f3b46313ffccb57c5919414b8b6f1e62ef65ce89774ebd24e"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/filesystem-variant.md",
+      "bytes": 2657,
+      "sha256": "15f377b9288d6ba20d9ac29b03ef2c0f54c8384b86e59db21b69c370f9d127ef"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/workspace-runtime-pointer.json",
+      "bytes": 1129,
+      "sha256": "462f3fdc11c1349109311606c1eace9204b2bf82ce1209dd0bcffaf69cc9bcec"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/workspace-runtime-plan.json",
+      "bytes": 369991,
+      "sha256": "0e69ff3b7221c7dd73a971238339b901667ffa2508005ae2039587ab8ca8727d"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/pool-controls-pointer.json",
+      "bytes": 1118,
+      "sha256": "86997d070177c4c3cc45417d5e2b8a3a53b08775abba8621bb225a0594606f43"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/pool-controls-plan.json",
+      "bytes": 8076,
+      "sha256": "8dc610a77a3ff083d04de803f7cd35ba4713a514649ecc678359296da71a3694"
+    },
+    {
+      "path": "experiments/native-realtime-budget/owned-worker-packet/matched-comparison/workspace-resource-snapshot.json",
+      "bytes": 719,
+      "sha256": "a4ef18c3ef2b76dcd2384525a7f8197d6e38bc57aa28b9c4f56160d1643cb348"
+    }
+  ],
+  "preservedPriorUnrunRuntimePlanSha256": "bf37af6ebb5a8ebd94a9f32cfde496f5644fc2e60701005030c198932a42ac00",
+  "workspaceRuntimePlanSha256": "0e69ff3b7221c7dd73a971238339b901667ffa2508005ae2039587ab8ca8727d",
+  "poolControlsPlanSha256": "8dc610a77a3ff083d04de803f7cd35ba4713a514649ecc678359296da71a3694",
+  "actualReplayBodySha256Unchanged": "8a9c8eaca8480ddbb57defc91a2ea10086cc913eafa16fa670e857b8236a4138",
+  "runtimeCommandPrefixUnchanged": true,
+  "actualMatchedInputSealUnchanged": true,
+  "actualJournalJoinUnchanged": true,
+  "bothPackagesUnchanged": true,
+  "runtimeNodeExecutableUnchanged": true,
+  "artifactCapBytes": 67108864,
+  "ownedTempCapBytes": 134217728,
+  "tmpFloorBytes": 536870912,
+  "outputFloorBytes": 536870912,
+  "newControlsExpected": 2,
+  "old20ControlsNotRepeated": true,
+  "productionOrManagedLauncherEdited": false,
+  "newBrowserOrKernelExecuted": false
+}

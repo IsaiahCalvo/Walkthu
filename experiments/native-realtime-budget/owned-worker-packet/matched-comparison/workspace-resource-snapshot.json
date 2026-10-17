@@ -1,0 +1,24 @@
+{
+  "schema": "owned-worker-workspace-prelease-resource-snapshot/v1",
+  "executionAdmitted": false,
+  "otherQueuedJobsMustBeTerminalBeforeBrowser": true,
+  "conservativeBytes": 10888065024,
+  "ownBytes": 2952790016,
+  "minorBytes": 536870912,
+  "forecastBytes": 14377725952,
+  "memoryLimitBytes": 16106127360,
+  "memoryForecastFitsAtSnapshot": true,
+  "tmpFreeBytes": 555298816,
+  "tmpReserveBytes": 536870912,
+  "workspaceFreeBytes": 1123176448,
+  "workspaceReservePlusFullCapForecastBytes": 738197504,
+  "artifactCapBytes": 67108864,
+  "ownedTempCapBytes": 134217728,
+  "oom": {
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "largeBinaryOrAssetBodiesRead": false,
+  "runtimeExecuted": false
+}
