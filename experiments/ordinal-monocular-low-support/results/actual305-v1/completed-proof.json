@@ -1,0 +1,38 @@
+{
+  "schema": "fixed-map-support12-actual305/v1",
+  "tool": "a10dc0",
+  "actual_exit": 0,
+  "full_bash_s": 5.61,
+  "observer_s": 5.658274714000072,
+  "owner_s": 5.504371514000013,
+  "plan_sha256": "4b663d7d363c448ae22aa3dfb8fb41b7d0a0ada19cb5372b6605be4d6daab6ca",
+  "pins": 42,
+  "source_pre_post_final_held": true,
+  "exact_sealed60_input_parity": 305,
+  "original60_numerical_output_prefix_equal_except_declared_labels_metadata": 175,
+  "fresh_prefix_equality": 101,
+  "pose_ordinals": [
+    172,
+    173,
+    174
+  ],
+  "below_canonical_support_pose_count": 0,
+  "new_poses_vs24": 0,
+  "first_loss": {
+    "read": 175,
+    "reason": "pnp-insufficient-image-spread",
+    "mappedMatches": 22,
+    "experimentalMinMatches": 12,
+    "imageCells": 4,
+    "unchangedMinImageCells": 6,
+    "area": 0.1414085531753085,
+    "unchangedMinArea": 0.1,
+    "worldShapeRatio": 0.004681256342809556,
+    "unchangedMinWorldShapeRatio": 0.001
+  },
+  "empty_frozen_false_poses": 0,
+  "image_frontend_or_GT_executed": false,
+  "default_or_canonical24_changed": false,
+  "known_authored_adverse_limit": "Coherent wrong repeated-constellation IDs can authorize wrong-but-consistent poses at12 AND24; no physical accuracy qualification.",
+  "receipt_sha256": "b0dddf3ef4fa0ece86ddde3dd1fd424b396664f62ccdd5a4f61e843c89fe78c9"
+}

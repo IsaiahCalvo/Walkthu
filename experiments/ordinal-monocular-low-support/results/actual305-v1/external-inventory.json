@@ -1,0 +1,60 @@
+{
+  "files": [
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/empty.geometry.jsonl",
+      "bytes": 8884,
+      "sha256": "c1e74c014cb4a638e4391bf1d576e71a2ca5a6cc00fc79c3501c0365b6c76022",
+      "contains_raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/frozen.geometry.jsonl",
+      "bytes": 17816,
+      "sha256": "097abfc18cc58f13e01ed647799ee390572997a1e263eb561dff6eaaf5a526f4",
+      "contains_raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/launch.json",
+      "bytes": 736,
+      "sha256": "13f05ed454b7abc11a8009839e0d94940fbb70aebbfb094ee09f55cf3aab4b73",
+      "contains_raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/nominal.geometry.jsonl",
+      "bytes": 3145488,
+      "sha256": "4b8a7b867acfb259839a2b150afc62924a126641273a96c8c531d81fd850fe38",
+      "contains_raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/prefix.geometry.jsonl",
+      "bytes": 1594228,
+      "sha256": "93adfca89dc2d6776933de85c97ad3b3163988c7fafc414eee1cf4667545131c",
+      "contains_raw_coordinates": true
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/receipt.json",
+      "bytes": 23794,
+      "sha256": "b0dddf3ef4fa0ece86ddde3dd1fd424b396664f62ccdd5a4f61e843c89fe78c9",
+      "contains_raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contains_raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contains_raw_coordinates": false
+    },
+    {
+      "path": "/tmp/indoor-low-support12-305-da88254f-0f41-4dfe-a97e-7916da76767c/summary.json",
+      "bytes": 7710,
+      "sha256": "fa549d823d78a02e2c7e5e61b36e356e83bffe97fda01dfd8cba7944334622df",
+      "contains_raw_coordinates": false
+    }
+  ],
+  "none_deleted": true,
+  "raw_coordinates_external_only": true
+}
