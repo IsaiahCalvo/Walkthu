@@ -153,6 +153,21 @@
       "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),owned.backend.imuLossAdmission);",
       "after": "assertImuLossAdmissionEqual(imuLossEvidenceForViewer(input.imuLossAdmission(),profile),owned.backend.imuLossAdmission);",
       "occurrences": 1
+    },
+    {
+      "before": "import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer}",
+      "after": "import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer,createImuLossAdmissionEqualityGuard}",
+      "occurrences": 1
+    },
+    {
+      "before": " let backendAdmitted=false,softwareContext=null;",
+      "after": " const compareInputMirrorAdmission=createImuLossAdmissionEqualityGuard();\n let backendAdmitted=false,softwareContext=null;",
+      "occurrences": 1
+    },
+    {
+      "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());",
+      "after": "compareInputMirrorAdmission(input.imuLossAdmission(),mirror.imuLossAdmission());",
+      "occurrences": 2
     }
   ],
   "pipeline.mjs": [

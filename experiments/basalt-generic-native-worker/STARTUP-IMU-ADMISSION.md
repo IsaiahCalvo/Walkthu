@@ -91,3 +91,22 @@ fallback, saturation, post-retention increase/rollback/missing fields, per-kind
 clock/receipt/ordinal failures, legitimate global ordinal gaps, raw128/derived64,
 retirement and bounded ownership. These are software controls, not execution of
 Android, the real backend modules or the real-time browser schedule.
+
+## Cache-once implementation (new qualification required)
+
+Each input/mirror/Worker layer clones and deep-freezes its own complete baseline
+once. Every later preview still validates every raw counter, kind, registration,
+ordinal, receipt, source clock gap and unit. It returns an opaque per-instance
+transaction token whose private state contains that exact validated retained tail.
+Commit requires the exact token, updates only the private retained tail and returns
+the same immutable baseline. A second outstanding preview, foreign/duplicate token,
+failed preview, late startup mutation or close retires outstanding transactions.
+The token contains no raw rows and is never transported to another layer.
+
+RN compares the two complete independently owned baselines once (shared-object
+substitution is rejected). It subsequently checks both exact cached identities.
+The Worker still independently imports first-window scope/history/current owner
+and compares its compact derived result with RN on every fulfilled frame. Model,
+source and profile reconstruction checks are unchanged. No raw counter or clock
+validation is memoized. Old e085/88 module/browser/timing evidence is retained as
+historical; new processing bytes need new assets and actual runtime qualification.

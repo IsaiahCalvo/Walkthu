@@ -5,13 +5,14 @@ import {createImuSynchronizer} from './imu.mjs';
 import {createOriginalFlowInputAdapter} from './input.mjs';
 import {PROTOCOL,AUTHORITY,ARTIFACTS} from './pins.mjs';
 import {ownSoftwareContext} from './software-context.mjs';
-import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer} from './imu-loss-admission.mjs';
+import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer,createImuLossAdmissionEqualityGuard} from './imu-loss-admission.mjs';
 /** One current source/world. Reset retires permanently; ACK remains owned by the
  * real capture controller, not this local source-buffer/Worker completion port. */
 export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=()=>performance.now(),maxFeatureCount=80,onState=()=>{},onCandidate=()=>{}}){
  if(factory?.protocol!==PROTOCOL||factory?.authority!==AUTHORITY||typeof factory.create!=='function'||JSON.stringify(factory.artifacts)!==JSON.stringify(ARTIFACTS)||typeof deriveProfile!=='function')throw Error('versioned-native-flow-factory-required');
  if(![80,512].includes(maxFeatureCount))throw Error('native-flow-feature-display-cap');
  let phase='waiting-model',reason='current-native-model-required',generation=0,profile=null,input=null,mirror=null,port=null,initialization=null,creationFailed=false;
+ const compareInputMirrorAdmission=createImuLossAdmissionEqualityGuard();
  let backendAdmitted=false,softwareContext=null;
  let retired=false,failure=false,flight=null,backendFlight=null,closing=null,waiter=null,deferred=[],startupFrames=0,startupImu=0,completed=0,observations=null,lastClock=null,lastFrame=null,lastReceipt=null;
  const snapshot=()=>freeze({protocol:PROTOCOL,phase,reason,generation,startupFramesNotAdmitted:startupFrames,startupImuRecordsUnknown:startupImu,completedFrames:completed,observations,imuLossAdmission:profile?imuLossEvidenceForViewer(input?.imuLossAdmission()??null,profile):null,startupImuWitnessState:input?.imuLossState()??null,nativeQualified:false,metricPose:null,geometricVerification:null,numericalParity:'failed',lineagePolicy:ARTIFACTS.lineagePolicy});
@@ -75,7 +76,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
     const owned=copyData({sequence:result.sequence,nativeQualified:result.nativeQualified,metricPose:result.metricPose,diagnostic:result.diagnostic,backend:result.backend},131072);
     if(owned.diagnostic?.frontendProcessed!==true||owned.backend?.resetRequired===true)throw Error('native-flow-source-not-processed');
     ownSoftwareContext(owned.backend.genericSoftwareContext,profile,softwareContext);
-    assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());assertImuLossAdmissionEqual(imuLossEvidenceForViewer(input.imuLossAdmission(),profile),owned.backend.imuLossAdmission);
+    compareInputMirrorAdmission(input.imuLossAdmission(),mirror.imuLossAdmission());assertImuLossAdmissionEqual(imuLossEvidenceForViewer(input.imuLossAdmission(),profile),owned.backend.imuLossAdmission);
     const contribution=mirror.commit(owned.backend.actualConsumedNs);
     for(const key of ['backendConsumedGridTimes','contributingNativeOrdinals','contributingNativeSources'])if(JSON.stringify(contribution[key])!==JSON.stringify(owned.backend[key]))throw Error('native-flow-consumption-mismatch');
     input.complete(owned);for(const batch of deferred)mirror.ingest(batch);deferred=[];
@@ -94,7 +95,7 @@ export function createOriginalFlowNativeController({factory,deriveProfile,nowMs=
    if(retired)throw Error('native-flow-fresh-source-required');
    if(!Array.isArray(batch?.samples)||batch.samples.length<1||batch.samples.length>32){fail();throw Error('native-flow-batch-cap');}
    if(phase!=='ready'){if(input&&mirror){input.observeStartupImu(batch);mirror.observeStartupImu(batch);}startupImu+=batch.samples.length;if(!Number.isSafeInteger(startupImu)){fail();throw Error('native-flow-counter-overflow');}notify();return;}
-   try{const accepted=input.acceptImu(batch);if(mirror.snapshot().pending)deferred.push(accepted.ownedBatch);else{mirror.ingest(accepted.ownedBatch);assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());}checkWaiter();}catch(error){fail();throw error;}
+   try{const accepted=input.acceptImu(batch);if(mirror.snapshot().pending)deferred.push(accepted.ownedBatch);else{mirror.ingest(accepted.ownedBatch);compareInputMirrorAdmission(input.imuLossAdmission(),mirror.imuLossAdmission());}checkWaiter();}catch(error){fail();throw error;}
   },
   processFrame(frame){if(retired) return Promise.reject(Error('native-flow-fresh-source-required'));if(flight){fail();return Promise.reject(Error('native-flow-one-frame-in-flight'));}
    const promise=runFrame(frame);flight=promise;void promise.finally(()=>{if(flight===promise)flight=null;}).catch(()=>{});return promise;

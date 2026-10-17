@@ -143,7 +143,7 @@
     "controller.mjs": {
       "original_path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/original-flow-native-runtime/controller.mjs",
       "original_sha256": "0f49fae1618a27cf02d8d51a1b28aaf738d1d024405f0f420d0d5435fe9ebea2",
-      "derived_sha256": "3bfbe5b40dd33135327245ff481739e2bc5ed4b926831a017924e1e5b15a7b13",
+      "derived_sha256": "271438c7b8d3896dc09d806c9c34ad1254cb00caf91fd822e00cc964d8dab2d6",
       "whole_original_reversal": true,
       "edits": [
         {
@@ -240,6 +240,21 @@
           "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),owned.backend.imuLossAdmission);",
           "after": "assertImuLossAdmissionEqual(imuLossEvidenceForViewer(input.imuLossAdmission(),profile),owned.backend.imuLossAdmission);",
           "occurrences": 1
+        },
+        {
+          "before": "import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer}",
+          "after": "import {assertImuLossAdmissionEqual,imuLossEvidenceForViewer,createImuLossAdmissionEqualityGuard}",
+          "occurrences": 1
+        },
+        {
+          "before": " let backendAdmitted=false,softwareContext=null;",
+          "after": " const compareInputMirrorAdmission=createImuLossAdmissionEqualityGuard();\n let backendAdmitted=false,softwareContext=null;",
+          "occurrences": 1
+        },
+        {
+          "before": "assertImuLossAdmissionEqual(input.imuLossAdmission(),mirror.imuLossAdmission());",
+          "after": "compareInputMirrorAdmission(input.imuLossAdmission(),mirror.imuLossAdmission());",
+          "occurrences": 2
         }
       ]
     },
