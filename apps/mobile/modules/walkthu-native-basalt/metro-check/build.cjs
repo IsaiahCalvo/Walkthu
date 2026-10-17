@@ -11,21 +11,37 @@ async function main(){
  const cryptoPackage=JSON.parse(fs.readFileSync(cryptoPackagePath,'utf8'));
  const mobilePackage=JSON.parse(fs.readFileSync(path.join(project,'package.json'),'utf8'));
  if(cryptoPackage.version!=='4.2.0'||cryptoPackage.browser?.crypto!==false||mobilePackage.dependencies?.['crypto-js']!=='4.2.0')throw Error('actual-pinned-pure-js-crypto-package');
+ const visibility=JSON.parse(fs.readFileSync(path.join(__dirname,'dependency-watch-roots.json'),'utf8'));
+ if(visibility.schema!=='native-basalt-pinned-installed-dependency-visibility/v1'||!Array.isArray(visibility.packages)||visibility.packages.length===0||visibility.packages.length>4096)throw Error('pinned-dependency-visibility');
+ const dependencyRoots=new Set();
+ for(const entry of visibility.packages){
+  const file=fs.realpathSync(entry.packageJson);
+  const body=fs.readFileSync(file);
+  if(file!==entry.realpath||body.length!==entry.bytes||crypto.createHash('sha256').update(body).digest('hex')!==entry.sha256)throw Error('installed-package-visibility-identity');
+  let folder=path.dirname(file),install=null;
+  while(path.dirname(folder)!==folder){if(path.basename(folder)==='node_modules'){install=folder;break;}folder=path.dirname(folder);}
+  dependencyRoots.add(install??path.dirname(file));
+ }
+ const actualDependencyRoots=[...dependencyRoots].sort();
+ if(JSON.stringify(actualDependencyRoots)!==JSON.stringify(visibility.installationRoots))throw Error('derived-installation-roots');
+ const cryptoCorePath=fs.realpathSync(path.join(path.dirname(cryptoPackagePath),'core.js'));
  const cryptoResolution=[];
  const originalResolver=config.resolver.resolveRequest;
  // Observe the production resolver result; do not replace its decision or map crypto ourselves.
  config.resolver.resolveRequest=(context,name,platform)=>{
   const result=originalResolver?originalResolver(context,name,platform):context.resolveRequest(context,name,platform);
-  if(name==='crypto'&&context.originModulePath===path.join(path.dirname(cryptoPackagePath),'core.js')){
+  if(name==='crypto'&&fs.realpathSync(context.originModulePath)===cryptoCorePath){
    if(cryptoResolution.length>=8)throw Error('bounded-crypto-resolution-observations');
-   cryptoResolution.push({origin:context.originModulePath,moduleName:name,type:result.type});
+   cryptoResolution.push({origin:context.originModulePath,realOrigin:cryptoCorePath,moduleName:name,type:result.type});
   }
   return result;
  };
- // Cache/worker controls only. Production resolver, transforms and polyfills remain unchanged.
- config.watchFolders=[...config.watchFolders,__dirname];
+ // ROOT's existing installed package symlinks can resolve outside its workspace.
+ // Watch their real installation roots; no package mapping/resolver decision changes.
+ config.watchFolders=[...new Set([...config.watchFolders,__dirname,...actualDependencyRoots])];
  config.maxWorkers=1;config.cacheStores=[];
  config.fileMapCacheDirectory=path.join(output,'metro-file-map');
+ fs.mkdirSync(config.fileMapCacheDirectory,{recursive:true});
  let completed=0,total=0;
  const bundlePath=path.join(output,'native-selector.android.bundle');
  const result=await Metro.runBuild(config,{entry:path.join(__dirname,'entry.ts'),platform:'android',dev:false,minify:false,
@@ -38,7 +54,7 @@ async function main(){
  if(guards.some(value=>!text.includes(value)))throw Error('actual-native-selector-port-code-missing');
  if(cryptoResolution.length===0||cryptoResolution.some(x=>x.type!=='empty'))throw Error('actual-metro-crypto-browser-false-not-observed');
  const summary={cryptoResolution,cryptoPackage:{version:cryptoPackage.version,browserCrypto:cryptoPackage.browser.crypto},schema:'native-basalt-metro-bundle/v1',status:'passed',bundle:{bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')},
-  completed,total,productionProjectRoot:project,entry:__filename.replace(/build.cjs$/,'entry.ts'),watch:false,maxWorkers:1,sharedCacheWrites:false,resolverObservation:'delegates-unchanged-production-resolution; only records actual CryptoJS core Node-crypto result',
+  completed,total,dependencyInstallationWatchRoots:actualDependencyRoots,dependencyPackageManifestsChecked:visibility.packages.length,productionProjectRoot:project,entry:__filename.replace(/build.cjs$/,'entry.ts'),watch:false,maxWorkers:1,sharedCacheWrites:false,resolverObservation:'delegates-unchanged-production-resolution; only records actual CryptoJS core Node-crypto result',
   runtimeEvaluated:false,nativeServiceStarted:false,elfLoaded:false,androidQualified:false,packagedNativeRuntimeManifest:'absent-unavailable'};
  fs.writeFileSync(path.join(output,'metro-summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary));
 }

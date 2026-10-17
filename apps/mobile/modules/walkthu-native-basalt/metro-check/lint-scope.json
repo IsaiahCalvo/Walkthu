@@ -49,8 +49,9 @@
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.startup.config.ts",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/vitest.ui.config.ts",
   "apps/mobile/modules/walkthu-native-basalt/witness-v2/witness.test.ts",
-  "apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
   "apps/mobile/src/features/capture/NativeTrackingProvider.test.ts",
-  "apps/web/src/components/viewer/indoor-tracking/native-provider.ts",
-  "apps/web/src/components/viewer/indoor-tracking/native-provider-native-basalt-v2.ts"
+  "apps/mobile/src/features/capture/NativeTrackingProvider.tsx",
+  "apps/mobile/src/types/native-basalt-crypto.d.ts",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider-native-basalt-v2.ts",
+  "apps/web/src/components/viewer/indoor-tracking/native-provider.ts"
 ]
