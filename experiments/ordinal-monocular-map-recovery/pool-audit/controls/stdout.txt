@@ -1,0 +1,13 @@
+✔ duplicate views do not inflate distinct landmark support (2.745318ms)
+✔ genuinely complementary distinct identities are measured without attempting a pose (0.543815ms)
+✔ conflicting old/current identities exclude all ambiguous correspondences (5.450431ms)
+✔ view and candidate ordering cannot change measured support (1.803611ms)
+✔ all copied bodies exactly reverse to actual diagnostic source; helper contains no geometry (8.391581ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.962225
