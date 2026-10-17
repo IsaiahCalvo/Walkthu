@@ -1,0 +1,27 @@
+{
+  "status": "source-only-unexecuted-binder",
+  "binder_sha256": "c89accda7989734ad1eaa4147003e9184829a543831042d9e4451209c80f7454",
+  "syntax": "stdlib ast.parse only",
+  "source_snapshot_sha256": {
+    "run.py": "ea5caf4f55a3042eca7d05b9922f04e345e02637f42d51fcc5faf30c9774694f",
+    "selftest.py": "fb4eef1c93bdfaa5bd2e0ef6df6e61d2772f3689cbf21d2a72845b40fa4fa9fe",
+    "authored_flow.py": "03349dde9463f7e8fc7b1944f2bc9ad811fc5f46582dbb4f263c3a470c131bc5",
+    "generic_flow.py": "f5615e7060ce22163a6b098a19c02cd678a7aa374ce3ec902288a166f59e16f1",
+    "stopped_avd.py": "4bc5ba1ae3e3015ccba8d2cb7e7f7fe67a3a5648cc0aa14c8cf16c183b822cc9",
+    "slow_guest.py": "52c2f391dbb8b8fa2b1516c760b6e9d5e955d0c1f8af4b1481756186bc7d0bce",
+    "namespace_lease.py": "a5f94c30d92ad8822de102752112792e4fec823131a8709d0e47c0d3cb235ca1",
+    "quarantine_avd.py": "572d97e2acd9ff77f9427a780f86f0a1d63bc7bbabced2a3f960f0b9dc3f552a",
+    "reuse_avd.py": "f997f5c1bac6edfdb9b5a870964cb0b80ede37cbd9df45effe3c741c17d71dca",
+    "package_readiness.py": "4e82872188abaa605624d569c3e2be5313ef9bd2c1010b0b35c48abb153685a2",
+    "verify_plan.py": "1aee1d9316162d720acc627fe7afb498524b974f564d9fb378ae5855b1ba6bc4"
+  },
+  "source_directory": "/workspace/scratch/indoor-runtime/experiments/android-cloud-runtime",
+  "new_apk_path": null,
+  "new_apk_sha256": null,
+  "new_fingerprint": null,
+  "source_or_sdk_imports": false,
+  "sdk_bodies_or_apk_hashed_now": false,
+  "guest_or_build_execution": false,
+  "prospective_collector": "walkthu-cloud-selftest-collection/v6",
+  "lane_count": 6
+}
