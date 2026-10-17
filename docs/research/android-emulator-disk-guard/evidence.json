@@ -1,0 +1,220 @@
+{
+  "schema": "walkthu-android-emulator-disk-source-review/v1",
+  "scope": "source-only-no-emulator-no-image-body-read-no-mutation",
+  "installed": {
+    "version": "37.2.12.0",
+    "build_id": "16428233",
+    "source_properties": {
+      "path": "/tmp/walkthu-android-cloud-runtime/sdk/emulator/source.properties",
+      "bytes": 103,
+      "sha256": "ba13085f647fb8389a4d06a1de0e4104ac4e841733e50f67223ac230e1ce685a"
+    },
+    "failed_log": {
+      "path": "/workspace/scratch/native-basalt-android-smoke/experiments/native-basalt-android-smoke/v2-direct/results/actual-guest-v1-failed/emulator.log",
+      "bytes": 1092,
+      "sha256": "6c9986e2254168071aafedae0730099514b37987d8d740ea1700d77eae30198f"
+    },
+    "binary": {
+      "path": "/tmp/walkthu-android-cloud-runtime/sdk/emulator/emulator",
+      "sha256": "27e9a8cbd545529ba2c1aca973e5bc060f50b36a68d2c03296b0162291a16b83",
+      "basis": "Android owner existing declared pin; binary body not re-read in this review"
+    }
+  },
+  "source_snapshot": {
+    "repository": "https://android.googlesource.com/platform/external/qemu",
+    "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+    "published_branch": "emu-main-dev",
+    "commit_time": "2026-09-15T13:05:01-07:00",
+    "message": "Snap for16349944 to stage-aosp-emu-main-release",
+    "exact_installed_build_source_equivalence": null,
+    "reason": "Published snapshot build16349944 is not installed build16428233; no exact installed-build source revision mapping established."
+  },
+  "sources": [
+    {
+      "path": "android/emu/check/src/android/disk_space_check.cpp",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/check/src/android/disk_space_check.cpp",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/check/src/android/disk_space_check.cpp?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 2448,
+      "sha256": "ca77dc70ff5aa4c9139c6b8fa82d2334ec2c49c68834d4627d622aa95df8daee",
+      "upstream_license": "GPL-2.0-only",
+      "anchors": [
+        {
+          "lines": "24-49",
+          "fact": "hasSufficientDiskSpace uses System::isUnderDiskPressure(avdInfo_getContentPath(avd), &freeDisk); failure status Error; no partition/QCOW/read-only argument."
+        }
+      ]
+    },
+    {
+      "path": "android/emu/base/include/android/base/system/System.h",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/base/include/android/base/system/System.h",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/base/include/android/base/system/System.h?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 22871,
+      "sha256": "9e6cd52d6f2a7b3ac2cd598186247b52fc25ac828a0cc4202ab53b8cce2c3c60",
+      "upstream_license": "Apache-2.0",
+      "anchors": [
+        {
+          "lines": "176-178",
+          "fact": "kDiskPressureLimitBytes = 2147483648ULL; isUnderDiskPressure declaration."
+        }
+      ]
+    },
+    {
+      "path": "android/android-emu-base/android/base/system/System.cpp",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/android-emu-base/android/base/system/System.cpp",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/android-emu-base/android/base/system/System.cpp?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 126649,
+      "sha256": "13de8c82432579a2ad7e3c1c03cbf596d0706c6ce1483363b5e9b6e4d80c7b5f",
+      "upstream_license": "Apache-2.0",
+      "anchors": [
+        {
+          "lines": "2824-2844",
+          "fact": "Linux statvfs(path); free bytes = f_frsize * f_bavail."
+        },
+        {
+          "lines": "3219-3229",
+          "fact": "Pressure iff pathFreeSpace succeeds and availableSpace < kDiskPressureLimitBytes; exactly2GiB is not below threshold."
+        }
+      ]
+    },
+    {
+      "path": "android/emu/check/src/android/compatibility_check.cpp",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/check/src/android/compatibility_check.cpp",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/check/src/android/compatibility_check.cpp?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 5474,
+      "sha256": "de45d3caf7e45c42cab6b75c158016d7ec57a77534d7944008697cf2544feb6c",
+      "upstream_license": "Apache-2.0",
+      "anchors": [
+        {
+          "lines": "105-117",
+          "fact": "ensureAvdCompatibility checks registered results and exits with fatal message on compatibility Error."
+        }
+      ]
+    },
+    {
+      "path": "android/android-emu/android/main-common.c",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/android-emu/android/main-common.c",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/android-emu/android/main-common.c?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 83257,
+      "sha256": "f734bbc8ee8625cf0bfa8d8a05a3a30170a0d90057ab6ace558197ca2a645814",
+      "upstream_license": "GPL-2.0-only",
+      "anchors": [
+        {
+          "lines": "814-829",
+          "fact": "partition-size must be integer10MB..LONG_MAX/ONE_MB; converts inputMB to bytes."
+        },
+        {
+          "lines": "1052-1064",
+          "fact": "Explicit partition-size overrides disk_dataPartition_size config before later first-time minimum handling."
+        }
+      ]
+    },
+    {
+      "path": "android-qemu2-glue/main.cpp",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android-qemu2-glue/main.cpp",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android-qemu2-glue/main.cpp?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 143274,
+      "sha256": "54bacb3fe214e49a3410b376d3ae69380aeba47d54f8578a204b0972a0271ff8",
+      "upstream_license": "GPL-2.0-only",
+      "anchors": [
+        {
+          "lines": "1887-1895",
+          "fact": "ensureAvdCompatibility occurs before read_only restart handling."
+        },
+        {
+          "lines": "1922-1941",
+          "fact": "read_only uses temporary hardware config, disables snapshot saving and selects FileShare::Read; no compatibility bypass."
+        },
+        {
+          "lines": "2330-2331",
+          "fact": "firstTimeSetup = android_op_wipe_data || !path_exists(disk_dataPartition_path). Downloadable snapshot branch may later clear it after successful setup."
+        },
+        {
+          "lines": "2514-2528",
+          "fact": "First-time API>=24 OR PlayStoreImage raises data partition to6GiB minimum, irrespective of smaller requested size."
+        },
+        {
+          "lines": "2532-2560",
+          "fact": "First-time absent userdata checks available filesystem space >=1.2 * configured dataPartition size before createUserData."
+        },
+        {
+          "lines": "2582-2595",
+          "fact": "QCOW conversion option is processed later during createUserData."
+        },
+        {
+          "lines": "2596-2629",
+          "fact": "Existing userdata branch can grow smaller ext4 partition to configured larger size; no general shrink operation here."
+        }
+      ]
+    },
+    {
+      "path": "android/emu/avd/src/android/avd/info.c",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/avd/src/android/avd/info.c",
+      "fetch_url": "https://android.googlesource.com/platform/external/qemu/+/f0c183f1cc7456ecd6f3607f2f47893768ae4334/android/emu/avd/src/android/avd/info.c?format=TEXT",
+      "revision": "f0c183f1cc7456ecd6f3607f2f47893768ae4334",
+      "decoded_bytes": 74065,
+      "sha256": "d48e436e4aa6c46d6b236e1a013743f67806cf67fdc733706d987ab9cc1ec56f",
+      "upstream_license": "source-header-not-copied",
+      "anchors": [
+        {
+          "lines": "420-443",
+          "fact": "AVD content path derived from AVD root ini content location."
+        },
+        {
+          "lines": "1693-1695",
+          "fact": "avdInfo_getContentPath returns i->contentPath."
+        }
+      ]
+    }
+  ],
+  "official_documents": [
+    {
+      "url": "https://developer.android.com/studio/run/emulator-troubleshooting",
+      "bytes": 315188,
+      "sha256": "3e3627fa48a438912317496983c7bbc1383d7c41f6cd98d3af459232189319cd",
+      "section": "Check for adequate disk space",
+      "fact": "Official text says emulator does not start unless at least5GB is free; this differs from inspected source2GiB, so not reconciled as exact version evidence."
+    },
+    {
+      "url": "https://developer.android.com/studio/run/emulator-commandline",
+      "bytes": 367999,
+      "sha256": "73eea1408cd6ab2698b8f9d784d6d45655a34e7a7e4ee8b6374b13ecbee9992e",
+      "facts": [
+        "partition-size sets system/data partition size inMB; example1024.",
+        "data points at userdata image; if absent creates from default userdata.img.",
+        "initdata specifies initial data image for userdata initialization.",
+        "no-snapshot disables load/save of QuickBoot; no disk-check exemption documented."
+      ]
+    }
+  ],
+  "findings": {
+    "source_constant_bytes": 2147483648,
+    "source_guard_path": "AVD content directory filesystem",
+    "linux_free_measure": "statvfs.f_frsize * statvfs.f_bavail",
+    "source_pressure_comparison": "available <2147483648",
+    "uses_partition_or_qcow_virtual_size_in_compatibility_guard": false,
+    "read_only_or_snapshot_exception_in_guard": false,
+    "first_time_api35_minimum_partition_bytes": 6442450944,
+    "absent_userdata_first_time_safety_factor": 1.2,
+    "first_time_minimum_available_bytes_double": 7730941132.799999,
+    "exact_installed_threshold_bytes": null,
+    "docs_minimum_text": "5GB"
+  },
+  "execution": {
+    "emulator_launched": false,
+    "tests_or_compilers_run": false,
+    "old_avd_image_cache_or_artifact_bodies_read": false,
+    "old_files_mutated": false,
+    "free_primary_http_only": true,
+    "large_ref_response": {
+      "operation": "initial all-ref Gitiles read",
+      "bounded_bytes": 4194305,
+      "outcome": "Rejected as exceeding4MiB, not parsed; replaced with13,288B heads-only query."
+    }
+  }
+}

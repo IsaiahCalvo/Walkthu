@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-android-emulator-disk-source-publication/v1",
+  "source_only": true,
+  "leaves": [
+    {
+      "path": "docs/research/android-emulator-disk-guard/LICENSE-NOTES.md",
+      "bytes": 563,
+      "sha256": "78a1f6b5a7084a778837ab987f4147e15ac6708cefd81bd272c6a76c6c84bd1e"
+    },
+    {
+      "path": "docs/research/android-emulator-disk-guard/README.md",
+      "bytes": 6955,
+      "sha256": "1d1f7f6101b494363cabea388506577226d18fbab6d0eb46128bf36d91fd188f"
+    },
+    {
+      "path": "docs/research/android-emulator-disk-guard/evidence.json",
+      "bytes": 10949,
+      "sha256": "919d20599eda75725e65bb317284f0fc170ef39c1243083448507220bd375618"
+    }
+  ]
+}
