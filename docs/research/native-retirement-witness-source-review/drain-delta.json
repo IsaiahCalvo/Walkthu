@@ -1,0 +1,134 @@
+{
+  "protocol": "walkthu-retirement-witness-drain-independent-source-review/v1",
+  "status": "source-ack-only",
+  "source_commit": "7796662fbf077cb706d2c4d9ae0103e23d6a6965",
+  "prior_review_commit": "80dd6fc486f365a9a4085b5e43b0892fb77ef1a7",
+  "source_plan_sha256": "41fc8babb17b82601c9685a57255be7611f5520cce64b6242c462f8a399c1917",
+  "comparison_plan_sha256": "29f6af71caa55a8475cd505c4a73627b38a851315d17f3f0b7016e6f2f24d079",
+  "source_files": [
+    {
+      "path": "prepare.py",
+      "sha256": "4a688989624798734f257345db39839ee081d862e054a60a680c00ff2281b820"
+    },
+    {
+      "path": "witness_abi.h",
+      "sha256": "acb927ed3a3348573df115065651f8a472a4355e0ead9bc5fa48035de2ddd8b9"
+    },
+    {
+      "path": "collector.h",
+      "sha256": "c2ff550af80340ceab6b76977224afd27ae33152c1520a6edec2dfee57af578e"
+    },
+    {
+      "path": "bridge.h",
+      "sha256": "ca98e86553bcdaa620e06d927b81de3c41efe1aef4125922c4d201eeb77a399a"
+    },
+    {
+      "path": "bridge.cpp",
+      "sha256": "0c0707f0f74e873a02cd23b072aa28ae9d3681ada34765ed91bdcbcc13435cc3"
+    },
+    {
+      "path": "serialize.h",
+      "sha256": "289d5ca5f692ef9f3ae1f1db7fe015c704a684fe43b6941b505fc8e072b6b7ee"
+    },
+    {
+      "path": "test_source.py",
+      "sha256": "2a237cbe9246af9b00d342e4ebfd6412c83e7e8529d2857d726b9a68cba16b47"
+    },
+    {
+      "path": "test_collector.cc",
+      "sha256": "94b8859fac32563bf133b0dc19f3418f47710619a8f9503d9e58be33bae25530"
+    },
+    {
+      "path": "test_serialize.cc",
+      "sha256": "d426209cdee1655e65a8bf96ae75f558c84c01dbd39e09e611f88b2d207a7442"
+    },
+    {
+      "path": "test_bridge.cc",
+      "sha256": "06c61dede2230c5b9f20950b778757478eb493ccd0fc69c1192b3d76d18c4153"
+    },
+    {
+      "path": "README.md",
+      "sha256": "25f2954c912a4d8f95eeb0d8851a578d88c82461ae64540c8aaf465b266eb1f9"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "retirement.patch",
+      "sha256": "157e441818bf736c092cc16dcb6ad7ff8b386707c551da71a124cb93d5a0f35a"
+    },
+    {
+      "path": "source-derivation.json",
+      "sha256": "ef589ffb4d6b96cffe73fa787cd95c43d32f1ce2c9dfb55845c4439e2e038e21"
+    },
+    {
+      "path": "LICENSE.basalt",
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    {
+      "path": "known-trigger.json",
+      "sha256": "76fb7f805704e00e907897aba50bc9f4466e4b5c3bd0f0c0049ee45c8a6fedc6"
+    },
+    {
+      "path": "journal.h",
+      "sha256": "830110eff9d850128a2fecf1f907ed1b340bd5f9dc442c628bd7805aef4321d1"
+    },
+    {
+      "path": "test_journal.cc",
+      "sha256": "2d63cb719a8b17593487b34efa1f1f2d466bacdc8c87bafe0c7dc1b3dd9af2e4"
+    }
+  ],
+  "unchanged_from_prior_review": [
+    "witness_abi.h",
+    "retirement.patch",
+    "source-derivation.json",
+    "known-trigger.json",
+    "LICENSE",
+    "LICENSE.basalt"
+  ],
+  "prepare_delta": "Only includes journal.h among copied generated-support files; source transform unchanged.",
+  "source_assessment": [
+    {
+      "source": "collector.h:86",
+      "finding": "Exact next sequence and completed/ended/non-drained state are required. Duplicate, skipped, stale or failed drain breaks witness. FrameBegin refuses to rotate unread completed frame and preserves its bounded record."
+    },
+    {
+      "source": "collector.h:81",
+      "finding": "Retirement retains frame and monotonic ledger; unread/partial final frame faults. Ledger overflow is explicit/sticky. Three regularized solves is per trial, not lifetime."
+    },
+    {
+      "source": "bridge.cpp:28",
+      "finding": "Drain/copy/retirement require registered owner and generation. One-bind/callback-history restriction remains. Retired collector stays readable and faults on later callbacks."
+    },
+    {
+      "source": "journal.h:25",
+      "finding": "Journal owns nextSequence, compares full binding, actual emission target and ledger, checks row cap before write, writes/flushes and faults diagnostic collector on mismatch/stream/serialization failure. Failed record cannot recover by retry or skipping."
+    },
+    {
+      "source": "serialize.h:51",
+      "finding": "Drain attests transfer to caller, not durable persistence. Lifetime totals and retirement remain distinct from retained-state, optimizer-health and recovery claims."
+    },
+    {
+      "source": "test_collector.cc:51",
+      "finding": "309-frame/317-subsolve scenario and terminal9/2/7 trial order are authored and unrun, not measured history."
+    }
+  ],
+  "remaining_runtime_obligations": [
+    "Real independently creation-bound harness must synchronously require journal.record(actualEmittedTarget) succeeds after every emission before any subsequent kernel frame; collector alone cannot prove caller persists an owned drain.",
+    "Outer owner must supply fresh bounded stream, final file hashes/terminal ledger and actual kernel disposal. ostream.flush is not fsync or storage durability attestation.",
+    "Authored controls, baseline/candidate numeric parity, actual optimizer coverage and fresh-prefix comparison remain unexecuted prerequisites under separate leases."
+  ],
+  "remaining_concrete_source_blockers": [],
+  "review_execution": {
+    "project_imports": false,
+    "controls_or_compilers": false,
+    "kernel_or_vectors_or_GT_rows": false,
+    "artifact_or_large_tool_hashing": false,
+    "checks": "Small owned source SHA/Git equality and byte comparison only."
+  }
+}
