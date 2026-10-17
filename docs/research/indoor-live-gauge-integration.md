@@ -148,9 +148,11 @@ seed, pose, automatic floor, metric scale or walking-heading authority is added.
 The corrected attempt used an explicit TAP reporter so the exact-count output
 parser matches the actual Node version. The first original pretty-reporter
 attempt/output is preserved. Source hashes held before and after the run. The
-owned process group 3085 and all four observed PID/start epochs were absent at
-completion; no outer Bash/observer PID identity was captured, and no broader
-process-absence claim is made. Peak sampled owned group RSS was 91,525,120 bytes;
+owned process group 3085 was absent at completion. Four observed PID/start epochs
+were recorded; individual post-run epoch checks were not part of the observer.
+A later explicit lookup (tool 90cd86) found all four PIDs absent. No outer
+Bash/observer PID identity was captured, and no broader process-absence claim
+is made. Peak sampled owned group RSS was 91,525,120 bytes;
 peak sampled shared cgroup usage was 970,276,864 bytes. All three OOM counters
 were unchanged. The 50-ms observer is best effort and does not prove continuous
 resource coverage. Admission retained the stated 256-MiB owned allowance,
@@ -182,3 +184,15 @@ capture component, close it before pipeline teardown/replacement, then run the
 combined producer/capture/consumer controls, full mobile types and the current
 repository verification gate. This consumer commit alone does not deliver the
 product goal and does not change the App default, Expo QR or phone lab.
+
+## Evidence boundary for package resolution
+
+The 30-file pre/post manifest includes root and mobile package metadata but
+omitted the nearest `experiments/iphone-motion-check/package.json` for the
+CommonJS pipeline import. That file was present in the isolated worktree and
+unchanged from baseline `ba12f2fa`, verified after the run against its Git blob:
+1241 bytes, SHA-256 `41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032`.
+Its content was not independently hashed before the run. Do not describe the
+30-file guard as a complete package-resolution freeze. Include this package
+file in the next combined producer/capture/consumer qualification. This limit
+does not change the observed 48 test outcomes or confer app/runtime qualification.
