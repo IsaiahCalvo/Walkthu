@@ -1,0 +1,35 @@
+{
+  "Git_refusal_cause": "UNKNOWN: original command helper retained no discriminating diagnostics.",
+  "actions": [],
+  "first_pass_complete_candidates": 8,
+  "first_pass_files": 23977,
+  "historical_source_exceptions": 343,
+  "literal_reference_hits": 72,
+  "new_candidate_or_alias_or_process_scan": false,
+  "observed_reclaimed_bytes": 0,
+  "original_Bash_time_p": {
+    "path": "/workspace/scratch/indoor-capacity-guest-v20-external/run-ef5f96f9-f522-411e-ae66-c8d27b82b18a/stderr-time.log",
+    "real_s": 233.8,
+    "scope": "Original Bash-reported invocation duration; exact clock relation to234.359599 outer observer not established here.",
+    "sys_s": 70.83,
+    "user_s": 126.07
+  },
+  "original_outer_observer": {
+    "actual_tool_exit": 1,
+    "path": "/workspace/scratch/indoor-capacity-guest-v20-external/run-ef5f96f9-f522-411e-ae66-c8d27b82b18a/actual-tool-observation.json",
+    "reported_actual_whole_s": 234.35959904201445,
+    "scope": "Field preserved as originally reported; observer source interval not independently reconstructed in this investigation.",
+    "sha256": "8e3fbaa502157727ed3f95ef7499abb9a518a59e04e5a91ac6b7abad89548e42"
+  },
+  "original_worker_receipt": {
+    "bytes": 723869,
+    "elapsed_before_receipt_s": 231.64634923898848,
+    "error_class": "KeyboardInterrupt",
+    "path": "/workspace/scratch/indoor-capacity-guest-v20-external/run-ef5f96f9-f522-411e-ae66-c8d27b82b18a/audit/receipt.json",
+    "sha256": "4bb36d323d363a653b63e66a6c6218d4237432156325f4b399c28f4f19081260"
+  },
+  "postcheck_interruption_location": "UNKNOWN: no sufficient per-phase progress facts in retained receipt.",
+  "protected_root_duplicate_exceptions": 15,
+  "schema": "walkthu-v20-source-only-failure-investigation/v1",
+  "status": "SOURCE-ONLY-ALL-TEN-HELD"
+}

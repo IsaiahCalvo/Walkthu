@@ -1,0 +1,54 @@
+{
+  "allowed_action_paths": [],
+  "future_readonly_audit_proposal": {
+    "AS_bytes": 134217728,
+    "Git_phase_s": 15,
+    "cpu": 2,
+    "joint_forecast_bytes": "FRESH-ROOT-ADMISSION-REQUIRED-not-old3072-assumed",
+    "output_bytes": 16777216,
+    "requires_fresh_pinned_root_owner_worktree_manifest": true,
+    "requires_original_pinned_proposal_materialized_in_NEW_namespace_only": true,
+    "retirement_or_reclaim_allowed": false,
+    "tmp_floor_bytes": 536870912,
+    "whole_s": 240,
+    "workspace_floor_bytes": 134217728
+  },
+  "next_control_proposal": {
+    "AS_bytes": 134217728,
+    "SDK_AVD_or_candidate_scans_allowed": false,
+    "cpu": 2,
+    "methods": 6,
+    "other_forecast_bytes": 268435456,
+    "whole_s": 20
+  },
+  "next_executable_task": "First lease six pure controls/AST only. Then root must freshly capture actual owner IDs and current+prospective clearances, worktree exclusions/ref heads, active source/plan roots and alias/process scopes; independently source-review fresh plan before any240s read-only audit. All ten held until successful future checks and separately approved normal retirement.",
+  "retirement_authorized": false,
+  "schema": "walkthu-v20-repair-SOURCE-ONLY-next-plan/v1",
+  "source_pins": {
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/README.md": {
+      "bytes": 2745,
+      "sha256": "20022e9665fd0224fd582402ca1d267435471bc0e27c78ebc826ebb0a3bbc654"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/audit.py": {
+      "bytes": 19437,
+      "sha256": "d42715bb0170fa02f9e397521acdeedc87e4de015b0d66d94f906a299e9a8364"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/findings.json": {
+      "bytes": 1781,
+      "sha256": "2c759c6ad1698a9c6eeef42125eb2eb94ea652a31cbf100e8863655a1d8b1855"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/policy.py": {
+      "bytes": 4331,
+      "sha256": "13a1ff760dfadb45e2e73210e1b653a3725a062621c5a7dc47242ccf170304dd"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/source-derivation.json": {
+      "bytes": 28143,
+      "sha256": "a1bb239d2404dbf2dd551cabb5d7815e4b2afb8b4b23defaa9960f0d224059e9"
+    },
+    "/workspace/scratch/native-basalt-model-directory/docs/research/indoor-capacity-guest-v20-repair/test_policy.py": {
+      "bytes": 4624,
+      "sha256": "729688b630bbfdc2cbefea1d19241dfca9af879501f0f481a0bc883542224979"
+    }
+  },
+  "status": "UNRELEASED-no-controls-or-audit-executed"
+}

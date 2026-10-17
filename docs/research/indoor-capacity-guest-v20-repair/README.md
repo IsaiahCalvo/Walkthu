@@ -1,0 +1,13 @@
+Source-only investigation and prospective read-only repair. All ten checkouts remain HELD. No new candidate/alias/process scan, body audit, source archive, removal, reclaim, SDK/AVD/cache change or guest occurred.
+
+The actual v20 worker records KeyboardInterrupt after a verified owner SIGINT around231.76s. The original240s limit was not automatically crossed. It completed23,977 first-pass files across eight candidates, but independent candidate/ROOT postchecks did not complete. The two sparse Git failures remain unclassified: old command diagnostics collapsed nonzero and late results. The receipt has no per-body phase timing, so it cannot locate the exact interrupted postcheck or prove a performance cause.
+
+The old source performs deep cgroup/statvfs/output/source-hash work on every file/chunk guard. At least23,977 candidate prechecks alone each rehash the21KB proposal and18KB helper; chunk checks, ROOT copies and postchecks add more. This repeated-work seam is source-proven, not measured time attribution. The NEW repair always checks the240s clock while sampling deep invariants on an intended0.5s schedule, forcing checks at Git/phase/publication boundaries. Actual observed gaps are recorded; no continuous resource enforcement or improved timing result is claimed.
+
+The NEW postpass compares full file metadata and body facts, including device/inode/mode/link count/UID/size/mtime/ctime. The old postpass checked body equality but discarded returned per-file facts. Git failures now retain bounded stderr prefixes and exact argv/exit/observed wall/status/digest facts; late zero remains a refusal.
+
+New audit.py is read-only and has no retirement authority. It refuses execution without an independently pinned fresh root/owner capture, current+prospective owner clearances, exact candidate refs, active source roots and active-worktree exclusions. The new native model-directory source checkout must be excluded. Old owner confirmations/static active lists are never enough. No claim is made that this protocol discovers all owners: root must freshly capture the actual current set before a future grant.
+
+Even a complete audit does not clear15 protected duplicate exceptions,343 historical source exceptions or72 arcore-pose literal references. Exact protected/project source bodies may later need reviewed archival with refs retained; executable versus historical references still need owner review. A separate explicit root-approved normal retirement protocol, alias handling and fresh per-action guards would follow.832MiB is only the old selected allocation, never assumed gain.
+
+Six authored policy/source methods are UNRUN. PLAN.json gives the next bounded proposal; no source-only instruction is an execution grant.
