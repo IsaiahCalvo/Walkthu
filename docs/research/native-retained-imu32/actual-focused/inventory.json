@@ -1,0 +1,62 @@
+{
+  "batch-plan.json": {
+    "bytes": 5739,
+    "sha256": "defd4bd481a20f205754aa45ef3fa9d1e0774aa65bdcb69c1a6b205332595658"
+  },
+  "derivation/plan.json": {
+    "bytes": 319641,
+    "sha256": "9cdf90eebc88f42114e85b00655f05349edad5d596d848e8406ff32263c26ac2"
+  },
+  "derivation/receipt.json": {
+    "bytes": 1338,
+    "sha256": "84892c47c8a1ba66c5ea1bb960a53ed8cf78a65de62cabf3b4f8677da7e8d2a2"
+  },
+  "derivation/stdout.log": {
+    "bytes": 101,
+    "sha256": "b77b3eecbb8b58408bbf2c56825f5a7e1c3ea451dc9b20633ade6ed8a8a1e8e9"
+  },
+  "mobile-tests/plan.json": {
+    "bytes": 319926,
+    "sha256": "c7e47c2e136de0422c033632c9771410ea497d27e7a5d1582ea0a50a8121b914"
+  },
+  "mobile-tests/receipt.json": {
+    "bytes": 1649,
+    "sha256": "024321d440dbd0be4029279008303b1f6a3198b493fc548b84d843e33fad691b"
+  },
+  "mobile-tests/stdout.log": {
+    "bytes": 235,
+    "sha256": "3153aacef75d47c904a23d4aa2cd7887ac06077cfd231a057add48077a97c75e"
+  },
+  "mobile-types/plan.json": {
+    "bytes": 319712,
+    "sha256": "e241399cf2ba58c17a215eb5deb7685fafe555e165f7f45eba95a2992f53a1fb"
+  },
+  "mobile-types/receipt.json": {
+    "bytes": 1434,
+    "sha256": "cf484574c39b69c74ff1d81606bf3f5a98c8ef21dccda40691cae803b0ba5c0c"
+  },
+  "mobile-types/stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "outer-actual.json": {
+    "bytes": 2268,
+    "sha256": "5094f037ef41791983010b787acacda4eeb0e651ab825519241d7cb56ce4fc1f"
+  },
+  "scoped-lint/plan.json": {
+    "bytes": 320714,
+    "sha256": "aa5effa67d496e2e40e654ed495304d1f6d064547a8bb84b6419e256df625420"
+  },
+  "scoped-lint/receipt.json": {
+    "bytes": 2453,
+    "sha256": "01e3f20432eed224619c10e825e40f1a0a7101c235915e696e2ea44990616065"
+  },
+  "scoped-lint/stdout.log": {
+    "bytes": 1592,
+    "sha256": "442fe2fcea815ddf4b34a7d9cf2c9ba84c0b7429e9459c90ca745aa46a097e7d"
+  },
+  "summary.json": {
+    "bytes": 6255,
+    "sha256": "692d035e24d2fccc4540d828ed870f7848e72eff0316aee4507df7790366ea76"
+  }
+}

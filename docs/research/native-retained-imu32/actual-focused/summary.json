@@ -1,0 +1,205 @@
+{
+  "schema": "retained-imu32-focused-actual/v1",
+  "status": "passed",
+  "actualToolSessionId": 80051,
+  "actualToolExitCode": 0,
+  "nodeVersion": "v22.23.3",
+  "rootAtFreeze": "2257f75b",
+  "processingSha256": "9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e",
+  "assetManifestSha256": "8aa768b5270fddc25e926a95da2db590536ffaf17e559b771a8ef5e714f6ad65",
+  "batchPlanSha256": "defd4bd481a20f205754aa45ef3fa9d1e0774aa65bdcb69c1a6b205332595658",
+  "mobileTests": {
+    "passed": 88,
+    "failed": 0
+  },
+  "fullMobileTypes": "passed",
+  "strictLint": {
+    "kind": "actual-eslint-summary",
+    "files": 10,
+    "errors": 0,
+    "warnings": 0
+  },
+  "derivationControls": {
+    "passed": 3,
+    "failed": 0
+  },
+  "stages": [
+    {
+      "stage": "mobile-tests",
+      "status": "passed",
+      "toolChildExitCode": 0,
+      "supervisorElapsedS": 23.010306905023754,
+      "observedChildWallS": 23.118317281012423,
+      "planSha256": "c7e47c2e136de0422c033632c9771410ea497d27e7a5d1582ea0a50a8121b914",
+      "sourceHeld": true,
+      "owned": [],
+      "groups": [],
+      "pidIndependentlyAbsent": 423534,
+      "sourcePins": 1326,
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 11321425920,
+        "peak_memory_current_bytes": 14519214080,
+        "minimum_disk_free_bytes": 567390208,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 432189440,
+          "shmem": 8898736128,
+          "kernel": 1974378496,
+          "memory_current": 14510346240,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 567390208,
+          "conservative_bytes": 11305304064,
+          "stage": "running",
+          "monotonic_s": 180011.322214247,
+          "ordinal": 40
+        }
+      }
+    },
+    {
+      "stage": "mobile-types",
+      "status": "passed",
+      "toolChildExitCode": 0,
+      "supervisorElapsedS": 35.72952117599198,
+      "observedChildWallS": 35.84216717098025,
+      "planSha256": "e241399cf2ba58c17a215eb5deb7685fafe555e165f7f45eba95a2992f53a1fb",
+      "sourceHeld": true,
+      "owned": [],
+      "groups": [],
+      "pidIndependentlyAbsent": 423741,
+      "sourcePins": 1326,
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 11680243712,
+        "peak_memory_current_bytes": 14883373056,
+        "minimum_disk_free_bytes": 571789312,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 797696000,
+          "shmem": 8894328832,
+          "kernel": 1988218880,
+          "memory_current": 14883373056,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 571797504,
+          "conservative_bytes": 11680243712,
+          "stage": "running",
+          "monotonic_s": 180046.111407779,
+          "ordinal": 65
+        }
+      }
+    },
+    {
+      "stage": "scoped-lint",
+      "status": "passed",
+      "toolChildExitCode": 0,
+      "supervisorElapsedS": 22.150481584016234,
+      "observedChildWallS": 22.297941002994776,
+      "planSha256": "aa5effa67d496e2e40e654ed495304d1f6d064547a8bb84b6419e256df625420",
+      "sourceHeld": true,
+      "owned": [],
+      "groups": [],
+      "pidIndependentlyAbsent": 423914,
+      "sourcePins": 1326,
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 11572416512,
+        "peak_memory_current_bytes": 14781579264,
+        "minimum_disk_free_bytes": 572190720,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 695472128,
+          "shmem": 8893935616,
+          "kernel": 1983008768,
+          "memory_current": 14781579264,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 572190720,
+          "conservative_bytes": 11572416512,
+          "stage": "running",
+          "monotonic_s": 180069.065393734,
+          "ordinal": 39
+        }
+      }
+    },
+    {
+      "stage": "derivation",
+      "status": "passed",
+      "toolChildExitCode": 0,
+      "supervisorElapsedS": 2.7448463319742586,
+      "observedChildWallS": 2.8745121320243925,
+      "planSha256": "9cdf90eebc88f42114e85b00655f05349edad5d596d848e8406ff32263c26ac2",
+      "sourceHeld": true,
+      "owned": [],
+      "groups": [],
+      "pidIndependentlyAbsent": 424076,
+      "sourcePins": 1326,
+      "resource": {
+        "conservative_limit_bytes": 16106127360,
+        "disk_reserve_bytes": 536870912,
+        "sample_period_s": 0.5,
+        "peak_conservative_bytes": 11220467712,
+        "peak_memory_current_bytes": 14429949952,
+        "minimum_disk_free_bytes": 572182528,
+        "oom_baseline": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "last": {
+          "anon": 351645696,
+          "shmem": 8893943808,
+          "kernel": 1974878208,
+          "memory_current": 14429949952,
+          "oom": {
+            "oom": 0,
+            "oom_kill": 0,
+            "oom_group_kill": 0
+          },
+          "disk_free": 572182528,
+          "conservative_bytes": 11220467712,
+          "stage": "running",
+          "monotonic_s": 180072.2691331,
+          "ordinal": 2
+        }
+      }
+    }
+  ],
+  "reservation": {
+    "ownBytes": 536870912,
+    "minorBytes": 1073741824,
+    "minorMeaning": "possible JS512 + root256 + safety256; JS reported own types active near terminal; no latency claim"
+  },
+  "sourceHeld": true,
+  "owned": [],
+  "groups": [],
+  "limits": "authored ownership/provenance/UI lifecycle/type/lint/reversal proof only; no new browser, actual native execution, sustained performance or physical qualification"
+}

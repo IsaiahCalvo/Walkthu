@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "aa5effa67d496e2e40e654ed495304d1f6d064547a8bb84b6419e256df625420",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=384",
+    "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/owned-camera-mailbox/focused-lint.cjs",
+    "/workspace/scratch/indoor-runtime",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.test.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/IndoorCaptureSession.metadata.test.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.tsx",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/OriginalFlowIndoorSession.test.ts",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.mjs",
+    "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/owned-camera-mailbox.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 358645760,
+  "pid": 423914,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 22.150481584016234,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 11572416512,
+    "peak_memory_current_bytes": 14781579264,
+    "minimum_disk_free_bytes": 572190720,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 695472128,
+      "shmem": 8893935616,
+      "kernel": 1983008768,
+      "memory_current": 14781579264,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 572190720,
+      "conservative_bytes": 11572416512,
+      "stage": "running",
+      "monotonic_s": 180069.065393734,
+      "ordinal": 39
+    }
+  },
+  "remaining_groups": []
+}

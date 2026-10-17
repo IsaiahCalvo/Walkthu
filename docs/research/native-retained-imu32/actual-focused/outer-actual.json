@@ -1,0 +1,45 @@
+{
+  "schema": "root-owned-camera-focused-execution-v3",
+  "plan": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-focused-joint-9bf150f4-b549-4e16-b4ee-5156989bd093.json",
+  "planSha256": "defd4bd481a20f205754aa45ef3fa9d1e0774aa65bdcb69c1a6b205332595658",
+  "startedUtc": "2026-10-17T03:56:25Z",
+  "baselineConservativeBytes": 10905157632,
+  "forecastBytes": 12515770368,
+  "otherActiveNumericJobs": [],
+  "stages": [
+    {
+      "stage": "mobile-tests",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 23.118317281012423,
+      "output": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-focused-mobile-tests-9bf150f4-b549-4e16-b4ee-5156989bd093",
+      "planSha256": "c7e47c2e136de0422c033632c9771410ea497d27e7a5d1582ea0a50a8121b914",
+      "receiptSha256": "024321d440dbd0be4029279008303b1f6a3198b493fc548b84d843e33fad691b"
+    },
+    {
+      "stage": "mobile-types",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 35.84216717098025,
+      "output": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-focused-mobile-types-9bf150f4-b549-4e16-b4ee-5156989bd093",
+      "planSha256": "e241399cf2ba58c17a215eb5deb7685fafe555e165f7f45eba95a2992f53a1fb",
+      "receiptSha256": "cf484574c39b69c74ff1d81606bf3f5a98c8ef21dccda40691cae803b0ba5c0c"
+    },
+    {
+      "stage": "scoped-lint",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 22.297941002994776,
+      "output": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-focused-scoped-lint-9bf150f4-b549-4e16-b4ee-5156989bd093",
+      "planSha256": "aa5effa67d496e2e40e654ed495304d1f6d064547a8bb84b6419e256df625420",
+      "receiptSha256": "01e3f20432eed224619c10e825e40f1a0a7101c235915e696e2ea44990616065"
+    },
+    {
+      "stage": "derivation",
+      "actualToolChildExitCode": 0,
+      "observedWallSeconds": 2.8745121320243925,
+      "output": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-focused-derivation-9bf150f4-b549-4e16-b4ee-5156989bd093",
+      "planSha256": "9cdf90eebc88f42114e85b00655f05349edad5d596d848e8406ff32263c26ac2",
+      "receiptSha256": "84892c47c8a1ba66c5ea1bb960a53ed8cf78a65de62cabf3b4f8677da7e8d2a2"
+    }
+  ],
+  "status": "passed",
+  "finishedUtc": "2026-10-17T03:57:49Z"
+}
