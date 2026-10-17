@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-segmented-vendor-notice-completion/v1",
+  "source_path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+  "target_path": "canonical-backend/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+  "bytes": 1077,
+  "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+  "source_audit_finding": "Import-closure derivation copied exact LICENSE/NOTICE names but omitted upstream JSFEAT-LICENSE filename.",
+  "correction": "Restore separately named upstream MIT notice verbatim. No executable or numeric source changed.",
+  "frozen_actual1810_source_or_proof_rewritten": false,
+  "post_run_notice_only_not_retroactive_runtime_pin": true
+}

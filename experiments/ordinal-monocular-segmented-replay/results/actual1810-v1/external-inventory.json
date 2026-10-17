@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-segmented-1810-external-inventory/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-empty.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-empty.jsonl",
+      "bytes": 11384,
+      "sha256": "e6f73f5b88ef368f59564dd9547107e9524a4b376225a9ef2850289cb677e3c4",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-frozen.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-frozen.jsonl",
+      "bytes": 22849,
+      "sha256": "89c615f0f15c7cdb7996593efb5e243fda972da7a3db45bcd7fecfadefcb8ff0",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-nominal.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-nominal.jsonl",
+      "bytes": 10447421,
+      "sha256": "d3a75012534117d60a700c75d722ebf19862e75de1e26b61ba170d67fbd612ee",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-prefix.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/adjacent-prefix.jsonl",
+      "bytes": 5705366,
+      "sha256": "708765af261aa87bd4f275fb15c2a096c063cc90809b6fbb8ac30cd8c0c8dd1c",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/driver.stderr",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/driver.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_source_features_or_pose_rows_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/driver.stdout",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/driver.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_source_features_or_pose_rows_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/proof.json",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/proof.json",
+      "bytes": 1901,
+      "sha256": "6e373f99b60069d4b3f1a0f7da87ae70e5aefe1394b936ffcef8323312e7cc72",
+      "raw_source_features_or_pose_rows_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/summary.json",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/summary.json",
+      "bytes": 8662,
+      "sha256": "6b435525a9ff160d5001b8de400cfb3ea5f281dc69007b07d7ac23f62ae03ad2",
+      "raw_source_features_or_pose_rows_retained_external": false
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-empty.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-empty.jsonl",
+      "bytes": 11417,
+      "sha256": "9349a43c0329002c821aa3e6c761b577c9b678688bd83e7c13233c025ad6814a",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-frozen.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-frozen.jsonl",
+      "bytes": 22915,
+      "sha256": "892d7ed1c368fca4bc582df825de01ba59721d32577591047b5cb3fab9193c94",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-nominal.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-nominal.jsonl",
+      "bytes": 10467254,
+      "sha256": "539af1bc923193b74e45cee7c17ee0facc68f2a44bd8c43f31a6512ed6179632",
+      "raw_source_features_or_pose_rows_retained_external": true
+    },
+    {
+      "path": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-prefix.jsonl",
+      "realpath": "/tmp/walkthu-segmented-canonical1810-attempt1/windowed-prefix.jsonl",
+      "bytes": 5715299,
+      "sha256": "0fb2b9099429a1476b6fbc50330772941c5886abb08a7bf0bab4705e6df62883",
+      "raw_source_features_or_pose_rows_retained_external": true
+    }
+  ]
+}
