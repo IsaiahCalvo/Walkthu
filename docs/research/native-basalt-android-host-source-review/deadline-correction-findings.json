@@ -1,0 +1,54 @@
+{
+  "protocol": "walkthu-native-basalt-Android-host-deadline-correction-review/v1",
+  "status": "two-findings-resolved-one-lifecycle-followup",
+  "source_commit": "468268aeda7c78f8e0798a815d19e7d6692a3d7d",
+  "source_files": [
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OperationDeadline.kt",
+      "sha256": "cb3c10ffb5f0be3d4f1227e6e60438cc8baf2754d70b58e75eebb5ee4d9e0749"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt",
+      "sha256": "574bd14a22e08f4e4b24f20b00040862ec90d8cc97bb6e54ae8b22f78aec6c0b"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt",
+      "sha256": "4fb120e9e63d312bc4ad537d640290c6a79cea7b4f77b887bb6076886451ac2e"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/OwnerGate.kt",
+      "sha256": "d949aba9a491bfe209703d73a30331fb4957d4b1c4fa1447563778a2ba986c10"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/run.py",
+      "sha256": "eefcdbdec9d1d832a7af186ef0865de83215fe0bb59dfc6646203a21148ecaa9"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/api-check/plan.json",
+      "sha256": "60a959e101edcc6ad1edb90e5eeffc56e5549c6556dff591d71445d2220740de"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/controls/NativeHostControls.kt",
+      "sha256": "95353c13adb6398c6615bd97574416ff7f961f175305a8d9cad5da63a7bcebae"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/controls/PublicationControls.py",
+      "sha256": "d7a4c11635b679f77d94972878192c705d158f3b89cc2eeeba2b6fe38cfd286d"
+    },
+    {
+      "path": "apps/mobile/modules/walkthu-native-basalt/README.md",
+      "sha256": "bc985bc9f33ffbcfb4ade2f04fbe5406644982033da1c95a269cafe93cd9851f"
+    }
+  ],
+  "resolved": [
+    "One shared OperationDeadline starts before binding, spans HELLO/create and checks result observation; exact absolute elapsedRealtime deadline is propagated to Service gate.",
+    "API runner reobserves final source verification, receipt, observation artifact and stdout; late failures correct FAILED and exit1. Explicit lower-bound publication requires actual outer duration/exit0."
+  ],
+  "remaining_blocker": {
+    "source": "NativeBasaltClient.kt:95",
+    "finding": "The separate1000ms lifecycle death/PID observation path still lacks post-get and post-process-evidence deadline checks; late scheduling can return disposedtrue after the declared lifecycle bound.",
+    "counterexample": "death future fulfills just inside1000ms; waiting caller resumes after1000ms; unconditional first PID probe sees absence, returns disposedtrue without rejecting elapsed observation. This is source reasoning, not an executed test.",
+    "fix": "Reuse OperationDeadline(EXIT_MS) across death wait and PID probe; require remaining after wait and before returning successful observation. Preserve no same-process reset and unknown exit evidence."
+  },
+  "execution": "No imports/tests/compiler/Android/ELF/vector/GT execution or tool/binary hashes; exact frozen small Git source blobs only."
+}
