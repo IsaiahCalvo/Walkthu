@@ -1,0 +1,22 @@
+{
+  "actual_historical_binary64_score_equality_available": false,
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/execution/SOURCE-REVIEW.md": {
+      "bytes": 5582,
+      "sha256": "04ddc99702171a47323ce09eb78a938887766ac1e8e6a0ea38da834ee6844b71"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution/actual-plan.json": {
+      "bytes": 4673,
+      "sha256": "12f195f5747de77944b6f48dd56d3d0ce5acff34d0183551dcb1946e66cbc05a"
+    },
+    "experiments/learned-revisit-ambiguity-support/execution/run_actual.py": {
+      "bytes": 13948,
+      "sha256": "5842c559ff37c1d7b7b5010215c81f380dda8479ec20d1ae97fe808b5560dfc1"
+    }
+  },
+  "original_plan_retained_unchanged": true,
+  "parent_source_commit": "35501382",
+  "raw_inputs_opened_or_hashed_for_this_preparation": false,
+  "schema": "walkthu-magnetic-support-single-pass-source-publication-v1",
+  "status": "source-only-runtime-held"
+}
