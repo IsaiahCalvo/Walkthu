@@ -1,0 +1,178 @@
+{
+  "schema": "walkthu-go-monocular-vo-source-feasibility/v1",
+  "source_only": true,
+  "new_network_requests": 0,
+  "tests_compilers_runtime_dataset_reads": 0,
+  "total_small_source_bytes_hashed": 214670,
+  "sources": [
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/vio_estimator.cpp",
+      "bytes": 5779,
+      "sha256": "b959624e8aeb1b2e86fe2bb04e062429d312d67fe3a63012bce16e5244163561",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/vi_estimator/vio_estimator.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/sqrt_keypoint_vo.cpp",
+      "bytes": 44550,
+      "sha256": "06af5e118307827038d03a39250a6f24913638b6c57cb3dc0c7e5dd952fe31b7",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/vi_estimator/sqrt_keypoint_vo.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/sqrt_keypoint_vo.h",
+      "bytes": 8293,
+      "sha256": "b2f9f270275374e38d71f7c44dc9fba9b9450635a3770f112e517db631dd4557",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/include/basalt/vi_estimator/sqrt_keypoint_vo.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/include/basalt/vi_estimator/vio_estimator.h",
+      "bytes": 4845,
+      "sha256": "48ca1e3bc8fabc7378ddd8c3b913dca93ea12cba104192145b019c16599ac754",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/include/basalt/vi_estimator/vio_estimator.h"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/vi_estimator/ba_base.cpp",
+      "bytes": 20581,
+      "sha256": "f4a73fdc9f8d89d8ff270e1bac10908435dcd2433d7a54dd9d6107772d4338f7",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/vi_estimator/ba_base.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/keypoints.cpp",
+      "bytes": 17728,
+      "sha256": "b49f5e5dc6873bcbcb4cbac4cb9e129575c5fecabe3c492d8bbc25a1ce4b6b1b",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/utils/keypoints.cpp"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/LICENSE",
+      "bytes": 1537,
+      "sha256": "8abbeeb535841bbf306a006b54b5829974156abd98a68f6398558db43a51dd0c",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/LICENSE"
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/vcpkg/ports/opengv/portfile.cmake",
+      "bytes": 3756,
+      "sha256": "77141e9f3c078a0372a4c59cb0a7b6bd4ba2c6d781a0b85cd079af219616b9f6",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/vcpkg/ports/opengv/portfile.cmake"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/iphone-motion-check/camera-observations/pipeline.js",
+      "bytes": 9741,
+      "sha256": "e44bb7ed53a14bed61fbeeaa5fbb1a2153e8e5560edf74792a51fa9a23128cd8",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/iphone-motion-check/camera-observations/protocol.md",
+      "bytes": 1515,
+      "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/feature-observations.js",
+      "bytes": 13617,
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry/odometry.py",
+      "bytes": 14247,
+      "sha256": "0f16d9637cf262832be9eef18fa2e2ecbf75390166da2ad9e2ca5a290e726c53",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry/LICENSE",
+      "bytes": 1233,
+      "sha256": "d6cb5f0f084b7ade08175050179d08c2ecb9d64d99b678765a903aa34c57cd58",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry-v2/estimator.py",
+      "bytes": 8559,
+      "sha256": "dbda19315e01166eba766ad7536c7a04af1e5ba499cd231b4562abfd48aa1110",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/monocular-odometry-v2/protocol.md",
+      "bytes": 6279,
+      "sha256": "b1649bd771f5a24845557af7645a2fd4a10920d62f09b452a81f5fdb0d149a78",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/monocular-odometry-v2-results.md",
+      "bytes": 7324,
+      "sha256": "e7e25db93d659e6ead28248b3f465145c2ed0d5629f889bbea4ded8b7d35b870",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/go-vio-runtime-results.md",
+      "bytes": 14126,
+      "sha256": "c7a891e0a2827f5cad0360cf84a5d66ff916e7e870cd293e25e2a05c01f9ed2e",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-vio-wasm/prepare.py",
+      "bytes": 7884,
+      "sha256": "420671a55a90da7bd67d53656bd5ac3c7ae570f8c197273039efa329bc656615",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "bytes": 6242,
+      "sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    },
+    {
+      "path": "/workspace/scratch/basalt-runtime-external/source/src/utils/vio_config.cpp",
+      "bytes": 7151,
+      "sha256": "22b530a079817d91fe9c00e2986f838f15188c398999dd1e2746b1b577615564",
+      "git_revision": "0f3b2b52c807f70ff4e2973ce253c73329eea7bc",
+      "git_body_equal": true,
+      "primary_url": "https://gitlab.com/VladyslavUsenko/basalt/-/blob/0f3b2b52c807f70ff4e2973ce253c73329eea7bc/src/utils/vio_config.cpp"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/visual-features/tracker.js",
+      "bytes": 9683,
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+      "git_revision": "49e87a0a5f93d0cf72359080f90e169a6540d168",
+      "git_body_equal": true,
+      "primary_url": null
+    }
+  ],
+  "scope": "source feasibility; no artifact/phone/metric/sourceclock qualification"
+}
