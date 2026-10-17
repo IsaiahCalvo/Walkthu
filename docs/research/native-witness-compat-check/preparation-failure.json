@@ -1,0 +1,12 @@
+{
+  "status": "FAILED-before-plan-creation",
+  "source": "e06fc610",
+  "operation": "source-only freeze.py via timeout60/taskset1/python-B",
+  "tool_exit": 1,
+  "git_exit": 128,
+  "error": "unable to create threaded lstat: Resource temporarily unavailable",
+  "tests_started": false,
+  "node_started": false,
+  "compiler_started": false,
+  "correction": "Git index metadata only: preload disabled and one index thread; no product/check/deadline change"
+}

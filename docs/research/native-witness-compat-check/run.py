@@ -96,8 +96,8 @@ def main():
   return x
  def verify(final=False):
   root=pathlib.Path(plan['source_root'])
-  head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True,timeout=10).strip()
-  dirty=subprocess.check_output(['git','status','--porcelain','--untracked-files=all','--',*plan['protected_trees']],cwd=root,text=True,timeout=10).strip()
+  head=subprocess.check_output(['git','-c','core.preloadIndex=false','-c','index.threads=1','rev-parse','HEAD'],cwd=root,text=True,timeout=10).strip()
+  dirty=subprocess.check_output(['git','-c','core.preloadIndex=false','-c','index.threads=1','status','--porcelain','--untracked-files=all','--',*plan['protected_trees']],cwd=root,text=True,timeout=10).strip()
   if head!=plan['source_commit']or dirty:raise RuntimeError('current-source-commit-or-clean-guard')
   def check_input(item):
    path,meta=item;p=pathlib.Path(path)

@@ -5,7 +5,7 @@ resource.setrlimit(resource.RLIMIT_AS,(256*1024**2,256*1024**2))
 H=Path(__file__).resolve().parent;R=Path('/workspace/scratch/indoor-witness-compat-scope');ROOT=Path('/workspace/scratch/indoor-runtime');M=1024**2
 BASE=Path('/workspace/scratch/indoor-current-app-gate-v19-external/root-20261017T0718/plan.json');BASESHA='b3eb1c4f74c1052f461c93623c5748811c2fe83253910d98a926345b345fb446'
 TREES=['apps','packages','package.json','package-lock.json','experiments/native-worker-vio','experiments/visual-features','experiments/original-flow-native-runtime','experiments/basalt-frontend-pipeline','experiments/public-worker-vio','experiments/go-webview-vio-bridge','experiments/go-vio-runtime','experiments/native-auxiliary-adapter','experiments/basalt-generic-context','experiments/basalt-generic-native-worker','experiments/basalt-native-quality','experiments/native-worker-host']
-def git(*a):return subprocess.check_output(['git','-C',str(R),*a],text=True,timeout=20).strip()
+def git(*a):return subprocess.check_output(['git','-c','core.preloadIndex=false','-c','index.threads=1','-C',str(R),*a],text=True,timeout=20).strip()
 def pin(f):
  f=Path(f);a=f.stat()
  with f.open('rb')as s:d=hashlib.file_digest(s,'sha256').hexdigest()
@@ -21,7 +21,7 @@ def main():
  for n in git('ls-files','--',*TREES).splitlines():
   f=R/n
   if f.is_file()and f.suffix in('.ts','.tsx','.mts','.js','.jsx','.mjs','.cjs','.json','.css')and not any(x in f.parts for x in('android','results','build','node_modules')):inputs[str(f)]=pin(f)
- for n in subprocess.check_output(['git','-C',str(ROOT),'ls-files','--','packages/shared/src'],text=True,timeout=20).splitlines():
+ for n in subprocess.check_output(['git','-c','core.preloadIndex=false','-c','index.threads=1','-C',str(ROOT),'ls-files','--','packages/shared/src'],text=True,timeout=20).splitlines():
   f=ROOT/n
   if f.suffix in('.ts','.tsx','.mts','.js','.mjs','.json'):inputs[str(f)]=pin(f)
  inputs[str(ROOT/'apps/web/eslint.config.mjs')]=pin(ROOT/'apps/web/eslint.config.mjs')
