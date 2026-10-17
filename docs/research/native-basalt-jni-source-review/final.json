@@ -1,0 +1,258 @@
+{
+  "schema": "walkthu-native-basalt-jni-independent-source-review-v1",
+  "status": "source-ack-only",
+  "created_utc": "2026-10-17T01:52:32Z",
+  "source_commit": "d1c4ce0b06d6aade512534a6c9e1982357c15670",
+  "previous_source_commit": "68095f11",
+  "prior_findings_commit": "2a474fe4",
+  "prior_findings_sha256": "0bda478d90b0bbc6ff705fe0d2e2b8e2fb05ee99a721b9950e745ab64a0d4de1",
+  "source_files": [
+    {
+      "path": "experiments/native-basalt-jni/CMakeLists.txt",
+      "bytes": 4007,
+      "sha256": "677453f2152a5f48ff0b104ba468ac2cc0344eb288ec47621c1af82c9a20d866"
+    },
+    {
+      "path": "experiments/native-basalt-jni/LICENSE",
+      "bytes": 1398,
+      "sha256": "c15f4e5aa075f8ab183412fd58057c2f91224c74dd6fe112998bf899f5aa73cd"
+    },
+    {
+      "path": "experiments/native-basalt-jni/README.md",
+      "bytes": 4135,
+      "sha256": "5b8f3c7e796b71e565892c261f1a50f7d46acb316f1bc344cc5e49ad0581d595"
+    },
+    {
+      "path": "experiments/native-basalt-jni/THIRD-PARTY-NOTICES.md",
+      "bytes": 1213,
+      "sha256": "026e482fe15a8ddbd391a012fc2895bb5d4a0014f12059515c34117f0ba24d3e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/cached-inputs.json",
+      "bytes": 7289,
+      "sha256": "10fca7f6b92e1c3427fc8c12d5c9426a7340c79e5c259c294a4cacd95d8e3419"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/contract.cpp",
+      "bytes": 5495,
+      "sha256": "95a89aa1a891e01f44261cb6e4f6614389cd1b0601556edc8bbbd7fdfee06cb9"
+    },
+    {
+      "path": "experiments/native-basalt-jni/controls/model_syntax.cpp",
+      "bytes": 206,
+      "sha256": "57a360c0d291387766be80d128d5625bef3dcd9d494a2171746dd4d3911cba30"
+    },
+    {
+      "path": "experiments/native-basalt-jni/freeze.py",
+      "bytes": 3956,
+      "sha256": "9b4361cd1234342febb3678b120efb46889921482af93bab859cbb6d255c24bf"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/batch.h",
+      "bytes": 1819,
+      "sha256": "3196981f2ff50c37f95cc438030f1c96320feb16e235da9fa07d3bf90fef05e6"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/contract.hpp",
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/model_store.hpp",
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/native_context_adapter.h",
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    },
+    {
+      "path": "experiments/native-basalt-jni/include/sha256.hpp",
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepare.py",
+      "bytes": 3865,
+      "sha256": "5ebdbd7536694fe9789ba6e1009230b03c454b9b940c86cf220200a29f114d16"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/backend.cpp",
+      "bytes": 27659,
+      "sha256": "29bdf9e5dbcd7ac14e8a8f342362b5d0e4265cf4d0398463c9fb036f1dc8ff87"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/derivation.json",
+      "bytes": 7650,
+      "sha256": "2395b3481ac0047532b859d0396b99b9b7c9a0e2c9e9cefc7c4578d538957dbf"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/frontend.cpp",
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/inputs.cmake",
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d"
+    },
+    {
+      "path": "experiments/native-basalt-jni/prepared/residual_integration.h",
+      "bytes": 1312,
+      "sha256": "8db8fafcb3cc93847991aef63bad0406702a44edede2caee91520367bb482bc4"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke-plan.json",
+      "bytes": 45816,
+      "sha256": "5ef821214e6b5928456e597625ca75ca02e1123f9ec7b29236402f111a873bce"
+    },
+    {
+      "path": "experiments/native-basalt-jni/smoke.py",
+      "bytes": 8098,
+      "sha256": "6f1e2f5476f187909afa8676ae799fbbdcae90919c39098b356140852ce8b1fe"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/NativeBatch.java",
+      "bytes": 1135,
+      "sha256": "a423809fbc8c353137cd89fadb3639ae3eda6789b77c6ca87030271cc71fe0cb"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/backend_batch.inc",
+      "bytes": 5596,
+      "sha256": "aa41f72f6363e1f88728f37fc318a9c5b86b9cfb5ee6ef2964e092ba61071ac2"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/frontend_batch.inc",
+      "bytes": 1043,
+      "sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f"
+    },
+    {
+      "path": "experiments/native-basalt-jni/src/jni.cpp",
+      "bytes": 5540,
+      "sha256": "2e60c78b3c7a1bca4505c4fdaa98176b85857584bd5b8419117692b4d9a3cd99"
+    }
+  ],
+  "smoke_plan_sha256": "5ef821214e6b5928456e597625ca75ca02e1123f9ec7b29236402f111a873bce",
+  "prospective_plan": {
+    "pins": 115,
+    "jobs": 7,
+    "authored_controls": 33,
+    "whole_cap_s": 180,
+    "work_cap_s": 170,
+    "additional_forecast_bytes": 536870912,
+    "executed_by_reviewer": false
+  },
+  "reversible_glue_checks": [
+    {
+      "target": "backend.cpp",
+      "source": "/tmp/walkthu-basalt-generic-context-external/source-9a714e43-0617-41c9-a930-55b4ba4bed14/reactor.cpp",
+      "reconstructed_source_sha256": "b6f64454e78f942d38ee73a85d7c567c6be77515106e758287d6f167bd87f13c",
+      "change_count": 5,
+      "append_sha256": "aa41f72f6363e1f88728f37fc318a9c5b86b9cfb5ee6ef2964e092ba61071ac2",
+      "exact_reverse_match": true
+    },
+    {
+      "target": "frontend.cpp",
+      "source": "/workspace/scratch/indoor-runtime/experiments/basalt-frontend-pipeline/wasi/frontend.cpp",
+      "reconstructed_source_sha256": "d1fbf096bded8fb75f5701162c51e061e7109d00ad81a17e7f79801ba82a9f13",
+      "change_count": 4,
+      "append_sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f",
+      "exact_reverse_match": true
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "jni-zero-handle-failure-keeps-owner-active",
+      "resolution": "error() now unconditionally delegates to wb::codecFailure(handle,wb_reject), including zero. wb_reject fails current ownership or explicitly throws; both boundedNative paths poison Contract. Existing Java exceptions are preserved. Added authored zero-handle fresh+active callback regression, unrun by reviewer.",
+      "references": [
+        "src/jni.cpp:30",
+        "include/contract.hpp:53",
+        "src/backend_batch.inc:70",
+        "controls/contract.cpp:48"
+      ]
+    },
+    {
+      "id": "model-digest-original-pointer",
+      "resolution": "Calibration/config SHA256 is computed from the private std::string snapshots also written/read by original model readers. Java arrays are independently copied before model creation.",
+      "references": [
+        "include/model_store.hpp:54",
+        "include/model_store.hpp:69",
+        "src/jni.cpp:35"
+      ]
+    },
+    {
+      "id": "precreate-error-retry",
+      "resolution": "Every JNI create catch now calls the shared poisoning path even before successful C claim; Contract::claim rejects failed/closed in addition to attempted.",
+      "references": [
+        "src/jni.cpp:35",
+        "include/contract.hpp:24"
+      ]
+    },
+    {
+      "id": "null-C-reply-not-poisoned",
+      "resolution": "boundedNative locks nativeMutex then replyAvailable poisons on null output, before any body.",
+      "references": [
+        "src/backend_batch.inc:27",
+        "include/contract.hpp:48"
+      ]
+    },
+    {
+      "id": "unknown-JNI-reply-delivery",
+      "resolution": "copyReply requires allocation success and no pending exception after Java array copy. Failure reaches shared poisoning without clearing a pending JVM exception.",
+      "references": [
+        "src/jni.cpp:27",
+        "src/jni.cpp:30"
+      ]
+    },
+    {
+      "id": "smoke-final-resource-checks",
+      "resolution": "Resource/cap samples are evaluated after cleanup and receipt publication and after flushed terminal stdout. Per-job and final process-group absence is checked separately from adopted-child cleanup. Future admission requires receipt+matching terminal+actual exit0; this review did not execute it.",
+      "references": [
+        "smoke.py:30",
+        "smoke.py:67",
+        "smoke.py:86",
+        "smoke.py:94"
+      ]
+    }
+  ],
+  "review_conclusions": [
+    {
+      "topic": "context/session/process",
+      "finding": "One current native Contract claims actual PID and thread, only positive current handle1, one attempted creation, no reset/reopen after poison/close. Model context includes actual PID and random owner token, a new native schema and file-image ELF digest; it does not reuse the WASM artifact trust boundary. Native/codec mutexes serialize actual JNI operations and reply copies. Bare C ABI callers must obey the declared same-worker reply lifetime."
+    },
+    {
+      "topic": "integers and direct buffers",
+      "finding": "jlong and int64 widths statically agree; timestamps are passed as exact signed int64 and serialized canonically, not Double. Java IMU arrays are copied and bounded to128 paired derived records with6 doubles each. JNI rejects nonpositive frame geometry/negative ordinal, copies at most307200 direct-buffer bytes, and Contract validates exact model dimensions64..320 by64..240, stride, uint64 extent and finite IMU/strict source order before ingestion."
+    },
+    {
+      "topic": "model and source provenance",
+      "finding": "Owned snapshots are capped64KiB/model and8KiB declaration with duplicate/depth/exact schema guards. SHA256/private mode0400/readback checks bind original cereal readers. Submit/pump explicitly compare source_clock/clock_epoch/frame_epoch to owned declared scope. IMU units/vector frame remain explicitly declared; typed ingress is already paired derived-grid data, not raw asynchronous sensors. Original consumed callbacks remain in the preserved wrapper."
+    },
+    {
+      "topic": "failure/abort semantics",
+      "finding": "Contract errors poison irreversibly, including precreate/zero/nullreply/unknown delivery. Waiting/backpressure remain statuses, not fabricated successful poses. Original asserts/serial-shim process aborts are not caught as recovery; future private-process death isolation remains required and unmounted. Close returns original retirement accounting and cannot authorize same-process reuse."
+    },
+    {
+      "topic": "math and licenses",
+      "finding": "Prepared backend/frontend glue reverses to exact declared cached canonical source hashes; only model path/context/protocol substitution and appended native ingress are introduced. CMake references existing14 estimator TUs/observer+residual+continuity/scalarFAST rather than fresh algorithm math. Notices preserve BasaltBSD3, EigenMPL2 and the stated dependency notices; actual binary dependency and full-distribution license closure remain future build/package work."
+    }
+  ],
+  "blockers": [],
+  "execution": {
+    "reviewer_tests": false,
+    "reviewer_compiler": false,
+    "reviewer_Java_JNI_or_Android": false,
+    "reviewer_backend": false,
+    "reviewer_raw_data": false,
+    "large_tool_or_SDK_body_rehash": false,
+    "source_pin_method": "25 small owned Git blobs matched working bytes; generated glue reversed in memory against cached source SHA metadata; 115 source/tool plan metadata read without rehashing tool bodies"
+  },
+  "limits": [
+    "SOURCE ACK only; all33 authored controls/7 compile jobs were unrun in this review. No Android library, guest, capture Service or live camera path is qualified.",
+    "The dladdr regular-file digest/ELF machine check is file-image identity only, not mapped pages or package signature. APK-direct !/ mappings explicitly unsupported and rejected.",
+    "Private secondary-Service process enforcement/death retirement, actual immutable camera/IMU input ownership and raw-to-grid provenance need future mounting/qualification. This source checks caller-declared source epochs; it does not attest hardware clocks/calibration.",
+    "Processing implementation hash is explicitly caller-declared external processing source, not runtime code attestation; sensor-host mapping/camera-IMU mapping/private process attestation/physical accuracy remain null.",
+    "No provider eligibility, metric/geometric verification, physical up/floor/walking heading or production default is promoted."
+  ]
+}
