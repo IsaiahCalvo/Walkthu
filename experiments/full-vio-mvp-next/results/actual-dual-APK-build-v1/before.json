@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-current-dual-smoke-build-external-caller-before/v1",
+  "bash": {
+    "pid": 33681,
+    "start_ticks": 471944,
+    "process_group": 33681
+  },
+  "recorded_monotonic_ns": 4719528038137,
+  "plan_sha256": "19cdc1a65e89666d9b0313d4285d3d7c325834830d82e1fb46fb6dfdead9406c",
+  "admission_sha256": "3919693616e908e5a08890c41d77fd42cf930980f15ba05d7375af88940374c4",
+  "source_sha256": "8dcd31f1973257a809832f40b7e6b748cb47e7cfea65e029879f641ece8b9793"
+}

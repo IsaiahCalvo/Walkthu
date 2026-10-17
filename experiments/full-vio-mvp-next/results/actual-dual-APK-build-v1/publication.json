@@ -1,0 +1,40 @@
+{
+  "schema": "walkthu-current-model-directory-dual-APK-safe-publication/v1",
+  "status": "passed-build-only",
+  "actual_tool_exit_code": 0,
+  "actual_full_Bash_seconds": 133.535,
+  "source_candidate_plan_sha256": "19cdc1a65e89666d9b0313d4285d3d7c325834830d82e1fb46fb6dfdead9406c",
+  "files": {
+    "apk-inspection.json": {
+      "bytes": 11218,
+      "sha256": "6642b99f7f002d71226a1768c64fa486fac85b5c7f1541ed0dac7435a26d328a"
+    },
+    "before.json": {
+      "bytes": 470,
+      "sha256": "57b5bc46d641929e748c1bbf251151e388b93cd654611a0c41c2b835da7ce768"
+    },
+    "external-logs.json": {
+      "bytes": 5465,
+      "sha256": "a9c1634a310ecda1d92342bf79a31b799fac7a04e846163060f7ea341425ebc6"
+    },
+    "final-input-inventory.json": {
+      "bytes": 63910,
+      "sha256": "45eaf444c70dba07c266beb821be4101b0db36523aaed7cb0f94c07e561fb530"
+    },
+    "receipt.json": {
+      "bytes": 14550,
+      "sha256": "6bb67ba9f3badccbf9f0c775b4a45f71fecd9f22c2d5c8d865117770f9a3b9f7"
+    },
+    "root-admission.json": {
+      "bytes": 1718,
+      "sha256": "3919693616e908e5a08890c41d77fd42cf930980f15ba05d7375af88940374c4"
+    },
+    "tool-observation.json": {
+      "bytes": 4317,
+      "sha256": "f2a5273796bc6eaad605c0ce62f88f0ca8844c3e7bf74c54dbe4a02ed3577625"
+    }
+  },
+  "actual_Android_or_JNI_executed": false,
+  "native_qualified": false,
+  "production_gates_changed": false
+}
