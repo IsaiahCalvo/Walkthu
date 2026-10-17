@@ -1,0 +1,400 @@
+TAP version 13
+# Subtest: factory must explicitly bind native authority,generic321a artifacts and rolling policy
+ok 1 - factory must explicitly bind native authority,generic321a artifacts and rolling policy
+  ---
+  duration_ms: 9.661998
+  type: 'test'
+  ...
+# Subtest: unknown model cannot initialize a Worker or substitute source calibration
+ok 2 - unknown model cannot initialize a Worker or substitute source calibration
+  ---
+  duration_ms: 2.658561
+  type: 'test'
+  ...
+# Subtest: owned-arrival admission reconstructs current model without creating an engine or advancing selected clocks
+ok 3 - owned-arrival admission reconstructs current model without creating an engine or advancing selected clocks
+  ---
+  duration_ms: 22.270854
+  type: 'test'
+  ...
+# Subtest: unknown-model arrival admission is explicit null and preserves startup unknown without borrowed calibration
+ok 4 - unknown-model arrival admission is explicit null and preserves startup unknown without borrowed calibration
+  ---
+  duration_ms: 1.645125
+  type: 'test'
+  ...
+# Subtest: every pending arrival checks full model bytes even without a changed restart key
+ok 5 - every pending arrival checks full model bytes even without a changed restart key
+  ---
+  duration_ms: 16.064741
+  type: 'test'
+  ...
+# Subtest: owned-arrival admission validates current image scope/clock/raster metadata without submitting a frame
+ok 6 - owned-arrival admission validates current image scope/clock/raster metadata without submitting a frame
+  ---
+  duration_ms: 9.263783
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 7 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 1.141429
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 8 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 1.975475
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 9 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 10.513085
+  type: 'test'
+  ...
+# Subtest: unknown/raw malformed capture provenance stays unadmitted
+ok 10 - unknown/raw malformed capture provenance stays unadmitted
+  ---
+  duration_ms: 4.652571
+  type: 'test'
+  ...
+# Subtest: actual startup source remains explicitly unadmitted without hidden raw buffering
+ok 11 - actual startup source remains explicitly unadmitted without hidden raw buffering
+  ---
+  duration_ms: 8.497165
+  type: 'test'
+  ...
+# Subtest: completed frame retains exact above-binary64 ns and independent consumed dependency evidence
+ok 12 - completed frame retains exact above-binary64 ns and independent consumed dependency evidence
+  ---
+  duration_ms: 21.863105
+  type: 'test'
+  ...
+# Subtest: full512 count is not truncated or presented as a known zero in legacy UI
+ok 13 - full512 count is not truncated or presented as a known zero in legacy UI
+  ---
+  duration_ms: 8.641946
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 14 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 7.035267
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 15 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 5.168689
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 16 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 5.923888
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 17 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 8.395763
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 18 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 1.80451
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 19 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 9.354283
+  type: 'test'
+  ...
+# Subtest: mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+ok 20 - mixed registration/unit/clock/loss malformed IMU fails before owned-buffer ACK eligibility
+  ---
+  duration_ms: 1.360509
+  type: 'test'
+  ...
+# Subtest: camera rollback/replay/gap retires a current source without auto-restart
+ok 21 - camera rollback/replay/gap retires a current source without auto-restart
+  ---
+  duration_ms: 5.518072
+  type: 'test'
+  ...
+# Subtest: camera rollback/replay/gap retires a current source without auto-restart
+ok 22 - camera rollback/replay/gap retires a current source without auto-restart
+  ---
+  duration_ms: 3.569639
+  type: 'test'
+  ...
+# Subtest: receipt rollback retires even when source timestamp advances
+ok 23 - receipt rollback retires even when source timestamp advances
+  ---
+  duration_ms: 2.26363
+  type: 'test'
+  ...
+# Subtest: changed declared profile/world retires rather than borrowing calibration or old fixes
+ok 24 - changed declared profile/world retires rather than borrowing calibration or old fixes
+  ---
+  duration_ms: 2.657562
+  type: 'test'
+  ...
+# Subtest: IMU source20ms gap stays strict
+ok 25 - IMU source20ms gap stays strict
+  ---
+  duration_ms: 2.836177
+  type: 'test'
+  ...
+# Subtest: actual consumed watermark mismatch retires instead of claiming backend consumption
+ok 26 - actual consumed watermark mismatch retires instead of claiming backend consumption
+  ---
+  duration_ms: 5.703966
+  type: 'test'
+  ...
+# Subtest: reset immediately withdraws candidate but awaits actual in-flight work AND dispose
+ok 27 - reset immediately withdraws candidate but awaits actual in-flight work AND dispose
+  ---
+  duration_ms: 7.581362
+  type: 'test'
+  ...
+# Subtest: false dispose ACK remains failed/unknown instead of releasing a runtime
+ok 28 - false dispose ACK remains failed/unknown instead of releasing a runtime
+  ---
+  duration_ms: 1.56234
+  type: 'test'
+  ...
+# Subtest: late initialization cannot revive a cancelled source and is actually disposed
+ok 29 - late initialization cannot revive a cancelled source and is actually disposed
+  ---
+  duration_ms: 6.524548
+  type: 'test'
+  ...
+# Subtest: one outstanding frame cannot be bypassed by a second frame
+ok 30 - one outstanding frame cannot be bypassed by a second frame
+  ---
+  duration_ms: 5.691663
+  type: 'test'
+  ...
+# Subtest: zero or arbitrarily large IMU batches fail rather than queue unbounded work
+ok 31 - zero or arbitrarily large IMU batches fail rather than queue unbounded work
+  ---
+  duration_ms: 7.685021
+  type: 'test'
+  ...
+# Subtest: bounded source adapter takes owned copies without freezing caller samples
+ok 32 - bounded source adapter takes owned copies without freezing caller samples
+  ---
+  duration_ms: 3.197484
+  type: 'test'
+  ...
+# Subtest: first-later wait is rejected at100ms even before its real timer fires
+ok 33 - first-later wait is rejected at100ms even before its real timer fires
+  ---
+  duration_ms: 4.7769
+  type: 'test'
+  ...
+# Subtest: fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall
+ok 34 - fulfilled Worker results at900ms remain late rather than qualifying after event-loop stall
+  ---
+  duration_ms: 5.544717
+  type: 'test'
+  ...
+# Subtest: native receipt rollback is rejected independently of increasing sample acquisition ns
+ok 35 - native receipt rollback is rejected independently of increasing sample acquisition ns
+  ---
+  duration_ms: 1.954063
+  type: 'test'
+  ...
+# Subtest: explicit512 native processing returns the full actual count through the declared contract
+ok 36 - explicit512 native processing returns the full actual count through the declared contract
+  ---
+  duration_ms: 8.871879
+  type: 'test'
+  ...
+# Subtest: a gap while real factory initialization is pending is unadmitted startup rather than backend history
+ok 37 - a gap while real factory initialization is pending is unadmitted startup rather than backend history
+  ---
+  duration_ms: 6.351917
+  type: 'test'
+  ...
+# Subtest: startup rollback is still fatal before backend admission
+ok 38 - startup rollback is still fatal before backend admission
+  ---
+  duration_ms: 3.551679
+  type: 'test'
+  ...
+# Subtest: startup owner or clock epoch changes cannot borrow the pending factory
+ok 39 - startup owner or clock epoch changes cannot borrow the pending factory
+  ---
+  duration_ms: 6.079916
+  type: 'test'
+  ...
+# Subtest: after the first actual backend call a251ms camera gap still retires without a second call
+ok 40 - after the first actual backend call a251ms camera gap still retires without a second call
+  ---
+  duration_ms: 5.739476
+  type: 'test'
+  ...
+# Subtest: malformed fulfilled init context retires and disposes the actual returned Worker port
+ok 41 - malformed fulfilled init context retires and disposes the actual returned Worker port
+  ---
+  duration_ms: 3.971604
+  type: 'test'
+  ...
+# Subtest: response context replacement fails before consumption or completed-frame publication
+ok 42 - response context replacement fails before consumption or completed-frame publication
+  ---
+  duration_ms: 9.979788
+  type: 'test'
+  ...
+# Subtest: latest explicit unadmitted startup counters62/36 admit one exact first retained window
+ok 43 - latest explicit unadmitted startup counters62/36 admit one exact first retained window
+  ---
+  duration_ms: 11.972195
+  type: 'test'
+  ...
+# Subtest: Worker baseline mismatch withdraws before any consumption publication
+ok 44 - Worker baseline mismatch withdraws before any consumption publication
+  ---
+  duration_ms: 12.445524
+  type: 'test'
+  ...
+# Subtest: actual consumed provenance retains current native reported transport properties beyond the parser
+ok 45 - actual consumed provenance retains current native reported transport properties beyond the parser
+  ---
+  duration_ms: 38.301595
+  type: 'test'
+  ...
+# Subtest: independent Worker consumed transport mismatch withdraws before any completed frame publication
+ok 46 - independent Worker consumed transport mismatch withdraws before any completed frame publication
+  ---
+  duration_ms: 12.16552
+  type: 'test'
+  ...
+# Subtest: independent Worker consumed transport mismatch withdraws before any completed frame publication
+ok 47 - independent Worker consumed transport mismatch withdraws before any completed frame publication
+  ---
+  duration_ms: 9.332651
+  type: 'test'
+  ...
+# Subtest: three32-record ordered batches survive one held frame and drain exactly on the next≤250ms frame
+ok 48 - three32-record ordered batches survive one held frame and drain exactly on the next≤250ms frame
+  ---
+  duration_ms: 106.75287
+  type: 'test'
+  ...
+# Subtest: raw128 remains a hard no-drop bound and leaves derived-grid64 unchanged
+ok 49 - raw128 remains a hard no-drop bound and leaves derived-grid64 unchanged
+  ---
+  duration_ms: 49.296673
+  type: 'test'
+  ...
+# Subtest: a65-point derived transaction is still rejected even though its67 raw records fit128
+ok 50 - a65-point derived transaction is still rejected even though its67 raw records fit128
+  ---
+  duration_ms: 5.862064
+  type: 'test'
+  ...
+# Subtest: consumed transport reports bind exactly the raw dependencies; bootstrap and unused future records are absent
+ok 51 - consumed transport reports bind exactly the raw dependencies; bootstrap and unused future records are absent
+  ---
+  duration_ms: 11.677636
+  type: 'test'
+  ...
+# Subtest: older missing fields remain explicit unknown, never a presumed retain32 implementation
+ok 52 - older missing fields remain explicit unknown, never a presumed retain32 implementation
+  ---
+  duration_ms: 11.507698
+  type: 'test'
+  ...
+# Subtest: mixed reports follow the actual accelerometer anchors and gyro dependencies across batches
+ok 53 - mixed reports follow the actual accelerometer anchors and gyro dependencies across batches
+  ---
+  duration_ms: 16.003514
+  type: 'test'
+  ...
+# Subtest: caller mutation after ingestion cannot change independently owned transport reports or source vectors
+ok 54 - caller mutation after ingestion cannot change independently owned transport reports or source vectors
+  ---
+  duration_ms: 12.104484
+  type: 'test'
+  ...
+# Subtest: malformed reported software properties remain failed diagnostics, without claiming a different acquisition policy
+ok 55 - malformed reported software properties remain failed diagnostics, without claiming a different acquisition policy
+  ---
+  duration_ms: 3.85845
+  type: 'test'
+  ...
+# Subtest: compact grouping has exact membership and stays bounded for127 actual source records and16 report combinations
+ok 56 - compact grouping has exact membership and stays bounded for127 actual source records and16 report combinations
+  ---
+  duration_ms: 21.931993
+  type: 'test'
+  ...
+# Subtest: exact reversible delta leaves original producer and worker bytes unchanged
+ok 57 - exact reversible delta leaves original producer and worker bytes unchanged
+  ---
+  duration_ms: 7.174023
+  type: 'test'
+  ...
+# Subtest: native zero dispatch origin still publishes the actual first singleton with explicit reported policy
+ok 58 - native zero dispatch origin still publishes the actual first singleton with explicit reported policy
+  ---
+  duration_ms: 1.76881
+  type: 'test'
+  ...
+# Subtest: delayed ACK retains every real sample and interleaved ordinal while the unchanged baseline loses data
+ok 59 - delayed ACK retains every real sample and interleaved ordinal while the unchanged baseline loses data
+  ---
+  duration_ms: 5.600204
+  type: 'test'
+  ...
+# Subtest: the existing full32 buffer drains after ACK even when the triggering incoming sample really overflows
+ok 60 - the existing full32 buffer drains after ACK even when the triggering incoming sample really overflows
+  ---
+  duration_ms: 3.430563
+  type: 'test'
+  ...
+# Subtest: pending capacity remains32 without expiration, overwrite or extra publication; only actual overflow is loss
+ok 61 - pending capacity remains32 without expiration, overwrite or extra publication; only actual overflow is loss
+  ---
+  duration_ms: 0.953106
+  type: 'test'
+  ...
+# Subtest: ACK permits the next callback but does not change the original25ms-or16 threshold
+ok 62 - ACK permits the next callback but does not change the original25ms-or16 threshold
+  ---
+  duration_ms: 0.706022
+  type: 'test'
+  ...
+# Subtest: stale ACK cannot release retained ownership, and stop does not fabricate backend consumption
+ok 63 - stale ACK cannot release retained ownership, and stop does not fabricate backend consumption
+  ---
+  duration_ms: 0.803602
+  type: 'test'
+  ...
+# Subtest: new exact ACK evidence uses only the shared authored source clock and explicitly denies backend meaning
+ok 64 - new exact ACK evidence uses only the shared authored source clock and explicitly denies backend meaning
+  ---
+  duration_ms: 0.35818
+  type: 'test'
+  ...
+# Subtest: native takeReady dispatch clock rollback rejects even a different sensor kind with no previous sample
+ok 65 - native takeReady dispatch clock rollback rejects even a different sensor kind with no previous sample
+  ---
+  duration_ms: 0.699682
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1767.692153

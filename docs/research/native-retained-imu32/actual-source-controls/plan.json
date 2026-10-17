@@ -1,0 +1,408 @@
+{
+  "kind": "retained-imu32-producer-and-consumed-provenance-controls/v1",
+  "status": "prepared-unexecuted-await-root-lease",
+  "cwd": "/workspace/scratch/indoor-runtime",
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-transport-provenance.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-capacity.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "expected_authored_tests": 65,
+  "expectedTestCountBasis": "9 producer +6 provenance +3 capacity +47 existing/current controller; actual TAP remains authority",
+  "whole_s": 90,
+  "execution_s": 80,
+  "file_cap_bytes": 16777216,
+  "output_cap_bytes": 33554432,
+  "additional_reservation_bytes": 2952790016,
+  "reservation_components": {
+    "ownControlBytes": 536870912,
+    "captureApiMaximumFutureBytes": 1073741824,
+    "possibleJsBytes": 536870912,
+    "rootMetadataBytes": 268435456,
+    "safetyBytes": 536870912
+  },
+  "declared_affinity": [
+    3
+  ],
+  "inputs": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/continuity/resource_watch.py",
+      "bytes": 2586,
+      "sha256": "001b9a28bc148fa2df8e7b9f604239e7062ea97d281380ba02e3b54e317fe14e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-original-native-profile/experiments/basalt-solver-health/run_trace.py",
+      "bytes": 6641,
+      "sha256": "e2f891d359da7b6149a45917591ac1c8610d3fc69568252f1f2ea0478c4319e6"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/CaptureContracts.kt",
+      "bytes": 11512,
+      "sha256": "7330c52c323055b1701029d034298045a7eed3db22771eb24b20f5d883f1a7b7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/IndoorCaptureView.kt",
+      "bytes": 40027,
+      "sha256": "ebebd25223c2663feddda1332038a09f3797be7b2e95eb4ce8648464f0beff37"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-indoor-capture/android/src/main/java/expo/modules/walkthuindoorcapture/RetainedImuBatch.kt",
+      "bytes": 1257,
+      "sha256": "56d18ef2b0b91fa93aaa9e9ae8ded74fd9430d20f92410c520c847337f211ac2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "bytes": 60802,
+      "sha256": "b3d1e52fb8f1ba6568dfae6a13ee1774c3a71d9d367ff18cbe0e196370f27068"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/README.md",
+      "bytes": 8304,
+      "sha256": "6dbaad388277c2a11a68bca9d0cf40b64bbe5b3172ff3e1df5f738bb1939e454"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/STARTUP-IMU-ADMISSION.md",
+      "bytes": 7294,
+      "sha256": "d91fec1451a334fb5add5cca8c4f7bb8266e5d7a2aa1d8114794d59edda68dad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/backend.mjs",
+      "bytes": 5426,
+      "sha256": "ff9828e16df462a73760bbb6e5b148ad555102eea97476044055df9f8860b17d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/backend.test.mjs",
+      "bytes": 8878,
+      "sha256": "485a6fd2ca75ae7f277c0ff42faac5c9579dffdb76b27421252131c5a8671a6b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/baseline-protocol-red.json",
+      "bytes": 913,
+      "sha256": "e81e625e814b281df93bd74b12dc81976f8031df2b2451613d34c91d224e7205"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/candidate.mjs",
+      "bytes": 2203,
+      "sha256": "7fa92f1b305c297fb94beebad8fc35cc2ba50e72852119a7720acba539ebd061"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/candidate.test.mjs",
+      "bytes": 3151,
+      "sha256": "e61134caa20de2f6a8b1e92ea9e459e408941299d4f22a777a2db819d241c9c7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/check_plan.py",
+      "bytes": 4435,
+      "sha256": "e598015dda7ab7af436acdd11f7382fc38c89ab6af306ba0cc3d68b7c8f2bb3c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/check_run.py",
+      "bytes": 6301,
+      "sha256": "db529fbde6d6b088bbf4940b43c8e96944000ef548dc2bdec193d04cbc41ff72"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/context-smoke.mjs",
+      "bytes": 10212,
+      "sha256": "0102c2259d0fae3adca09336eada18b1ff5ed717ddb7a048faf38deda028d907"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.d.mts",
+      "bytes": 2920,
+      "sha256": "5339147a090095623fc9e66dd6abd56d7355dffbab82389782349e3431fafab1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.mjs",
+      "bytes": 13059,
+      "sha256": "d3df5a8a8f321298f15b91e44856458f870dbbfd43045d7e10d288f2db49f83f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.test.mjs",
+      "bytes": 20584,
+      "sha256": "56058a149a3cc35f3ac0c688033737329a3fd4bc43fa4fac4034398af335b153"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/derive.py",
+      "bytes": 13113,
+      "sha256": "6c271abe07f9ba052e193596ba795acde6b11252f1700586fdc331124158f5b3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/factory.d.mts",
+      "bytes": 561,
+      "sha256": "5e1feef9b55f2a60b3602dbb3719b756b5d781f4f884c67bd4ac242b9f8b7d6c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/factory.mjs",
+      "bytes": 2113,
+      "sha256": "36e591a49b4e68436f561d1f19d227012e90b9eedfd5cd9cdf32132e6100d2ac"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/host-static-proof.json",
+      "bytes": 772,
+      "sha256": "1e6ce7c176d23e54dcc4eaf99968cfc10d139103d513a4975789dae3e8e22fe3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/host-static.mjs",
+      "bytes": 83713,
+      "sha256": "c5b466ad5b0c9fffea903e22b6920b05ae0be32fdb33b687ea5d79facda04e40"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-admission-cache.test.mjs",
+      "bytes": 5905,
+      "sha256": "d6a9d28a40ec71fdaf107aa59ec0572ce38ed5fc20e0949cab6a8801bead194f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-capacity.test.mjs",
+      "bytes": 4631,
+      "sha256": "8f3f1747e1ff441b27688229217ddae7cc4dfe10caf675e1db24f6f56d8f825c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-loss-admission.mjs",
+      "bytes": 10254,
+      "sha256": "4bf7af8d6cdd3dea713ab3a335869d6b4d39f25cf8a6759d45500354bd37a8c2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-loss-admission.test.mjs",
+      "bytes": 9003,
+      "sha256": "a2a9e4119586ab6ee8922f8cc13f377ebb7467e0676051483dce1309044cbecd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-loss-envelope.test.mjs",
+      "bytes": 5047,
+      "sha256": "0e207d7cc70729fbcb87fc5d60ff354570aac98e823f2c8b7de2f25740f3f0b5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-transport-provenance.test.mjs",
+      "bytes": 5744,
+      "sha256": "d27fb7fa5a49c867f13b09c124ab60d1898c69f45c7de1990bd2642d671ae07e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu.mjs",
+      "bytes": 10366,
+      "sha256": "c628d2e4d6266bbc691d30e183c2aee8257437f462f404b9a6fa6b6c4a4addb8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/input.mjs",
+      "bytes": 7827,
+      "sha256": "0359af925e6aa460e3396400cee1b6991fe724e9a4d8f9c45fa4f6950ced8a76"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/integration-source-freeze.json",
+      "bytes": 21464,
+      "sha256": "170e353b4201e107958b04a9ba2645e5e4617f3a7b93e036ba9c43a1aa9efa48"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/native-quality-source.json",
+      "bytes": 866,
+      "sha256": "47b8314b65f226a786f609c8413f7c58cec5f76f6842b6e4ab08e9e84db54108"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/owned-mailbox-edits.json",
+      "bytes": 1642,
+      "sha256": "a582db705c31ad683400009919bfe6c2ce336bacf12e6e8994b2188af6021d39"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/packaging-step.py",
+      "bytes": 3208,
+      "sha256": "1d027bfda8bed5170d467d76152498d48eca829fda9f78e55884ae98f47185e7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pins.d.mts",
+      "bytes": 372,
+      "sha256": "913ddf1337ef16aceee8905e1edf0cc16631af14c433448c211b9d667cbabfa3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pins.mjs",
+      "bytes": 847,
+      "sha256": "0f97f74ac3371ee75bec5567f312819338e9d5d6acde9eacdd88985c33a44bb2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/pipeline.mjs",
+      "bytes": 12806,
+      "sha256": "057bc52ec2e71be872eb9946c53ab9674b75b62d5cdd38224b748ad41c260c02"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/processing-source.json",
+      "bytes": 2616,
+      "sha256": "97bf59e54ae39bac656aca6a5adda141fe761a3a839c68f097fb7a995146af67"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-artifact.mjs",
+      "bytes": 866,
+      "sha256": "13473a6025b18938141ced0f9a0bd6f513675f3fc71e7f583f3a04907ca6c934"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-context-fixture.mjs",
+      "bytes": 1152,
+      "sha256": "426d368ad4308050bd6888cede2ce711c3ac676bb9d9bd5ea131d96689b947a3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-context.d.mts",
+      "bytes": 1247,
+      "sha256": "aa375e0d9ca5e4728fd1437557945b3d18d32136cffce2f35d55a0580e5c856a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-context.mjs",
+      "bytes": 3076,
+      "sha256": "c1117446a2b0c4df0eaad4b13d35174d951dd037623eaeb6ecc4b643da62bbec"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-context.test.mjs",
+      "bytes": 1640,
+      "sha256": "1b49e0cff2a5656aec5d8f271ea417e1d18a61debc9e10c4d5557531fd87e222"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/software-smoke.mjs",
+      "bytes": 8014,
+      "sha256": "5f806f39bf1ecad16273a87e2c02cacafbcf58c1bab788ab3ec90491a228729a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/source-derivation.json",
+      "bytes": 33074,
+      "sha256": "5596317dd6fd04d719ea60ca473ee7ad42c5b61b93b13fee825c2a52c0c1c07d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/source-freeze.json",
+      "bytes": 6217,
+      "sha256": "4c9ef9a6ead3b46a31e9c81f6a978b6d043ade0f0527a056a42b565584ed7f9b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/startup-admission-edits.json",
+      "bytes": 10135,
+      "sha256": "2ff97983fb6bc6d7d7a5834eb7f629458796cfbcefa44cbc3be3f272994ed686"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/test_derivation.py",
+      "bytes": 1628,
+      "sha256": "561f3f49378663584314cac2f3c641d0202270d41b365527395d10a0d63fbb36"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/transport-provenance-edits.json",
+      "bytes": 5030,
+      "sha256": "134f7c8026867a9bf17e5688ee52f3ec162f22296e7b019f488e5c31bac09d38"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/process_limits.py",
+      "bytes": 353,
+      "sha256": "71e5c92d26d8227eb2c1a3969ea44ada64db84540859940c389b16e7cb648bd4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/producer.mjs",
+      "bytes": 5869,
+      "sha256": "4c1acdeebd14978e9a12762d623585ec4efa949fb1e14355bbeb442a3582fa81"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/README.md",
+      "bytes": 6939,
+      "sha256": "b01b69d5fc69d70fc8c7f326fa1b9b5498de151d59107119568e3b7fd7507842"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/freeze-controls.py",
+      "bytes": 3643,
+      "sha256": "b45eff3df26e77dfce3c93bf911a19fb93ea1cc5a2263c8aaef45e268dffecb8"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/freeze-replay.py",
+      "bytes": 6665,
+      "sha256": "d8c902869a892bd58d3c016c1611f27b9078d03eee5ea0b78baab2a07b066f10"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/prepare-processing-proposal.py",
+      "bytes": 3526,
+      "sha256": "f2b2a4c4998200dbca08779c0048ec00101b408742384ac2577146177efa4320"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/processing-rebind-proposal.json",
+      "bytes": 7345,
+      "sha256": "a6c3ee6bad3c5e6de309eba3b418a26e3eb866d5e112ea8fe8b0ce995e36792f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer-source.patch",
+      "bytes": 5099,
+      "sha256": "c2680c5c17b30394f6590abe3632b97da0ef94956fa2846bc731b029e2155e70"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer-worker.mjs",
+      "bytes": 3041,
+      "sha256": "99f45260de69adeb4a427d925c312b9906685f45d834980d8c51bedc957d1e7b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer.mjs",
+      "bytes": 6042,
+      "sha256": "23a562eb7b34f4146dddf6e3bdf5ceacbe5f5e0583b621f358527b1d9d316bad"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer.test.mjs",
+      "bytes": 7430,
+      "sha256": "44fb2d8a455064b6b51b89c81ed589b868bcfb4343bbfd115ad9038e96ea1a4e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/proposed-processing-source.json",
+      "bytes": 3057,
+      "sha256": "9d793e349e2d38d95d3e84a2857e54d97e4d119db99650a9a2872c6cf6d2d59e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/replay-derivation.json",
+      "bytes": 1011,
+      "sha256": "d5e26eb2c2ebe7ee0ff6a533e369e42da95d6769b85aa44100b3320a0a706a05"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/replay-source.patch",
+      "bytes": 7692,
+      "sha256": "806a650008018bc8c6106c176b7a7703ca762675ad85582dcb7a7c16cfe8293c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/source-derivation.json",
+      "bytes": 2443,
+      "sha256": "8c2cecef1ec4bca332fba8b9a485302791c8e0acc0cb922b2cd5aef279ba0617"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/supervise.py",
+      "bytes": 3694,
+      "sha256": "49e32e356d48005fd7e350de0a3ce0c99e2320c32a0ad858c0d2581a24dc1462"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/data.mjs",
+      "bytes": 2485,
+      "sha256": "11fe7cf19e92a7cb32df5121e3253a84a60f9bbd251987e5b0a4fdc87cca0b33"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/fixtures.mjs",
+      "bytes": 4076,
+      "sha256": "1f144ec030fc4fe205f2d13028be12a272e4dce15e80bc018a785b44744ed598"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/frame.mjs",
+      "bytes": 2216,
+      "sha256": "18b5dd3cf773b4b8cd5c5402a14ca373a11255cb74a299a267b3929521b3a6f4"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/native-worker-vio/profile.mjs",
+      "bytes": 5478,
+      "sha256": "dd928ab3b99565861bc01fb2d7588207e482a7a82c012e74f9808e3637ab985d"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    {
+      "path": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-controls-plan-7ea508e4-898e-46ac-8c7c-a10bc0fc3133.json",
+      "bytes": 18287,
+      "sha256": "85e9c3c7dc267aed91dd21a183ccffc79e1f5395baf6b28cc239602907d05752"
+    }
+  ],
+  "scope": "authored transport/source/provenance/controller ownership controls; no browser/WASM/native/GT execution",
+  "prior_unrun_plan_sha256": "85e9c3c7dc267aed91dd21a183ccffc79e1f5395baf6b28cc239602907d05752",
+  "prior_unrun_plan": "/tmp/walkthu-native-realtime-budget-external/retained-imu32-controls-plan-7ea508e4-898e-46ac-8c7c-a10bc0fc3133.json",
+  "concurrencyMeaning": "Root released source-controls joint lease after NDK terminal; captureAPI1GiB + possibleJS512 + root256+safety512 retained as full remaining reservation"
+}

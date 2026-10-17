@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "remaining_owned": [],
+  "plan_sha256": "eee1f1f7f1f8276daf5635dcc54aa9767fa29fec915e41879f9c50b2fcfb2a8f",
+  "source_before": true,
+  "command": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "/workspace/scratch/indoor-runtime/experiments/native-realtime-budget/retained-imu32/producer.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-transport-provenance.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/imu-capacity.test.mjs",
+    "/workspace/scratch/indoor-runtime/experiments/basalt-generic-native-worker/controller.test.mjs"
+  ],
+  "declared_file_cap_bytes": 16777216,
+  "minimum_overlay_free_bytes": 366133248,
+  "pid": 421579,
+  "exit_code": 0,
+  "source_after": true,
+  "source_unchanged": true,
+  "elapsed_s": 4.650644994981121,
+  "resource": {
+    "conservative_limit_bytes": 16106127360,
+    "disk_reserve_bytes": 536870912,
+    "sample_period_s": 0.5,
+    "peak_conservative_bytes": 10906210304,
+    "peak_memory_current_bytes": 14155292672,
+    "minimum_disk_free_bytes": 585793536,
+    "oom_baseline": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "last": {
+      "anon": 70344704,
+      "shmem": 8880332800,
+      "kernel": 1953484800,
+      "memory_current": 14153277440,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "disk_free": 585793536,
+      "conservative_bytes": 10904162304,
+      "stage": "running",
+      "monotonic_s": 179750.321844494,
+      "ordinal": 6
+    }
+  },
+  "remaining_groups": []
+}

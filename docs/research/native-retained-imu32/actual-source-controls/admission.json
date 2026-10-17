@@ -1,0 +1,18 @@
+{
+  "atUnixS": 1792209134.9530892,
+  "conservativeBytes": 10874855424,
+  "additionalReservationBytes": 2952790016,
+  "forecastBytes": 13827645440,
+  "capBytes": 16106127360,
+  "tmpFreeBytes": 585822208,
+  "overlayFreeBytes": 366399488,
+  "memoryEvents": {
+    "low": "0",
+    "high": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "allowed": true
+}

@@ -1,0 +1,22 @@
+{
+  "admission.json": {
+    "bytes": 398,
+    "sha256": "ad491d88822356d1172f0628ef0fa4a00395c3a7b171bb267a8cfd663229fe6a"
+  },
+  "plan.json": {
+    "bytes": 19058,
+    "sha256": "eee1f1f7f1f8276daf5635dcc54aa9767fa29fec915e41879f9c50b2fcfb2a8f"
+  },
+  "receipt.json": {
+    "bytes": 1732,
+    "sha256": "80e5855cbd492e3358cccacb8589c06c6cf67916e3d92072c0c7ad16aeb95c86"
+  },
+  "stdout.log": {
+    "bytes": 15746,
+    "sha256": "4953401b50a9a177cc0039e32e06e5972a0e6113d859a4c3fc1f11fa3c514872"
+  },
+  "summary.json": {
+    "bytes": 2341,
+    "sha256": "4065b3a4e1efd7f70fdb8d7fa63cf10327deecc6be0d19f27d80d9002530c1df"
+  }
+}
