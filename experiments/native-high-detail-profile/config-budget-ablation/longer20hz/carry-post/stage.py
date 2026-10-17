@@ -94,8 +94,8 @@ def main():
    command('authored-controls',[*node,str(out/'controls.cjs')],30)
    text=(out/'authored-controls.txt').read_text();counts={k:int(re.search(r'(?:#|ℹ)\s+'+k+r'\s+(\d+)',text).group(1))for k in ['tests','pass','fail']};r['authoredCounts']=counts
    if counts!={'tests':8,'pass':8,'fail':0}:raise ValueError('exact8-carry-adapter-controls')
-   command('binding-ES2017-types',[*types,'--target','ES2017',str(H/'controls.ts')],35)
-   command('node-replay-types',[*types,'--target','ES2022',str(H/'replay.ts')],35)
+   command('observer-viewer-ES2017-types',[*types,'--target','ES2017',str(H/'observer.ts'),str(H/'movement-estimate.ts')],35)
+   command('node-replay-types',[*types,'--target','ES2022',str(H/'controls.ts'),str(H/'replay.ts')],35)
   elif a.action=='prepare':
    command('bundle-analysis-source',[esbuild,str(H/'replay.ts'),'--bundle','--platform=node','--format=cjs','--target=node22','--log-level=warning','--metafile='+str(out/'metafile.json'),'--outfile='+str(out/'analysis.cjs')],40)
    meta=json.loads((out/'metafile.json').read_text());known={x['path']:x for x in plan['pins']}

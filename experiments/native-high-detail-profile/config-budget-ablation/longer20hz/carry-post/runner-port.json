@@ -8,8 +8,8 @@
   "derived": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py",
-    "bytes": 11374,
-    "sha256": "61377fa2666352a6f63e666984a7c3b69f4686b302c01cda9ce1dab7d0153f71"
+    "bytes": 11433,
+    "sha256": "c0f952fb4342e7acd846f8d5e309aec2a688216f1090b9021fdf02435c316fd5"
   },
   "replacements": [
     [
@@ -43,10 +43,30 @@
     [
       "COMPLETED-POST-ONLY-NO-APP-PROMOTION",
       "COMPLETED-CARRY-POST-ONLY"
+    ],
+    [
+      "command('binding-ES2017-types',[*types,'--target','ES2017',str(H/'controls.ts')],35)",
+      "command('observer-viewer-ES2017-types',[*types,'--target','ES2017',str(H/'observer.ts'),str(H/'movement-estimate.ts')],35)"
+    ],
+    [
+      "command('node-replay-types',[*types,'--target','ES2022',str(H/'replay.ts')],35)",
+      "command('node-replay-types',[*types,'--target','ES2022',str(H/'controls.ts'),str(H/'replay.ts')],35)"
     ]
   ],
   "deletedBlockReinsertAfter": "  if a.action=='controls':\n",
   "exactReverseReconstruction": true,
   "sameFiniteResourceOwnershipGuard": true,
-  "unchangedPythonOwnershipControlsPreviously8Passed": true
+  "unchangedPythonOwnershipControlsPreviously8Passed": true,
+  "typecheckScope": {
+    "ES2017": [
+      "observer.ts",
+      "movement-estimate.ts"
+    ],
+    "ES2022": [
+      "controls.ts",
+      "replay.ts",
+      "unchanged transitive Node research evaluators"
+    ],
+    "noSuppressionOrBigIntEquationChanges": true
+  }
 }

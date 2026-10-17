@@ -4,14 +4,14 @@
   "plan": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/plan.json",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/plan.json",
-    "bytes": 122332,
-    "sha256": "7a57292546a4615b2cd7d4f2deffe5b5b977ce9d721a843ee077fb43caf6ba71"
+    "bytes": 122549,
+    "sha256": "56d58e86f6251170b4dd98e8105aaad5bf1660f0a3c88e16afac7eeb6cf3ffb0"
   },
   "protocol": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
-    "bytes": 5061,
-    "sha256": "ec179ae2590616deabcdd1d85d56a6503d29e216809e6c9a332209104d649d21"
+    "bytes": 5731,
+    "sha256": "d0acd83c976414824acfe23032173c33610fa73e3add3a09f855dc2b32a22563"
   },
   "sourceDerivedObserverHooks": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/derivation.json",
@@ -22,8 +22,8 @@
   "boundedRunnerPort": {
     "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
     "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
-    "bytes": 2151,
-    "sha256": "2c967ef05956c5c08af6800b94c56536306d31e15dbb376b347d606042d5f8f3"
+    "bytes": 2866,
+    "sha256": "414be343d9ebdf78a22a517c1aeff4125d0602de6cc263b1704705b3741acdee"
   },
   "sourceMetadataToolPins": 307,
   "opaqueRawPins": 7,
@@ -63,5 +63,36 @@
     },
     "cause": "historical metadata pin omitted realpath; all declared bytes/hashes matched; new prospective freeze checks every declared field and additionally binds actual realpath"
   },
-  "futureNumericalLease": "REQUIRED; no result or availability preclaimed"
+  "futureNumericalLease": "REQUIRED; no result or availability preclaimed",
+  "correctedTypeScope": {
+    "scope": {
+      "ES2017": [
+        "observer.ts",
+        "movement-estimate.ts"
+      ],
+      "ES2022": [
+        "controls.ts",
+        "replay.ts",
+        "unchanged transitive Node research evaluators"
+      ]
+    },
+    "onlyChangedPinnedSources": [
+      "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
+      "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/freeze.py",
+      "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
+      "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py"
+    ],
+    "allOther303SourcesMetadataToolsIdentical": true,
+    "opaqueDataPinsUnchanged": true,
+    "previousWholeFailure": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-first/publication.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/results/source-controls-first/publication.json",
+      "bytes": 11553,
+      "sha256": "5597c569e8909475040806f27eef8ecb147751f2ae525d263400a1056d9f92ce"
+    },
+    "prior8AssertionsPassedSeparately": true,
+    "correctedControlsTypesBundleNumericalExecuted": false,
+    "priorConditionalPrepareLeaseVoid": true,
+    "noEquationBigIntHelperOrSuppressionChanges": true
+  }
 }

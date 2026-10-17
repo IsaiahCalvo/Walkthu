@@ -1698,14 +1698,14 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/PROTOCOL.md",
-      "bytes": 5061,
-      "sha256": "ec179ae2590616deabcdd1d85d56a6503d29e216809e6c9a332209104d649d21"
+      "bytes": 5731,
+      "sha256": "d0acd83c976414824acfe23032173c33610fa73e3add3a09f855dc2b32a22563"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/freeze.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/freeze.py",
-      "bytes": 4609,
-      "sha256": "5118db882897c6d1e6122f62c6d6e1d275597f1807f06327485bc533a7c905ce"
+      "bytes": 4762,
+      "sha256": "f506f018df0be67159a7bce729d9ce1bb5bb82e8a2969d41d0d81ee172d50091"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/admit.py",
@@ -1716,14 +1716,14 @@
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/runner-port.json",
-      "bytes": 2151,
-      "sha256": "2c967ef05956c5c08af6800b94c56536306d31e15dbb376b347d606042d5f8f3"
+      "bytes": 2866,
+      "sha256": "414be343d9ebdf78a22a517c1aeff4125d0602de6cc263b1704705b3741acdee"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py",
       "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/stage.py",
-      "bytes": 11374,
-      "sha256": "61377fa2666352a6f63e666984a7c3b69f4686b302c01cda9ce1dab7d0153f71"
+      "bytes": 11433,
+      "sha256": "c0f952fb4342e7acd846f8d5e309aec2a688216f1090b9021fdf02435c316fd5"
     },
     {
       "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/carry-post/replay.ts",
@@ -2030,6 +2030,17 @@
     "wrong-second"
   ],
   "expectedControls": 8,
+  "typecheckScopes": {
+    "ES2017": [
+      "observer.ts",
+      "movement-estimate.ts"
+    ],
+    "ES2022": [
+      "controls.ts",
+      "replay.ts",
+      "unchanged transitive Node research evaluators"
+    ]
+  },
   "expectedCounts": {
     "decodedRows": 906,
     "policySamples": 1812,
