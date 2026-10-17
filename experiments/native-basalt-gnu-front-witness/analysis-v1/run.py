@@ -22,13 +22,15 @@ def verify(p):
   f=Path(path)
   if f.stat().st_size!=pin['bytes']or str(f.resolve())!=pin['realpath']or digest(f)!=pin['sha256']:raise ValueError('actual-source-tool-drift:'+path)
 def worker(a,p):
- out=Path(p['output']);r={'schema':'walkthu-GNU-frontend-analysis-worker/v1','status':'pending','child_exit':1,'source_unchanged':False,'steps':[],'GT_or_estimator_execution':False,'saved_public_case_protocol_read':True}
+ out=Path(p['output']);r={'schema':'walkthu-GNU-frontend-analysis-worker/v1','status':'pending','child_exit':1,'source_unchanged':False,'steps':[],'GT_or_estimator_execution':False,'configured_saved_public_case_protocol_read':True,'saved_file_analysis_execution':'not-invoked'}
  def save():(out/'worker.json').write_text(json.dumps(r,indent=2)+'\n')
  save()
  try:
   verify(p)
   for job in p['commands']:
-   row={'name':job['name'],'status':'started','argv':job['argv']};r['steps'].append(row);save()
+   row={'name':job['name'],'status':'started','argv':job['argv']};r['steps'].append(row)
+   if job['name']=='analysis':r['saved_file_analysis_execution']='invocation-pending-outcome-unknown'
+   save()
    with(out/(job['name']+'.txt')).open('xb')as log:
     child=subprocess.Popen(job['argv'],cwd=p['cwd'],stdout=log,stderr=subprocess.STDOUT);row['pid']=child.pid;save();code=child.wait(timeout=job['cap_s'])
    row['exit_code']=code
@@ -44,7 +46,7 @@ def worker(a,p):
     r.update(summary_sha256=digest(out/'results/summary.json'),completion_seal_sha256=digest(out/'results/completion-seal.json'),frames=601,prefixRecords=469,raw_verified_sha256=seal['rawVerifiedSha256'],raw_verified_bytes=seal['rawVerifiedBytes'],raw_verified_rows=601)
    row['status']='passed';save()
   verify(p);r.update(status='passed',child_exit=0,source_unchanged=True)
- except BaseException as e:r.update(error_type=type(e).__name__,error=str(e)[:350])
+ except BaseException as e:r.update(status='failed',error_type=type(e).__name__,error=str(e)[:350])
  save();print(json.dumps({'receipt':str(out/'worker.json'),'sha256':digest(out/'worker.json')}),flush=True);return r['child_exit']
 def main():
  q=argparse.ArgumentParser();q.add_argument('--execute',action='store_true');q.add_argument('--plan',required=True);q.add_argument('--sha256',required=True);q.add_argument('--other-growth-bytes',type=int,required=True);q.add_argument('--reserve-basis',required=True);q.add_argument('--worker',action='store_true');a=q.parse_args()
@@ -77,7 +79,7 @@ def main():
   if not out.exists()and free(out.parent)<352*M:raise ValueError('full192-output-plus160-reserves')
   if out.exists():
    files=[f for f in out.rglob('*')if f.is_file()or f.is_symlink()]
-   if any(f.is_symlink()or f.stat().st_size>=192*M for f in files)or sum(f.stat().st_size for f in files)>=192*M:raise ValueError('sealed-analysis-output-cap')
+   if any(f.is_symlink()or f.stat().st_size>=128*M for f in files)or sum(f.stat().st_size for f in files)>=192*M:raise ValueError('sealed-analysis-output-cap')
   used=sum(int(stat[k])for k in ['anon','shmem','kernel'])
   return {'forecast':used+512*M+a.other_growth_bytes,'anon_shmem_kernel':used,'own_growth_estimate_bytes':512*M,'other_growth_bytes':a.other_growth_bytes,'reserve_basis':a.reserve_basis,'oom':int(events['oom']),'oom_kill':int(events['oom_kill']),'tmp_free':free('/tmp'),'source_free':free(H),'output_free':free(out)if out.exists()else None}
  argv=[sys.executable,'-B',str(H/'run.py'),'--execute','--plan',str(Path(a.plan).absolute()),'--sha256',a.sha256,'--other-growth-bytes',str(a.other_growth_bytes),'--reserve-basis',a.reserve_basis,'--worker']
