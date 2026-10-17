@@ -8,7 +8,7 @@ import type {IndoorCaptureProcessor} from "../../../src/features/capture/indoor-
 const h=vi.hoisted(()=>({port:null as NativeWitnessV2Port|null,options:null as NativeWitnessV2CaptureOptions|null,close:vi.fn<()=>Promise<WitnessV2Close>>(),lookup:vi.fn()}));
 vi.mock("./optional",()=>({getOptionalNativeWitnessV2:()=>{h.lookup();return h.port;}}));
 vi.mock("./build",async()=>{const {authoredAdmission}=await import("./fixtures");return{getPackagedNativeWitnessV2Build:()=>({protocol:"walkthu-packaged-native-basalt-witness/v2",artifact:authoredAdmission,algorithmConfigText:"{}",processingImplementationSha256:"a".repeat(64),manifestSha256:"a".repeat(64)})};});
-vi.mock("./capture",()=>({createNativeWitnessV2Capture:(options:NativeWitnessV2CaptureOptions)=>{h.options=options;const processor:IndoorCaptureProcessor={processFrame:()=>({state:"unknown",featureCount:0,reason:"authored-source-boundary"})};return{processor,close:()=>h.close()};}}));
+vi.mock("./capture",()=>({createNativeWitnessV2Capture:(options:NativeWitnessV2CaptureOptions)=>{h.options=options;const processor:IndoorCaptureProcessor={reset:()=>undefined,processFrame:()=>({state:"unknown",featureCount:0,reason:"authored-source-boundary"})};return{processor,close:()=>h.close()};}}));
 import {authoredV2} from "./fixtures";
 import {useNativeWitnessV2Source} from "./useNativeWitnessV2Source";
 beforeEach(()=>{h.port=authoredV2().port;h.options=null;h.lookup.mockClear();h.close.mockReset().mockResolvedValue({disposed:true,nativeDestroyed:false,binderDeathObserved:false,processExitObserved:false,reason:"authored-no-native-process"});});afterEach(cleanup);

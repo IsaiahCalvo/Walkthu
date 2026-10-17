@@ -1,0 +1,9 @@
+{
+  "schema": "native-v2-cleanup-fixture-type-completion/v1",
+  "original_sha256": "134b285bff9a7e371397d99c2a829d65093ece0ec72b82f394003cc0c3e5233b",
+  "corrected_sha256": "6ba196e0757198aa8a5002d3044c586bbd07e7364e6b11261a078731f163b79c",
+  "literal_old": "const processor:IndoorCaptureProcessor={processFrame:",
+  "literal_new": "const processor:IndoorCaptureProcessor={reset:()=>undefined,processFrame:",
+  "reverse_exact": true,
+  "scope": "Required no-op reset on authored mocked processor; real hook/runtime statements unchanged. Actual three cleanup controls are retained separately, not rerun or declared as a whole-stage pass."
+}
