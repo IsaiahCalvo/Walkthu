@@ -1,0 +1,329 @@
+{
+  "schema": "high-detail-config7-vs15-controlled-actual-aggregate/v1",
+  "runtimeStatus": "passed",
+  "expectedInputs": 610,
+  "completedInputs": 610,
+  "unknown": 0,
+  "actualAll610InputsEqualSealedConfig7": true,
+  "inputComparison": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/post/config7-input-comparison.json",
+    "bytes": 3162,
+    "sha256": "f37c21786e98bda1969bc1cc1ee59405270d6cdfc619f3e06eab046e9020df8b"
+  },
+  "newConfig": {
+    "bytes": 2404,
+    "sha256": "ede9b2987b8962877a7b3447964b23fe00a353d6eec61e9f47869a36c5794de9",
+    "vio_max_iterations": 15,
+    "upToAttempts": 16,
+    "actualNativeDefault": false
+  },
+  "originalConfig7": {
+    "nominal20HzCandidates": 8,
+    "nominalAuthored10HzCandidates": 37,
+    "fixedScheduleMaps": 0,
+    "primaryPublication": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/public-worker/results/public-first/publication.json",
+      "bytes": 2416,
+      "sha256": "3065fce0b974d3b3699760998c2b658d63cf83ce419585604f8e8a0705821518"
+    }
+  },
+  "actualConfig15": {
+    "source20Hz-nominal": {
+      "states": {
+        "waiting": 34,
+        "conditional": 167
+      },
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 24,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 4,
+        "experimental-current-source-candidate": 167
+      },
+      "conditionalQueries": 167,
+      "separation": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 200,
+            "queries": 167,
+            "sourceDurationNs": "8301163210",
+            "separationAvailable": true,
+            "firstSeparationIndex": 141,
+            "maximumProviderChordM": 1.9908350295568071
+          }
+        ],
+        "feasibleIntervals": 1,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "schedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        }
+      ]
+    },
+    "source20Hz-prefix": {
+      "states": {
+        "waiting": 34,
+        "conditional": 67
+      },
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 24,
+        "optimizer-not-converged": 2,
+        "qualifying-current-graph-lineage": 4,
+        "experimental-current-source-candidate": 67
+      },
+      "conditionalQueries": 67,
+      "separation": {
+        "intervals": [
+          {
+            "first": 34,
+            "last": 100,
+            "queries": 67,
+            "sourceDurationNs": "3300124543",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.02747229341108523
+          }
+        ],
+        "feasibleIntervals": 0,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "schedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": [
+            150
+          ]
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": [
+            200
+          ]
+        }
+      ]
+    },
+    "authored10Hz-nominal": {
+      "states": {
+        "waiting": 18,
+        "conditional": 41,
+        "lost": 142
+      },
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 12,
+        "qualifying-current-graph-lineage": 2,
+        "experimental-current-source-candidate": 41,
+        "optimizer-not-converged": 142
+      },
+      "conditionalQueries": 41,
+      "separation": {
+        "intervals": [
+          {
+            "first": 18,
+            "last": 58,
+            "queries": 41,
+            "sourceDurationNs": "4000133983",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.07328477322664226
+          }
+        ],
+        "feasibleIntervals": 0,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "schedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        }
+      ]
+    },
+    "authored10Hz-prefix": {
+      "states": {
+        "waiting": 18,
+        "conditional": 41,
+        "lost": 42
+      },
+      "reasons": {
+        "optimizer-warmup": 4,
+        "awaiting-continuous-existing-landmarks": 12,
+        "qualifying-current-graph-lineage": 2,
+        "experimental-current-source-candidate": 41,
+        "optimizer-not-converged": 42
+      },
+      "conditionalQueries": 41,
+      "separation": {
+        "intervals": [
+          {
+            "first": 18,
+            "last": 58,
+            "queries": 41,
+            "sourceDurationNs": "4000133983",
+            "separationAvailable": false,
+            "firstSeparationIndex": null,
+            "maximumProviderChordM": 0.07328477322664226
+          }
+        ],
+        "feasibleIntervals": 0,
+        "interpretation": "causal existential provider-distance opportunity with fixed50px synthetic tap chord; not an executed fix plan, accuracy, or freshness guarantee"
+      },
+      "schedules": [
+        {
+          "schedule": [
+            0,
+            50
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            100
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": []
+        },
+        {
+          "schedule": [
+            33,
+            150
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": [
+            150
+          ]
+        },
+        {
+          "schedule": [
+            33,
+            200
+          ],
+          "estimatedQueries": 0,
+          "registeredQueries": 0,
+          "unexecutedTaps": [
+            200
+          ]
+        }
+      ]
+    }
+  },
+  "maximumParentObservedProcessMs": 589.3792809999941,
+  "wholeSeconds": 93.55148841501796,
+  "outerSeconds": 93.73,
+  "postSeconds": 5.528359767980874,
+  "inputComparisonSeconds": 5.088214696996147,
+  "noGTRead": true,
+  "accuracy": null,
+  "numericalParity": "failed",
+  "UI250ms": "not assessed, Node Worker only",
+  "nativeQualified": false,
+  "appPromotion": false,
+  "all16FixedScheduleMapResults": 0,
+  "counterfactualCandidateOpportunityNotMapPass": true,
+  "ownership": {
+    "runtimeGroup": 377520,
+    "postGroup": 377820,
+    "allGroupsCurrentlyAbsent": true,
+    "remainingOwned": []
+  }
+}

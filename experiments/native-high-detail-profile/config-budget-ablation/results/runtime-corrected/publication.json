@@ -1,0 +1,93 @@
+{
+  "schema": "high-detail-config15-corrected-runtime-publication/v1",
+  "files": [
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/actual-results.md",
+      "bytes": 3708,
+      "sha256": "5abf1dd51eeca943f63a59d33d0e8a059ea367b1ad309d160c8c5be681de1b06"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/config7-input-comparison.json",
+      "bytes": 3162,
+      "sha256": "f37c21786e98bda1969bc1cc1ee59405270d6cdfc619f3e06eab046e9020df8b"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/controlled-aggregate.json",
+      "bytes": 8828,
+      "sha256": "62a36e99c1054d9dacbf730a2f6f6f4cbd5c141e80c8d67e9937c8898a6af535"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/external-inventory.json",
+      "bytes": 9131,
+      "sha256": "be80c00e98cddd34908508316db926bd98987d3a9d2ba8a5a74b844604aa6b32"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/external-output-seal.json",
+      "bytes": 6539,
+      "sha256": "53b8bdd592a2ef49fd0cf96479f7eee6a98df3f683c161276f145b3e9223aafd"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/fixed-schedules-aggregate.json",
+      "bytes": 33166,
+      "sha256": "8e3af4c3f269b598b59d8d3822140df79981cb3dcf27f5cebcb01cbde8ad1fbf"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/outer-launch.json",
+      "bytes": 576,
+      "sha256": "2079f0e4b3e61bb6946a47a8004aafb3d52f18b2d663e233e22ec168babf6717"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/outer-stdout.txt",
+      "bytes": 410,
+      "sha256": "b5861402b76829ea259a8c5307f49498116e94ec33563a29aa8d536419385fa2"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/outer-time.txt",
+      "bytes": 32,
+      "sha256": "590e617ce2ddfdd44837f8b3ed1edf471f179d140a934e080289ec7bae75ddb9"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/post-input-seal.json",
+      "bytes": 4632,
+      "sha256": "d53c69fa6170004004c9eed91e686168c4cd5133e90bc03ceb616d8ac94c51e5"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/post-receipt.json",
+      "bytes": 1163,
+      "sha256": "4bffa36930c0f55ead10779fcbc93908672fd07b686ecb11f5d455851f732328"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/receipt.json",
+      "bytes": 879786,
+      "sha256": "488dcd6315b7ea9e6197641ddb8e59e209c69249533ba14b5da1852ed0f02c3f"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-corrected/summary.json",
+      "bytes": 822380,
+      "sha256": "af1111187e2b8ad16aa3ad2f9097ca275a75c96f0da2c214cf2e1eee5c5312d4"
+    }
+  ],
+  "sourcePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/plan.json",
+    "bytes": 248195,
+    "sha256": "7f3b5f60837ef93a2b08d09c8ad0824af7bb0d77274c3b18913d750b6dcd3a46"
+  },
+  "runtimePlan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/runtime-plan.json",
+    "bytes": 6045,
+    "sha256": "5e55645ee61f8497fe28ceee6fbf09623719dee11e9147e158f73ffc8d4798df"
+  },
+  "actualManifest": {
+    "path": "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/manifest.json",
+    "bytes": 29518,
+    "sha256": "07b7d5380883eb060151c5fe7b486f0d53918c69c3d0ce82d2ac48e74cee44df"
+  },
+  "oldCreationFailurePublication": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/results/runtime-first-failure/publication.json",
+    "bytes": 2670,
+    "sha256": "752b3e8568e3bf006309cd68d8eeeddd34a41b510118a6fd334cc9ecef3b1216"
+  },
+  "rawRowsExternalOnly": true,
+  "noGTRead": true,
+  "cpu2Released": true
+}

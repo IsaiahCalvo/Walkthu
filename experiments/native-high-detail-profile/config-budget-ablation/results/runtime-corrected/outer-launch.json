@@ -1,0 +1,20 @@
+{
+  "sourceCommit": "c522c643",
+  "sourcePlanSha256": "7f3b5f60837ef93a2b08d09c8ad0824af7bb0d77274c3b18913d750b6dcd3a46",
+  "runtimePlanSha256": "5e55645ee61f8497fe28ceee6fbf09623719dee11e9147e158f73ffc8d4798df",
+  "conservativeBytes": 10438029312,
+  "ownEstimateBytes": 2147483648,
+  "additionalReserveBytes": 536870912,
+  "forecastBytes": 13122383872,
+  "limitBytes": 16106127360,
+  "memoryEvents": {
+    "low": 0,
+    "high": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "tmpFreeBytes": 967614464,
+  "overlayFreeBytes": 155619328
+}

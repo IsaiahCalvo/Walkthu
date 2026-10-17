@@ -1,0 +1,79 @@
+{
+  "schema": "high-detail-config15-vs-sealed7-input-comparison/v1",
+  "variantSourceWholeStatus": "passed",
+  "expectedPairs": 610,
+  "comparedPairs": 610,
+  "unknown": 0,
+  "cases": {
+    "source20Hz-nominal": {
+      "expected": 201,
+      "compared": 201,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "a568f8ca5e74f2b957340d6a9534099816d647c2c19457b33bc1251ba41422ca",
+      "baselineSourceInputSha256": "a568f8ca5e74f2b957340d6a9534099816d647c2c19457b33bc1251ba41422ca"
+    },
+    "source20Hz-prefix": {
+      "expected": 101,
+      "compared": 101,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "fd90667e6f198bfeee3a130db2f6288688e4c38ab254984bc9619dc12b32f575",
+      "baselineSourceInputSha256": "fd90667e6f198bfeee3a130db2f6288688e4c38ab254984bc9619dc12b32f575"
+    },
+    "source20Hz-empty": {
+      "expected": 1,
+      "compared": 1,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "9d24b13ec1ac004f6691678ad1b467fb7a348145f380da38740c218bbe144aa7",
+      "baselineSourceInputSha256": "9d24b13ec1ac004f6691678ad1b467fb7a348145f380da38740c218bbe144aa7"
+    },
+    "source20Hz-frozen": {
+      "expected": 2,
+      "compared": 2,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "f035001264d71732d812e29e6306e31dbce8a803faea00337e8040ce2171a2cf",
+      "baselineSourceInputSha256": "f035001264d71732d812e29e6306e31dbce8a803faea00337e8040ce2171a2cf"
+    },
+    "authored10Hz-nominal": {
+      "expected": 201,
+      "compared": 201,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "a8c1b74e81466751bd69fabc677efedc5a1a2981af4cc3e2d74e8a4a8b1c34ad",
+      "baselineSourceInputSha256": "a8c1b74e81466751bd69fabc677efedc5a1a2981af4cc3e2d74e8a4a8b1c34ad"
+    },
+    "authored10Hz-prefix": {
+      "expected": 101,
+      "compared": 101,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "e505c8c8b46159b3a04bc49949e1213d1443587fcc10b64932c083f7ab1caa77",
+      "baselineSourceInputSha256": "e505c8c8b46159b3a04bc49949e1213d1443587fcc10b64932c083f7ab1caa77"
+    },
+    "authored10Hz-empty": {
+      "expected": 1,
+      "compared": 1,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "ac76cf4bb43735b537bf82195de7ddc5b404f29898639937a712cb630b1863c6",
+      "baselineSourceInputSha256": "ac76cf4bb43735b537bf82195de7ddc5b404f29898639937a712cb630b1863c6"
+    },
+    "authored10Hz-frozen": {
+      "expected": 2,
+      "compared": 2,
+      "unknown": 0,
+      "allComparedInputsEqual": true,
+      "normalizedSourceInputSha256": "c0c6e0df7a38e7b629424c6f1cfa747b37f5a1d29c9ad09a749cf96c29ce3948",
+      "baselineSourceInputSha256": "c0c6e0df7a38e7b629424c6f1cfa747b37f5a1d29c9ad09a749cf96c29ce3948"
+    }
+  },
+  "baselinePassNotReused": true,
+  "GTRead": false,
+  "estimatorRerun": false,
+  "baselineMaps": 0,
+  "newMaps": "only separately frozen all4-schedule post evaluator may determine",
+  "wholeSeconds": 5.088214696996147
+}

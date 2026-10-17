@@ -1,0 +1,18 @@
+# Config-only ablation completed; fixed map schedules still abstain
+
+The corrected config15 closure5e55645e/manifest07b7d538 completed610/610 transactions and ACKs, unknown0, all eight cases passed and both independent101-frame logical prefixes matched exactly. Runtime controller93.551488s/600, child89.685043s/570, retained outer bash time93.73s. Fixed-schedule pure post passed5.528360s/60; the predeclared full source-input comparison passed5.088215s/60, matching all610 config7/config15 inputs exactly (source clocks/indices, all IMU records and pixel/source hashes), including negatives.
+
+Only the exact whole-config3b numeric token7→15 changed semantically. The experimental pipeline's admission identity was corrected to15; old config7 guard, numerical equations, frontend37d3/backend321a/hostdc47, provided DS480 calibration0829809f, raw64 bounds, clocks and all provider/timing criteria remain unchanged. New configede9b298 is2404 bytes, optical-flow budget5 unchanged; it is not the current native app configuration. The first5.687658s creation failure with610 unknown inputs remains independently preserved. It was not converted into a passing attempt.
+
+| Nominal stream | Config7 candidates | Config15 candidates | Config15 conditional interval | Max planar candidate chord |
+|---|---:|---:|---|---:|
+| Original source20Hz |8|167|34…200,8.301163210s|1.990835m|
+| Authored0,2 selector10Hz |37|41|18…58,4.000133983s|.073285m|
+
+At20Hz,34 startup/waiting records precede167 conditional records and there is no provider loss in the fixed201-input denominator. The first existential .5m separation opportunity occurs at index141. This is prospective registration opportunity, not an executed tap or physical accuracy certificate. At authored10Hz,18 waiting/41 conditional/142 lost records remain; first loss59 is reported optimizer-not-converged. No further solver-branch diagnosis was inferred from that aggregate. Both fresh prefixes reproduce their original source/solver/provider output after only the frozen wall/random-owner normalization.
+
+**All16 fixed schedule results still produce zero map estimates/registrations.** The schedules remain [0,50],[33,100],[33,150],[33,200]; at20Hz their first taps0/33 precede first eligibility34, so later taps are the first usable location fixes. No tap was moved after observing this result. At10Hz the conditional interval remains below .5m. Prefix taps150/200 remain unexecuted, not successful or failed data. The frozen evaluator and engine were not changed.
+
+All four empty/frozen controls emitted zero candidates and actual source-failure-reset-required rejection, retained poison/no-ABI-reentry retirement and observed Worker exit. All eight pipeline disposals/producer cleanups/Worker exits completed; current runtime group377520 and post group377820 are absent, remainingOwned is empty. Pre/post input/source/tool/license/asset guards passed. Shared OOM counters remained zero;175 sampled observations peaked10,816,778,240B conservative memory. Direct-child wait4 peak340980LinuxKiB is not a simultaneous process-tree memory sum. Parent-observed maximum process589.379281ms stayed below900ms; this is Node/cloud software evidence, no UI250ms, real-time20Hz, Android/WebView/phone or isolation claim.
+
+Raw inputs, ordered observations/affines, poses and traces remain external and are byte-sealed by external-inventory.json. No GT/reference position entered the estimator, tap schedule or this analysis. Numerical affine parity remains historically failed; geometry/inlier correctness, hardware calibration, source-to-host clocks and physical accuracy remain unqualified. Higher detail/config15 is not promoted to app/default by this result.

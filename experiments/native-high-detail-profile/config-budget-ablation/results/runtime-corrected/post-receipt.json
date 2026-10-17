@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "GTRead": false,
+  "estimatorRerun": false,
+  "moduleExecution": false,
+  "expectedSchedules": 4,
+  "expectedRateCases": 4,
+  "expectedScheduleResults": 16,
+  "sourceWholeStatus": "passed",
+  "forecastBytes": 11991425024,
+  "preGuard": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "/tmp/walkthu-native-high-detail-profile-external/budget15-materialize-2ea3cd75-4dae-4acc-ac2d-c0d1cc09dfdb/assets/post.mjs",
+    "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/plan.json",
+    "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/post-seal.json",
+    "/tmp/walkthu-native-high-detail-profile-external/budget15-runtime-cc43a2cb-e4e8-409e-a02d-477e7d3a6cab/runtime/post/aggregate.json"
+  ],
+  "ownedPG": 377820,
+  "exitCode": 0,
+  "maxRssLinuxKiB": 138812,
+  "actualScheduleResults": 16,
+  "cleanup": {
+    "remaining_owned": [],
+    "group_absent": true
+  },
+  "noNewOOM": true,
+  "postGuard": true,
+  "wholeSeconds": 5.528359767980874
+}
