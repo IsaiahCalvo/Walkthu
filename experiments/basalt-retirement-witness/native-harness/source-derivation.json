@@ -1,0 +1,23 @@
+{
+  "protocol": "walkthu-native-retirement-harness-derivation/v1",
+  "status": "source-prepared-not-compiled",
+  "canonical_estimator": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+  "alternative_estimator": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169",
+  "canonical_estimator_untouched": true,
+  "original_estimator_exact_after_removing13_additions": true,
+  "base_backend": {
+    "path": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp",
+    "sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad"
+  },
+  "alternative_backend_sha256": "a506df1dbfb9ccb3d52e0702145080c51dbec0c378e37ef531a548ed06df0c42",
+  "original_backend_exact_after_removing_append": true,
+  "new_observer_glue": {
+    "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/observer_glue.inc",
+    "sha256": "3a1d8207f64f7a8377b4b7d251d31442a0ae6b00ec746ab53f60f08390347f90"
+  },
+  "original_numerical_statements_replaced": 0,
+  "compiled": false,
+  "kernel_executed": false,
+  "generated_external_directory": "/tmp/walkthu-retirement-native-prepared-1f12f38179784cd184fae4ea6053743c",
+  "scope": "source text generation/AST/JSON only; no configure/compile/control/kernel/data"
+}

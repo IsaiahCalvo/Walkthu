@@ -1,0 +1,86 @@
+{
+  "protocol": "walkthu-native-retirement-harness-source-publication/v1",
+  "status": "source-prepared-uncompiled-unexecuted",
+  "files": [
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 3660,
+      "sha256": "278c4555e29af32a876b08a243f2ec70cd4201767a86a4db2ed6e60111febfaf"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6717,
+      "sha256": "5b5dcc5aa839d904f71640fe556ed85ffab6a6e67a44feb7aa7ef424fcb862ad"
+    },
+    {
+      "path": "cmake-source-port.json",
+      "bytes": 4566,
+      "sha256": "525db8b1612fc3598233ba3fd418f2acd336eb9609e2607e72904c27b3089f9c"
+    },
+    {
+      "path": "consumer.cpp",
+      "bytes": 12128,
+      "sha256": "c0b059f01a3ad3b24752e0e2a4eb93a5794f363800c64334218013a338ac2d00"
+    },
+    {
+      "path": "freeze-input.py",
+      "bytes": 6574,
+      "sha256": "4178d2c454d0fe4a764503d894951b825cf6aca37bd4e6ac49ac2d60ed398466"
+    },
+    {
+      "path": "harness.plan.source-only.json",
+      "bytes": 6022,
+      "sha256": "368f25822993be769972b1489cb13282b7f6c28e946bcffca508d703c6b8b744"
+    },
+    {
+      "path": "io.h",
+      "bytes": 3570,
+      "sha256": "5bdf45b7cc948d9ffa0bdf512d6a2e5d540c8adada0cdf036312b90520b089a8"
+    },
+    {
+      "path": "native-source-inputs.json",
+      "bytes": 4730,
+      "sha256": "c175c2fe5a7b4b953f646b6dc7c4cc152802435196d46afffa228a3923bfcf3f"
+    },
+    {
+      "path": "observer_api.h",
+      "bytes": 779,
+      "sha256": "fe0b08c3a5c604ee77862e05663dd80b79ab63fd287b7c6aa37487c39bbba04a"
+    },
+    {
+      "path": "observer_glue.inc",
+      "bytes": 9728,
+      "sha256": "3a1d8207f64f7a8377b4b7d251d31442a0ae6b00ec746ab53f60f08390347f90"
+    },
+    {
+      "path": "prepare-native.py",
+      "bytes": 2253,
+      "sha256": "43a29767ed7f502412dfbcd96790b9832d2b9d29018c7b66edff1f3446e9792e"
+    },
+    {
+      "path": "source-derivation.json",
+      "bytes": 1325,
+      "sha256": "4df0fa420994ec6f6403fe15384e2edac812884153b5e9c7807aa494c125c9f8"
+    },
+    {
+      "path": "test_freeze_input.py",
+      "bytes": 4073,
+      "sha256": "a6388a480fe92a961f94b3875cecbbe4c45bd914d0c6b8283f8747ee871bc55c"
+    }
+  ],
+  "actual_work": [
+    "cached source/API inspection",
+    "new actual native ABI consumer/shim/input freezer/CMake implementation",
+    "source-only reversible generation",
+    "own Python AST/JSON parsing and source hash checks"
+  ],
+  "not_executed": [
+    "new authored freezer controls",
+    "CMake configure",
+    "compiler/linker",
+    "actual input freeze/data",
+    "estimator/WASM/GT/Android"
+  ],
+  "canonical_app_JNI_inputs_mutated": false,
+  "owned_build_or_numeric_processes": 0
+}

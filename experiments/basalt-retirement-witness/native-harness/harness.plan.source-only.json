@@ -1,0 +1,141 @@
+{
+  "protocol": "walkthu-native-retirement-harness-source-plan/v1",
+  "status": "source-prepared-no-real-kernel-build-or-run",
+  "release": false,
+  "own_sources": {
+    "CMakeLists.txt": {
+      "bytes": 3660,
+      "sha256": "278c4555e29af32a876b08a243f2ec70cd4201767a86a4db2ed6e60111febfaf"
+    },
+    "README.md": {
+      "bytes": 6717,
+      "sha256": "5b5dcc5aa839d904f71640fe556ed85ffab6a6e67a44feb7aa7ef424fcb862ad"
+    },
+    "cmake-source-port.json": {
+      "bytes": 4566,
+      "sha256": "525db8b1612fc3598233ba3fd418f2acd336eb9609e2607e72904c27b3089f9c"
+    },
+    "consumer.cpp": {
+      "bytes": 12128,
+      "sha256": "c0b059f01a3ad3b24752e0e2a4eb93a5794f363800c64334218013a338ac2d00"
+    },
+    "freeze-input.py": {
+      "bytes": 6574,
+      "sha256": "4178d2c454d0fe4a764503d894951b825cf6aca37bd4e6ac49ac2d60ed398466"
+    },
+    "io.h": {
+      "bytes": 3570,
+      "sha256": "5bdf45b7cc948d9ffa0bdf512d6a2e5d540c8adada0cdf036312b90520b089a8"
+    },
+    "native-source-inputs.json": {
+      "bytes": 4730,
+      "sha256": "c175c2fe5a7b4b953f646b6dc7c4cc152802435196d46afffa228a3923bfcf3f"
+    },
+    "observer_api.h": {
+      "bytes": 779,
+      "sha256": "fe0b08c3a5c604ee77862e05663dd80b79ab63fd287b7c6aa37487c39bbba04a"
+    },
+    "observer_glue.inc": {
+      "bytes": 9728,
+      "sha256": "3a1d8207f64f7a8377b4b7d251d31442a0ae6b00ec746ab53f60f08390347f90"
+    },
+    "prepare-native.py": {
+      "bytes": 2253,
+      "sha256": "43a29767ed7f502412dfbcd96790b9832d2b9d29018c7b66edff1f3446e9792e"
+    },
+    "source-derivation.json": {
+      "bytes": 1325,
+      "sha256": "4df0fa420994ec6f6403fe15384e2edac812884153b5e9c7807aa494c125c9f8"
+    },
+    "test_freeze_input.py": {
+      "bytes": 4073,
+      "sha256": "a6388a480fe92a961f94b3875cecbbe4c45bd914d0c6b8283f8747ee871bc55c"
+    }
+  },
+  "original_canonical_estimator_sha256": "529a37e56f3228fbe724a5a7332c13be0bc6f575b9936ab2616e1d62bd995917",
+  "alternative_estimator_sha256": "b6dbe3553f1e61a0066ff3e6f8ecf785ecd9c9ac2de93cd26c1a2d6b80ae1169",
+  "alternative_backend_sha256": "a506df1dbfb9ccb3d52e0702145080c51dbec0c378e37ef531a548ed06df0c42",
+  "source_original_after_removing_observation_additions": true,
+  "CMake_target": "walkthu_retirement_native",
+  "actual_binary_sha256": null,
+  "actual_input_freeze_sha256": null,
+  "actual_expected_frames": null,
+  "actual_build_or_run_lease": false,
+  "next_light_control": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_freeze_input.py"
+    ],
+    "cwd": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness",
+    "authored_methods": 10,
+    "kernel_or_actual_dataset_access": false,
+    "status": "authored-unrun"
+  },
+  "separate_input_freeze_template": [
+    "python3.12",
+    "-B",
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/native-harness/freeze-input.py",
+    "--case",
+    "ACTUAL_PRESELECTED_ABSOLUTE_CASE",
+    "--case-sha256",
+    "EXACT_CASE_BYTES_SHA",
+    "--output",
+    "FRESH_INPUT_FREEZE_DIRECTORY"
+  ],
+  "run_argv_template": [
+    "ACTUAL_INDEPENDENTLY_PINNED_EXECUTABLE",
+    "ACTUAL_INPUT_FREEZE",
+    "EXACT_INPUT_FREEZE_SHA",
+    "ACTUAL_ELF_SHA",
+    "FRESH_PRIVATE_MODEL_PARENT",
+    "FRESH_OUTPUT_DIRECTORY",
+    "EXACT_PREDECLARED_FRAME_COUNT"
+  ],
+  "required_order": [
+    "independent actual build/source/object/depfile baseline proof",
+    "actual complete input freeze before any new kernel outputs",
+    "actual create+creation and real zero-frame owner binding",
+    "actual submitted/pump reply copied before next call",
+    "every actual emitted frame sequentially journaled with record()==true before next ordinary kernel call",
+    "no skip/filter/warmup/loss omission or ledger reset/rebind",
+    "actual wb_close destroyed+EOF/no-discard before diagnostic retirement",
+    "final monotonic closed ledger denominator exact",
+    "input/artifact/output hashes and receipt+matching terminal+actual exit0+outer owned0"
+  ],
+  "future_resource_admission": "Requires a new exact runtime supervisor plan with observed GNU compiler/kernel memory and actual file counts. No guessed small-kernel memory cap or build success is asserted here. Reuse reviewed supervisor; no launch from this template.",
+  "byte_caps": {
+    "case": 16777216,
+    "input_freeze": 2097152,
+    "model_calibration_config": 65536,
+    "model_declaration": 8192,
+    "actual_ABI_reply": 1048576,
+    "journal": 134217728,
+    "each_output_writer": 134217728,
+    "planned_aggregate_runtime_reserve": "must be frozen separately from actual selected frame count, including original ABI archive; no OS quota claim"
+  },
+  "geometry": {
+    "actual_interface": "64..320 width by64..240 height",
+    "first_small_comparison": "authored240 profile only, exact model/config7 or15 with unchanged flags and frontend",
+    "measured_row308_480": "unsupported by this interface; needs separate actual480 frontend/profile or complete genuine feature-ABI tape/backend-only route, no resizing/relabeling"
+  },
+  "semantic_limits": [
+    "observation completeness is not solver success",
+    "raw MAX_DAMPING/nonconvergence and strict provider outcomes unchanged",
+    "no rank/conditioning/gradient/final-retained-objective invented",
+    "input byte freeze is not upstream derivation/GT/clock/physical attestation",
+    "actual ELF pathname bytes are not mapped pages/package signature attestation",
+    "GNU execution is not Android/phone execution",
+    "no actual app/JNI/canonical source edits or promotion"
+  ],
+  "controls_provenance": {
+    "prior_witness_core_actual_commit": "27800348db13cbe1fdb2a3d70a4b283d0c3ece5d",
+    "prior_13_commands_and76_Cpp_assertions": "passed previously; not rerun and not extended to this new native harness",
+    "native_harness_cpp_compiled": false,
+    "new_input_freezer_controls_run": false,
+    "actual_input_or_kernel_run": false
+  }
+}

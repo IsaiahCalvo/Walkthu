@@ -1,0 +1,88 @@
+{
+  "protocol": "walkthu-native-retirement-cached-source-inputs/v1",
+  "JNI_ROOT": "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni",
+  "files": {
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/bridge.cpp": {
+      "bytes": 2929,
+      "sha256": "0c0707f0f74e873a02cd23b072aa28ae9d3681ada34765ed91bdcbcc13435cc3"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/bridge.h": {
+      "bytes": 908,
+      "sha256": "ca98e86553bcdaa620e06d927b81de3c41efe1aef4125922c4d201eeb77a399a"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/collector.h": {
+      "bytes": 13085,
+      "sha256": "c2ff550af80340ceab6b76977224afd27ae33152c1520a6edec2dfee57af578e"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/journal.h": {
+      "bytes": 2573,
+      "sha256": "830110eff9d850128a2fecf1f907ed1b340bd5f9dc442c628bd7805aef4321d1"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/prepare.py": {
+      "bytes": 6513,
+      "sha256": "4a688989624798734f257345db39839ee081d862e054a60a680c00ff2281b820"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/serialize.h": {
+      "bytes": 7324,
+      "sha256": "289d5ca5f692ef9f3ae1f1db7fe015c704a684fe43b6941b505fc8e072b6b7ee"
+    },
+    "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-retirement-witness/witness_abi.h": {
+      "bytes": 2558,
+      "sha256": "acb927ed3a3348573df115065651f8a472a4355e0ead9bc5fa48035de2ddd8b9"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/full-build/CMakeLists.txt": {
+      "bytes": 3244,
+      "sha256": "99c0a8edfe6da2a11489875aa30fd486ee60559a690765500844b5eaf9792ac5"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/batch.h": {
+      "bytes": 1903,
+      "sha256": "2661942b70da9500dcf8fd2de21a133f993435fe2b6ac67976f8de6c1d2057b3"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/contract.hpp": {
+      "bytes": 2740,
+      "sha256": "01745aa1d62339d214de0f9e1f8134bf1a489a503a6c1b33a97b303c92a8a868"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/model_store.hpp": {
+      "bytes": 7727,
+      "sha256": "16c4cb9645208217f15c76a1ad7f0c1ed79ac0a1476156befb03ffbe7f4ed1ef"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/native_context_adapter.h": {
+      "bytes": 815,
+      "sha256": "0c383602a82f1e33f2e3dee0b82c396ec72e16ecb6e57496b3c858feaae458d1"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/reply_buffer.hpp": {
+      "bytes": 530,
+      "sha256": "ba88f7653ad01b15dd9e991417add8d1e790777c33b6a71fada4aefa5d0445b3"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/include/sha256.hpp": {
+      "bytes": 2091,
+      "sha256": "97730250188018c7882dd5c071a8673cdc3a5776a2c26311baf669b37270e282"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/backend.cpp": {
+      "bytes": 27683,
+      "sha256": "3d6e65c14aeb4a201bd7cfd55861ec569d5e73831401a2f886a805c3dcd195ad"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/derivation.json": {
+      "bytes": 7650,
+      "sha256": "3595c26eebba153e9c1e9eb487d3b93ac7408f74d9625c4ec1385a78e0bc5499"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/frontend.cpp": {
+      "bytes": 7331,
+      "sha256": "2916d27ebfb3f86f85782942d16ace1456d78cf68761c906e3c347d979c6717e"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/prepared/inputs.cmake": {
+      "bytes": 425,
+      "sha256": "dac51b22f31dc58b596d4fe294920db8cd5d1472882bde0a9141193f3a15cf5d"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/backend_batch.inc": {
+      "bytes": 5620,
+      "sha256": "d9b5d49de3f09990b16d550dfca5a2d84de7620a45a58be3766b1dd30983d9c3"
+    },
+    "/workspace/scratch/indoor-generic-cloud-selftest/experiments/native-basalt-jni/src/frontend_batch.inc": {
+      "bytes": 1043,
+      "sha256": "64f1f259606549b0390d52f9c38265c5625e8df086fc2c9ed16e374a810a6b1f"
+    }
+  },
+  "scope": "selected native adapter and witness sources only; no fresh full toolchain/compiled-closure qualification",
+  "source_only": true
+}
